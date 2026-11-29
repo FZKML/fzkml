@@ -43,6 +43,14 @@ PYTHONPATH=.:src uv run --locked python scripts/replay_s02_snapshot.py \
   --output "$replay_dir/result.json"
 ```
 
+For a standard CI result adapter, dataset/source ID is
+`initial.snapshot.identity`; schema/policy/preprocessor digests are
+`initial.snapshot.manifest.{schema_digest,policy_digest,preprocessing_digest}`
+in the fixture. Relation identity is the three pinned PR132 file hashes plus
+the replay implementation/schema hashes reported by the CLI. No learning model
+is executed: model identity is not applicable, and no circuit/relation proof
+must be invented to fill a required field.
+
 The output must be fresh; existing paths/symlinks are refused. `./scripts/validate-s02-replay`
 also runs Ruff, strict mypy, vector regeneration and all four tests. No Rust,
 GPU, network or external dataset/model is used by this command. The profile is
@@ -106,6 +114,13 @@ Canonical accepted-state IDs, which bind the parent chain as well as source data
 final accepted head and observer root as canonical:5 accepted event versions,
 4 accounted releases and4 observer entries. At-least-once delivery is distinct
 from exactly-once accepted local effects.
+
+CI22's “replay late event” negative maps to **no new accepted effect** for an
+identical transport retry; it does not require an API error for every duplicate.
+Changed late content under the same version is rejected. A gate that demands
+hard rejection of all identical retries conflicts with the #99 reference's
+at-least-once transport contract; S01/reviewers must review that wording/mapping
+before declaring #117 complete.
 
 `reordered-bootstrap` first tries a2 without a1: `missing-event-parent`, state
 unchanged, no implicit buffering. Delivering b1 then a1 afterward gives the same
