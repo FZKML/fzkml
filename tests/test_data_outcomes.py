@@ -202,6 +202,15 @@ class DataOutcomeTests(unittest.TestCase):
                 check_split(train, bad, True)
 
     def test_gain_decision_retains_refuted_and_underpowered_results(self) -> None:
+        # Strict preregistered threshold: touching either endpoint is inconclusive.
+        for estimate, lower, upper, expected in (
+            (0.03, 0.02, 0.04, "supports-scoped-minimum-gain"),
+            (0.02, 0.01, 0.03, "inconclusive"),
+            (0.005, 0, 0.01, "inconclusive"),
+        ):
+            self.assertEqual(
+                classify_gain_reference(estimate, lower, upper, 0.01, True, True), expected
+            )
         self.assertEqual(
             classify_gain_reference(0, -0.01, 0.005, 0.01, True, True),
             "refuted-scoped-minimum-gain",
