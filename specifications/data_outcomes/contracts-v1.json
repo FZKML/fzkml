@@ -34,7 +34,8 @@
       ],
       "required_tests": [
         "test_ridge_removal_matches_recompute",
-        "test_lifecycle_rejects_tombstone_and_refund"
+        "test_lifecycle_rejects_tombstone_and_refund",
+        "test_retained_recompute_prediction_diagnostic"
       ]
     },
     {

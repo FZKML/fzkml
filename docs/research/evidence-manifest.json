@@ -212,7 +212,7 @@
     },
     {
       "path": "specifications/data_outcomes/contracts-v1.json",
-      "sha256": "db79c3afca2270e0ac93356c8e48d18f03b35797e4ccb3e5b7b00fba1baa376e"
+      "sha256": "376b016e558cc52911558b6dadbf567a952ee1ad9d2baa9c5c13042e3b009175"
     },
     {
       "path": "specifications/data_outcomes/design.py",
@@ -344,7 +344,7 @@
     },
     {
       "path": "tests/test_data_outcomes.py",
-      "sha256": "8e2916c5cc6f0f0e5da1d6370b7fbf1513120e55b0c4e8a2f96d448c20ba76a0"
+      "sha256": "01adbd88596e02a6cb3d5ca039c56c9c25cc566742ff097c218940570d7bfaa1"
     },
     {
       "path": "tests/test_m4_contracts.py",
