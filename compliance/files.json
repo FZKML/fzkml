@@ -5884,6 +5884,87 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-data/replay-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/snapshot_replay.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-snapshot-replay-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-snapshot-replay-result-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/generate_s02_replay.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/replay_s02_snapshot.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/validate-s02-replay": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_replay.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/synthetic/snapshot-stream-replay-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

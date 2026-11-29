@@ -1,0 +1,1725 @@
+{
+  "schema_version": "s02-snapshot-replay-1.0.0",
+  "provenance": "original-public-synthetic; not book-derived",
+  "logical_clock_tick": 20,
+  "reference": {
+    "pr": 132,
+    "head": "026e03597a0fb69296ed9c15599168d5581a4079",
+    "files": {
+      "python/fzkml_math/data_lineage.py": "3871d0c1fb77fd42249f13e396bcf88e3ddf7deef779882e420b928a1db2e0ea",
+      "python/fzkml_math/streaming_data.py": "053ed8c19658117cd563b626f701f255a67ef9a8c82945ddde93230875fc2d88",
+      "src/fzkml_transcript/ledger.py": "bdd31f22335cced02b709c81410a44f7b8b1d25c05253a3c6ef58b5183f7c9bb"
+    }
+  },
+  "initial": {
+    "policy": {
+      "version": "synthetic-policy-1",
+      "schema_version": "raw-row-1",
+      "preprocessing_version": "exact-cm-mm-v1",
+      "cutoff": 10,
+      "holdout": [
+        "synthetic:p3"
+      ],
+      "organizations": [
+        "synthetic:A",
+        "synthetic:B",
+        "synthetic:C"
+      ]
+    },
+    "parts": [
+      {
+        "organization": "synthetic:A",
+        "source_version": "source-stream-1",
+        "rows": [
+          {
+            "id": "synthetic:e0",
+            "entity": "synthetic:p0",
+            "org": "synthetic:A",
+            "time": 2,
+            "value": 1,
+            "label": 1,
+            "unit": "cm",
+            "split": "train"
+          }
+        ],
+        "digest": "5601bbe62309c68fcbff27a9495a9c8f1539e2ce5b3fb91496c076cde00c09a5"
+      },
+      {
+        "organization": "synthetic:B",
+        "source_version": "source-stream-1",
+        "rows": [
+          {
+            "id": "synthetic:e1",
+            "entity": "synthetic:p1",
+            "org": "synthetic:B",
+            "time": 5,
+            "value": 2,
+            "label": 1,
+            "unit": "cm",
+            "split": "train"
+          }
+        ],
+        "digest": "9282c8d014e37af4b32edec21be618d670a7d512aee1857614b98a3c79b04b48"
+      },
+      {
+        "organization": "synthetic:C",
+        "source_version": "source-stream-1",
+        "rows": [],
+        "digest": "e31c6df53241a3fb6b1dd2df8f300932f59fa4170bfd89dd18fd1806abfdff8c"
+      }
+    ],
+    "snapshot": {
+      "manifest": {
+        "version": "snapshot-1",
+        "schema_digest": "671215e19c9a5ab99302d65edf363111a857b9dcd8354081f8c9588009b9c611",
+        "policy_digest": "ea8b72b80294979f54169e018ad62499037c8a5b44b306b8ad416342cf7c1c1e",
+        "preprocessing_digest": "390e814e6253c70becd0fc3c8f807f659acb77ba27dfc4fd246d9fdb87166e33",
+        "dag": [
+          {
+            "op": "validate",
+            "version": "raw-row-1",
+            "parameters": {
+              "schema": {
+                "version": "raw-row-1",
+                "fields": [
+                  "id",
+                  "entity",
+                  "org",
+                  "time",
+                  "value",
+                  "label",
+                  "unit",
+                  "split"
+                ],
+                "integers": "time[0,1000]; value,label[-32,32]",
+                "raw_unit": "cm"
+              }
+            },
+            "parent": "raw-partitions",
+            "id": "2ad582c247b19ba6f215932224457ca5705daac4bc1449880a639e2749a933a3"
+          },
+          {
+            "op": "units",
+            "version": "exact-cm-mm-v1",
+            "parameters": {
+              "from": "cm",
+              "to": "mm",
+              "factor": 10
+            },
+            "parent": "2ad582c247b19ba6f215932224457ca5705daac4bc1449880a639e2749a933a3",
+            "id": "47b3956db87a31c6fc1a5dccada047e0fc6cc7b09883af9bb587aac715677c7d"
+          },
+          {
+            "op": "split",
+            "version": "entity-time-1",
+            "parameters": {
+              "cutoff": 10,
+              "holdout": [
+                "synthetic:p3"
+              ]
+            },
+            "parent": "47b3956db87a31c6fc1a5dccada047e0fc6cc7b09883af9bb587aac715677c7d",
+            "id": "390b8204ebbc77e61e7b2c25a0bec5f220c57f3f87ee9741950c484e56088461"
+          }
+        ],
+        "partition_inventory": {
+          "synthetic:A": "5601bbe62309c68fcbff27a9495a9c8f1539e2ce5b3fb91496c076cde00c09a5",
+          "synthetic:B": "9282c8d014e37af4b32edec21be618d670a7d512aee1857614b98a3c79b04b48",
+          "synthetic:C": "e31c6df53241a3fb6b1dd2df8f300932f59fa4170bfd89dd18fd1806abfdff8c"
+        },
+        "selected_row_digests": [
+          "7c3c909f5b5309bf70ad89a7116e7ee7939cf7ec4eee3d45df1d4fdf1f1afbeb",
+          "296d55ebb6a6dab2c5b85ba6711694df5b1db12dc5e0d283a905208499e75b5d"
+        ],
+        "selected_count": 2,
+        "excluded": []
+      },
+      "identity": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+      "rows": [
+        {
+          "id": "synthetic:e0",
+          "entity": "synthetic:p0",
+          "org": "synthetic:A",
+          "time": 2,
+          "value": 10,
+          "label": 1,
+          "unit": "mm",
+          "split": "train"
+        },
+        {
+          "id": "synthetic:e1",
+          "entity": "synthetic:p1",
+          "org": "synthetic:B",
+          "time": 5,
+          "value": 20,
+          "label": 1,
+          "unit": "mm",
+          "split": "train"
+        }
+      ]
+    }
+  },
+  "events": {
+    "a1": {
+      "id": "synthetic:e0",
+      "version": 1,
+      "previous": null,
+      "operation": "upsert",
+      "row": {
+        "id": "synthetic:e0",
+        "entity": "synthetic:p0",
+        "org": "synthetic:A",
+        "time": 2,
+        "value": 1,
+        "label": 1,
+        "unit": "cm",
+        "split": "train"
+      },
+      "arrival_time": 20
+    },
+    "b1": {
+      "id": "synthetic:e1",
+      "version": 1,
+      "previous": null,
+      "operation": "upsert",
+      "row": {
+        "id": "synthetic:e1",
+        "entity": "synthetic:p1",
+        "org": "synthetic:B",
+        "time": 5,
+        "value": 2,
+        "label": 1,
+        "unit": "cm",
+        "split": "train"
+      },
+      "arrival_time": 20
+    },
+    "c1": {
+      "id": "synthetic:e2",
+      "version": 1,
+      "previous": null,
+      "operation": "upsert",
+      "row": {
+        "id": "synthetic:e2",
+        "entity": "synthetic:p2",
+        "org": "synthetic:C",
+        "time": 4,
+        "value": 3,
+        "label": 1,
+        "unit": "cm",
+        "split": "train"
+      },
+      "arrival_time": 20
+    },
+    "a2": {
+      "id": "synthetic:e0",
+      "version": 2,
+      "previous": "0e70cdacd7a20d0a961eab214bbba6ed9171d86270924f899f78c494eb64e449",
+      "operation": "upsert",
+      "row": {
+        "id": "synthetic:e0",
+        "entity": "synthetic:p0",
+        "org": "synthetic:A",
+        "time": 2,
+        "value": 4,
+        "label": 1,
+        "unit": "cm",
+        "split": "train"
+      },
+      "arrival_time": 20
+    },
+    "b2-delete": {
+      "id": "synthetic:e1",
+      "version": 2,
+      "previous": "070898a43719d4ce02506f834c5c4b307e6f351e060f1a13d9acc38669ca7854",
+      "operation": "tombstone",
+      "row": {
+        "id": "synthetic:e1",
+        "entity": "synthetic:p1",
+        "org": "synthetic:B",
+        "time": 5,
+        "value": 2,
+        "label": 1,
+        "unit": "cm",
+        "split": "train"
+      },
+      "arrival_time": 20
+    },
+    "a2-conflict": {
+      "id": "synthetic:e0",
+      "version": 2,
+      "previous": "0e70cdacd7a20d0a961eab214bbba6ed9171d86270924f899f78c494eb64e449",
+      "operation": "upsert",
+      "row": {
+        "id": "synthetic:e0",
+        "entity": "synthetic:p0",
+        "org": "synthetic:A",
+        "time": 2,
+        "value": 5,
+        "label": 1,
+        "unit": "cm",
+        "split": "train"
+      },
+      "arrival_time": 20
+    }
+  },
+  "cases": [
+    {
+      "id": "canonical",
+      "before_bootstrap": [],
+      "bootstrap": [
+        "a1",
+        "b1"
+      ],
+      "operations": [
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-1"
+        },
+        {
+          "op": "ingest",
+          "event": "c1",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-2"
+        },
+        {
+          "op": "ingest",
+          "event": "a2",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-3"
+        },
+        {
+          "op": "ingest",
+          "event": "b2-delete",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "head",
+          "release_id": "synthetic:replay-4"
+        },
+        {
+          "op": "ingest",
+          "event": "a2-conflict",
+          "allow_closed_revision": true,
+          "expect_error": "changed-event-without-new-version"
+        },
+        {
+          "op": "reserve",
+          "snapshot": "head",
+          "release_id": "synthetic:double",
+          "expect_error": "snapshot-already-has-an-authorized-release-slot"
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "initial",
+          "release_id": "synthetic:stale",
+          "expect_error": "stale-parent-or-watermark-rollback"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "redeliver",
+          "release_id": "synthetic:replay-1"
+        }
+      ],
+      "expected": {
+        "id": "canonical",
+        "outcomes": [
+          {
+            "index": 0,
+            "op": "ingest",
+            "event": "a1",
+            "result": "0e70cdacd7a20d0a961eab214bbba6ed9171d86270924f899f78c494eb64e449",
+            "accepted_event_versions": 1,
+            "observer_events": 0
+          },
+          {
+            "index": 1,
+            "op": "ingest",
+            "event": "b1",
+            "result": "070898a43719d4ce02506f834c5c4b307e6f351e060f1a13d9acc38669ca7854",
+            "accepted_event_versions": 2,
+            "observer_events": 0
+          },
+          {
+            "index": 2,
+            "op": "advance_release",
+            "result": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "accepted_event_versions": 2,
+            "observer_events": 1
+          },
+          {
+            "index": 3,
+            "op": "ingest",
+            "event": "c1",
+            "result": "18a7e9e57665dbd054a78b2a69fc5dbacc09e71e6c8de9546b2cad7eb7e08cf8",
+            "accepted_event_versions": 3,
+            "observer_events": 1
+          },
+          {
+            "index": 4,
+            "op": "advance_release",
+            "result": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+            "accepted_event_versions": 3,
+            "observer_events": 2
+          },
+          {
+            "index": 5,
+            "op": "ingest",
+            "event": "a2",
+            "result": "1b73e11695c47ba70f4d893b72e7ac00ba58b9a264f4c370dba49b6e15c36fb4",
+            "accepted_event_versions": 4,
+            "observer_events": 2
+          },
+          {
+            "index": 6,
+            "op": "advance_release",
+            "result": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+            "accepted_event_versions": 4,
+            "observer_events": 3
+          },
+          {
+            "index": 7,
+            "op": "ingest",
+            "event": "b2-delete",
+            "result": "3181dbd9403fad11c49a857e14c9bbefef2df659054a99cd52267034cbfe0f47",
+            "accepted_event_versions": 5,
+            "observer_events": 3
+          },
+          {
+            "index": 8,
+            "op": "advance_release",
+            "result": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 9,
+            "op": "ingest",
+            "event": "a2-conflict",
+            "error": "changed-event-without-new-version",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 10,
+            "op": "reserve",
+            "error": "snapshot-already-has-an-authorized-release-slot",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 11,
+            "op": "advance_release",
+            "error": "stale-parent-or-watermark-rollback",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 12,
+            "op": "restart",
+            "result": "same-head-roster-lineage-observer-history",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 13,
+            "op": "redeliver",
+            "result": "identical-cached-payload-no-new-observation",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          }
+        ],
+        "snapshots": [
+          {
+            "release_id": "synthetic:replay-1",
+            "source_snapshot": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "genesis",
+              "round": 1,
+              "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "sum_mm": 30
+            }
+          },
+          {
+            "release_id": "synthetic:replay-2",
+            "source_snapshot": "542cf92351122d270ab333a2720c86e89c471a227c809debadaa92ab0b60b31d",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "round": 2,
+              "snapshot": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+              "sum_mm": 60
+            }
+          },
+          {
+            "release_id": "synthetic:replay-3",
+            "source_snapshot": "b364e1895df576346ba8101d2667b78d0bc343aca8078e01e8e653e803dcf9d1",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+              "round": 3,
+              "snapshot": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+              "sum_mm": 90
+            }
+          },
+          {
+            "release_id": "synthetic:replay-4",
+            "source_snapshot": "eb0d8253f6b39b4b2022c327579fcac1910b5223677aa73442d5a085b1ac5daa",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                2,
+                1
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              12
+            ],
+            "watermark_lag_ticks": 8,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+              "round": 4,
+              "snapshot": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+              "sum_mm": 70
+            }
+          }
+        ],
+        "redeliveries": [
+          {
+            "count": 2,
+            "disclosure": "exact-synthetic-output-explicitly-unprotected",
+            "parent": "genesis",
+            "round": 1,
+            "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "sum_mm": 30
+          }
+        ],
+        "final": {
+          "head": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+          "round": 4,
+          "watermark": 12,
+          "accepted_event_versions": 5,
+          "reserved_release_count": 4,
+          "accounted_release_count": 4,
+          "roster": [
+            "synthetic:A",
+            "synthetic:B",
+            "synthetic:C"
+          ],
+          "observer_ledger": {
+            "observer": "synthetic:stream-observer",
+            "events": 4,
+            "epsilon": "0",
+            "delta": "0",
+            "separate_crypto_kappa": "0",
+            "unprotected_transcript": true,
+            "root": "26c5423880799cd9e10dec041862a8152b6390d9a0a8b6d201711f16d09bd4ac",
+            "assurance": "synthetic declared-contract accounting only; no deployed DP guarantee"
+          },
+          "trust": "local SQLite/journal/clock/authority; no malicious joint rollback resistance"
+        },
+        "correction_delay_ticks": 18
+      }
+    },
+    {
+      "id": "transport-retries",
+      "before_bootstrap": [],
+      "bootstrap": [
+        "a1",
+        "b1"
+      ],
+      "operations": [
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-1"
+        },
+        {
+          "op": "ingest",
+          "event": "c1",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "ingest",
+          "event": "c1",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-2"
+        },
+        {
+          "op": "ingest",
+          "event": "a2",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "ingest",
+          "event": "a2",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-3"
+        },
+        {
+          "op": "ingest",
+          "event": "b2-delete",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "head",
+          "release_id": "synthetic:replay-4"
+        },
+        {
+          "op": "ingest",
+          "event": "a2-conflict",
+          "allow_closed_revision": true,
+          "expect_error": "changed-event-without-new-version"
+        },
+        {
+          "op": "reserve",
+          "snapshot": "head",
+          "release_id": "synthetic:double",
+          "expect_error": "snapshot-already-has-an-authorized-release-slot"
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "initial",
+          "release_id": "synthetic:stale",
+          "expect_error": "stale-parent-or-watermark-rollback"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "redeliver",
+          "release_id": "synthetic:replay-1"
+        }
+      ],
+      "expected": {
+        "id": "transport-retries",
+        "outcomes": [
+          {
+            "index": 0,
+            "op": "ingest",
+            "event": "a1",
+            "result": "0e70cdacd7a20d0a961eab214bbba6ed9171d86270924f899f78c494eb64e449",
+            "accepted_event_versions": 1,
+            "observer_events": 0
+          },
+          {
+            "index": 1,
+            "op": "ingest",
+            "event": "b1",
+            "result": "070898a43719d4ce02506f834c5c4b307e6f351e060f1a13d9acc38669ca7854",
+            "accepted_event_versions": 2,
+            "observer_events": 0
+          },
+          {
+            "index": 2,
+            "op": "advance_release",
+            "result": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "accepted_event_versions": 2,
+            "observer_events": 1
+          },
+          {
+            "index": 3,
+            "op": "ingest",
+            "event": "c1",
+            "result": "18a7e9e57665dbd054a78b2a69fc5dbacc09e71e6c8de9546b2cad7eb7e08cf8",
+            "accepted_event_versions": 3,
+            "observer_events": 1
+          },
+          {
+            "index": 4,
+            "op": "ingest",
+            "event": "c1",
+            "result": "identical-transport-retry-no-new-effect",
+            "accepted_event_versions": 3,
+            "observer_events": 1
+          },
+          {
+            "index": 5,
+            "op": "advance_release",
+            "result": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+            "accepted_event_versions": 3,
+            "observer_events": 2
+          },
+          {
+            "index": 6,
+            "op": "ingest",
+            "event": "a2",
+            "result": "1b73e11695c47ba70f4d893b72e7ac00ba58b9a264f4c370dba49b6e15c36fb4",
+            "accepted_event_versions": 4,
+            "observer_events": 2
+          },
+          {
+            "index": 7,
+            "op": "ingest",
+            "event": "a2",
+            "result": "identical-transport-retry-no-new-effect",
+            "accepted_event_versions": 4,
+            "observer_events": 2
+          },
+          {
+            "index": 8,
+            "op": "advance_release",
+            "result": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+            "accepted_event_versions": 4,
+            "observer_events": 3
+          },
+          {
+            "index": 9,
+            "op": "ingest",
+            "event": "b2-delete",
+            "result": "3181dbd9403fad11c49a857e14c9bbefef2df659054a99cd52267034cbfe0f47",
+            "accepted_event_versions": 5,
+            "observer_events": 3
+          },
+          {
+            "index": 10,
+            "op": "advance_release",
+            "result": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 11,
+            "op": "ingest",
+            "event": "a2-conflict",
+            "error": "changed-event-without-new-version",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 12,
+            "op": "reserve",
+            "error": "snapshot-already-has-an-authorized-release-slot",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 13,
+            "op": "advance_release",
+            "error": "stale-parent-or-watermark-rollback",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 14,
+            "op": "restart",
+            "result": "same-head-roster-lineage-observer-history",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 15,
+            "op": "redeliver",
+            "result": "identical-cached-payload-no-new-observation",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          }
+        ],
+        "snapshots": [
+          {
+            "release_id": "synthetic:replay-1",
+            "source_snapshot": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "genesis",
+              "round": 1,
+              "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "sum_mm": 30
+            }
+          },
+          {
+            "release_id": "synthetic:replay-2",
+            "source_snapshot": "542cf92351122d270ab333a2720c86e89c471a227c809debadaa92ab0b60b31d",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "round": 2,
+              "snapshot": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+              "sum_mm": 60
+            }
+          },
+          {
+            "release_id": "synthetic:replay-3",
+            "source_snapshot": "b364e1895df576346ba8101d2667b78d0bc343aca8078e01e8e653e803dcf9d1",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+              "round": 3,
+              "snapshot": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+              "sum_mm": 90
+            }
+          },
+          {
+            "release_id": "synthetic:replay-4",
+            "source_snapshot": "eb0d8253f6b39b4b2022c327579fcac1910b5223677aa73442d5a085b1ac5daa",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                2,
+                1
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              12
+            ],
+            "watermark_lag_ticks": 8,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+              "round": 4,
+              "snapshot": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+              "sum_mm": 70
+            }
+          }
+        ],
+        "redeliveries": [
+          {
+            "count": 2,
+            "disclosure": "exact-synthetic-output-explicitly-unprotected",
+            "parent": "genesis",
+            "round": 1,
+            "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "sum_mm": 30
+          }
+        ],
+        "final": {
+          "head": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+          "round": 4,
+          "watermark": 12,
+          "accepted_event_versions": 5,
+          "reserved_release_count": 4,
+          "accounted_release_count": 4,
+          "roster": [
+            "synthetic:A",
+            "synthetic:B",
+            "synthetic:C"
+          ],
+          "observer_ledger": {
+            "observer": "synthetic:stream-observer",
+            "events": 4,
+            "epsilon": "0",
+            "delta": "0",
+            "separate_crypto_kappa": "0",
+            "unprotected_transcript": true,
+            "root": "26c5423880799cd9e10dec041862a8152b6390d9a0a8b6d201711f16d09bd4ac",
+            "assurance": "synthetic declared-contract accounting only; no deployed DP guarantee"
+          },
+          "trust": "local SQLite/journal/clock/authority; no malicious joint rollback resistance"
+        },
+        "correction_delay_ticks": 18
+      }
+    },
+    {
+      "id": "reordered-bootstrap",
+      "before_bootstrap": [
+        {
+          "op": "ingest",
+          "event": "a2",
+          "allow_closed_revision": true,
+          "expect_error": "missing-event-parent"
+        }
+      ],
+      "bootstrap": [
+        "b1",
+        "a1"
+      ],
+      "operations": [
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-1"
+        },
+        {
+          "op": "ingest",
+          "event": "c1",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-2"
+        },
+        {
+          "op": "ingest",
+          "event": "a2",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-3"
+        },
+        {
+          "op": "ingest",
+          "event": "b2-delete",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "head",
+          "release_id": "synthetic:replay-4"
+        },
+        {
+          "op": "ingest",
+          "event": "a2-conflict",
+          "allow_closed_revision": true,
+          "expect_error": "changed-event-without-new-version"
+        },
+        {
+          "op": "reserve",
+          "snapshot": "head",
+          "release_id": "synthetic:double",
+          "expect_error": "snapshot-already-has-an-authorized-release-slot"
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "initial",
+          "release_id": "synthetic:stale",
+          "expect_error": "stale-parent-or-watermark-rollback"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "redeliver",
+          "release_id": "synthetic:replay-1"
+        }
+      ],
+      "expected": {
+        "id": "reordered-bootstrap",
+        "outcomes": [
+          {
+            "index": 0,
+            "op": "ingest",
+            "event": "a2",
+            "error": "missing-event-parent",
+            "state_unchanged": true,
+            "accepted_event_versions": 0,
+            "observer_events": 0
+          },
+          {
+            "index": 1,
+            "op": "ingest",
+            "event": "b1",
+            "result": "070898a43719d4ce02506f834c5c4b307e6f351e060f1a13d9acc38669ca7854",
+            "accepted_event_versions": 1,
+            "observer_events": 0
+          },
+          {
+            "index": 2,
+            "op": "ingest",
+            "event": "a1",
+            "result": "0e70cdacd7a20d0a961eab214bbba6ed9171d86270924f899f78c494eb64e449",
+            "accepted_event_versions": 2,
+            "observer_events": 0
+          },
+          {
+            "index": 3,
+            "op": "advance_release",
+            "result": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "accepted_event_versions": 2,
+            "observer_events": 1
+          },
+          {
+            "index": 4,
+            "op": "ingest",
+            "event": "c1",
+            "result": "18a7e9e57665dbd054a78b2a69fc5dbacc09e71e6c8de9546b2cad7eb7e08cf8",
+            "accepted_event_versions": 3,
+            "observer_events": 1
+          },
+          {
+            "index": 5,
+            "op": "advance_release",
+            "result": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+            "accepted_event_versions": 3,
+            "observer_events": 2
+          },
+          {
+            "index": 6,
+            "op": "ingest",
+            "event": "a2",
+            "result": "1b73e11695c47ba70f4d893b72e7ac00ba58b9a264f4c370dba49b6e15c36fb4",
+            "accepted_event_versions": 4,
+            "observer_events": 2
+          },
+          {
+            "index": 7,
+            "op": "advance_release",
+            "result": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+            "accepted_event_versions": 4,
+            "observer_events": 3
+          },
+          {
+            "index": 8,
+            "op": "ingest",
+            "event": "b2-delete",
+            "result": "3181dbd9403fad11c49a857e14c9bbefef2df659054a99cd52267034cbfe0f47",
+            "accepted_event_versions": 5,
+            "observer_events": 3
+          },
+          {
+            "index": 9,
+            "op": "advance_release",
+            "result": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 10,
+            "op": "ingest",
+            "event": "a2-conflict",
+            "error": "changed-event-without-new-version",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 11,
+            "op": "reserve",
+            "error": "snapshot-already-has-an-authorized-release-slot",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 12,
+            "op": "advance_release",
+            "error": "stale-parent-or-watermark-rollback",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 13,
+            "op": "restart",
+            "result": "same-head-roster-lineage-observer-history",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 14,
+            "op": "redeliver",
+            "result": "identical-cached-payload-no-new-observation",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          }
+        ],
+        "snapshots": [
+          {
+            "release_id": "synthetic:replay-1",
+            "source_snapshot": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "genesis",
+              "round": 1,
+              "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "sum_mm": 30
+            }
+          },
+          {
+            "release_id": "synthetic:replay-2",
+            "source_snapshot": "542cf92351122d270ab333a2720c86e89c471a227c809debadaa92ab0b60b31d",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "round": 2,
+              "snapshot": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+              "sum_mm": 60
+            }
+          },
+          {
+            "release_id": "synthetic:replay-3",
+            "source_snapshot": "b364e1895df576346ba8101d2667b78d0bc343aca8078e01e8e653e803dcf9d1",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "85d4b67ef8cc2d77e0fd2bd8a4de68b7af2e6720d7ad961c5c7723f1609c2acb",
+              "round": 3,
+              "snapshot": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+              "sum_mm": 90
+            }
+          },
+          {
+            "release_id": "synthetic:replay-4",
+            "source_snapshot": "eb0d8253f6b39b4b2022c327579fcac1910b5223677aa73442d5a085b1ac5daa",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                2,
+                1
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              12
+            ],
+            "watermark_lag_ticks": 8,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+              "round": 4,
+              "snapshot": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+              "sum_mm": 70
+            }
+          }
+        ],
+        "redeliveries": [
+          {
+            "count": 2,
+            "disclosure": "exact-synthetic-output-explicitly-unprotected",
+            "parent": "genesis",
+            "round": 1,
+            "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "sum_mm": 30
+          }
+        ],
+        "final": {
+          "head": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+          "round": 4,
+          "watermark": 12,
+          "accepted_event_versions": 5,
+          "reserved_release_count": 4,
+          "accounted_release_count": 4,
+          "roster": [
+            "synthetic:A",
+            "synthetic:B",
+            "synthetic:C"
+          ],
+          "observer_ledger": {
+            "observer": "synthetic:stream-observer",
+            "events": 4,
+            "epsilon": "0",
+            "delta": "0",
+            "separate_crypto_kappa": "0",
+            "unprotected_transcript": true,
+            "root": "26c5423880799cd9e10dec041862a8152b6390d9a0a8b6d201711f16d09bd4ac",
+            "assurance": "synthetic declared-contract accounting only; no deployed DP guarantee"
+          },
+          "trust": "local SQLite/journal/clock/authority; no malicious joint rollback resistance"
+        },
+        "correction_delay_ticks": 18
+      }
+    },
+    {
+      "id": "correction-before-late-arrival",
+      "before_bootstrap": [],
+      "bootstrap": [
+        "a1",
+        "b1"
+      ],
+      "operations": [
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-1"
+        },
+        {
+          "op": "ingest",
+          "event": "a2",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-2"
+        },
+        {
+          "op": "ingest",
+          "event": "c1",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 10,
+          "parent": "head",
+          "release_id": "synthetic:replay-3"
+        },
+        {
+          "op": "ingest",
+          "event": "b2-delete",
+          "allow_closed_revision": true
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "head",
+          "release_id": "synthetic:replay-4"
+        },
+        {
+          "op": "ingest",
+          "event": "a2-conflict",
+          "allow_closed_revision": true,
+          "expect_error": "changed-event-without-new-version"
+        },
+        {
+          "op": "reserve",
+          "snapshot": "head",
+          "release_id": "synthetic:double",
+          "expect_error": "snapshot-already-has-an-authorized-release-slot"
+        },
+        {
+          "op": "advance_release",
+          "watermark": 12,
+          "parent": "initial",
+          "release_id": "synthetic:stale",
+          "expect_error": "stale-parent-or-watermark-rollback"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "redeliver",
+          "release_id": "synthetic:replay-1"
+        }
+      ],
+      "expected": {
+        "id": "correction-before-late-arrival",
+        "outcomes": [
+          {
+            "index": 0,
+            "op": "ingest",
+            "event": "a1",
+            "result": "0e70cdacd7a20d0a961eab214bbba6ed9171d86270924f899f78c494eb64e449",
+            "accepted_event_versions": 1,
+            "observer_events": 0
+          },
+          {
+            "index": 1,
+            "op": "ingest",
+            "event": "b1",
+            "result": "070898a43719d4ce02506f834c5c4b307e6f351e060f1a13d9acc38669ca7854",
+            "accepted_event_versions": 2,
+            "observer_events": 0
+          },
+          {
+            "index": 2,
+            "op": "advance_release",
+            "result": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "accepted_event_versions": 2,
+            "observer_events": 1
+          },
+          {
+            "index": 3,
+            "op": "ingest",
+            "event": "a2",
+            "result": "1b73e11695c47ba70f4d893b72e7ac00ba58b9a264f4c370dba49b6e15c36fb4",
+            "accepted_event_versions": 3,
+            "observer_events": 1
+          },
+          {
+            "index": 4,
+            "op": "advance_release",
+            "result": "c05ebf3a13defba80fa3327d1208a38f8ab84cb230a3ca36e5f1a6ba4774861e",
+            "accepted_event_versions": 3,
+            "observer_events": 2
+          },
+          {
+            "index": 5,
+            "op": "ingest",
+            "event": "c1",
+            "result": "18a7e9e57665dbd054a78b2a69fc5dbacc09e71e6c8de9546b2cad7eb7e08cf8",
+            "accepted_event_versions": 4,
+            "observer_events": 2
+          },
+          {
+            "index": 6,
+            "op": "advance_release",
+            "result": "14396e3c3a3878363390f045a6da68150b692aa13054e515b992a1dc53a0c8ea",
+            "accepted_event_versions": 4,
+            "observer_events": 3
+          },
+          {
+            "index": 7,
+            "op": "ingest",
+            "event": "b2-delete",
+            "result": "3181dbd9403fad11c49a857e14c9bbefef2df659054a99cd52267034cbfe0f47",
+            "accepted_event_versions": 5,
+            "observer_events": 3
+          },
+          {
+            "index": 8,
+            "op": "advance_release",
+            "result": "5016c72b14be4d7247bc6557346cd19a4a335902c82942b533723163462c8e08",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 9,
+            "op": "ingest",
+            "event": "a2-conflict",
+            "error": "changed-event-without-new-version",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 10,
+            "op": "reserve",
+            "error": "snapshot-already-has-an-authorized-release-slot",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 11,
+            "op": "advance_release",
+            "error": "stale-parent-or-watermark-rollback",
+            "state_unchanged": true,
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 12,
+            "op": "restart",
+            "result": "same-head-roster-lineage-observer-history",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          },
+          {
+            "index": 13,
+            "op": "redeliver",
+            "result": "identical-cached-payload-no-new-observation",
+            "accepted_event_versions": 5,
+            "observer_events": 4
+          }
+        ],
+        "snapshots": [
+          {
+            "release_id": "synthetic:replay-1",
+            "source_snapshot": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                1,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "genesis",
+              "round": 1,
+              "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "sum_mm": 30
+            }
+          },
+          {
+            "release_id": "synthetic:replay-2",
+            "source_snapshot": "97172f9a7e8a2074ae2849466b407d9cb922ca1b0c711f0ef916d8af5189fb79",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+              "round": 2,
+              "snapshot": "c05ebf3a13defba80fa3327d1208a38f8ab84cb230a3ca36e5f1a6ba4774861e",
+              "sum_mm": 60
+            }
+          },
+          {
+            "release_id": "synthetic:replay-3",
+            "source_snapshot": "b364e1895df576346ba8101d2667b78d0bc343aca8078e01e8e653e803dcf9d1",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                1,
+                0
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              10
+            ],
+            "watermark_lag_ticks": 10,
+            "payload": {
+              "count": 3,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "c05ebf3a13defba80fa3327d1208a38f8ab84cb230a3ca36e5f1a6ba4774861e",
+              "round": 3,
+              "snapshot": "14396e3c3a3878363390f045a6da68150b692aa13054e515b992a1dc53a0c8ea",
+              "sum_mm": 90
+            }
+          },
+          {
+            "release_id": "synthetic:replay-4",
+            "source_snapshot": "eb0d8253f6b39b4b2022c327579fcac1910b5223677aa73442d5a085b1ac5daa",
+            "active_versions": [
+              [
+                "synthetic:e0",
+                2,
+                0
+              ],
+              [
+                "synthetic:e1",
+                2,
+                1
+              ],
+              [
+                "synthetic:e2",
+                1,
+                0
+              ]
+            ],
+            "window": [
+              0,
+              12
+            ],
+            "watermark_lag_ticks": 8,
+            "payload": {
+              "count": 2,
+              "disclosure": "exact-synthetic-output-explicitly-unprotected",
+              "parent": "14396e3c3a3878363390f045a6da68150b692aa13054e515b992a1dc53a0c8ea",
+              "round": 4,
+              "snapshot": "5016c72b14be4d7247bc6557346cd19a4a335902c82942b533723163462c8e08",
+              "sum_mm": 70
+            }
+          }
+        ],
+        "redeliveries": [
+          {
+            "count": 2,
+            "disclosure": "exact-synthetic-output-explicitly-unprotected",
+            "parent": "genesis",
+            "round": 1,
+            "snapshot": "b569080866bfc899571d21916d825822369973c854dd9318aaf3e0ececbf0c83",
+            "sum_mm": 30
+          }
+        ],
+        "final": {
+          "head": "5016c72b14be4d7247bc6557346cd19a4a335902c82942b533723163462c8e08",
+          "round": 4,
+          "watermark": 12,
+          "accepted_event_versions": 5,
+          "reserved_release_count": 4,
+          "accounted_release_count": 4,
+          "roster": [
+            "synthetic:A",
+            "synthetic:B",
+            "synthetic:C"
+          ],
+          "observer_ledger": {
+            "observer": "synthetic:stream-observer",
+            "events": 4,
+            "epsilon": "0",
+            "delta": "0",
+            "separate_crypto_kappa": "0",
+            "unprotected_transcript": true,
+            "root": "3122f29092148c70c6d00cef92fd75cf1cae7f5e4f4ca3674425540845183d44",
+            "assurance": "synthetic declared-contract accounting only; no deployed DP guarantee"
+          },
+          "trust": "local SQLite/journal/clock/authority; no malicious joint rollback resistance"
+        },
+        "correction_delay_ticks": 18
+      }
+    }
+  ]
+}
