@@ -136,8 +136,19 @@ class DataOutcomeTests(unittest.TestCase):
         result = valuation_examples()
         self.assertEqual(result["allocation"], {"A": "13/30", "B": "1/3", "C": "2/15"})
         self.assertEqual(sum(map(F, result["allocation"].values())), F(9, 10))
+        eta, bound = F(result["uniform_eta"]), F(result["allocation_error_bound"])
+        self.assertEqual(bound, 2 * eta)
+        errors = {player: F(value) for player, value in result["observed_reference_errors"].items()}
+        self.assertEqual(errors, {"A": F(1, 60), "B": F(1, 300), "C": F(1, 300)})
+        # This existing normalized fixture exceeds eta; an eta-only bound is insufficient.
+        self.assertGreater(max(errors.values()), eta)
+        self.assertLessEqual(max(errors.values()), bound)
         self.assertEqual(result["original_entity_allocation"], "1/2")
         self.assertEqual(result["cloned_entity_allocation"], "2/3")
+        self.assertEqual(
+            F(result["cloned_entity_allocation"]) - F(result["original_entity_allocation"]),
+            F(1, 6),
+        )
         self.assertEqual(result["payments_executed"], 0)
         with self.assertRaises(ValueError):
             coalitions(("same", "same"))

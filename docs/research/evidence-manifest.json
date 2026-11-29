@@ -344,7 +344,7 @@
     },
     {
       "path": "tests/test_data_outcomes.py",
-      "sha256": "01adbd88596e02a6cb3d5ca039c56c9c25cc566742ff097c218940570d7bfaa1"
+      "sha256": "c8e3bf0051e242a381dea2ac17b4a4d6de57ef2b59fff8d1a00ac1b6d30dc5e9"
     },
     {
       "path": "tests/test_m4_contracts.py",
