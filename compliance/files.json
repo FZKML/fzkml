@@ -5965,6 +5965,24 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "evidence/s02/snapshot-replay-v1/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original deterministic public synthetic snapshot replay observations and reconciliation; trusted-reference limitations retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/snapshot-replay-v1/result.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original deterministic public synthetic snapshot replay observations and reconciliation; trusted-reference limitations retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
