@@ -25,6 +25,7 @@ from specifications.data_outcomes.reference import (
     coalitions,
     removal,
     shapley,
+    solve,
     statistics,
     surrogate_bound,
     valuation_examples,
@@ -46,6 +47,30 @@ class DataOutcomeTests(unittest.TestCase):
         self.assertEqual(result["new"], (F(0), F(1, 2)))
         self.assertEqual((result["matrix"], result["rhs"]), statistics((rows[1],), F(1)))
         self.assertEqual(result["new_residual_squared"], 0)
+
+    def test_retained_recompute_prediction_diagnostic(self) -> None:
+        # Reuse the original three-row fixture after removing c; no held-out claim.
+        case = removal_examples()["original_perturbation_reference"]
+        retained = (Row("a", (F(1), F(0)), F(1)), Row("b", (F(0), F(1)), F(2)))
+        matrix, rhs = statistics(retained, F(1))
+        recomputed = solve(matrix, rhs)
+        updated = (F(case["new"][0]), F(case["new"][1]))
+        stale = (F(case["old"][0]), F(case["old"][1]))
+        self.assertEqual(case["retained"], [row.identity for row in retained])
+        self.assertEqual(updated, recomputed)
+
+        def predictions(model: tuple[F, F]) -> tuple[F, ...]:
+            return tuple(row.x[0] * model[0] + row.x[1] * model[1] for row in retained)
+
+        baseline, actual, old = predictions(recomputed), predictions(updated), predictions(stale)
+        self.assertEqual(baseline, (F(1, 2), F(1)))
+        self.assertEqual(old, (F(7, 8), F(11, 8)))
+        recompute_mse = sum((a - b) ** 2 for a, b in zip(actual, baseline, strict=True)) / 2
+        stale_mse = sum((a - b) ** 2 for a, b in zip(old, baseline, strict=True)) / 2
+        self.assertEqual(recompute_mse, 0)
+        self.assertEqual(stale_mse, F(9, 64))
+        # Agreement with retraining is not zero prediction or physical-copy erasure.
+        self.assertNotEqual(actual, (F(0), F(0)))
 
     def test_residual_parameter_bound_and_nontrivial_perturbation(self) -> None:
         result = removal_examples()
