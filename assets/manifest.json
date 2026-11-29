@@ -231,6 +231,42 @@
         "date": "2026-11-25",
         "decision": "Original Apache-2.0 fixture provenance only; no independent scientific correctness, security, privacy or publication-policy approval."
       }
+    },
+    {
+      "id": "s02-snapshot-stream-replay-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic Python replay; existing PR132 arithmetic/reference only",
+      "version": "s02-snapshot-replay-1.0.0",
+      "path": "tests/vectors/synthetic/snapshot-stream-replay-v1.json",
+      "sha256": "2a887e567df73eee306b7c82870b83942285de81a3fde2361135c6bfed679d29",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original literal rows/event order and Python-derived snapshot/release goldens; no manuscript values or private data.",
+      "intended_use": "Bounded conformance/replay fixture for issues97/99 and Session01 CI-22; not a proof/privacy guarantee.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "scripts/generate_s02_replay.py; independent hand arithmetic expectations and existing PR132 retained state IDs checked",
+        "configuration": {
+          "seed": "none; fixed literal public synthetic events",
+          "cases": 4,
+          "max_actions_per_case": 32
+        }
+      },
+      "source_inputs": "Existing same-repository data_lineage/streaming_data/ledger file hashes pinned to PR132; original a1,b1,c1,a2,b2-delete event trace.",
+      "review": {
+        "status": "approved",
+        "reviewer": "Codex Session02 (original synthetic fixture terms/integrity only)",
+        "date": "2026-11-29",
+        "decision": "Apache-2.0 original software/math serialization, no external weights/data or manuscript prose. Only previously authorized contributor sign-off is used for this continuation; independent mathematical/security review remains open."
+      }
     }
   ]
 }
