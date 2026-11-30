@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+paths=(python/fzkml_math/snapshot_replay.py scripts/generate_s02_replay.py scripts/replay_s02_snapshot.py tests/test_s02_replay.py)
+uv run --locked ruff check "${paths[@]}"
+uv run --locked ruff format --check "${paths[@]}"
+MYPYPATH=src uv run --locked mypy "${paths[@]}"
+PYTHONPATH=.:src uv run --locked python scripts/generate_s02_replay.py --check
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s02_replay.py -v
+mkdir -p .tools
+replay_dir=$(mktemp -d .tools/snapshot-replay.XXXXXX)
+PYTHONPATH=.:src uv run --locked python scripts/replay_s02_snapshot.py --output "$replay_dir/result.json"
