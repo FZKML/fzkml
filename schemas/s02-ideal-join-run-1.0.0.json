@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/s02-ideal-join-run-1.0.0.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "classification",
+    "source_commit",
+    "source_dirty",
+    "digests",
+    "result"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "s02-ideal-join-run-1.0.0"
+    },
+    "classification": {
+      "const": "ideal-plaintext-reference"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "source_dirty": {
+      "type": "boolean"
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "checks",
+        "catalogs",
+        "PSI_status",
+        "DP_guarantee"
+      ],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "PSI_status": {
+          "const": "not-implemented"
+        },
+        "DP_guarantee": {
+          "const": false
+        }
+      }
+    }
+  }
+}
