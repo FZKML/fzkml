@@ -93,15 +93,19 @@ semantic leakage, transformed canaries, model extraction or privacy.
 ## #119 · Outcome comparisons
 
 Seeds 17, 23 and 41 produce fixed original three-client training examples
-under fzknum-1.0.0. The local-only baseline is the first client's native
-update. Ordinary federated evaluates the full-state weighted aggregate.
+under fzknum-1.0.0. The local-only baseline computes the first client's
+update using the exact reference arithmetic. Ordinary federated evaluates
+the full-state weighted aggregate.
 The transparent proof-backed arm proves the same canonical input on CPU,
 with the existing `fzkml-contract smoke` command. Native output must agree
 with the independent exact rational calculation. All supported arms use
 the same four entity-disjoint evaluation records, same RNE prediction and
-same absolute-error denominator. Raw errors and counts are retained for
-groups A and B. Timings include process launch; the proof time also includes
-fresh setup. The release pilot has no accelerated hardware dependencies.
+same absolute-error denominator. Each supported arm records the digest of
+its evaluation records and rule, and the report retains raw error sums and
+counts for groups A and B at every seed. CI rejects mismatched splits, missing
+seed rows, and incomplete subgroup metrics before emitting the report. The
+evaluation and proof timings include process launch, and the proof timing
+also includes fresh setup. The pilot has no accelerated hardware dependencies.
 
 A controlled label mutation changes the model outcome. A modeled timeout
 drops one predeclared seed and changes the group B survivor-only error.
