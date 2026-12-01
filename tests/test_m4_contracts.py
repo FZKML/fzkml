@@ -29,15 +29,55 @@ from specifications.m4.run import ROOT, memory_case, observations, validate_obse
 
 class M4ContractsTests(unittest.TestCase):
     def test_memory_strategies_bind_one_statement(self) -> None:
-        rows = [memory_case(64, mode) for mode in ("ram", "recompute", "external-memory")]
-        self.assertEqual(len({r["statement_sha256"] for r in rows}), 1)
-        self.assertEqual(len({r["witness_sha256"] for r in rows}), 1)
-        self.assertEqual(rows[1]["compute_generated_records"], 128)
-        self.assertEqual(rows[2]["application_file_read_bytes"], 512)
-        self.assertEqual(rows[2]["application_file_write_bytes"], 512)
-        self.assertTrue(all(r["proof_outcome"] == "not-run" for r in rows))
+        for n in (64, 256, 1024):
+            rows = [memory_case(n, mode) for mode in ("ram", "recompute", "external-memory")]
+            with self.subTest(n=n):
+                self.assertEqual(len({r["statement_sha256"] for r in rows}), 1)
+                self.assertEqual(len({r["witness_sha256"] for r in rows}), 1)
+                self.assertEqual([r["prepare_generated_records"] for r in rows], [n] * 3)
+                self.assertEqual([r["compute_generated_records"] for r in rows], [n, 2 * n, n])
+                for i, row in enumerate(rows):
+                    for field in (
+                        "application_file_read_bytes",
+                        "application_file_write_bytes",
+                        "temporary_file_bytes_peak",
+                    ):
+                        self.assertEqual(row[field], n * 8 if i == 2 else 0)
+                    for field in (
+                        "peak_process_rss_bytes",
+                        "peak_vram_bytes",
+                        "prove_seconds",
+                        "verify_seconds",
+                    ):
+                        self.assertIsNone(row[field])
+                    self.assertEqual(row["proof_outcome"], "not-run")
         with self.assertRaises(ValueError):
             memory_case(1000000, "ram")
+
+    def test_checkpoint_resume_matches_uninterrupted_reference(self) -> None:
+        bound = {
+            "n": 64,
+            "checkpoint_version": "synthetic-prefix-v1",
+            "program": "indexed-word-v1",
+            "parameters": "seed17-u64-le",
+            "witness": hashlib.sha256(b"".join(word(i) for i in range(64))).hexdigest(),
+            "statement": "same-witness-hash",
+            "randomness": "deterministic-no-challenge-adaptation",
+            "transcript_position": 32,
+        }
+        prefix = b"".join(word(i) for i in range(32))
+        record = checkpoint(bound, 1, 32, prefix)
+        check_checkpoint(record, bound, 1, 32, prefix)
+        restored = hashlib.sha256(prefix)
+        for i in range(32, 64):
+            restored.update(word(i))
+        self.assertEqual(restored.hexdigest(), bound["witness"])
+        for field in bound:
+            if field == "n":
+                continue
+            changed = dict(bound, **{field: "changed"})
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "binding-or-replay"):
+                check_checkpoint(record, changed, 1, 32, prefix)
 
     def test_checkpoint_replay_context_and_truncation(self) -> None:
         bound = {"n": 64, "statement": "original", "transcript_position": 32}
@@ -153,6 +193,27 @@ class M4ContractsTests(unittest.TestCase):
                 bad["children"].reverse()
             with self.assertRaises(ValueError):
                 check_certificate_structure(bad, context())
+
+    def test_certificate_preserves_history_and_public_scope(self) -> None:
+        expected, tree = context(), certificate()
+        original = copy.deepcopy(tree)
+        result = check_certificate_structure(tree, expected)
+        self.assertEqual(
+            (result["sum"], result["weight"], result["depth"], result["leaves"]), (10, 4, 2, 4)
+        )
+        self.assertEqual(tree, original)
+        self.assertEqual(result["proof_backend"], "not-integrated")
+        self.assertEqual(result["zero_knowledge"], "not-established")
+        for field in expected:
+            if field == "roster":
+                continue  # Existing duplicate/omission/weight/order fixtures cover roster policy.
+            bad = copy.deepcopy(tree)
+            bad["children"][1]["children"][1]["context"][field] = "changed"
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(ValueError, "disconnected-state"),
+            ):
+                check_certificate_structure(bad, expected)
 
     def test_hierarchy_global_cohort_and_views(self) -> None:
         roster = [f"c{i}" for i in range(12)]
