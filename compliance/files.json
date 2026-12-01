@@ -5848,6 +5848,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "docs/model-certificate-followup.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering evidence summary and digest inventory from the retained local public-synthetic model runs. Raw scientific candidates remain local; contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

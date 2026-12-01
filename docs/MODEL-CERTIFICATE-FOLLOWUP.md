@@ -137,8 +137,33 @@ the native producer. Keep logs and raw scientific candidates local until the
 existing digest-bound publication review/policy authorizes their distribution.
 No automatic upload or approved producer/publication policy is created.
 
-The clean run's source/outcome and artifact inventory will be recorded after
-execution. PR diagnostics are not archival release evidence. Per RELEASING.md,
+The clean run passed at **`8753e58332fd5f65db9584b4d6b9350a4bb5969a`**.
+The fixture is `model-capacity-1.0.0`, SHA256
+`0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584`.
+Both genuine proofs and all 15/13 negatives passed. Their semantic outputs match
+#87's recorded run, while both fresh keys and proof bytes differ. The selected
+manifest/result copies match the verification inventory's exact byte digests.
+A separate missing-uv probe exits 1 with `UNREPRODUCIBLE phase=tools`, identifying
+`uv 0.9.11` as the missing dependency; it does not create a passing manifest.
+
+The actual local review bundles are `reports/ordered/86/`, `87/`, `88/`, and
+`43/`. Their file inventories, recorded source SHAs, semantic outputs and proof
+identifiers are in [model-certificate-followup.json](model-certificate-followup.json).
+Those paths explicitly denote local files, not GitHub artifact URLs. Raw timing,
+proof payloads and logs remain local and unapproved for scientific publication.
+No independent review or policy approval is inferred.
+
+To check the retained clean bundle again with the pinned tools on PATH:
+
+```sh
+cd reports/ordered/43/source
+UV_PROJECT_ENVIRONMENT=../environment PYTHONPATH=src uv run --locked python -m fzkml_models.reproduction --manifest ../manifest.json --results ../results.json
+```
+
+For a new run, check out the source SHA above and invoke `./scripts/reproduce-models`
+with a new destination. The no-argument default retains the same files under
+`reports/model-clean/`.
+ PR diagnostics are not archival release evidence. Per RELEASING.md,
 approved evidence must be copied to a selected protected-tag release archive for
 the lifetime of the published claim. That maintainer approval/tag/archive,
 external mirror/retrieval verification and independent review remain pending.

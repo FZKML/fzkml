@@ -1,0 +1,260 @@
+{
+  "fresh_reproduction_comparison": {
+    "byte_identity_not_required": true,
+    "fresh_keys_and_proof_bytes_differ": true,
+    "fresh_source": "8753e58332fd5f65db9584b4d6b9350a4bb5969a",
+    "prior_source": "7bcf9523c3ff60684db3c16bb049f03cd3b90b04",
+    "semantic_outputs_and_negative_counts_match": true
+  },
+  "independent_review": "pending",
+  "missing_dependency_probe": {
+    "artifacts": [
+      {
+        "local_path": "reports/ordered/43-missing-uv/status.txt",
+        "sha256": "b42078b740d7d998bc5604d77e68ac190c5b937eeed79b83a68273aba05c26bb"
+      },
+      {
+        "local_path": "reports/ordered/43-missing-uv/reproduction.log",
+        "sha256": "32de661ea94c908d0bbb12ad0d8912a13dce83fccc81c13166771b5f61836298"
+      }
+    ],
+    "classification": "expected-negative-reproduction-check",
+    "command_exit": 1,
+    "dependency": "uv 0.9.11",
+    "source_commit": "8753e58332fd5f65db9584b4d6b9350a4bb5969a",
+    "status": "UNREPRODUCIBLE phase=tools"
+  },
+  "publication_review": {
+    "approved": false
+  },
+  "retention": "Raw bundles/logs local under reports/ordered; protected tagged archive and publication authorization pending.",
+  "source_registry": "unchanged",
+  "tasks": [
+    {
+      "artifacts": [
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 22037,
+          "local_path": "reports/ordered/86/manifest.json",
+          "sha256": "73f147d16f5e9aa32065f301c12ecaae07112c37702e059afc789ce1193c4d34"
+        },
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 7981,
+          "local_path": "reports/ordered/86/results.json",
+          "sha256": "ad15b198d51f342d468f5918a36a7a045adcd890183501568a2e8a06c01a64a3"
+        },
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 1138,
+          "local_path": "reports/ordered/86/reference.json",
+          "sha256": "751d9bab8a5a5990ba0589bb8c831a5eee0ce4aa73bfe302980f6d5205e672d1"
+        }
+      ],
+      "commands": [
+        "./scripts/models --repetitions 1",
+        "PYTHONPATH=src:tests uv run --locked python -m unittest test_models.RidgeTests -v"
+      ],
+      "fixture_digest": "0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584",
+      "issue": 86,
+      "proofs": [
+        {
+          "constraints": 75818,
+          "key_digest": "f9a4153978638e30f3bb34d1f781e1d654c1e7b9575a4cca7a0164360a0d9615",
+          "negatives_rejected": 15,
+          "outputs": [
+            1,
+            0,
+            2,
+            2,
+            6,
+            1,
+            1,
+            2,
+            0,
+            0
+          ],
+          "parameters_digest": "db70c3c88016a817a6dbd9071fde8739e16f6ffe947b8e2b175a662b9b25f705",
+          "proof_bytes": 128,
+          "relation": "ridge-statistics-v1"
+        },
+        {
+          "constraints": 76231,
+          "key_digest": "ba7fbf0c2ab6dcb7e3a06dfb20a1a92ba7dbc6e700dd8a2f3e3af4c0cf387bbc",
+          "negatives_rejected": 13,
+          "outputs": [
+            2,
+            2,
+            2,
+            0,
+            2,
+            0,
+            9,
+            2
+          ],
+          "parameters_digest": "85721f3db263969b8a006038defd42224050b2254f800f7af3572a1c181ac5d8",
+          "proof_bytes": 128,
+          "relation": "fixed-factor-v1"
+        }
+      ],
+      "status": "completed-bounded-functional-conformance",
+      "tested_source_commit": "fdee1e167afb7fa59df9c244151ef05f65e6eb7a"
+    },
+    {
+      "artifacts": [
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 22026,
+          "local_path": "reports/ordered/87/manifest.json",
+          "sha256": "18d38036f89aa248084e58f0f7459f89c413093a5b078e6c78da602840a41335"
+        },
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 7980,
+          "local_path": "reports/ordered/87/results.json",
+          "sha256": "69fcffe796aac97b8fb3d79ff85843e7a0184306abd0192d161ee6fe72197f11"
+        },
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 1678,
+          "local_path": "reports/ordered/87/reference.json",
+          "sha256": "244835082b0e17ba151ea7a6db6e59fc279eadb9b2711edb86136b68f20e593a"
+        }
+      ],
+      "commands": [
+        "./scripts/models --repetitions 1",
+        "PYTHONPATH=src:tests uv run --locked python -m unittest test_models.AdapterTests -v"
+      ],
+      "fixture_digest": "0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584",
+      "issue": 87,
+      "proofs": [
+        {
+          "constraints": 75818,
+          "key_digest": "03284af46a3f7286755bded02027d616adbd0e2bbb6f05c5b06c28b201e1298f",
+          "negatives_rejected": 15,
+          "outputs": [
+            1,
+            0,
+            2,
+            2,
+            6,
+            1,
+            1,
+            2,
+            0,
+            0
+          ],
+          "parameters_digest": "d7cf7e8587486ea372794cf1fc362c548bec3315dc54cc5854d9be32065256d5",
+          "proof_bytes": 128,
+          "relation": "ridge-statistics-v1"
+        },
+        {
+          "constraints": 76231,
+          "key_digest": "57520b379434a1e8c9be2965ce3537c6addeddddc7870ab5899a96107c94e95b",
+          "negatives_rejected": 13,
+          "outputs": [
+            2,
+            2,
+            2,
+            0,
+            2,
+            0,
+            9,
+            2
+          ],
+          "parameters_digest": "403c9b0bb2c130db4d708638e5aedf91e5abba5f1781d794cc9d697965bb3f87",
+          "proof_bytes": 128,
+          "relation": "fixed-factor-v1"
+        }
+      ],
+      "status": "completed-bounded-functional-conformance",
+      "tested_source_commit": "7bcf9523c3ff60684db3c16bb049f03cd3b90b04"
+    },
+    {
+      "artifacts": [
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 2942,
+          "local_path": "reports/ordered/88/eligibility.json",
+          "sha256": "7ae58dfdfc7c1ac429e5245f0bcc6988efc0b280cd0c29f216dc7b62db352422"
+        }
+      ],
+      "commands": [
+        "PYTHONPATH=src:tests uv run --locked python -m unittest test_models.EligibilityTests -v"
+      ],
+      "issue": 88,
+      "missing_dependency": "Authenticated rank-to-common-basis/component mapping and proof binding masks, weights, initialization and hidden-state lineage; ComponentMessage has no rank or basis identity fields.",
+      "status": "reference-conformance-completed; genuine-heterogeneous-proof-unavailable",
+      "tested_source_commit": "be6a7835b6caae50eadbe1d70a08442a01951aa3"
+    },
+    {
+      "artifacts": [
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 22026,
+          "local_path": "reports/ordered/43/manifest.json",
+          "sha256": "3eaa33db3e28c66c8a286f6e54abbefc5210cce6e591da0914b51154e275d702"
+        },
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 7980,
+          "local_path": "reports/ordered/43/results.json",
+          "sha256": "64dd1f15c0c3e9094d51892f08590d3c3bf023938f5402fdd3319e42ac659342"
+        },
+        {
+          "availability": "local-review-only; not a repository artifact URL",
+          "bytes": 2028,
+          "local_path": "reports/ordered/43/verification.json",
+          "sha256": "4e1742f65f37e85120c79e2477ad7c6e2c7584a4647221486942588151d26067"
+        }
+      ],
+      "commands": [
+        "./scripts/reproduce-models"
+      ],
+      "fixture_digest": "0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584",
+      "issue": 43,
+      "proofs": [
+        {
+          "constraints": 75818,
+          "key_digest": "b3afc8fee19f420f95524c745ff3b2253cd8c94bb4ce567a34d24c8ca6f8256a",
+          "negatives_rejected": 15,
+          "outputs": [
+            1,
+            0,
+            2,
+            2,
+            6,
+            1,
+            1,
+            2,
+            0,
+            0
+          ],
+          "parameters_digest": "5eba6eefeb691bd5df3eb7e292b9e0138499202bd37481dc5b33fff912676e7a",
+          "proof_bytes": 128,
+          "relation": "ridge-statistics-v1"
+        },
+        {
+          "constraints": 76231,
+          "key_digest": "e1570c50a580527e513bce5e741929d022474eec5c062bb5840d70609b99d012",
+          "negatives_rejected": 13,
+          "outputs": [
+            2,
+            2,
+            2,
+            0,
+            2,
+            0,
+            9,
+            2
+          ],
+          "parameters_digest": "4fd66253c75df90a473b0ef429842528abd7b858963b88ab38bbd8acbc39c436",
+          "proof_bytes": 128,
+          "relation": "fixed-factor-v1"
+        }
+      ],
+      "status": "completed-bounded-functional-conformance",
+      "tested_source_commit": "8753e58332fd5f65db9584b4d6b9350a4bb5969a"
+    }
+  ]
+}
