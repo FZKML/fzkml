@@ -19,7 +19,7 @@ from workloads import neural, observations, robust
 ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENT = ROOT / "experiments/m5"
 BUILD = "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof"
-COMMAND = f"{BUILD} && python experiments/m5/run.py"
+COMMAND = f"{BUILD} && uv run --locked python experiments/m5/run.py"
 SOURCE_FILES = (
     "experiments/m5/contract-v1.json",
     "experiments/m5/workloads.py",
