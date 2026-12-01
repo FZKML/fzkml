@@ -124,13 +124,28 @@ key custody and distributed proving open. See [Groth's construction](https://epr
 | #92 | Execute a bounded majority preference, teacher/student cohort-logit transfer with clipping and a minimum cohort size, and a naive generator that emits a unique synthetic canary. | Real preference alignment and privacy calibration. The isolated canary test gives one observed leakage case. |
 | #93 | Run two binary worlds with identical marginals, opposite optimal predictors, a swapped alignment and an absent modality. Authorized exact paired truth tables score 2/2. The best deterministic marginal-only rule guarantees 1/2 over the two worlds. | Learned embeddings, negative sampling, retrieval quality at scale and a proof of paired training. |
 | #94 | Enforce a two-edge user cap in two synthetic silos with a declared item vocabulary, reject duplicate and unauthorized edges, and evaluate top-one recommendation for users absent from the training split. Item embeddings are fixed public inputs. | Trained embeddings, negative sampling, aggregation or neighborhood completeness proofs, and any user-, node- or edge-level privacy claim. |
-| #95 | Fit a seasonal profile to separate training entities and earlier event times, compare per-source horizon errors with persistence, and record actual host CPU time, serialized payload bytes and modeled invitation/completion/admission under a deadline and memory cap. | Physical edge measurements, network transport and control or safety guarantees. |
+| #95 | Fit a seasonal profile to separate training entities and earlier event times, compare per-source horizon errors with persistence, and replay two synthetic availability schedules. | Physical edge measurements, network transport and control or safety guarantees. |
 
 The paired evaluation uses held-out copies of the same finite synthetic worlds
 to evaluate identifiability. The recommendation support edge for each held-out
 user is distinct from its evaluation target. The forecast history and target
-windows are disjoint across cutoffs. The recording never treats modeled device
-budgets as measured hardware constraints.
+windows are disjoint across cutoffs.
+
+For #95, both schedules invite the same four evaluation clients and use the
+same seasonal fit and persistence baseline. Training uses ticks 0–7 from
+`tr0` and `tr1`. Evaluation uses ticks 8–17 on different clients, with
+cutoffs 11 and 15 and horizons 1 and 2. The forecast errors and host process
+CPU nanoseconds are measured once per client on the common split. The CPU
+timer covers scoring both forecasters and excludes fitting and transport.
+
+The original `staggered` schedule remains the top-level participation view.
+`intermittent` starts north later and south earlier, while coast is offline.
+The 12 ms deadline, compute delays, 4 ms network delay, and 48-byte minimum
+memory requirement are simulated. Each schedule records completion, on-time
+admission, and a missed deadline for any invited client without an admitted
+result. Late completions are counted separately from clients that never
+complete. Payload bytes describe local serialization without transport
+headers or a send. Neither schedule changes the training data or forecasts.
 
 ## Recorded CPU diagnostic
 

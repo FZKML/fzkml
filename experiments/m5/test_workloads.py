@@ -83,6 +83,33 @@ class WorkloadTests(unittest.TestCase):
         self.assertTrue(result["sources"]["south"]["completed"])
         self.assertFalse(result["sources"]["south"]["admitted"])
         self.assertLess(result["training_times"][1], result["test_times"][0])
+        comparison = result["availability_comparison"]
+        self.assertEqual(comparison["forecast_cutoffs"], [11, 15])
+        schedules = comparison["schedules"]
+        expected = {"staggered": (4, 3, 2, 2, 1), "intermittent": (4, 2, 1, 3, 1)}
+        self.assertEqual(set(schedules), set(expected))
+        for name, totals in expected.items():
+            schedule = schedules[name]
+            self.assertEqual(
+                tuple(
+                    schedule[key]
+                    for key in (
+                        "invited",
+                        "completed",
+                        "admitted",
+                        "missed_deadlines",
+                        "late_completions",
+                    )
+                ),
+                totals,
+            )
+            self.assertEqual(set(schedule["sources"]), set(result["sources"]))
+        intermittent = schedules["intermittent"]["sources"]
+        self.assertEqual(intermittent["north"]["modeled_completion_ms"], 15)
+        self.assertTrue(intermittent["north"]["missed_deadline"])
+        self.assertTrue(intermittent["south"]["admitted"])
+        self.assertIsNone(intermittent["coast"]["modeled_available_at_ms"])
+        self.assertFalse(intermittent["coast"]["completed"])
 
 
 if __name__ == "__main__":

@@ -316,13 +316,20 @@ def time_series() -> dict[str, Any]:
     }
     # Simulated deterministic service costs; actual host CPU time is recorded separately.
     devices = (
-        ("north", 0, 3, 64, 4),
-        ("south", 1, 5, 64, 5),
-        ("mountain", 4, 9, 32, 2),
-        ("coast", -2, 2, 64, 4),
+        ("north", 0, 3, 64),
+        ("south", 1, 5, 64),
+        ("mountain", 4, 9, 32),
+        ("coast", -2, 2, 64),
     )
+    availability: dict[str, dict[str, int | None]] = {
+        "staggered": {"north": 4, "south": 5, "mountain": 2, "coast": 4},
+        "intermittent": {"north": 8, "south": 2, "mountain": 2, "coast": None},
+    }
+    modeled_network_ms, modeled_min_memory_bytes, modeled_deadline_ms = 4, 48, 12
+    cutoffs = (11, 15)
+    schedules: dict[str, dict[str, Any]] = {name: {} for name in availability}
     outcomes: dict[str, Any] = {}
-    for entity, offset, compute_ms, memory_budget, available_at in devices:
+    for entity, offset, compute_ms, memory_budget in devices:
         assert entity not in train
         series = {t: waveform[t % 4] + offset for t in range(8, 18)}
         start = process_time_ns()
@@ -330,7 +337,7 @@ def time_series() -> dict[str, Any]:
         for horizon in (1, 2):
             # Every history window lives wholly in held-out times. Epochs
             # 11 and 15 keep history and target windows disjoint.
-            truth_times = [cutoff + horizon for cutoff in (11, 15)]
+            truth_times = [cutoff + horizon for cutoff in cutoffs]
             errors = [abs(profile[t % 4] - series[t]) for t in truth_times]
             persistence = [abs(series[t - horizon] - series[t]) for t in truth_times]
             forecasts[str(horizon)] = {
@@ -340,28 +347,64 @@ def time_series() -> dict[str, Any]:
         cpu_ns = max(1, process_time_ns() - start)
         # Serialize one bounded forecast and horizon. Nothing is sent.
         payload = pack("<qq", 1, int(profile[12 % 4]))
-        # The modeled network delay excludes any transport headers.
-        completion = available_at + compute_ms + 4
-        completed = memory_budget >= 48
-        admitted = completed and completion <= 12
+        for name, starts in availability.items():
+            available_at = starts[entity]
+            completion = (
+                available_at + compute_ms + modeled_network_ms
+                if available_at is not None and memory_budget >= modeled_min_memory_bytes
+                else None
+            )
+            completed = completion is not None
+            admitted = completion is not None and completion <= modeled_deadline_ms
+            schedules[name][entity] = {
+                "modeled_available_at_ms": available_at,
+                "modeled_completion_ms": completion,
+                "completed": completed,
+                "admitted": admitted,
+                "missed_deadline": not admitted,
+                "payload_bytes": len(payload) if completed else 0,
+            }
         outcomes[entity] = {
             "forecast_error": forecasts,
             "actual_host_cpu_ns": cpu_ns,
-            "modeled_completion_ms": completion if completed else None,
             "modeled_memory_budget_bytes": memory_budget,
-            "completed": completed,
-            "admitted": admitted,
-            "payload_bytes": len(payload) if completed else 0,
+            **{
+                key: schedules["staggered"][entity][key]
+                for key in ("modeled_completion_ms", "completed", "admitted", "payload_bytes")
+            },
         }
+    comparison = {
+        name: {
+            "invited": len(rows),
+            "completed": sum(row["completed"] for row in rows.values()),
+            "admitted": sum(row["admitted"] for row in rows.values()),
+            "missed_deadlines": sum(row["missed_deadline"] for row in rows.values()),
+            "late_completions": sum(
+                row["completed"] and row["missed_deadline"] for row in rows.values()
+            ),
+            "sources": rows,
+        }
+        for name, rows in schedules.items()
+    }
+    staggered = comparison["staggered"]
     return {
         "training_entities": sorted(train),
         "training_times": [0, 7],
         "test_times": [8, 17],
-        "invited": len(outcomes),
-        "completed": sum(result["completed"] for result in outcomes.values()),
-        "admitted": sum(result["admitted"] for result in outcomes.values()),
-        "modeled_deadline_ms": 12,
+        "invited": staggered["invited"],
+        "completed": staggered["completed"],
+        "admitted": staggered["admitted"],
+        "modeled_deadline_ms": modeled_deadline_ms,
         "sources": outcomes,
+        "availability_comparison": {
+            "forecast_cutoffs": list(cutoffs),
+            "modeled_network_ms": modeled_network_ms,
+            "modeled_min_memory_bytes": modeled_min_memory_bytes,
+            "modeled_compute_ms_by_source": {
+                entity: compute_ms for entity, _, compute_ms, _ in devices
+            },
+            "schedules": comparison,
+        },
         "proof_status": "not-run",
     }
 
