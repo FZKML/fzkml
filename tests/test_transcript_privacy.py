@@ -97,9 +97,20 @@ class GeometryTests(unittest.TestCase):
 
     def test_correlation_direction_matters(self) -> None:
         covariance = matrix([[1, F(1, 2)], [F(1, 2), 1]])
+        # Each observer sees just their coordinate of a fixed Gaussian pair.
+        # Pooling the releases preserves the cross term in the joint precision.
+        for i, shift in enumerate((1, -1)):
+            marginal = matrix([[covariance[i][i]]])
+            self.assertEqual(squared_separation(marginal, [shift]), 1)
         self.assertEqual(squared_separation(covariance, [1, 0]), F(4, 3))
         self.assertEqual(squared_separation(covariance, [1, 1]), F(4, 3))
         self.assertEqual(squared_separation(covariance, [1, -1]), 4)
+
+        # A coalition seeing release 0 and the noise in coordinate 1 has
+        # joint shift (1, 0). Conditioning on that noise leaves variance 3/4.
+        residual = conditional_covariance(covariance, [0], [1])
+        self.assertEqual(residual, matrix([[F(3, 4)]]))
+        self.assertEqual(squared_separation(residual, [1]), F(4, 3))
 
     def test_coalition_conditioning(self) -> None:
         self.assertEqual(conditional_covariance(matrix([[2, 1], [1, 1]]), [0], [1]), matrix([[1]]))
