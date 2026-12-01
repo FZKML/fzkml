@@ -6,6 +6,8 @@ import sys
 import unittest
 from fractions import Fraction as Q
 
+from jsonschema import Draft202012Validator
+
 from fzkml_ci.validate import ROOT, load
 from fzkml_models import queue_recovery as qr
 
@@ -59,3 +61,8 @@ class QueueRecoveryTests(unittest.TestCase):
         self.assertTrue(run["conflicting_retry_rejected"])
         self.assertTrue(run["context_drift_rejected"])
         self.assertGreater(run["recovery_wall_seconds"], run["authority_checks_seconds"])
+        schema = load(ROOT / qr.SCHEMA)["properties"]["recovery_runs"]["items"]
+        record = dict(run, repetition=0)
+        self.assertTrue(Draft202012Validator(schema).is_valid(record))
+        record["receipt"] = record["receipt"].removeprefix("sha256:")
+        self.assertFalse(Draft202012Validator(schema).is_valid(record))

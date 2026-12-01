@@ -580,7 +580,7 @@
           },
           "receipt": {
             "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
+            "pattern": "^sha256:[0-9a-f]{64}$"
           },
           "released_sum": {
             "const": 5
