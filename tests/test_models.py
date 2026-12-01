@@ -31,6 +31,29 @@ def policy() -> ad.FixedFactor:
 
 
 class RidgeTests(unittest.TestCase):
+    def test_small_regularizer_in_zero_curvature_direction_has_tight_residual_cutoff(self) -> None:
+        # One row leaves one feature direction at exactly zero curvature.
+        stats = rd.statistics(m([[0, 1]]), m([[1]]), (Q(1),), ("conditioning-1",))
+        regularizer = Q(1, 2**20)
+        self.assertEqual((1 + regularizer) / regularizer, 1_048_577)
+        optimum = rd.fit(stats, regularizer)
+        self.assertEqual(optimum, m([[0], [Q(2**20, 2**20 + 1)]]))
+        candidate = add(optimum, m([[1], [0]]))
+        cert = rd.certificate(stats, candidate, regularizer)
+        self.assertEqual(cert.residual, m([[regularizer], [0]]))
+        self.assertEqual(cert.residual_squared, Q(1, 2**40))
+        bounds = rd.verify(stats, candidate, cert, cert.residual_squared, stats.id, regularizer)
+        self.assertEqual(bounds["parameter_error_squared_bound"], 1)
+        gap = rd.objective(stats, candidate, regularizer) - rd.objective(
+            stats, optimum, regularizer
+        )
+        self.assertEqual(gap, regularizer / 2)
+        self.assertEqual(bounds["excess_objective_bound"], gap)
+        with self.assertRaisesRegex(ValueError, "residual-hard-bound"):
+            rd.verify(
+                stats, candidate, cert, cert.residual_squared - Q(1, 2**80), stats.id, regularizer
+            )
+
     def test_independent_hand_solution_and_absolute_objective(self) -> None:
         stats = ridge_fixture()
         self.assertEqual(stats.s, m([[1, 0], [0, 2]]))
