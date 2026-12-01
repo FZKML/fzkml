@@ -136,6 +136,8 @@
       ],
       "required_tests": [
         "test_hierarchy_global_cohort_and_views",
+        "test_route_changes_preserve_cohort_sum_and_global_threshold",
+        "test_relay_unavailability_aborts_without_cohort_shrink",
         "test_subgroup_outputs_expose_extra_information"
       ]
     }

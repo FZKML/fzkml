@@ -1483,6 +1483,15 @@
       ],
       "notice_files": []
     },
+    "specifications/m4/topology-fixtures-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/protocol-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
