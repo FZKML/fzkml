@@ -1,6 +1,6 @@
 # Claim evidence metadata preview
 
-Input snapshot: `1a8192fb1552ae4e124ef305841e81f540079d43`. Generator: `uncommitted`.
+Input snapshot: `1a8192fb1552ae4e124ef305841e81f540079d43`. Generator: `29f6f412bd2602b7864e72ccb7f9963f1b83112a`.
 Historical metadata only; authored status is not a new execution or independent review.
 Private manuscript text and URLs are excluded. No canonical book is edited.
 
