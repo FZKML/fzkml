@@ -5875,6 +5875,42 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-01/proof-bundle.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-01/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-02/proof-bundle.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-02/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

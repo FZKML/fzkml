@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import sys
 import unittest
 from fractions import Fraction as Q
@@ -13,6 +14,50 @@ from fzkml_models import queue_recovery as qr
 
 
 class QueueRecoveryTests(unittest.TestCase):
+    def test_committed_measurements_and_failed_attempt_remain_distinct(self) -> None:
+        base = ROOT / "assets/public/queue-recovery-84"
+        completed = load(base / "attempt-02/run.json")
+        qr.validate(completed, (base / "attempt-02/proof-bundle.json").read_bytes())
+        self.assertEqual(completed["source"]["sha"], "8eeb3ed371f7dd34df1fb02731c74c741cf3a393")
+        failed = load(base / "attempt-01/run.json")
+        self.assertEqual(failed["status"], "failed")
+        self.assertEqual(failed["failure"], "Invalid: queue-recovery-schema")
+        with self.assertRaisesRegex(ValueError, "study-incomplete"):
+            qr.validate(failed, (base / "attempt-01/proof-bundle.json").read_bytes())
+
+    def test_censored_failed_duplicated_or_forged_measurements_reject(self) -> None:
+        base = ROOT / "assets/public/queue-recovery-84/attempt-02"
+        original = load(base / "run.json")
+        payload = (base / "proof-bundle.json").read_bytes()
+        mutations = []
+        bad = copy.deepcopy(original)
+        bad["cpu_runs"][0]["jobs"].pop()
+        mutations.append(bad)
+        bad = copy.deepcopy(original)
+        late = next(r for r in bad["cpu_runs"][0]["jobs"] if r["deadline_missed"])
+        late["deadline_missed"] = False
+        mutations.append(bad)
+        bad = copy.deepcopy(original)
+        bad["cpu_runs"][1] = bad["cpu_runs"][0]
+        mutations.append(bad)
+        bad = copy.deepcopy(original)
+        bad["cpu_runs"][0]["summary"]["peak_queue_depth"] = 0
+        mutations.append(bad)
+        bad = copy.deepcopy(original)
+        bad["recovery_runs"][0]["output_records_after"] = 2
+        mutations.append(bad)
+        bad = copy.deepcopy(original)
+        bad["artifact"]["sha256"] = "0" * 64
+        mutations.append(bad)
+        bad = copy.deepcopy(original)
+        bad["publication_review"]["approved"] = True
+        mutations.append(bad)
+        for bad in mutations:
+            with self.assertRaises(ValueError):
+                qr.validate(bad, payload)
+        with self.assertRaises(ValueError):
+            qr.validate(original, b'{"backend":"mock"}')
+
     def test_simulation_retains_late_work_and_distinguishes_drain_from_deadline(self) -> None:
         config = load(ROOT / qr.CONFIG)
         burst, steady = [qr.simulate(config, name) for name in ["burst", "steady"]]
