@@ -1150,6 +1150,15 @@
       ],
       "notice_files": []
     },
+    "specifications/ci_assurance/completion.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specifications and synthetic reference checks developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/ci_assurance/contracts-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -1235,6 +1244,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/ci_assurance/refinement-replay-parameters-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specifications and synthetic reference checks developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],

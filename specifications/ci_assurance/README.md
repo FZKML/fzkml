@@ -6,6 +6,11 @@ schemas and Session 04's production pipeline. No scientific claim is promoted.
 All values and traces are public synthetic fixtures. No manuscript text or new
 book-derived numerical example is included.
 
+The [CI-16/17/19 follow-up](refinement-replay-parameters-v1.md) reconciles PR #154's
+worker lifecycle with the round model, records repeat-replay state identities and
+maps parameter checks to the conditional proposition's assumptions. It does not
+change the shared workflow or establish deployment privacy/consensus.
+
 Run from the repository root with the pinned environment:
 
 ```sh
@@ -88,7 +93,7 @@ anchor; a contributor editing this test fixture cannot authorize real hardware.
 The baseline expands four jobs, eight attempts, 480 worst-case serial/CPU seconds,
 zero GPU seconds, 4096 MiB concurrent RAM, 2048 MiB concurrent disk and 8192 MiB
 cumulative disk allowance. These are planned ceilings, not measured consumption.
-No shell command is accepted. All six own Python source files are pinned through
+No shell command is accepted. All seven own Python source files are pinned through
 `software-v1.json`; the dataset and software descriptors are themselves hashed.
 
 `report-schema-v1.json` is a closed, separate engineering report, not a shared

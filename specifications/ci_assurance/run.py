@@ -8,11 +8,13 @@ import json
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from specifications.ci_assurance.completion import concurrent_completion, explore_completion
 from specifications.ci_assurance.disclosure import scan_views
 from specifications.ci_assurance.parameters import check_parameters, ticket_map, weights
 from specifications.ci_assurance.planner import plan_matrix
@@ -109,6 +111,7 @@ def run(
     accepted: tuple[tuple[str, str], ...] | None = None
     for row in fixture["traces"]:
         result = replay(row["events"])
+        require(result == replay(row["events"]), "identical-input-replay-divergence")
         require(
             classification(result) == row["classification"]
             and result.charged == row["charged"]
@@ -125,11 +128,20 @@ def run(
                 "charged": result.charged,
                 "releases": result.releases,
                 "accepted": [list(item) for item in result.accepted],
+                "replay_runs": 2,
+                "version": result.version,
+                "terminal_state_sha256": hashlib.sha256(
+                    json.dumps(asdict(result), sort_keys=True).encode()
+                ).hexdigest(),
+                "cached_release_identifier": result.cached,
             }
         )
     model = explore(max_states, unsafe_release)
     require(model["outcome"] == "successful", "bounded-model-" + model["outcome"])
     linearized_events = concurrent_conformance()
+    completion = explore_completion()
+    require(completion["outcome"] == "successful", "completion-model-inconclusive")
+    completion_events = concurrent_completion()
     with tempfile.TemporaryDirectory(prefix="fzkml-public-views-") as directory:
         public = Path(directory)
         for entry in fixture["views"]:
@@ -158,6 +170,12 @@ def run(
             "states": model["states"],
             "edges": model["edges"],
             "linearized_events": linearized_events,
+            "completion_model_states": completion["states"],
+            "completion_model_edges": completion["edges"],
+            "completion_linearized_events": completion_events,
+            "queue_reference_sha256": hashlib.sha256(
+                (ROOT / "specifications/m4/reference.py").read_bytes()
+            ).hexdigest(),
             "production_consensus_executed": False,
         },
         {**scanned, "semantic_confidentiality_established": False},

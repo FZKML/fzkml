@@ -25,7 +25,8 @@
       ],
       "required_tests": [
         "test_fault_replay_and_abort_classes",
-        "test_duplicate_release_mutation"
+        "test_duplicate_release_mutation",
+        "test_recovery_replays_identical_terminal_state_and_bookkeeping"
       ],
       "limits": "Synthetic receipt/state abstraction only: no protected aggregation, cryptographic admission, durable database or real share failure exercised."
     },
@@ -46,7 +47,9 @@
       "required_tests": [
         "test_exhaustive_model_and_inconclusive_bound",
         "test_concurrent_history_and_conflicting_head",
-        "test_restart_rejects_rollback"
+        "test_restart_rejects_rollback",
+        "test_completion_model_closure_and_concurrent_queue_agreement",
+        "test_completion_bridge_rejects_duplicate_success_return"
       ],
       "limits": "Finite two-client two-share single-authority abstraction; trusted authenticated latest atomic state and one canonical head assumed. No Byzantine consensus, liveness or production implementation proof."
     },
@@ -85,7 +88,9 @@
       "required_tests": [
         "test_exact_ticket_law_and_adjacency",
         "test_dp_parameter_mutations",
-        "test_repeated_release_accounting"
+        "test_repeated_release_accounting",
+        "test_theorem_assumptions_and_exact_composed_budget_boundary",
+        "test_exhausted_privacy_budget_cli_writes_failed_not_successful"
       ],
       "limits": "Exact finite cyclic reference law and conditional ratio accountant only. Ideal secret independent tickets assumed; production sampler, full transcript DP and theorem review pending."
     },

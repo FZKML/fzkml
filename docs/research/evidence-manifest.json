@@ -128,15 +128,19 @@
     },
     {
       "path": "specifications/ci_assurance/README.md",
-      "sha256": "e9872a3075aea44d0d05afc925e559d78511bc3a6eca6737b85f812290543b77"
+      "sha256": "4c2f7074343262256df188534e81e148d9df10744012a85724cb2e5c43d12caf"
     },
     {
       "path": "specifications/ci_assurance/__init__.py",
       "sha256": "8b815512ddf710abd436089a9a1d6a02a1232cac149f913f5dc4a29aff6e8584"
     },
     {
+      "path": "specifications/ci_assurance/completion.py",
+      "sha256": "18dbf1688765c72d3039cf584eab193bfce4b475d40f8b4ec00bd379c553a0e5"
+    },
+    {
       "path": "specifications/ci_assurance/contracts-v1.json",
-      "sha256": "db75fcd0509fbc40f2d190a5519cabf2ddf5cbc12597f97b0b82c9b8e903e7ad"
+      "sha256": "7579e92df23ba598bbed48df41882d0ff405747e8fcaa43a2f19ababc949229e"
     },
     {
       "path": "specifications/ci_assurance/dataset-v1.json",
@@ -160,11 +164,11 @@
     },
     {
       "path": "specifications/ci_assurance/matrix-review-v1.json",
-      "sha256": "b02f36fc487bc8471e6acd39ac172a97f66334c3dbe690dd7b31bcb5c182e520"
+      "sha256": "1c06633d62ac8c99c099ccab14a49a5d7e3b7ced8f2c386ef6ec761f27417dc2"
     },
     {
       "path": "specifications/ci_assurance/matrix-v1.json",
-      "sha256": "55100191eff965a61eec88070e60e9ff14c006117f309844dc94b35984536431"
+      "sha256": "b896844fafdaf42b2de7ec4366c4d7b9aa1cde48817e2426c2f44ea7400c9c42"
     },
     {
       "path": "specifications/ci_assurance/parameters.py",
@@ -172,11 +176,15 @@
     },
     {
       "path": "specifications/ci_assurance/planner.py",
-      "sha256": "a56d4b6ea740bf37f3aa3208c6dfc9d40dddb4115c83b1616aa94cad0b23402c"
+      "sha256": "691243032e0a548288de39ac28e1c71f1d2e0438d8e34c5d56844803e961e0c9"
+    },
+    {
+      "path": "specifications/ci_assurance/refinement-replay-parameters-v1.md",
+      "sha256": "8ab280f0cdb7442664fac8c04cac56f39e685d108d85aab3fc907e9c10c96958"
     },
     {
       "path": "specifications/ci_assurance/report-schema-v1.json",
-      "sha256": "9931a1874ec27a4257d89084657e8ed9163dc293b249bb9efd38f7064cc48f08"
+      "sha256": "d300562afa48c111c0b9b68aee21c5419b8ed53c05dfd1d2d5e03af0047429b8"
     },
     {
       "path": "specifications/ci_assurance/rounds.py",
@@ -184,7 +192,7 @@
     },
     {
       "path": "specifications/ci_assurance/run.py",
-      "sha256": "68e670d589652d38a86624a4be700566400962cd67b46135be50add615f6e292"
+      "sha256": "f2ec8da57591848e208efa574e615212c3d8b483752e04bddc28b5ea4591e9da"
     },
     {
       "path": "specifications/ci_assurance/schema-v1.json",
@@ -192,7 +200,7 @@
     },
     {
       "path": "specifications/ci_assurance/software-v1.json",
-      "sha256": "abaf7f14a3afce7aacad2f500932416327dc3675b0429f6d2036cf9d5881851c"
+      "sha256": "ed88b6eb1f9386d88560cdfe6ca3fb211abcb0c19a65bc497c9fd5f2cb17876b"
     },
     {
       "path": "specifications/data_outcomes/README.md",
@@ -344,7 +352,7 @@
     },
     {
       "path": "tests/test_ci_assurance.py",
-      "sha256": "f8c8ecc798bf0fd4e0977d6edc1b551a93d3075b50b54fcac3be53c1599c8cb3"
+      "sha256": "c73ed4c09aac2b3c71cd863f701d07cf2ad95318acf2f6693b1f8d595eb0a5a1"
     },
     {
       "path": "tests/test_data_outcomes.py",

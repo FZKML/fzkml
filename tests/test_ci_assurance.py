@@ -15,10 +15,16 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 from urllib.parse import quote_from_bytes
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from specifications.ci_assurance.completion import (
+    CompletionTrace,
+    concurrent_completion,
+    explore_completion,
+)
 from specifications.ci_assurance.disclosure import scan_views
 from specifications.ci_assurance.parameters import (
     check_parameters,
@@ -43,6 +49,7 @@ from specifications.ci_assurance.run import (
     read_json,
     run,
 )
+from specifications.m4.reference import AdmissionReference
 
 
 class CIAssuranceTests(unittest.TestCase):
@@ -148,6 +155,55 @@ class CIAssuranceTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 invariant(state)
+
+    def test_recovery_replays_identical_terminal_state_and_bookkeeping(self) -> None:
+        original = copy.deepcopy(self.fixture["traces"])
+        for name, phase, version, charged, releases in (
+            ("ci16-restart", "released", 7, 1, 1),
+            ("ci16-dropped-share", "aborted", 6, 1, 0),
+            ("ci16-timeout", "aborted", 2, 0, 0),
+        ):
+            events = next(r["events"] for r in original if r["id"] == name)
+            first, second = replay(copy.deepcopy(events)), replay(copy.deepcopy(events))
+            with self.subTest(trace=name):
+                self.assertEqual(first, second)
+                self.assertEqual(
+                    (first.phase, first.version, first.charged, first.releases),
+                    (phase, version, charged, releases),
+                )
+                if releases:
+                    self.assertEqual(first.accepted, (("c0", "p0"), ("c1", "p1")))
+                    cached = first.cached
+                    self.assertEqual(len(cached), 64)
+                    repeated = replay(copy.deepcopy(events) + [["release", "", "", "h0"]])
+                    self.assertEqual(repeated, first)
+                else:
+                    self.assertEqual(first.cached, "")
+        self.assertEqual(self.fixture["traces"], original)
+
+    def test_completion_model_closure_and_concurrent_queue_agreement(self) -> None:
+        self.assertEqual(
+            explore_completion(), {"outcome": "successful", "states": 16, "edges": 128}
+        )
+        self.assertEqual(explore_completion(1)["outcome"], "inconclusive")
+        self.assertEqual(concurrent_completion(), 36)
+        # Explicit witnesses cover both permitted cancel/finish orders, independent of scheduling.
+        for events, commits in (
+            ((("cancel", 0), ("stale-finish", 0), ("finish", 0), ("retry", 0)), (0, 0)),
+            ((("finish", 0), ("cancel", 0), ("finish", 0), ("retry", 0)), (1, 0)),
+        ):
+            trace = CompletionTrace()
+            for event in events:
+                trace.apply(event)
+            self.assertEqual(trace.state.commits, commits)
+
+    def test_completion_bridge_rejects_duplicate_success_return(self) -> None:
+        trace = CompletionTrace()
+        trace.apply(("finish", 0))
+        # A duplicate success without a new map entry evades a cardinality-only check.
+        with patch.object(AdmissionReference, "finish", return_value=True):
+            with self.assertRaisesRegex(ValueError, "response-divergence"):
+                trace.apply(("finish", 0))
 
     def test_inventory_canaries_and_unlisted_outputs(self) -> None:
         inventory = self.public_views()
@@ -256,6 +312,48 @@ class CIAssuranceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "composed-privacy-budget"):
             self.parameters_check(config)
 
+    def test_theorem_assumptions_and_exact_composed_budget_boundary(self) -> None:
+        result = self.parameters_check(self.parameters)
+        self.assertEqual(
+            result,
+            {
+                "single_release_ratio": "2",
+                "composed_ratio": "4",
+                "fresh_releases": 2,
+                "ticket_count": 766,
+                "system_dp_established": False,
+            },
+        )
+        replacement = copy.deepcopy(self.parameters)
+        replacement.update(adjacency="replace-fixed-slot", sensitivity=2, budget_ratio=16)
+        self.assertEqual(self.parameters_check(replacement)["composed_ratio"], "16")
+        exhausted = copy.deepcopy(self.parameters)
+        exhausted["budget_ratio"] = 2
+        with self.assertRaisesRegex(ValueError, "composed-privacy-budget-exceeded"):
+            self.parameters_check(exhausted)
+        for field, value, reason in (
+            ("adjacency", "unbounded-add-remove", "adjacency-sensitivity"),
+            ("amplification", "subsampled", "mechanism-sampler-query"),
+            ("claim_scope", "full-transcript", "mechanism-sampler-query"),
+            ("sampler", "finite-gaussian", "mechanism-sampler-query"),
+            ("theorem_sha256", "0" * 64, "theorem-version"),
+        ):
+            bad = copy.deepcopy(self.parameters)
+            bad[field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, reason):
+                self.parameters_check(bad)
+
+    def test_exhausted_privacy_budget_cli_writes_failed_not_successful(self) -> None:
+        fixture = copy.deepcopy(self.fixture)
+        fixture["parameters"]["budget_ratio"] = 2
+        path = self.root / "exhausted-budget.json"
+        path.write_text(json.dumps(fixture))
+        result = self.cli("--fixtures", str(path))
+        self.assertEqual(result.returncode, 1)
+        report = read_json(self.root / "report.json")
+        Draft202012Validator(read_json(HERE / "report-schema-v1.json")).validate(report)
+        self.assertEqual((report["outcome"], report["records"]), ("failed", []))
+
     def test_matrix_totals_and_no_dispatch(self) -> None:
         result = self.plan(self.matrix)
         self.assertEqual(result["totals"], self.matrix["quotas"])
@@ -315,6 +413,22 @@ class CIAssuranceTests(unittest.TestCase):
         self.assertEqual(report["scientific_claim_ids"], [])
         self.assertFalse(report["publication"]["approved"])
         self.assertTrue(all(row["outcome"] == "successful" for row in report["records"]))
+        completion = report["records"][1]["observations"]
+        self.assertEqual(
+            (
+                completion["completion_model_states"],
+                completion["completion_model_edges"],
+                completion["completion_linearized_events"],
+            ),
+            (16, 128, 36),
+        )
+        restarted = next(
+            row
+            for row in report["records"][0]["observations"]["traces"]
+            if row["id"] == "ci16-restart"
+        )
+        self.assertEqual((restarted["replay_runs"], restarted["version"]), (2, 7))
+        self.assertEqual(len(restarted["terminal_state_sha256"]), 64)
         for outcome in ("failed", "inconclusive", "unsupported", "canceled"):
             altered = copy.deepcopy(report)
             altered["records"][0]["outcome"] = outcome
