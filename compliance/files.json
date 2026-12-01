@@ -5884,6 +5884,60 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-refinement/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic mathematical experiment and Python software; no manuscript numbers or external implementation copied.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/multivariate_refinement.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic mathematical experiment and Python software; no manuscript numbers or external implementation copied.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-refinement-run-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic mathematical experiment and Python software; no manuscript numbers or external implementation copied.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/run_s02_refinement.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic mathematical experiment and Python software; no manuscript numbers or external implementation copied.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_multivariate.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic mathematical experiment and Python software; no manuscript numbers or external implementation copied.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/synthetic/multivariate-refinement-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic mathematical experiment and Python software; no manuscript numbers or external implementation copied.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

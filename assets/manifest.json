@@ -393,6 +393,49 @@
         "date": "2026-11-25",
         "decision": "Original software/facts only; private manuscript content excluded. Contributor DCO certification for PR132 explicitly authorized on2026-11-25; independent scientific/security review and authoritative edition migration remain pending."
       }
+    },
+    {
+      "id": "s02-multivariate-refinement-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original synthetic rational least-squares fixture; no manuscript data",
+      "version": "s02-multivariate-refinement-1.0.0",
+      "path": "tests/vectors/synthetic/multivariate-refinement-v1.json",
+      "sha256": "c1461fce196c8abc51fb8bde627ce24b562bb91cdeda05cda4274e2f51fccbf7",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original synthetic inputs and exact Python-derived final numerical goldens.",
+      "intended_use": "Bounded numerical reference tests, not production/security/scientific assurance.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Exact Fraction reference and fixed-point experiment",
+        "configuration": {
+          "scales": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "steps": 24,
+          "seed": "none"
+        }
+      },
+      "source_inputs": "Literal three-row two-feature least-squares problem; original RNE arithmetic helper reused unchanged.",
+      "review": {
+        "status": "approved",
+        "reviewer": "Codex Session02 (original synthetic terms/integrity only)",
+        "date": "2026-12-01",
+        "decision": "Original Apache-2.0 numerical facts/software. Contributor certification and independent mathematical/security review remain separate."
+      }
     }
   ]
 }
