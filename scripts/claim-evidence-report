@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Read-only immutable public history; no private document or network content is rendered.
+for revision in 1a8192fb1552ae4e124ef305841e81f540079d43 be22d33427c8e4ff4abaec41467447482668e633 ce978906529e6d9307fc9d02dc2565c4ca8a765b; do
+  if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
+    if ! git fetch --no-tags origin "$revision"; then
+      printf '%s\n' 'Historical public revision unavailable; report will retain unresolved evidence.' >&2
+    fi
+  fi
+done
+PYTHONPATH=.:src uv run --locked python -m fzkml_ci.claim_report "$@"

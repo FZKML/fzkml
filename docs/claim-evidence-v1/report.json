@@ -1,0 +1,3339 @@
+{
+  "awaiting_execution_evidence": [
+    "FZK-MS20261124-C02-DEF-001",
+    "FZK-MS20261124-C03-MATH-001",
+    "FZK-MS20261124-C04-SEC-001",
+    "FZK-MS20261124-C05-SEC-001",
+    "FZK-MS20261124-C07-REL-001",
+    "FZK-MS20261124-C14-SEC-001",
+    "FZK-MS20261124-C17-DEF-001",
+    "FZK-MS20261124-C38-DEF-001",
+    "FZK-MS20261124-C40-REL-001",
+    "FZK-MS20261124-C43-DEF-001",
+    "FZK-MS20261124-C43-EXP-001",
+    "FZK-MS20261124-C47-ENTROPY-001",
+    "FZK-MS20261124-C73-MATH-001",
+    "FZK-MS20261124-C73-SEC-001",
+    "FZK-MS20261124-C75-GEOMETRY-001",
+    "FZK-MS20261124-C77-HYP-001",
+    "FZK-MS20261124-C80-ADOPT-001",
+    "FZK-MS20261124-C80-HYP-001"
+  ],
+  "awaiting_independent_review": [
+    "FZK-MS20261124-C02-DEF-001",
+    "FZK-MS20261124-C03-MATH-001",
+    "FZK-MS20261124-C04-SEC-001",
+    "FZK-MS20261124-C05-SEC-001",
+    "FZK-MS20261124-C07-REL-001",
+    "FZK-MS20261124-C14-SEC-001",
+    "FZK-MS20261124-C17-DEF-001",
+    "FZK-MS20261124-C38-DEF-001",
+    "FZK-MS20261124-C40-REL-001",
+    "FZK-MS20261124-C43-DEF-001",
+    "FZK-MS20261124-C43-EXP-001",
+    "FZK-MS20261124-C47-ENTROPY-001",
+    "FZK-MS20261124-C47-LEDGER-001",
+    "FZK-MS20261124-C47-RETRY-001",
+    "FZK-MS20261124-C53-INCLUSION-001",
+    "FZK-MS20261124-C67-POPULATION-001",
+    "FZK-MS20261124-C73-MATH-001",
+    "FZK-MS20261124-C73-SEC-001",
+    "FZK-MS20261124-C75-GEOMETRY-001",
+    "FZK-MS20261124-C75-REFERENCE-001",
+    "FZK-MS20261124-C77-HYP-001",
+    "FZK-MS20261124-C80-ADOPT-001",
+    "FZK-MS20261124-C80-HYP-001"
+  ],
+  "canonical_book_modified": false,
+  "claims": [
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+            "observed_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+            "path": "specs/m0/deployment-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/deployment-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-deployment-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/deployment-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C02-DEF-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Observer separation for the four-client synthetic simulation.",
+      "source": {
+        "chapter": 2,
+        "edition": "MS20261124",
+        "equation": "native.16109",
+        "section": "anchor.h.mn3e6ekapbyf",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-002",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.mn3e6ekapbyf",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0004",
+          "inspection": "pending-source-review"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0005",
+          "inspection": "pending-source-review"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+            "observed_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+            "path": "specs/m0/deployment-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/deployment-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-deployment-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/deployment-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C03-MATH-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "An original M0 rounded aggregation definition; not a universal FedAvg convergence theorem.",
+      "source": {
+        "chapter": 3,
+        "edition": "MS20261124",
+        "equation": "native.16761",
+        "section": "anchor.h.4i1eqlmd67wf",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-003",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.4i1eqlmd67wf",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0006",
+          "inspection": "pending-source-review"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "observed_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "path": "specs/m0/security-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/security-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-security-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/security-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C04-SEC-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Conditional component requirement; no commitment backend integrated.",
+      "source": {
+        "chapter": 4,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.qynfat1gdlfk",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-004",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-SEC-h.qynfat1gdlfk",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "observed_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "path": "specs/m0/security-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/security-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-security-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/security-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C05-SEC-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "One isolated proof invocation only; reactive composition remains open.",
+      "source": {
+        "chapter": 5,
+        "edition": "MS20261124",
+        "equation": "native.19763",
+        "section": "anchor.h.saoa7hxj9kic",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-005",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.saoa7hxj9kic",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0009",
+          "inspection": "pending-source-review"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "61fc98b1c0cc1ac95244db018d17a3ff14cdd5308ddc7f48e7f5cee778f3a4e2",
+            "observed_sha256": "61fc98b1c0cc1ac95244db018d17a3ff14cdd5308ddc7f48e7f5cee778f3a4e2",
+            "path": "specs/m0/relation-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/relation-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-relation-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/relation-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C07-REL-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "One record, one step, two features, squared loss and no bias; no batch/full-history coverage.",
+      "source": {
+        "chapter": 7,
+        "edition": "MS20261124",
+        "equation": "native.22760",
+        "section": "anchor.h.3qc3zk3a4gwj",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-007",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.3qc3zk3a4gwj",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0017",
+          "inspection": "pending-source-review"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "observed_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "path": "specs/m0/security-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/security-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-security-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/security-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C14-SEC-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Necessary composition interface; aggregate security unproved.",
+      "source": {
+        "chapter": 14,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.4zc95m5dipwu",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-014",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-SEC-h.4zc95m5dipwu",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "a13ec2bb9712479236fe7467989a29b6b782b6d0c4c2916e615cc6051bacc502",
+            "observed_sha256": "a13ec2bb9712479236fe7467989a29b6b782b6d0c4c2916e615cc6051bacc502",
+            "path": "specs/m0/fixtures-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/fixtures-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-fixtures-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/fixtures-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C17-DEF-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Boundary of all synthetic and later public-asset claims.",
+      "source": {
+        "chapter": 17,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.30fmns6fp5js",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-017",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-SEC-h.30fmns6fp5js",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "019ed0775b8a5c63193c47553a51c795ef0c754711ba944424b3603d02d7606a",
+            "observed_sha256": "019ed0775b8a5c63193c47553a51c795ef0c754711ba944424b3603d02d7606a",
+            "path": "specs/m0/capabilities-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/capabilities-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-capabilities-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/capabilities-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C38-DEF-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "The typed registry separates proof and trust boundaries.",
+      "source": {
+        "chapter": 38,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.l88xmv590y85",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-038",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.l88xmv590y85",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "61fc98b1c0cc1ac95244db018d17a3ff14cdd5308ddc7f48e7f5cee778f3a4e2",
+            "observed_sha256": "61fc98b1c0cc1ac95244db018d17a3ff14cdd5308ddc7f48e7f5cee778f3a4e2",
+            "path": "specs/m0/relation-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/relation-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-relation-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/relation-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C40-REL-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "The referenced worked-step equation markup was inspected; general source extraction remains partial.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Expected readable-prose example only; omitted native constraints require review.",
+      "source": {
+        "chapter": 40,
+        "edition": "MS20261124",
+        "equation": "native.66390",
+        "section": "anchor.h.2i5vvyqm5f1l",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-040",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.2i5vvyqm5f1l",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0050",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0051",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0052",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0053",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0054",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0055",
+          "inspection": "equation-markup-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+            "observed_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+            "path": "specs/m0/deployment-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/deployment-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-deployment-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/deployment-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C43-DEF-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "One local process; no process/network privacy.",
+      "source": {
+        "chapter": 43,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.w0rgjjp54sqv",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-043",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.w0rgjjp54sqv",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "555acaca233664dcfdcbd1a17a24512adee91174fc4419d6c935a286ad186abc",
+            "observed_sha256": "555acaca233664dcfdcbd1a17a24512adee91174fc4419d6c935a286ad186abc",
+            "path": "specs/m0/measurement-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/measurement-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-measurement-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/measurement-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C43-EXP-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Experimental-design requirement, with no measured speedup.",
+      "source": {
+        "chapter": 43,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.9f7b3s41mv0e",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-043",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.9f7b3s41mv0e",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C47-ENTROPY-001",
+      "implementation_status": "analytic-specification-only",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Conditional elementary entropy requirement; no distributed entropy protocol is implemented.",
+      "source": {
+        "chapter": 47,
+        "edition": "MS20261124",
+        "equation": "native.154277",
+        "section": "anchor.h.46hgt8p76kii",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-047",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.46hgt8p76kii",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0093",
+          "inspection": "equation-markup-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "implementation-conformance",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        },
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "observed_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "path": "tests/test_transcript_privacy.py::test_failure_retry_recovery_keeps_cost",
+            "pinned_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+            "url": "https://github.com/FZKML/fzkml/blob/be22d33427c8e4ff4abaec41467447482668e633/tests/test_transcript_privacy.py#L294"
+          },
+          "availability": "available",
+          "execution": {
+            "command": "PYTHONPATH=src python -m unittest discover -s tests -v",
+            "kind": "observed-github-actions",
+            "outcome": "successful",
+            "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+            "scope": "Observed hosted CPU suite includes this named test; not a formal proof or independent security review.",
+            "source_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+          },
+          "execution_status": "successful",
+          "id": "transcript-ledger-test",
+          "kind": "unit-test",
+          "path": "tests/test_transcript_privacy.py::test_failure_retry_recovery_keeps_cost",
+          "receipt_check": {
+            "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+            "status": "verified-historical-test"
+          },
+          "review": null,
+          "scope": "Tests the named synthetic/analytic reference behavior only; not a formal proof or independent security review.",
+          "tested_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C47-LEDGER-001",
+      "implementation_status": "reference-implemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Reference accounting only; no consensus, finite sampler, live publisher or complete-view security proof.",
+      "source": {
+        "chapter": 47,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.6ygnggir7wzu",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-047",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.6ygnggir7wzu",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "tested",
+      "tested_commits": [
+        "be22d33427c8e4ff4abaec41467447482668e633"
+      ]
+    },
+    {
+      "class": "implementation-conformance",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        },
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "observed_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "path": "tests/test_transcript_privacy.py::test_half_normal_retry_counterexample",
+            "pinned_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+            "url": "https://github.com/FZKML/fzkml/blob/be22d33427c8e4ff4abaec41467447482668e633/tests/test_transcript_privacy.py#L140"
+          },
+          "availability": "available",
+          "execution": {
+            "command": "PYTHONPATH=src python -m unittest discover -s tests -v",
+            "kind": "observed-github-actions",
+            "outcome": "successful",
+            "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+            "scope": "Observed hosted CPU suite includes this named test; not a formal proof or independent security review.",
+            "source_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+          },
+          "execution_status": "successful",
+          "id": "transcript-retry-test",
+          "kind": "unit-test",
+          "path": "tests/test_transcript_privacy.py::test_half_normal_retry_counterexample",
+          "receipt_check": {
+            "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+            "status": "verified-historical-test"
+          },
+          "review": null,
+          "scope": "Tests the named synthetic/analytic reference behavior only; not a formal proof or independent security review.",
+          "tested_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C47-RETRY-001",
+      "implementation_status": "reference-implemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Deterministic analytic fixture and declared-policy conformance, not a protected deployment.",
+      "source": {
+        "chapter": 47,
+        "edition": "MS20261124",
+        "equation": "native.156319",
+        "section": "anchor.h.7it5eevtnxo1",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-047",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.7it5eevtnxo1",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0094",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0095",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0096",
+          "inspection": "equation-markup-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "tested",
+      "tested_commits": [
+        "be22d33427c8e4ff4abaec41467447482668e633"
+      ]
+    },
+    {
+      "class": "implementation-conformance",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        },
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "observed_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "path": "tests/test_transcript_privacy.py::test_source_inverse_inclusion_example",
+            "pinned_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+            "url": "https://github.com/FZKML/fzkml/blob/be22d33427c8e4ff4abaec41467447482668e633/tests/test_transcript_privacy.py#L185"
+          },
+          "availability": "available",
+          "execution": {
+            "command": "PYTHONPATH=src python -m unittest discover -s tests -v",
+            "kind": "observed-github-actions",
+            "outcome": "successful",
+            "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+            "scope": "Observed hosted CPU suite includes this named test; not a formal proof or independent security review.",
+            "source_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+          },
+          "execution_status": "successful",
+          "id": "transcript-inclusion-test",
+          "kind": "unit-test",
+          "path": "tests/test_transcript_privacy.py::test_source_inverse_inclusion_example",
+          "receipt_check": {
+            "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+            "status": "verified-historical-test"
+          },
+          "review": null,
+          "scope": "Tests the named synthetic/analytic reference behavior only; not a formal proof or independent security review.",
+          "tested_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C53-INCLUSION-001",
+      "implementation_status": "reference-implemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Exact finite analytical enumeration, not an empirical federated training or amplification result.",
+      "source": {
+        "chapter": 53,
+        "edition": "MS20261124",
+        "equation": "native.239434",
+        "section": "anchor.h.g2hxl15c4lor",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-053",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.g2hxl15c4lor",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0174",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0175",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0176",
+          "inspection": "equation-markup-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "tested",
+      "tested_commits": [
+        "be22d33427c8e4ff4abaec41467447482668e633"
+      ]
+    },
+    {
+      "class": "implementation-conformance",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        },
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "observed_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "path": "tests/test_transcript_privacy.py::test_resource_coverage_and_no_amplification",
+            "pinned_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+            "url": "https://github.com/FZKML/fzkml/blob/be22d33427c8e4ff4abaec41467447482668e633/tests/test_transcript_privacy.py#L224"
+          },
+          "availability": "available",
+          "execution": {
+            "command": "PYTHONPATH=src python -m unittest discover -s tests -v",
+            "kind": "observed-github-actions",
+            "outcome": "successful",
+            "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+            "scope": "Observed hosted CPU suite includes this named test; not a formal proof or independent security review.",
+            "source_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+          },
+          "execution_status": "successful",
+          "id": "transcript-population-test",
+          "kind": "unit-test",
+          "path": "tests/test_transcript_privacy.py::test_resource_coverage_and_no_amplification",
+          "receipt_check": {
+            "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+            "status": "verified-historical-test"
+          },
+          "review": null,
+          "scope": "Tests the named synthetic/analytic reference behavior only; not a formal proof or independent security review.",
+          "tested_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C67-POPULATION-001",
+      "implementation_status": "reference-implemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Synthetic stage conformance and resource-coverage illustration only.",
+      "source": {
+        "chapter": 67,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.o0gvyscd0hen",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-067",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.o0gvyscd0hen",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "tested",
+      "tested_commits": [
+        "be22d33427c8e4ff4abaec41467447482668e633"
+      ]
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "observed_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "path": "specs/m0/security-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/security-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-security-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/security-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C73-MATH-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Conditional counterexample; certificate availability is an assumption.",
+      "source": {
+        "chapter": 73,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.mpflvnnhtwzq",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-073",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.mpflvnnhtwzq",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "observed_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+            "path": "specs/m0/security-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/security-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-security-v0.1",
+          "kind": "specification",
+          "path": "specs/m0/security-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C73-SEC-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Conditional derivation only; M0 supplies none of the DP/simulation premises.",
+      "source": {
+        "chapter": 73,
+        "edition": "MS20261124",
+        "equation": "native.510226",
+        "section": "anchor.h.nn42qotnu70g",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-073",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.nn42qotnu70g",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0339",
+          "inspection": "pending-source-review"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C75-GEOMETRY-001",
+      "implementation_status": "analytic-specification-only",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Scoped mathematical example with exact rational witness calculations; no formal-proof artifact or independent review.",
+      "source": {
+        "chapter": 75,
+        "edition": "MS20261124",
+        "equation": "native.533631",
+        "section": "anchor.h.h96lab402kwp",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-075",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.h96lab402kwp",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0376",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0377",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0378",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0380",
+          "inspection": "equation-markup-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "specified",
+      "tested_commits": []
+    },
+    {
+      "class": "implementation-conformance",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+            "path": "specs/privacy/transcript-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-transcript-v0.1",
+          "kind": "specification",
+          "path": "specs/privacy/transcript-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Scoped synthetic/analytic requirements and derivations; independent protocol/privacy review remains pending.",
+          "tested_commit": null
+        },
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "observed_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+            "path": "tests/test_transcript_privacy.py::test_singular_support_is_not_zero_cost",
+            "pinned_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+            "url": "https://github.com/FZKML/fzkml/blob/be22d33427c8e4ff4abaec41467447482668e633/tests/test_transcript_privacy.py#L91"
+          },
+          "availability": "available",
+          "execution": {
+            "command": "PYTHONPATH=src python -m unittest discover -s tests -v",
+            "kind": "observed-github-actions",
+            "outcome": "successful",
+            "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+            "scope": "Observed hosted CPU suite includes this named test; not a formal proof or independent security review.",
+            "source_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+          },
+          "execution_status": "successful",
+          "id": "transcript-reference-test",
+          "kind": "unit-test",
+          "path": "tests/test_transcript_privacy.py::test_singular_support_is_not_zero_cost",
+          "receipt_check": {
+            "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+            "status": "verified-historical-test"
+          },
+          "review": null,
+          "scope": "Tests the named synthetic/analytic reference behavior only; not a formal proof or independent security review.",
+          "tested_commit": "be22d33427c8e4ff4abaec41467447482668e633"
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C75-REFERENCE-001",
+      "implementation_status": "reference-implemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Independent mathematical/protocol/privacy review pending.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Synthetic conformance and analytic idealizations only; no finite-sampler or deployed protocol privacy guarantee.",
+        "Source-markup inspection is distinct from independent review and mathematical proof."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Dimension-bounded analytic conformance; no numerical SDP solver, Gaussian sampler or adaptive DP theorem.",
+      "source": {
+        "chapter": 75,
+        "edition": "MS20261124",
+        "equation": "native.527046",
+        "section": "anchor.h.7z55qb3kyte5",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-075",
+          "inspection": "selected-prose-and-equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.7z55qb3kyte5",
+          "inspection": "outline-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0365",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0371",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0372",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0376",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0377",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0378",
+          "inspection": "equation-markup-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-EQ-0380",
+          "inspection": "equation-markup-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "tested",
+      "tested_commits": [
+        "be22d33427c8e4ff4abaec41467447482668e633"
+      ]
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+            "observed_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+            "path": "experiments/m0/preregistration-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-preregistration-v0.1",
+          "kind": "specification",
+          "path": "experiments/m0/preregistration-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C77-HYP-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Proposed synthetic factorial study; no real-world outcome claim.",
+      "source": {
+        "chapter": 77,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.q2ksf8xsi601",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-077",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-SEC-h.q2ksf8xsi601",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+            "observed_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+            "path": "experiments/m0/preregistration-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-preregistration-v0.1",
+          "kind": "specification",
+          "path": "experiments/m0/preregistration-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C80-ADOPT-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "No institutional, clinical or commercial outcome evidence exists.",
+      "source": {
+        "chapter": 80,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.8l3iothd8p0p",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-080",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.8l3iothd8p0p",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    },
+    {
+      "class": "specification",
+      "evidence": [
+        {
+          "artifact_ref": {
+            "availability": "available",
+            "expected_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+            "observed_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+            "path": "experiments/m0/preregistration-v0.1.md",
+            "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+            "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md"
+          },
+          "availability": "available",
+          "execution": null,
+          "execution_status": "not-run",
+          "id": "spec-preregistration-v0.1",
+          "kind": "specification",
+          "path": "experiments/m0/preregistration-v0.1.md",
+          "receipt_check": {
+            "actual_checkout_commit": null,
+            "job_url": null,
+            "status": "not-run"
+          },
+          "review": null,
+          "scope": "Defines target and limitations only; no empirical, formal or independent security validation.",
+          "tested_commit": null
+        }
+      ],
+      "experiment_status": "not-run",
+      "id": "FZK-MS20261124-C80-HYP-001",
+      "implementation_status": "unimplemented",
+      "independent_review": {
+        "artifact_ids": [],
+        "scope": "Pending independent domain review; no approval claimed.",
+        "status": "pending"
+      },
+      "limitations": [
+        "Source prose inspected; native equation payloads are not extracted.",
+        "Specification/design only; no training or cryptographic implementation evidence."
+      ],
+      "required_reviews": [
+        "independent-domain-review"
+      ],
+      "scope": "Threshold MSE<=0.05 in the proposed public synthetic profile only.",
+      "source": {
+        "chapter": 80,
+        "edition": "MS20261124",
+        "equation": "none",
+        "section": "anchor.h.56u5q1l9c7bl",
+        "version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0"
+      },
+      "sources": [
+        {
+          "extraction": "partial",
+          "id": "FZK-MS20261124-CH-080",
+          "inspection": "selected-prose-inspected"
+        },
+        {
+          "extraction": "pending-extraction",
+          "id": "FZK-MS20261124-SEC-h.56u5q1l9c7bl",
+          "inspection": "outline-inspected"
+        }
+      ],
+      "statement": "Claim text omitted from this metadata preview; see public registry.",
+      "status": "planned",
+      "tested_commits": []
+    }
+  ],
+  "coverage": [
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 1,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C02-DEF-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 2,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C03-MATH-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 3,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C04-SEC-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 4,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C05-SEC-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 5,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 6,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C07-REL-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 7,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 8,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 9,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 10,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 11,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 12,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 13,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C14-SEC-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 14,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 15,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 16,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C17-DEF-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 17,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 18,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 19,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 20,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 21,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 22,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 23,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 24,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 25,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 26,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 27,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 28,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 29,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 30,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 31,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 32,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 33,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 34,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 35,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 36,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 37,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C38-DEF-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 38,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 39,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C40-REL-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 40,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 41,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 42,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C43-DEF-001",
+        "FZK-MS20261124-C43-EXP-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 43,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 44,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 45,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 46,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C47-ENTROPY-001",
+        "FZK-MS20261124-C47-RETRY-001",
+        "FZK-MS20261124-C47-LEDGER-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 47,
+      "source_review": "selected-prose-and-equation-markup-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 48,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 49,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 50,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 51,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 52,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C53-INCLUSION-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 53,
+      "source_review": "selected-prose-and-equation-markup-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 54,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 55,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 56,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 57,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 58,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 59,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 60,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 61,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 62,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 63,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 64,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 65,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 66,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C67-POPULATION-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 67,
+      "source_review": "selected-prose-and-equation-markup-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 68,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 69,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 70,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 71,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 72,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C73-MATH-001",
+        "FZK-MS20261124-C73-SEC-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 73,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 74,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C75-GEOMETRY-001",
+        "FZK-MS20261124-C75-REFERENCE-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 75,
+      "source_review": "selected-prose-and-equation-markup-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 76,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C77-HYP-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 77,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 78,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "chapter",
+      "number": 79,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [
+        "FZK-MS20261124-C80-HYP-001",
+        "FZK-MS20261124-C80-ADOPT-001"
+      ],
+      "extraction_status": "partial",
+      "kind": "chapter",
+      "number": 80,
+      "source_review": "selected-prose-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 1,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 2,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 3,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 4,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 5,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 6,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 7,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 8,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 9,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 10,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 11,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 12,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 13,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 14,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 15,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 16,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 17,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 18,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 19,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 20,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 21,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 22,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 23,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 24,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 25,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 26,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 27,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 28,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 29,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 30,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 31,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 32,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 33,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 34,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 35,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 36,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 37,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 38,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 39,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 40,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 41,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 42,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 43,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 44,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 45,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 46,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 47,
+      "source_review": "outline-inspected"
+    },
+    {
+      "claim_ids": [],
+      "extraction_status": "pending-extraction",
+      "kind": "exercise",
+      "number": 48,
+      "source_review": "outline-inspected"
+    }
+  ],
+  "experiments_not_run": [
+    "FZK-MS20261124-C02-DEF-001",
+    "FZK-MS20261124-C03-MATH-001",
+    "FZK-MS20261124-C04-SEC-001",
+    "FZK-MS20261124-C05-SEC-001",
+    "FZK-MS20261124-C07-REL-001",
+    "FZK-MS20261124-C14-SEC-001",
+    "FZK-MS20261124-C17-DEF-001",
+    "FZK-MS20261124-C38-DEF-001",
+    "FZK-MS20261124-C40-REL-001",
+    "FZK-MS20261124-C43-DEF-001",
+    "FZK-MS20261124-C43-EXP-001",
+    "FZK-MS20261124-C47-ENTROPY-001",
+    "FZK-MS20261124-C47-LEDGER-001",
+    "FZK-MS20261124-C47-RETRY-001",
+    "FZK-MS20261124-C53-INCLUSION-001",
+    "FZK-MS20261124-C67-POPULATION-001",
+    "FZK-MS20261124-C73-MATH-001",
+    "FZK-MS20261124-C73-SEC-001",
+    "FZK-MS20261124-C75-GEOMETRY-001",
+    "FZK-MS20261124-C75-REFERENCE-001",
+    "FZK-MS20261124-C77-HYP-001",
+    "FZK-MS20261124-C80-ADOPT-001",
+    "FZK-MS20261124-C80-HYP-001"
+  ],
+  "fictional_reporting_cases": [
+    {
+      "id": "success",
+      "requirement": "At least one completed included repetition; raw-linked summaries and non-placeholder provenance; quality threshold outcome recorded separately.",
+      "status": "successful",
+      "timeout": false
+    },
+    {
+      "id": "rejected-proof",
+      "requirement": "Retain rejection reason and incurred training, witness, proving and verification cost; exclude unaccepted model from released quality.",
+      "status": "failed",
+      "timeout": false
+    },
+    {
+      "id": "deadline",
+      "requirement": "Retain deadline, elapsed lower bound and partial work; do not report an absent proof or quality value as zero.",
+      "status": "failed",
+      "timeout": true
+    },
+    {
+      "id": "missing-backend",
+      "requirement": "No repetitions, measurements or successful proof claim; report the unavailable prerequisite.",
+      "status": "not-run",
+      "timeout": false
+    },
+    {
+      "id": "unsupported-cell",
+      "requirement": "No measurements; identify the model/assurance pair and version that is not supported.",
+      "status": "unsupported",
+      "timeout": false
+    },
+    {
+      "id": "uncertain-effect",
+      "requirement": "Retain executed repetitions and uncertainty; insufficient evidence does not become a successful scientific hypothesis.",
+      "status": "inconclusive",
+      "timeout": false
+    }
+  ],
+  "generator": {
+    "commit": "uncommitted",
+    "path": "src/fzkml_ci/claim_report.py",
+    "sha256": "5ab3b7ffb1c1a16da368d1ca5fe219c3a96260ebcd3b90a59f0fe14ccb2624a2"
+  },
+  "input_artifacts": [
+    {
+      "path": "claims/registry.json",
+      "sha256": "ceacffa47c1d59d145c0cab0aee295d28b74f21838c4444ccd9853f6652dcebd",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/registry.json"
+    },
+    {
+      "path": "claims/traceability-v1.json",
+      "sha256": "951bbaaa3814f66f3c8093a85d904b4afd5cb3740bf331df39d26e0c83850764",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/traceability-v1.json"
+    },
+    {
+      "path": "claims/source-map-v1.json",
+      "sha256": "ab28cfe312a16ded3d31c557b8abb4c7ea999a896da991f5011264ee887d6a79",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/source-map-v1.json"
+    },
+    {
+      "path": "docs/research/claim-context.json",
+      "sha256": "ba9ec686e2f0d1404cc0eb3ab1858c609dc8f0c5201e8e1597199aab6308a928",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/claim-context.json"
+    },
+    {
+      "path": "docs/research/coverage.json",
+      "sha256": "25d07da6f66adf6e4abd5ca1a1181f3ee5057d8723c52e58df33347af54ef563",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/coverage.json"
+    },
+    {
+      "path": "docs/research/evidence-manifest.json",
+      "sha256": "1c8b8548c2e69303053277f3cd1fa028e5a1f981fac44bcccffce6eaaf239753",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/evidence-manifest.json"
+    },
+    {
+      "path": "experiments/m0/reporting-cases.json",
+      "sha256": "fffaaf53b511b5b003c8558a18982c8378c22f1992b9be4c2cd3acb3019e96d1",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/reporting-cases.json"
+    },
+    {
+      "path": "experiments/m0/replication-cards.json",
+      "sha256": "d6bdab2621df3dcf9ef558d8860947202a3bb2e992e219769d2d86d9a3e755b3",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/replication-cards.json"
+    },
+    {
+      "path": "specs/ci/evidence-run-v1.schema.json",
+      "sha256": "b1851530ef145558dcfc28324dc5f2f72cdd5dd53a95457dde6b4f2f71e30060",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/ci/evidence-run-v1.schema.json"
+    }
+  ],
+  "limitations": [
+    "Historical public metadata snapshot, not the latest private manuscript.",
+    "Authored status, actual execution outcome and artifact availability are separate.",
+    "Five analytic unit tests provide no formal, security, DP or independent review.",
+    "Reporting cases are fictional display fixtures, not scientific experiments.",
+    "Private manuscript text/URLs and unapproved measurements are excluded."
+  ],
+  "metadata_manifest_checks": [
+    {
+      "availability": "available",
+      "expected_sha256": "9c8e8cd44d2558580ac99738c591d79fdd9bc35e6647af2d3ee0ade909f4b6b8",
+      "observed_sha256": "9c8e8cd44d2558580ac99738c591d79fdd9bc35e6647af2d3ee0ade909f4b6b8",
+      "path": "RELEASING.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/RELEASING.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "ae294df7023abc6e7639e9e3baa3cc1899bc041d0e1733fc0717a85a344c0d72",
+      "observed_sha256": "ae294df7023abc6e7639e9e3baa3cc1899bc041d0e1733fc0717a85a344c0d72",
+      "path": "assets/public/transcript-analytic-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/assets/public/transcript-analytic-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "96b17c6c9e4ab250b7c618fd88ae5711f20e46af5e5cf4abeae08b598a1182a8",
+      "observed_sha256": "96b17c6c9e4ab250b7c618fd88ae5711f20e46af5e5cf4abeae08b598a1182a8",
+      "path": "claims/editions-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/editions-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "ceacffa47c1d59d145c0cab0aee295d28b74f21838c4444ccd9853f6652dcebd",
+      "observed_sha256": "ceacffa47c1d59d145c0cab0aee295d28b74f21838c4444ccd9853f6652dcebd",
+      "path": "claims/registry.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/registry.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "5505cfdc0403d52d330e36841d6c8daec9dd96edfaf5c65d5da536751c437d03",
+      "observed_sha256": "5505cfdc0403d52d330e36841d6c8daec9dd96edfaf5c65d5da536751c437d03",
+      "path": "claims/schema-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/schema-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "2c50108ffb42777b0b2e48540e97e60e54c9ccf07236cf68de8422c0cd3f52df",
+      "observed_sha256": "2c50108ffb42777b0b2e48540e97e60e54c9ccf07236cf68de8422c0cd3f52df",
+      "path": "claims/source-map-schema-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/source-map-schema-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "ab28cfe312a16ded3d31c557b8abb4c7ea999a896da991f5011264ee887d6a79",
+      "observed_sha256": "ab28cfe312a16ded3d31c557b8abb4c7ea999a896da991f5011264ee887d6a79",
+      "path": "claims/source-map-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/source-map-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "d014bb6b228c96de1d6968785104535145aabaa40f67336e73cc565e5f7baa71",
+      "observed_sha256": "d014bb6b228c96de1d6968785104535145aabaa40f67336e73cc565e5f7baa71",
+      "path": "claims/traceability-schema-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/traceability-schema-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "951bbaaa3814f66f3c8093a85d904b4afd5cb3740bf331df39d26e0c83850764",
+      "observed_sha256": "951bbaaa3814f66f3c8093a85d904b4afd5cb3740bf331df39d26e0c83850764",
+      "path": "claims/traceability-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/claims/traceability-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "db64323d2843c3d940564d71301d209735988838aabc103a45f84de70cb3975e",
+      "observed_sha256": "db64323d2843c3d940564d71301d209735988838aabc103a45f84de70cb3975e",
+      "path": "docs/assurance.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/assurance.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "ba9ec686e2f0d1404cc0eb3ab1858c609dc8f0c5201e8e1597199aab6308a928",
+      "observed_sha256": "ba9ec686e2f0d1404cc0eb3ab1858c609dc8f0c5201e8e1597199aab6308a928",
+      "path": "docs/research/claim-context.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/claim-context.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "25d07da6f66adf6e4abd5ca1a1181f3ee5057d8723c52e58df33347af54ef563",
+      "observed_sha256": "25d07da6f66adf6e4abd5ca1a1181f3ee5057d8723c52e58df33347af54ef563",
+      "path": "docs/research/coverage.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/coverage.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "8eb46515aabec7407176dfe6454f544b877eccea014d0af12eab8a63d86a893f",
+      "observed_sha256": "8eb46515aabec7407176dfe6454f544b877eccea014d0af12eab8a63d86a893f",
+      "path": "docs/research/manuscript.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/manuscript.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "a0f8fdf4befbc455c2211cdedec321eeafbd5f8ef31904189b7f798f78b50277",
+      "observed_sha256": "a0f8fdf4befbc455c2211cdedec321eeafbd5f8ef31904189b7f798f78b50277",
+      "path": "docs/research/s03-evidence.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/s03-evidence.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "d5819698e4e28d5b4dbbde6e3bff15b3017b20b8e8eb2456ab0518b8bcb965b4",
+      "observed_sha256": "d5819698e4e28d5b4dbbde6e3bff15b3017b20b8e8eb2456ab0518b8bcb965b4",
+      "path": "docs/research/s03-source-inspection.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/s03-source-inspection.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "2843ef11b8c325b5aaccd940059dff650de7716770f4a269d1f82c4c1ed8de0b",
+      "observed_sha256": "2843ef11b8c325b5aaccd940059dff650de7716770f4a269d1f82c4c1ed8de0b",
+      "path": "docs/research/security-obligations.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/security-obligations.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "7dfa4b727006c437bf5da235cbaba9e174b94e92ae4b0dd0862dbac613f06857",
+      "observed_sha256": "7dfa4b727006c437bf5da235cbaba9e174b94e92ae4b0dd0862dbac613f06857",
+      "path": "docs/research/source-index.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/source-index.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "f1350b5bb218d12ba1787fcdf5c5d2f13410f699c48c79565c92eeda3f487a2c",
+      "observed_sha256": "f1350b5bb218d12ba1787fcdf5c5d2f13410f699c48c79565c92eeda3f487a2c",
+      "path": "docs/research/transcript-source-review.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/docs/research/transcript-source-review.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "27feeaec52610dcba57643e1e602c5fa6d7d02553c291827eb3592b86950a3f7",
+      "observed_sha256": "27feeaec52610dcba57643e1e602c5fa6d7d02553c291827eb3592b86950a3f7",
+      "path": "experiments/m0/capabilities.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/capabilities.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+      "observed_sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c",
+      "path": "experiments/m0/preregistration-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "d6bdab2621df3dcf9ef558d8860947202a3bb2e992e219769d2d86d9a3e755b3",
+      "observed_sha256": "d6bdab2621df3dcf9ef558d8860947202a3bb2e992e219769d2d86d9a3e755b3",
+      "path": "experiments/m0/replication-cards.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/replication-cards.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "fffaaf53b511b5b003c8558a18982c8378c22f1992b9be4c2cd3acb3019e96d1",
+      "observed_sha256": "fffaaf53b511b5b003c8558a18982c8378c22f1992b9be4c2cd3acb3019e96d1",
+      "path": "experiments/m0/reporting-cases.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/reporting-cases.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "8486aab032ba652cf54ab2ab3f7ce44ca24fd21c74ada40577692160951d22bb",
+      "observed_sha256": "8486aab032ba652cf54ab2ab3f7ce44ca24fd21c74ada40577692160951d22bb",
+      "path": "specifications/README.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/README.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "ef27bd3d997ae7ad20385b56e3c7d54c7824d30b1c77148c621928082f97d5b6",
+      "observed_sha256": "ef27bd3d997ae7ad20385b56e3c7d54c7824d30b1c77148c621928082f97d5b6",
+      "path": "specifications/__init__.py",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/__init__.py"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "6ead5e53241a51cb352ab2ec79ccb3b0fa512e6d517c83e300644cd7778b4954",
+      "observed_sha256": "6ead5e53241a51cb352ab2ec79ccb3b0fa512e6d517c83e300644cd7778b4954",
+      "path": "specifications/protocol-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/protocol-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "81ee2bbda48172ce39e8ed08bb46422313053b344f01804a0466337148fb9669",
+      "observed_sha256": "81ee2bbda48172ce39e8ed08bb46422313053b344f01804a0466337148fb9669",
+      "path": "specifications/protocol-v1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/protocol-v1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "76c83a9f06837d209425e66e3abe450d1ef539c94979b2ce2ec19b877bb78489",
+      "observed_sha256": "76c83a9f06837d209425e66e3abe450d1ef539c94979b2ce2ec19b877bb78489",
+      "path": "specifications/relations/fzknum-1.0.0.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/relations/fzknum-1.0.0.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "a751f985149b5cff21873f1ea075abc8f030495760b598c7d392ce93ca5dc6db",
+      "observed_sha256": "a751f985149b5cff21873f1ea075abc8f030495760b598c7d392ce93ca5dc6db",
+      "path": "specifications/reporting-requirements-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/reporting-requirements-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "d64602d6dd0dc02d91bd1a545b38d2054d767da54e50616b35e5395988764bc4",
+      "observed_sha256": "d64602d6dd0dc02d91bd1a545b38d2054d767da54e50616b35e5395988764bc4",
+      "path": "specifications/session-handoffs-v1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/session-handoffs-v1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "f41389b11ab4c4b99117fd6b5f64aa0a8e180c30d8d9e2639d617b38ccf113f7",
+      "observed_sha256": "f41389b11ab4c4b99117fd6b5f64aa0a8e180c30d8d9e2639d617b38ccf113f7",
+      "path": "specifications/source-inputs-v1.json",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/source-inputs-v1.json"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "0acd5d06be28ccce7951179f90fbf7ac76b172eeff4a701db627e1643393f0df",
+      "observed_sha256": "0acd5d06be28ccce7951179f90fbf7ac76b172eeff4a701db627e1643393f0df",
+      "path": "specifications/validate.py",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specifications/validate.py"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "019ed0775b8a5c63193c47553a51c795ef0c754711ba944424b3603d02d7606a",
+      "observed_sha256": "019ed0775b8a5c63193c47553a51c795ef0c754711ba944424b3603d02d7606a",
+      "path": "specs/m0/capabilities-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/capabilities-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+      "observed_sha256": "5bcef5481d5a8ab5f2601073f316646940d6dd7bda99fb3b219325d4b239eedf",
+      "path": "specs/m0/deployment-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/deployment-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "a13ec2bb9712479236fe7467989a29b6b782b6d0c4c2916e615cc6051bacc502",
+      "observed_sha256": "a13ec2bb9712479236fe7467989a29b6b782b6d0c4c2916e615cc6051bacc502",
+      "path": "specs/m0/fixtures-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/fixtures-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "555acaca233664dcfdcbd1a17a24512adee91174fc4419d6c935a286ad186abc",
+      "observed_sha256": "555acaca233664dcfdcbd1a17a24512adee91174fc4419d6c935a286ad186abc",
+      "path": "specs/m0/measurement-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/measurement-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "61fc98b1c0cc1ac95244db018d17a3ff14cdd5308ddc7f48e7f5cee778f3a4e2",
+      "observed_sha256": "61fc98b1c0cc1ac95244db018d17a3ff14cdd5308ddc7f48e7f5cee778f3a4e2",
+      "path": "specs/m0/relation-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/relation-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+      "observed_sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+      "path": "specs/m0/security-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/m0/security-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+      "observed_sha256": "dd6a19678191a9dc622444d137970bcc46327f3ec045af192d48206881f6bfa0",
+      "path": "specs/privacy/transcript-v0.1.md",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/specs/privacy/transcript-v0.1.md"
+    },
+    {
+      "availability": "available",
+      "expected_sha256": "fa14b21db6da8ec52ae04fd71c41019c6c761312b3860d0a54f4a3fc51b62018",
+      "observed_sha256": "fa14b21db6da8ec52ae04fd71c41019c6c761312b3860d0a54f4a3fc51b62018",
+      "path": "tests/test_specification_registry.py",
+      "pinned_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+      "url": "https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/tests/test_specification_registry.py"
+    }
+  ],
+  "metadata_only": true,
+  "portal_interface": "CI-25 claim_portal/render_portal v1",
+  "private_manuscript_included": false,
+  "receipt_observation": {
+    "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+    "artifact_path": "tests/test_transcript_privacy.py",
+    "artifact_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+    "conclusion": "success",
+    "head_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+    "job_id": 138144606837,
+    "job_log_sha256": "07d5980a819053e4fc9a69ef25ebde3e711f85ac9e0b2f6053d2903842e67ebd",
+    "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+    "observation": "public GitHub run/job metadata, checkout log and named test result lines; not an independent review",
+    "observed_on": "2026-12-01",
+    "run_id": 45304417381,
+    "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+    "status": "completed",
+    "successful_named_tests": [
+      "test_half_normal_retry_counterexample",
+      "test_failure_retry_recovery_keeps_cost",
+      "test_singular_support_is_not_zero_cost",
+      "test_source_inverse_inclusion_example",
+      "test_resource_coverage_and_no_amplification"
+    ],
+    "version": 1
+  },
+  "replication_cards": [
+    {
+      "execution_status": "not-run",
+      "id": "fedavg-2017",
+      "missing": "Pinned original implementation/data artifacts and their licenses have not been recovered or adopted.",
+      "mode": "adaptation"
+    },
+    {
+      "execution_status": "not-run",
+      "id": "secagg-2017",
+      "missing": "Original runnable code/license and matching hardware not obtained in this workstream.",
+      "mode": "adaptation"
+    },
+    {
+      "execution_status": "not-run",
+      "id": "discrete-gaussian-2021",
+      "missing": "Code/data versions, terms and theorem-to-implementation match have not been inspected.",
+      "mode": "adaptation"
+    },
+    {
+      "execution_status": "not-run",
+      "id": "melloddy",
+      "missing": "The source explicitly excludes publication of underlying private datasets and derived models. Exact reproduction is unavailable.",
+      "mode": "adaptation"
+    }
+  ],
+  "report_snapshot_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "status_counts": {
+    "planned": 8,
+    "specified": 10,
+    "tested": 5
+  },
+  "version": "claim-evidence-report-1.0.0"
+}

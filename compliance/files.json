@@ -5821,6 +5821,78 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "ci/claim-report-receipt-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/CLAIM-REPORT-INTERFACE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/claim-evidence-v1/portal.html": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/claim-evidence-v1/report.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/claim-evidence-v1/report.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/claim-evidence-report": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/claim_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_claim_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
