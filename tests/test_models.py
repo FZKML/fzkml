@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +17,7 @@ from fzkml_ci.validate import Invalid, load, validate_claims
 from fzkml_models import adapters as ad
 from fzkml_models import capacity as cp
 from fzkml_models import experiment as ex
+from fzkml_models import reproduction as repro
 from fzkml_models import ridge as rd
 from fzkml_models.algebra import add, identity, multiply, norm2, rank, scale
 from fzkml_models.algebra import matrix as m
@@ -28,6 +31,44 @@ def ridge_fixture() -> rd.Statistics:
 
 def policy() -> ad.FixedFactor:
     return ad.FixedFactor(m([[1, 0]]), "basis1", "zero-B", Q(3), Q(3), Q(1))
+
+
+class ModelReproductionTests(unittest.TestCase):
+    def test_recorded_source_fixture_program_and_locks_must_match(self) -> None:
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        p = {
+            "source_commit": source,
+            "source_dirty": False,
+            "fixture_digest": ex.file_hash(ex.FIXTURE),
+            "contract_digest": ex.file_hash(ex.CONTRACT),
+            "program_digest": ex.file_hash(ex.NATIVE),
+            "dependency_digest": hashlib.sha256(
+                (ROOT / "Cargo.lock").read_bytes() + (ROOT / "uv.lock").read_bytes()
+            ).hexdigest(),
+        }
+        repro.verify_source(p)
+        for field in [
+            "source_commit",
+            "fixture_digest",
+            "contract_digest",
+            "program_digest",
+            "dependency_digest",
+        ]:
+            bad = dict(p, **{field: "0" * (40 if field == "source_commit" else 64)})
+            with self.assertRaises(ValueError):
+                repro.verify_source(bad)
+        with self.assertRaises(ValueError):
+            repro.verify_source(dict(p, source_dirty=True))
+
+    def test_reference_mock_or_unrun_state_cannot_satisfy_reproduction(self) -> None:
+        for status, mode in [
+            ("references-only", "references-only"),
+            ("failed", "genuine-and-reference"),
+            ("running", "genuine-and-reference"),
+            ("completed", "mock"),
+        ]:
+            with self.assertRaisesRegex(ValueError, "genuine-model-reproduction-required"):
+                repro.verify_run({"status": status, "mode": mode}, {})
 
 
 class RidgeTests(unittest.TestCase):
