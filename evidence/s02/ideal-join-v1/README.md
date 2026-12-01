@@ -1,6 +1,6 @@
 # Ideal plaintext join evidence
 
-Tested clean source:bbc0d287801337d434ddc68184801a7f830f02c7. Raw SHA256:fbf0c4c077381bb86322c29b9b2f3972b8bf4cb78dd82752ea7cc5686aedd1a7.
+Tested clean source:4cb01e1468ce45472372fd5669764d590f2f75ad. Raw SHA256:c32ee2b1e12f3b8443aaeabc3c63f995c793aca97b53132c2b0ea529764c576c.
 Artifact classification:ideal-plaintext-reference. No PSI or DP implementation.
 686 add/remove comparisons and235298 ordered replacement pairs, including
 identity cases, exhaust the declared343-state universe in each of2 fixed
@@ -22,5 +22,5 @@ The original join/row helpers are unchanged. The contract, reproduction command,
 future protected-enforcement assumptions and remaining #98 criteria are in
 experiments/s02-join/README.md. Independent mathematical/security/leakage review,
 actual private PSI, authenticated mapping/source/authorization and membership/
-completeness proof remain open. New contribution certification is pending user
-review; commits remain unsigned. No claim promotion or merge is requested.
+completeness proof remain open. The user personally authorized this #98 contribution and regenerated evidence
+on2026-12-01; only that exact authorized DCO identity is used. No claim promotion or merge is requested.

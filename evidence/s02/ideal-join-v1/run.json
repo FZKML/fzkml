@@ -1,7 +1,7 @@
 {
   "schema_version": "s02-ideal-join-run-1.0.0",
   "classification": "ideal-plaintext-reference",
-  "source_commit": "bbc0d287801337d434ddc68184801a7f830f02c7",
+  "source_commit": "4cb01e1468ce45472372fd5669764d590f2f75ad",
   "source_dirty": false,
   "digests": {
     "tests/vectors/synthetic/join-exhaustive-v1.json": "7cc1f8feb3d036800c1bfddcef16339fe7acc06ffa29245f68e1d32a301dd133",
