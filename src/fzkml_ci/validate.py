@@ -75,8 +75,13 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load(path: Path) -> Any:
+    return load_bytes(bounded_file(path))
+
+
+def load_bytes(data: bytes) -> Any:
+    require(len(data) <= MAX_FILE, "file-size-limit")
     try:
-        value = json.loads(bounded_file(path), object_pairs_hook=_pairs)
+        value = json.loads(data, object_pairs_hook=_pairs)
     except (ValueError, RecursionError, UnicodeError) as error:
         raise Invalid("invalid-json") from error
     public_tree(value)

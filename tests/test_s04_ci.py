@@ -6,6 +6,8 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -293,6 +295,20 @@ class WorkflowTierTests(unittest.TestCase):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_report_wrapper_forwards_verify_mode(self) -> None:
+        # Capture argv only. This does not exercise or authorize hosted publication.
+        with tempfile.TemporaryDirectory() as tmp:
+            uv = Path(tmp) / "uv"
+            uv.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
+            uv.chmod(0o755)
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"])
+            argv = subprocess.check_output(
+                [ROOT / "scripts/s04-report", "--verify"], env=env, text=True
+            ).splitlines()
+            self.assertEqual(
+                argv, ["run", "--locked", "python", "scripts/s04_report.py", "--verify"]
+            )
+
     def test_publication_requires_actual_policy_approval(self) -> None:
         policy = {
             "version": 1,

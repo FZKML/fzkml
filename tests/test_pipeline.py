@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from fzkml_ci import job_summary
 from fzkml_ci.report import render, verify_report, write_report
 from fzkml_ci.validate import (
     MAX_FILE,
@@ -249,6 +250,49 @@ class ResultTests(unittest.TestCase):
             deep = [deep]
         with self.assertRaises(Invalid):
             public_tree(deep)
+
+
+class JobSummaryTests(unittest.TestCase):
+    def test_actual_link_names_the_checked_out_manifest(self) -> None:
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        preview = job_summary.summary(Path("examples/results.json"))
+        self.assertIn(f"https://github.com/FZKML/fzkml/blob/{sha}/examples/results.json", preview)
+        self.assertEqual(preview.count("No measured repetitions."), len(example()["results"]))
+        with self.assertRaises(Invalid):
+            job_summary.summary(Path("../results.json"))
+
+    def test_mixed_attempts_and_publication_boundary(self) -> None:
+        bundle = example()
+        ok = measured()
+        ok["run_id"] = "synthetic:measured"
+        skip = bundle["results"][0]
+        skip["outcome"]["reason"] = "Skipped by the fixture."
+        failure = copy.deepcopy(ok)
+        failure["run_id"] = "synthetic:failed"
+        failure["outcome"] = {"status": "failed", "reason": "Fixture deadline exceeded."}
+        for rep in failure["repetitions"]:
+            rep.update(status="failed", timeout=True)
+        failure["metrics"] = []
+        bundle["results"] = [ok, skip, failure]
+        preview = job_summary.render(bundle, registry(), "results.json")
+        for expected in [
+            "prove time: 2 s",
+            "prove time: 4 s",
+            "— failed",
+            "timeout",
+            "— not-run",
+            "Skipped by the fixture.",
+            "(results.json)",
+        ]:
+            self.assertIn(expected, preview)
+        pending = measured()
+        pending["schema_version"] = "1.1.0"
+        pending["provenance"]["execution_kind"] = "github-actions"
+        pending["publication_review"]["approved"] = False
+        with self.assertRaisesRegex(Invalid, "publication-review-pending"):
+            job_summary.render(
+                {"schema_version": "1.1.0", "results": [pending]}, registry(), "results.json"
+            )
 
 
 class ClaimTests(unittest.TestCase):
