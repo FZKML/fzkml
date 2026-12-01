@@ -236,7 +236,7 @@ compression tests passed. The new runner's assertions, Ruff/format and strict
 mypy pass. These are actual local checks, not hosted CI receipts. A fresh
 reconciliation is needed if inspected source hashes/pins change.
 
-No new certification is inferred from earlier PR authorizations. New evidence
-commits remain unsigned pending the contributor's explicit DCO authorization;
-existing signed history is preserved. No private manuscript text/export, new
+No new certification is inferred from earlier PR authorizations. The contributor explicitly certified and authorized this continuation and
+regenerated evidence under DCO 1.1; all new commits carry the authorized
+Signed-off-by trailer. Existing signed history is preserved. No private manuscript text/export, new
 third-party code/dependency, scientific claim promotion or merge is introduced.

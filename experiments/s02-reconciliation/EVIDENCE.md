@@ -1,9 +1,9 @@
 # Retained local evidence
 
 * Implementation snapshot: `7dc673aa3519bb2b82020fa189e7b85656e54d98`.
-* Clean calculation/runner commit: `45faf63f64c748b66d67078b90aac3472e0d54fb`.
+* Clean calculation/runner commit: `31bdd99ebe692f4099e6e48ec5b1ecde586fb712`.
 * Raw `run.json` SHA-256:
-  `0e94912d1d59d694195a64c4599b014f0fda6d5d2deacf02d0efc4dd761e5a93`.
+  `62565acd04e0b0c3a08636992a2c6058fb2e220dedb8756359ffa3a866882798`.
 * Runner SHA-256 and 16 exact source/configuration SHA-256 values are embedded
   in the raw file; every inspected file is checked byte-for-byte against the
   implementation snapshot before any result is calculated.
@@ -22,10 +22,10 @@ The only new runtime measurements are these one-repetition local diagnostics:
 
 | Issue | Function wall seconds | Process CPU seconds |
 | --- | ---: | ---: |
-| #96 | 0.0005828750036016572 | 0.0005819999999999992 |
-| #83 | 0.0023944159984239377 | 0.0023939999999999934 |
-| #80 | 0.0006851670004834887 | 0.000685000000000005 |
-| #60 | 0.0005052079977758694 | 0.0005049999999999916 |
+| #96 | 0.0011678749979182612 | 0.0008859999999999979 |
+| #83 | 0.0027398749989515636 | 0.0027409999999999934 |
+| #80 | 0.0008358749983017333 | 0.0008370000000000044 |
+| #60 | 0.0008935839978221338 | 0.0008529999999999927 |
 
 These timings include local result/trace construction and exclude imports,
 provenance checks and JSON output. They neither estimate deployed costs nor
@@ -68,6 +68,6 @@ MYPYPATH=src .venv/bin/mypy scripts/reproduce_s02_reconciliation.py
 ```
 
 `publication_approved=false`. Existing signed contributions are preserved;
-these new continuation commits are unsigned pending explicit contributor DCO
-certification. No hosted run or independent scientific/security approval is
+the contributor explicitly certified and authorized the new continuation
+commits and regenerated evidence under DCO 1.1; all new commits carry that sign-off. No hosted run or independent scientific/security approval is
 inferred from these local results.

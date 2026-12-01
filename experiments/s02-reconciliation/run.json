@@ -12,24 +12,24 @@
   },
   "measured_diagnostics": {
     "60": {
-      "process_cpu_seconds": 0.0005049999999999916,
+      "process_cpu_seconds": 0.0008529999999999927,
       "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
-      "wall_seconds": 0.0005052079977758694
+      "wall_seconds": 0.0008935839978221338
     },
     "80": {
-      "process_cpu_seconds": 0.000685000000000005,
+      "process_cpu_seconds": 0.0008370000000000044,
       "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
-      "wall_seconds": 0.0006851670004834887
+      "wall_seconds": 0.0008358749983017333
     },
     "83": {
-      "process_cpu_seconds": 0.0023939999999999934,
+      "process_cpu_seconds": 0.0027409999999999934,
       "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
-      "wall_seconds": 0.0023944159984239377
+      "wall_seconds": 0.0027398749989515636
     },
     "96": {
-      "process_cpu_seconds": 0.0005819999999999992,
+      "process_cpu_seconds": 0.0008859999999999979,
       "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
-      "wall_seconds": 0.0005828750036016572
+      "wall_seconds": 0.0011678749979182612
     }
   },
   "platform": "macOS-26.5.2-arm64-arm-64bit",
@@ -2796,7 +2796,7 @@
       }
     }
   },
-  "runner_commit": "45faf63f64c748b66d67078b90aac3472e0d54fb",
+  "runner_commit": "31bdd99ebe692f4099e6e48ec5b1ecde586fb712",
   "runner_sha256": "37292a7ccd231e8249170d360c279ea76c13be42e24369a2242bf63404d5e30e",
   "schema_version": "s02-reconciliation-1.0.0",
   "source_sha256": {
