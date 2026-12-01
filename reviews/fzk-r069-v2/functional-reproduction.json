@@ -1,0 +1,187 @@
+{
+  "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+  "classification": "functional-conformance-only; independent review pending",
+  "commands": [
+    {
+      "argv": [
+        "uv",
+        "sync",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "5add3084d1fc2a50428d154e1179e1bc61a0b406b8b92922f7fbdf54727f87c8",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--release",
+        "--locked",
+        "-p",
+        "fzkml-core"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "96ea79dff679497c7c10e863a321ecb0a30797c6c30c6f4bebd83c4b0e5367c1",
+      "stdout_sha256": "791f208cee6e986b0d63f096b6a2eb538403b7c98cf241dc8eebf1c904ab8725"
+    },
+    {
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "fzkml-core",
+        "--bin",
+        "fzkml-contract",
+        "--bin",
+        "fzkml-private",
+        "--bin",
+        "fzkml-aggregate-demo"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "4032aef3ecef1a2059249ab44af2cc684b2062b1ad9c0fbe568e1e4cba69acf1",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "scripts/conformance.py",
+        "target/release/fzkml-contract"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "c6359c106970f4e421f7c979d2ae66d67d8f133ec76e60051b03aa178a45671f",
+      "stdout_sha256": "b6577d5c6f6425244c7f3c300cd0488f0be4621de0078f85228f54693c60cbc8"
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "scripts/private_conformance.py",
+        "target/release/fzkml-private"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "c6359c106970f4e421f7c979d2ae66d67d8f133ec76e60051b03aa178a45671f",
+      "stdout_sha256": "7f2746eba99e564a4ea120e82aa38da80ca80b073ed90fc1415fa20f281e4bda"
+    },
+    {
+      "argv": [
+        "target/release/fzkml-private",
+        "smoke",
+        "256"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b87221d9bec839faa570808c0a1da1576e1885e9f9772f80cc00123f323f82fe"
+    },
+    {
+      "argv": [
+        "target/release/fzkml-aggregate-demo",
+        "${PRIVATE_OUTPUT}/synthetic-private.sqlite"
+      ],
+      "exit_code": 0,
+      "status": "passed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7c46b0009001dd099b0d50212bb67cab41dc8de6ece001f6a48ae7fcea878e23"
+    }
+  ],
+  "completed": true,
+  "driver_sha256": "7948ed773ef8273ae16d55363e20c04404754dcf801e66cb17f25c56ebd51099",
+  "edge_cases": [
+    {
+      "case": "RNE(1/2)",
+      "exit_code": 0,
+      "output": "0"
+    },
+    {
+      "case": "RNE(3/2)",
+      "exit_code": 0,
+      "output": "2"
+    },
+    {
+      "case": "RNE(-3/2)",
+      "exit_code": 0,
+      "output": "-2"
+    },
+    {
+      "case": "input-w32",
+      "exit_code": 0,
+      "output": "34"
+    },
+    {
+      "case": "input-w34",
+      "exit_code": 2,
+      "output": ""
+    }
+  ],
+  "packet_sha256": "7770f3f75ac37b56d4fcecf7262df8ee66af22924b34c16cfc629ed08112919a",
+  "python": "3.11.14",
+  "review_status": "pending",
+  "rust": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "scope_digest": "f6d585b8ff9cc2220eff03501d360a4f319b623a04acb062b41d6a656233a02b",
+  "source_clean_after": true,
+  "source_clean_before": true,
+  "uv": "uv 0.9.11 (8d8aabb88 2025-11-20)",
+  "version": 2,
+  "private_proof_checks": {
+    "contract_version": "fzk-private-1.0.0",
+    "numeric_contract": "fzknum-1.0.0",
+    "verified": true,
+    "output": 9,
+    "proof_bytes": 128,
+    "envelope_bytes": 576,
+    "public_field_count": 101,
+    "substitutions_rejected": 12,
+    "fuzz_cases": 256,
+    "fresh_allowed_proof_verified": true,
+    "wrong_expected_rejected": true,
+    "replay_rejected": true
+  },
+  "protected_fixture_checks": {
+    "version": "v0.2-protected-aggregation",
+    "model": 9,
+    "denominator": 4,
+    "reference_match": true,
+    "accepted_clients": 3,
+    "recipients": 3,
+    "threshold": 2
+  },
+  "public_conformance": {
+    "accepted": 261,
+    "build": "target/release/fzkml-contract",
+    "contract_version": "fzknum-1.0.0",
+    "fixture_version": "numeric-v1",
+    "rejected": 11,
+    "rounding_cases": 1040
+  },
+  "private_circuit_conformance": {
+    "all_satisfied": true,
+    "cases": 293,
+    "constraints": 196118,
+    "contract_version": "fzk-private-1.0.0",
+    "fixture_sha256": "454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8",
+    "fixture_version": "numeric-v1",
+    "limitation": "Bounded public cases compare this circuit with the Python Fraction oracle; they do not establish cryptographic soundness or security.",
+    "public_field_count": 101,
+    "random_cases": 32,
+    "random_seed": 20261126
+  },
+  "limitations": [
+    "Local functional conformance only; no independent reviewer/disposition.",
+    "Fresh random proof outputs/log hashes need not reproduce byte-for-byte.",
+    "Raw stdout timings, private SQLite state and openings are not included.",
+    "No study/performance, production-security, DP or complete protocol proof claim."
+  ]
+}
