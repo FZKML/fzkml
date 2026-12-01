@@ -263,8 +263,12 @@
       "sha256": "e34ab05b8aa0396ae40bb9496f3b6823e046ed560bda65719f5b0f8532afd6fb"
     },
     {
+      "path": "specifications/m4/admission-fixtures-v1.md",
+      "sha256": "c1d0dfaa6e4088a7ba4adc7fc79ec2be8ea4107c5efb4a327ef2c59d4cfef592"
+    },
+    {
       "path": "specifications/m4/contracts-v1.json",
-      "sha256": "f4ea0f352ffdab727aace4a6d4dec49ddd370c625325b9d266496d9a39db2033"
+      "sha256": "e170ec1d3c18f07ecad75b4d1afcf59e7506a25a846be49d620123c8b5789ec5"
     },
     {
       "path": "specifications/m4/reference.py",
@@ -348,7 +352,7 @@
     },
     {
       "path": "tests/test_m4_contracts.py",
-      "sha256": "b05753f5980fd5f652d23927997199bca5292399d24f5ec3630e5fa6bc250232"
+      "sha256": "c5a19aec2e7f5a380f057fa08c080a46f002057c75dddfc58a31b28d8785d53c"
     },
     {
       "path": "tests/test_specification_registry.py",
