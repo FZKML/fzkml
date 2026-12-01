@@ -48,6 +48,19 @@ The minimum missing strict adapter interface is:
   plus appropriate integer range constraints. A serialization-only adapter or
   hash outside the circuit cannot fill the gap.
 
+Proposed concrete boundary (not an implemented wire profile): input owner supplies
+`a:i64le` (8 bytes, [-32,32]); context includes `b:i64le`, recipient/session IDs,
+authorized input commitment, fixed relation/version and policy digest. Encode
+signed x as x for x>=0, otherwise p-|x| in BN254 Fr; require canonical32-byte
+field elements and enforce the signed domains. Each of3 workers receives its
+replicated two-share input view, never a supplied y witness. Evaluation produces
+output shares; opening returns `y:i64le` (8 bytes, [-1024,1024]) to the context's
+recipient with a context-bound receipt. The exact serialized share format and
+commitment/opening protocol must be implemented and reviewed; existing upstream
+.shared witness files are NOT this new input API. Optional proof must publicly
+bind b/context, authorized input and y. Until then no strict matching evaluation
+cost, communication/opening cost or publicly verified input-binding cost exists.
+
 Implementing that interface/proof is a prerequisite for a strict HE/MPC input-
 binding comparison; this pass does not silently modify peer circuits.
 
