@@ -18,6 +18,11 @@ match exact integer multiplication without wrap. The existing Paillier path
 uses2048-bit keys, encrypts3, exponentiates by helper coefficient11, and decrypts33.
 Both can be run on this numerically matched public synthetic fixture.
 
+The existing adapter consumes the COMPLETE supplied witness, including y=33.
+It does not implement secure multiplication followed by opening an initially
+unknown product. Thus strict MPC evaluation is unsupported; the real proof replay
+is supplementary diagnostics, not the HE-equivalent evaluation row.
+
 This is NOT a fully matched protected input/verification contract. HE's helper
 knows b. The MPC circuit treats b as a private witness input; the verifier sees
 only y and cannot authenticate b=11 or a=3. A proof of some factors of33 is not

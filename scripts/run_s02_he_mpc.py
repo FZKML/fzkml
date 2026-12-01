@@ -97,6 +97,10 @@ def main() -> int:
             "scope": "original public synthetic replay, not real training or inference data",
         },
         "compatibility": {
+            "MPC_evaluation_comparison": (
+                "unsupported: supplied witness includes y; "
+                "joint proof replay is not secure evaluation/opening"
+            ),
             "numeric_fixture": "compatible: independently decoded actual R1CS/witness",
             "strict_HE_public_coefficient_binding": (
                 "unsupported: MPC R1CS has no public coefficient input"
