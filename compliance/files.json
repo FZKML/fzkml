@@ -4276,6 +4276,42 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-he-mpc/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original matched public synthetic HE/MPC cost orchestration and metadata; unmodified pinned external executable is not redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-he-mpc-comparison-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original matched public synthetic HE/MPC cost orchestration and metadata; unmodified pinned external executable is not redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/run_s02_he_mpc.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original matched public synthetic HE/MPC cost orchestration and metadata; unmodified pinned external executable is not redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_he_mpc.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original matched public synthetic HE/MPC cost orchestration and metadata; unmodified pinned external executable is not redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
