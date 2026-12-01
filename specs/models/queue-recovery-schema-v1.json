@@ -1,0 +1,684 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.invalid/queue-recovery-1.0.0",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "queue-recovery-1.0.0"
+    },
+    "issue": {
+      "const": 84
+    },
+    "status": {
+      "enum": [
+        "running",
+        "completed",
+        "failed"
+      ]
+    },
+    "started_at_UTC": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "const": false
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minProperties": 14
+        }
+      },
+      "required": [
+        "sha",
+        "dirty",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "rust": {
+          "type": "string"
+        },
+        "uv": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "rust",
+        "uv"
+      ],
+      "additionalProperties": false
+    },
+    "hardware": {
+      "type": "object",
+      "properties": {
+        "architecture": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "os_release": {
+          "type": "string"
+        },
+        "macOS_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cpu_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "logical_cpus": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ram_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "physical_machines": {
+          "const": 1
+        },
+        "remote_clients": {
+          "const": 0
+        },
+        "GPU_used": {
+          "const": false
+        }
+      },
+      "required": [
+        "architecture",
+        "os",
+        "os_release",
+        "macOS_version",
+        "cpu_model",
+        "logical_cpus",
+        "ram_bytes",
+        "physical_machines",
+        "remote_clients",
+        "GPU_used"
+      ],
+      "additionalProperties": false
+    },
+    "config": {
+      "const": {
+        "version": "queue-recovery-1.0.0",
+        "issue": 84,
+        "jobs": 12,
+        "repetitions": 3,
+        "workers": 1,
+        "native_threads": 2,
+        "steady_interval_seconds": 0.05,
+        "relative_deadline_seconds": 0.1,
+        "hard_process_timeout_seconds": 2,
+        "poll_interval_seconds": 0.001,
+        "simulated_service_seconds": "1/50",
+        "queue_limit": 12,
+        "workload": "Each job re-verifies the identical pinned synthetic ridge plus fixed-factor proof bundle using fzkml-models --verify.",
+        "acceptance": "Both canonical proofs verify cryptographically under the exact recorded public bundle, keys, context and native binary; embedded-key authorization is a local synthetic fixture assumption.",
+        "deadlines": "A completed job is late when observed finish exceeds scheduled arrival plus 100 ms. Late work is not cancelled and stays in the denominator. A hard process timeout kills and reaps the child after two seconds.",
+        "queue_depth": "Waiting jobs after immediate dispatch to the single worker, excluding the active subprocess. Equal-time completions are processed before waiting depth is sampled.",
+        "queue_recovery": "Last observed child completion minus final scheduled arrival; includes late, failed and killed jobs and means backlog drained, not successful service recovery.",
+        "restart_recovery": "Wall time from detection of expected pre-COMMIT child abort to completion of a fresh authority process that opens SQLite, confirms rollback, finalizes and retries the identical output.",
+        "excluded": [
+          "build and fresh proof setup/generation excluded from queue service but separately timed",
+          "no physical remote clients, network, GPU, time-to-quality, DP or production capacity claim",
+          "single machine and one physical verifier process at a time; 12 logical jobs are not 12 enrolled clients"
+        ]
+      }
+    },
+    "native_binary_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "path": {
+              "const": "proof-bundle.json"
+            },
+            "generation_wall_seconds_excluded_from_queue": {
+              "type": "number",
+              "minimum": 0
+            },
+            "key_digests": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "relations": {
+              "const": [
+                "ridge-statistics-v1",
+                "fixed-factor-v1"
+              ]
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes",
+            "path",
+            "generation_wall_seconds_excluded_from_queue",
+            "key_digests",
+            "relations"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "simulation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schedule": {
+            "enum": [
+              "burst",
+              "steady"
+            ]
+          },
+          "classification": {
+            "const": "deterministic-schedule-simulation"
+          },
+          "service_seconds_assumed": {
+            "type": "string"
+          },
+          "peak_queue_depth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completed_work": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deadline_timeouts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "process_timeouts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recovery_after_last_arrival_seconds": {
+            "type": "string"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "arrival": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "finish": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "accepted",
+                    "deadline"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "arrival",
+                "start",
+                "finish",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schedule",
+          "classification",
+          "service_seconds_assumed",
+          "peak_queue_depth",
+          "completed_work",
+          "deadline_timeouts",
+          "process_timeouts",
+          "recovery_after_last_arrival_seconds",
+          "jobs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cpu_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schedule": {
+            "enum": [
+              "burst",
+              "steady"
+            ]
+          },
+          "classification": {
+            "const": "measured-local-CPU"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "scheduled_arrival_seconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "enqueued_seconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "start_seconds": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "finish_seconds": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "queued",
+                    "running",
+                    "verified",
+                    "failed",
+                    "process-timeout"
+                  ]
+                },
+                "return_code": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "deadline_missed": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stdout_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stderr_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "scheduled_arrival_seconds",
+                "enqueued_seconds",
+                "start_seconds",
+                "finish_seconds",
+                "status",
+                "return_code",
+                "deadline_missed",
+                "stdout_sha256",
+                "stderr_sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "queue_samples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "waiting": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "active": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "seconds",
+                "waiting",
+                "active"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "peak_queue_depth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completed_work": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verified_jobs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "on_time_verified_jobs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed_jobs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deadline_timeouts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "process_timeouts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "makespan_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "recovery_after_last_arrival_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_arrival_lag_seconds": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "peak_queue_depth",
+              "completed_work",
+              "verified_jobs",
+              "on_time_verified_jobs",
+              "failed_jobs",
+              "deadline_timeouts",
+              "process_timeouts",
+              "makespan_seconds",
+              "recovery_after_last_arrival_seconds",
+              "max_arrival_lag_seconds"
+            ],
+            "additionalProperties": false
+          },
+          "repetition": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "schedule",
+          "classification",
+          "status",
+          "jobs",
+          "queue_samples",
+          "summary",
+          "repetition"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "recovery_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "classification": {
+            "const": "measured-local-SQLite-process-restart"
+          },
+          "status": {
+            "const": "passed"
+          },
+          "abort_return_code": {
+            "const": 86
+          },
+          "abort_process_wall_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "recovery_wall_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "open_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "finalize_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "authority_checks_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "output_records_before": {
+            "const": 0
+          },
+          "output_records_after": {
+            "const": 1
+          },
+          "receipt": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "released_sum": {
+            "const": 5
+          },
+          "same_receipt_after_retry": {
+            "const": true
+          },
+          "conflicting_retry_rejected": {
+            "const": true
+          },
+          "context_drift_rejected": {
+            "const": true
+          },
+          "repetition": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "classification",
+          "status",
+          "abort_return_code",
+          "abort_process_wall_seconds",
+          "recovery_wall_seconds",
+          "open_seconds",
+          "finalize_seconds",
+          "authority_checks_seconds",
+          "output_records_before",
+          "output_records_after",
+          "receipt",
+          "released_sum",
+          "same_receipt_after_retry",
+          "conflicting_retry_rejected",
+          "context_drift_rejected",
+          "repetition"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claim_ids": {
+      "const": []
+    },
+    "publication_review": {
+      "type": "object",
+      "properties": {
+        "approved": {
+          "const": false
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "approved",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "reproduction": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "issue",
+    "status",
+    "started_at_UTC",
+    "source",
+    "tools",
+    "hardware",
+    "config",
+    "native_binary_sha256",
+    "artifact",
+    "simulation",
+    "cpu_runs",
+    "recovery_runs",
+    "failure",
+    "claim_ids",
+    "publication_review",
+    "reproduction",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

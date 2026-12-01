@@ -5821,6 +5821,60 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "src/fzkml_models/queue_recovery.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/queue-recovery": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_queue_recovery.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/models/queue-recovery-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/models/queue-recovery-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/QUEUE-RECOVERY-84.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
