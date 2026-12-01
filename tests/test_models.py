@@ -251,12 +251,48 @@ class EligibilityTests(unittest.TestCase):
         a, b = self.messages()
         for bad in [
             replace(a, kind="initialization-delta"),
+            replace(a, kind=""),
             replace(a, initialization="other"),
+            replace(a, initialization=""),
             replace(a, values=(Q(2), Q(0))),
             replace(a, hidden_state="unbound"),
         ]:
             with self.assertRaises(ValueError):
                 self.aggregate((bad, b))
+
+    def test_shared_missing_initialization_cannot_become_an_authorized_context(self) -> None:
+        messages = tuple(replace(message, initialization="") for message in self.messages())
+        with self.assertRaisesRegex(ValueError, "declared-initialization-required"):
+            ad.heterogeneous(
+                messages,
+                ((True, False), (True, True)),
+                (Q(1), Q(1)),
+                (Q(0), Q(0)),
+                "",
+                (None, None),
+                "record",
+            )
+
+    def test_missing_basis_identifier_cannot_pass_fixed_factor_gate(self) -> None:
+        p = policy()
+        with self.assertRaisesRegex(ValueError, "factor-or-version-mismatch"):
+            ad.fixed_aggregate(p, (m([[1], [0]]), m([[1], [2]])), (Q(1, 2), Q(1, 2)), ("", p.id))
+
+    def test_unrepresented_component_has_no_fallback_zero_or_denominator(self) -> None:
+        messages = (
+            self.messages()[0],
+            replace(self.messages()[1], values=(Q(4), None)),
+        )
+        with self.assertRaisesRegex(ValueError, "empty-component-cohort"):
+            ad.heterogeneous(
+                messages,
+                ((True, False), (True, False)),
+                (Q(1), Q(1)),
+                (Q(0), Q(0)),
+                "i",
+                (None, None),
+                "record",
+            )
 
     def test_delta_initialization_and_hidden_client_unit_are_explicit(self) -> None:
         messages = tuple(
