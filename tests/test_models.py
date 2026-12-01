@@ -147,6 +147,20 @@ class RidgeTests(unittest.TestCase):
 
 
 class AdapterTests(unittest.TestCase):
+    def test_zero_weight_still_validates_member_and_empty_cohort_has_no_release(self) -> None:
+        p = policy()
+        b = (m([[1], [0]]), m([[1], [2]]))
+        total, dense = ad.fixed_aggregate(p, b, (Q(0), Q(1)), (p.id, p.id))
+        self.assertEqual(total, b[1])
+        self.assertEqual(dense, m([[1, 0], [2, 0]]))
+        self.assertEqual(ad.delivery_sensitivity_squared(p, Q(1)), 36)
+        with self.assertRaisesRegex(ValueError, "adapter-cohort"):
+            ad.fixed_aggregate(p, (), (), ())
+        with self.assertRaisesRegex(ValueError, "normalized-public-weights"):
+            ad.fixed_aggregate(p, b, (Q(0), Q(0)), (p.id, p.id))
+        with self.assertRaisesRegex(ValueError, "coefficient-clip-bound"):
+            ad.fixed_aggregate(p, (m([[4], [0]]), b[1]), (Q(0), Q(1)), (p.id, p.id))
+
     def test_quality_evaluation_counts_frozen_backbone_work(self) -> None:
         result = ad.evaluate_frozen_layer(
             identity(2), m([[1], [0]]), m([[1, 0]]), identity(2), m([[2, 0], [0, 2]])
