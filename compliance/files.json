@@ -4312,6 +4312,78 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/public/0-proof0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/public/2-public0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/public/1-proof0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/public/2-proof0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/public/1-public0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/he-mpc-v1/public/0-public0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic numeric/proof outputs and locally measured costs; no private shares, keys or external runtime code redistributed.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

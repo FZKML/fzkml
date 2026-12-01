@@ -1,0 +1,385 @@
+{
+  "version": "s02-he-mpc-comparison-1.0.0",
+  "issue": "FZK-R044",
+  "status": "completed",
+  "source_commit": "d7b80275fb0d0602a6f9c833d000a17a155ac7ac",
+  "source_dirty": false,
+  "digests": {
+    "experiments/s02-protected/runtime-lock.json": "5eea61548df0d0d0e1e2f91aa19495097cb88580310d59e9240d9c85643fdee2",
+    "python/fzkml_math/protected.py": "7589bb790d63d4eac2a5bce44ecdc3a674a577e89cb595f797122491bfb5b897",
+    "python/fzkml_math/collaborative.py": "ef8627c8af5d15550bffc17f77b85c954f1261c0575ea2c406c2c7fc1ab3fa15",
+    "scripts/run_s02_protected.py": "1dba04d03ca49f43347141b3195e8421b2447c0ee70d4c1577f4692c60426281",
+    "scripts/run_s02_he_mpc.py": "fd0f1630c963e6a2badd8def7256a7e4d50ca15d8e09c6a0ed6de7cdadc33464",
+    "uv.lock": "430a20df79b8fdd69a2eab08b08f35b4123fffd388131043552edd046bc600a5"
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "os": "Darwin",
+    "machine": "arm64",
+    "logical_cpus": 12,
+    "processor": "arm"
+  },
+  "workload": {
+    "a": 3,
+    "b": 11,
+    "output": 33,
+    "encoding": "exact integers; no wrap for this fixture",
+    "scope": "original public synthetic replay, not real training or inference data"
+  },
+  "compatibility": {
+    "MPC_evaluation_comparison": "unsupported: supplied witness includes y; joint proof replay is not secure evaluation/opening",
+    "numeric_fixture": "compatible: independently decoded actual R1CS/witness",
+    "strict_HE_public_coefficient_binding": "unsupported: MPC R1CS has no public coefficient input",
+    "standalone_MPC_evaluate_and_open_API": "unsupported: existing adapter jointly proves a supplied witness",
+    "same_security_or_privacy_guarantee": false
+  },
+  "attestation": {
+    "status": "not-run",
+    "reason": "no real enclave/quote chain/measurement binding/verifier/trust root",
+    "setup_seconds": null,
+    "computation_seconds": null,
+    "communication_seconds": null,
+    "output_recovery_seconds": null
+  },
+  "observer_views": {
+    "HE_client": "knows a, full Paillier secret key, public b in synthetic fixture and decrypted y; can decrypt every ciphertext it sees",
+    "HE_evaluator": "knows b and ciphertexts Enc(a),Enc(a*b); no full-key access assumed; product plus nonzero operand determines other operand",
+    "MPC_dealer_harness": "knows entire public witness, all replicated shares/files and local plaintext traffic",
+    "MPC_worker": "two additive shares per private witness value; security conditional on <=1 passive corruption and authenticated private channels",
+    "MPC_two_worker_coalition": "can reconstruct witness; exceeds declared threshold",
+    "verifier": "Groth16 proof, test verification key and public33; not authenticated original3/11 nor signed-range proof",
+    "relay": "sees raw framed TCP traffic; local transport is plain TCP, not authenticated/private channels",
+    "setup": "pinned public test SRS/zkey, no ceremony or toxic-waste destruction verified"
+  },
+  "external": {
+    "relation": "a*b=y mod BN254-Fr",
+    "integer_domain": "abs(a),abs(b)<=32; abs(y)<=1024",
+    "witness": [
+      1,
+      33,
+      3,
+      11
+    ],
+    "public_inputs": [
+      33
+    ],
+    "field_modulus": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "public_outputs": 1,
+    "public_input_variables": 0,
+    "private_inputs": 2,
+    "constraints": 1,
+    "r1cs_sha256": "18e7e2acedabd39db3efaa8a9b457e3dbd3883ae1c421be4a725eec530574ee2",
+    "witness_sha256": "7aa8efe33fc086e3ea026e1785eddb647934c51d9aeba574fc39f62a174f9ce4",
+    "binary_sha256": "07e1a9c9f94157189341c0c48d87a58356719d2f7403dc976b211aae0ba037e0"
+  },
+  "he": [
+    {
+      "status": "completed",
+      "modulus_bits": 2048,
+      "output": 33,
+      "key_generation_seconds": 1.8049864580025314,
+      "encryption_seconds": 0.09931787499954225,
+      "evaluation_seconds": 0.0002406250023341272,
+      "decryption_seconds": 0.09766587500052992,
+      "end_to_end_seconds": 2.0022108330049377,
+      "online_seconds": 0.1972243750024063,
+      "ciphertext_payload_bytes_each": 512,
+      "logical_messages": 2,
+      "protocol_round_trips": 1,
+      "communication_scope": "Two fixed-width ciphertext payloads, simulated local transfers; no measured network.",
+      "malformed_ciphertext_rejected": true,
+      "valid_malleation": {
+        "decoded": 34,
+        "detected_by_HE": false,
+        "detected_by_synthetic_oracle": true
+      },
+      "key_material_retained": false,
+      "limitations": [
+        "Original unaudited variable-time Python crypto reference; no deployment security.",
+        "Client holds complete decryption key and can decrypt every ciphertext it sees.",
+        "Evaluator knows coefficient11. Authorized product and an operand reveal the other operand.",
+        "No CCA integrity, range proof, computation proof, threshold key or PQ protection.",
+        "No claim to hide the evaluator coefficient from the full-key decrypting client."
+      ],
+      "measured_whole_repetition_including_negatives_seconds": 2.1003070839979046,
+      "repetition": 0,
+      "excluded": false,
+      "communication_seconds": null,
+      "calculated_ciphertext_payload_bytes": 1024,
+      "output_recovery_seconds": 0.09766587500052992,
+      "cold_total_kind": "calculated sum of four measured operational phases; negatives excluded"
+    },
+    {
+      "status": "completed",
+      "modulus_bits": 2048,
+      "output": 33,
+      "key_generation_seconds": 0.8706541249994189,
+      "encryption_seconds": 0.10822441699929186,
+      "evaluation_seconds": 0.0002550829995016102,
+      "decryption_seconds": 0.10753616699730628,
+      "end_to_end_seconds": 1.0866697919955186,
+      "online_seconds": 0.21601566699609975,
+      "ciphertext_payload_bytes_each": 512,
+      "logical_messages": 2,
+      "protocol_round_trips": 1,
+      "communication_scope": "Two fixed-width ciphertext payloads, simulated local transfers; no measured network.",
+      "malformed_ciphertext_rejected": true,
+      "valid_malleation": {
+        "decoded": 34,
+        "detected_by_HE": false,
+        "detected_by_synthetic_oracle": true
+      },
+      "key_material_retained": false,
+      "limitations": [
+        "Original unaudited variable-time Python crypto reference; no deployment security.",
+        "Client holds complete decryption key and can decrypt every ciphertext it sees.",
+        "Evaluator knows coefficient11. Authorized product and an operand reveal the other operand.",
+        "No CCA integrity, range proof, computation proof, threshold key or PQ protection.",
+        "No claim to hide the evaluator coefficient from the full-key decrypting client."
+      ],
+      "measured_whole_repetition_including_negatives_seconds": 1.1943646670006274,
+      "repetition": 1,
+      "excluded": false,
+      "communication_seconds": null,
+      "calculated_ciphertext_payload_bytes": 1024,
+      "output_recovery_seconds": 0.10753616699730628,
+      "cold_total_kind": "calculated sum of four measured operational phases; negatives excluded"
+    },
+    {
+      "status": "completed",
+      "modulus_bits": 2048,
+      "output": 33,
+      "key_generation_seconds": 2.659773874998791,
+      "encryption_seconds": 0.10831337499985239,
+      "evaluation_seconds": 0.00026974999855156057,
+      "decryption_seconds": 0.10666083300020546,
+      "end_to_end_seconds": 2.8750178329974005,
+      "online_seconds": 0.2152439579986094,
+      "ciphertext_payload_bytes_each": 512,
+      "logical_messages": 2,
+      "protocol_round_trips": 1,
+      "communication_scope": "Two fixed-width ciphertext payloads, simulated local transfers; no measured network.",
+      "malformed_ciphertext_rejected": true,
+      "valid_malleation": {
+        "decoded": 34,
+        "detected_by_HE": false,
+        "detected_by_synthetic_oracle": true
+      },
+      "key_material_retained": false,
+      "limitations": [
+        "Original unaudited variable-time Python crypto reference; no deployment security.",
+        "Client holds complete decryption key and can decrypt every ciphertext it sees.",
+        "Evaluator knows coefficient11. Authorized product and an operand reveal the other operand.",
+        "No CCA integrity, range proof, computation proof, threshold key or PQ protection.",
+        "No claim to hide the evaluator coefficient from the full-key decrypting client."
+      ],
+      "measured_whole_repetition_including_negatives_seconds": 2.9806430419994285,
+      "repetition": 2,
+      "excluded": false,
+      "communication_seconds": null,
+      "calculated_ciphertext_payload_bytes": 1024,
+      "output_recovery_seconds": 0.10666083300020546,
+      "cold_total_kind": "calculated sum of four measured operational phases; negatives excluded"
+    }
+  ],
+  "mpc": [
+    {
+      "status": "verified",
+      "verified": true,
+      "split_seconds": 0.0049194589992112014,
+      "proof_and_split_wall_seconds": 0.01883054200152401,
+      "verification_seconds": 0.009048625001014443,
+      "end_to_end_seconds": 0.12537441700260388,
+      "relay_delay_per_read_seconds": 0,
+      "tcp_payload_bytes": 2720,
+      "tcp_connections": 6,
+      "relay_errors": [],
+      "parties": [
+        {
+          "party": 0,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.011736833999748342,
+          "prover_kernel_ms": 2.46,
+          "max_rss_bytes": 6815744
+        },
+        {
+          "party": 1,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.01049441599752754,
+          "prover_kernel_ms": 2.82,
+          "max_rss_bytes": 6815744
+        },
+        {
+          "party": 2,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.009575834003044292,
+          "prover_kernel_ms": 2.567,
+          "max_rss_bytes": 6799360
+        }
+      ],
+      "proof_json_bytes": 721,
+      "protocol_rounds": null,
+      "round_trip_measurement": "not-instrumented",
+      "preprocessing": "trusted-public-fixture-SRS-and-dealer-split; no ceremony measured",
+      "retained_artifacts": {
+        "proof2.json": "fea4ac02aed41118a61d2f4fcb3c12be4132f373b3264e603a8e718ca08a9a34",
+        "proof0.json": "fea4ac02aed41118a61d2f4fcb3c12be4132f373b3264e603a8e718ca08a9a34",
+        "proof1.json": "fea4ac02aed41118a61d2f4fcb3c12be4132f373b3264e603a8e718ca08a9a34"
+      },
+      "repetition": 0,
+      "excluded": false,
+      "measured_wrapper_wall_seconds": 0.1261092919994553,
+      "artifact_read_parse_seconds": 4.808300218428485e-05,
+      "pure_computation_seconds": null,
+      "exclusive_communication_seconds": null,
+      "calculated_joint_wall_after_split_seconds": 0.013911083002312807,
+      "joint_wall_scope": "residual includes computation, communication, process/relay/IO overhead; not pure computation"
+    },
+    {
+      "status": "verified",
+      "verified": true,
+      "split_seconds": 0.005185917001654161,
+      "proof_and_split_wall_seconds": 0.03176741700008279,
+      "verification_seconds": 0.006339957999443868,
+      "end_to_end_seconds": 0.13570962499943562,
+      "relay_delay_per_read_seconds": 0,
+      "tcp_payload_bytes": 2720,
+      "tcp_connections": 6,
+      "relay_errors": [],
+      "parties": [
+        {
+          "party": 0,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.02454220800063922,
+          "prover_kernel_ms": 2.263,
+          "max_rss_bytes": 6832128
+        },
+        {
+          "party": 1,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.023352416999841807,
+          "prover_kernel_ms": 2.656,
+          "max_rss_bytes": 6799360
+        },
+        {
+          "party": 2,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.02216016599777504,
+          "prover_kernel_ms": 2.391,
+          "max_rss_bytes": 6799360
+        }
+      ],
+      "proof_json_bytes": 722,
+      "protocol_rounds": null,
+      "round_trip_measurement": "not-instrumented",
+      "preprocessing": "trusted-public-fixture-SRS-and-dealer-split; no ceremony measured",
+      "retained_artifacts": {
+        "proof2.json": "e4e4e4a36c67ab237c83a998e88a0fcd7e28b438a117992d3ebcc9c6868e10fa",
+        "proof0.json": "e4e4e4a36c67ab237c83a998e88a0fcd7e28b438a117992d3ebcc9c6868e10fa",
+        "proof1.json": "e4e4e4a36c67ab237c83a998e88a0fcd7e28b438a117992d3ebcc9c6868e10fa"
+      },
+      "repetition": 1,
+      "excluded": false,
+      "measured_wrapper_wall_seconds": 0.13606687499850523,
+      "artifact_read_parse_seconds": 3.795799784711562e-05,
+      "pure_computation_seconds": null,
+      "exclusive_communication_seconds": null,
+      "calculated_joint_wall_after_split_seconds": 0.026581499998428626,
+      "joint_wall_scope": "residual includes computation, communication, process/relay/IO overhead; not pure computation"
+    },
+    {
+      "status": "verified",
+      "verified": true,
+      "split_seconds": 0.004448666997632245,
+      "proof_and_split_wall_seconds": 0.030784209000557894,
+      "verification_seconds": 0.006552750000992091,
+      "end_to_end_seconds": 0.13507641699834494,
+      "relay_delay_per_read_seconds": 0,
+      "tcp_payload_bytes": 2720,
+      "tcp_connections": 6,
+      "relay_errors": [],
+      "parties": [
+        {
+          "party": 0,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.024405083000601735,
+          "prover_kernel_ms": 2.407,
+          "max_rss_bytes": 6782976
+        },
+        {
+          "party": 1,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.023247957997227786,
+          "prover_kernel_ms": 7.542,
+          "max_rss_bytes": 6815744
+        },
+        {
+          "party": 2,
+          "status": "completed",
+          "returncode": 0,
+          "collection_elapsed_seconds_upper_bound": 0.02207670799907646,
+          "prover_kernel_ms": 2.614,
+          "max_rss_bytes": 6864896
+        }
+      ],
+      "proof_json_bytes": 723,
+      "protocol_rounds": null,
+      "round_trip_measurement": "not-instrumented",
+      "preprocessing": "trusted-public-fixture-SRS-and-dealer-split; no ceremony measured",
+      "retained_artifacts": {
+        "proof2.json": "bc6a45090e1e26313e933ee63fcbc6e51a3ea2cc7b59dbb7ce515dddfa1f6488",
+        "proof0.json": "bc6a45090e1e26313e933ee63fcbc6e51a3ea2cc7b59dbb7ce515dddfa1f6488",
+        "proof1.json": "bc6a45090e1e26313e933ee63fcbc6e51a3ea2cc7b59dbb7ce515dddfa1f6488"
+      },
+      "repetition": 2,
+      "excluded": false,
+      "measured_wrapper_wall_seconds": 0.13543741700050305,
+      "artifact_read_parse_seconds": 2.9292001272551715e-05,
+      "pure_computation_seconds": null,
+      "exclusive_communication_seconds": null,
+      "calculated_joint_wall_after_split_seconds": 0.02633554200292565,
+      "joint_wall_scope": "residual includes computation, communication, process/relay/IO overhead; not pure computation"
+    }
+  ],
+  "public_proofs": [
+    {
+      "repetition": 0,
+      "proof": "public/0-proof0.json",
+      "proof_sha256": "fea4ac02aed41118a61d2f4fcb3c12be4132f373b3264e603a8e718ca08a9a34",
+      "output": "public/0-public0.json",
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd"
+    },
+    {
+      "repetition": 1,
+      "proof": "public/1-proof0.json",
+      "proof_sha256": "e4e4e4a36c67ab237c83a998e88a0fcd7e28b438a117992d3ebcc9c6868e10fa",
+      "output": "public/1-public0.json",
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd"
+    },
+    {
+      "repetition": 2,
+      "proof": "public/2-proof0.json",
+      "proof_sha256": "bc6a45090e1e26313e933ee63fcbc6e51a3ea2cc7b59dbb7ce515dddfa1f6488",
+      "output": "public/2-public0.json",
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd"
+    }
+  ],
+  "failures": [],
+  "cost_scope": {
+    "HE_phases": "keygen/encryption/public-exponent evaluation/decryption timed separately by unchanged PR126 reference",
+    "HE_communication": "two ciphertext payloads calculated from modulus width; local simulated transfers, no network timing",
+    "MPC_computation": "joint proof computation includes communication waits; no pure compute duration isolated",
+    "MPC_communication": "measured framed loopback TCP bytes; no exclusive communication duration or protocol rounds measured",
+    "MPC_output_recovery": "timed read/parse of already-public output artifact, not an independently measured MPC opening protocol",
+    "cold_totals": "HE phase sum calculated; MPC wrapper wall measured; no normalized speedup ratio inferred"
+  },
+  "wrong_output_proof_accepted": false
+}
