@@ -68,7 +68,9 @@
       "required_tests": [
         "test_queue_bounds_and_work_reservation",
         "test_concurrent_duplicate_completion",
-        "test_cancel_finish_linearization"
+        "test_cancel_finish_linearization",
+        "test_waiting_saturation_and_queued_cancel_release_once",
+        "test_concurrent_completion_commits_once_per_logical_request"
       ]
     },
     {
