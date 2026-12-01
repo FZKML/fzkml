@@ -6001,6 +6001,24 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-fairness-evidence/EVIDENCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-fairness-evidence/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
