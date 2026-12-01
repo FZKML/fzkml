@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import io
 import json
 import os
 import subprocess
@@ -15,6 +16,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 from urllib.parse import quote_from_bytes
 
 from jsonschema import Draft202012Validator, ValidationError
@@ -26,7 +28,12 @@ from specifications.ci_assurance.parameters import (
     ticket_map,
     weights,
 )
-from specifications.ci_assurance.planner import matrix_digest, plan_matrix
+from specifications.ci_assurance.planner import (
+    check_software,
+    matrix_digest,
+    plan_matrix,
+    validate_plan,
+)
 from specifications.ci_assurance.rounds import (
     Authority,
     State,
@@ -42,6 +49,9 @@ from specifications.ci_assurance.run import (
     concurrent_conformance,
     read_json,
     run,
+)
+from specifications.ci_assurance.run import (
+    main as assurance_main,
 )
 
 
@@ -307,6 +317,113 @@ class CIAssuranceTests(unittest.TestCase):
         for matrix in mutations:
             with self.assertRaises(ValueError):
                 self.plan(matrix)
+
+    def test_matrix_exact_caps_and_one_job_over_return_nothing(self) -> None:
+        baseline = self.plan(self.matrix)
+        self.assertEqual(baseline["totals"]["jobs"], 4)
+        self.assertEqual(baseline["totals"], self.matrix["quotas"])
+        cap = copy.deepcopy(self.matrix)
+        cap["axes"]["seed"] = [f"s{i}" for i in range(8)]
+        cap["quotas"].update(
+            jobs=16, attempts=32, serial_seconds=1920, cpu_seconds=1920, cumulative_disk_mib=32768
+        )
+        result = self.plan(cap)
+        self.assertEqual(len(result["rows"]), 16)
+        self.assertEqual(result["totals"], cap["quotas"])
+        self.assertFalse(result["dispatch_authorized"])
+        report = run(HERE / "fixtures-v1.json")
+        report["records"][-1]["observations"] = result
+        check_report(report)  # Existing closed schema admits the exact-cap plan.
+        over = copy.deepcopy(self.matrix)
+        over["axes"] = {"profile": ["add-remove"], "seed": [f"s{i}" for i in range(5)]}
+        published: list[dict[str, Any]] = []
+        with self.assertRaisesRegex(ValueError, "total-work-exceeds-quota"):
+            published.append(self.plan(over))  # Five jobs against the four-job fixture cap.
+        self.assertEqual(published, [])
+
+    def test_matrix_canonical_order_and_returned_plan_binding(self) -> None:
+        original = self.plan(self.matrix)
+        reordered = copy.deepcopy(self.matrix)
+        reordered["axes"] = dict(reversed(list(reordered["axes"].items())))
+        self.assertEqual(matrix_digest(reordered), matrix_digest(self.matrix))
+        self.assertEqual(self.plan(reordered), original)
+        trusted = frozenset({matrix_digest(self.matrix)})
+        validate_plan(
+            self.matrix, trusted, HERE / "dataset-v1.json", HERE / "software-v1.json", original
+        )
+        for change in ("value", "order", "total"):
+            bad = copy.deepcopy(original)
+            if change == "value":
+                bad["rows"][0]["seed"] = "unreviewed"
+            elif change == "order":
+                bad["rows"].reverse()
+            else:
+                bad["totals"]["cpu_seconds"] -= 1
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "not-bound"):
+                validate_plan(
+                    self.matrix, trusted, HERE / "dataset-v1.json", HERE / "software-v1.json", bad
+                )
+
+    def test_matrix_materialized_overrun_is_rejected_and_cli_has_no_rows(self) -> None:
+        rows = self.plan(self.matrix)["rows"]
+        published: list[dict[str, Any]] = []
+        with patch(
+            "specifications.ci_assurance.planner._expand_rows", return_value=rows + [rows[0]]
+        ):
+            with self.assertRaisesRegex(ValueError, "quota-after-expansion"):
+                published.append(self.plan(self.matrix))
+            output = self.root / "failed-plan.json"
+            with (
+                patch.object(sys, "argv", ["ci-assurance", "--output", str(output)]),
+                patch("sys.stdout", new_callable=io.StringIO),
+            ):
+                self.assertEqual(assurance_main(), 1)
+            failure = read_json(output)
+            Draft202012Validator(read_json(HERE / "report-schema-v1.json")).validate(failure)
+            self.assertEqual(failure["outcome"], "failed")
+            self.assertEqual(failure["records"], [])
+            self.assertNotIn("rows", failure)
+        self.assertEqual(published, [])
+        cap = copy.deepcopy(self.matrix)
+        cap["axes"]["seed"] = [f"s{i}" for i in range(8)]
+        cap["quotas"].update(
+            jobs=16, attempts=32, serial_seconds=1920, cpu_seconds=1920, cumulative_disk_mib=32768
+        )
+        sixteen = self.plan(cap)["rows"]
+        with patch(
+            "specifications.ci_assurance.planner._expand_rows", return_value=sixteen + [sixteen[0]]
+        ):
+            with self.assertRaisesRegex(ValueError, "product-budget-after-expansion"):
+                published.append(self.plan(cap))
+        self.assertEqual(published, [])
+
+    def test_matrix_changed_after_review_rejects_without_expansion(self) -> None:
+        trusted = frozenset({matrix_digest(self.matrix)})
+        changed = copy.deepcopy(self.matrix)
+        changed["axes"]["seed"].append("s2")
+        with patch("specifications.ci_assurance.planner._expand_rows") as expand:
+            with self.assertRaisesRegex(ValueError, "review-digest-not-authorized"):
+                plan_matrix(changed, trusted, HERE / "dataset-v1.json", HERE / "software-v1.json")
+            expand.assert_not_called()
+        descriptor = self.root / "changed-software.json"
+        descriptor.write_bytes((HERE / "software-v1.json").read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "immutable-input-mismatch"):
+            plan_matrix(self.matrix, trusted, HERE / "dataset-v1.json", descriptor)
+        race = copy.deepcopy(self.matrix)
+
+        def edit_after_check(path: Path) -> None:
+            check_software(path)
+            race["axes"]["seed"].append("s2")
+
+        published: list[dict[str, Any]] = []
+        with patch(
+            "specifications.ci_assurance.planner.check_software", side_effect=edit_after_check
+        ):
+            with self.assertRaisesRegex(ValueError, "changed-during-planning"):
+                published.append(
+                    plan_matrix(race, trusted, HERE / "dataset-v1.json", HERE / "software-v1.json")
+                )
+        self.assertEqual(published, [])
 
     def test_closed_report_schema_and_no_status_promotion(self) -> None:
         report = run(HERE / "fixtures-v1.json")

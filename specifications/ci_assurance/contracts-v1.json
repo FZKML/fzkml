@@ -104,7 +104,11 @@
       ],
       "required_tests": [
         "test_matrix_totals_and_no_dispatch",
-        "test_matrix_budget_mutations"
+        "test_matrix_budget_mutations",
+        "test_matrix_exact_caps_and_one_job_over_return_nothing",
+        "test_matrix_canonical_order_and_returned_plan_binding",
+        "test_matrix_materialized_overrun_is_rejected_and_cli_has_no_rows",
+        "test_matrix_changed_after_review_rejects_without_expansion"
       ],
       "limits": "Offline synthetic quota arithmetic only; synthetic digest trust anchor is a test fixture, human/live approvals empty, no dispatch or hardware allocation supported."
     }
