@@ -6001,6 +6001,24 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-reconciliation/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML bounded reference evidence developed with Codex assistance; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-reconciliation/EVIDENCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML bounded reference evidence developed with Codex assistance; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

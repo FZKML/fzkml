@@ -1,0 +1,2821 @@
+{
+  "budget": {
+    "calculation_processes": 1,
+    "cpu_limit_seconds": 10,
+    "external_provers": false,
+    "gpu": false,
+    "network": false,
+    "peak_memory": "not measured",
+    "proof_costs": "not run",
+    "provenance_subprocesses": "sequential local git reads before calculation timing",
+    "wall_alarm_seconds": 30
+  },
+  "measured_diagnostics": {
+    "60": {
+      "process_cpu_seconds": 0.0005049999999999916,
+      "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
+      "wall_seconds": 0.0005052079977758694
+    },
+    "80": {
+      "process_cpu_seconds": 0.000685000000000005,
+      "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
+      "wall_seconds": 0.0006851670004834887
+    },
+    "83": {
+      "process_cpu_seconds": 0.0023939999999999934,
+      "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
+      "wall_seconds": 0.0023944159984239377
+    },
+    "96": {
+      "process_cpu_seconds": 0.0005819999999999992,
+      "scope": "one local diagnostic; excludes imports/provenance/output; no speed inference",
+      "wall_seconds": 0.0005828750036016572
+    }
+  },
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "private_manuscript_included": false,
+  "publication_approved": false,
+  "python": "3.11.14",
+  "reference_sha": "7dc673aa3519bb2b82020fa189e7b85656e54d98",
+  "results": {
+    "60": {
+      "assumptions": "fixed model/version/round/dimension/C and tape; zero initial residual; fresh norm checked each round; exact arithmetic; replacement of any allowed equal-length history",
+      "cases": [
+        {
+          "compressor_digest": "9a457ff125b6146f7409cee568f04eb9199e3cd69a7cd7a51cb7082a0061becf",
+          "fresh": [
+            "3/5",
+            "4/5"
+          ],
+          "mode": "top1",
+          "opposite-history_distance_squared": "64/25",
+          "prior_residual": [
+            "0",
+            "0"
+          ],
+          "replacement_diameter_bound": "2",
+          "residual": [
+            "3/5",
+            "0"
+          ],
+          "round": 0,
+          "sent": [
+            "0",
+            "4/5"
+          ],
+          "sent_norm_squared": "16/25",
+          "snapshot_after": "d6a864b085eab853be350032b810c69b66b3166ed9247653948781abb7b282f1",
+          "snapshot_before": "e83e3007de95918000f655663bcc0d82131dc48ac05b0b5350e4baf09934b76b",
+          "within_derived_bound": true
+        },
+        {
+          "compressor_digest": "9a457ff125b6146f7409cee568f04eb9199e3cd69a7cd7a51cb7082a0061becf",
+          "fresh": [
+            "3/5",
+            "4/5"
+          ],
+          "mode": "top1",
+          "opposite-history_distance_squared": "144/25",
+          "prior_residual": [
+            "3/5",
+            "0"
+          ],
+          "replacement_diameter_bound": "4",
+          "residual": [
+            "0",
+            "4/5"
+          ],
+          "round": 1,
+          "sent": [
+            "6/5",
+            "0"
+          ],
+          "sent_norm_squared": "36/25",
+          "snapshot_after": "f6d1f020979cb6fd8f929e9145e377c0f1b49d63df3f8a163af6f43308cb95f1",
+          "snapshot_before": "d6a864b085eab853be350032b810c69b66b3166ed9247653948781abb7b282f1",
+          "within_derived_bound": true
+        },
+        {
+          "compressor_digest": "c3ed3d54f43cc0ad4662e5a8217226ff9b7dfeca95c2deca18666602b6c8ed34",
+          "fresh": [
+            "3/5",
+            "4/5"
+          ],
+          "mode": "top1-postclip",
+          "opposite-history_distance_squared": "64/25",
+          "prior_residual": [
+            "0",
+            "0"
+          ],
+          "replacement_diameter_bound": "2",
+          "residual": [
+            "3/5",
+            "0"
+          ],
+          "round": 0,
+          "sent": [
+            "0",
+            "4/5"
+          ],
+          "sent_norm_squared": "16/25",
+          "snapshot_after": "8bc29a06a225b358fd6785b778c1224689aa65c8c9593e971162bdbb81f83082",
+          "snapshot_before": "f1529947d48d81e775fca64756ae07728277939b5a64dfe1e4587b4e5dfcc836",
+          "within_derived_bound": true
+        },
+        {
+          "compressor_digest": "c3ed3d54f43cc0ad4662e5a8217226ff9b7dfeca95c2deca18666602b6c8ed34",
+          "fresh": [
+            "3/5",
+            "4/5"
+          ],
+          "mode": "top1-postclip",
+          "opposite-history_distance_squared": "4",
+          "prior_residual": [
+            "3/5",
+            "0"
+          ],
+          "replacement_diameter_bound": "2",
+          "residual": [
+            "1/5",
+            "4/5"
+          ],
+          "round": 1,
+          "sent": [
+            "1",
+            "0"
+          ],
+          "sent_norm_squared": "1",
+          "snapshot_after": "e4158a24aafad5e5c65f8105220ce7b7945cae5afb680eb301c48bc50ad2ef05",
+          "snapshot_before": "8bc29a06a225b358fd6785b778c1224689aa65c8c9593e971162bdbb81f83082",
+          "within_derived_bound": true
+        },
+        {
+          "compressor_digest": "191b2d6c8f80af9b8a5ae82ff741eca7e098e20bcdc03f22d237e81fafbf9bd8",
+          "fresh": [
+            "3/5",
+            "4/5"
+          ],
+          "mode": "unbiased-random1",
+          "opposite-history_distance_squared": "144/25",
+          "prior_residual": [
+            "0",
+            "0"
+          ],
+          "replacement_diameter_bound": "4",
+          "residual": [
+            "-3/5",
+            "4/5"
+          ],
+          "round": 0,
+          "sent": [
+            "6/5",
+            "0"
+          ],
+          "sent_norm_squared": "36/25",
+          "snapshot_after": "47e63e6a6231af6c7ca1afe44fd6054ac731ae0821787abda5c5c2145615e5c4",
+          "snapshot_before": "c142fb786cdfacb8b70ddb339a4568bac596d1f4171cbde09767f13a9b94baf0",
+          "within_derived_bound": true
+        },
+        {
+          "compressor_digest": "191b2d6c8f80af9b8a5ae82ff741eca7e098e20bcdc03f22d237e81fafbf9bd8",
+          "fresh": [
+            "3/5",
+            "4/5"
+          ],
+          "mode": "unbiased-random1",
+          "opposite-history_distance_squared": "1024/25",
+          "prior_residual": [
+            "-3/5",
+            "4/5"
+          ],
+          "replacement_diameter_bound": "8",
+          "residual": [
+            "0",
+            "-8/5"
+          ],
+          "round": 1,
+          "sent": [
+            "0",
+            "16/5"
+          ],
+          "sent_norm_squared": "256/25",
+          "snapshot_after": "5942d40504c5aae07b195c4b6a1ce20a3b6aa1754cccf45f7ff583a83dd1f1cc",
+          "snapshot_before": "47e63e6a6231af6c7ca1afe44fd6054ac731ae0821787abda5c5c2145615e5c4",
+          "within_derived_bound": true
+        }
+      ],
+      "dense_no_compression": {
+        "fresh": [
+          "3/5",
+          "4/5"
+        ],
+        "norm_squared": "1",
+        "replacement_diameter_bound": "2",
+        "residual": [
+          "0",
+          "0"
+        ]
+      },
+      "excluded_claims": [
+        "tight sensitivity",
+        "add/remove adjacency without absence map",
+        "unbiasedness of fixed tape",
+        "complete observer/transcript DP",
+        "hiding or sequential cryptographic proof"
+      ],
+      "noninjective_kernel": {
+        "encoder": [
+          [
+            "1",
+            "0"
+          ]
+        ],
+        "kernel": [
+          "0",
+          "1"
+        ],
+        "projected_to_dense_inference": "rejected",
+        "scalings": [
+          1,
+          100
+        ]
+      },
+      "norm": "L2, exact rational squared comparisons; C=1, dimension2",
+      "order": "fresh L2<=C, add residual, compress, optional postclip; no combined reclip",
+      "residual_definition": "r_next = fresh + r_prior - actual_transmitted_output",
+      "result_class": "exact-independent-hand-calculation-conformance-not-DP-proof",
+      "shared_compressor_modified": false,
+      "synthetic_origin": "new 3/5,4/5 case; not attributed to the manuscript"
+    },
+    "80": {
+      "backpressure_definition": "positive next-event interval at depth >= window; includes terminal draining when depth is full",
+      "capacity_upper_bound_per_second": "4",
+      "deployment_gaps": [
+        "real certified evidence",
+        "durable/consensus frontier",
+        "scheduler contention/network",
+        "privacy ledger"
+      ],
+      "fixed_timestamp_arrival_replay": "unsupported: no exogenous arrival-trace adapter",
+      "logical_event_tape": [
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 1,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 2,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 3,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": false,
+          "height": 4,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 5,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 6,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 7,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 8,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 9,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 10,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 11,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 12,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 13,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 14,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 15,
+          "proof_worker_seconds": "2"
+        },
+        {
+          "compute_seconds": "1/5",
+          "first_attempt_valid": true,
+          "height": 16,
+          "proof_worker_seconds": "2"
+        }
+      ],
+      "logical_event_tape_sha256": "fc1ee594e5446058686f07d12ed628096c32e624e6f9ade19d3373b2f832ada2",
+      "original_synthetic_sampling": {
+        "assumptions": "fixed bad trace; uniform without-replacement sampling; no proof",
+        "bad": 1,
+        "detect": "1/4",
+        "miss": "3/4",
+        "samples": 4,
+        "total": 16
+      },
+      "result_class": "exact-reference-model-not-wall-clock-measurement",
+      "retry_rule": "height4 first attempt fails; discard descendants; retries valid",
+      "same_input_scope": "same jobs/failure/durations; endogenous completion times differ",
+      "settings": [
+        {
+          "accepted_progress": 16,
+          "admission_fixture_scope": "separate-original-stale-and-unavailable-client-cases",
+          "backpressure_episode_count": 17,
+          "backpressure_episodes": [
+            {
+              "end": "11/5",
+              "start": "1/5"
+            },
+            {
+              "end": "22/5",
+              "start": "12/5"
+            },
+            {
+              "end": "33/5",
+              "start": "23/5"
+            },
+            {
+              "end": "44/5",
+              "start": "34/5"
+            },
+            {
+              "end": "11",
+              "start": "9"
+            },
+            {
+              "end": "66/5",
+              "start": "56/5"
+            },
+            {
+              "end": "77/5",
+              "start": "67/5"
+            },
+            {
+              "end": "88/5",
+              "start": "78/5"
+            },
+            {
+              "end": "99/5",
+              "start": "89/5"
+            },
+            {
+              "end": "22",
+              "start": "20"
+            },
+            {
+              "end": "121/5",
+              "start": "111/5"
+            },
+            {
+              "end": "132/5",
+              "start": "122/5"
+            },
+            {
+              "end": "143/5",
+              "start": "133/5"
+            },
+            {
+              "end": "154/5",
+              "start": "144/5"
+            },
+            {
+              "end": "33",
+              "start": "31"
+            },
+            {
+              "end": "176/5",
+              "start": "166/5"
+            },
+            {
+              "end": "187/5",
+              "start": "177/5"
+            }
+          ],
+          "backpressure_event_count": 17,
+          "backpressure_intervals": [
+            {
+              "certified_height": 0,
+              "computed_tip": 1,
+              "duration": "2",
+              "end": "11/5",
+              "start": "1/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 1,
+              "computed_tip": 2,
+              "duration": "2",
+              "end": "22/5",
+              "start": "12/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 2,
+              "computed_tip": 3,
+              "duration": "2",
+              "end": "33/5",
+              "start": "23/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 4,
+              "duration": "2",
+              "end": "44/5",
+              "start": "34/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 4,
+              "duration": "2",
+              "end": "11",
+              "start": "9",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 4,
+              "computed_tip": 5,
+              "duration": "2",
+              "end": "66/5",
+              "start": "56/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 5,
+              "computed_tip": 6,
+              "duration": "2",
+              "end": "77/5",
+              "start": "67/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 6,
+              "computed_tip": 7,
+              "duration": "2",
+              "end": "88/5",
+              "start": "78/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 8,
+              "duration": "2",
+              "end": "99/5",
+              "start": "89/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 8,
+              "computed_tip": 9,
+              "duration": "2",
+              "end": "22",
+              "start": "20",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 9,
+              "computed_tip": 10,
+              "duration": "2",
+              "end": "121/5",
+              "start": "111/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 10,
+              "computed_tip": 11,
+              "duration": "2",
+              "end": "132/5",
+              "start": "122/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 12,
+              "duration": "2",
+              "end": "143/5",
+              "start": "133/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 12,
+              "computed_tip": 13,
+              "duration": "2",
+              "end": "154/5",
+              "start": "144/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 13,
+              "computed_tip": 14,
+              "duration": "2",
+              "end": "33",
+              "start": "31",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 14,
+              "computed_tip": 15,
+              "duration": "2",
+              "end": "176/5",
+              "start": "166/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 15,
+              "computed_tip": 16,
+              "duration": "2",
+              "end": "187/5",
+              "start": "177/5",
+              "work_remaining": false
+            }
+          ],
+          "backpressure_seconds": "34",
+          "backpressure_with_pending_work_count": 16,
+          "capacity_upper_bound_per_second": "4",
+          "certified_per_second": "80/187",
+          "compute_seconds": "1/5",
+          "discarded_computations": 1,
+          "excluded_clients": [
+            {
+              "age_limit": 2,
+              "head_round": 4,
+              "id": "slow-client",
+              "reason": "stale",
+              "start_round": 0
+            },
+            {
+              "age_limit": 2,
+              "head_round": 4,
+              "id": "missing-state",
+              "reason": "unavailable",
+              "start_round": 4
+            }
+          ],
+          "final_weight": "1/65536",
+          "issued_proof_jobs": 17,
+          "kind": "exact-discrete-event-simulation",
+          "limitations": [
+            "Original synthetic halving objective; not a model-quality benchmark.",
+            "Independent resources; no shared GPU contention or network simulation.",
+            "Boolean evidence cannot satisfy an actual proof/release requirement."
+          ],
+          "maximum_speculative_depth": 1,
+          "p50_certificate_delay_seconds": "2",
+          "p95_certificate_delay_seconds": "2",
+          "proof_workers": 8,
+          "prove_worker_seconds": "2",
+          "proving_work_worker_seconds": "34",
+          "quality_target_quadratic_gap": "1/8589934592",
+          "release_delay_seconds": "0",
+          "rollback_count": 1,
+          "rounds": 16,
+          "time_to_certified_quality_seconds": "187/5",
+          "trace": [
+            {
+              "certified_height": 0,
+              "computed_tip": 1,
+              "invalid_nodes": 0,
+              "time": "1/5"
+            },
+            {
+              "certified_height": 1,
+              "computed_tip": 1,
+              "invalid_nodes": 0,
+              "time": "11/5"
+            },
+            {
+              "certified_height": 1,
+              "computed_tip": 2,
+              "invalid_nodes": 0,
+              "time": "12/5"
+            },
+            {
+              "certified_height": 2,
+              "computed_tip": 2,
+              "invalid_nodes": 0,
+              "time": "22/5"
+            },
+            {
+              "certified_height": 2,
+              "computed_tip": 3,
+              "invalid_nodes": 0,
+              "time": "23/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 3,
+              "invalid_nodes": 0,
+              "time": "33/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 4,
+              "invalid_nodes": 0,
+              "time": "34/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 3,
+              "invalid_nodes": 1,
+              "time": "44/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 4,
+              "invalid_nodes": 1,
+              "time": "9"
+            },
+            {
+              "certified_height": 4,
+              "computed_tip": 4,
+              "invalid_nodes": 1,
+              "time": "11"
+            },
+            {
+              "certified_height": 4,
+              "computed_tip": 5,
+              "invalid_nodes": 1,
+              "time": "56/5"
+            },
+            {
+              "certified_height": 5,
+              "computed_tip": 5,
+              "invalid_nodes": 1,
+              "time": "66/5"
+            },
+            {
+              "certified_height": 5,
+              "computed_tip": 6,
+              "invalid_nodes": 1,
+              "time": "67/5"
+            },
+            {
+              "certified_height": 6,
+              "computed_tip": 6,
+              "invalid_nodes": 1,
+              "time": "77/5"
+            },
+            {
+              "certified_height": 6,
+              "computed_tip": 7,
+              "invalid_nodes": 1,
+              "time": "78/5"
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 7,
+              "invalid_nodes": 1,
+              "time": "88/5"
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 8,
+              "invalid_nodes": 1,
+              "time": "89/5"
+            },
+            {
+              "certified_height": 8,
+              "computed_tip": 8,
+              "invalid_nodes": 1,
+              "time": "99/5"
+            },
+            {
+              "certified_height": 8,
+              "computed_tip": 9,
+              "invalid_nodes": 1,
+              "time": "20"
+            },
+            {
+              "certified_height": 9,
+              "computed_tip": 9,
+              "invalid_nodes": 1,
+              "time": "22"
+            },
+            {
+              "certified_height": 9,
+              "computed_tip": 10,
+              "invalid_nodes": 1,
+              "time": "111/5"
+            },
+            {
+              "certified_height": 10,
+              "computed_tip": 10,
+              "invalid_nodes": 1,
+              "time": "121/5"
+            },
+            {
+              "certified_height": 10,
+              "computed_tip": 11,
+              "invalid_nodes": 1,
+              "time": "122/5"
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 11,
+              "invalid_nodes": 1,
+              "time": "132/5"
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 12,
+              "invalid_nodes": 1,
+              "time": "133/5"
+            },
+            {
+              "certified_height": 12,
+              "computed_tip": 12,
+              "invalid_nodes": 1,
+              "time": "143/5"
+            },
+            {
+              "certified_height": 12,
+              "computed_tip": 13,
+              "invalid_nodes": 1,
+              "time": "144/5"
+            },
+            {
+              "certified_height": 13,
+              "computed_tip": 13,
+              "invalid_nodes": 1,
+              "time": "154/5"
+            },
+            {
+              "certified_height": 13,
+              "computed_tip": 14,
+              "invalid_nodes": 1,
+              "time": "31"
+            },
+            {
+              "certified_height": 14,
+              "computed_tip": 14,
+              "invalid_nodes": 1,
+              "time": "33"
+            },
+            {
+              "certified_height": 14,
+              "computed_tip": 15,
+              "invalid_nodes": 1,
+              "time": "166/5"
+            },
+            {
+              "certified_height": 15,
+              "computed_tip": 15,
+              "invalid_nodes": 1,
+              "time": "176/5"
+            },
+            {
+              "certified_height": 15,
+              "computed_tip": 16,
+              "invalid_nodes": 1,
+              "time": "177/5"
+            },
+            {
+              "certified_height": 16,
+              "computed_tip": 16,
+              "invalid_nodes": 1,
+              "time": "187/5"
+            }
+          ],
+          "window": 1
+        },
+        {
+          "accepted_progress": 16,
+          "admission_fixture_scope": "separate-original-stale-and-unavailable-client-cases",
+          "backpressure_episode_count": 4,
+          "backpressure_episodes": [
+            {
+              "end": "11/5",
+              "start": "4/5"
+            },
+            {
+              "end": "5",
+              "start": "18/5"
+            },
+            {
+              "end": "36/5",
+              "start": "29/5"
+            },
+            {
+              "end": "47/5",
+              "start": "8"
+            }
+          ],
+          "backpressure_event_count": 6,
+          "backpressure_intervals": [
+            {
+              "certified_height": 0,
+              "computed_tip": 4,
+              "duration": "7/5",
+              "end": "11/5",
+              "start": "4/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 7,
+              "duration": "4/5",
+              "end": "22/5",
+              "start": "18/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 7,
+              "duration": "1/5",
+              "end": "23/5",
+              "start": "22/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 7,
+              "duration": "2/5",
+              "end": "5",
+              "start": "23/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 11,
+              "duration": "7/5",
+              "end": "36/5",
+              "start": "29/5",
+              "work_remaining": true
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 15,
+              "duration": "7/5",
+              "end": "47/5",
+              "start": "8",
+              "work_remaining": true
+            }
+          ],
+          "backpressure_seconds": "28/5",
+          "backpressure_with_pending_work_count": 6,
+          "capacity_upper_bound_per_second": "4",
+          "certified_per_second": "40/29",
+          "compute_seconds": "1/5",
+          "discarded_computations": 4,
+          "excluded_clients": [
+            {
+              "age_limit": 2,
+              "head_round": 4,
+              "id": "slow-client",
+              "reason": "stale",
+              "start_round": 0
+            },
+            {
+              "age_limit": 2,
+              "head_round": 4,
+              "id": "missing-state",
+              "reason": "unavailable",
+              "start_round": 4
+            }
+          ],
+          "final_weight": "1/65536",
+          "issued_proof_jobs": 19,
+          "kind": "exact-discrete-event-simulation",
+          "limitations": [
+            "Original synthetic halving objective; not a model-quality benchmark.",
+            "Independent resources; no shared GPU contention or network simulation.",
+            "Boolean evidence cannot satisfy an actual proof/release requirement."
+          ],
+          "maximum_speculative_depth": 4,
+          "p50_certificate_delay_seconds": "2",
+          "p95_certificate_delay_seconds": "2",
+          "proof_workers": 8,
+          "prove_worker_seconds": "2",
+          "proving_work_worker_seconds": "38",
+          "quality_target_quadratic_gap": "1/8589934592",
+          "release_delay_seconds": "0",
+          "rollback_count": 1,
+          "rounds": 16,
+          "time_to_certified_quality_seconds": "58/5",
+          "trace": [
+            {
+              "certified_height": 0,
+              "computed_tip": 1,
+              "invalid_nodes": 0,
+              "time": "1/5"
+            },
+            {
+              "certified_height": 0,
+              "computed_tip": 2,
+              "invalid_nodes": 0,
+              "time": "2/5"
+            },
+            {
+              "certified_height": 0,
+              "computed_tip": 3,
+              "invalid_nodes": 0,
+              "time": "3/5"
+            },
+            {
+              "certified_height": 0,
+              "computed_tip": 4,
+              "invalid_nodes": 0,
+              "time": "4/5"
+            },
+            {
+              "certified_height": 1,
+              "computed_tip": 4,
+              "invalid_nodes": 0,
+              "time": "11/5"
+            },
+            {
+              "certified_height": 2,
+              "computed_tip": 4,
+              "invalid_nodes": 0,
+              "time": "12/5"
+            },
+            {
+              "certified_height": 2,
+              "computed_tip": 5,
+              "invalid_nodes": 0,
+              "time": "12/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 5,
+              "invalid_nodes": 0,
+              "time": "13/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 6,
+              "invalid_nodes": 0,
+              "time": "13/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 3,
+              "invalid_nodes": 3,
+              "time": "14/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 4,
+              "invalid_nodes": 3,
+              "time": "3"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 5,
+              "invalid_nodes": 3,
+              "time": "16/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 6,
+              "invalid_nodes": 3,
+              "time": "17/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 7,
+              "invalid_nodes": 3,
+              "time": "18/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 7,
+              "invalid_nodes": 3,
+              "time": "22/5"
+            },
+            {
+              "certified_height": 3,
+              "computed_tip": 7,
+              "invalid_nodes": 3,
+              "time": "23/5"
+            },
+            {
+              "certified_height": 4,
+              "computed_tip": 7,
+              "invalid_nodes": 3,
+              "time": "5"
+            },
+            {
+              "certified_height": 5,
+              "computed_tip": 7,
+              "invalid_nodes": 3,
+              "time": "26/5"
+            },
+            {
+              "certified_height": 5,
+              "computed_tip": 8,
+              "invalid_nodes": 3,
+              "time": "26/5"
+            },
+            {
+              "certified_height": 6,
+              "computed_tip": 8,
+              "invalid_nodes": 3,
+              "time": "27/5"
+            },
+            {
+              "certified_height": 6,
+              "computed_tip": 9,
+              "invalid_nodes": 3,
+              "time": "27/5"
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 9,
+              "invalid_nodes": 3,
+              "time": "28/5"
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 10,
+              "invalid_nodes": 3,
+              "time": "28/5"
+            },
+            {
+              "certified_height": 7,
+              "computed_tip": 11,
+              "invalid_nodes": 3,
+              "time": "29/5"
+            },
+            {
+              "certified_height": 8,
+              "computed_tip": 11,
+              "invalid_nodes": 3,
+              "time": "36/5"
+            },
+            {
+              "certified_height": 9,
+              "computed_tip": 11,
+              "invalid_nodes": 3,
+              "time": "37/5"
+            },
+            {
+              "certified_height": 9,
+              "computed_tip": 12,
+              "invalid_nodes": 3,
+              "time": "37/5"
+            },
+            {
+              "certified_height": 10,
+              "computed_tip": 12,
+              "invalid_nodes": 3,
+              "time": "38/5"
+            },
+            {
+              "certified_height": 10,
+              "computed_tip": 13,
+              "invalid_nodes": 3,
+              "time": "38/5"
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 13,
+              "invalid_nodes": 3,
+              "time": "39/5"
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 14,
+              "invalid_nodes": 3,
+              "time": "39/5"
+            },
+            {
+              "certified_height": 11,
+              "computed_tip": 15,
+              "invalid_nodes": 3,
+              "time": "8"
+            },
+            {
+              "certified_height": 12,
+              "computed_tip": 15,
+              "invalid_nodes": 3,
+              "time": "47/5"
+            },
+            {
+              "certified_height": 13,
+              "computed_tip": 15,
+              "invalid_nodes": 3,
+              "time": "48/5"
+            },
+            {
+              "certified_height": 13,
+              "computed_tip": 16,
+              "invalid_nodes": 3,
+              "time": "48/5"
+            },
+            {
+              "certified_height": 14,
+              "computed_tip": 16,
+              "invalid_nodes": 3,
+              "time": "49/5"
+            },
+            {
+              "certified_height": 15,
+              "computed_tip": 16,
+              "invalid_nodes": 3,
+              "time": "10"
+            },
+            {
+              "certified_height": 16,
+              "computed_tip": 16,
+              "invalid_nodes": 3,
+              "time": "58/5"
+            }
+          ],
+          "window": 4
+        }
+      ]
+    },
+    "83": {
+      "active_deployment_configuration": "unknown: no deployment selection/attestation inspected",
+      "attestation": "pending-real-attested-run",
+      "configuration_dispatch": "full-stack-PQ unsupported for inspected/mixed/unlisted requests",
+      "configurations": [
+        {
+          "audit": {
+            "blockers": [
+              "proof:vulnerable",
+              "signature:unknown",
+              "credential:unknown",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:unknown"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "public-research-v1",
+            "implemented": true,
+            "performance_eligible": true,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": 254,
+          "id": "public-research-v1",
+          "implemented": true,
+          "independent_review": false,
+          "performance_scope": "Only actually executed local configuration; no PQ replacement benchmark.",
+          "primitives": [
+            {
+              "algorithm": "Groth16/BN254",
+              "assumption": "Pairing-group discrete logarithm and Groth16-specific assumptions; no Shor resistance.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace proof construction and re-review relation, setup, bindings, soundness and ZK.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 128,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "SHA-256 contextual digest / proof witness bindings",
+              "assumption": "Hash preimage/collision properties and encoding/domain binding separately; SHA label alone is not a PQ argument.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": "SHA-256 256-bit digest; sha2=0.10.8; domain/context usage requires separate review",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "candidate",
+              "replacement": "Analyze every used hash property and quantum query model; select reviewed commitment.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "Operational signer unconfigured",
+              "assumption": "DCO trailers are contribution certifications, not cryptographic signatures.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Select and integrate a reviewed PQ authentication scheme, public-key registry and revocation.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "Operational credential issuer unconfigured",
+              "assumption": "No complete adversarial credential/issuance policy is implemented in this configuration.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory issuer, signature/possession construction and quantum authentication assumptions.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "local process / deployment channel unspecified",
+              "assumption": "No deployment channel confidentiality or PQ key establishment is demonstrated.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Provide authenticated private channels; assess KEM, signature, endpoints and harvest-now/decrypt-later exposure.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "Circuit-specific Groth16 SRS",
+              "assumption": "Local random test setup / upstream test zkey; no audited ceremony or toxic-waste destruction evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace affected setup and keys with the selected PQ construction and version domains.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "Long-lived keys/proofs/receipts and source/release digests",
+              "assumption": "Digest integrity does not supply quantum-secure artifact authentication or durable availability.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/proof.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory retention horizon, artifact signer, verification chain, migration and renewal.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "Quantum-capable adversary after retention of public proofs, commitments and traffic; computational assumptions and complete observer view must be assessed."
+        },
+        {
+          "audit": {
+            "blockers": [
+              "proof:vulnerable",
+              "signature:unknown",
+              "credential:unknown",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:unknown"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "private-transition-v2",
+            "implemented": true,
+            "performance_eligible": true,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": 254,
+          "id": "private-transition-v2",
+          "implemented": true,
+          "independent_review": false,
+          "performance_scope": "Only actually executed local configuration; no PQ replacement benchmark.",
+          "primitives": [
+            {
+              "algorithm": "Groth16/BN254",
+              "assumption": "Pairing-group discrete logarithm and Groth16-specific assumptions; no Shor resistance.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace proof construction and re-review relation, setup, bindings, soundness and ZK.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 128,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            },
+            {
+              "algorithm": "SHA-256 contextual digest / proof witness bindings",
+              "assumption": "Hash preimage/collision properties and encoding/domain binding separately; SHA label alone is not a PQ argument.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": "SHA-256 256-bit digest; sha2=0.10.8; domain/context usage requires separate review",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "candidate",
+              "replacement": "Analyze every used hash property and quantum query model; select reviewed commitment.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            },
+            {
+              "algorithm": "Operational signer unconfigured",
+              "assumption": "DCO trailers are contribution certifications, not cryptographic signatures.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Select and integrate a reviewed PQ authentication scheme, public-key registry and revocation.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            },
+            {
+              "algorithm": "Operational credential issuer unconfigured",
+              "assumption": "No complete adversarial credential/issuance policy is implemented in this configuration.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory issuer, signature/possession construction and quantum authentication assumptions.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            },
+            {
+              "algorithm": "local process / deployment channel unspecified",
+              "assumption": "No deployment channel confidentiality or PQ key establishment is demonstrated.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Provide authenticated private channels; assess KEM, signature, endpoints and harvest-now/decrypt-later exposure.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            },
+            {
+              "algorithm": "Circuit-specific Groth16 SRS",
+              "assumption": "Local random test setup / upstream test zkey; no audited ceremony or toxic-waste destruction evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace affected setup and keys with the selected PQ construction and version domains.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            },
+            {
+              "algorithm": "Long-lived keys/proofs/receipts and source/release digests",
+              "assumption": "Digest integrity does not supply quantum-secure artifact authentication or durable availability.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/private.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory retention horizon, artifact signer, verification chain, migration and renewal.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/2e8a464ffd7eb5f358e811b9285519d46f594bc2/specs/private-transition-v2.json"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "Quantum-capable adversary after retention of public proofs, commitments and traffic; computational assumptions and complete observer view must be assessed."
+        },
+        {
+          "audit": {
+            "blockers": [
+              "proof:vulnerable",
+              "commitment:vulnerable",
+              "signature:vulnerable",
+              "credential:vulnerable",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:vulnerable"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "protected-aggregation-v1",
+            "implemented": true,
+            "performance_eligible": true,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": 254,
+          "id": "protected-aggregation-v1",
+          "implemented": true,
+          "independent_review": false,
+          "performance_scope": "Source inventory only; no new aggregation benchmark in this run.",
+          "primitives": [
+            {
+              "algorithm": "Groth16/BN254",
+              "assumption": "Pairing-group discrete logarithm and Groth16-specific assumptions; no Shor resistance.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace proof construction and re-review relation, setup, bindings, soundness and ZK.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 128,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            },
+            {
+              "algorithm": "BabyJubJub Pedersen VSS commitments with SHA-256-derived context/H",
+              "assumption": "Elliptic-curve discrete-log binding, independent-generator ROM/unknown-DL assumption; local encodings and hash derivation need separate review.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": "BabyJubJub ark-ed-on-bn254=0.5.0; Pedersen G,H; context H; point32 bytes",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://github.com/arkworks-rs/algebra/tree/v0.5.0/curves/ed_on_bn254",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace commitments/VSS and re-review proof links, subgroup checks and context/domain encodings.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 32,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            },
+            {
+              "algorithm": "Ed25519 strict signatures",
+              "assumption": "Elliptic-curve signature assumptions; pinned issuer/client/recipient/durable-authority keys.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": "Ed25519 strict; dalek2.2.0; public key32 bytes, signature64 bytes",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://www.rfc-editor.org/rfc/rfc8032",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Migrate each role signer/registry/revocation/receipt verifier to a reviewed PQ signature, not only one endpoint.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 64,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            },
+            {
+              "algorithm": "Issuer-attested Ed25519 entity credentials",
+              "assumption": "Issuer trust plus Ed25519 authentication; no real-world uniqueness/anonymity inferred.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": "Ed25519 strict; dalek2.2.0; public key32 bytes, signature64 bytes",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://www.rfc-editor.org/rfc/rfc8032",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Review issuer policy, possession/admission and credential migration as one contract.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            },
+            {
+              "algorithm": "Trusted authenticated private delivery API; network transport unsupported",
+              "assumption": "Local role boundary assumes a private authenticated channel; no transport construction implemented.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Implement reviewed private authenticated transport and inventory complete KEM/signature/endpoint assumptions.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            },
+            {
+              "algorithm": "Circuit-specific Groth16 SRS",
+              "assumption": "Local random test setup / upstream test zkey; no audited ceremony or toxic-waste destruction evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace affected setup and keys with the selected PQ construction and version domains.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            },
+            {
+              "algorithm": "Ed25519-signed durable accepted-root/release records, SQLite FULL/WAL trusted authority",
+              "assumption": "Trusted non-rollback storage plus classical signature integrity; no Byzantine consensus or quantum-secure archival authentication.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/crypto.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/roles.rs",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/aggregation/durable.rs"
+              ],
+              "parameter_set": "Ed25519 strict; dalek2.2.0; public key32 bytes, signature64 bytes",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://www.rfc-editor.org/rfc/rfc8032",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Migrate artifact signers, retention/renewal, authority trust and storage rollback policy together.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "Quantum-capable adversary against BN254 proofs, BabyJubJub commitments and Ed25519 issuer/client/recipient/durable-authority signatures; classical corruption/availability contracts are separate."
+        },
+        {
+          "audit": {
+            "blockers": [
+              "proof:vulnerable",
+              "signature:unknown",
+              "credential:unknown",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:unknown"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "external-cocircom-rep3",
+            "implemented": true,
+            "performance_eligible": true,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": 254,
+          "id": "external-cocircom-rep3",
+          "implemented": true,
+          "independent_review": false,
+          "performance_scope": "Only actually executed local configuration; no PQ replacement benchmark.",
+          "primitives": [
+            {
+              "algorithm": "Groth16/BN254",
+              "assumption": "Pairing-group discrete logarithm and Groth16-specific assumptions; no Shor resistance.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace proof construction and re-review relation, setup, bindings, soundness and ZK.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+            },
+            {
+              "algorithm": "SHA-256 contextual digest / proof witness bindings",
+              "assumption": "Hash preimage/collision properties and encoding/domain binding separately; SHA label alone is not a PQ argument.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": "SHA-256 256-bit digest; sha2=0.10.8; domain/context usage requires separate review",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+              ],
+              "quantum_status": "candidate",
+              "replacement": "Analyze every used hash property and quantum query model; select reviewed commitment.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+            },
+            {
+              "algorithm": "Operational signer unconfigured",
+              "assumption": "DCO trailers are contribution certifications, not cryptographic signatures.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Select and integrate a reviewed PQ authentication scheme, public-key registry and revocation.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+            },
+            {
+              "algorithm": "Operational credential issuer unconfigured",
+              "assumption": "No complete adversarial credential/issuance policy is implemented in this configuration.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory issuer, signature/possession construction and quantum authentication assumptions.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+            },
+            {
+              "algorithm": "raw loopback TCP",
+              "assumption": "CoCircom0.10 TcpNetwork is not TLS; shared host sees all traffic.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/mpc-net/src/tcp.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Provide authenticated private channels; assess KEM, signature, endpoints and harvest-now/decrypt-later exposure.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/mpc-net/src/tcp.rs"
+            },
+            {
+              "algorithm": "Circuit-specific Groth16 SRS",
+              "assumption": "Local random test setup / upstream test zkey; no audited ceremony or toxic-waste destruction evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace affected setup and keys with the selected PQ construction and version domains.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+            },
+            {
+              "algorithm": "Long-lived keys/proofs/receipts and source/release digests",
+              "assumption": "Digest integrity does not supply quantum-secure artifact authentication or durable availability.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/runtime-lock.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory retention horizon, artifact signer, verification chain, migration and renewal.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/TaceoLabs/co-snarks/blob/97adcc06afc0d506c2d6aa9f81b2e342fd8108c0/"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "Quantum-capable adversary after retention of public proofs, commitments and traffic; computational assumptions and complete observer view must be assessed."
+        },
+        {
+          "audit": {
+            "blockers": [
+              "commitment:vulnerable",
+              "signature:unknown",
+              "credential:unknown",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:unknown"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "paillier-product-reference",
+            "implemented": true,
+            "performance_eligible": true,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": null,
+          "id": "paillier-product-reference",
+          "implemented": true,
+          "independent_review": false,
+          "performance_scope": "Actual 2048-bit local reference only.",
+          "primitives": [
+            {
+              "algorithm": "No computation proof",
+              "assumption": "HE evaluation is not ZK or public verifiability.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "not-applicable",
+              "replacement": "Add a reviewed proof of the exact input/payload/output relation when required.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            },
+            {
+              "algorithm": "Paillier ciphertext confidentiality",
+              "assumption": "Decisional composite residuosity; factoring reveals the secret key. Ciphertexts are malleable.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": "local reference n2048,g=n+1,ciphertexts modulo n^2; 64 Miller-Rabin rounds",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://doi.org/10.1007/3-540-48910-X_16",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Choose reviewed PQ HE or MPC; quantify exact semantics and output leakage.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            },
+            {
+              "algorithm": "Not implemented",
+              "assumption": "No ciphertext authentication.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Integrate authenticated identities and ciphertext policy.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            },
+            {
+              "algorithm": "Not implemented",
+              "assumption": "Evaluator/key-holder roles are declared only.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Integrate reviewed role admission.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            },
+            {
+              "algorithm": "In-process reference only",
+              "assumption": "No deployment channels tested.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Define authenticated channels and their PQ assumptions.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            },
+            {
+              "algorithm": "Local probabilistic Paillier key generation",
+              "assumption": "2048-bit modulus; 64 independent Miller-Rabin rounds per candidate; timing and code are not audited.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": "local reference n2048,g=n+1,ciphertexts modulo n^2; 64 Miller-Rabin rounds",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://doi.org/10.1007/3-540-48910-X_16",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Review replacement setup, entropy, modulus and key authority.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            },
+            {
+              "algorithm": "Synthetic timing/digest records",
+              "assumption": "No signed long-lived cryptographic evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/python/fzkml_math/protected.py"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Use reviewed artifact authentication and retention policy.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://www.cs.tau.ac.il/~fiat/crypt07/papers/Pai99pai.pdf"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "One semi-honest decrypting client and evaluator; no active integrity or key-holder input confidentiality. Quantum factoring adversary excluded from classical analysis."
+        },
+        {
+          "audit": {
+            "blockers": [
+              "proof:vulnerable",
+              "credential:unknown",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:unknown"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "pq-authentication-mixed-proposal",
+            "implemented": false,
+            "performance_eligible": false,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": null,
+          "id": "pq-authentication-mixed-proposal",
+          "implemented": false,
+          "independent_review": false,
+          "performance_scope": "not-run; no performance estimate",
+          "primitives": [
+            {
+              "algorithm": "Groth16/BN254",
+              "assumption": "Pairing-group discrete logarithm and Groth16-specific assumptions; no Shor resistance.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace proof construction and re-review relation, setup, bindings, soundness and ZK.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 128,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "SHA-256 contextual digest / proof witness bindings",
+              "assumption": "Hash preimage/collision properties and encoding/domain binding separately; SHA label alone is not a PQ argument.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": "SHA-256 256-bit digest; sha2=0.10.8; domain/context usage requires separate review",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "candidate",
+              "replacement": "Analyze every used hash property and quantum query model; select reviewed commitment.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "ML-DSA proposal only",
+              "assumption": "FIPS204 module-lattice signature assumptions, parameter/implementation integration pending.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://csrc.nist.gov/pubs/fips/204/final",
+                "https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved"
+              ],
+              "quantum_status": "candidate",
+              "replacement": "Implement and review key handling; still replace other vulnerable stack components.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved"
+            },
+            {
+              "algorithm": "Operational credential issuer unconfigured",
+              "assumption": "No complete adversarial credential/issuance policy is implemented in this configuration.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory issuer, signature/possession construction and quantum authentication assumptions.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "local process / deployment channel unspecified",
+              "assumption": "No deployment channel confidentiality or PQ key establishment is demonstrated.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Provide authenticated private channels; assess KEM, signature, endpoints and harvest-now/decrypt-later exposure.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "Circuit-specific Groth16 SRS",
+              "assumption": "Local random test setup / upstream test zkey; no audited ceremony or toxic-waste destruction evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace affected setup and keys with the selected PQ construction and version domains.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            },
+            {
+              "algorithm": "Long-lived keys/proofs/receipts and source/release digests",
+              "assumption": "Digest integrity does not supply quantum-secure artifact authentication or durable availability.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/experiments/s02-protected/pq-inventory-v1.json"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory retention horizon, artifact signer, verification chain, migration and renewal.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/91f61f7dc641e69192ee0c687cce4f64519cf172/crates/fzkml-core/src/proof.rs"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "Proposed ML-DSA authentication does not replace BN254 proofs or Paillier encryption."
+        },
+        {
+          "audit": {
+            "blockers": [
+              "proof:vulnerable",
+              "signature:unknown",
+              "credential:unknown",
+              "transport:unknown",
+              "setup:vulnerable",
+              "artifact:unknown"
+            ],
+            "full_stack_pq_supported": false,
+            "id": "m5-model-workloads-at-inspected-head",
+            "implemented": true,
+            "performance_eligible": true,
+            "review": "independent-review-required"
+          },
+          "claimed_full_stack_pq": false,
+          "field_modulus_bits": 254,
+          "id": "m5-model-workloads-at-inspected-head",
+          "implemented": true,
+          "independent_review": false,
+          "performance_scope": "source inspection only; no M5 proof run in this reconciliation",
+          "primitives": [
+            {
+              "algorithm": "Groth16/BN254",
+              "assumption": "Pairing-group discrete logarithm and Groth16-specific assumptions; no Shor resistance.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace proof construction and re-review relation, setup, bindings, soundness and ZK.",
+              "role": "proof",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": 128,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            },
+            {
+              "algorithm": "SHA-256 contextual digest / proof witness bindings",
+              "assumption": "Hash preimage/collision properties and encoding/domain binding separately; SHA label alone is not a PQ argument.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": "SHA-256 256-bit digest; sha2=0.10.8; domain/context usage requires separate review",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "candidate",
+              "replacement": "Analyze every used hash property and quantum query model; select reviewed commitment.",
+              "role": "commitment",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            },
+            {
+              "algorithm": "Operational signer unconfigured",
+              "assumption": "DCO trailers are contribution certifications, not cryptographic signatures.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Select and integrate a reviewed PQ authentication scheme, public-key registry and revocation.",
+              "role": "signature",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            },
+            {
+              "algorithm": "Operational credential issuer unconfigured",
+              "assumption": "No complete adversarial credential/issuance policy is implemented in this configuration.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory issuer, signature/possession construction and quantum authentication assumptions.",
+              "role": "credential",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            },
+            {
+              "algorithm": "local process / deployment channel unspecified",
+              "assumption": "No deployment channel confidentiality or PQ key establishment is demonstrated.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Provide authenticated private channels; assess KEM, signature, endpoints and harvest-now/decrypt-later exposure.",
+              "role": "transport",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            },
+            {
+              "algorithm": "Circuit-specific Groth16 SRS",
+              "assumption": "Local random test setup / upstream test zkey; no audited ceremony or toxic-waste destruction evidence.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": "Groth16 on arkworks BN254; compressed proof128 bytes; per-circuit local/test SRS",
+              "parameter_status": "specified-reference-only",
+              "primary_sources": [
+                "https://eprint.iacr.org/2016/260",
+                "https://docs.rs/ark-bn254/0.5.0/ark_bn254/",
+                "https://arxiv.org/abs/quant-ph/9508027v2",
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "vulnerable",
+              "replacement": "Replace affected setup and keys with the selected PQ construction and version domains.",
+              "role": "setup",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            },
+            {
+              "algorithm": "Long-lived keys/proofs/receipts and source/release digests",
+              "assumption": "Digest integrity does not supply quantum-secure artifact authentication or durable availability.",
+              "inspected_source_urls": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "parameter_set": null,
+              "parameter_status": "unknown-or-not-applicable; unsupported assurance",
+              "primary_sources": [
+                "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+              ],
+              "quantum_status": "unknown",
+              "replacement": "Inventory retention horizon, artifact signer, verification chain, migration and renewal.",
+              "role": "artifact",
+              "security_bits": null,
+              "security_level_note": "No security level inferred from field/modulus/key size; specialized review required.",
+              "serialized_size_bytes": null,
+              "source": "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/crates/fzkml-core/src/model_workloads.rs"
+            }
+          ],
+          "scope": "inspected source configuration; not a deployed or independently reviewed stack",
+          "threat_model": "Quantum-capable adversary after retention of public proofs, commitments and traffic; computational assumptions and complete observer view must be assessed."
+        }
+      ],
+      "current_pins": [
+        {
+          "checksum": "d69eab57e8d2663efa5c63135b2af4f396d66424f88954c21104125ab6b3e6bc",
+          "name": "ark-bn254",
+          "version": "0.5.0"
+        },
+        {
+          "checksum": "962e24e25cbdcaabe619c281a62bccc885f778b188129d6a02875c2671666219",
+          "name": "ark-ed-on-bn254",
+          "version": "0.5.0"
+        },
+        {
+          "checksum": "88f1d0f3a534bb54188b8dcc104307db6c56cdae574ddc3212aec0625740fc7e",
+          "name": "ark-groth16",
+          "version": "0.5.0"
+        },
+        {
+          "checksum": "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9",
+          "name": "ed25519-dalek",
+          "version": "2.2.0"
+        },
+        {
+          "checksum": "793db75ad2bcafc3ffa7c68b215fee268f537982cd901d132f89c6343f3a3dc8",
+          "name": "sha2",
+          "version": "0.10.8"
+        }
+      ],
+      "dispatch_scope": "inventory decision only; no runtime/production selection added",
+      "external_runtime_lock": {
+        "archives": {
+          "Darwin-arm64": {
+            "sha256": "844e74826ccb9f22f5339492ddfa11a8f743caf443d91eb6bf03981b205cb582",
+            "url": "https://github.com/TaceoLabs/co-snarks/releases/download/co-circom-v0.10.0/co-circom-aarch64-apple-darwin.tar.gz"
+          },
+          "Linux-x86_64": {
+            "sha256": "9faa61f45d5bf94d64d4221a5614df6b60bcca89c85c9a961955211bfbd3c4e1",
+            "url": "https://github.com/TaceoLabs/co-snarks/releases/download/co-circom-v0.10.0/co-circom-x86_64-unknown-linux-gnu.tar.gz"
+          }
+        },
+        "external_files": {
+          "LICENSE-APACHE": "d3365df4592d2f624788385311d4e347c62e370bdc720d61f69d7522e41c23ae",
+          "LICENSE-GPL": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+          "LICENSE-MIT": "bad28bc6dda829081d171d4473cd7c423b03c8e38c02a8996a4e3db23d2fb077",
+          "co-circom/co-circom/src/bin/co-circom.rs": "ffc3c883314ba0f63ff7ddd93ff7e2bb35b5ab332d97ec1a11d0ccb79e3e568a",
+          "mpc-net/src/tcp.rs": "afd7bc99deb024b784d9086ba951db311ff218ce0369a777bcbebee9a68749ba",
+          "test_vectors/Groth16/bn254/multiplier2/circuit.r1cs": "18e7e2acedabd39db3efaa8a9b457e3dbd3883ae1c421be4a725eec530574ee2",
+          "test_vectors/Groth16/bn254/multiplier2/circuit.zkey": "4d7b1662843a4fa2e952eb3abad3022126efeddab6cd5532c2e89cab70aab15b",
+          "test_vectors/Groth16/bn254/multiplier2/public.json": "68104caf9db5c74fc58f69a349ce3b1149634489c6d9917e206ef7b6184d4870",
+          "test_vectors/Groth16/bn254/multiplier2/verification_key.json": "4b69f1f57533b9225c16d43f4ccb4e20f324bb90bf26b8fb9c07ee81a6a2e00c",
+          "test_vectors/Groth16/bn254/multiplier2/witness.wtns": "7aa8efe33fc086e3ea026e1785eddb647934c51d9aeba574fc39f62a174f9ce4"
+        },
+        "licenses": {
+          "co-circom": "GPL-3.0-only",
+          "snarkjs": "GPL-3.0"
+        },
+        "npm_lock_sha256": "8d2e2d82b970f4b1d8928c14914c04efeb1b11310087b36ebc1f229360f8ae72",
+        "repository": "https://github.com/TaceoLabs/co-snarks.git",
+        "scope": "optional external experimental executables; not linked or redistributed",
+        "source_commit": "97adcc06afc0d506c2d6aa9f81b2e342fd8108c0",
+        "tag": "co-circom-v0.10.0"
+      },
+      "external_scope": "prior pinned coCircom configuration; no external prover/transport rerun",
+      "inspected_configuration_count": 7,
+      "inventory_version": "s02-pq-inventory-1.0.0",
+      "performance_measurements": "none; implemented flag is not benchmark evidence",
+      "result_class": "scoped-source-inventory-not-cryptographic-audit",
+      "review": "specialist review required; field/key bits are not security bits",
+      "security_bits": null
+    },
+    "96": {
+      "control": {
+        "environment_digest": "94585820179e9f2c33dd7ade36360656d3cd942f3208059add4f7d38d85cc4ff",
+        "kind": "bounded-simulated-control",
+        "observer": "all synthetic states/actions/rewards visible; no adaptive-transcript DP",
+        "proof_status": "not-run",
+        "real_environment_authenticity": "untested",
+        "real_world_exclusion": true,
+        "simulated_return": -5,
+        "steps": 6,
+        "trajectory": [
+          {
+            "action": -1,
+            "next_state": 2,
+            "provenance": "synthetic-simulator",
+            "reward": -4,
+            "reward_unit": "negative-squared-grid-position",
+            "state": 3,
+            "step": 0
+          },
+          {
+            "action": -1,
+            "next_state": 1,
+            "provenance": "synthetic-simulator",
+            "reward": -1,
+            "reward_unit": "negative-squared-grid-position",
+            "state": 2,
+            "step": 1
+          },
+          {
+            "action": -1,
+            "next_state": 0,
+            "provenance": "synthetic-simulator",
+            "reward": 0,
+            "reward_unit": "negative-squared-grid-position",
+            "state": 1,
+            "step": 2
+          },
+          {
+            "action": 0,
+            "next_state": 0,
+            "provenance": "synthetic-simulator",
+            "reward": 0,
+            "reward_unit": "negative-squared-grid-position",
+            "state": 0,
+            "step": 3
+          },
+          {
+            "action": 0,
+            "next_state": 0,
+            "provenance": "synthetic-simulator",
+            "reward": 0,
+            "reward_unit": "negative-squared-grid-position",
+            "state": 0,
+            "step": 4
+          },
+          {
+            "action": 0,
+            "next_state": 0,
+            "provenance": "synthetic-simulator",
+            "reward": 0,
+            "reward_unit": "negative-squared-grid-position",
+            "state": 0,
+            "step": 5
+          }
+        ]
+      },
+      "control_no_action_baseline": {
+        "actions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "initial_state": 3,
+        "next_states": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "return": -54,
+        "return_difference": 49,
+        "rewards": [
+          -9,
+          -9,
+          -9,
+          -9,
+          -9,
+          -9
+        ],
+        "unit": "negative-squared-grid-position"
+      },
+      "denoising_exact": {
+        "limitations": [
+          "Fixed public initial tape, not a Gaussian sampling experiment.",
+          "No trained image model, FID/IS, distributional or safety claim.",
+          "No denoising/training proof or DP/memorization guarantee."
+        ],
+        "model_digest": "7e59f5107b29821160b4b650d6e7eb41e43b52bce4216319cfe9129140a3ed16",
+        "output": [
+          "8687/9600",
+          "-8687/9600",
+          "8687/4800",
+          "-8687/4800"
+        ],
+        "pixel_updates": 12,
+        "proof_status": "not-run",
+        "sampling_steps": 3,
+        "trace": [
+          {
+            "input": [
+              "1/2",
+              "-1/2",
+              "1",
+              "-1"
+            ],
+            "noise_prediction": [
+              "1/8",
+              "-1/8",
+              "1/4",
+              "-1/4"
+            ],
+            "output": [
+              "7/10",
+              "-7/10",
+              "7/5",
+              "-7/5"
+            ],
+            "step": 3
+          },
+          {
+            "input": [
+              "7/10",
+              "-7/10",
+              "7/5",
+              "-7/5"
+            ],
+            "noise_prediction": [
+              "7/40",
+              "-7/40",
+              "7/20",
+              "-7/20"
+            ],
+            "output": [
+              "511/600",
+              "-511/600",
+              "511/300",
+              "-511/300"
+            ],
+            "step": 2
+          },
+          {
+            "input": [
+              "511/600",
+              "-511/600",
+              "511/300",
+              "-511/300"
+            ],
+            "noise_prediction": [
+              "511/2400",
+              "-511/2400",
+              "511/1200",
+              "-511/1200"
+            ],
+            "output": [
+              "8687/9600",
+              "-8687/9600",
+              "8687/4800",
+              "-8687/4800"
+            ],
+            "step": 1
+          }
+        ],
+        "training_steps": 0,
+        "workload": "untrained-linear-epsilon-DDIM-shaped-2x2",
+        "zero_target_mse": "75463969/36864000"
+      },
+      "denoising_exact_gain": "8687/4800",
+      "denoising_metric_improves": false,
+      "denoising_no_update_baseline_zero_target_mse": "5/8",
+      "denoising_scale16_nearest_even": {
+        "limitations": [
+          "Fixed public initial tape, not a Gaussian sampling experiment.",
+          "No trained image model, FID/IS, distributional or safety claim.",
+          "No denoising/training proof or DP/memorization guarantee."
+        ],
+        "model_digest": "7e59f5107b29821160b4b650d6e7eb41e43b52bce4216319cfe9129140a3ed16",
+        "output": [
+          "7/8",
+          "-7/8",
+          "29/16",
+          "-29/16"
+        ],
+        "pixel_updates": 12,
+        "proof_status": "not-run",
+        "sampling_steps": 3,
+        "trace": [
+          {
+            "input": [
+              "1/2",
+              "-1/2",
+              "1",
+              "-1"
+            ],
+            "noise_prediction": [
+              "1/8",
+              "-1/8",
+              "1/4",
+              "-1/4"
+            ],
+            "output": [
+              "11/16",
+              "-11/16",
+              "11/8",
+              "-11/8"
+            ],
+            "step": 3
+          },
+          {
+            "input": [
+              "11/16",
+              "-11/16",
+              "11/8",
+              "-11/8"
+            ],
+            "noise_prediction": [
+              "11/64",
+              "-11/64",
+              "11/32",
+              "-11/32"
+            ],
+            "output": [
+              "13/16",
+              "-13/16",
+              "27/16",
+              "-27/16"
+            ],
+            "step": 2
+          },
+          {
+            "input": [
+              "13/16",
+              "-13/16",
+              "27/16",
+              "-27/16"
+            ],
+            "noise_prediction": [
+              "13/64",
+              "-13/64",
+              "27/64",
+              "-27/64"
+            ],
+            "output": [
+              "7/8",
+              "-7/8",
+              "29/16",
+              "-29/16"
+            ],
+            "step": 1
+          }
+        ],
+        "training_steps": 0,
+        "workload": "untrained-linear-epsilon-DDIM-shaped-2x2",
+        "zero_target_mse": "1037/512"
+      },
+      "expansion_plan_not_run": {
+        "data": "original synthetic geometric arrays",
+        "denoising_steps": 4,
+        "excluded_claims": [
+          "model-family feasibility",
+          "real control/safety",
+          "DP or environment truth"
+        ],
+        "failure_criteria": [
+          "full-path cost exceeds budget",
+          "trace omitted or wrong numeric result",
+          "unavailable real proof when required",
+          "training example copy in declared attack case"
+        ],
+        "id": "synthetic-generative-followup-1",
+        "max_cpu_seconds": 30,
+        "max_pixels": 16,
+        "model": "versioned fixed small convolution; no external model weights/data",
+        "required_full_path": [
+          "every denoising call",
+          "numeric conversion",
+          "all trace/commitment/proof costs if real backend added"
+        ]
+      },
+      "first_unsupported_step": {
+        "control": "real/world-model event: no environment/reward authenticity binding",
+        "denoising": "trained predictor: no training/data/weights contract"
+      },
+      "full_path_scope": "all 3 denoising calls and all 6 simulated environment transitions",
+      "other_unsupported": [
+        "real proof",
+        "adaptive-transcript DP",
+        "family feasibility/safety"
+      ],
+      "result_class": "exact-calculation-not-trained-quality-evidence",
+      "training_steps": 0,
+      "workload": {
+        "adaptive_transcript_DP": "not-implemented",
+        "control": {
+          "actions": [
+            -1,
+            0,
+            1
+          ],
+          "real_world": false,
+          "reward": "-(x+a)^2",
+          "reward_units": "negative-squared-grid-position",
+          "start": 3,
+          "steps": 6,
+          "transition": "x+a"
+        },
+        "denoising": {
+          "initial_pixels": [
+            "1/2",
+            "-1/2",
+            "1",
+            "-1"
+          ],
+          "noise_scales": [
+            "0",
+            "3/5",
+            "4/5",
+            "12/13"
+          ],
+          "proof": "not-run",
+          "shape": [
+            2,
+            2
+          ],
+          "signal_scales": [
+            "1",
+            "4/5",
+            "3/5",
+            "5/13"
+          ],
+          "steps": 3,
+          "untrained_epsilon_predictor": "x/4"
+        },
+        "environment_authenticity": "not-tested",
+        "manuscript_specific_model_values": "pending-source-review",
+        "training": "not-run"
+      }
+    }
+  },
+  "runner_commit": "45faf63f64c748b66d67078b90aac3472e0d54fb",
+  "runner_sha256": "37292a7ccd231e8249170d360c279ea76c13be42e24369a2242bf63404d5e30e",
+  "schema_version": "s02-reconciliation-1.0.0",
+  "source_sha256": {
+    "Cargo.lock": "0867137f6aa5e5c656d63267286e3c9017caa8dc936615cc1c010d216cdd3777",
+    "crates/fzkml-core/Cargo.toml": "ba09e90604e8b6587da65fb362f359aa6635b16b45a3ea49d4bb181af9de4e6a",
+    "crates/fzkml-core/src/aggregation/crypto.rs": "ffdb72a94a3a435bfeea810a707620f7ae58dd0832776cd62b12363a9c6782ae",
+    "crates/fzkml-core/src/aggregation/durable.rs": "6b079f565b96deef4715ef2f155e20e2e87c91949f94acc1675733741faa9571",
+    "crates/fzkml-core/src/aggregation/roles.rs": "92ec79e0d9c1405e901b495fde838651fe3494cfaf3975a0e97a1ee60f1b4683",
+    "crates/fzkml-core/src/model_workloads.rs": "47873703220b4398493877b87f9b62b2b5f37475bdff1fbcf042a32cce06fd2b",
+    "crates/fzkml-core/src/private.rs": "3c6e318c547e451f10258d4607f30ffbdcff5b1b3e973a29c5f22318fae252c0",
+    "crates/fzkml-core/src/proof.rs": "aa8b1ce49cb5aa59b525f1dd10619917af37d56ac1cdd7b02fbbe0d10767946d",
+    "experiments/s02-data/config-v1.json": "acf52c4dc94b85f8efc8c85c6b2b41759c43c23243cdefa2469af0b70a361d83",
+    "experiments/s02-protected/pq-inventory-v1.json": "1d77f0839ab98b87f6a6258c605a72b5c23c5cb808ed8be5f0b59fd68d424983",
+    "experiments/s02-protected/runtime-lock.json": "5eea61548df0d0d0e1e2f91aa19495097cb88580310d59e9240d9c85643fdee2",
+    "python/fzkml_math/pq_audit.py": "eed781503b429b949e1a4c9664d11e474c2bb31519df9422168dd731827661d0",
+    "python/fzkml_math/progress.py": "6e531d67c343e34c00e78264877f36b44fefe0cc30e3e95ec23b35773b6e07ac",
+    "python/fzkml_math/protected.py": "7589bb790d63d4eac2a5bce44ecdc3a674a577e89cb595f797122491bfb5b897",
+    "python/fzkml_math/toy_generation.py": "3c451d1d87e4eb50a6bb3bdbb2b1f5fc2fe9fc4d227e1579cd64807d459bde46",
+    "src/fzkml_research/compression.py": "4d7316609ac2197e8a96f084b3f9efcf2d051d02c9b899528fc90b66f5f77fbe"
+  },
+  "tracked_source_dirty": false
+}
