@@ -91,6 +91,25 @@ cumulative disk allowance. These are planned ceilings, not measured consumption.
 No shell command is accepted. All six own Python source files are pinned through
 `software-v1.json`; the dataset and software descriptors are themselves hashed.
 
+The CI-20 follow-up snapshots the canonical reviewed descriptor, sorts axis names
+so dictionary insertion order cannot change the ordered job list under the same
+digest, and checks budgets both before expansion and against materialized row
+count afterward. It compares the entire ordered expansion with the reviewed
+Cartesian product before returning. An edit to the caller's descriptor during
+planning rejects; no row list escapes that failed call. `validate_plan` rechecks
+an already-returned plan against the trusted descriptor and input/software bytes;
+a future consumer must call it before using mutable returned rows.
+
+Boundary cases derive from the existing synthetic matrix: the four-job fixture
+at all declared caps passes; five jobs against its four-job cap reject. A reviewed
+16-job variant reaches the hard expansion cap; an injected 17-row expansion
+rejects. Seventeen cannot be an ordinary Cartesian cardinality with each axis
+limited to eight values, so that last case explicitly tests expansion corruption,
+not a valid 17-value axis. Changed-after-review descriptors, changed software
+bytes, reordered/tampered outputs and post-expansion quota overruns reject. The
+existing CLI writes a schema-valid failure with an empty records list for a
+rejected expansion; it does not expose a runnable job list. No schema is changed.
+
 `report-schema-v1.json` is a closed, separate engineering report, not a shared
 scientific result or bundle. Successful records carry contract/issue/fixture IDs,
 source commit/dirty flag/file hashes, observations and explicit limits. A failed
