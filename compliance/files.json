@@ -5938,6 +5938,24 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "evidence/s02/multivariate-v1/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original exact calculated synthetic multivariate refinement evidence; no proof cost measurement or manuscript numbers.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/multivariate-v1/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original exact calculated synthetic multivariate refinement evidence; no proof cost measurement or manuscript numbers.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

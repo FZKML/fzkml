@@ -1,0 +1,4610 @@
+{
+  "schema_version": "s02-refinement-run-1.0.0",
+  "status": "completed",
+  "source_commit": "6b80c4d68bd4c1f567bd9696566098f741fbd9af",
+  "source_dirty": false,
+  "python": "3.11.14",
+  "machine": "arm64",
+  "digests": {
+    "tests/vectors/synthetic/multivariate-refinement-v1.json": "c1461fce196c8abc51fb8bde627ce24b562bb91cdeda05cda4274e2f51fccbf7",
+    "specs/numeric-contract-v1.json": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+    "python/fzkml_math/arithmetic.py": "83763afae1b9acd34bd6b01d264b9b48ef30533d0b73fc183742694d8892302f",
+    "python/fzkml_math/refinement.py": "bcb94a044c32b0798cbaa21c941db3ec5a82b88e493e53767264f82ea9859413",
+    "python/fzkml_math/multivariate_refinement.py": "b0f291f2ce9e25cc02c7fa7698da56f5e7400c519564c88be654c128809389d5"
+  },
+  "result": {
+    "version": "s02-multivariate-refinement-1.0.0",
+    "provenance": "original deterministic synthetic least-squares data; not manuscript values",
+    "inputs": {
+      "X": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "Y": [
+        "2/15",
+        "1/3",
+        "-1/5"
+      ],
+      "optimum": [
+        "1/3",
+        "-1/5"
+      ]
+    },
+    "derived": {
+      "hessian": [
+        [
+          "2/3",
+          "1/3"
+        ],
+        [
+          "1/3",
+          "2/3"
+        ]
+      ],
+      "mu": "1/3",
+      "L": "1",
+      "rate": "1/4",
+      "linf_contraction": "11/12",
+      "local_error_bound": "19/(24*S)",
+      "parameter_recurrence": "E_next <= (11/12)*E + 19/(24*S), E0=0",
+      "objective_gap": "|J(fixed)-J(exact)| <= ||grad J(exact)||_1 E + E^2"
+    },
+    "runs": [
+      {
+        "scale": 1,
+        "steps": 24,
+        "rate": "1/4",
+        "trace": [
+          {
+            "step": 1,
+            "exact_parameters": [
+              "43/45",
+              "-83/90"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "2/45",
+              "7/90"
+            ],
+            "parameter_linf_error": "7/90",
+            "derived_parameter_bound": "19/24",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "3721/24300",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "743/24300",
+            "absolute_objective_gap": "743/24300",
+            "derived_objective_gap_bound": "25441/25920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 2,
+            "exact_parameters": [
+              "197/216",
+              "-461/540"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "19/216",
+              "79/540"
+            ],
+            "parameter_linf_error": "79/540",
+            "derived_parameter_bound": "437/288",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "447811/3499200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "39001/699840",
+            "absolute_objective_gap": "39001/699840",
+            "derived_objective_gap_bound": "10920193/3732480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 3,
+            "exact_parameters": [
+              "2819/3240",
+              "-10277/12960"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "421/3240",
+              "2683/12960"
+            ],
+            "parameter_linf_error": "2683/12960",
+            "derived_parameter_bound": "7543/3456",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "53988301/503884800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38577203/503884800",
+            "absolute_objective_gap": "38577203/503884800",
+            "derived_objective_gap_bound": "3002106457/537477120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 4,
+            "exact_parameters": [
+              "25817/31104",
+              "-11491/15552"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5287/31104",
+              "4061/15552"
+            ],
+            "parameter_linf_error": "4061/15552",
+            "derived_parameter_bound": "115805/41472",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "6516641191/72559411200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1362558277/14511882240",
+            "absolute_objective_gap": "1362558277/14511882240",
+            "derived_objective_gap_bound": "135617591069/15479341056",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 5,
+            "exact_parameters": [
+              "23099/29160",
+              "-1288553/1866240"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "6061/29160",
+              "577687/1866240"
+            ],
+            "parameter_linf_error": "577687/1866240",
+            "derived_parameter_bound": "1667839/497664",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "787222182481/10448555212800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1132216108463/10448555212800",
+            "absolute_objective_gap": "1132216108463/10448555212800",
+            "derived_objective_gap_bound": "136994625953161/11145125560320",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 6,
+            "exact_parameters": [
+              "3388565/4478976",
+              "-7244141/11197440"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1090411/4478976",
+              "3953299/11197440"
+            ],
+            "parameter_linf_error": "3953299/11197440",
+            "derived_parameter_bound": "23074037/5971968",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "95149280548171/1504591950643200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "36249966669553/300918390128640",
+            "absolute_objective_gap": "36249966669553/300918390128640",
+            "derived_objective_gap_bound": "25757094075198913/1604898080686080",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 7,
+            "exact_parameters": [
+              "48591869/67184640",
+              "-163318637/268738560"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "18592771/67184640",
+              "105419923/268738560"
+            ],
+            "parameter_linf_error": "105419923/268738560",
+            "derived_parameter_bound": "310548103/71663616",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "11504590060234261/216661240892620800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "28296882340780523/216661240892620800",
+            "absolute_objective_gap": "28296882340780523/216661240892620800",
+            "derived_objective_gap_bound": "4606080567883448377/231105323618795520",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 8,
+            "exact_parameters": [
+              "446480945/644972544",
+              "-184546975/322486272"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "198491599/644972544",
+              "137939297/322486272"
+            ],
+            "parameter_linf_error": "137939297/322486272",
+            "derived_parameter_bound": "4096833485/859963392",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "1391369093514696751/31199218688537395200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "868008586446286429/6239843737707479040",
+            "absolute_objective_gap": "868008586446286429/6239843737707479040",
+            "derived_objective_gap_bound": "158784496679448993533/6655833320221310976",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 9,
+            "exact_parameters": [
+              "3209306617/4837294080",
+              "-20902093073/38698352640"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1627987463/4837294080",
+              "17796259567/38698352640"
+            ],
+            "parameter_linf_error": "17796259567/38698352640",
+            "derived_parameter_bound": "53234820559/10319560704",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "168300069709612751641/4492687491149384908800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "657023261997829809383/4492687491149384908800",
+            "absolute_objective_gap": "657023261997829809383/4492687491149384908800",
+            "derived_objective_gap_bound": "133050671975289116949481/4792199990559343902720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 10,
+            "exact_parameters": [
+              "59141170733/92876046336",
+              "-118637636921/232190115840"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "33734875603/92876046336",
+              "113552478919/232190115840"
+            ],
+            "parameter_linf_error": "113552478919/232190115840",
+            "derived_parameter_bound": "683618852837/123834728448",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "20359805595804232974931/646946998725511426867200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "absolute_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "derived_objective_gap_bound": "21810240865794313140179233/690076798640545521991680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 11,
+            "exact_parameters": [
+              "852761146319/1393140695040",
+              "-2699417274197/5572562780160"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "540379548721/1393140695040",
+              "2873145505963/5572562780160"
+            ],
+            "parameter_linf_error": "2873145505963/5572562780160",
+            "derived_parameter_bound": "8696237301463/1486016741376",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "2463171747128540482102621/93160367816473645468876800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "absolute_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "derived_objective_gap_bound": "3512274515821486145821087897/99371059004238555166801920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 12,
+            "exact_parameters": [
+              "7882078484873/13374150672384",
+              "-3077672151259/6687075336192"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5492072187511/13374150672384",
+              "3609403184933/6687075336192"
+            ],
+            "parameter_linf_error": "3609403184933/6687075336192",
+            "derived_parameter_bound": "109775769359165/17832200896512",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "298014238275487889997430711/13415092965572204947518259200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "absolute_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "derived_objective_gap_bound": "111488281674341314765016657117/2861886499322070388803895296",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 13,
+            "exact_parameters": [
+              "28505437332821/50153065021440",
+              "-351635657774393/802449040343040"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "21647627688619/50153065021440",
+              "450813382568647/802449040343040"
+            ],
+            "parameter_linf_error": "450813382568647/802449040343040",
+            "derived_parameter_bound": "1376939371467679/213986410758144",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "36057329838041728514393215201/1931773387042397512442629324800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "absolute_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "derived_objective_gap_bound": "87409861460077564627341524387401/2060558279511890679938804613120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 14,
+            "exact_parameters": [
+              "1057396369970501/1925877696823296",
+              "-2012970088879301/4814694242058240"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "868481326852795/1925877696823296",
+              "2801724153178939/4814694242058240"
+            ],
+            "parameter_linf_error": "2801724153178939/4814694242058240",
+            "derived_parameter_bound": "17179203988346837/2567836929097728",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "4362743077946372350042611072091/278175367734105241791738622771200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "absolute_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "derived_objective_gap_bound": "13567674428944793710156756572289153/296720392249712257911187864289280",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 15,
+            "exact_parameters": [
+              "15347368325551169/28888165452349440",
+              "-46188342859712957/115552661809397760"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "13540797126798271/28888165452349440",
+              "69364318949684803/115552661809397760"
+            ],
+            "parameter_linf_error": "69364318949684803/115552661809397760",
+            "derived_parameter_bound": "213365694698243623/30814043149172736",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "527876212002520233539039534377381/40057252953711154818010361679052800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "absolute_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "derived_objective_gap_bound": "2087837769467035631388356269381793017/42727736483958565139211052457656320",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 16,
+            "exact_parameters": [
+              "142801530278562401/277326388342554624",
+              "-53097641268662743/138663194171277312"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "134524858063992223/277326388342554624",
+              "85565552902614569/138663194171277312"
+            ],
+            "parameter_linf_error": "85565552902614569/138663194171277312",
+            "derived_parameter_bound": "2639756051597820845/369768517790072832",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "63871749917556691772118354826667071/5768244425334406293793492081783603200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "absolute_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "derived_objective_gap_bound": "63782213589320370446988039738514591421/1230558810738006676009278310780502016",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 17,
+            "exact_parameters": [
+              "1039768479093421867/2079947912569159680",
+              "-6116213907706604513/16639583300553277440"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1040179433475737813/2079947912569159680",
+              "10523369392846672927/16639583300553277440"
+            ],
+            "parameter_linf_error": "10523369392846672927/16639583300553277440",
+            "derived_parameter_bound": "32550117486581721199/4437222213480873984",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "7728378729509750929051781198554037161/830627197248154506306262859776838860800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "absolute_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "derived_objective_gap_bound": "48401860524641699409957652040322721354921/886002343731364806726680383761961451520",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 18,
+            "exact_parameters": [
+              "19412566221754376669/39934999921327865856",
+              "-35294796231591819281/99837499803319664640"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "20522433699573489187/39934999921327865856",
+              "64542703571727845359/99837499803319664640"
+            ],
+            "parameter_linf_error": "64542703571727845359/99837499803319664640",
+            "derived_parameter_bound": "400204903380467236037/53246666561770487808",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "935125482418996551609927806451751543651/119610316403734248908101851807864795955200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "absolute_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "derived_objective_gap_bound": "7305283082574590208286396679900030855496673/127584337497316532168641975261722449018880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 19,
+            "exact_parameters": [
+              "283599892508500206419/599024998819917987840",
+              "-816270422381050890917/2396099995279671951360"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "315425106311417781421/599024998819917987840",
+              "1579829572898621060443/2396099995279671951360"
+            ],
+            "parameter_linf_error": "1579829572898621060443/2396099995279671951360",
+            "derived_parameter_bound": "4908097269521959230583/638959998741245853696",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "113149507520712234569568909376225693602541/17223885562137731842766666660332530617548800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "absolute_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "derived_objective_gap_bound": "1097231535971798665691369623305799998755771737/18372144599613580632284444437688032658718720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 20,
+            "exact_parameters": [
+              "2655689224103647878329/5750639988671212683264",
+              "-945684379352982119827/2875319994335606341632"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "3094950764567564804935/5750639988671212683264",
+              "1929635614982624221805/2875319994335606341632"
+            ],
+            "parameter_linf_error": "1929635614982624221805/2875319994335606341632",
+            "derived_parameter_bound": "60059189952783387146525/7667519984894950244352",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "13691035665995286180724017262963973228389831/2480239520947833385358399999087884408927027200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "absolute_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "derived_objective_gap_bound": "32819519093740873022590977977359670268765734045/529117764468871122209791999805415340571099136",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 21,
+            "exact_parameters": [
+              "4864358280383699313823/10782449978758523781120",
+              "-109763764052040188935433/345038399320272760995840"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5918091698374824467297/10782449978758523781120",
+              "235274635268232572060407/345038399320272760995840"
+            ],
+            "parameter_linf_error": "235274635268232572060407/345038399320272760995840",
+            "derived_parameter_bound": "733492529337119285933119/92010239818739402932224",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "1656610881320547197489906606322334569136241521/357154491016488007491609599868655354885491916800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "absolute_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "derived_objective_gap_bound": "24449341310872410765124604744418116515357491980041/380964790417587207991050239859899045211191377920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 22,
+            "exact_parameters": [
+              "365475266691523584898037/828092158368654626390016",
+              "-638149832723682559064861/2070230395921636565975040"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "462616891677131041491979/828092158368654626390016",
+              "1432080563197954006910179/2070230395921636565975040"
+            ],
+            "parameter_linf_error": "1432080563197954006910179/2070230395921636565975040",
+            "derived_parameter_bound": "8942515100986336473120437/1104122877824872835186688",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "200449557464330734035685041282801681354072053611/51430246706374273078791782381086371103510836019200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "absolute_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "derived_objective_gap_bound": "3630615528800349357908028043681605664313241492009793/54858929820132557950711234539825462510411558420480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 23,
+            "exact_parameters": [
+              "5370569509054267956152069/12421382375529819395850240",
+              "-14866403707387487314584077/49685529502119277583400960"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "7050812866475551439698171/12421382375529819395850240",
+              "34819125794731790268816883/49685529502119277583400960"
+            ],
+            "parameter_linf_error": "34819125794731790268816883/49685529502119277583400960",
+            "derived_parameter_bound": "108856833450185993138598343/13249474533898474022240256",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "24254367359972125192609803690560738521418251682101/7405955525717895323346016662876437438905560386764800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "absolute_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "derived_objective_gap_bound": "537530301333745922574009978498270301405125801605872057/7899685894099088344902417773734866601499264412549120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 24,
+            "exact_parameters": [
+              "50575152900776107019917457/119245270805086266200162304",
+              "-17345868374356656347600911/59622635402543133100081152"
+            ],
+            "fixed_encoded_parameters": [
+              1,
+              -1
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "68670117904310159180244847/119245270805086266200162304",
+              "42276767028186476752480241/59622635402543133100081152"
+            ],
+            "parameter_linf_error": "42276767028186476752480241/59622635402543133100081152",
+            "derived_parameter_bound": "1323295176024081427735864205/158993694406781688266883072",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/24",
+            "exact_objective": "2934776094006463764623431255880529902375226642342991/1066457595703376926561826399454206991202400695694131200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "absolute_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "derived_objective_gap_bound": "15874691218865644070542353357506458606151515240920190589/227510953750053744333189631883564158123178815081414656",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          }
+        ],
+        "encoded_labels": [
+          0,
+          0,
+          0
+        ],
+        "max_observed_abs_integer_intermediate": 1,
+        "signed_i64_observed_margin": 9223372036854775806,
+        "conservative_abs_integer_bound": 12,
+        "conservative_signed_i64_margin": 9223372036854775795,
+        "boundary_classifier": {
+          "exact_scores": [
+            "7082590237487623/52776558133248000",
+            "56238509434835/422212465065984"
+          ],
+          "fixed_scores": [
+            "1/1000",
+            "56238509434835/422212465065984"
+          ],
+          "derived_uniform_score_bound": "1323295176024081427735864205/79496847203390844133441536",
+          "observed_unchanged": false,
+          "certified_unchanged": false,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "large_margin_classifier": {
+          "observed_unchanged": true,
+          "certified_unchanged": true,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "proof_circuit_cost": "not-measured-outside-this-pass"
+      },
+      {
+        "scale": 2,
+        "steps": 24,
+        "rate": "1/4",
+        "trace": [
+          {
+            "step": 1,
+            "exact_parameters": [
+              "43/45",
+              "-83/90"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "2/45",
+              "7/90"
+            ],
+            "parameter_linf_error": "7/90",
+            "derived_parameter_bound": "19/48",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "3721/24300",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "743/24300",
+            "absolute_objective_gap": "743/24300",
+            "derived_objective_gap_bound": "34637/103680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 2,
+            "exact_parameters": [
+              "197/216",
+              "-461/540"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "19/216",
+              "79/540"
+            ],
+            "parameter_linf_error": "79/540",
+            "derived_parameter_bound": "437/576",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "447811/3499200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "39001/699840",
+            "absolute_objective_gap": "39001/699840",
+            "derived_objective_gap_bound": "13246781/14929920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 3,
+            "exact_parameters": [
+              "2819/3240",
+              "-10277/12960"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "421/3240",
+              "2683/12960"
+            ],
+            "parameter_linf_error": "2683/12960",
+            "derived_parameter_bound": "7543/6912",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "53988301/503884800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38577203/503884800",
+            "absolute_objective_gap": "38577203/503884800",
+            "derived_objective_gap_bound": "3443854709/2149908480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 4,
+            "exact_parameters": [
+              "25817/31104",
+              "-11491/15552"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5287/31104",
+              "4061/15552"
+            ],
+            "parameter_linf_error": "4061/15552",
+            "derived_parameter_bound": "115805/82944",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "6516641191/72559411200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1362558277/14511882240",
+            "absolute_objective_gap": "1362558277/14511882240",
+            "derived_objective_gap_bound": "150537999913/61917364224",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 5,
+            "exact_parameters": [
+              "23099/29160",
+              "-1288553/1866240"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "6061/29160",
+              "577687/1866240"
+            ],
+            "parameter_linf_error": "577687/1866240",
+            "derived_parameter_bound": "1667839/995328",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "787222182481/10448555212800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1132216108463/10448555212800",
+            "absolute_objective_gap": "1132216108463/10448555212800",
+            "derived_objective_gap_bound": "148813340059877/44580502241280",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 6,
+            "exact_parameters": [
+              "3388565/4478976",
+              "-7244141/11197440"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1090411/4478976",
+              "3953299/11197440"
+            ],
+            "parameter_linf_error": "3953299/11197440",
+            "derived_parameter_bound": "23074037/11943936",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "95149280548171/1504591950643200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "36249966669553/300918390128640",
+            "absolute_objective_gap": "36249966669553/300918390128640",
+            "derived_objective_gap_bound": "27555684893916221/6419592322744320",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 7,
+            "exact_parameters": [
+              "48591869/67184640",
+              "-163318637/268738560"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "18592771/67184640",
+              "105419923/268738560"
+            ],
+            "parameter_linf_error": "105419923/268738560",
+            "derived_parameter_bound": "310548103/143327232",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "11504590060234261/216661240892620800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "28296882340780523/216661240892620800",
+            "absolute_objective_gap": "28296882340780523/216661240892620800",
+            "derived_objective_gap_bound": "4872355543306459349/924421294475182080",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 8,
+            "exact_parameters": [
+              "446480945/644972544",
+              "-184546975/322486272"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "198491599/644972544",
+              "137939297/322486272"
+            ],
+            "parameter_linf_error": "137939297/322486272",
+            "derived_parameter_bound": "4096833485/1719926784",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "1391369093514696751/31199218688537395200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "868008586446286429/6239843737707479040",
+            "absolute_objective_gap": "868008586446286429/6239843737707479040",
+            "derived_objective_gap_bound": "166512591924542780041/26623333280885243904",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 9,
+            "exact_parameters": [
+              "3209306617/4837294080",
+              "-20902093073/38698352640"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1627987463/4837294080",
+              "17796259567/38698352640"
+            ],
+            "parameter_linf_error": "17796259567/38698352640",
+            "derived_parameter_bound": "53234820559/20639121408",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "168300069709612751641/4492687491149384908800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "657023261997829809383/4492687491149384908800",
+            "absolute_objective_gap": "657023261997829809383/4492687491149384908800",
+            "derived_objective_gap_bound": "138573768552876425637317/19168799962237375610880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 10,
+            "exact_parameters": [
+              "59141170733/92876046336",
+              "-118637636921/232190115840"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "33734875603/92876046336",
+              "113552478919/232190115840"
+            ],
+            "parameter_linf_error": "113552478919/232190115840",
+            "derived_parameter_bound": "683618852837/247669456896",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "20359805595804232974931/646946998725511426867200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "absolute_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "derived_objective_gap_bound": "22590418613650712447672861/2760307194562182087966720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 11,
+            "exact_parameters": [
+              "852761146319/1393140695040",
+              "-2699417274197/5572562780160"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "540379548721/1393140695040",
+              "2873145505963/5572562780160"
+            ],
+            "parameter_linf_error": "2873145505963/5572562780160",
+            "derived_parameter_bound": "8696237301463/2972033482752",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "2463171747128540482102621/93160367816473645468876800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "absolute_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "derived_objective_gap_bound": "3621444587491930676254859189/397484236016954220667207680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 12,
+            "exact_parameters": [
+              "7882078484873/13374150672384",
+              "-3077672151259/6687075336192"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5492072187511/13374150672384",
+              "3609403184933/6687075336192"
+            ],
+            "parameter_linf_error": "3609403184933/6687075336192",
+            "derived_parameter_bound": "109775769359165/35664401793024",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "298014238275487889997430711/13415092965572204947518259200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "absolute_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "derived_objective_gap_bound": "114520087503113326057107839209/11447545997288281555215581184",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 13,
+            "exact_parameters": [
+              "28505437332821/50153065021440",
+              "-351635657774393/802449040343040"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "21647627688619/50153065021440",
+              "450813382568647/802449040343040"
+            ],
+            "parameter_linf_error": "450813382568647/802449040343040",
+            "derived_parameter_bound": "1376939371467679/427972821516288",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "36057329838041728514393215201/1931773387042397512442629324800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "absolute_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "derived_objective_gap_bound": "89501431448753818871748674657957/8242233118047562719755218452480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 14,
+            "exact_parameters": [
+              "1057396369970501/1925877696823296",
+              "-2012970088879301/4814694242058240"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "868481326852795/1925877696823296",
+              "2801724153178939/4814694242058240"
+            ],
+            "parameter_linf_error": "2801724153178939/4814694242058240",
+            "derived_parameter_bound": "17179203988346837/5135673858195456",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "4362743077946372350042611072091/278175367734105241791738622771200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "absolute_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "derived_objective_gap_bound": "13854721622594153212205363788872701/1186881568998849031644751457157120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 15,
+            "exact_parameters": [
+              "15347368325551169/28888165452349440",
+              "-46188342859712957/115552661809397760"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "13540797126798271/28888165452349440",
+              "69364318949684803/115552661809397760"
+            ],
+            "parameter_linf_error": "69364318949684803/115552661809397760",
+            "derived_parameter_bound": "213365694698243623/61628086298345472",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "527876212002520233539039534377381/40057252953711154818010361679052800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "absolute_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "derived_objective_gap_bound": "2127054153601186452614982891056110229/170910945935834260556844209830625280",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 16,
+            "exact_parameters": [
+              "142801530278562401/277326388342554624",
+              "-53097641268662743/138663194171277312"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "134524858063992223/277326388342554624",
+              "85565552902614569/138663194171277312"
+            ],
+            "parameter_linf_error": "85565552902614569/138663194171277312",
+            "derived_parameter_bound": "2639756051597820845/739537035580145664",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "63871749917556691772118354826667071/5768244425334406293793492081783603200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "absolute_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "derived_objective_gap_bound": "64849619071114888007711275902580556617/4922235242952026704037113243122008064",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 17,
+            "exact_parameters": [
+              "1039768479093421867/2079947912569159680",
+              "-6116213907706604513/16639583300553277440"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1040179433475737813/2079947912569159680",
+              "10523369392846672927/16639583300553277440"
+            ],
+            "parameter_linf_error": "10523369392846672927/16639583300553277440",
+            "derived_parameter_bound": "32550117486581721199/8874444426961747968",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "7728378729509750929051781198554037161/830627197248154506306262859776838860800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "absolute_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "derived_objective_gap_bound": "49125764371721107207640865386483972817797/3544009374925459226906721535047845806080",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 18,
+            "exact_parameters": [
+              "19412566221754376669/39934999921327865856",
+              "-35294796231591819281/99837499803319664640"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "20522433699573489187/39934999921327865856",
+              "64542703571727845359/99837499803319664640"
+            ],
+            "parameter_linf_error": "64542703571727845359/99837499803319664640",
+            "derived_parameter_bound": "400204903380467236037/106493333123540975616",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "935125482418996551609927806451751543651/119610316403734248908101851807864795955200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "absolute_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "derived_objective_gap_bound": "7403187754109570208700892016416519495051741/510337349989266128674567901046889796075520",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 19,
+            "exact_parameters": [
+              "283599892508500206419/599024998819917987840",
+              "-816270422381050890917/2396099995279671951360"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "315425106311417781421/599024998819917987840",
+              "1579829572898621060443/2396099995279671951360"
+            ],
+            "parameter_linf_error": "1579829572898621060443/2396099995279671951360",
+            "derived_parameter_bound": "4908097269521959230583/1277919997482491707392",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "113149507520712234569568909376225693602541/17223885562137731842766666660332530617548800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "absolute_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "derived_objective_gap_bound": "1110439225624596304451640659879584116198148469/73488578398454322529137777750752130634874880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 20,
+            "exact_parameters": [
+              "2655689224103647878329/5750639988671212683264",
+              "-945684379352982119827/2875319994335606341632"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "3094950764567564804935/5750639988671212683264",
+              "1929635614982624221805/2875319994335606341632"
+            ],
+            "parameter_linf_error": "1929635614982624221805/2875319994335606341632",
+            "derived_parameter_bound": "60059189952783387146525/15335039969789900488704",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "13691035665995286180724017262963973228389831/2480239520947833385358399999087884408927027200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "absolute_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "derived_objective_gap_bound": "33175081507421093430536628525024875301155287465/2116471057875484488839167999221661362284396544",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 21,
+            "exact_parameters": [
+              "4864358280383699313823/10782449978758523781120",
+              "-109763764052040188935433/345038399320272760995840"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5918091698374824467297/10782449978758523781120",
+              "235274635268232572060407/345038399320272760995840"
+            ],
+            "parameter_linf_error": "235274635268232572060407/345038399320272760995840",
+            "derived_parameter_bound": "733492529337119285933119/184020479637478805864448",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "1656610881320547197489906606322334569136241521/357154491016488007491609599868655354885491916800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "absolute_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "derived_objective_gap_bound": "24688174545043405694896803691058120957540635892837/1523859161670348831964200959439596180844765511680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 22,
+            "exact_parameters": [
+              "365475266691523584898037/828092158368654626390016",
+              "-638149832723682559064861/2070230395921636565975040"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "462616891677131041491979/828092158368654626390016",
+              "1432080563197954006910179/2070230395921636565975040"
+            ],
+            "parameter_linf_error": "1432080563197954006910179/2070230395921636565975040",
+            "derived_parameter_bound": "8942515100986336473120437/2208245755649745670373376",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "200449557464330734035685041282801681354072053611/51430246706374273078791782381086371103510836019200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "absolute_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "derived_objective_gap_bound": "3662645122689108673361854724444983514298947165825981/219435719280530231802844938159301850041646233681920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 23,
+            "exact_parameters": [
+              "5370569509054267956152069/12421382375529819395850240",
+              "-14866403707387487314584077/49685529502119277583400960"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "7050812866475551439698171/12421382375529819395850240",
+              "34819125794731790268816883/49685529502119277583400960"
+            ],
+            "parameter_linf_error": "34819125794731790268816883/49685529502119277583400960",
+            "derived_parameter_bound": "108856833450185993138598343/26498949067796948044480512",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "24254367359972125192609803690560738521418251682101/7405955525717895323346016662876437438905560386764800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "absolute_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "derived_objective_gap_bound": "541819144171422898365506567155670746500960162506189909/31598743576396353379609671094939466405997057650196480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 24,
+            "exact_parameters": [
+              "50575152900776107019917457/119245270805086266200162304",
+              "-17345868374356656347600911/59622635402543133100081152"
+            ],
+            "fixed_encoded_parameters": [
+              2,
+              -2
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "68670117904310159180244847/119245270805086266200162304",
+              "42276767028186476752480241/59622635402543133100081152"
+            ],
+            "parameter_linf_error": "42276767028186476752480241/59622635402543133100081152",
+            "derived_parameter_bound": "1323295176024081427735864205/317987388813563376533766144",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/48",
+            "exact_objective": "2934776094006463764623431255880529902375226642342991/1066457595703376926561826399454206991202400695694131200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "absolute_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "derived_objective_gap_bound": "15989391331733846288306376794540386924006395698037842953/910043815000214977332758527534256632492715260325658624",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          }
+        ],
+        "encoded_labels": [
+          0,
+          1,
+          0
+        ],
+        "max_observed_abs_integer_intermediate": 4,
+        "signed_i64_observed_margin": 9223372036854775803,
+        "conservative_abs_integer_bound": 48,
+        "conservative_signed_i64_margin": 9223372036854775759,
+        "boundary_classifier": {
+          "exact_scores": [
+            "7082590237487623/52776558133248000",
+            "56238509434835/422212465065984"
+          ],
+          "fixed_scores": [
+            "1/1000",
+            "56238509434835/422212465065984"
+          ],
+          "derived_uniform_score_bound": "1323295176024081427735864205/158993694406781688266883072",
+          "observed_unchanged": false,
+          "certified_unchanged": false,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "large_margin_classifier": {
+          "observed_unchanged": true,
+          "certified_unchanged": true,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "proof_circuit_cost": "not-measured-outside-this-pass"
+      },
+      {
+        "scale": 4,
+        "steps": 24,
+        "rate": "1/4",
+        "trace": [
+          {
+            "step": 1,
+            "exact_parameters": [
+              "43/45",
+              "-83/90"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "2/45",
+              "7/90"
+            ],
+            "parameter_linf_error": "7/90",
+            "derived_parameter_bound": "19/96",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "3721/24300",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "743/24300",
+            "absolute_objective_gap": "743/24300",
+            "derived_objective_gap_bound": "53029/414720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 2,
+            "exact_parameters": [
+              "197/216",
+              "-461/540"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "19/216",
+              "79/540"
+            ],
+            "parameter_linf_error": "79/540",
+            "derived_parameter_bound": "437/1152",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "447811/3499200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "39001/699840",
+            "absolute_objective_gap": "39001/699840",
+            "derived_objective_gap_bound": "17899957/59719680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 3,
+            "exact_parameters": [
+              "2819/3240",
+              "-10277/12960"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "421/3240",
+              "2683/12960"
+            ],
+            "parameter_linf_error": "2683/12960",
+            "derived_parameter_bound": "7543/13824",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "53988301/503884800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38577203/503884800",
+            "absolute_objective_gap": "38577203/503884800",
+            "derived_objective_gap_bound": "4327351213/8599633920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 4,
+            "exact_parameters": [
+              "25817/31104",
+              "-11491/15552"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5287/31104",
+              "4061/15552"
+            ],
+            "parameter_linf_error": "4061/15552",
+            "derived_parameter_bound": "115805/165888",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "6516641191/72559411200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1362558277/14511882240",
+            "absolute_objective_gap": "1362558277/14511882240",
+            "derived_objective_gap_bound": "180378817601/247669456896",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 5,
+            "exact_parameters": [
+              "23099/29160",
+              "-1288553/1866240"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "6061/29160",
+              "577687/1866240"
+            ],
+            "parameter_linf_error": "577687/1866240",
+            "derived_parameter_bound": "1667839/1990656",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "787222182481/10448555212800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1132216108463/10448555212800",
+            "absolute_objective_gap": "1132216108463/10448555212800",
+            "derived_objective_gap_bound": "172450768273309/178322008965120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 6,
+            "exact_parameters": [
+              "3388565/4478976",
+              "-7244141/11197440"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1090411/4478976",
+              "3953299/11197440"
+            ],
+            "parameter_linf_error": "3953299/11197440",
+            "derived_parameter_bound": "23074037/23887872",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "95149280548171/1504591950643200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "36249966669553/300918390128640",
+            "absolute_objective_gap": "36249966669553/300918390128640",
+            "derived_objective_gap_bound": "31152866531350837/25678369290977280",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 7,
+            "exact_parameters": [
+              "48591869/67184640",
+              "-163318637/268738560"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "18592771/67184640",
+              "105419923/268738560"
+            ],
+            "parameter_linf_error": "105419923/268738560",
+            "derived_parameter_bound": "310548103/286654464",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "11504590060234261/216661240892620800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "28296882340780523/216661240892620800",
+            "absolute_objective_gap": "28296882340780523/216661240892620800",
+            "derived_objective_gap_bound": "5404905494152481293/3697685177900728320",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 8,
+            "exact_parameters": [
+              "446480945/644972544",
+              "-184546975/322486272"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "198491599/644972544",
+              "137939297/322486272"
+            ],
+            "parameter_linf_error": "137939297/322486272",
+            "derived_parameter_bound": "4096833485/3439853568",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "1391369093514696751/31199218688537395200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "868008586446286429/6239843737707479040",
+            "absolute_objective_gap": "868008586446286429/6239843737707479040",
+            "derived_objective_gap_bound": "181968782414730353057/106493333123540975616",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 9,
+            "exact_parameters": [
+              "3209306617/4837294080",
+              "-20902093073/38698352640"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1627987463/4837294080",
+              "17796259567/38698352640"
+            ],
+            "parameter_linf_error": "17796259567/38698352640",
+            "derived_parameter_bound": "53234820559/41278242816",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "168300069709612751641/4492687491149384908800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "657023261997829809383/4492687491149384908800",
+            "absolute_objective_gap": "657023261997829809383/4492687491149384908800",
+            "derived_objective_gap_bound": "149619961708051043012989/76675199848949502443520",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 10,
+            "exact_parameters": [
+              "59141170733/92876046336",
+              "-118637636921/232190115840"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "33734875603/92876046336",
+              "113552478919/232190115840"
+            ],
+            "parameter_linf_error": "113552478919/232190115840",
+            "derived_parameter_bound": "683618852837/495338913792",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "20359805595804232974931/646946998725511426867200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "absolute_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "derived_objective_gap_bound": "24150774109363511062660117/11041228778248728351866880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 11,
+            "exact_parameters": [
+              "852761146319/1393140695040",
+              "-2699417274197/5572562780160"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "540379548721/1393140695040",
+              "2873145505963/5572562780160"
+            ],
+            "parameter_linf_error": "2873145505963/5572562780160",
+            "derived_parameter_bound": "8696237301463/5944066965504",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "2463171747128540482102621/93160367816473645468876800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "absolute_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "derived_objective_gap_bound": "3839784730832819737122401773/1589936944067816882668830720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 12,
+            "exact_parameters": [
+              "7882078484873/13374150672384",
+              "-3077672151259/6687075336192"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5492072187511/13374150672384",
+              "3609403184933/6687075336192"
+            ],
+            "parameter_linf_error": "3609403184933/6687075336192",
+            "derived_parameter_bound": "109775769359165/71328803586048",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "298014238275487889997430711/13415092965572204947518259200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "absolute_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "derived_objective_gap_bound": "120583699160657348641290203393/45790183989153126220862324736",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 13,
+            "exact_parameters": [
+              "28505437332821/50153065021440",
+              "-351635657774393/802449040343040"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "21647627688619/50153065021440",
+              "450813382568647/802449040343040"
+            ],
+            "parameter_linf_error": "450813382568647/802449040343040",
+            "derived_parameter_bound": "1376939371467679/855945643032576",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "36057329838041728514393215201/1931773387042397512442629324800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "absolute_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "derived_objective_gap_bound": "93684571426106327360562975199069/32968932472190250879020873809920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 14,
+            "exact_parameters": [
+              "1057396369970501/1925877696823296",
+              "-2012970088879301/4814694242058240"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "868481326852795/1925877696823296",
+              "2801724153178939/4814694242058240"
+            ],
+            "parameter_linf_error": "2801724153178939/4814694242058240",
+            "derived_parameter_bound": "17179203988346837/10271347716390912",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "4362743077946372350042611072091/278175367734105241791738622771200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "absolute_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "derived_objective_gap_bound": "14428816009892872216302578222039797/4747526275995396126579005828628480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 15,
+            "exact_parameters": [
+              "15347368325551169/28888165452349440",
+              "-46188342859712957/115552661809397760"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "13540797126798271/28888165452349440",
+              "69364318949684803/115552661809397760"
+            ],
+            "parameter_linf_error": "69364318949684803/115552661809397760",
+            "derived_parameter_bound": "213365694698243623/123256172596690944",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "527876212002520233539039534377381/40057252953711154818010361679052800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "absolute_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "derived_objective_gap_bound": "2205486921869488095068236134404744653/683643783743337042227376839322501120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 16,
+            "exact_parameters": [
+              "142801530278562401/277326388342554624",
+              "-53097641268662743/138663194171277312"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "134524858063992223/277326388342554624",
+              "85565552902614569/138663194171277312"
+            ],
+            "parameter_linf_error": "85565552902614569/138663194171277312",
+            "derived_parameter_bound": "2639756051597820845/1479074071160291328",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "63871749917556691772118354826667071/5768244425334406293793492081783603200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "absolute_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "derived_objective_gap_bound": "66984430034703923129157748230712487009/19688940971808106816148452972488032256",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 17,
+            "exact_parameters": [
+              "1039768479093421867/2079947912569159680",
+              "-6116213907706604513/16639583300553277440"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1040179433475737813/2079947912569159680",
+              "10523369392846672927/16639583300553277440"
+            ],
+            "parameter_linf_error": "10523369392846672927/16639583300553277440",
+            "derived_parameter_bound": "32550117486581721199/17748888853923495936",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "7728378729509750929051781198554037161/830627197248154506306262859776838860800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "absolute_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "derived_objective_gap_bound": "50573572065879922803007292078806475743549/14176037499701836907626886140191383224320",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 18,
+            "exact_parameters": [
+              "19412566221754376669/39934999921327865856",
+              "-35294796231591819281/99837499803319664640"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "20522433699573489187/39934999921327865856",
+              "64542703571727845359/99837499803319664640"
+            ],
+            "parameter_linf_error": "64542703571727845359/99837499803319664640",
+            "derived_parameter_bound": "400204903380467236037/212986666247081951232",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "935125482418996551609927806451751543651/119610316403734248908101851807864795955200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "absolute_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "derived_objective_gap_bound": "7598997097179530209529882689449496774161877/2041349399957064514698271604187559184302080",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 19,
+            "exact_parameters": [
+              "283599892508500206419/599024998819917987840",
+              "-816270422381050890917/2396099995279671951360"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "315425106311417781421/599024998819917987840",
+              "1579829572898621060443/2396099995279671951360"
+            ],
+            "parameter_linf_error": "1579829572898621060443/2396099995279671951360",
+            "derived_parameter_bound": "4908097269521959230583/2555839994964983414784",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "113149507520712234569568909376225693602541/17223885562137731842766666660332530617548800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "absolute_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "derived_objective_gap_bound": "1136854604930191581972182733027152351082901933/293954313593817290116551111003008522539499520",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 20,
+            "exact_parameters": [
+              "2655689224103647878329/5750639988671212683264",
+              "-945684379352982119827/2875319994335606341632"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "3094950764567564804935/5750639988671212683264",
+              "1929635614982624221805/2875319994335606341632"
+            ],
+            "parameter_linf_error": "1929635614982624221805/2875319994335606341632",
+            "derived_parameter_bound": "60059189952783387146525/30670079939579800977408",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "13691035665995286180724017262963973228389831/2480239520947833385358399999087884408927027200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "absolute_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "derived_objective_gap_bound": "33886206334781534246427929620355285365934394305/8465884231501937955356671996886645449137586176",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 21,
+            "exact_parameters": [
+              "4864358280383699313823/10782449978758523781120",
+              "-109763764052040188935433/345038399320272760995840"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5918091698374824467297/10782449978758523781120",
+              "235274635268232572060407/345038399320272760995840"
+            ],
+            "parameter_linf_error": "235274635268232572060407/345038399320272760995840",
+            "derived_parameter_bound": "733492529337119285933119/368040959274957611728896",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "1656610881320547197489906606322334569136241521/357154491016488007491609599868655354885491916800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "absolute_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "derived_objective_gap_bound": "25165841013385395554441201584338129841906923718429/6095436646681395327856803837758384723379062046720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 22,
+            "exact_parameters": [
+              "365475266691523584898037/828092158368654626390016",
+              "-638149832723682559064861/2070230395921636565975040"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "462616891677131041491979/828092158368654626390016",
+              "1432080563197954006910179/2070230395921636565975040"
+            ],
+            "parameter_linf_error": "1432080563197954006910179/2070230395921636565975040",
+            "derived_parameter_bound": "8942515100986336473120437/4416491511299491340746752",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "200449557464330734035685041282801681354072053611/51430246706374273078791782381086371103510836019200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "absolute_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "derived_objective_gap_bound": "3726704310466627304269508085971739214270358513458357/877742877122120927211379752637207400166584934727680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 23,
+            "exact_parameters": [
+              "5370569509054267956152069/12421382375529819395850240",
+              "-14866403707387487314584077/49685529502119277583400960"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "7050812866475551439698171/12421382375529819395850240",
+              "34819125794731790268816883/49685529502119277583400960"
+            ],
+            "parameter_linf_error": "34819125794731790268816883/49685529502119277583400960",
+            "derived_parameter_bound": "108856833450185993138598343/52997898135593896088961024",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "24254367359972125192609803690560738521418251682101/7405955525717895323346016662876437438905560386764800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "absolute_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "derived_objective_gap_bound": "550396829846776849948499744470471636692628884306825613/126394974305585413518438684379757865623988230600785920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 24,
+            "exact_parameters": [
+              "50575152900776107019917457/119245270805086266200162304",
+              "-17345868374356656347600911/59622635402543133100081152"
+            ],
+            "fixed_encoded_parameters": [
+              4,
+              -4
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "68670117904310159180244847/119245270805086266200162304",
+              "42276767028186476752480241/59622635402543133100081152"
+            ],
+            "parameter_linf_error": "42276767028186476752480241/59622635402543133100081152",
+            "derived_parameter_bound": "1323295176024081427735864205/635974777627126753067532288",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/96",
+            "exact_objective": "2934776094006463764623431255880529902375226642342991/1066457595703376926561826399454206991202400695694131200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "absolute_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "derived_objective_gap_bound": "16218791557470250723834423668608243559716156612273147681/3640175260000859909331034110137026529970861041302634496",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          }
+        ],
+        "encoded_labels": [
+          1,
+          1,
+          -1
+        ],
+        "max_observed_abs_integer_intermediate": 16,
+        "signed_i64_observed_margin": 9223372036854775791,
+        "conservative_abs_integer_bound": 192,
+        "conservative_signed_i64_margin": 9223372036854775615,
+        "boundary_classifier": {
+          "exact_scores": [
+            "7082590237487623/52776558133248000",
+            "56238509434835/422212465065984"
+          ],
+          "fixed_scores": [
+            "1/1000",
+            "56238509434835/422212465065984"
+          ],
+          "derived_uniform_score_bound": "1323295176024081427735864205/317987388813563376533766144",
+          "observed_unchanged": false,
+          "certified_unchanged": false,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "large_margin_classifier": {
+          "observed_unchanged": true,
+          "certified_unchanged": true,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "proof_circuit_cost": "not-measured-outside-this-pass"
+      },
+      {
+        "scale": 8,
+        "steps": 24,
+        "rate": "1/4",
+        "trace": [
+          {
+            "step": 1,
+            "exact_parameters": [
+              "43/45",
+              "-83/90"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "2/45",
+              "7/90"
+            ],
+            "parameter_linf_error": "7/90",
+            "derived_parameter_bound": "19/192",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "3721/24300",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "743/24300",
+            "absolute_objective_gap": "743/24300",
+            "derived_objective_gap_bound": "89813/1658880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 2,
+            "exact_parameters": [
+              "197/216",
+              "-461/540"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "19/216",
+              "79/540"
+            ],
+            "parameter_linf_error": "79/540",
+            "derived_parameter_bound": "437/2304",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "447811/3499200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "39001/699840",
+            "absolute_objective_gap": "39001/699840",
+            "derived_objective_gap_bound": "27206309/238878720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 3,
+            "exact_parameters": [
+              "2819/3240",
+              "-10277/12960"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "421/3240",
+              "2683/12960"
+            ],
+            "parameter_linf_error": "2683/12960",
+            "derived_parameter_bound": "7543/27648",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "53988301/503884800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38577203/503884800",
+            "absolute_objective_gap": "38577203/503884800",
+            "derived_objective_gap_bound": "6094344221/34398535680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 4,
+            "exact_parameters": [
+              "25817/31104",
+              "-11491/15552"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5287/31104",
+              "4061/15552"
+            ],
+            "parameter_linf_error": "4061/15552",
+            "derived_parameter_bound": "115805/331776",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "6516641191/72559411200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1362558277/14511882240",
+            "absolute_objective_gap": "1362558277/14511882240",
+            "derived_objective_gap_bound": "240060452977/990677827584",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 5,
+            "exact_parameters": [
+              "23099/29160",
+              "-1288553/1866240"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "6061/29160",
+              "577687/1866240"
+            ],
+            "parameter_linf_error": "577687/1866240",
+            "derived_parameter_bound": "1667839/3981312",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "787222182481/10448555212800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1132216108463/10448555212800",
+            "absolute_objective_gap": "1132216108463/10448555212800",
+            "derived_objective_gap_bound": "219725624700173/713288035860480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 6,
+            "exact_parameters": [
+              "3388565/4478976",
+              "-7244141/11197440"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1090411/4478976",
+              "3953299/11197440"
+            ],
+            "parameter_linf_error": "3953299/11197440",
+            "derived_parameter_bound": "23074037/47775744",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "95149280548171/1504591950643200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "36249966669553/300918390128640",
+            "absolute_objective_gap": "36249966669553/300918390128640",
+            "derived_objective_gap_bound": "38347229806220069/102713477163909120",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 7,
+            "exact_parameters": [
+              "48591869/67184640",
+              "-163318637/268738560"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "18592771/67184640",
+              "105419923/268738560"
+            ],
+            "parameter_linf_error": "105419923/268738560",
+            "derived_parameter_bound": "310548103/573308928",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "11504590060234261/216661240892620800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "28296882340780523/216661240892620800",
+            "absolute_objective_gap": "28296882340780523/216661240892620800",
+            "derived_objective_gap_bound": "6470005395844525181/14790740711602913280",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 8,
+            "exact_parameters": [
+              "446480945/644972544",
+              "-184546975/322486272"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "198491599/644972544",
+              "137939297/322486272"
+            ],
+            "parameter_linf_error": "137939297/322486272",
+            "derived_parameter_bound": "4096833485/6879707136",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "1391369093514696751/31199218688537395200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "868008586446286429/6239843737707479040",
+            "absolute_objective_gap": "868008586446286429/6239843737707479040",
+            "derived_objective_gap_bound": "212881163395105499089/425973332494163902464",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 9,
+            "exact_parameters": [
+              "3209306617/4837294080",
+              "-20902093073/38698352640"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1627987463/4837294080",
+              "17796259567/38698352640"
+            ],
+            "parameter_linf_error": "17796259567/38698352640",
+            "derived_parameter_bound": "53234820559/82556485632",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "168300069709612751641/4492687491149384908800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "657023261997829809383/4492687491149384908800",
+            "absolute_objective_gap": "657023261997829809383/4492687491149384908800",
+            "derived_objective_gap_bound": "171712348018400277764333/306700799395798009774080",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 10,
+            "exact_parameters": [
+              "59141170733/92876046336",
+              "-118637636921/232190115840"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "33734875603/92876046336",
+              "113552478919/232190115840"
+            ],
+            "parameter_linf_error": "113552478919/232190115840",
+            "derived_parameter_bound": "683618852837/990677827584",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "20359805595804232974931/646946998725511426867200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "absolute_objective_gap": "3939470166802699832501/25877879949020457074688",
+            "derived_objective_gap_bound": "27271485100789108292634629/44164915112994913407467520",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 11,
+            "exact_parameters": [
+              "852761146319/1393140695040",
+              "-2699417274197/5572562780160"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "540379548721/1393140695040",
+              "2873145505963/5572562780160"
+            ],
+            "parameter_linf_error": "2873145505963/5572562780160",
+            "derived_parameter_bound": "8696237301463/11888133931008",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "2463171747128540482102621/93160367816473645468876800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "absolute_objective_gap": "14650732859156988463291043/93160367816473645468876800",
+            "derived_objective_gap_bound": "4276465017514597858857486941/6359747776271267530675322880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 12,
+            "exact_parameters": [
+              "7882078484873/13374150672384",
+              "-3077672151259/6687075336192"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5492072187511/13374150672384",
+              "3609403184933/6687075336192"
+            ],
+            "parameter_linf_error": "3609403184933/6687075336192",
+            "derived_parameter_bound": "109775769359165/142657607172096",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "298014238275487889997430711/13415092965572204947518259200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "absolute_objective_gap": "433277605005925655627851381/2683018593114440989503651840",
+            "derived_objective_gap_bound": "132710922475745393809654931761/183160735956612504883449298944",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 13,
+            "exact_parameters": [
+              "28505437332821/50153065021440",
+              "-351635657774393/802449040343040"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "21647627688619/50153065021440",
+              "450813382568647/802449040343040"
+            ],
+            "parameter_linf_error": "450813382568647/802449040343040",
+            "derived_parameter_bound": "1376939371467679/1711891286065152",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "36057329838041728514393215201/1931773387042397512442629324800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "absolute_objective_gap": "318816596077894999697289801503/1931773387042397512442629324800",
+            "derived_objective_gap_bound": "102050851380811344338191576281293/131875729888761003516083495239680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 14,
+            "exact_parameters": [
+              "1057396369970501/1925877696823296",
+              "-2012970088879301/4814694242058240"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "868481326852795/1925877696823296",
+              "2801724153178939/4814694242058240"
+            ],
+            "parameter_linf_error": "2801724153178939/4814694242058240",
+            "derived_parameter_bound": "17179203988346837/20542695432781824",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "4362743077946372350042611072091/278175367734105241791738622771200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "absolute_objective_gap": "9347820450789703302487948666657/55635073546821048358347724554240",
+            "derived_objective_gap_bound": "15577004784490310224497007088373989/18990105103981584506316023314513920",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 15,
+            "exact_parameters": [
+              "15347368325551169/28888165452349440",
+              "-46188342859712957/115552661809397760"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "13540797126798271/28888165452349440",
+              "69364318949684803/115552661809397760"
+            ],
+            "parameter_linf_error": "69364318949684803/115552661809397760",
+            "derived_parameter_bound": "213365694698243623/246512345193381888",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "527876212002520233539039534377381/40057252953711154818010361679052800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "absolute_objective_gap": "6830789515790343762658419499996763/40057252953711154818010361679052800",
+            "derived_objective_gap_bound": "2362352458406091379974742621102013501/2734575134973348168909507357290004480",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 16,
+            "exact_parameters": [
+              "142801530278562401/277326388342554624",
+              "-53097641268662743/138663194171277312"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "134524858063992223/277326388342554624",
+              "85565552902614569/138663194171277312"
+            ],
+            "parameter_linf_error": "85565552902614569/138663194171277312",
+            "derived_parameter_bound": "2639756051597820845/2958148142320582656",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "63871749917556691772118354826667071/5768244425334406293793492081783603200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "absolute_objective_gap": "199155222976923144736063149224641933/1153648885066881258758698416356720640",
+            "derived_objective_gap_bound": "71254051961881993372050692886976347793/78755763887232427264593811889952129024",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 17,
+            "exact_parameters": [
+              "1039768479093421867/2079947912569159680",
+              "-6116213907706604513/16639583300553277440"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "1040179433475737813/2079947912569159680",
+              "10523369392846672927/16639583300553277440"
+            ],
+            "parameter_linf_error": "10523369392846672927/16639583300553277440",
+            "derived_parameter_bound": "32550117486581721199/35497777707846991872",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "7728378729509750929051781198554037161/830627197248154506306262859776838860800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "absolute_objective_gap": "144860913802003076896098729338228212823/830627197248154506306262859776838860800",
+            "derived_objective_gap_bound": "53469187454197553993740145463451481595053/56704149998807347630507544560765532897280",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 18,
+            "exact_parameters": [
+              "19412566221754376669/39934999921327865856",
+              "-35294796231591819281/99837499803319664640"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "20522433699573489187/39934999921327865856",
+              "64542703571727845359/99837499803319664640"
+            ],
+            "parameter_linf_error": "64542703571727845359/99837499803319664640",
+            "derived_parameter_bound": "400204903380467236037/425973332494163902464",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "935125482418996551609927806451751543651/119610316403734248908101851807864795955200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "absolute_objective_gap": "4207546528423770131042349142168978490809/23922063280746849781620370361572959191040",
+            "derived_objective_gap_bound": "7990615783319450211187864035515451332382149/8165397599828258058793086416750236737208320",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 19,
+            "exact_parameters": [
+              "283599892508500206419/599024998819917987840",
+              "-816270422381050890917/2396099995279671951360"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "315425106311417781421/599024998819917987840",
+              "1579829572898621060443/2396099995279671951360"
+            ],
+            "parameter_linf_error": "1579829572898621060443/2396099995279671951360",
+            "derived_parameter_bound": "4908097269521959230583/5111679989929966829568",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "113149507520712234569568909376225693602541/17223885562137731842766666660332530617548800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "absolute_objective_gap": "3050942062412737763212752077114491042065683/17223885562137731842766666660332530617548800",
+            "derived_objective_gap_bound": "1189685363541382137013266879322288820852408861/1175817254375269160466204444012034090157998080",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 20,
+            "exact_parameters": [
+              "2655689224103647878329/5750639988671212683264",
+              "-945684379352982119827/2875319994335606341632"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "3094950764567564804935/5750639988671212683264",
+              "1929635614982624221805/2875319994335606341632"
+            ],
+            "parameter_linf_error": "1929635614982624221805/2875319994335606341632",
+            "derived_parameter_bound": "60059189952783387146525/61340159879159601954816",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "13691035665995286180724017262963973228389831/2480239520947833385358399999087884408927027200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "absolute_objective_gap": "17677526016176860539997208191667969468313377/99209580837913335414335999963515376357081088",
+            "derived_objective_gap_bound": "35308455989502415878210531811016105495492607985/33863536926007751821426687987546581796550344704",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 21,
+            "exact_parameters": [
+              "4864358280383699313823/10782449978758523781120",
+              "-109763764052040188935433/345038399320272760995840"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "5918091698374824467297/10782449978758523781120",
+              "235274635268232572060407/345038399320272760995840"
+            ],
+            "parameter_linf_error": "235274635268232572060407/345038399320272760995840",
+            "derived_parameter_bound": "733492529337119285933119/736081918549915223457792",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "1656610881320547197489906606322334569136241521/357154491016488007491609599868655354885491916800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "absolute_objective_gap": "63953991912819471956524301369549167661680051343/357154491016488007491609599868655354885491916800",
+            "derived_objective_gap_bound": "26121173950069375273529997370898147610639499369613/24381746586725581311427215351033538893516248186880",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 22,
+            "exact_parameters": [
+              "365475266691523584898037/828092158368654626390016",
+              "-638149832723682559064861/2070230395921636565975040"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "462616891677131041491979/828092158368654626390016",
+              "1432080563197954006910179/2070230395921636565975040"
+            ],
+            "parameter_linf_error": "1432080563197954006910179/2070230395921636565975040",
+            "derived_parameter_bound": "8942515100986336473120437/8832983022598982681493504",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "200449557464330734035685041282801681354072053611/51430246706374273078791782381086371103510836019200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "absolute_objective_gap": "1849495448978366404828472181448538927976694823761/10286049341274854615758356476217274220702167203840",
+            "derived_objective_gap_bound": "3854822686021664566084814809025250614213181208723109/3510971508488483708845519010548829600666339738910720",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 23,
+            "exact_parameters": [
+              "5370569509054267956152069/12421382375529819395850240",
+              "-14866403707387487314584077/49685529502119277583400960"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "7050812866475551439698171/12421382375529819395850240",
+              "34819125794731790268816883/49685529502119277583400960"
+            ],
+            "parameter_linf_error": "34819125794731790268816883/49685529502119277583400960",
+            "derived_parameter_bound": "108856833450185993138598343/105995796271187792177922048",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "24254367359972125192609803690560738521418251682101/7405955525717895323346016662876437438905560386764800",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "absolute_objective_gap": "1336247092179315311985028812897110731736788397145803/7405955525717895323346016662876437438905560386764800",
+            "derived_objective_gap_bound": "567552201197484753114486099100073417075966327908097021/505579897222341654073754737519031462495952922403143680",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          },
+          {
+            "step": 24,
+            "exact_parameters": [
+              "50575152900776107019917457/119245270805086266200162304",
+              "-17345868374356656347600911/59622635402543133100081152"
+            ],
+            "fixed_encoded_parameters": [
+              8,
+              -8
+            ],
+            "fixed_parameters": [
+              "1",
+              "-1"
+            ],
+            "absolute_parameter_errors": [
+              "68670117904310159180244847/119245270805086266200162304",
+              "42276767028186476752480241/59622635402543133100081152"
+            ],
+            "parameter_linf_error": "42276767028186476752480241/59622635402543133100081152",
+            "derived_parameter_bound": "1323295176024081427735864205/1271949555254253506135064576",
+            "local_update_error": "7/90",
+            "derived_local_update_bound": "19/192",
+            "exact_objective": "2934776094006463764623431255880529902375226642342991/1066457595703376926561826399454206991202400695694131200",
+            "fixed_objective": "124/675",
+            "signed_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "absolute_objective_gap": "38595486815930185437791305906548832362961306157775037/213291519140675385312365279890841398240480139138826240",
+            "derived_objective_gap_bound": "16677592008943059594890517416743956831135678440743757137/14560701040003439637324136440548106119883444165210537984",
+            "within_bound": true,
+            "fixed_gradient_linf": "14/45"
+          }
+        ],
+        "encoded_labels": [
+          1,
+          3,
+          -2
+        ],
+        "max_observed_abs_integer_intermediate": 64,
+        "signed_i64_observed_margin": 9223372036854775743,
+        "conservative_abs_integer_bound": 768,
+        "conservative_signed_i64_margin": 9223372036854775039,
+        "boundary_classifier": {
+          "exact_scores": [
+            "7082590237487623/52776558133248000",
+            "56238509434835/422212465065984"
+          ],
+          "fixed_scores": [
+            "1/1000",
+            "56238509434835/422212465065984"
+          ],
+          "derived_uniform_score_bound": "1323295176024081427735864205/635974777627126753067532288",
+          "observed_unchanged": false,
+          "certified_unchanged": false,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "large_margin_classifier": {
+          "observed_unchanged": true,
+          "certified_unchanged": true,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "proof_circuit_cost": "not-measured-outside-this-pass"
+      },
+      {
+        "scale": 16,
+        "steps": 24,
+        "rate": "1/4",
+        "trace": [
+          {
+            "step": 1,
+            "exact_parameters": [
+              "43/45",
+              "-83/90"
+            ],
+            "fixed_encoded_parameters": [
+              15,
+              -15
+            ],
+            "fixed_parameters": [
+              "15/16",
+              "-15/16"
+            ],
+            "absolute_parameter_errors": [
+              "13/720",
+              "11/720"
+            ],
+            "parameter_linf_error": "13/720",
+            "derived_parameter_bound": "19/384",
+            "local_update_error": "13/720",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "3721/24300",
+            "fixed_objective": "26689/172800",
+            "signed_objective_gap": "2057/1555200",
+            "absolute_objective_gap": "2057/1555200",
+            "derived_objective_gap_bound": "163381/6635520",
+            "within_bound": true,
+            "fixed_gradient_linf": "209/720"
+          },
+          {
+            "step": 2,
+            "exact_parameters": [
+              "197/216",
+              "-461/540"
+            ],
+            "fixed_encoded_parameters": [
+              14,
+              -14
+            ],
+            "fixed_parameters": [
+              "7/8",
+              "-7/8"
+            ],
+            "absolute_parameter_errors": [
+              "1/27",
+              "23/1080"
+            ],
+            "parameter_linf_error": "1/27",
+            "derived_parameter_bound": "437/4608",
+            "local_update_error": "67/2880",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "447811/3499200",
+            "fixed_objective": "5521/43200",
+            "signed_objective_gap": "-61/349920",
+            "absolute_objective_gap": "61/349920",
+            "derived_objective_gap_bound": "45819013/955514880",
+            "within_bound": true,
+            "fixed_gradient_linf": "97/360"
+          },
+          {
+            "step": 3,
+            "exact_parameters": [
+              "2819/3240",
+              "-10277/12960"
+            ],
+            "fixed_encoded_parameters": [
+              14,
+              -13
+            ],
+            "fixed_parameters": [
+              "7/8",
+              "-13/16"
+            ],
+            "absolute_parameter_errors": [
+              "2/405",
+              "253/12960"
+            ],
+            "parameter_linf_error": "253/12960",
+            "derived_parameter_bound": "7543/55296",
+            "local_update_error": "49/1440",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "53988301/503884800",
+            "fixed_objective": "19399/172800",
+            "signed_objective_gap": "2579183/503884800",
+            "absolute_objective_gap": "2579183/503884800",
+            "derived_objective_gap_bound": "9628330237/137594142720",
+            "within_bound": true,
+            "fixed_gradient_linf": "41/180"
+          },
+          {
+            "step": 4,
+            "exact_parameters": [
+              "25817/31104",
+              "-11491/15552"
+            ],
+            "fixed_encoded_parameters": [
+              13,
+              -12
+            ],
+            "fixed_parameters": [
+              "13/16",
+              "-3/4"
+            ],
+            "absolute_parameter_errors": [
+              "545/31104",
+              "173/15552"
+            ],
+            "parameter_linf_error": "545/31104",
+            "derived_parameter_bound": "115805/663552",
+            "local_update_error": "67/2880",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "6516641191/72559411200",
+            "fixed_objective": "15469/172800",
+            "signed_objective_gap": "-4229243/14511882240",
+            "absolute_objective_gap": "4229243/14511882240",
+            "derived_objective_gap_bound": "359423723729/3962711310336",
+            "within_bound": true,
+            "fixed_gradient_linf": "149/720"
+          },
+          {
+            "step": 5,
+            "exact_parameters": [
+              "23099/29160",
+              "-1288553/1866240"
+            ],
+            "fixed_encoded_parameters": [
+              13,
+              -11
+            ],
+            "fixed_parameters": [
+              "13/16",
+              "-11/16"
+            ],
+            "absolute_parameter_errors": [
+              "1187/58320",
+              "5513/1866240"
+            ],
+            "parameter_linf_error": "1187/58320",
+            "derived_parameter_bound": "1667839/7962624",
+            "local_update_error": "49/1440",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "787222182481/10448555212800",
+            "fixed_objective": "13459/172800",
+            "signed_objective_gap": "26592080303/10448555212800",
+            "absolute_objective_gap": "26592080303/10448555212800",
+            "derived_objective_gap_bound": "314275337553901/2853152143441920",
+            "within_bound": true,
+            "fixed_gradient_linf": "119/720"
+          },
+          {
+            "step": 6,
+            "exact_parameters": [
+              "3388565/4478976",
+              "-7244141/11197440"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "29333/4478976",
+              "245741/11197440"
+            ],
+            "parameter_linf_error": "245741/11197440",
+            "derived_parameter_bound": "23074037/95551488",
+            "local_update_error": "67/2880",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "95149280548171/1504591950643200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "-1260346544399/300918390128640",
+            "absolute_objective_gap": "1260346544399/300918390128640",
+            "derived_objective_gap_bound": "52735956355958533/410853908655636480",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 7,
+            "exact_parameters": [
+              "48591869/67184640",
+              "-163318637/268738560"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "1796611/67184640",
+              "4642963/268738560"
+            ],
+            "parameter_linf_error": "1796611/67184640",
+            "derived_parameter_bound": "310548103/1146617856",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "11504590060234261/216661240892620800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "1289456826735083/216661240892620800",
+            "absolute_objective_gap": "1289456826735083/216661240892620800",
+            "derived_objective_gap_bound": "8600205199228612957/59162962846411653120",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 8,
+            "exact_parameters": [
+              "446480945/644972544",
+              "-184546975/322486272"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "37248463/644972544",
+              "17006945/322486272"
+            ],
+            "parameter_linf_error": "37248463/644972544",
+            "derived_parameter_bound": "4096833485/13759414272",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "1391369093514696751/31199218688537395200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "90194731641777757/6239843737707479040",
+            "absolute_objective_gap": "90194731641777757/6239843737707479040",
+            "derived_objective_gap_bound": "274705925355855791153/1703893329976655609856",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 9,
+            "exact_parameters": [
+              "3209306617/4837294080",
+              "-20902093073/38698352640"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "418663943/4837294080",
+              "3284377327/38698352640"
+            ],
+            "parameter_linf_error": "418663943/4837294080",
+            "derived_parameter_bound": "53234820559/165112971264",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "168300069709612751641/4492687491149384908800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "96997286538583565543/4492687491149384908800",
+            "absolute_objective_gap": "96997286538583565543/4492687491149384908800",
+            "derived_objective_gap_bound": "215897120639098747267021/1226803197583192039096320",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 10,
+            "exact_parameters": [
+              "59141170733/92876046336",
+              "-118637636921/232190115840"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "10515864019/92876046336",
+              "26481185479/232190115840"
+            ],
+            "parameter_linf_error": "26481185479/232190115840",
+            "derived_parameter_bound": "683618852837/1981355655168",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "20359805595804232974931/646946998725511426867200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "3568602740787207339913/129389399745102285373440",
+            "absolute_objective_gap": "3568602740787207339913/129389399745102285373440",
+            "derived_objective_gap_bound": "33512907083640302752583653/176659660451979653629870080",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 11,
+            "exact_parameters": [
+              "852761146319/1393140695040",
+              "-2699417274197/5572562780160"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "192094374961/1393140695040",
+              "783434463403/5572562780160"
+            ],
+            "parameter_linf_error": "783434463403/5572562780160",
+            "derived_parameter_bound": "8696237301463/23776267862016",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "2463171747128540482102621/93160367816473645468876800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "3038034232034058351024803/93160367816473645468876800",
+            "absolute_objective_gap": "3038034232034058351024803/93160367816473645468876800",
+            "derived_objective_gap_bound": "5149825590878154102327657277/25438991105085070122701291520",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 12,
+            "exact_parameters": [
+              "7882078484873/13374150672384",
+              "-3077672151259/6687075336192"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "2148534519415/13374150672384",
+              "1101749933861/6687075336192"
+            ],
+            "parameter_linf_error": "1101749933861/6687075336192",
+            "derived_parameter_bound": "109775769359165/285315214344192",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "298014238275487889997430711/13415092965572204947518259200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "98831884544785268394583669/2683018593114440989503651840",
+            "absolute_objective_gap": "98831884544785268394583669/2683018593114440989503651840",
+            "derived_objective_gap_bound": "156965369105921484146384388497/732642943826450019533797195776",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 13,
+            "exact_parameters": [
+              "28505437332821/50153065021440",
+              "-351635657774393/802449040343040"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "9109361433259/50153065021440",
+              "149894992440007/802449040343040"
+            ],
+            "parameter_linf_error": "149894992440007/802449040343040",
+            "derived_parameter_bound": "1376939371467679/3423782572130304",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "36057329838041728514393215201/1931773387042397512442629324800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "78015677345873920889337048863/1931773387042397512442629324800",
+            "absolute_objective_gap": "78015677345873920889337048863/1931773387042397512442629324800",
+            "derived_objective_gap_bound": "118783411290221378293448778445741/527502919555044014064333980958720",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 14,
+            "exact_parameters": [
+              "1057396369970501/1925877696823296",
+              "-2012970088879301/4814694242058240"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "387011902646971/1925877696823296",
+              "996213812407099/4814694242058240"
+            ],
+            "parameter_linf_error": "996213812407099/4814694242058240",
+            "derived_parameter_bound": "17179203988346837/41085390865563648",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "4362743077946372350042611072091/278175367734105241791738622771200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "482550798261499246563781878125/11127014709364209671669544910848",
+            "absolute_objective_gap": "482550798261499246563781878125/11127014709364209671669544910848",
+            "derived_objective_gap_bound": "17873382333685186240885864821042373/75960420415926338025264093258055680",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 15,
+            "exact_parameters": [
+              "15347368325551169/28888165452349440",
+              "-46188342859712957/115552661809397760"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "6318755763710911/28888165452349440",
+              "26032070771160643/115552661809397760"
+            ],
+            "parameter_linf_error": "26032070771160643/115552661809397760",
+            "derived_parameter_bound": "213365694698243623/493024690386763776",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "527876212002520233539039534377381/40057252953711154818010361679052800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "1837541664963154672496711221253723/40057252953711154818010361679052800",
+            "absolute_objective_gap": "1837541664963154672496711221253723/40057252953711154818010361679052800",
+            "derived_objective_gap_bound": "2676083531479297949787755594496551197/10938300539893392675638029429160017920",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 16,
+            "exact_parameters": [
+              "142801530278562401/277326388342554624",
+              "-53097641268662743/138663194171277312"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "65193260978353567/277326388342554624",
+              "33566855088385577/138663194171277312"
+            ],
+            "parameter_linf_error": "33566855088385577/138663194171277312",
+            "derived_parameter_bound": "2639756051597820845/5916296284641165312",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "63871749917556691772118354826667071/5768244425334406293793492081783603200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "55349684873100098939405950796842381/1153648885066881258758698416356720640",
+            "absolute_objective_gap": "55349684873100098939405950796842381/1153648885066881258758698416356720640",
+            "derived_objective_gap_bound": "79793295816238133857836582199504069361/315023055548929709058375247559808516096",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 17,
+            "exact_parameters": [
+              "1039768479093421867/2079947912569159680",
+              "-6116213907706604513/16639583300553277440"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "520192455333447893/2079947912569159680",
+              "4283525655139193887/16639583300553277440"
+            ],
+            "parameter_linf_error": "4283525655139193887/16639583300553277440",
+            "derived_parameter_bound": "32550117486581721199/70995555415693983744",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "7728378729509750929051781198554037161/830627197248154506306262859776838860800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "41320926367250483922505546470212535383/830627197248154506306262859776838860800",
+            "absolute_objective_gap": "41320926367250483922505546470212535383/830627197248154506306262859776838860800",
+            "derived_objective_gap_bound": "59260418230832816375205852232741493298061/226816599995229390522030178243062131589120",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 18,
+            "exact_parameters": [
+              "19412566221754376669/39934999921327865856",
+              "-35294796231591819281/99837499803319664640"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "10538683719241522723/39934999921327865856",
+              "27103641145482971119/99837499803319664640"
+            ],
+            "parameter_linf_error": "27103641145482971119/99837499803319664640",
+            "derived_parameter_bound": "400204903380467236037/851946664988327804928",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "935125482418996551609927806451751543651/119610316403734248908101851807864795955200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "1225594890302895453402865475570126980537/23922063280746849781620370361572959191040",
+            "absolute_objective_gap": "1225594890302895453402865475570126980537/23922063280746849781620370361572959191040",
+            "derived_objective_gap_bound": "8773853155599290214503826727647360448822693/32661590399313032235172345667000946948833280",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 19,
+            "exact_parameters": [
+              "283599892508500206419/599024998819917987840",
+              "-816270422381050890917/2396099995279671951360"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "165668856606438284461/599024998819917987840",
+              "681292074668744078683/2396099995279671951360"
+            ],
+            "parameter_linf_error": "681292074668744078683/2396099995279671951360",
+            "derived_parameter_bound": "4908097269521959230583/10223359979859933659136",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "113149507520712234569568909376225693602541/17223885562137731842766666660332530617548800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "903936882965707995312323837163317954669843/17223885562137731842766666660332530617548800",
+            "absolute_objective_gap": "903936882965707995312323837163317954669843/17223885562137731842766666660332530617548800",
+            "derived_objective_gap_bound": "1295346880763763247095435171912561760391422717/4703269017501076641864817776048136360631992320",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 20,
+            "exact_parameters": [
+              "2655689224103647878329/5750639988671212683264",
+              "-945684379352982119827/2875319994335606341632"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "1657290767399761634119/5750639988671212683264",
+              "851390617106771843693/2875319994335606341632"
+            ],
+            "parameter_linf_error": "851390617106771843693/2875319994335606341632",
+            "derived_parameter_bound": "60059189952783387146525/122680319758319203909632",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "13691035665995286180724017262963973228389831/2480239520947833385358399999087884408927027200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "26553880912809845384453707647746062424566693/496047904189566677071679999817576881785405440",
+            "absolute_objective_gap": "26553880912809845384453707647746062424566693/496047904189566677071679999817576881785405440",
+            "derived_objective_gap_bound": "38152955298944179141775736192337745754609035345/135454147704031007285706751950186327186201378816",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 21,
+            "exact_parameters": [
+              "4864358280383699313823/10782449978758523781120",
+              "-109763764052040188935433/345038399320272760995840"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "3222479203685193522017/10782449978758523781120",
+              "105885235523130286686967/345038399320272760995840"
+            ],
+            "parameter_linf_error": "105885235523130286686967/345038399320272760995840",
+            "derived_parameter_bound": "733492529337119285933119/1472163837099830446915584",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "1656610881320547197489906606322334569136241521/357154491016488007491609599868655354885491916800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "19433692511805862689341021385921642521439913103/357154491016488007491609599868655354885491916800",
+            "absolute_objective_gap": "19433692511805862689341021385921642521439913103/357154491016488007491609599868655354885491916800",
+            "derived_objective_gap_bound": "28031839823437334711707588944018183148104650671981/97526986346902325245708861404134155574064992747520",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 22,
+            "exact_parameters": [
+              "365475266691523584898037/828092158368654626390016",
+              "-638149832723682559064861/2070230395921636565975040"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "255593852084967384894475/828092158368654626390016",
+              "655744164727340294669539/2070230395921636565975040"
+            ],
+            "parameter_linf_error": "655744164727340294669539/2070230395921636565975040",
+            "derived_parameter_bound": "8942515100986336473120437/17665966045197965362987008",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "200449557464330734035685041282801681354072053611/51430246706374273078791782381086371103510836019200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "567310826229174457933593717920066203937778842449/10286049341274854615758356476217274220702167203840",
+            "absolute_objective_gap": "567310826229174457933593717920066203937778842449/10286049341274854615758356476217274220702167203840",
+            "derived_objective_gap_bound": "4111059437131739089715428255132273414098826599252613/14043886033953934835382076042195318402665358955642880",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 23,
+            "exact_parameters": [
+              "5370569509054267956152069/12421382375529819395850240",
+              "-14866403707387487314584077/49685529502119277583400960"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "3945467272593096590735611/12421382375529819395850240",
+              "16187052231437061175041523/49685529502119277583400960"
+            ],
+            "parameter_linf_error": "16187052231437061175041523/49685529502119277583400960",
+            "derived_parameter_bound": "108856833450185993138598343/211991592542375584355844096",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "24254367359972125192609803690560738521418251682101/7405955525717895323346016662876437438905560386764800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "413074163799897110220716319156610370428768890601163/7405955525717895323346016662876437438905560386764800",
+            "absolute_objective_gap": "413074163799897110220716319156610370428768890601163/7405955525717895323346016662876437438905560386764800",
+            "derived_objective_gap_bound": "601862943898900559446458808359276977842641215110639837/2022319588889366616295018950076125849983811689612574720",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 24,
+            "exact_parameters": [
+              "50575152900776107019917457/119245270805086266200162304",
+              "-17345868374356656347600911/59622635402543133100081152"
+            ],
+            "fixed_encoded_parameters": [
+              12,
+              -10
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "38858800203038592630204271/119245270805086266200162304",
+              "19918278752232801839949809/59622635402543133100081152"
+            ],
+            "parameter_linf_error": "19918278752232801839949809/59622635402543133100081152",
+            "derived_parameter_bound": "1323295176024081427735864205/2543899110508507012270129152",
+            "local_update_error": "13/360",
+            "derived_local_update_bound": "19/384",
+            "exact_objective": "2934776094006463764623431255880529902375226642342991/1066457595703376926561826399454206991202400695694131200",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "2401621295720588245395821217364484391458068873857881/42658303828135077062473055978168279648096027827765248",
+            "absolute_objective_gap": "2401621295720588245395821217364484391458068873857881/42658303828135077062473055978168279648096027827765248",
+            "derived_objective_gap_bound": "17595192911888677337002704913015383373974722097684976049/58242804160013758549296545762192424479533776660842151936",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          }
+        ],
+        "encoded_labels": [
+          2,
+          5,
+          -3
+        ],
+        "max_observed_abs_integer_intermediate": 256,
+        "signed_i64_observed_margin": 9223372036854775551,
+        "conservative_abs_integer_bound": 3072,
+        "conservative_signed_i64_margin": 9223372036854772735,
+        "boundary_classifier": {
+          "exact_scores": [
+            "7082590237487623/52776558133248000",
+            "56238509434835/422212465065984"
+          ],
+          "fixed_scores": [
+            "63/500",
+            "56238509434835/422212465065984"
+          ],
+          "derived_uniform_score_bound": "1323295176024081427735864205/1271949555254253506135064576",
+          "observed_unchanged": false,
+          "certified_unchanged": false,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "large_margin_classifier": {
+          "observed_unchanged": true,
+          "certified_unchanged": true,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "proof_circuit_cost": "not-measured-outside-this-pass"
+      },
+      {
+        "scale": 32,
+        "steps": 24,
+        "rate": "1/4",
+        "trace": [
+          {
+            "step": 1,
+            "exact_parameters": [
+              "43/45",
+              "-83/90"
+            ],
+            "fixed_encoded_parameters": [
+              30,
+              -30
+            ],
+            "fixed_parameters": [
+              "15/16",
+              "-15/16"
+            ],
+            "absolute_parameter_errors": [
+              "13/720",
+              "11/720"
+            ],
+            "parameter_linf_error": "13/720",
+            "derived_parameter_bound": "19/768",
+            "local_update_error": "13/720",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "3721/24300",
+            "fixed_objective": "26689/172800",
+            "signed_objective_gap": "2057/1555200",
+            "absolute_objective_gap": "2057/1555200",
+            "derived_objective_gap_bound": "310517/26542080",
+            "within_bound": true,
+            "fixed_gradient_linf": "209/720"
+          },
+          {
+            "step": 2,
+            "exact_parameters": [
+              "197/216",
+              "-461/540"
+            ],
+            "fixed_encoded_parameters": [
+              29,
+              -28
+            ],
+            "fixed_parameters": [
+              "29/32",
+              "-7/8"
+            ],
+            "absolute_parameter_errors": [
+              "5/864",
+              "23/1080"
+            ],
+            "parameter_linf_error": "23/1080",
+            "derived_parameter_bound": "437/9216",
+            "local_update_error": "29/2880",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "447811/3499200",
+            "fixed_objective": "91501/691200",
+            "signed_objective_gap": "49321/11197440",
+            "absolute_objective_gap": "49321/11197440",
+            "derived_objective_gap_bound": "83044421/3822059520",
+            "within_bound": true,
+            "fixed_gradient_linf": "373/1440"
+          },
+          {
+            "step": 3,
+            "exact_parameters": [
+              "2819/3240",
+              "-10277/12960"
+            ],
+            "fixed_encoded_parameters": [
+              28,
+              -26
+            ],
+            "fixed_parameters": [
+              "7/8",
+              "-13/16"
+            ],
+            "absolute_parameter_errors": [
+              "2/405",
+              "253/12960"
+            ],
+            "parameter_linf_error": "253/12960",
+            "derived_parameter_bound": "7543/110592",
+            "local_update_error": "23/2880",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "53988301/503884800",
+            "fixed_objective": "19399/172800",
+            "signed_objective_gap": "2579183/503884800",
+            "absolute_objective_gap": "2579183/503884800",
+            "derived_objective_gap_bound": "16696302269/550376570880",
+            "within_bound": true,
+            "fixed_gradient_linf": "41/180"
+          },
+          {
+            "step": 4,
+            "exact_parameters": [
+              "25817/31104",
+              "-11491/15552"
+            ],
+            "fixed_encoded_parameters": [
+              27,
+              -24
+            ],
+            "fixed_parameters": [
+              "27/32",
+              "-3/4"
+            ],
+            "absolute_parameter_errors": [
+              "427/31104",
+              "173/15552"
+            ],
+            "parameter_linf_error": "427/31104",
+            "derived_parameter_bound": "115805/1327104",
+            "local_update_error": "23/2880",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "6516641191/72559411200",
+            "fixed_objective": "65041/691200",
+            "signed_objective_gap": "12444113/2902376448",
+            "absolute_objective_gap": "12444113/2902376448",
+            "derived_objective_gap_bound": "598150265233/15850845241344",
+            "within_bound": true,
+            "fixed_gradient_linf": "283/1440"
+          },
+          {
+            "step": 5,
+            "exact_parameters": [
+              "23099/29160",
+              "-1288553/1866240"
+            ],
+            "fixed_encoded_parameters": [
+              26,
+              -22
+            ],
+            "fixed_parameters": [
+              "13/16",
+              "-11/16"
+            ],
+            "absolute_parameter_errors": [
+              "1187/58320",
+              "5513/1866240"
+            ],
+            "parameter_linf_error": "1187/58320",
+            "derived_parameter_bound": "1667839/15925248",
+            "local_update_error": "77/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "787222182481/10448555212800",
+            "fixed_objective": "13459/172800",
+            "signed_objective_gap": "26592080303/10448555212800",
+            "absolute_objective_gap": "26592080303/10448555212800",
+            "derived_objective_gap_bound": "503374763261357/11412608573767680",
+            "within_bound": true,
+            "fixed_gradient_linf": "119/720"
+          },
+          {
+            "step": 6,
+            "exact_parameters": [
+              "3388565/4478976",
+              "-7244141/11197440"
+            ],
+            "fixed_encoded_parameters": [
+              25,
+              -21
+            ],
+            "fixed_parameters": [
+              "25/32",
+              "-21/32"
+            ],
+            "absolute_parameter_errors": [
+              "110635/4478976",
+              "104179/11197440"
+            ],
+            "parameter_linf_error": "110635/4478976",
+            "derived_parameter_bound": "23074037/191102976",
+            "local_update_error": "29/2880",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "95149280548171/1504591950643200",
+            "fixed_objective": "47101/691200",
+            "signed_objective_gap": "1475868851953/300918390128640",
+            "absolute_objective_gap": "1475868851953/300918390128640",
+            "derived_objective_gap_bound": "81513409455435461/1643415634622545920",
+            "within_bound": true,
+            "fixed_gradient_linf": "223/1440"
+          },
+          {
+            "step": 7,
+            "exact_parameters": [
+              "48591869/67184640",
+              "-163318637/268738560"
+            ],
+            "fixed_encoded_parameters": [
+              24,
+              -20
+            ],
+            "fixed_parameters": [
+              "3/4",
+              "-5/8"
+            ],
+            "absolute_parameter_errors": [
+              "1796611/67184640",
+              "4642963/268738560"
+            ],
+            "parameter_linf_error": "1796611/67184640",
+            "derived_parameter_bound": "310548103/2293235712",
+            "local_update_error": "43/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "11504590060234261/216661240892620800",
+            "fixed_objective": "2551/43200",
+            "signed_objective_gap": "1289456826735083/216661240892620800",
+            "absolute_objective_gap": "1289456826735083/216661240892620800",
+            "derived_objective_gap_bound": "12860604805996788509/236651851385646612480",
+            "within_bound": true,
+            "fixed_gradient_linf": "13/90"
+          },
+          {
+            "step": 8,
+            "exact_parameters": [
+              "446480945/644972544",
+              "-184546975/322486272"
+            ],
+            "fixed_encoded_parameters": [
+              23,
+              -19
+            ],
+            "fixed_parameters": [
+              "23/32",
+              "-19/32"
+            ],
+            "absolute_parameter_errors": [
+              "17093071/644972544",
+              "6929249/322486272"
+            ],
+            "parameter_linf_error": "17093071/644972544",
+            "derived_parameter_bound": "4096833485/27518828544",
+            "local_update_error": "7/1440",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "1391369093514696751/31199218688537395200",
+            "fixed_objective": "34981/691200",
+            "signed_objective_gap": "7503793489951865/1247968747541495808",
+            "absolute_objective_gap": "7503793489951865/1247968747541495808",
+            "derived_objective_gap_bound": "398355449277356375281/6815573319906622439424",
+            "within_bound": true,
+            "fixed_gradient_linf": "193/1440"
+          },
+          {
+            "step": 9,
+            "exact_parameters": [
+              "3209306617/4837294080",
+              "-20902093073/38698352640"
+            ],
+            "fixed_encoded_parameters": [
+              22,
+              -18
+            ],
+            "fixed_parameters": [
+              "11/16",
+              "-9/16"
+            ],
+            "absolute_parameter_errors": [
+              "116333063/4837294080",
+              "865730287/38698352640"
+            ],
+            "parameter_linf_error": "116333063/4837294080",
+            "derived_parameter_bound": "53234820559/330225942528",
+            "local_update_error": "13/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "168300069709612751641/4492687491149384908800",
+            "fixed_objective": "7399/172800",
+            "signed_objective_gap": "24069112854127404263/4492687491149384908800",
+            "absolute_objective_gap": "24069112854127404263/4492687491149384908800",
+            "derived_objective_gap_bound": "304266665880495686272397/4907212790332768156385280",
+            "within_bound": true,
+            "fixed_gradient_linf": "89/720"
+          },
+          {
+            "step": 10,
+            "exact_parameters": [
+              "59141170733/92876046336",
+              "-118637636921/232190115840"
+            ],
+            "fixed_encoded_parameters": [
+              21,
+              -17
+            ],
+            "fixed_parameters": [
+              "21/32",
+              "-17/32"
+            ],
+            "absolute_parameter_errors": [
+              "1808734675/92876046336",
+              "4713362119/232190115840"
+            ],
+            "parameter_linf_error": "4713362119/232190115840",
+            "derived_parameter_bound": "683618852837/3962711310336",
+            "local_update_error": "7/2880",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "20359805595804232974931/646946998725511426867200",
+            "fixed_objective": "24661/691200",
+            "signed_objective_gap": "544462473307277623177/129389399745102285373440",
+            "absolute_objective_gap": "544462473307277623177/129389399745102285373440",
+            "derived_objective_gap_bound": "45995751049342691672481701/706638641807918614519480320",
+            "within_bound": true,
+            "fixed_gradient_linf": "163/1440"
+          },
+          {
+            "step": 11,
+            "exact_parameters": [
+              "852761146319/1393140695040",
+              "-2699417274197/5572562780160"
+            ],
+            "fixed_encoded_parameters": [
+              20,
+              -16
+            ],
+            "fixed_parameters": [
+              "5/8",
+              "-1/2"
+            ],
+            "absolute_parameter_errors": [
+              "17951788081/1393140695040",
+              "86864115883/5572562780160"
+            ],
+            "parameter_linf_error": "86864115883/5572562780160",
+            "derived_parameter_bound": "8696237301463/47552535724032",
+            "local_update_error": "29/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "2463171747128540482102621/93160367816473645468876800",
+            "fixed_objective": "1261/43200",
+            "signed_objective_gap": "256162137514359215495843/93160367816473645468876800",
+            "absolute_objective_gap": "256162137514359215495843/93160367816473645468876800",
+            "derived_objective_gap_bound": "6896546737605266589267997949/101755964420340280490805166080",
+            "within_bound": true,
+            "fixed_gradient_linf": "37/360"
+          },
+          {
+            "step": 12,
+            "exact_parameters": [
+              "7882078484873/13374150672384",
+              "-3077672151259/6687075336192"
+            ],
+            "fixed_encoded_parameters": [
+              19,
+              -15
+            ],
+            "fixed_parameters": [
+              "19/32",
+              "-15/32"
+            ],
+            "absolute_parameter_errors": [
+              "58823476855/13374150672384",
+              "56894412581/6687075336192"
+            ],
+            "parameter_linf_error": "56894412581/6687075336192",
+            "derived_parameter_bound": "109775769359165/570630428688384",
+            "local_update_error": "11/1440",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "298014238275487889997430711/13415092965572204947518259200",
+            "fixed_objective": "16141/691200",
+            "signed_objective_gap": "3051381383473301646894709/2683018593114440989503651840",
+            "absolute_objective_gap": "3051381383473301646894709/2683018593114440989503651840",
+            "derived_objective_gap_bound": "205474262366273664819843301969/2930571775305800078135188783104",
+            "within_bound": true,
+            "fixed_gradient_linf": "133/1440"
+          },
+          {
+            "step": 13,
+            "exact_parameters": [
+              "28505437332821/50153065021440",
+              "-351635657774393/802449040343040"
+            ],
+            "fixed_encoded_parameters": [
+              18,
+              -14
+            ],
+            "fixed_parameters": [
+              "9/16",
+              "-7/16"
+            ],
+            "absolute_parameter_errors": [
+              "294338258261/50153065021440",
+              "564202624313/802449040343040"
+            ],
+            "parameter_linf_error": "294338258261/50153065021440",
+            "derived_parameter_bound": "1376939371467679/6847565144260608",
+            "local_update_error": "59/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "36057329838041728514393215201/1931773387042397512442629324800",
+            "fixed_objective": "3139/172800",
+            "signed_objective_gap": "-965682488932435739176702177/1931773387042397512442629324800",
+            "absolute_objective_gap": "965682488932435739176702177/1931773387042397512442629324800",
+            "derived_objective_gap_bound": "152248531109041446203963182774637/2110011678220176056257335923834880",
+            "within_bound": true,
+            "fixed_gradient_linf": "59/720"
+          },
+          {
+            "step": 14,
+            "exact_parameters": [
+              "1057396369970501/1925877696823296",
+              "-2012970088879301/4814694242058240"
+            ],
+            "fixed_encoded_parameters": [
+              18,
+              -13
+            ],
+            "fixed_parameters": [
+              "9/16",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "25909834492603/1925877696823296",
+              "57000553043141/4814694242058240"
+            ],
+            "parameter_linf_error": "25909834492603/1925877696823296",
+            "derived_parameter_bound": "17179203988346837/82170781731127296",
+            "local_update_error": "53/2880",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "4362743077946372350042611072091/278175367734105241791738622771200",
+            "fixed_objective": "11011/691200",
+            "signed_objective_gap": "13732916274218822054219097889/55635073546821048358347724554240",
+            "absolute_objective_gap": "13732916274218822054219097889/55635073546821048358347724554240",
+            "derived_objective_gap_bound": "22466137432074938273663580286379141/303841681663705352101056373032222720",
+            "within_bound": true,
+            "fixed_gradient_linf": "121/1440"
+          },
+          {
+            "step": 15,
+            "exact_parameters": [
+              "15347368325551169/28888165452349440",
+              "-46188342859712957/115552661809397760"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "530428990529/28888165452349440",
+              "754926000354883/115552661809397760"
+            ],
+            "parameter_linf_error": "754926000354883/115552661809397760",
+            "derived_parameter_bound": "213365694698243623/986049380773527552",
+            "local_update_error": "11/720",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "527876212002520233539039534377381/40057252953711154818010361679052800",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "18100900377272575402620791690843/40057252953711154818010361679052800",
+            "absolute_objective_gap": "18100900377272575402620791690843/40057252953711154818010361679052800",
+            "derived_objective_gap_bound": "3303545677625711089413781541285626589/43753202159573570702552117716640071680",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 16,
+            "exact_parameters": [
+              "142801530278562401/277326388342554624",
+              "-53097641268662743/138663194171277312"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "4528113528419743/277326388342554624",
+              "3234281363418665/138663194171277312"
+            ],
+            "parameter_linf_error": "3234281363418665/138663194171277312",
+            "derived_parameter_bound": "2639756051597820845/11832592569282330624",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "63871749917556691772118354826667071/5768244425334406293793492081783603200",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "2949790853026694543096146425431437/1153648885066881258758698416356720640",
+            "absolute_objective_gap": "2949790853026694543096146425431437/1153648885066881258758698416356720640",
+            "derived_objective_gap_bound": "96871783524950414829408360824559512497/1260092222195718836233500990239234064384",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 17,
+            "exact_parameters": [
+              "1039768479093421867/2079947912569159680",
+              "-6116213907706604513/16639583300553277440"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "65203849458944213/2079947912569159680",
+              "643616808143164447/16639583300553277440"
+            ],
+            "parameter_linf_error": "643616808143164447/16639583300553277440",
+            "derived_parameter_bound": "32550117486581721199/141991110831387967488",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "7728378729509750929051781198554037161/830627197248154506306262859776838860800",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "3593002672797632757162487322796655703/830627197248154506306262859776838860800",
+            "absolute_objective_gap": "3593002672797632757162487322796655703/830627197248154506306262859776838860800",
+            "derived_objective_gap_bound": "70842879784103341138137265771321516704077/907266399980917562088120712972248526356480",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 18,
+            "exact_parameters": [
+              "19412566221754376669/39934999921327865856",
+              "-35294796231591819281/99837499803319664640"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "1802902486451052067/39934999921327865856",
+              "5264188063506794479/99837499803319664640"
+            ],
+            "parameter_linf_error": "5264188063506794479/99837499803319664640",
+            "derived_parameter_bound": "400204903380467236037/1703893329976655609856",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "935125482418996551609927806451751543651/119610316403734248908101851807864795955200",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "139030687902653339840985372124549645753/23922063280746849781620370361572959191040",
+            "absolute_objective_gap": "139030687902653339840985372124549645753/23922063280746849781620370361572959191040",
+            "derived_objective_gap_bound": "10340327900158970221135752111911178681703781/130646361597252128940689382668003787795333120",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 19,
+            "exact_parameters": [
+              "283599892508500206419/599024998819917987840",
+              "-816270422381050890917/2396099995279671951360"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "34632138114581224621/599024998819917987840",
+              "157145200701315839323/2396099995279671951360"
+            ],
+            "parameter_linf_error": "157145200701315839323/2396099995279671951360",
+            "derived_parameter_bound": "4908097269521959230583/20446719959719867318272",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "113149507520712234569568909376225693602541/17223885562137731842766666660332530617548800",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "121610657237533673547770162682502273625363/17223885562137731842766666660332530617548800",
+            "absolute_objective_gap": "121610657237533673547770162682502273625363/17223885562137731842766666660332530617548800",
+            "derived_objective_gap_bound": "1506669915208525467259771757093107639469450429/18813076070004306567459271104192545442527969280",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 20,
+            "exact_parameters": [
+              "2655689224103647878329/5750639988671212683264",
+              "-945684379352982119827/2875319994335606341632"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "399338269877933859655/5750639988671212683264",
+              "222414368345857956461/2875319994335606341632"
+            ],
+            "parameter_linf_error": "222414368345857956461/2875319994335606341632",
+            "derived_parameter_bound": "60059189952783387146525/245360639516638407819264",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "13691035665995286180724017262963973228389831/2480239520947833385358399999087884408927027200",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "4022885611838424917634561822698570810485669/496047904189566677071679999817576881785405440",
+            "absolute_objective_gap": "4022885611838424917634561822698570810485669/496047904189566677071679999817576881785405440",
+            "derived_objective_gap_bound": "43841953917827705668906144954981026272841890065/541816590816124029142827007800745308744805515264",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 21,
+            "exact_parameters": [
+              "4864358280383699313823/10782449978758523781120",
+              "-109763764052040188935433/345038399320272760995840"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "863818270831766444897/10782449978758523781120",
+              "30408085671820620219127/345038399320272760995840"
+            ],
+            "parameter_linf_error": "30408085671820620219127/345038399320272760995840",
+            "derived_parameter_bound": "733492529337119285933119/2944327674199660893831168",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "1656610881320547197489906606322334569136241521/357154491016488007491609599868655354885491916800",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "3211375895106439953231236391887448559301575823/357154491016488007491609599868655354885491916800",
+            "absolute_objective_gap": "3211375895106439953231236391887448559301575823/357154491016488007491609599868655354885491916800",
+            "derived_objective_gap_bound": "31853171570173253588062772090258254223034953276717/390107945387609300982835445616536622296259970990080",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 22,
+            "exact_parameters": [
+              "365475266691523584898037/828092158368654626390016",
+              "-638149832723682559064861/2070230395921636565975040"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "74448692441824185371659/828092158368654626390016",
+              "202881265619482295862499/2070230395921636565975040"
+            ],
+            "parameter_linf_error": "202881265619482295862499/2070230395921636565975040",
+            "derived_parameter_bound": "8942515100986336473120437/35331932090395930725974016",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "200449557464330734035685041282801681354072053611/51430246706374273078791782381086371103510836019200",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "20021621533646216626726382018376283565638945757/2057209868254970923151671295243454844140433440768",
+            "absolute_objective_gap": "20021621533646216626726382018376283565638945757/2057209868254970923151671295243454844140433440768",
+            "derived_objective_gap_bound": "4623532939351888136976655147346319013870117380311621/56175544135815739341528304168781273610661435822571520",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 23,
+            "exact_parameters": [
+              "5370569509054267956152069/12421382375529819395850240",
+              "-14866403707387487314584077/49685529502119277583400960"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "1228289877945948597893371/12421382375529819395850240",
+              "5318342652848469203672563/49685529502119277583400960"
+            ],
+            "parameter_linf_error": "5318342652848469203672563/49685529502119277583400960",
+            "derived_parameter_bound": "108856833450185993138598343/423983185084751168711688192",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "24254367359972125192609803690560738521418251682101/7405955525717895323346016662876437438905560386764800",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "76688206436017880364743817520317324429868328763083/7405955525717895323346016662876437438905560386764800",
+            "absolute_objective_gap": "76688206436017880364743817520317324429868328763083/7405955525717895323346016662876437438905560386764800",
+            "derived_objective_gap_bound": "670484429301732172110404226877684099375990989515725469/8089278355557466465180075800304503399935246758450298880",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          },
+          {
+            "step": 24,
+            "exact_parameters": [
+              "50575152900776107019917457/119245270805086266200162304",
+              "-17345868374356656347600911/59622635402543133100081152"
+            ],
+            "fixed_encoded_parameters": [
+              17,
+              -13
+            ],
+            "fixed_parameters": [
+              "17/32",
+              "-13/32"
+            ],
+            "absolute_parameter_errors": [
+              "12773897214425971898918767/119245270805086266200162304",
+              "6875827257926491474307057/59622635402543133100081152"
+            ],
+            "parameter_linf_error": "6875827257926491474307057/59622635402543133100081152",
+            "derived_parameter_bound": "1323295176024081427735864205/5087798221017014024540258304",
+            "local_update_error": "103/5760",
+            "derived_local_update_bound": "19/768",
+            "exact_objective": "2934776094006463764623431255880529902375226642342991/1066457595703376926561826399454206991202400695694131200",
+            "fixed_objective": "9421/691200",
+            "signed_objective_gap": "2320190906523219407127098039697182232522008188352701/213291519140675385312365279890841398240480139138826240",
+            "absolute_objective_gap": "2320190906523219407127098039697182232522008188352701/213291519140675385312365279890841398240480139138826240",
+            "derived_objective_gap_bound": "19430394717779912821227079905558236459652809411567413873/232971216640055034197186183048769697918135106643368607744",
+            "within_bound": true,
+            "fixed_gradient_linf": "103/1440"
+          }
+        ],
+        "encoded_labels": [
+          4,
+          11,
+          -6
+        ],
+        "max_observed_abs_integer_intermediate": 1024,
+        "signed_i64_observed_margin": 9223372036854774783,
+        "conservative_abs_integer_bound": 12288,
+        "conservative_signed_i64_margin": 9223372036854763519,
+        "boundary_classifier": {
+          "exact_scores": [
+            "7082590237487623/52776558133248000",
+            "56238509434835/422212465065984"
+          ],
+          "fixed_scores": [
+            "63/500",
+            "56238509434835/422212465065984"
+          ],
+          "derived_uniform_score_bound": "1323295176024081427735864205/2543899110508507012270129152",
+          "observed_unchanged": false,
+          "certified_unchanged": false,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "large_margin_classifier": {
+          "observed_unchanged": true,
+          "certified_unchanged": true,
+          "basis": "strict-margin-greater-than-twice-uniform-error-bound"
+        },
+        "proof_circuit_cost": "not-measured-outside-this-pass"
+      }
+    ],
+    "optimizer_counterexample": {
+      "rate": "7",
+      "largest_mode_multiplier": "1-7*1=-6",
+      "contraction_hypothesis": false,
+      "basis": "derived: spectral radius6>1; rate7 is not a supported run"
+    }
+  },
+  "quantity_kind": "exact calculated rational values and finite observed predicate checks; no timings",
+  "proof_circuit_cost": null,
+  "privacy_claim": false
+}
