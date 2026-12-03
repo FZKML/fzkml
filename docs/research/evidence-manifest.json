@@ -267,8 +267,24 @@
       "sha256": "ddb3b17e3cbbbc3d37fc297620ca1b60d9851439389dcb1e878ffacd572b32ba"
     },
     {
+      "path": "specifications/data_outcomes/industrial-pilot-schema-v1.json",
+      "sha256": "eb71c41156294f2dd0e35fa7a7cce1576a6fd6084cde49cdffdfe2dbd90e756d"
+    },
+    {
+      "path": "specifications/data_outcomes/industrial-pilot-v1.json",
+      "sha256": "58a742c9d60f5c3359ca9ab9ae0a1c95373dab6731ce4b44633e592961c710c4"
+    },
+    {
+      "path": "specifications/data_outcomes/industrial-replication-v1.md",
+      "sha256": "9251a9283a883022f3c21833130cd025bbda3ff409b8ae0fc72b8c4977372820"
+    },
+    {
+      "path": "specifications/data_outcomes/industrial_pilot.py",
+      "sha256": "a80c77b08a6b8751cbab51fa574799629b053359665adde66fac02dfccf2360a"
+    },
+    {
       "path": "specifications/data_outcomes/pilot.py",
-      "sha256": "aa41f2c30750d7c2c7036f7ff1901195c5bd2ec0ba16605a8942c3647aa56464"
+      "sha256": "4a7e49342f2337df25763c47052f2e31aebada573d0e5221ae3b3e7715074898"
     },
     {
       "path": "specifications/data_outcomes/reference.py",

@@ -1438,6 +1438,42 @@
       ],
       "notice_files": []
     },
+    "specifications/data_outcomes/industrial-pilot-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/industrial-pilot-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/industrial-replication-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/industrial_pilot.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/data_outcomes/pilot.py": {
       "license": "Apache-2.0",
       "origin": "original",
