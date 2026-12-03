@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "observed_on": "2026-12-01",
+  "observation": "public GitHub run/job metadata, checkout log and named test result lines; not an independent review",
+  "run_id": 45304417381,
+  "job_id": 138144606837,
+  "run_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381",
+  "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
+  "head_commit": "be22d33427c8e4ff4abaec41467447482668e633",
+  "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+  "status": "completed",
+  "conclusion": "success",
+  "artifact_path": "tests/test_transcript_privacy.py",
+  "artifact_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+  "job_log_sha256": "07d5980a819053e4fc9a69ef25ebde3e711f85ac9e0b2f6053d2903842e67ebd",
+  "successful_named_tests": [
+    "test_half_normal_retry_counterexample",
+    "test_failure_retry_recovery_keeps_cost",
+    "test_singular_support_is_not_zero_cost",
+    "test_source_inverse_inclusion_example",
+    "test_resource_coverage_and_no_amplification"
+  ],
+  "configuration": {
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "runner_image": "ubuntu-24.04",
+    "runner_image_revision": "20261116.133.1",
+    "python": "3.11.14",
+    "rust": "1.85.1",
+    "job_timeout_minutes": 20,
+    "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v"
+  },
+  "data_provenance": {
+    "kind": "public synthetic and analytic test inputs",
+    "path": "tests/test_transcript_privacy.py",
+    "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+    "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+    "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module."
+  }
+}
