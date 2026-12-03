@@ -15,14 +15,20 @@ PYTHONPATH=src uv run --locked python specifications/validate.py >/dev/null
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_evidence_gates.py
 PYTHONPATH=src uv run --locked python -m fzkml_ci.evidence_gates --binary "$binary" ${output[@]+"${output[@]}"}
 
-if mutant=$(PYTHONPATH=src uv run --locked python -m fzkml_ci.evidence_gates --binary "$binary" --mutation benchmark-scope 2>&1); then
-  printf '%s\n' 'CI mutation unexpectedly passed' >&2
-  exit 1
-else
-  status=$?
-  if [[ $status != 1 || "$mutant" != 'evidence gate failed: matched-benchmark: expected diagnostic, observed unmatched' ]]; then
-    printf '%s\n' 'CI mutation failed for the wrong reason' >&2
+check_mutation() {
+  local mutation=$1 expected=$2 mutant status
+  if mutant=$(PYTHONPATH=src uv run --locked python -m fzkml_ci.evidence_gates --binary "$binary" --mutation "$mutation" 2>&1); then
+    printf '%s\n' "CI mutation $mutation unexpectedly passed" >&2
     exit 1
+  else
+    status=$?
+    if [[ $status != 1 || "$mutant" != "$expected" ]]; then
+      printf '%s\n' "CI mutation $mutation failed for the wrong reason" >&2
+      exit 1
+    fi
   fi
-fi
+}
+check_mutation benchmark-scope 'evidence gate failed: matched-benchmark: expected diagnostic, observed unmatched'
 printf '%s\n' '- Deliberate benchmark scope mutation exited 1 at the comparison gate.'
+check_mutation lineage-source 'evidence gate failed: s02-lineage-expected-passed'
+printf '%s\n' '- Deliberate lineage source mutation exited 1 at the replay gate.'

@@ -17,8 +17,9 @@ From the repository root with the locked toolchain installed:
 Choose a new destination. It contains `evidence.json` and `portal.html`.
 The script validates the authoritative claim registry, runs six focused tests,
 builds the existing native CLI and verifies three new CPU Groth16 proof runs.
-It then deliberately injects an unequal relation into a positive comparison.
-The mutant must exit 1 at the named gate before any proof or report generation.
+It then deliberately injects an unequal relation into a positive comparison
+and a changed committed row into a positive replay. Each mutant must exit 1 at
+its named gate before proof or report generation.
 
 The existing CPU workflow runs the same command with a 15 minute job limit
 and read-only repository permissions. It writes a bounded job summary.
@@ -56,6 +57,25 @@ state twice, or using a stale parent fails before mutation. This exercises
 the FZK-R059 and FZK-R061 dependencies in one in-memory process. Crash
 recovery, storage, partition manifests, true deletions, and concurrent writer
 or release behavior need additional evidence.
+
+The gate also runs Session 02's snapshot/stream fixture
+`tests/vectors/synthetic/snapshot-stream-replay-v1.json` with its original
+runner and schemas from commit `5c066e732fec939aafaea0f21008fc943c157d7e`.
+The checked-in copies retain the source bytes and reuse the existing
+transcript ledger. Each replay invocation has a 15-second timeout. The gate
+checks the process exit, result schema, source SHA/ref, pinned fixture digest
+and full golden outcomes. Raw replay cases and rejection receipts are included
+in the same `evidence.json`.
+
+The canonical, retry and reversed-bootstrap cases release 30, 60, 90 and 70 mm.
+Identical late-event deliveries add no accepted effect. Correction-first
+reordering changes the second release count and the accepted history, even
+when the final source converges. A changed committed row or unit fails before
+any replay outcome. The fixture requires the unchanged-state rejection of a
+missing event parent, a changed event at the same version, a double release
+and a stale parent. It also checks restart and cached release redelivery.
+These are unprotected local reference runs. Protected proofs, real-data
+authorization, deployment durability and independent review remain open.
 
 ## #118 · Provenance and leakage
 

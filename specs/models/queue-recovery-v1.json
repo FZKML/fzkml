@@ -1,0 +1,21 @@
+{
+  "version": "queue-recovery-1.0.0",
+  "issue": 84,
+  "jobs": 12,
+  "repetitions": 3,
+  "workers": 1,
+  "native_threads": 2,
+  "steady_interval_seconds": 0.05,
+  "relative_deadline_seconds": 0.1,
+  "hard_process_timeout_seconds": 2,
+  "poll_interval_seconds": 0.001,
+  "simulated_service_seconds": "1/50",
+  "queue_limit": 12,
+  "workload": "Each job re-verifies the identical pinned synthetic ridge plus fixed-factor proof bundle using fzkml-models --verify.",
+  "acceptance": "Both canonical proofs verify cryptographically under the exact recorded public bundle, keys, context and native binary; embedded-key authorization is a local synthetic fixture assumption.",
+  "deadlines": "A completed job is late when observed finish exceeds scheduled arrival plus 100 ms. Late work is not cancelled and stays in the denominator. A hard process timeout kills and reaps the child after two seconds.",
+  "queue_depth": "Waiting jobs after immediate dispatch to the single worker, excluding the active subprocess. Equal-time completions are processed before waiting depth is sampled.",
+  "queue_recovery": "Last observed child completion minus final scheduled arrival; includes late, failed and killed jobs and means backlog drained, not successful service recovery.",
+  "restart_recovery": "Wall time from detection of expected pre-COMMIT child abort to completion of a fresh authority process that opens SQLite, confirms rollback, finalizes and retries the identical output.",
+  "excluded": ["build and fresh proof setup/generation excluded from queue service but separately timed", "no physical remote clients, network, GPU, time-to-quality, DP or production capacity claim", "single machine and one physical verifier process at a time; 12 logical jobs are not 12 enrolled clients"]
+}

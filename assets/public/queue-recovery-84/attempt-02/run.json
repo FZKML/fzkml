@@ -1,0 +1,1903 @@
+{
+  "artifact": {
+    "bytes": 13348,
+    "generation_wall_seconds_excluded_from_queue": 16.61047000000326,
+    "key_digests": [
+      "ae3e602919a7b66217da68b1e07c7405d9c86e57a6b75c08816e7a6a7e93123c",
+      "e96b35a384c1fc32a170be2f67cc3a2bb262de6effd329ab9de96a3d01ce6ffc"
+    ],
+    "path": "proof-bundle.json",
+    "relations": [
+      "ridge-statistics-v1",
+      "fixed-factor-v1"
+    ],
+    "sha256": "1d1178560bde7475978789fc34425adf08649422f6995ae6c3fb06619369da79"
+  },
+  "claim_ids": [],
+  "config": {
+    "acceptance": "Both canonical proofs verify cryptographically under the exact recorded public bundle, keys, context and native binary; embedded-key authorization is a local synthetic fixture assumption.",
+    "deadlines": "A completed job is late when observed finish exceeds scheduled arrival plus 100 ms. Late work is not cancelled and stays in the denominator. A hard process timeout kills and reaps the child after two seconds.",
+    "excluded": [
+      "build and fresh proof setup/generation excluded from queue service but separately timed",
+      "no physical remote clients, network, GPU, time-to-quality, DP or production capacity claim",
+      "single machine and one physical verifier process at a time; 12 logical jobs are not 12 enrolled clients"
+    ],
+    "hard_process_timeout_seconds": 2,
+    "issue": 84,
+    "jobs": 12,
+    "native_threads": 2,
+    "poll_interval_seconds": 0.001,
+    "queue_depth": "Waiting jobs after immediate dispatch to the single worker, excluding the active subprocess. Equal-time completions are processed before waiting depth is sampled.",
+    "queue_limit": 12,
+    "queue_recovery": "Last observed child completion minus final scheduled arrival; includes late, failed and killed jobs and means backlog drained, not successful service recovery.",
+    "relative_deadline_seconds": 0.1,
+    "repetitions": 3,
+    "restart_recovery": "Wall time from detection of expected pre-COMMIT child abort to completion of a fresh authority process that opens SQLite, confirms rollback, finalizes and retries the identical output.",
+    "simulated_service_seconds": "1/50",
+    "steady_interval_seconds": 0.05,
+    "version": "queue-recovery-1.0.0",
+    "workers": 1,
+    "workload": "Each job re-verifies the identical pinned synthetic ridge plus fixed-factor proof bundle using fzkml-models --verify."
+  },
+  "cpu_runs": [
+    {
+      "classification": "measured-local-CPU",
+      "jobs": [
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.009679750000941567,
+          "id": "job-00",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.0006003340022289194,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.01888133400279912,
+          "id": "job-01",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.009754167000210145,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.029327667001780355,
+          "id": "job-02",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.018957334003061987,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.03964958399956231,
+          "id": "job-03",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.02939945900288876,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.04919599999993807,
+          "id": "job-04",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.03972304200215149,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.058826167001825524,
+          "id": "job-05",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.049301292001473485,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.06936520900126197,
+          "id": "job-06",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.05894175000139512,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.08019133400011924,
+          "id": "job-07",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.06948508400091669,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.09092645900091156,
+          "id": "job-08",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.08031841699994402,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": true,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.10003362499992363,
+          "id": "job-09",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.09100358400246478,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": true,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.11020129200187512,
+          "id": "job-10",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.10011537500031409,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": true,
+          "enqueued_seconds": 0.0005824590007250663,
+          "finish_seconds": 0.11925962500026799,
+          "id": "job-11",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.1102986250007234,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        }
+      ],
+      "queue_samples": [
+        {
+          "active": "job-00",
+          "seconds": 0.0019303750013932586,
+          "waiting": 11
+        },
+        {
+          "active": "job-01",
+          "seconds": 0.011147042001539376,
+          "waiting": 10
+        },
+        {
+          "active": "job-02",
+          "seconds": 0.02049008399990271,
+          "waiting": 9
+        },
+        {
+          "active": "job-03",
+          "seconds": 0.030968041999585694,
+          "waiting": 8
+        },
+        {
+          "active": "job-04",
+          "seconds": 0.0415358339996601,
+          "waiting": 7
+        },
+        {
+          "active": "job-05",
+          "seconds": 0.051043125000433065,
+          "waiting": 6
+        },
+        {
+          "active": "job-06",
+          "seconds": 0.06035612500272691,
+          "waiting": 5
+        },
+        {
+          "active": "job-07",
+          "seconds": 0.07094137500098441,
+          "waiting": 4
+        },
+        {
+          "active": "job-08",
+          "seconds": 0.08181658400280867,
+          "waiting": 3
+        },
+        {
+          "active": "job-09",
+          "seconds": 0.09239545899981749,
+          "waiting": 2
+        },
+        {
+          "active": "job-10",
+          "seconds": 0.10140816700004507,
+          "waiting": 1
+        },
+        {
+          "active": "job-11",
+          "seconds": 0.11159425000005285,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.119329375000234,
+          "waiting": 0
+        }
+      ],
+      "repetition": 0,
+      "schedule": "burst",
+      "status": "completed",
+      "summary": {
+        "completed_work": 12,
+        "deadline_timeouts": 3,
+        "failed_jobs": 0,
+        "makespan_seconds": 0.11925962500026799,
+        "max_arrival_lag_seconds": 0.0005824590007250663,
+        "on_time_verified_jobs": 9,
+        "peak_queue_depth": 11,
+        "process_timeouts": 0,
+        "recovery_after_last_arrival_seconds": 0.11925962500026799,
+        "verified_jobs": 12
+      }
+    },
+    {
+      "classification": "measured-local-CPU",
+      "jobs": [
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00016266699822153896,
+          "finish_seconds": 0.008877374999428866,
+          "id": "job-00",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.00016966700059128925,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.050386667000566376,
+          "finish_seconds": 0.060915417001524474,
+          "id": "job-01",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.05,
+          "start_seconds": 0.05040504199860152,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.10125679200064042,
+          "finish_seconds": 0.11178479199952562,
+          "id": "job-02",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.1,
+          "start_seconds": 0.10128137499850709,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.15099245799865457,
+          "finish_seconds": 0.16168341700176825,
+          "id": "job-03",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.15000000000000002,
+          "start_seconds": 0.15102154199848883,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.20065816699934658,
+          "finish_seconds": 0.21114537500034203,
+          "id": "job-04",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.2,
+          "start_seconds": 0.20067620799818542,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.2503936249995604,
+          "finish_seconds": 0.26003066699922783,
+          "id": "job-05",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.25,
+          "start_seconds": 0.2504169579988229,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.30053920800128253,
+          "finish_seconds": 0.30964366699845414,
+          "id": "job-06",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.30000000000000004,
+          "start_seconds": 0.30057004199989024,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.35019554199971026,
+          "finish_seconds": 0.35957070799850044,
+          "id": "job-07",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.35000000000000003,
+          "start_seconds": 0.35021537500142585,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.40012066700001014,
+          "finish_seconds": 0.41087912500006496,
+          "id": "job-08",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.4,
+          "start_seconds": 0.40014345799863804,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.45092912499967497,
+          "finish_seconds": 0.46158070800083806,
+          "id": "job-09",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.45,
+          "start_seconds": 0.4509570830014127,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.5004457499999262,
+          "finish_seconds": 0.5093806670010963,
+          "id": "job-10",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.5,
+          "start_seconds": 0.5004604169989761,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.5507334169997193,
+          "finish_seconds": 0.5599667919996136,
+          "id": "job-11",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.55,
+          "start_seconds": 0.5507605829989188,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        }
+      ],
+      "queue_samples": [
+        {
+          "active": "job-00",
+          "seconds": 0.0013877079982194118,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.008942542001022957,
+          "waiting": 0
+        },
+        {
+          "active": "job-01",
+          "seconds": 0.05196662500020466,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.06098349999956554,
+          "waiting": 0
+        },
+        {
+          "active": "job-02",
+          "seconds": 0.10289141699831816,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.11185958300120546,
+          "waiting": 0
+        },
+        {
+          "active": "job-03",
+          "seconds": 0.15262499999880674,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.16176858299877495,
+          "waiting": 0
+        },
+        {
+          "active": "job-04",
+          "seconds": 0.2020737079983519,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.21122216699950513,
+          "waiting": 0
+        },
+        {
+          "active": "job-05",
+          "seconds": 0.25224858300134656,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.2601582919996872,
+          "waiting": 0
+        },
+        {
+          "active": "job-06",
+          "seconds": 0.3019376670017664,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.3097074170000269,
+          "waiting": 0
+        },
+        {
+          "active": "job-07",
+          "seconds": 0.35183941699870047,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.3596380000017234,
+          "waiting": 0
+        },
+        {
+          "active": "job-08",
+          "seconds": 0.40179975000137347,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.4109699170003296,
+          "waiting": 0
+        },
+        {
+          "active": "job-09",
+          "seconds": 0.45249854199937545,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.46176508300050045,
+          "waiting": 0
+        },
+        {
+          "active": "job-10",
+          "seconds": 0.5017614579992369,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.5094504580010835,
+          "waiting": 0
+        },
+        {
+          "active": "job-11",
+          "seconds": 0.5522913329987205,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.5600263749984151,
+          "waiting": 0
+        }
+      ],
+      "repetition": 0,
+      "schedule": "steady",
+      "status": "completed",
+      "summary": {
+        "completed_work": 12,
+        "deadline_timeouts": 0,
+        "failed_jobs": 0,
+        "makespan_seconds": 0.5599667919996136,
+        "max_arrival_lag_seconds": 0.001256792000640411,
+        "on_time_verified_jobs": 12,
+        "peak_queue_depth": 0,
+        "process_timeouts": 0,
+        "recovery_after_last_arrival_seconds": 0.009966791999613589,
+        "verified_jobs": 12
+      }
+    },
+    {
+      "classification": "measured-local-CPU",
+      "jobs": [
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0001515420008217916,
+          "finish_seconds": 0.009242874999472406,
+          "id": "job-00",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.0001588750019436702,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.05039266700259759,
+          "finish_seconds": 0.05934083400279633,
+          "id": "job-01",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.05,
+          "start_seconds": 0.05041500000152155,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.10092262500256766,
+          "finish_seconds": 0.10997250000218628,
+          "id": "job-02",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.1,
+          "start_seconds": 0.1009466670002439,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.15022516700264532,
+          "finish_seconds": 0.1592882090008061,
+          "id": "job-03",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.15000000000000002,
+          "start_seconds": 0.1502437090020976,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.2009465840019402,
+          "finish_seconds": 0.21012433400028385,
+          "id": "job-04",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.2,
+          "start_seconds": 0.20096879199991236,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.25048433400297654,
+          "finish_seconds": 0.2596912920016621,
+          "id": "job-05",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.25,
+          "start_seconds": 0.2505201250023674,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.30011908400047105,
+          "finish_seconds": 0.3093102920029196,
+          "id": "job-06",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.30000000000000004,
+          "start_seconds": 0.30017058399971575,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.350826917001541,
+          "finish_seconds": 0.3602336670010118,
+          "id": "job-07",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.35000000000000003,
+          "start_seconds": 0.3508562500028347,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.4003086670018092,
+          "finish_seconds": 0.4090807089996815,
+          "id": "job-08",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.4,
+          "start_seconds": 0.400328667001304,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.45048612500249874,
+          "finish_seconds": 0.4596809590002522,
+          "id": "job-09",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.45,
+          "start_seconds": 0.4505133750026289,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.5009213340017595,
+          "finish_seconds": 0.5099961670021003,
+          "id": "job-10",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.5,
+          "start_seconds": 0.5009398340007465,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.5501095840008929,
+          "finish_seconds": 0.5592560840013903,
+          "id": "job-11",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.55,
+          "start_seconds": 0.5501342090028629,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        }
+      ],
+      "queue_samples": [
+        {
+          "active": "job-00",
+          "seconds": 0.001572584002133226,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.009312125002907123,
+          "waiting": 0
+        },
+        {
+          "active": "job-01",
+          "seconds": 0.051736500001425156,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.05941075000009732,
+          "waiting": 0
+        },
+        {
+          "active": "job-02",
+          "seconds": 0.10227533400029643,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.11003495900149574,
+          "waiting": 0
+        },
+        {
+          "active": "job-03",
+          "seconds": 0.15157787499992992,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.15936491700267652,
+          "waiting": 0
+        },
+        {
+          "active": "job-04",
+          "seconds": 0.2024277090022224,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.2101954170029785,
+          "waiting": 0
+        },
+        {
+          "active": "job-05",
+          "seconds": 0.2520153340010438,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.25976558399997884,
+          "waiting": 0
+        },
+        {
+          "active": "job-06",
+          "seconds": 0.3018687920011871,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.309375667002314,
+          "waiting": 0
+        },
+        {
+          "active": "job-07",
+          "seconds": 0.352486959000089,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.36031725000066217,
+          "waiting": 0
+        },
+        {
+          "active": "job-08",
+          "seconds": 0.40160595899942564,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.40914237499964656,
+          "waiting": 0
+        },
+        {
+          "active": "job-09",
+          "seconds": 0.45196291700267466,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.4597570000005362,
+          "waiting": 0
+        },
+        {
+          "active": "job-10",
+          "seconds": 0.5022831670030428,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.5100562090010499,
+          "waiting": 0
+        },
+        {
+          "active": "job-11",
+          "seconds": 0.5515377920019091,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.5593379590027325,
+          "waiting": 0
+        }
+      ],
+      "repetition": 1,
+      "schedule": "steady",
+      "status": "completed",
+      "summary": {
+        "completed_work": 12,
+        "deadline_timeouts": 0,
+        "failed_jobs": 0,
+        "makespan_seconds": 0.5592560840013903,
+        "max_arrival_lag_seconds": 0.0009465840019401983,
+        "on_time_verified_jobs": 12,
+        "peak_queue_depth": 0,
+        "process_timeouts": 0,
+        "recovery_after_last_arrival_seconds": 0.009256084001390219,
+        "verified_jobs": 12
+      }
+    },
+    {
+      "classification": "measured-local-CPU",
+      "jobs": [
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.009150457997748163,
+          "id": "job-00",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.00019574999896576628,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.018326457997318357,
+          "id": "job-01",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.009221791999152629,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.02738166699782596,
+          "id": "job-02",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.018393416998151224,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.03610008299801848,
+          "id": "job-03",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.027440957997896476,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.045297749999008374,
+          "id": "job-04",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.03616633300043759,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.054484707998199156,
+          "id": "job-05",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.04539708299853373,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.0636036249998142,
+          "id": "job-06",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.05455508299928624,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.07231162499738275,
+          "id": "job-07",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.06366266699842527,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.08126216699747602,
+          "id": "job-08",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.07239162499899976,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.09022795800046879,
+          "id": "job-09",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.08133649999945192,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.09913333299846272,
+          "id": "job-10",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.09028887499880511,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": true,
+          "enqueued_seconds": 0.00018045799879473634,
+          "finish_seconds": 0.10821737500009476,
+          "id": "job-11",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.09919270799946389,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        }
+      ],
+      "queue_samples": [
+        {
+          "active": "job-00",
+          "seconds": 0.0014390420001291204,
+          "waiting": 11
+        },
+        {
+          "active": "job-01",
+          "seconds": 0.010629666998283938,
+          "waiting": 10
+        },
+        {
+          "active": "job-02",
+          "seconds": 0.019714957998075988,
+          "waiting": 9
+        },
+        {
+          "active": "job-03",
+          "seconds": 0.02868179199867882,
+          "waiting": 8
+        },
+        {
+          "active": "job-04",
+          "seconds": 0.037577416998828994,
+          "waiting": 7
+        },
+        {
+          "active": "job-05",
+          "seconds": 0.046766082999965874,
+          "waiting": 6
+        },
+        {
+          "active": "job-06",
+          "seconds": 0.05604845799825853,
+          "waiting": 5
+        },
+        {
+          "active": "job-07",
+          "seconds": 0.0647203329972399,
+          "waiting": 4
+        },
+        {
+          "active": "job-08",
+          "seconds": 0.07363033299770905,
+          "waiting": 3
+        },
+        {
+          "active": "job-09",
+          "seconds": 0.08258341699911398,
+          "waiting": 2
+        },
+        {
+          "active": "job-10",
+          "seconds": 0.09145037499911268,
+          "waiting": 1
+        },
+        {
+          "active": "job-11",
+          "seconds": 0.10051262499837321,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.10828699999910896,
+          "waiting": 0
+        }
+      ],
+      "repetition": 1,
+      "schedule": "burst",
+      "status": "completed",
+      "summary": {
+        "completed_work": 12,
+        "deadline_timeouts": 1,
+        "failed_jobs": 0,
+        "makespan_seconds": 0.10821737500009476,
+        "max_arrival_lag_seconds": 0.00018045799879473634,
+        "on_time_verified_jobs": 11,
+        "peak_queue_depth": 11,
+        "process_timeouts": 0,
+        "recovery_after_last_arrival_seconds": 0.10821737500009476,
+        "verified_jobs": 12
+      }
+    },
+    {
+      "classification": "measured-local-CPU",
+      "jobs": [
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.00894358299774467,
+          "id": "job-00",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.0001296659975196235,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.01795124999989639,
+          "id": "job-01",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.009009749999677297,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.026977999998052837,
+          "id": "job-02",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.01801112499742885,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.03614904099958949,
+          "id": "job-03",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.027043832997151185,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.045180957997217774,
+          "id": "job-04",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.03622016599911149,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.05406924999988405,
+          "id": "job-05",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.045247665999340825,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.06295833299736842,
+          "id": "job-06",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.05411941599959391,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.07192495799972676,
+          "id": "job-07",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.06301874999917345,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.08350629099732032,
+          "id": "job-08",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.07198458299899357,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.09293779099971289,
+          "id": "job-09",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.08361654100008309,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": true,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.10209562499949243,
+          "id": "job-10",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.09306283299883944,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": true,
+          "enqueued_seconds": 0.00011900000026798807,
+          "finish_seconds": 0.11082287499812082,
+          "id": "job-11",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.10214854099831427,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        }
+      ],
+      "queue_samples": [
+        {
+          "active": "job-00",
+          "seconds": 0.0012828330000047572,
+          "waiting": 11
+        },
+        {
+          "active": "job-01",
+          "seconds": 0.010294707997672958,
+          "waiting": 10
+        },
+        {
+          "active": "job-02",
+          "seconds": 0.019295832997158868,
+          "waiting": 9
+        },
+        {
+          "active": "job-03",
+          "seconds": 0.028395082998031285,
+          "waiting": 8
+        },
+        {
+          "active": "job-04",
+          "seconds": 0.0375069159999839,
+          "waiting": 7
+        },
+        {
+          "active": "job-05",
+          "seconds": 0.046449540997855365,
+          "waiting": 6
+        },
+        {
+          "active": "job-06",
+          "seconds": 0.055296624999755295,
+          "waiting": 5
+        },
+        {
+          "active": "job-07",
+          "seconds": 0.06425862499963841,
+          "waiting": 4
+        },
+        {
+          "active": "job-08",
+          "seconds": 0.07325829099863768,
+          "waiting": 3
+        },
+        {
+          "active": "job-09",
+          "seconds": 0.08524158299769624,
+          "waiting": 2
+        },
+        {
+          "active": "job-10",
+          "seconds": 0.09440695800003596,
+          "waiting": 1
+        },
+        {
+          "active": "job-11",
+          "seconds": 0.10317633299928275,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.11088095800005249,
+          "waiting": 0
+        }
+      ],
+      "repetition": 2,
+      "schedule": "burst",
+      "status": "completed",
+      "summary": {
+        "completed_work": 12,
+        "deadline_timeouts": 2,
+        "failed_jobs": 0,
+        "makespan_seconds": 0.11082287499812082,
+        "max_arrival_lag_seconds": 0.00011900000026798807,
+        "on_time_verified_jobs": 10,
+        "peak_queue_depth": 11,
+        "process_timeouts": 0,
+        "recovery_after_last_arrival_seconds": 0.11082287499812082,
+        "verified_jobs": 12
+      }
+    },
+    {
+      "classification": "measured-local-CPU",
+      "jobs": [
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.0001336249988526106,
+          "finish_seconds": 0.008726042000489542,
+          "id": "job-00",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.0,
+          "start_seconds": 0.00014008399739395827,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.050438333997590235,
+          "finish_seconds": 0.05955695900047431,
+          "id": "job-01",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.05,
+          "start_seconds": 0.050479166999139125,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.10014108399991528,
+          "finish_seconds": 0.1101413340002182,
+          "id": "job-02",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.1,
+          "start_seconds": 0.10016916699896683,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.15051641699756146,
+          "finish_seconds": 0.1624379589993623,
+          "id": "job-03",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.15000000000000002,
+          "start_seconds": 0.15055479199872934,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.20032983399869408,
+          "finish_seconds": 0.21088420899832272,
+          "id": "job-04",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.2,
+          "start_seconds": 0.20034924999708892,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.2500807500000519,
+          "finish_seconds": 0.25925400000051013,
+          "id": "job-05",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.25,
+          "start_seconds": 0.2501244589984708,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.3008261670001957,
+          "finish_seconds": 0.3115313749985944,
+          "id": "job-06",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.30000000000000004,
+          "start_seconds": 0.30084933399848524,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.35070674999951734,
+          "finish_seconds": 0.36202591699839104,
+          "id": "job-07",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.35000000000000003,
+          "start_seconds": 0.3507622920005815,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.40006704199913656,
+          "finish_seconds": 0.4122977919978439,
+          "id": "job-08",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.4,
+          "start_seconds": 0.40011233399854973,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.4511227919974772,
+          "finish_seconds": 0.46335170900056255,
+          "id": "job-09",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.45,
+          "start_seconds": 0.45115337499737507,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.5000072090006142,
+          "finish_seconds": 0.5117382919997908,
+          "id": "job-10",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.5,
+          "start_seconds": 0.5000424589998147,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        },
+        {
+          "deadline_missed": false,
+          "enqueued_seconds": 0.550463249997847,
+          "finish_seconds": 0.5630694999999832,
+          "id": "job-11",
+          "return_code": 0,
+          "scheduled_arrival_seconds": 0.55,
+          "start_seconds": 0.5504824999989069,
+          "status": "verified",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "7e03d6802c40c90eaf98087409b575608db57121edf1280f5c9460683b0b343c"
+        }
+      ],
+      "queue_samples": [
+        {
+          "active": "job-00",
+          "seconds": 0.0011995839995506685,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.008812291998765431,
+          "waiting": 0
+        },
+        {
+          "active": "job-01",
+          "seconds": 0.0519317090002005,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.059605041999020614,
+          "waiting": 0
+        },
+        {
+          "active": "job-02",
+          "seconds": 0.10169729200060829,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.11020833399743424,
+          "waiting": 0
+        },
+        {
+          "active": "job-03",
+          "seconds": 0.1522021249984391,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.16250174999731826,
+          "waiting": 0
+        },
+        {
+          "active": "job-04",
+          "seconds": 0.20190804199955892,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.2109617089990934,
+          "waiting": 0
+        },
+        {
+          "active": "job-05",
+          "seconds": 0.2515734999979031,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.2593270420002227,
+          "waiting": 0
+        },
+        {
+          "active": "job-06",
+          "seconds": 0.30274670899962075,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.3116033749975031,
+          "waiting": 0
+        },
+        {
+          "active": "job-07",
+          "seconds": 0.35305658399738604,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.3621171249978943,
+          "waiting": 0
+        },
+        {
+          "active": "job-08",
+          "seconds": 0.40197120899756555,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.41250954199858825,
+          "waiting": 0
+        },
+        {
+          "active": "job-09",
+          "seconds": 0.4534754589985823,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.4634477919971687,
+          "waiting": 0
+        },
+        {
+          "active": "job-10",
+          "seconds": 0.5027201249977225,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.5118434169999091,
+          "waiting": 0
+        },
+        {
+          "active": "job-11",
+          "seconds": 0.5527844589996675,
+          "waiting": 0
+        },
+        {
+          "active": null,
+          "seconds": 0.5631898749998072,
+          "waiting": 0
+        }
+      ],
+      "repetition": 2,
+      "schedule": "steady",
+      "status": "completed",
+      "summary": {
+        "completed_work": 12,
+        "deadline_timeouts": 0,
+        "failed_jobs": 0,
+        "makespan_seconds": 0.5630694999999832,
+        "max_arrival_lag_seconds": 0.0011227919974771683,
+        "on_time_verified_jobs": 12,
+        "peak_queue_depth": 0,
+        "process_timeouts": 0,
+        "recovery_after_last_arrival_seconds": 0.013069499999983192,
+        "verified_jobs": 12
+      }
+    }
+  ],
+  "failure": null,
+  "hardware": {
+    "GPU_used": false,
+    "architecture": "arm64",
+    "cpu_model": "Apple M3 Pro",
+    "logical_cpus": 12,
+    "macOS_version": "26.5.2",
+    "os": "Darwin",
+    "os_release": "25.5.0",
+    "physical_machines": 1,
+    "ram_bytes": 19327352832,
+    "remote_clients": 0
+  },
+  "issue": 84,
+  "limitations": [
+    "One local machine, one native verifier at a time, 12 logical jobs; no remote client population.",
+    "The identical fresh two-proof bundle is replayed; these are not independent proofs, client admissions or release consumptions.",
+    "Process startup, key decode/preparation, verification, OS scheduling and up- to-1ms polling are included in service time; no warm persistent-verifier isolation.",
+    "Nominal arrivals can lag; each raw row records enqueue lag. Service is non- preemptive until hard timeout; late jobs are retained.",
+    "Queue drain includes late/failed work; it is not evidence that all jobs met their deadline.",
+    "SQLite probe is an abrupt local process exit immediately before COMMIT, not machine power failure, malicious rollback, consensus or external delivery.",
+    "No per-job CPU/RSS, network, energy, enrollment, multi-machine distribution, rate sweep or saturation instrumentation.",
+    "No time-to-quality (#106), DP, production security or independent-review claim. Simulation service time is assumed, never fitted to CPU observations."
+  ],
+  "native_binary_sha256": "9a54966cbee6875522976550622843ca5b1b98c7ad4fbb801bf1835a2dcfcc50",
+  "publication_review": {
+    "approved": false,
+    "reason": "Original synthetic engineering measurements; independent scientific review/publication policy pending."
+  },
+  "recovery_runs": [
+    {
+      "abort_process_wall_seconds": 0.08789387499928125,
+      "abort_return_code": 86,
+      "authority_checks_seconds": 0.001969791999727022,
+      "classification": "measured-local-SQLite-process-restart",
+      "conflicting_retry_rejected": true,
+      "context_drift_rejected": true,
+      "finalize_seconds": 0.0002283750000060536,
+      "open_seconds": 0.000804082999820821,
+      "output_records_after": 1,
+      "output_records_before": 0,
+      "receipt": "sha256:5527d50e5f42eaf8d92d667ee3fe565105b4e8060e45107aff4eecc2f2b8c429",
+      "recovery_wall_seconds": 0.07148975000018254,
+      "released_sum": 5,
+      "repetition": 0,
+      "same_receipt_after_retry": true,
+      "status": "passed"
+    },
+    {
+      "abort_process_wall_seconds": 0.064343292000558,
+      "abort_return_code": 86,
+      "authority_checks_seconds": 0.0018954160004795995,
+      "classification": "measured-local-SQLite-process-restart",
+      "conflicting_retry_rejected": true,
+      "context_drift_rejected": true,
+      "finalize_seconds": 0.0002730839987634681,
+      "open_seconds": 0.000715541002136888,
+      "output_records_after": 1,
+      "output_records_before": 0,
+      "receipt": "sha256:5527d50e5f42eaf8d92d667ee3fe565105b4e8060e45107aff4eecc2f2b8c429",
+      "recovery_wall_seconds": 0.06779691599876969,
+      "released_sum": 5,
+      "repetition": 1,
+      "same_receipt_after_retry": true,
+      "status": "passed"
+    },
+    {
+      "abort_process_wall_seconds": 0.0687413750019914,
+      "abort_return_code": 86,
+      "authority_checks_seconds": 0.0021249999990686774,
+      "classification": "measured-local-SQLite-process-restart",
+      "conflicting_retry_rejected": true,
+      "context_drift_rejected": true,
+      "finalize_seconds": 0.00026937499933410436,
+      "open_seconds": 0.0009355830006825272,
+      "output_records_after": 1,
+      "output_records_before": 0,
+      "receipt": "sha256:5527d50e5f42eaf8d92d667ee3fe565105b4e8060e45107aff4eecc2f2b8c429",
+      "recovery_wall_seconds": 0.08917283300252166,
+      "released_sum": 5,
+      "repetition": 2,
+      "same_receipt_after_retry": true,
+      "status": "passed"
+    }
+  ],
+  "reproduction": "./scripts/queue-recovery run --output \"$PWD/reports/queue84\"",
+  "simulation": [
+    {
+      "classification": "deterministic-schedule-simulation",
+      "completed_work": 12,
+      "deadline_timeouts": 7,
+      "jobs": [
+        {
+          "arrival": "0",
+          "finish": "1/50",
+          "id": "job-00",
+          "start": "0",
+          "status": "accepted"
+        },
+        {
+          "arrival": "0",
+          "finish": "1/25",
+          "id": "job-01",
+          "start": "1/50",
+          "status": "accepted"
+        },
+        {
+          "arrival": "0",
+          "finish": "3/50",
+          "id": "job-02",
+          "start": "1/25",
+          "status": "accepted"
+        },
+        {
+          "arrival": "0",
+          "finish": "2/25",
+          "id": "job-03",
+          "start": "3/50",
+          "status": "accepted"
+        },
+        {
+          "arrival": "0",
+          "finish": "1/10",
+          "id": "job-04",
+          "start": "2/25",
+          "status": "accepted"
+        },
+        {
+          "arrival": "0",
+          "finish": "3/25",
+          "id": "job-05",
+          "start": "1/10",
+          "status": "deadline"
+        },
+        {
+          "arrival": "0",
+          "finish": "7/50",
+          "id": "job-06",
+          "start": "3/25",
+          "status": "deadline"
+        },
+        {
+          "arrival": "0",
+          "finish": "4/25",
+          "id": "job-07",
+          "start": "7/50",
+          "status": "deadline"
+        },
+        {
+          "arrival": "0",
+          "finish": "9/50",
+          "id": "job-08",
+          "start": "4/25",
+          "status": "deadline"
+        },
+        {
+          "arrival": "0",
+          "finish": "1/5",
+          "id": "job-09",
+          "start": "9/50",
+          "status": "deadline"
+        },
+        {
+          "arrival": "0",
+          "finish": "11/50",
+          "id": "job-10",
+          "start": "1/5",
+          "status": "deadline"
+        },
+        {
+          "arrival": "0",
+          "finish": "6/25",
+          "id": "job-11",
+          "start": "11/50",
+          "status": "deadline"
+        }
+      ],
+      "peak_queue_depth": 11,
+      "process_timeouts": 0,
+      "recovery_after_last_arrival_seconds": "6/25",
+      "schedule": "burst",
+      "service_seconds_assumed": "1/50"
+    },
+    {
+      "classification": "deterministic-schedule-simulation",
+      "completed_work": 12,
+      "deadline_timeouts": 0,
+      "jobs": [
+        {
+          "arrival": "0",
+          "finish": "1/50",
+          "id": "job-00",
+          "start": "0",
+          "status": "accepted"
+        },
+        {
+          "arrival": "1/20",
+          "finish": "7/100",
+          "id": "job-01",
+          "start": "1/20",
+          "status": "accepted"
+        },
+        {
+          "arrival": "1/10",
+          "finish": "3/25",
+          "id": "job-02",
+          "start": "1/10",
+          "status": "accepted"
+        },
+        {
+          "arrival": "3/20",
+          "finish": "17/100",
+          "id": "job-03",
+          "start": "3/20",
+          "status": "accepted"
+        },
+        {
+          "arrival": "1/5",
+          "finish": "11/50",
+          "id": "job-04",
+          "start": "1/5",
+          "status": "accepted"
+        },
+        {
+          "arrival": "1/4",
+          "finish": "27/100",
+          "id": "job-05",
+          "start": "1/4",
+          "status": "accepted"
+        },
+        {
+          "arrival": "3/10",
+          "finish": "8/25",
+          "id": "job-06",
+          "start": "3/10",
+          "status": "accepted"
+        },
+        {
+          "arrival": "7/20",
+          "finish": "37/100",
+          "id": "job-07",
+          "start": "7/20",
+          "status": "accepted"
+        },
+        {
+          "arrival": "2/5",
+          "finish": "21/50",
+          "id": "job-08",
+          "start": "2/5",
+          "status": "accepted"
+        },
+        {
+          "arrival": "9/20",
+          "finish": "47/100",
+          "id": "job-09",
+          "start": "9/20",
+          "status": "accepted"
+        },
+        {
+          "arrival": "1/2",
+          "finish": "13/25",
+          "id": "job-10",
+          "start": "1/2",
+          "status": "accepted"
+        },
+        {
+          "arrival": "11/20",
+          "finish": "57/100",
+          "id": "job-11",
+          "start": "11/20",
+          "status": "accepted"
+        }
+      ],
+      "peak_queue_depth": 0,
+      "process_timeouts": 0,
+      "recovery_after_last_arrival_seconds": "1/50",
+      "schedule": "steady",
+      "service_seconds_assumed": "1/50"
+    }
+  ],
+  "source": {
+    "dirty": false,
+    "files": {
+      "Cargo.lock": "a331067fcc9b226954f792a85e956ad5655a68155d63f828ac09cc8ba11db8ef",
+      "assets/public/model-capacity-v1.json": "0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584",
+      "crates/fzkml-models/Cargo.toml": "8c9df3f29eea20b85c1a98f496fbe043da0d3a08670530dcb387aa51061b2653",
+      "crates/fzkml-models/src/main.rs": "c2f3b5f35dabca86610aaa28cb360396854a1fe39cd18f62339f1f0b02a7ee82",
+      "rust-toolchain.toml": "b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
+      "scripts/queue-recovery": "50f70d967fed5a91f4bb548de37704cc7d6c04aa32a3ebc68ad96fdf46e9d33a",
+      "specs/models/model-capacity-v1.json": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+      "specs/models/queue-recovery-schema-v1.json": "9b8b03a96fab5279bceef2699aa937c403fb022f02af94b147964d61d0d55458",
+      "specs/models/queue-recovery-v1.json": "a3628024a28b7c344ab71543d6871f1e09407b68032feaf4f1cace4af7b4d899",
+      "src/fzkml_models/capacity.py": "b517a486f788ad3ca2793da7ddfbd96b83cdbcd76776c5a47ddcf2b8ae1dbef1",
+      "src/fzkml_models/experiment.py": "5572e3f34c4f1697b016e510adba0535cfdc4dc37e494a076ac79e7f4bc37c92",
+      "src/fzkml_models/queue_recovery.py": "6c52d1c4aba76f7a807eaa93180ea735250b1c41e4e784347561dd381f10d6b1",
+      "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
+      "uv.lock": "430a20df79b8fdd69a2eab08b08f35b4123fffd388131043552edd046bc600a5"
+    },
+    "sha": "8eeb3ed371f7dd34df1fb02731c74c741cf3a393"
+  },
+  "started_at_UTC": "2026-12-01T11:03:08.421954+00:00",
+  "status": "completed",
+  "tools": {
+    "python": "3.11.14",
+    "rust": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "uv": "uv 0.9.11 (8d8aabb88 2025-11-20)"
+  },
+  "version": "queue-recovery-1.0.0"
+}
