@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/s02-snapshot-replay-result-1.0.0.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "s02-snapshot-replay-result-1.0.0"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "unsupported"
+      ]
+    },
+    "claim_ids": {
+      "const": [
+        "FZK-R059",
+        "FZK-R061",
+        "CI-22"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "dirty",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "fixture": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "s02-snapshot-replay-1.0.0"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "schema_version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "implementation_digests": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "runtime": {
+      "type": "object"
+    },
+    "outcomes": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "outcomes",
+          "snapshots",
+          "redeliveries",
+          "final",
+          "correction_delay_ticks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outcomes": {
+            "type": "array",
+            "maxItems": 32
+          },
+          "snapshots": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "redeliveries": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "final": {
+            "type": "object"
+          },
+          "correction_delay_ticks": {
+            "const": 18
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "logical_replay_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "proof_status": {
+      "const": "not-run"
+    },
+    "DP_guarantee": {
+      "const": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "claim_ids",
+    "source",
+    "fixture",
+    "implementation_digests",
+    "runtime",
+    "outcomes",
+    "logical_replay_digest",
+    "failures",
+    "proof_status",
+    "DP_guarantee",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcomes": {
+            "minItems": 4
+          },
+          "failures": {
+            "maxItems": 0
+          },
+          "logical_replay_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "failures": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

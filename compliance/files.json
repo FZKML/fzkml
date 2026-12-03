@@ -5992,6 +5992,222 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "docs/CI-INTEGRATION-AUDIT.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/ci-integration-audit.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_models/reproduction.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/reproduce-models": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/MODEL-CERTIFICATE-FOLLOWUP.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/model-certificate-followup.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering evidence summary and digest inventory from the retained local public-synthetic model runs. Raw scientific candidates remain local; contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_models/queue_recovery.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/queue-recovery": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_queue_recovery.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/models/queue-recovery-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/models/queue-recovery-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/QUEUE-RECOVERY-84.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original bounded synthetic queueing/recovery study, metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-01/proof-bundle.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-01/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-02/proof-bundle.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/queue-recovery-84/attempt-02/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original public synthetic proof artifact or raw engineering measurements; no private inputs. Contributor provenance and generation SHA are recorded in Git history and assets/manifest.json.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/__init__.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contributor implementation/metadata; reused same-repository source provenance in python/reference-sources.json; no private manuscript bytes.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/data_lineage.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original reference software, synthetic data and mathematical serialization developed with Codex assistance; source locators identify mathematical facts, no private prose or external implementation copied. Contributor certification and independent review tracked separately.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/snapshot_replay.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/streaming_data.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original reference software, synthetic data and mathematical serialization developed with Codex assistance; source locators identify mathematical facts, no private prose or external implementation copied. Contributor certification and independent review tracked separately.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-snapshot-replay-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-snapshot-replay-result-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/replay_s02_snapshot.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/synthetic/snapshot-stream-replay-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

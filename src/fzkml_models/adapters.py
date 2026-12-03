@@ -129,6 +129,9 @@ def heterogeneous(
     ensure(privacy_unit in {"record", "client"}, "declared-privacy-unit")
     kinds = {m.kind for m in messages}
     ensure(len(kinds) == 1 and kinds <= {"full-state", "initialization-delta"}, "mixed-state-delta")
+    ensure(
+        isinstance(initialization, str) and bool(initialization), "declared-initialization-required"
+    )
     ensure(all(m.initialization == initialization for m in messages), "wrong-initialization")
     ensure(1 <= len(initial) <= 8, "component-bound")
     for m, mask, hidden in zip(messages, eligibility, expected_hidden_states, strict=True):
