@@ -79,6 +79,22 @@
     "generative_data": {
       "type": "string",
       "minLength": 1
+    },
+    "review_readiness": {
+      "const": "ready-for-review-not-approved"
+    },
+    "authorization_outcome": {
+      "const": "documented-scope-matched-authorization-by-day90"
+    },
+    "review_protocol": {
+      "const": "specifications/data_outcomes/adoption-protocol-v1.md"
+    },
+    "synthetic_report_schema": {
+      "const": "specifications/data_outcomes/adoption-report-schema-v1.json"
+    },
+    "review_protocol_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "required": [
@@ -100,7 +116,12 @@
     "separate_outcomes",
     "offer_review",
     "sample_size",
-    "generative_data"
+    "generative_data",
+    "review_readiness",
+    "authorization_outcome",
+    "review_protocol",
+    "synthetic_report_schema",
+    "review_protocol_sha256"
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/FZKML/fzkml/specifications/data_outcomes/adoption-schema-v1.json"

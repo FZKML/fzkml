@@ -220,27 +220,43 @@
     },
     {
       "path": "specifications/data_outcomes/README.md",
-      "sha256": "1ef10875fcc9b861d6fea9a0135e7851aa5ac9f491fbd02c53e5b9ddef80379b"
+      "sha256": "d1a8a7dfd3e0ecb3f7d488d1ef569aea8c90c92943077e1e05beee0644396396"
     },
     {
       "path": "specifications/data_outcomes/__init__.py",
       "sha256": "7fff548e62717a389f0f9f691ae40da783e833a5d4ee6aa13c20884460f94d9f"
     },
     {
+      "path": "specifications/data_outcomes/adoption-protocol-v1.md",
+      "sha256": "d7fa38b020f68510b23f833bd72d41e2f8623922573d98a34631d2f4672896c0"
+    },
+    {
+      "path": "specifications/data_outcomes/adoption-report-schema-v1.json",
+      "sha256": "34a323b358f293ac3f94dda39ca71beac4dc124fae6b7f2b35e20ecc0d988597"
+    },
+    {
       "path": "specifications/data_outcomes/adoption-schema-v1.json",
-      "sha256": "e2f082dac36c952d4cf47f4d027d5b252ad8e9f921bef12d6072c86a702c4523"
+      "sha256": "036876b34ed79fd1cb9e9cdf1fd0f4ca501209b70663ac3ad5697dbb0c624be0"
+    },
+    {
+      "path": "specifications/data_outcomes/adoption-synthetic-v1.json",
+      "sha256": "ab44b4a8fe8ce991022a8031445a7ff0b7d0a024650d43930305af0fb27d6856"
     },
     {
       "path": "specifications/data_outcomes/adoption-v1.json",
-      "sha256": "c2da208a56ca437264226c6b814f6911cc76edd904b7e084a45d522f6451f8b5"
+      "sha256": "de637af91a80916cef70b9ef069d8d8210018c3c17d1c5f7fc211354d1c8f090"
+    },
+    {
+      "path": "specifications/data_outcomes/adoption_report.py",
+      "sha256": "ea62c1ac3255dc3be1a41f65092a323695e85e2918abb0c8c13b490c15cdc698"
     },
     {
       "path": "specifications/data_outcomes/contracts-v1.json",
-      "sha256": "376b016e558cc52911558b6dadbf567a952ee1ad9d2baa9c5c13042e3b009175"
+      "sha256": "e6b338205f75a867cdde4636a53be5bb7a201d4a0b2dc2a8b78f4fda4e61a407"
     },
     {
       "path": "specifications/data_outcomes/design.py",
-      "sha256": "b523ceffb76a673e97eb3d0b5022959513eb7f988613d0400251deb7d50d6437"
+      "sha256": "bdb91a58d863f0aaa8cafa9fb37bd7e9006cd55007cd07e311491802a47272db"
     },
     {
       "path": "specifications/data_outcomes/factorial-schema-v1.json",
@@ -279,6 +295,10 @@
       "sha256": "332dbbce5425e5d0ef3dae4d11e536017948a18d63e41ccd685c63a13204bf9c"
     },
     {
+      "path": "specifications/data_outcomes/valuation-reporting-v1.md",
+      "sha256": "bfd836bfb9b1fdb3fef1d932abb7f5289939857e93468e229de4e18f4638f792"
+    },
+    {
       "path": "specifications/m4/README.md",
       "sha256": "4af8b6ce3b6c2e6f004c91159fbeab21db9de0476d38946d2fdb4ee56b0a4b1d"
     },
@@ -291,8 +311,16 @@
       "sha256": "c1d0dfaa6e4088a7ba4adc7fc79ec2be8ea4107c5efb4a327ef2c59d4cfef592"
     },
     {
+      "path": "specifications/m4/certificate-conformance-v1.md",
+      "sha256": "c4fbab68dbbf80938c5bfdbb4cf5c7cebd5231595c0b634691b18acda19c33ec"
+    },
+    {
       "path": "specifications/m4/contracts-v1.json",
-      "sha256": "e170ec1d3c18f07ecad75b4d1afcf59e7506a25a846be49d620123c8b5789ec5"
+      "sha256": "b81c483405cb7e3839843312e54c68431f87ad23346d6c2c91a2e5d523b5d62a"
+    },
+    {
+      "path": "specifications/m4/memory-adoption-v1.md",
+      "sha256": "30c29d0411f8703731f22fbe6618758a709bea9975ffc7884ee65c93ffd91aa1"
     },
     {
       "path": "specifications/m4/reference.py",
@@ -336,7 +364,7 @@
     },
     {
       "path": "specifications/validate.py",
-      "sha256": "1e0118561a0d22ba7a683c28745380b49f794bfd55b1dcb96ba8441bdb8443b3"
+      "sha256": "e6bbed6c42428df34b727b40a8239b0bd7ae59ea48dc629820f27d504e19432d"
     },
     {
       "path": "specs/m0/capabilities-v0.1.md",
@@ -372,11 +400,11 @@
     },
     {
       "path": "tests/test_data_outcomes.py",
-      "sha256": "1c57333147b8d8b9e0bb3934eb43c4862b0221fabf6ad9e6a3ae173adbf512c8"
+      "sha256": "361e03900c84403fafdae0088d5a4ab7f5f8f9c344ada3f3f0fee3a47b7079f2"
     },
     {
       "path": "tests/test_m4_contracts.py",
-      "sha256": "c5a19aec2e7f5a380f057fa08c080a46f002057c75dddfc58a31b28d8785d53c"
+      "sha256": "ce0d6e58fffb73691b807ddef9a7c0f847a261fb922a2dabc86ea58643787c86"
     },
     {
       "path": "tests/test_research.py",

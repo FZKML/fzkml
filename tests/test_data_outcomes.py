@@ -10,6 +10,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from specifications.data_outcomes.adoption_report import analyze, build_report, validate_report
 from specifications.data_outcomes.design import (
     check_adoption_record,
     check_sector_source,
@@ -259,6 +260,7 @@ class DataOutcomeTests(unittest.TestCase):
             ("claimed_effect", 0.1),
             ("observations", [{"willing": True}]),
             ("willingness_is_access", True),
+            ("review_readiness", "approved"),
         ):
             bad = copy.deepcopy(plan)
             bad[field] = value
@@ -291,6 +293,79 @@ class DataOutcomeTests(unittest.TestCase):
             check_adoption_record(bad)
         with self.assertRaisesRegex(ValueError, "unauthorized-transfer"):
             check_adoption_record(dict(record, transferred=True))
+
+    def test_adoption_synthetic_report_preserves_missing_outcomes(self) -> None:
+        report = build_report()
+        self.assertEqual(report["study_status"], "not-run")
+        self.assertEqual(report["observed_institutions"], 0)
+        self.assertIsNone(report["claimed_effect"])
+        arms = report["synthetic_analysis"]["arms"]
+        self.assertEqual([r["assigned"] for r in arms], [2, 2, 2])
+        self.assertEqual(
+            [(r["primary_positive"], r["primary_zero"], r["primary_missing"]) for r in arms],
+            [(1, 1, 0), (0, 1, 1), (1, 0, 1)],
+        )
+        self.assertEqual([r["authorization_positive"] for r in arms], [1, 1, 2])
+        self.assertEqual(
+            [r["primary_rate_bounds"] for r in arms], [["1/2", "1/2"], ["0", "1/2"], ["1/2", "1"]]
+        )
+        self.assertEqual(
+            report["synthetic_analysis"]["primary_ITT_difference_bounds"], ["0", "1/2"]
+        )
+        fixture = copy.deepcopy(report["synthetic_fixture"])
+        fixture["records"][0]["willing"] = False
+        self.assertEqual(analyze(fixture), report["synthetic_analysis"])
+
+    def test_adoption_rejects_assignment_authorization_and_withdrawal_corruption(self) -> None:
+        fixture = read("adoption-synthetic-v1.json")
+        for mutation, reason in (
+            ("missing", "missing-or-duplicate"),
+            ("duplicate", "missing-or-duplicate"),
+            ("assignment", "changed-assignment"),
+            ("authorization", "authorization-evidence"),
+            ("transfer", "unauthorized-transfer"),
+            ("novelty", "novelty-without-transfer"),
+            ("withdrawal", "withdrawal-outcome-retention"),
+        ):
+            bad = copy.deepcopy(fixture)
+            if mutation == "missing":
+                bad["records"].pop()
+            elif mutation == "duplicate":
+                bad["records"][-1] = copy.deepcopy(bad["records"][0])
+            elif mutation == "assignment":
+                bad["records"][0]["assigned_offer"] = "secure-aggregate"
+            elif mutation == "authorization":
+                bad["records"][0]["authorization_evidence"] = None
+            elif mutation == "transfer":
+                bad["records"][3]["transferred"] = True
+            elif mutation == "novelty":
+                bad["records"][1]["novelty_validated"] = False
+            else:
+                bad["records"][4]["authorized"] = False
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, reason):
+                analyze(bad)
+        bad = copy.deepcopy(fixture)
+        bad["records"][0]["authorization_day"] = 91
+        with self.assertRaises(ValidationError):
+            analyze(bad)
+
+    def test_adoption_report_cannot_claim_real_outcomes_or_forge_counts(self) -> None:
+        report = build_report()
+        for field, value in (
+            ("study_status", "completed"),
+            ("recruitment_authorized", True),
+            ("observed_institutions", 6),
+            ("claimed_effect", 0.5),
+            ("claim_access_unlocked", True),
+        ):
+            bad = copy.deepcopy(report)
+            bad[field] = value
+            with self.subTest(field=field), self.assertRaises(ValidationError):
+                validate_report(bad)
+        bad = copy.deepcopy(report)
+        bad["synthetic_analysis"]["arms"][0]["primary_positive"] = 2
+        with self.assertRaisesRegex(ValueError, "analysis-record-mismatch"):
+            validate_report(bad)
 
     def test_report_schema_retains_unexecuted_study_boundaries(self) -> None:
         schema = read("report-schema-v1.json")["properties"]

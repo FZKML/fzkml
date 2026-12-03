@@ -86,6 +86,14 @@ def validate_adoption(plan: dict[str, Any]) -> None:
         plan["willingness_is_access"] is False and plan["benefit_claim_status"] == "hypothesis",
         "willingness-or-public-benefit-overclaim",
     )
+    require(
+        plan["review_readiness"] == "ready-for-review-not-approved"
+        and plan["authorization_outcome"] == "documented-scope-matched-authorization-by-day90"
+        and plan["review_protocol"] == "specifications/data_outcomes/adoption-protocol-v1.md"
+        and plan["synthetic_report_schema"]
+        == "specifications/data_outcomes/adoption-report-schema-v1.json",
+        "missing-adoption-review-protocol",
+    )
 
 
 def check_adoption_record(record: dict[str, Any]) -> None:

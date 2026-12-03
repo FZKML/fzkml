@@ -1,5 +1,5 @@
 {
-  "version": "adoption-1.0.0",
+  "version": "adoption-1.1.0",
   "status": "planned",
   "recruitment_authorized": false,
   "observations": [],
@@ -30,5 +30,10 @@
   ],
   "offer_review": "Each offer must specify actual versioned roles, views, costs, authorized release and supported guarantees. Do not promise unproved ZK/DP. Independent study/protocol/privacy and institutional approvals precede recruitment.",
   "sample_size": "pending-feasibility-and-power-analysis; no institutions recruited or hypothetical willingness counted",
-  "generative_data": "Novel generated-data utility and beneficiary outcomes require distinct validation; remain hypotheses."
+  "generative_data": "Novel generated-data utility and beneficiary outcomes require distinct validation; remain hypotheses.",
+  "review_readiness": "ready-for-review-not-approved",
+  "authorization_outcome": "documented-scope-matched-authorization-by-day90",
+  "review_protocol": "specifications/data_outcomes/adoption-protocol-v1.md",
+  "review_protocol_sha256": "d7fa38b020f68510b23f833bd72d41e2f8623922573d98a34631d2f4672896c0",
+  "synthetic_report_schema": "specifications/data_outcomes/adoption-report-schema-v1.json"
 }

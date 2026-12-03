@@ -35,7 +35,8 @@
       ],
       "required_tests": [
         "test_memory_strategies_bind_one_statement",
-        "test_checkpoint_replay_context_and_truncation"
+        "test_checkpoint_replay_context_and_truncation",
+        "test_checkpoint_resume_matches_uninterrupted_reference"
       ]
     },
     {
@@ -104,7 +105,8 @@
         "ZK-finalization-and-availability-implementation"
       ],
       "required_tests": [
-        "test_certificate_state_roster_weights_and_availability"
+        "test_certificate_state_roster_weights_and_availability",
+        "test_certificate_preserves_history_and_public_scope"
       ]
     },
     {
