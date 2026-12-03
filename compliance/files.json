@@ -6019,6 +6019,69 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "python/fzkml_math/cost_accounting.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/s02_pipeline_unit_cost.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_cost_accounting.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/fixture-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/run-01.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/run-02.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
