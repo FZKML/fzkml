@@ -14,6 +14,7 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 from typing import Any
 
@@ -24,6 +25,10 @@ from .validate import MAX_FILE, ROOT, Invalid, bounded_file, load, public_tree, 
 
 FIXTURE = ROOT / "ci/fixtures/evidence-gates-v1.json"
 SCHEMA = ROOT / "specs/ci/evidence-run-v1.schema.json"
+S02_REPLAY_FIXTURE = ROOT / "tests/vectors/synthetic/snapshot-stream-replay-v1.json"
+S02_REPLAY_SCHEMA = ROOT / "schemas/s02-snapshot-replay-result-1.0.0.json"
+S02_REPLAY_FIXTURE_SHA = "2a887e567df73eee306b7c82870b83942285de81a3fde2361135c6bfed679d29"
+S02_REPLAY_LOGICAL_DIGEST = "18103b0de5796082e202387d08dac460563863396cded0c3eb84e5b1fcafbec9"
 DOC = dict[str, Any]
 WINDOW = 5
 
@@ -470,6 +475,89 @@ def validate_report(report: DOC) -> None:
     require(all(row["expected"] == row["observed"] for row in rows), "unexpected-gate-outcome")
 
 
+def run_s02_replay(fixture: Path, output: Path, source: DOC) -> tuple[int, DOC]:
+    try:
+        process = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts/replay_s02_snapshot.py"),
+                "--fixture",
+                str(fixture),
+                "--output",
+                str(output),
+            ],
+            cwd=ROOT,
+            env=dict(os.environ, PYTHONPATH=f"{ROOT}{os.pathsep}{ROOT / 'src'}"),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise Invalid("s02-lineage-replay-timeout") from error
+    require(process.returncode in {0, 1}, "s02-lineage-replay-process")
+    report: DOC = load(output)
+    require(
+        Draft202012Validator(load(S02_REPLAY_SCHEMA)).is_valid(report), "s02-lineage-replay-schema"
+    )
+    require(report["source"] == source, "s02-lineage-replay-source")
+    require(report["fixture"]["sha256"] == sha(bounded_file(fixture)), "s02-lineage-replay-fixture")
+    return process.returncode, report
+
+
+def s02_lineage_replay(mutate_source: bool) -> tuple[DOC, dict[str, DOC]]:
+    require(
+        sha(bounded_file(S02_REPLAY_FIXTURE)) == S02_REPLAY_FIXTURE_SHA, "s02-lineage-fixture-pin"
+    )
+    fixture: DOC = load(S02_REPLAY_FIXTURE)
+    commit, ref = subprocess.check_output(
+        ["git", "rev-parse", "HEAD", "--abbrev-ref", "HEAD"], cwd=ROOT, text=True
+    ).splitlines()
+    source = {
+        "commit": commit,
+        "ref": ref,
+        "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)),
+    }
+    with TemporaryDirectory(prefix="fzkml-ci22-") as directory:
+        scratch = Path(directory)
+        mutated = copy.deepcopy(fixture)
+        mutated["initial"]["parts"][0]["rows"][0]["value"] += 1
+        changed_row = scratch / "changed-row.json"
+        changed_row.write_bytes(canonical(mutated))
+
+        code, positive = run_s02_replay(
+            changed_row if mutate_source else S02_REPLAY_FIXTURE, scratch / "replay.json", source
+        )
+        require(code == 0 and positive["status"] == "passed", "s02-lineage-expected-passed")
+        require(
+            positive["fixture"]["path"] == S02_REPLAY_FIXTURE.relative_to(ROOT).as_posix()
+            and positive["logical_replay_digest"] == S02_REPLAY_LOGICAL_DIGEST
+            and positive["outcomes"] == [case["expected"] for case in fixture["cases"]]
+            and not positive["failures"],
+            "s02-lineage-golden-outcomes",
+        )
+
+        mutated = copy.deepcopy(fixture)
+        mutated["initial"]["parts"][0]["rows"][0]["unit"] = "mm"
+        changed_unit = scratch / "changed-unit.json"
+        changed_unit.write_bytes(canonical(mutated))
+        rejections = {}
+        for case, path, reason in (
+            ("changed-row", changed_row, "partition-content-or-canonical-order"),
+            ("changed-unit", changed_unit, "row-unit-or-split"),
+        ):
+            code, result = run_s02_replay(path, scratch / f"{case}-result.json", source)
+            require(
+                code == 1
+                and result["status"] == "failed"
+                and result["logical_replay_digest"] is None
+                and not result["outcomes"]
+                and result["failures"] == [{"kind": "ValueError", "message": reason}],
+                f"s02-lineage-unexpected-{case}-result",
+            )
+            rejections[case] = result
+    return positive, rejections
+
+
 def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     fixture: DOC = load(FIXTURE)
     require(fixture["version"] == "ci-evidence-fixture-v1", "unknown-fixture")
@@ -604,6 +692,11 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     tampered = copy.deepcopy(data)
     tampered["rows"][0]["value"] += 1
     reject(117, "changed-snapshot", "source-digest", lambda: Lineage(tampered))
+
+    replay, rejections = s02_lineage_replay(mutation == "lineage-source")
+    gate(117, "s02-snapshot-stream-replay", "completed", "completed", replay)
+    for case, result in rejections.items():
+        gate(117, f"s02-{case}", "rejected", "rejected", result)
 
     release = fixture["release"]
     licenses = set(load(ROOT / "compliance/files.json")["approved_licenses"])
@@ -802,7 +895,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--mutation", choices=("benchmark-scope",))
+    parser.add_argument("--mutation", choices=("benchmark-scope", "lineage-source"))
     args = parser.parse_args()
     try:
         report, page = build(args.binary.resolve(), args.mutation)
