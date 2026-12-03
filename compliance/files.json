@@ -5983,6 +5983,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "tests/test_s02_compression_trajectory.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic conformance tests.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
