@@ -5984,6 +5984,105 @@
       ],
       "notice_files": []
     },
+    "scripts/reproduce_s02_reconciliation.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML reference reconciliation developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-reconciliation/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML reference reconciliation developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-reconciliation/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML bounded reference evidence developed with Codex assistance; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-reconciliation/EVIDENCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML bounded reference evidence developed with Codex assistance; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/cost_accounting.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/s02_pipeline_unit_cost.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_cost_accounting.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/fixture-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/run-01.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-pipeline-unit-cost/run-02.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_s02_observer_outcomes.py": {
       "license": "Apache-2.0",
       "origin": "original",
