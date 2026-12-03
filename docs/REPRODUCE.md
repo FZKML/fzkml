@@ -7,12 +7,14 @@ Python packages and uv use lockfiles with artifact hashes, Rust uses Cargo.lock.
 No immutable container image is claimed. Setup uses the same reviewed action SHAs
 and bootstrap as `.github/workflows/cpu.yml`.
 
-Run `./scripts/reproduce --contract-only` for an isolated archive export, new
+Run `./scripts/reproduce --contract-only` for an isolated source checkout, new
 virtual environments and hash-locked package install. It regenerates and verifies
 CI-04 semantic summaries/reports using the synthetic reference fixture. This is
 metadata pipeline reproduction only. Run `./scripts/reproduce --full` for the
 reference proof gate; missing backend/authorized input returns UNREPRODUCIBLE
-and a nonzero exit. Currently full reproduction is unavailable. Large datasets
+and a nonzero exit. The reviewed public-arithmetic adapter is now available;
+full mode covers that bounded reference, not a private/protected deployment.
+Large datasets
 and weights stay outside git. No third-party model or dataset is required by the
 contract fixture. Later external inputs need version, digest, retrieval URL,
 license/authorization and preprocessing instructions in the shared result plus
@@ -37,11 +39,22 @@ gh release download vX.Y.Z --repo FZKML/fzkml --dir release-bundle
 ./scripts/release-evidence verify release-bundle --tag vX.Y.Z --commit EXPECTED_40_HEX_SHA
 ```
 
-The command constrains GitHub repository, signer workflow, source SHA/ref and hosted
-runner identity using `gh attestation verify`, then checks inventory digests and
-result provenance. It verifies the manifest and library attestations separately.
+The command first checks the allowed file set, inventory digests, publication
+status and declared result/manifest source binding. It then requires real
+attestations for the manifest and library separately, constraining GitHub
+repository, signer workflow, independently expected source SHA/ref and hosted
+runner identity using `gh attestation verify`. A consumer can run verification
+locally once the hosted release job has produced signed artifacts; this does not
+require running the consumer inside the release environment.
 Failure to retrieve attestations is failure; a local digest-only check cannot label
 the release verified. See the [GitHub verifier manual](https://cli.github.com/manual/gh_attestation_verify).
+
+The [integration audit](CI-INTEGRATION-AUDIT.md) exercises local synthetic byte
+fixtures, source substitution and missing-artifact rejection. Those fixtures use
+dummy artifacts and made-up result metadata, not a genuine or approved release.
+Actual hosted attestation generation, publication authorization and independent
+verification of a signed release remain pending; no tag/release is created by
+the audit.
 
 Keep tagged release evidence indefinitely at the manifest's release URL. Mirror
 the exact bundle and attestations before deleting/moving assets; record replacement

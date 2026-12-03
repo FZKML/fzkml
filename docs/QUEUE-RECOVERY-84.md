@@ -129,6 +129,10 @@ folder. New keys, proofs and timings will differ. Shallow clones need
 `git fetch --no-tags --depth=2 origin 8eeb3ed371f7dd34df1fb02731c74c741cf3a393`
 for the immutable provenance checks.
 
+The validator checks the archived lockfile and validator code against their
+recorded Git blobs. It binds the stored proof bundle to that lockfile digest
+and re-verifies the proofs with the current native verifier.
+
 Failed/incomplete attempts remain failed in the incremental journal; schema
 validity is not an independent scientific review or publication approval.
 

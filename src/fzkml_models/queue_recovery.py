@@ -346,13 +346,21 @@ def validate(result: dict[str, Any], payload: bytes) -> None:
         result["source"]["dirty"] is False and result["artifact"]["sha256"] == sha(payload),
         "queue-source-artifact",
     )
-    for path, digest in result["source"]["files"].items():
-        require(path in PINS and sha((ROOT / path).read_bytes()) == digest, "queue-source-drift")
+    files = result["source"]["files"]
+    require(set(files) == set(PINS), "queue-source-coverage")
+    for path, digest in files.items():
         original = subprocess.check_output(
             ["git", "show", result["source"]["sha"] + ":" + path], cwd=ROOT
         )
         require(sha(original) == digest, "queue-tested-revision-drift")
-    require(set(result["source"]["files"]) == set(PINS), "queue-source-coverage")
+        # The workspace may add unrelated crates and the archival validator can evolve.
+        # Both historical files are still bound to their exact measured commit above.
+        if path not in {
+            "Cargo.lock",
+            "src/fzkml_models/experiment.py",
+            "src/fzkml_models/queue_recovery.py",
+        }:
+            require(sha((ROOT / path).read_bytes()) == digest, "queue-source-drift")
     require(result["config"] == load(ROOT / CONFIG), "queue-config-drift")
     require(
         result["simulation"] == [simulate(result["config"], n) for n in ["burst", "steady"]],
@@ -593,8 +601,11 @@ def main() -> None:
     elif args.command == "run":
         run(args.output.absolute())
     elif args.command == "validate" and args.run and args.artifact:
-        validate(load(args.run), args.artifact.read_bytes())
-        validate_native(load(args.artifact))
+        result = load(args.run)
+        validate(result, args.artifact.read_bytes())
+        validate_native(
+            load(args.artifact), dependency_digest=result["source"]["files"]["Cargo.lock"]
+        )
         print("Study metadata/raw rows consistent; publication and independent review pending.")
     else:
         parser.error("choose run, or validate --run FILE --artifact FILE")

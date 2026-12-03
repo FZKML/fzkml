@@ -19,6 +19,10 @@ class QueueRecoveryTests(unittest.TestCase):
         completed = load(base / "attempt-02/run.json")
         qr.validate(completed, (base / "attempt-02/proof-bundle.json").read_bytes())
         self.assertEqual(completed["source"]["sha"], "8eeb3ed371f7dd34df1fb02731c74c741cf3a393")
+        wrong_lock = copy.deepcopy(completed)
+        wrong_lock["source"]["files"]["Cargo.lock"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "queue-tested-revision-drift"):
+            qr.validate(wrong_lock, (base / "attempt-02/proof-bundle.json").read_bytes())
         failed = load(base / "attempt-01/run.json")
         self.assertEqual(failed["status"], "failed")
         self.assertEqual(failed["failure"], "Invalid: queue-recovery-schema")
