@@ -44,6 +44,11 @@ class ClaimReportTests(unittest.TestCase):
             if e["execution"]:
                 check = cr.receipt_check(e)
                 self.assertEqual(check["status"], "verified-historical-test")
+                self.assertEqual(check["configuration"]["runner_image_revision"], "20261116.133.1")
+                self.assertEqual(
+                    check["data_provenance"]["checkout"], check["actual_checkout_commit"]
+                )
+                self.assertEqual(check["data_provenance"]["sha256"], e["sha256"])
                 ref = cr.resolve(e["path"], e["sha256"], e["source_commit"])
                 self.assertEqual(ref["availability"], "available")
                 self.assertIn(e["source_commit"], ref["url"])

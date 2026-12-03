@@ -19,5 +19,22 @@
     "test_singular_support_is_not_zero_cost",
     "test_source_inverse_inclusion_example",
     "test_resource_coverage_and_no_amplification"
-  ]
+  ],
+  "configuration": {
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "runner_image": "ubuntu-24.04",
+    "runner_image_revision": "20261116.133.1",
+    "python": "3.11.14",
+    "rust": "1.85.1",
+    "job_timeout_minutes": 20,
+    "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v"
+  },
+  "data_provenance": {
+    "kind": "public synthetic and analytic test inputs",
+    "path": "tests/test_transcript_privacy.py",
+    "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+    "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
+    "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module."
+  }
 }

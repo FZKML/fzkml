@@ -125,12 +125,20 @@ def receipt_check(entry: dict[str, Any]) -> dict[str, Any]:
         and entry["sha256"] == receipt["artifact_sha256"]
     )
     actual = resolve(entry["path"], entry["sha256"], receipt["actual_checkout_commit"])
+    provenance = receipt["data_provenance"]
+    verified = (
+        matched
+        and actual["availability"] == "available"
+        and provenance["checkout"] == receipt["actual_checkout_commit"]
+        and provenance["path"] == path
+        and provenance["sha256"] == entry["sha256"]
+    )
     return {
-        "status": "verified-historical-test"
-        if matched and actual["availability"] == "available"
-        else "unverified-receipt",
+        "status": "verified-historical-test" if verified else "unverified-receipt",
         "job_url": receipt["job_url"] if matched else None,
         "actual_checkout_commit": receipt["actual_checkout_commit"] if matched else None,
+        "configuration": receipt["configuration"] if verified else None,
+        "data_provenance": provenance if verified else None,
     }
 
 
@@ -308,6 +316,9 @@ def markdown(report: dict[str, Any]) -> str:
             ref = entry.get("artifact_ref")
             label = entry["id"]
             link = f"[{label}]({ref['url']})" if ref and ref["url"] else label
+            receipt = entry.get("receipt_check")
+            if receipt and receipt["status"] == "verified-historical-test":
+                link += f" ([hosted job]({receipt['job_url']}))"
             evidence.append(f"{link}: {entry['execution_status']} / {entry['availability']}")
         lines.append(
             "| "
@@ -356,8 +367,16 @@ def markdown(report: dict[str, Any]) -> str:
 def preview(report: dict[str, Any]) -> str:
     # Keep CI-25's row renderer unchanged. Add readable scoped/pinned links above it.
     base = render_portal(portal_rows(report), SNAPSHOT, [])
+    receipt = report["receipt_observation"]
+    config = receipt["configuration"]
     table = [
-        "<p>Metadata-only #108 preview using CI-25 rows. No experiment is rerun here.</p>",
+        "<p>Historical evidence preview using CI-25. Experiments remain explicitly unrun.</p>",
+        "<p>Recorded analytic and synthetic tests ran in "
+        f'<a href="{html.escape(receipt["job_url"])}">CPU validation</a> '
+        f"on {html.escape(config['runner_image'])} image "
+        f"{html.escape(config['runner_image_revision'])} "
+        f"with Python {html.escape(config['python'])}. See report.json for the "
+        "tested checkout, input provenance and reproduction command.</p>",
         "<table><caption>Claim evidence</caption><tr><th>Claim</th><th>Status / experiment</th>"
         "<th>Tested commit</th><th>Evidence</th><th>Scope</th><th>Independent review</th></tr>",
     ]
