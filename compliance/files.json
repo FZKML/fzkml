@@ -6010,6 +6010,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-observer-privacy/evidence-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic conformance evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

@@ -1,0 +1,282 @@
+{
+  "version": "s02-assurance-evidence-1.0.0",
+  "records": [
+    {
+      "issue": 54,
+      "statement": "The clean fixed-slot integer vector has tight L1 bounds 24 and 48 for zero-slot add/remove and replacement.",
+      "assumptions": [
+        "4 public slots, 2 coordinates, unit weights, denominator 4",
+        "Clip coordinates to \u00b148, then round ties toward positive infinity",
+        "One record occupies one slot"
+      ],
+      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
+      "inputs": {
+        "rows": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "replacement_extremes": [
+          [
+            48,
+            48
+          ],
+          [
+            -48,
+            -48
+          ]
+        ],
+        "negative_tie": -6
+      },
+      "expected": {
+        "maxima": [
+          24,
+          48
+        ],
+        "negative_tie_result": -1
+      },
+      "observed": {
+        "extremizers": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            -12,
+            -12
+          ]
+        ],
+        "negative_tie_result": -1,
+        "rne_mutant": -2,
+        "private_denominator_change": 48,
+        "naive_private_bound": 24,
+        "negative_int32_min": "rejected",
+        "early_modulo_mutant": 1,
+        "correct_centered_result": 2
+      },
+      "limitations": [
+        "Private cohort/weights, joins, hidden state, clipping changes and person-level multiplicity need separate domain and sensitivity analysis."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/70",
+        "https://github.com/FZKML/fzkml/pull/124"
+      ]
+    },
+    {
+      "issue": 55,
+      "statement": "For ideal independent ranks the folded vector law has conditional output-only \u03b5=\u0394 ln(b/a), \u03b4=0.",
+      "assumptions": [
+        "Fixed public odd modulus; admitted integer query",
+        "Unbiased secret rank draws, independent coordinates"
+      ],
+      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
+      "inputs": {
+        "numerator": 1,
+        "denominator": 2,
+        "modulus": 5,
+        "clean_outputs": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "independent_rank_weights": [
+          16,
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "expected": {
+        "unit_shift_max_ratio_upper_bound": "2",
+        "delta_at_ratio_2": "0",
+        "joint_support_size": 25
+      },
+      "observed": {
+        "unit_shift_max_ratio": "11/6",
+        "delta_at_ratio_2_both_directions": "0",
+        "joint_support_size": 25,
+        "both_laws_equal_independent_rank_counts": true
+      },
+      "limitations": [
+        "No assertion about entropy implementation, capped rank draws, distributed sampling or operational outputs."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/70",
+        "https://github.com/FZKML/fzkml/pull/161",
+        "https://proceedings.neurips.cc/paper/2020/file/b53b3a3d6ab90ce0268229151c9bde11-Supplemental.pdf"
+      ]
+    },
+    {
+      "issue": 56,
+      "statement": "Conditioning on secret noise and reusing noise can break the one-shot output privacy argument.",
+      "assumptions": [
+        "Same folded law as #55",
+        "Selective retry keeps noise only when centered value is nonnegative"
+      ],
+      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
+      "inputs": {
+        "clean_shift": 1,
+        "test_ratio_threshold": 2,
+        "reuse_second_release_shift": [
+          1,
+          0
+        ]
+      },
+      "expected": {
+        "one_shot_public_transform_delta": "0",
+        "conditioned_event_mass_lower_bound": "11/21",
+        "reused_noise_delta": "1"
+      },
+      "observed": {
+        "one_shot_public_transform_delta": "0",
+        "selective_retry_delta": "11/21",
+        "reused_noise_delta_at_ratio_4": "1",
+        "half_probability_zero_fallback_mass_at_zero": "21/31",
+        "noise_dependent_inclusion": "rejected",
+        "reused_entropy_instance": "rejected"
+      },
+      "limitations": [
+        "Fresh labels do not establish honest hidden entropy. Distributed thresholds and continuous half-normal geometry retain their separate contracts."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/73",
+        "https://github.com/FZKML/fzkml/pull/161"
+      ]
+    },
+    {
+      "issue": 57,
+      "statement": "Charge every fresh admitted application, list exact cached redelivery as post-processing, and stop after an unclassified failure.",
+      "assumptions": [
+        "One serialized trusted process; one public observer",
+        "Fresh journal and exactly two fresh applications",
+        "No amplification"
+      ],
+      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
+      "inputs": {
+        "deterministic_noise_residues": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "release_limit": 2,
+        "failure_mutation": "first sample raises OSError"
+      },
+      "expected": {
+        "charged_applications": 2,
+        "epsilon_upper": "48",
+        "delta": "0",
+        "identical_retry_cost": "0"
+      },
+      "observed": {
+        "vectors": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -1
+          ]
+        ],
+        "inventory": [
+          "accounted-release",
+          "post-processing",
+          "accounted-release"
+        ],
+        "epsilon_upper": "48",
+        "delta": "0",
+        "budget_exhaustion": "blocked",
+        "failure_charge": "24",
+        "failure_transcript": "explicitly-unprotected and stopped"
+      },
+      "limitations": [
+        "Counterexample tape supplies no real privacy. Journal is an execution inventory; timing, errors and transport are outside the conditional output theorem. Executor cache is volatile."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/73",
+        "https://github.com/FZKML/fzkml/pull/161"
+      ]
+    },
+    {
+      "issue": 58,
+      "statement": "Equal marginal Gaussian variances do not determine joint or coalition separation.",
+      "assumptions": [
+        "Fixed continuous Gaussian covariance, same across neighboring datasets, no additional shares"
+      ],
+      "tested_sha": "0557f80ce1833188c9c01d6c0dfec31b99865bcf",
+      "command": "PYTHONPATH=tests:src:. python -m unittest -v test_transcript_privacy.GeometryTests.test_correlation_direction_matters",
+      "inputs": {
+        "covariance": [
+          [
+            1,
+            "1/2"
+          ],
+          [
+            "1/2",
+            1
+          ]
+        ],
+        "mean_shift": [
+          1,
+          -1
+        ]
+      },
+      "expected": {
+        "marginal_squared": [
+          1,
+          1
+        ],
+        "joint_squared": 4,
+        "coalition_residual_variance": "3/4"
+      },
+      "observed": {
+        "separate_preexisting_check": true,
+        "marginal_squared": [
+          1,
+          1
+        ],
+        "joint_squared": 4,
+        "coalition_residual_variance": "3/4"
+      },
+      "limitations": [
+        "Historical analytic fixture. This branch does not rerun the separate coalition test or reclassify a discrete mechanism using covariance."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/blob/0557f80ce1833188c9c01d6c0dfec31b99865bcf/tests/test_transcript_privacy.py",
+        "https://github.com/FZKML/fzkml/pull/170"
+      ]
+    }
+  ]
+}
