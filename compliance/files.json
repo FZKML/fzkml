@@ -5992,6 +5992,42 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "src/fzkml_models/reproduction.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/reproduce-models": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/MODEL-CERTIFICATE-FOLLOWUP.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/model-certificate-followup.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering evidence summary and digest inventory from the retained local public-synthetic model runs. Raw scientific candidates remain local; contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
