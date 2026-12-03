@@ -3741,6 +3741,42 @@
       ],
       "notice_files": []
     },
+    "experiments/m5_s03_families/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_families/fixture-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_families/observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Raw original synthetic CPU observation; captured from the declared clean source.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_families/run.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m0/capabilities.json": {
       "license": "Apache-2.0",
       "origin": "original",
