@@ -1,0 +1,102 @@
+{
+  "assessment": {
+    "certificate_availability": "available",
+    "connected": true,
+    "global_consistency": "ledger-selected",
+    "liveness": "observed-complete",
+    "local_validity": "valid",
+    "reason": "selected-under-trusted-single-writer-assumption"
+  },
+  "certificate_ids": [
+    "e72fa3436ccdef92f11c1dab7808fd820b4b00b7d6c83e3ea9f2f4fed15ee3e7",
+    "4b94879301479c71dfeeeec5c425a172325d7c8f82b0f244e395d33a598e632c"
+  ],
+  "evidence_kind": "ideal-oracle-reference",
+  "execution_mode": "reference-only",
+  "limitations": [
+    "Ideal verifier membership only",
+    "In-memory trusted selection only",
+    "No durable authority, deployment privacy or liveness guarantee"
+  ],
+  "proof_verified": false,
+  "source_commit": "859c3128538d2070067ff536b68bffa18b9be147",
+  "source_dirty": false,
+  "state_roots": [
+    "a291d0a332c357bd5e71fc7eb5ce0223e0fc4e09a097bd1679f2adfc03982fef",
+    "d36df297b35b06515b269c9c8c14c22f240436aa5bf388fb45448ea2adaa3a1a",
+    "53d4756719372af6fdc03e1e51dcd68dbf566a3bdcc9bb89abf19a2715df3667"
+  ],
+  "states": [
+    {
+      "key_epoch": 0,
+      "model": [
+        8,
+        4
+      ],
+      "model_version": 0,
+      "optimizer": [],
+      "phase": "ready",
+      "policy_digest": "135967a15affc24bc6544fa8b30c605d17fb13c0839292dfdd91a06b229c0bdb",
+      "relation_digest": "0d0633b6a15ad1340fc034a06c6100f6f9936b41fc0ba4b7940a970b403c9771",
+      "release_ids": [],
+      "release_ledger_digest": "88a003daf70c31fe58fa09ac9ad32187ccf3d6fd4f441631ca9e172c68c834ed",
+      "roster": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "sequence": 0,
+      "sid": "synthetic"
+    },
+    {
+      "key_epoch": 0,
+      "model": [
+        6,
+        5
+      ],
+      "model_version": 1,
+      "optimizer": [],
+      "phase": "released",
+      "policy_digest": "135967a15affc24bc6544fa8b30c605d17fb13c0839292dfdd91a06b229c0bdb",
+      "relation_digest": "0d0633b6a15ad1340fc034a06c6100f6f9936b41fc0ba4b7940a970b403c9771",
+      "release_ids": [
+        "step1"
+      ],
+      "release_ledger_digest": "01829aff90cc1b565b14dab3177405f9c611903c76fa162b4d25b365d0a7f4a4",
+      "roster": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "sequence": 1,
+      "sid": "synthetic"
+    },
+    {
+      "key_epoch": 0,
+      "model": [
+        5,
+        5
+      ],
+      "model_version": 2,
+      "optimizer": [],
+      "phase": "released",
+      "policy_digest": "135967a15affc24bc6544fa8b30c605d17fb13c0839292dfdd91a06b229c0bdb",
+      "relation_digest": "0d0633b6a15ad1340fc034a06c6100f6f9936b41fc0ba4b7940a970b403c9771",
+      "release_ids": [
+        "step1",
+        "step2"
+      ],
+      "release_ledger_digest": "b00af10ddd24e0b51fc6bb4dd0c0299576252a1c68284163b5d9a1d5c077e90e",
+      "roster": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "sequence": 2,
+      "sid": "synthetic"
+    }
+  ]
+}

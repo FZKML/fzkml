@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0",
+  "scope": "Two inspected engineering configurations, not an exhaustive backend inventory or family-level assurance promotion. Execution receipts do not establish security or independent review.",
+  "configurations": [
+    {
+      "id": "private-fixed16-v2",
+      "source_commit": "9af2c3d46af36e29766e24596b51c54a2fdcc3ba",
+      "execution_mode": "proof-backed",
+      "family": "linear-regression",
+      "assurance_mode": "full-training-proof",
+      "supported_function": "Three-client scalar fixed16 SGD step and rounded weighted full-state aggregate; fzknum-1.0.0 / fzk-private-2.0.0",
+      "payload_type": "full-state",
+      "evidence_scope": [
+        "Only the declared bounded one-step relation, local synthetic CPU execution",
+        "Actual fresh proof verification; bounded constraint and independent-oracle conformance",
+        "Public parent value, counts and output; one prover receives all witnesses"
+      ],
+      "unsupported": [
+        "General models or multi-step training theorem",
+        "Aggregate/privacy/DP/data authenticity/participation guarantees",
+        "Production setup and independent cryptographic review"
+      ],
+      "unproved_steps": {
+        "preprocessing": "Identity configuration pinned; real record preparation/authenticity unproved",
+        "feature_extraction": "Only declared scalar integer feature; external feature provenance unproved",
+        "optimization": "One stateless SGD step only; other optimizers and full trajectories unsupported",
+        "randomness": "Fresh OS entropy and local setup implementation; secrecy/independence and ceremony trust remain assumptions",
+        "lineage": "Trusted caller genesis and in-memory native chain; durable authority/deployment integration unproved"
+      },
+      "source_files": [
+        {
+          "path": "specs/numeric-contract-v1.json",
+          "sha256": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+          "url": "https://github.com/FZKML/fzkml/blob/9af2c3d46af36e29766e24596b51c54a2fdcc3ba/specs/numeric-contract-v1.json"
+        },
+        {
+          "path": "specs/private-transition-v2.json",
+          "sha256": "820850561fb327bd6c267ca5fc1c31078a20e05ed8b32b77c6775161572a9cd3",
+          "url": "https://github.com/FZKML/fzkml/blob/9af2c3d46af36e29766e24596b51c54a2fdcc3ba/specs/private-transition-v2.json"
+        },
+        {
+          "path": "assets/public/numeric-v1.json",
+          "sha256": "454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8",
+          "url": "https://github.com/FZKML/fzkml/blob/9af2c3d46af36e29766e24596b51c54a2fdcc3ba/assets/public/numeric-v1.json"
+        },
+        {
+          "path": "scripts/private_conformance.py",
+          "sha256": "a16e1350a928e60ee12ceb436714e72ba05c5626e37fb87c05f52a7469605187",
+          "url": "https://github.com/FZKML/fzkml/blob/9af2c3d46af36e29766e24596b51c54a2fdcc3ba/scripts/private_conformance.py"
+        },
+        {
+          "path": "crates/fzkml-core/src/private.rs",
+          "sha256": "3c6e318c547e451f10258d4607f30ffbdcff5b1b3e973a29c5f22318fae252c0",
+          "url": "https://github.com/FZKML/fzkml/blob/9af2c3d46af36e29766e24596b51c54a2fdcc3ba/crates/fzkml-core/src/private.rs"
+        }
+      ],
+      "observation": {
+        "path": "specifications/conformance/proof-observation-v1.json",
+        "sha256": "ba6295b9a47ae47da34b8dc32ddf22889499dcd44323d063e2fc7cc73bf21629"
+      }
+    },
+    {
+      "id": "history-ideal-reference-v1",
+      "source_commit": "859c3128538d2070067ff536b68bffa18b9be147",
+      "execution_mode": "reference-only",
+      "family": "linear-regression",
+      "assurance_mode": "certified-history",
+      "supported_function": "Complete-public-state connected path validation with fixed four-client roster, ideal membership verifier and optional trusted in-memory selection",
+      "payload_type": "full-state",
+      "evidence_scope": [
+        "Reference validation only; no certified-history cryptographic proof",
+        "Two-step ordinary path, disconnected/fork/withholding counterexamples",
+        "State hashes bind public fields; no witness hiding"
+      ],
+      "unsupported": [
+        "Genuine verifier adapter for this profile",
+        "Durable/rollback-resistant selection and consensus",
+        "Guaranteed certificate delivery or liveness"
+      ],
+      "unproved_steps": {
+        "preprocessing": "Policy digest only; actual preparation not checked",
+        "feature_extraction": "Two-component synthetic state; feature pipeline not executed",
+        "optimization": "Model values supplied to ideal oracle; actual training not proved",
+        "randomness": "No proof setup or private sampler executed",
+        "lineage": "Exact public parent roots and order checked; unique history depends on trusted volatile ledger"
+      },
+      "source_files": [
+        {
+          "path": "src/fzkml_protocol/histories.py",
+          "sha256": "8f4ec592fa636c6159ce3fdf33f91bf6ddee3a9f2888e7d9facf17e393613a80",
+          "url": "https://github.com/FZKML/fzkml/blob/859c3128538d2070067ff536b68bffa18b9be147/src/fzkml_protocol/histories.py"
+        },
+        {
+          "path": "src/fzkml_protocol/experiments.py",
+          "sha256": "4bee31887fcd6a8836751891367eb0888a2d0ec4492642593b61e051754310d7",
+          "url": "https://github.com/FZKML/fzkml/blob/859c3128538d2070067ff536b68bffa18b9be147/src/fzkml_protocol/experiments.py"
+        },
+        {
+          "path": "specs/protocol/HISTORIES.md",
+          "sha256": "07bb68bb616b931364fec5793e84f00350dccd81d8194f794561a02501eceb08",
+          "url": "https://github.com/FZKML/fzkml/blob/859c3128538d2070067ff536b68bffa18b9be147/specs/protocol/HISTORIES.md"
+        },
+        {
+          "path": "experiments/protocol/observations.json",
+          "sha256": "2579632f6bb50e156940c194d89a9715abcc2464456142813876cbbce54bb4c6",
+          "url": "https://github.com/FZKML/fzkml/blob/859c3128538d2070067ff536b68bffa18b9be147/experiments/protocol/observations.json"
+        }
+      ],
+      "observation": {
+        "path": "specifications/conformance/history-observation-v1.json",
+        "sha256": "91253a078a6a3e52803ce52aef4da4f3b657dd21e012b927aedf4597a890653f"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "evidence_kind": "actual-proof-run",
+  "execution_mode": "proof-backed",
+  "focused_boundaries": {
+    "big_endian_weight_rejected_by_oracle_and_native": true,
+    "ffi_torch_run": false,
+    "invalid_floats_rejected": 5,
+    "quantized": [
+      -32,
+      32,
+      0,
+      0,
+      2
+    ]
+  },
+  "limitations": [
+    "Local synthetic run; single-run times are diagnostic only",
+    "Private audit is constraint satisfaction, not 293 generated proofs",
+    "Actual proof/key bytes are not retained by this CLI; reproduce with fresh setup",
+    "No independent review, production ceremony, deployment privacy or general model assurance"
+  ],
+  "native_conformance": {
+    "accepted": 293,
+    "build": "target/release/fzkml-contract",
+    "contract_version": "fzknum-1.0.0",
+    "fixture_version": "numeric-v1",
+    "rejected": 11,
+    "rounding_cases": 1040
+  },
+  "private_conformance": {
+    "all_satisfied": true,
+    "cases": 293,
+    "constraints": 196140,
+    "contract_version": "fzk-private-2.0.0",
+    "fixture_sha256": "454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8",
+    "fixture_version": "numeric-v1",
+    "limitation": "Bounded public cases compare this circuit with the Python Fraction oracle; they do not establish cryptographic soundness or security.",
+    "public_field_count": 102,
+    "random_cases": 32,
+    "random_seed": 20261126
+  },
+  "proof_verified": true,
+  "rust_release_tests": {
+    "log_sha256": "d63351f7a2163856542c78a0f5ab763b851d40251419bb5628330fb03e3a965b",
+    "passed": 19
+  },
+  "smoke": {
+    "constraints": 196140,
+    "contract_version": "fzk-private-2.0.0",
+    "cross_round_replay_rejected": true,
+    "envelope_bytes": 652,
+    "fresh_allowed_proof_verified": true,
+    "fuzz_cases": 32,
+    "key_id": "0d3d465cb96356fb78261398187b00001d9481d52fb51583326439818c0962a3",
+    "numeric_contract": "fzknum-1.0.0",
+    "output": 9,
+    "parameters_id": "32bade8c2f0816c44fa6588187a3292a61562d192dd1d0a80c5e12f5ac77fc40",
+    "proof_bytes": 128,
+    "proving_seconds": 2.45500825,
+    "public_field_count": 102,
+    "replay_rejected": true,
+    "second_proving_seconds": 2.415693833,
+    "second_verification_seconds": 0.001378084,
+    "setup_seconds": 6.216873875,
+    "stale_parent_rejected": true,
+    "statement_digest": "5be841637ac03e57665a3eb4518b14a5dd0dbcb58aac56fa55573bbbbc53438f",
+    "substitutions_rejected": 18,
+    "two_transition_chain_verified": true,
+    "validation_seconds": 4.891660208,
+    "verification_seconds": 0.00137275,
+    "verified": true,
+    "witness_seconds": 2.7125e-05,
+    "wrong_expected_rejected": true
+  },
+  "source_commit": "9af2c3d46af36e29766e24596b51c54a2fdcc3ba",
+  "source_dirty": false
+}
