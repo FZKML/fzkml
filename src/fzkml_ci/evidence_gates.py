@@ -345,6 +345,32 @@ def numeric_trace(seed: int, config: DOC, bad: bool = False) -> tuple[bytes, lis
     return batch, local, rne(sum(n * v for n, v in zip(counts, local, strict=True)), sum(counts))
 
 
+def outcome_evaluation(heldout: list[DOC]) -> DOC:
+    rule = "fixed16-rne-absolute-error-v1"
+    return {
+        "rule": rule,
+        "sha256": sha(canonical({"rule": rule, "rows": heldout})),
+        "heldout_ids": [row["id"] for row in heldout],
+        "group_counts": {
+            group: sum(row["group"] == group for row in heldout) for group in ("A", "B")
+        },
+    }
+
+
+def outcome_quality(w: int, heldout: list[DOC]) -> DOC:
+    evaluation = outcome_evaluation(heldout)
+    result = {
+        group: {
+            "absolute_error": sum(
+                abs(rne(w * row["x"], 16) - row["y"]) for row in heldout if row["group"] == group
+            ),
+            "count": count,
+        }
+        for group, count in evaluation["group_counts"].items()
+    }
+    return {"evaluation_sha256": evaluation["sha256"], **result}
+
+
 def outcome_pilot(config: DOC, binary: Path) -> DOC:
     seeds = config["seeds"]
     require(len(seeds) == len(set(seeds)) == 3, "duplicate-or-unplanned-seed")
@@ -355,17 +381,6 @@ def outcome_pilot(config: DOC, binary: Path) -> DOC:
         and sorted(row["group"] for row in heldout) == ["A", "A", "B", "B"],
         "matched-holdout",
     )
-
-    def quality(w: int) -> DOC:
-        return {
-            group: {
-                "absolute_error": sum(
-                    abs(rne(w * r["x"], 16) - r["y"]) for r in heldout if r["group"] == group
-                ),
-                "count": sum(r["group"] == group for r in heldout),
-            }
-            for group in ("A", "B")
-        }
 
     attempts = []
     for seed in seeds:
@@ -405,9 +420,9 @@ def outcome_pilot(config: DOC, binary: Path) -> DOC:
                 "input_sha256": sha(batch),
                 "native_wall_ns": native_ns,
                 "public_proof_setup_prove_verify_wall_ns": proof_ns,
-                "local_only": quality(local[0]),
-                "ordinary_federated": quality(ordinary),
-                "transparent_proof_backed": quality(ordinary),
+                "local_only": outcome_quality(local[0], heldout),
+                "ordinary_federated": outcome_quality(ordinary, heldout),
+                "transparent_proof_backed": outcome_quality(ordinary, heldout),
                 "protected_federated": {
                     "status": "unsupported",
                     "reason": "no matched protected full-state relation",
@@ -416,7 +431,7 @@ def outcome_pilot(config: DOC, binary: Path) -> DOC:
                     "status": "unsupported",
                     "reason": "no matched protected full-state relation",
                 },
-                "bad_data": quality(numeric_trace(seed, config, bad=True)[2]),
+                "bad_data": outcome_quality(numeric_trace(seed, config, bad=True)[2], heldout),
             }
         )
     simulated = [
@@ -440,6 +455,7 @@ def outcome_pilot(config: DOC, binary: Path) -> DOC:
         "subgroup_b_full_mae": mae(attempts),
         "subgroup_b_survivor_mae": mae(selected),
         "attempts": attempts,
+        "evaluation": outcome_evaluation(heldout),
         "selection_mutant": simulated,
         "selection_status": complete_arm(simulated, seeds),
         "quality_threshold": "all reference/native checks agree",
@@ -448,11 +464,53 @@ def outcome_pilot(config: DOC, binary: Path) -> DOC:
 
 
 def complete_arm(attempts: list[DOC], seeds: list[int]) -> str:
-    if [row["seed"] for row in attempts] != seeds or any(
-        r["status"] != "completed" for r in attempts
+    if [row.get("seed") for row in attempts] != seeds or any(
+        row.get("status") != "completed" for row in attempts
     ):
         return "inconclusive"
     return "comparable"
+
+
+def validate_outcome_report(raw: DOC, config: DOC) -> None:
+    evaluation = outcome_evaluation(config["heldout"])
+    require(raw.get("evaluation") == evaluation, "outcome-evaluation-mismatch")
+    attempts = raw.get("attempts")
+    require(
+        isinstance(attempts, list)
+        and all(isinstance(row, dict) for row in attempts)
+        and complete_arm(attempts, config["seeds"]) == "comparable",
+        "outcome-seed-coverage",
+    )
+    assert isinstance(attempts, list)
+    for attempt in attempts:
+        batch, _, _ = numeric_trace(attempt["seed"], config)
+        require(attempt.get("input_sha256") == sha(batch), "outcome-input-mismatch")
+        for name in ("local_only", "ordinary_federated", "transparent_proof_backed"):
+            arm = attempt.get(name)
+            require(
+                isinstance(arm, dict) and arm.get("evaluation_sha256") == evaluation["sha256"],
+                "outcome-evaluation-mismatch",
+            )
+            assert isinstance(arm, dict)
+            for group, count in evaluation["group_counts"].items():
+                metrics = arm.get(group)
+                require(
+                    isinstance(metrics, dict)
+                    and type(metrics.get("count")) is int
+                    and metrics["count"] == count
+                    and type(metrics.get("absolute_error")) is int
+                    and metrics["absolute_error"] >= 0,
+                    "outcome-subgroup-incomplete",
+                )
+        for name in ("protected_federated", "protected_plus_proof"):
+            unavailable = attempt.get(name)
+            require(
+                isinstance(unavailable, dict)
+                and unavailable.get("status") == "unsupported"
+                and isinstance(unavailable.get("reason"), str)
+                and bool(unavailable["reason"]),
+                "outcome-unsupported-arm-unreported",
+            )
 
 
 def write_outputs(directory: Path, report: DOC, page: str) -> None:
@@ -474,6 +532,14 @@ def validate_report(report: DOC) -> None:
     require(len({row["id"] for row in rows}) == len(rows), "duplicate-gate")
     require({row["issue"] for row in rows} == {116, 117, 118, 119, 120}, "issue-coverage")
     require(all(row["expected"] == row["observed"] for row in rows), "unexpected-gate-outcome")
+
+    executed = next(
+        (row for row in rows if row["issue"] == 119 and row["id"] == "executed-model-arms"),
+        None,
+    )
+    if executed is None:
+        raise Invalid("outcome-report-missing")
+    validate_outcome_report(executed["raw"], load(FIXTURE)["outcomes"])
 
 
 def run_s02_replay(fixture: Path, output: Path, source: DOC) -> tuple[int, DOC]:
@@ -774,6 +840,7 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
         "completed",
         {
             "attempts": outcomes["attempts"],
+            "evaluation": outcomes["evaluation"],
             "budget": outcomes["budget"],
             "quality_threshold": outcomes["quality_threshold"],
         },

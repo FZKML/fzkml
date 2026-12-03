@@ -6,15 +6,20 @@ import copy
 import unittest
 
 from fzkml_ci.evidence_gates import (
+    DOC,
     FIXTURE,
     Lineage,
     benchmark_row,
     complete_arm,
     matched_benchmark,
     numeric_trace,
+    outcome_evaluation,
+    outcome_quality,
     release_gate,
     render_portal,
+    sha,
     strength_gate,
+    validate_outcome_report,
 )
 from fzkml_ci.validate import Invalid, load
 
@@ -82,6 +87,44 @@ class EvidenceTests(unittest.TestCase):
             attempts[-1]["status"] = missing
             self.assertEqual(complete_arm(attempts, seeds), "inconclusive")
             self.assertEqual(complete_arm(attempts[:-1], seeds), "inconclusive")
+
+    def test_outcome_report_requires_matched_split_seeds_and_subgroups(self) -> None:
+        config = self.fixture["outcomes"]
+        heldout = config["heldout"]
+        attempts = []
+        unavailable = {"status": "unsupported", "reason": "no matched relation"}
+        for seed in config["seeds"]:
+            batch, local, ordinary = numeric_trace(seed, config)
+            attempts.append(
+                {
+                    "seed": seed,
+                    "status": "completed",
+                    "input_sha256": sha(batch),
+                    "local_only": outcome_quality(local[0], heldout),
+                    "ordinary_federated": outcome_quality(ordinary, heldout),
+                    "transparent_proof_backed": outcome_quality(ordinary, heldout),
+                    "protected_federated": unavailable,
+                    "protected_plus_proof": unavailable,
+                }
+            )
+        raw: DOC = {"evaluation": outcome_evaluation(heldout), "attempts": attempts}
+        validate_outcome_report(raw, config)
+
+        mismatched = copy.deepcopy(raw)
+        changed_split = [dict(heldout[0], id="ev99"), *heldout[1:]]
+        mismatched["attempts"][0]["local_only"]["evaluation_sha256"] = outcome_evaluation(
+            changed_split
+        )["sha256"]
+        missing_seed = dict(raw, attempts=attempts[:-1])
+        incomplete = copy.deepcopy(raw)
+        del incomplete["attempts"][0]["transparent_proof_backed"]["B"]
+        for report, reason in (
+            (mismatched, "outcome-evaluation-mismatch"),
+            (missing_seed, "outcome-seed-coverage"),
+            (incomplete, "outcome-subgroup-incomplete"),
+        ):
+            with self.subTest(reason=reason), self.assertRaisesRegex(Invalid, reason):
+                validate_outcome_report(report, config)
 
     def test_theorem_needs_bound_formal_evidence_and_portal_escapes_markup(self) -> None:
         claim = {
