@@ -93,7 +93,7 @@ class ObserverReference:
     ) -> None:
         epsilon, delta = profile.noise.account(QUERY, profile.adjacency)
         limit, _ = profile.noise.account(QUERY, profile.adjacency, releases=release_limit)
-        self.profile = profile
+        self._profile = profile
         self._policy_digest = digest(profile.describe())
         self._mechanism_id = "synthetic:" + VERSION
         self._entropy = EntropyUseRegistry(entropy)
@@ -139,7 +139,9 @@ class ObserverReference:
         with self._lock:
             if self._halted or len(self._applied) >= self._release_limit:
                 raise ValueError("observer stopped or composition budget exhausted")
-            if cohort != self.profile.cohort:
+            if digest(self._profile.describe()) != self._policy_digest:
+                raise ValueError("locked mechanism profile changed")
+            if cohort != self._profile.cohort:
                 raise ValueError("ordered fixed cohort required")
             if application in self._applied:
                 raise ValueError("new attempt cannot reuse an application")
@@ -149,7 +151,7 @@ class ObserverReference:
             payload: Vector | None = None
             try:
                 result = QUERY.evaluate(records)
-                noise = self.profile.noise
+                noise = self._profile.noise
                 payload = tuple_centered(
                     (result[0] + noise.sample(), result[1] + noise.sample()), noise.modulus
                 )

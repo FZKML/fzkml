@@ -32,8 +32,9 @@ observer receives the centered noisy vector and fixed public configuration.
 Failure after a new attempt retains its charge, enters the inventory as
 explicitly unprotected, and stops the executor. The executor serializes
 attempts and writes before returning a result. The journal can be inspected
-after exit, while continuation and cache recovery are unavailable. Fresh
-entropy-instance labels are declarations. Deployment would need to enforce
+after exit, while continuation and cache recovery are unavailable. Each attempt checks the bound profile. Fresh
+entropy-instance labels are declarations. Each observer/holdout budget must
+be allocated once by an external trusted authority across journals. Deployment would need to enforce
 actual secrecy, independence, correct admission, durable cached releases and
 complete observer inventory. Timing, exception messages, service availability,
 private cohort selection and all additional output channels need separate

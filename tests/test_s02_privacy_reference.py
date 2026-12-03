@@ -110,6 +110,14 @@ class PrivacyReferenceTests(unittest.TestCase):
                 )
             ref = ObserverReference(path, PROFILE, "synthetic:public", ENTROPY, 2)
             with patch.object(Geometric, "sample", side_effect=[0, 0, 1, 4]) as sample:
+                with patch.object(ref, "_profile", replace(PROFILE, noise=Geometric(2, 3, 5))):
+                    with self.assertRaisesRegex(ValueError, "profile changed"):
+                        ref.release(
+                            "synthetic:changed",
+                            ROWS,
+                            cohort=COHORT,
+                            entropy_instance="synthetic:e0",
+                        )
                 with self.assertRaisesRegex(ValueError, "cohort"):
                     ref.release(
                         "synthetic:wrong",
