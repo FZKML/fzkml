@@ -1,0 +1,344 @@
+{
+  "version": "s02-pipeline-unit-cost-1.0.0",
+  "tested_sha": "abdecd58213527514639efa0499bd359bbe1bf88",
+  "tracked_dirty": false,
+  "fixture": {
+    "version": "s02-pipeline-unit-cost-1.0.0",
+    "case": {
+      "path": "assets/public/numeric-v1.json",
+      "sha256": "454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8",
+      "index": 2,
+      "expected_output": 9,
+      "contributions_per_verified_batch": 3
+    },
+    "schedule": {
+      "skip_before_admission": true,
+      "cold_wait_ns": 3000000,
+      "retry_wait_ns": 1000000,
+      "timeout_requested_delay_ns": 3000000,
+      "timeout_budget_ns": 2000000
+    }
+  },
+  "python": "3.11.14",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "native_binary_sha256": "90791a17a819515cfd78f52218b74bfc7e6beea4b259e965c21d1be39e14a8d2",
+  "cargo_lock_sha256": "0867137f6aa5e5c656d63267286e3c9017caa8dc936615cc1c010d216cdd3777",
+  "rayon_threads_requested": "2",
+  "attempts": [
+    {
+      "id": "cold",
+      "reason": "verified and published",
+      "outcome": "successful",
+      "wall_ns": 131136583,
+      "cpu_ns": 118566000,
+      "accepted_contributions": 3,
+      "certified_results": 1,
+      "phase_measurements": [
+        {
+          "phase": "cold-key-setup",
+          "wall_ns": 87047083,
+          "cpu_ns": 83861000,
+          "process_rss_high_water_bytes": 31670272,
+          "input_block_operations": 0,
+          "output_block_operations": 0
+        },
+        {
+          "phase": "waiting",
+          "wall_ns": 3785125,
+          "cpu_ns": 35000,
+          "process_rss_high_water_bytes": 31670272,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "simulated_delay_requested_ns": 3000000
+        },
+        {
+          "phase": "preprocessing",
+          "wall_ns": 3509416,
+          "cpu_ns": 840000,
+          "process_rss_high_water_bytes": 32047104,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "application_bytes_read": 141561
+        },
+        {
+          "phase": "local-reference",
+          "wall_ns": 33542,
+          "cpu_ns": 34000,
+          "process_rss_high_water_bytes": 32047104,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "preview_output": 9
+        },
+        {
+          "phase": "witness-and-proof",
+          "wall_ns": 34831625,
+          "cpu_ns": 31913000,
+          "process_rss_high_water_bytes": 32620544,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "host_witness_wall_seconds": 1.25e-07,
+          "backend_prove_wall_seconds": 0.034787208,
+          "proof_bytes": 128
+        },
+        {
+          "phase": "verification",
+          "wall_ns": 1510750,
+          "cpu_ns": 1482000,
+          "process_rss_high_water_bytes": 32686080,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "verified": true
+        },
+        {
+          "phase": "aggregation",
+          "wall_ns": 18958,
+          "cpu_ns": 20000,
+          "process_rss_high_water_bytes": 32686080,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "result": 9
+        },
+        {
+          "phase": "publication",
+          "wall_ns": 198167,
+          "cpu_ns": 182000,
+          "process_rss_high_water_bytes": 32718848,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "application_bytes_written": 273
+        }
+      ],
+      "unattributed_wall_ns": 201917,
+      "unattributed_cpu_ns": 199000
+    },
+    {
+      "id": "warm",
+      "reason": "wrong public output rejected",
+      "outcome": "rejected",
+      "wall_ns": 34666792,
+      "cpu_ns": 32786000,
+      "accepted_contributions": 0,
+      "certified_results": 0,
+      "phase_measurements": [
+        {
+          "phase": "preprocessing",
+          "wall_ns": 506167,
+          "cpu_ns": 506000,
+          "process_rss_high_water_bytes": 32735232,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "application_bytes_read": 141561
+        },
+        {
+          "phase": "local-reference",
+          "wall_ns": 19750,
+          "cpu_ns": 20000,
+          "process_rss_high_water_bytes": 32735232,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "preview_output": 9
+        },
+        {
+          "phase": "witness-and-proof",
+          "wall_ns": 32994167,
+          "cpu_ns": 31115000,
+          "process_rss_high_water_bytes": 33046528,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "host_witness_wall_seconds": 1.67e-07,
+          "backend_prove_wall_seconds": 0.03296275,
+          "proof_bytes": 128
+        },
+        {
+          "phase": "verification",
+          "wall_ns": 1108292,
+          "cpu_ns": 1108000,
+          "process_rss_high_water_bytes": 33046528,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "verified": false
+        }
+      ],
+      "unattributed_wall_ns": 38416,
+      "unattributed_cpu_ns": 37000
+    },
+    {
+      "id": "warm-retry",
+      "reason": "existing proof verified",
+      "outcome": "successful",
+      "wall_ns": 3169875,
+      "cpu_ns": 1410000,
+      "accepted_contributions": 3,
+      "certified_results": 1,
+      "phase_measurements": [
+        {
+          "phase": "retry",
+          "wall_ns": 1268417,
+          "cpu_ns": 17000,
+          "process_rss_high_water_bytes": 33046528,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "simulated_delay_requested_ns": 1000000
+        },
+        {
+          "phase": "verification",
+          "wall_ns": 1190167,
+          "cpu_ns": 1141000,
+          "process_rss_high_water_bytes": 33062912,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "verified": true
+        },
+        {
+          "phase": "aggregation",
+          "wall_ns": 17833,
+          "cpu_ns": 18000,
+          "process_rss_high_water_bytes": 33062912,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "result": 9
+        },
+        {
+          "phase": "publication",
+          "wall_ns": 607167,
+          "cpu_ns": 165000,
+          "process_rss_high_water_bytes": 33062912,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "application_bytes_written": 273
+        }
+      ],
+      "unattributed_wall_ns": 86291,
+      "unattributed_cpu_ns": 69000
+    },
+    {
+      "id": "skipped",
+      "reason": "modeled admission closed before work",
+      "outcome": "skipped",
+      "wall_ns": 4583,
+      "cpu_ns": 5000,
+      "accepted_contributions": 0,
+      "certified_results": 0,
+      "phase_measurements": [
+        {
+          "phase": "admission",
+          "wall_ns": 833,
+          "cpu_ns": 0,
+          "process_rss_high_water_bytes": 33062912,
+          "input_block_operations": 0,
+          "output_block_operations": 0
+        }
+      ],
+      "unattributed_wall_ns": 3750,
+      "unattributed_cpu_ns": 5000
+    },
+    {
+      "id": "timeout",
+      "reason": "simulated transfer exceeds deadline",
+      "outcome": "timed-out",
+      "wall_ns": 2149167,
+      "cpu_ns": 54000,
+      "accepted_contributions": 0,
+      "certified_results": 0,
+      "phase_measurements": [
+        {
+          "phase": "waiting",
+          "wall_ns": 2119250,
+          "cpu_ns": 31000,
+          "process_rss_high_water_bytes": 33062912,
+          "input_block_operations": 0,
+          "output_block_operations": 0,
+          "simulated_delay_requested_ns": 2000000,
+          "simulated_transfer_ns": 3000000
+        }
+      ],
+      "unattributed_wall_ns": 29917,
+      "unattributed_cpu_ns": 23000
+    },
+    {
+      "id": "failed",
+      "reason": "local FileNotFoundError",
+      "outcome": "failed",
+      "wall_ns": 45000,
+      "cpu_ns": 45000,
+      "accepted_contributions": 0,
+      "certified_results": 0,
+      "phase_measurements": [
+        {
+          "phase": "preprocessing",
+          "wall_ns": 35292,
+          "cpu_ns": 36000,
+          "process_rss_high_water_bytes": 33062912,
+          "input_block_operations": 0,
+          "output_block_operations": 0
+        }
+      ],
+      "unattributed_wall_ns": 9708,
+      "unattributed_cpu_ns": 9000
+    }
+  ],
+  "comparison": {
+    "status_counts": {
+      "successful": 2,
+      "rejected": 1,
+      "skipped": 1,
+      "timed-out": 1,
+      "failed": 1
+    },
+    "all_attempts": {
+      "attempt_count": 6,
+      "certified_attempt_fraction": "1/3",
+      "totals": {
+        "wall_ns": 171172000,
+        "cpu_ns": 152866000
+      },
+      "denominators": {
+        "per_accepted_contribution": 6,
+        "per_certified_result": 2
+      },
+      "costs": {
+        "per_accepted_contribution": {
+          "wall_ns": "85586000/3",
+          "cpu_ns": "76433000/3"
+        },
+        "per_certified_result": {
+          "wall_ns": "85586000",
+          "cpu_ns": "76433000"
+        }
+      }
+    },
+    "successful_only": {
+      "attempt_count": 2,
+      "certified_attempt_fraction": "1",
+      "totals": {
+        "wall_ns": 134306458,
+        "cpu_ns": 119976000
+      },
+      "denominators": {
+        "per_accepted_contribution": 6,
+        "per_certified_result": 2
+      },
+      "costs": {
+        "per_accepted_contribution": {
+          "wall_ns": "67153229/3",
+          "cpu_ns": "19996000"
+        },
+        "per_certified_result": {
+          "wall_ns": "67153229",
+          "cpu_ns": "59988000"
+        }
+      }
+    }
+  },
+  "schedule_wall_ns": 171373834,
+  "schedule_cpu_ns": 153050000,
+  "process_rss_high_water_bytes": 33062912,
+  "unavailable": [
+    "VRAM",
+    "physical disk bytes",
+    "actual network bytes and RTT",
+    "phase-local memory peak",
+    "separate native witness/prove CPU",
+    "constraint-system quality convergence and time-to-quality"
+  ]
+}
