@@ -817,6 +817,15 @@
       ],
       "notice_files": []
     },
+    "experiments/s03_participation/simulation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original clean-source synthetic outcome report; inputs and generation are documented with the experiment.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/s03_participation/simulate.py": {
       "license": "Apache-2.0",
       "origin": "original",

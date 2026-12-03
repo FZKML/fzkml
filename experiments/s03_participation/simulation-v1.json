@@ -1,0 +1,365 @@
+{
+  "claimed_empirical_effect": null,
+  "conditional_rate_order": [
+    "willing",
+    "authorized_given_willing",
+    "delivered_given_authorized",
+    "validated_novel_given_delivered"
+  ],
+  "contrast_signs": {
+    "negative": 13,
+    "positive": 3,
+    "zero": 2
+  },
+  "evidence_kind": "simulation",
+  "fixed_offer_assumptions": {
+    "locality-only": [
+      "1/2",
+      "3/5",
+      "4/5",
+      "9/10"
+    ],
+    "secure-aggregate": [
+      "3/5",
+      "13/20",
+      "3/4",
+      "9/10"
+    ]
+  },
+  "fixed_offer_endpoints": {
+    "locality-only": {
+      "authorization": "3/10",
+      "authorized_delivered_validated_novel": "27/125",
+      "delivered": "6/25",
+      "willingness": "1/2"
+    },
+    "secure-aggregate": {
+      "authorization": "39/100",
+      "authorized_delivered_validated_novel": "1053/4000",
+      "delivered": "117/400",
+      "willingness": "3/5"
+    }
+  },
+  "higher_willingness_lower_primary_cases": 3,
+  "limitations": [
+    "Assumed rates were selected for sensitivity, not fit to data.",
+    "Scenarios have no population weights or empirical uncertainty.",
+    "The actual study must measure and retain consent, withdrawal and missing outcomes."
+  ],
+  "observed_institutions": 0,
+  "plan_sha256": "de637af91a80916cef70b9ef069d8d8210018c3c17d1c5f7fc211354d1c8f090",
+  "recruitment_authorized": false,
+  "scenario_count": 18,
+  "scenarios": [
+    {
+      "authorization_contrast_vs_locality": "-1/10",
+      "primary_contrast_vs_locality": "-63/500",
+      "verified_endpoints": {
+        "authorization": "1/5",
+        "authorized_delivered_validated_novel": "9/100",
+        "delivered": "1/10",
+        "willingness": "2/5"
+      },
+      "verified_rates": [
+        "2/5",
+        "1/2",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "-1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "-1/10",
+      "primary_contrast_vs_locality": "-9/125",
+      "verified_endpoints": {
+        "authorization": "1/5",
+        "authorized_delivered_validated_novel": "18/125",
+        "delivered": "4/25",
+        "willingness": "2/5"
+      },
+      "verified_rates": [
+        "2/5",
+        "1/2",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "-1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "-3/50",
+      "primary_contrast_vs_locality": "-27/250",
+      "verified_endpoints": {
+        "authorization": "6/25",
+        "authorized_delivered_validated_novel": "27/250",
+        "delivered": "3/25",
+        "willingness": "2/5"
+      },
+      "verified_rates": [
+        "2/5",
+        "3/5",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "-1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "-3/50",
+      "primary_contrast_vs_locality": "-27/625",
+      "verified_endpoints": {
+        "authorization": "6/25",
+        "authorized_delivered_validated_novel": "108/625",
+        "delivered": "24/125",
+        "willingness": "2/5"
+      },
+      "verified_rates": [
+        "2/5",
+        "3/5",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "-1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "-1/50",
+      "primary_contrast_vs_locality": "-9/100",
+      "verified_endpoints": {
+        "authorization": "7/25",
+        "authorized_delivered_validated_novel": "63/500",
+        "delivered": "7/50",
+        "willingness": "2/5"
+      },
+      "verified_rates": [
+        "2/5",
+        "7/10",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "-1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "-1/50",
+      "primary_contrast_vs_locality": "-9/625",
+      "verified_endpoints": {
+        "authorization": "7/25",
+        "authorized_delivered_validated_novel": "126/625",
+        "delivered": "28/125",
+        "willingness": "2/5"
+      },
+      "verified_rates": [
+        "2/5",
+        "7/10",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "-1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "-1/20",
+      "primary_contrast_vs_locality": "-207/2000",
+      "verified_endpoints": {
+        "authorization": "1/4",
+        "authorized_delivered_validated_novel": "9/80",
+        "delivered": "1/8",
+        "willingness": "1/2"
+      },
+      "verified_rates": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "0"
+    },
+    {
+      "authorization_contrast_vs_locality": "-1/20",
+      "primary_contrast_vs_locality": "-9/250",
+      "verified_endpoints": {
+        "authorization": "1/4",
+        "authorized_delivered_validated_novel": "9/50",
+        "delivered": "1/5",
+        "willingness": "1/2"
+      },
+      "verified_rates": [
+        "1/2",
+        "1/2",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "0"
+    },
+    {
+      "authorization_contrast_vs_locality": "0",
+      "primary_contrast_vs_locality": "-81/1000",
+      "verified_endpoints": {
+        "authorization": "3/10",
+        "authorized_delivered_validated_novel": "27/200",
+        "delivered": "3/20",
+        "willingness": "1/2"
+      },
+      "verified_rates": [
+        "1/2",
+        "3/5",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "0"
+    },
+    {
+      "authorization_contrast_vs_locality": "0",
+      "primary_contrast_vs_locality": "0",
+      "verified_endpoints": {
+        "authorization": "3/10",
+        "authorized_delivered_validated_novel": "27/125",
+        "delivered": "6/25",
+        "willingness": "1/2"
+      },
+      "verified_rates": [
+        "1/2",
+        "3/5",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "0"
+    },
+    {
+      "authorization_contrast_vs_locality": "1/20",
+      "primary_contrast_vs_locality": "-117/2000",
+      "verified_endpoints": {
+        "authorization": "7/20",
+        "authorized_delivered_validated_novel": "63/400",
+        "delivered": "7/40",
+        "willingness": "1/2"
+      },
+      "verified_rates": [
+        "1/2",
+        "7/10",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "0"
+    },
+    {
+      "authorization_contrast_vs_locality": "1/20",
+      "primary_contrast_vs_locality": "9/250",
+      "verified_endpoints": {
+        "authorization": "7/20",
+        "authorized_delivered_validated_novel": "63/250",
+        "delivered": "7/25",
+        "willingness": "1/2"
+      },
+      "verified_rates": [
+        "1/2",
+        "7/10",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "0"
+    },
+    {
+      "authorization_contrast_vs_locality": "0",
+      "primary_contrast_vs_locality": "-81/1000",
+      "verified_endpoints": {
+        "authorization": "3/10",
+        "authorized_delivered_validated_novel": "27/200",
+        "delivered": "3/20",
+        "willingness": "3/5"
+      },
+      "verified_rates": [
+        "3/5",
+        "1/2",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "0",
+      "primary_contrast_vs_locality": "0",
+      "verified_endpoints": {
+        "authorization": "3/10",
+        "authorized_delivered_validated_novel": "27/125",
+        "delivered": "6/25",
+        "willingness": "3/5"
+      },
+      "verified_rates": [
+        "3/5",
+        "1/2",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "3/50",
+      "primary_contrast_vs_locality": "-27/500",
+      "verified_endpoints": {
+        "authorization": "9/25",
+        "authorized_delivered_validated_novel": "81/500",
+        "delivered": "9/50",
+        "willingness": "3/5"
+      },
+      "verified_rates": [
+        "3/5",
+        "3/5",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "3/50",
+      "primary_contrast_vs_locality": "27/625",
+      "verified_endpoints": {
+        "authorization": "9/25",
+        "authorized_delivered_validated_novel": "162/625",
+        "delivered": "36/125",
+        "willingness": "3/5"
+      },
+      "verified_rates": [
+        "3/5",
+        "3/5",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "3/25",
+      "primary_contrast_vs_locality": "-27/1000",
+      "verified_endpoints": {
+        "authorization": "21/50",
+        "authorized_delivered_validated_novel": "189/1000",
+        "delivered": "21/100",
+        "willingness": "3/5"
+      },
+      "verified_rates": [
+        "3/5",
+        "7/10",
+        "1/2",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "1/10"
+    },
+    {
+      "authorization_contrast_vs_locality": "3/25",
+      "primary_contrast_vs_locality": "54/625",
+      "verified_endpoints": {
+        "authorization": "21/50",
+        "authorized_delivered_validated_novel": "189/625",
+        "delivered": "42/125",
+        "willingness": "3/5"
+      },
+      "verified_rates": [
+        "3/5",
+        "7/10",
+        "4/5",
+        "9/10"
+      ],
+      "willingness_contrast_vs_locality": "1/10"
+    }
+  ],
+  "schema_version": "s03-participation-simulation-1.0.0",
+  "scientific_release_approved": false,
+  "source_commit": "99360be5f21620251c82b0b21ce5b56e45a4a14c",
+  "source_dirty": false
+}
