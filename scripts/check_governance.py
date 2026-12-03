@@ -95,7 +95,7 @@ def validate(root, paths=None):
         raise ValueError("dependency inventory differs from pinned requirements")
     validate_ci_inventory(root)
     integrated = {"pyproject.toml", "Cargo.toml", "crates/fzkml-core/Cargo.toml",
-                  "crates/fzkml-python/Cargo.toml", "crates/fzkml-models/Cargo.toml", "bindings/pyproject.toml"}
+                  "crates/fzkml-python/Cargo.toml", "crates/fzkml-models/Cargo.toml", "crates/fzkml-assurance/Cargo.toml", "bindings/pyproject.toml"}
     # Additional runtime/build manifests still require explicit inventory integration.
     for name in actual:
         basename = Path(name).name
@@ -134,7 +134,7 @@ def validate(root, paths=None):
         if asset["path"] not in files or digest(path) != asset["sha256"]:
             raise ValueError("asset checksum/coverage mismatch: " + asset["id"])
     # These directories are reserved for inventoried data/model/generated payloads.
-    payloads = {p for p in actual if p.startswith(("assets/public/", "tests/fixtures/",
+    payloads = {p for p in actual if p.startswith(("assets/public/", "tests/fixtures/", "tests/vectors/",
                                                  "models/", "checkpoints/", "datasets/"))}
     if payloads != registered:
         raise ValueError("asset registry coverage gap: " + str(sorted(payloads ^ registered)))

@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
-from fzkml_ci.release import FILES, inventory, verify
+from fzkml_ci.release import FILES, inventory, sha, verify
 from fzkml_ci.research import (
     execute,
     initialize,
@@ -138,12 +138,12 @@ class JournalTests(unittest.TestCase):
         jobs = {
             "jobs": [
                 {"id": i, "status": "completed", "conclusion": c}
-                for i, c in enumerate(["success", "cancelled", "timed_out", "failure"])
+                for i, c in enumerate(["success", "cancelled", "timed_out", "failure", "skipped"])
             ]
         }
         value = reconcile(jobs, None)
         self.assertEqual(value["status"], "inconclusive")
-        self.assertEqual(len(value["jobs"]), 4)
+        self.assertEqual(len(value["jobs"]), 5)
         self.assertTrue(all(j["repetitions"] == "unknown-without-journal" for j in value["jobs"]))
 
     def test_allowlist_and_budget(self) -> None:
@@ -163,6 +163,29 @@ class ReleaseTests(unittest.TestCase):
         (directory / "results.json").write_text(json.dumps(proof_fixture()))
         manifest = inventory(directory, "1" * 40, "v0.0.0")
         (directory / "manifest.json").write_text(json.dumps(manifest))
+
+    def test_missing_artifact_rejects_before_attestation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            self.bundle(directory)
+            (directory / "source.tar.gz").unlink()
+            with patch("fzkml_ci.release.subprocess.run") as verifier:
+                with self.assertRaisesRegex(Invalid, "release-extra-file"):
+                    verify(directory, "1" * 40, "v0.0.0")
+                verifier.assert_not_called()
+
+    def test_results_source_binding_survives_rehashed_artifact_substitution(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            self.bundle(directory)
+            results = load(directory / "results.json")
+            results["results"][0]["provenance"]["source_commit"] = "2" * 40
+            (directory / "results.json").write_text(json.dumps(results))
+            manifest = load(directory / "manifest.json")
+            manifest["files"]["results.json"] = sha(directory / "results.json")
+            (directory / "manifest.json").write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(Invalid, "results-source-mismatch"):
+                verify(directory, "1" * 40, "v0.0.0", attest=False)
 
     def test_binary_and_manifest_tampering_detected(self) -> None:
         for filename in ["libfzkml_core.rlib", "manifest.json"]:

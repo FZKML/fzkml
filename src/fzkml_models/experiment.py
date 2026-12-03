@@ -43,16 +43,19 @@ def file_hash(name: str) -> str:
     return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
 
 
-def validate_native(value: Any) -> None:
+def validate_native(value: Any, *, dependency_digest: str | None = None) -> None:
     definition = load(ROOT / "specs/models/run-schema-v1.json")["$defs"]["native"]
     require(Draft202012Validator(definition).is_valid(value), "models-native-schema")
     public_tree(value)
-    for name, path in [
-        ("contract_digest", CONTRACT),
-        ("program_digest", NATIVE),
-        ("dependency_digest", "Cargo.lock"),
-    ]:
-        require(value[name] == file_hash(path), "models-stale-binary")
+    expected_digests = {
+        "contract_digest": file_hash(CONTRACT),
+        "program_digest": file_hash(NATIVE),
+        "dependency_digest": (
+            file_hash("Cargo.lock") if dependency_digest is None else dependency_digest
+        ),
+    }
+    for name, expected_digest in expected_digests.items():
+        require(value[name] == expected_digest, "models-stale-binary")
     expected = [
         ("ridge-statistics-v1", [1, 0, 2, 2, 6, 1, 1, 2, 0, 0], 15),
         ("fixed-factor-v1", [2, 2, 2, 0, 2, 0, 9, 2], 13),

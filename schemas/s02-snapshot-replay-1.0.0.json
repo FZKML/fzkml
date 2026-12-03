@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/s02-snapshot-replay-1.0.0.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "s02-snapshot-replay-1.0.0"
+    },
+    "provenance": {
+      "const": "original-public-synthetic; not book-derived"
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "pr": {
+          "const": 132
+        },
+        "head": {
+          "const": "026e03597a0fb69296ed9c15599168d5581a4079"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "required": [
+        "pr",
+        "head",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "initial": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "type": "object"
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object"
+          }
+        },
+        "snapshot": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "policy",
+        "parts",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "a1": {
+          "$ref": "#/$defs/event"
+        },
+        "b1": {
+          "$ref": "#/$defs/event"
+        },
+        "c1": {
+          "$ref": "#/$defs/event"
+        },
+        "a2": {
+          "$ref": "#/$defs/event"
+        },
+        "b2-delete": {
+          "$ref": "#/$defs/event"
+        },
+        "a2-conflict": {
+          "$ref": "#/$defs/event"
+        }
+      },
+      "required": [
+        "a1",
+        "b1",
+        "c1",
+        "a2",
+        "b2-delete",
+        "a2-conflict"
+      ],
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "canonical",
+              "transport-retries",
+              "reordered-bootstrap",
+              "correction-before-late-arrival"
+            ]
+          },
+          "before_bootstrap": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/action"
+            }
+          },
+          "bootstrap": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "a1",
+                "b1"
+              ]
+            }
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 29,
+            "items": {
+              "$ref": "#/$defs/action"
+            }
+          },
+          "expected": {
+            "$ref": "#/$defs/case_result"
+          }
+        },
+        "required": [
+          "id",
+          "before_bootstrap",
+          "bootstrap",
+          "operations",
+          "expected"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "logical_clock_tick": {
+      "const": 20
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "reference",
+    "initial",
+    "events",
+    "cases",
+    "logical_clock_tick"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "row": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^synthetic:"
+        },
+        "entity": {
+          "type": "string",
+          "pattern": "^synthetic:"
+        },
+        "org": {
+          "enum": [
+            "synthetic:A",
+            "synthetic:B",
+            "synthetic:C"
+          ]
+        },
+        "time": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "value": {
+          "type": "integer",
+          "minimum": -32,
+          "maximum": 32
+        },
+        "label": {
+          "type": "integer",
+          "minimum": -32,
+          "maximum": 32
+        },
+        "unit": {
+          "const": "cm"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "holdout"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "entity",
+        "org",
+        "time",
+        "value",
+        "label",
+        "unit",
+        "split"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^synthetic:"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation": {
+          "enum": [
+            "upsert",
+            "tombstone"
+          ]
+        },
+        "row": {
+          "$ref": "#/$defs/row"
+        },
+        "arrival_time": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "previous",
+        "operation",
+        "row",
+        "arrival_time"
+      ],
+      "additionalProperties": false
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ingest"
+            },
+            "event": {
+              "enum": [
+                "a1",
+                "b1",
+                "c1",
+                "a2",
+                "b2-delete",
+                "a2-conflict"
+              ]
+            },
+            "allow_closed_revision": {
+              "type": "boolean"
+            },
+            "expect_error": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "op",
+            "event",
+            "allow_closed_revision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "advance_release"
+            },
+            "watermark": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "parent": {
+              "enum": [
+                "head",
+                "initial"
+              ]
+            },
+            "release_id": {
+              "type": "string",
+              "pattern": "^synthetic:"
+            },
+            "expect_error": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "op",
+            "watermark",
+            "parent",
+            "release_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "reserve"
+            },
+            "snapshot": {
+              "const": "head"
+            },
+            "release_id": {
+              "type": "string",
+              "pattern": "^synthetic:"
+            },
+            "expect_error": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "op",
+            "snapshot",
+            "release_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "restart"
+            },
+            "expect_error": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "redeliver"
+            },
+            "release_id": {
+              "type": "string",
+              "pattern": "^synthetic:"
+            },
+            "expect_error": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "op",
+            "release_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "case_result": {
+      "type": "object",
+      "required": [
+        "id",
+        "outcomes",
+        "snapshots",
+        "redeliveries",
+        "final",
+        "correction_delay_ticks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "outcomes": {
+          "type": "array",
+          "maxItems": 32
+        },
+        "snapshots": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "redeliveries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "final": {
+          "type": "object"
+        },
+        "correction_delay_ticks": {
+          "const": 18
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
