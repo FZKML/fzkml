@@ -5821,6 +5821,159 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "assets/public/ci14-golden-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "assets/public/ci15-candidate-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/assurance/auth-native-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/assurance/authenticity-run-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/assurance/ci14-golden-v1.sha256": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/assurance/golden-run-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/assurance/golden-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-assurance/Cargo.toml": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-assurance/src/main.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/CI14-CI15-INTEGRATION.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/assurance": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_assurance/__init__.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_assurance/__main__.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_assurance/authenticity.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_assurance/common.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_assurance/golden.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_assurance.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 04 code/fixtures reused from PR133; contributor provenance and authorized DCO recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
