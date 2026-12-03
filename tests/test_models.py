@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +17,7 @@ from fzkml_ci.validate import Invalid, load, validate_claims
 from fzkml_models import adapters as ad
 from fzkml_models import capacity as cp
 from fzkml_models import experiment as ex
+from fzkml_models import reproduction as repro
 from fzkml_models import ridge as rd
 from fzkml_models.algebra import add, identity, multiply, norm2, rank, scale
 from fzkml_models.algebra import matrix as m
@@ -30,7 +33,68 @@ def policy() -> ad.FixedFactor:
     return ad.FixedFactor(m([[1, 0]]), "basis1", "zero-B", Q(3), Q(3), Q(1))
 
 
+class ModelReproductionTests(unittest.TestCase):
+    def test_recorded_source_fixture_program_and_locks_must_match(self) -> None:
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        p = {
+            "source_commit": source,
+            "source_dirty": False,
+            "fixture_digest": ex.file_hash(ex.FIXTURE),
+            "contract_digest": ex.file_hash(ex.CONTRACT),
+            "program_digest": ex.file_hash(ex.NATIVE),
+            "dependency_digest": hashlib.sha256(
+                (ROOT / "Cargo.lock").read_bytes() + (ROOT / "uv.lock").read_bytes()
+            ).hexdigest(),
+        }
+        repro.verify_source(p)
+        for field in [
+            "source_commit",
+            "fixture_digest",
+            "contract_digest",
+            "program_digest",
+            "dependency_digest",
+        ]:
+            bad = dict(p, **{field: "0" * (40 if field == "source_commit" else 64)})
+            with self.assertRaises(ValueError):
+                repro.verify_source(bad)
+        with self.assertRaises(ValueError):
+            repro.verify_source(dict(p, source_dirty=True))
+
+    def test_reference_mock_or_unrun_state_cannot_satisfy_reproduction(self) -> None:
+        for status, mode in [
+            ("references-only", "references-only"),
+            ("failed", "genuine-and-reference"),
+            ("running", "genuine-and-reference"),
+            ("completed", "mock"),
+        ]:
+            with self.assertRaisesRegex(ValueError, "genuine-model-reproduction-required"):
+                repro.verify_run({"status": status, "mode": mode}, {})
+
+
 class RidgeTests(unittest.TestCase):
+    def test_small_regularizer_in_zero_curvature_direction_has_tight_residual_cutoff(self) -> None:
+        # One row leaves one feature direction at exactly zero curvature.
+        stats = rd.statistics(m([[0, 1]]), m([[1]]), (Q(1),), ("conditioning-1",))
+        regularizer = Q(1, 2**20)
+        self.assertEqual((1 + regularizer) / regularizer, 1_048_577)
+        optimum = rd.fit(stats, regularizer)
+        self.assertEqual(optimum, m([[0], [Q(2**20, 2**20 + 1)]]))
+        candidate = add(optimum, m([[1], [0]]))
+        cert = rd.certificate(stats, candidate, regularizer)
+        self.assertEqual(cert.residual, m([[regularizer], [0]]))
+        self.assertEqual(cert.residual_squared, Q(1, 2**40))
+        bounds = rd.verify(stats, candidate, cert, cert.residual_squared, stats.id, regularizer)
+        self.assertEqual(bounds["parameter_error_squared_bound"], 1)
+        gap = rd.objective(stats, candidate, regularizer) - rd.objective(
+            stats, optimum, regularizer
+        )
+        self.assertEqual(gap, regularizer / 2)
+        self.assertEqual(bounds["excess_objective_bound"], gap)
+        with self.assertRaisesRegex(ValueError, "residual-hard-bound"):
+            rd.verify(
+                stats, candidate, cert, cert.residual_squared - Q(1, 2**80), stats.id, regularizer
+            )
+
     def test_independent_hand_solution_and_absolute_objective(self) -> None:
         stats = ridge_fixture()
         self.assertEqual(stats.s, m([[1, 0], [0, 2]]))
@@ -124,6 +188,20 @@ class RidgeTests(unittest.TestCase):
 
 
 class AdapterTests(unittest.TestCase):
+    def test_zero_weight_still_validates_member_and_empty_cohort_has_no_release(self) -> None:
+        p = policy()
+        b = (m([[1], [0]]), m([[1], [2]]))
+        total, dense = ad.fixed_aggregate(p, b, (Q(0), Q(1)), (p.id, p.id))
+        self.assertEqual(total, b[1])
+        self.assertEqual(dense, m([[1, 0], [2, 0]]))
+        self.assertEqual(ad.delivery_sensitivity_squared(p, Q(1)), 36)
+        with self.assertRaisesRegex(ValueError, "adapter-cohort"):
+            ad.fixed_aggregate(p, (), (), ())
+        with self.assertRaisesRegex(ValueError, "normalized-public-weights"):
+            ad.fixed_aggregate(p, b, (Q(0), Q(0)), (p.id, p.id))
+        with self.assertRaisesRegex(ValueError, "coefficient-clip-bound"):
+            ad.fixed_aggregate(p, (m([[4], [0]]), b[1]), (Q(0), Q(1)), (p.id, p.id))
+
     def test_quality_evaluation_counts_frozen_backbone_work(self) -> None:
         result = ad.evaluate_frozen_layer(
             identity(2), m([[1], [0]]), m([[1, 0]]), identity(2), m([[2, 0], [0, 2]])
@@ -214,12 +292,48 @@ class EligibilityTests(unittest.TestCase):
         a, b = self.messages()
         for bad in [
             replace(a, kind="initialization-delta"),
+            replace(a, kind=""),
             replace(a, initialization="other"),
+            replace(a, initialization=""),
             replace(a, values=(Q(2), Q(0))),
             replace(a, hidden_state="unbound"),
         ]:
             with self.assertRaises(ValueError):
                 self.aggregate((bad, b))
+
+    def test_shared_missing_initialization_cannot_become_an_authorized_context(self) -> None:
+        messages = tuple(replace(message, initialization="") for message in self.messages())
+        with self.assertRaisesRegex(ValueError, "declared-initialization-required"):
+            ad.heterogeneous(
+                messages,
+                ((True, False), (True, True)),
+                (Q(1), Q(1)),
+                (Q(0), Q(0)),
+                "",
+                (None, None),
+                "record",
+            )
+
+    def test_missing_basis_identifier_cannot_pass_fixed_factor_gate(self) -> None:
+        p = policy()
+        with self.assertRaisesRegex(ValueError, "factor-or-version-mismatch"):
+            ad.fixed_aggregate(p, (m([[1], [0]]), m([[1], [2]])), (Q(1, 2), Q(1, 2)), ("", p.id))
+
+    def test_unrepresented_component_has_no_fallback_zero_or_denominator(self) -> None:
+        messages = (
+            self.messages()[0],
+            replace(self.messages()[1], values=(Q(4), None)),
+        )
+        with self.assertRaisesRegex(ValueError, "empty-component-cohort"):
+            ad.heterogeneous(
+                messages,
+                ((True, False), (True, False)),
+                (Q(1), Q(1)),
+                (Q(0), Q(0)),
+                "i",
+                (None, None),
+                "record",
+            )
 
     def test_delta_initialization_and_hidden_client_unit_are_explicit(self) -> None:
         messages = tuple(

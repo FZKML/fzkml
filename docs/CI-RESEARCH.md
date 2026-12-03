@@ -1,41 +1,57 @@
 # CPU and research lane contract
 
-Local foundation checks use `./scripts/validate`. The mandatory scientific gate
-uses `./scripts/research proof`, exactly as the CPU workflow. `required-cpu`
-runs even after upstream failure and accepts only success from both jobs; failure,
-skip, cancellation or timeout cannot satisfy it. Jobs are capped at 15 minutes;
-research matrix max-parallel is 2. Required PR checks need no GPU.
+Local foundation checks use `./scripts/validate`. The mandatory CPU workflow
+has foundation, genuine public/private/model proof, independent conformance and
+registry jobs. `required-cpu` runs after any upstream outcome and requires every
+mandatory job to succeed; skipped/cancelled/failed/timed-out jobs cannot satisfy
+it. CPU jobs are bounded to 15 minutes. This describes the workflow gate, not
+activation of that check in branch-protection settings.
 
-The current proof adapter is explicitly unavailable. This PR must remain draft:
-LANG-03 and FZK-R013/R014/R015 must implement a reviewed executable adapter and
-real, fresh CI-04 results for tiny proof, native/circuit conformance and negative
-cases. The gate rejects synthetic/development backends, skipped repetitions,
-missing/zero circuit/program/key identities and failed outcomes. Metadata checks
-cannot establish that an adapter performs real cryptography; reviewers must inspect
-its implementation and negative-case coverage. Require `required-cpu` in branch
-rules after reviewing its first real hosted run and measured CPU budget.
+The reviewed public-arithmetic adapter is available in `ci/proof-adapter.json`;
+`./scripts/research proof` generates fresh CI-04 proof/conformance/negative
+records. Core private-transition and fixed model proof commands are separate.
+Metadata alone cannot establish genuine cryptography or an independent review.
+CI-14/15 from PR #140 remain a separate pending integration as of main `1a8192f`.
 
-Scheduled/manual CPU research checks out only the default branch; dispatch accepts
-no ref, command or configuration. The reviewed fixed matrix is `contract` and
-`tiny-reference`. The first profile repeats contract tests, not a scientific
-benchmark. The second remains unavailable until the adapter exists. Research-supplied
-fuzz corpora and multi-process scenarios remain dependencies; no substitute is
-reported as scientific evidence. Adding them requires code/profile review.
+## Current trusted CPU tiers
 
-Each profile caps repetitions (5), time per repetition (120 seconds), threads (2),
-and declared input size (1 MB); default inputs are repository-owned fixtures only.
-External inputs and arbitrary seed/corpus paths are not accepted. A real adapter
-must enforce the same input bound before expanding its input surface. No warmup is
-performed in these profiles. Initial journal publication precedes execution;
-repetitions are atomically persisted with fsync after each transition. Raw stdout
-is discarded, and failure emits a bounded profile/repetition reproducer.
+| Workflow/job | Entry/profile | Trigger | Limits |
+| --- | --- | --- | --- |
+| research.yml/nightly | nightly-adversarial | daily 03:17 UTC or no-input dispatch; main only | 15-minute job, one 600-second repetition, 2 runtime thread-pool settings, 1 MB input |
+| language.yml/integration | integration, protocol-invariants | main push or integration dispatch | 30-minute jobs, fixed two-profile matrix, max-parallel 1; profile timeouts 900/120 seconds |
+| language.yml/weekly | weekly-proof | Monday 04:43 UTC or weekly dispatch; main only | 15-minute job, three 240-second repetitions, 2 runtime thread-pool settings, 1 MB input |
 
-Final upload is best effort. A separate default-branch `workflow_run` consumer
-reads job metadata using `actions: read`, never downloads/executes artifacts, and
-records cancelled/timed-out/lost runs with unknown repetitions. Join journals by
-run ID, attempt, source SHA and profile. Missing journals stay inconclusive; a job
-success alone never reconstructs per-repetition success. Diagnostics expire after
-7 days, reconciliation after 14. Download relevant journals before expiration.
+Nightly and weekly profiles have separate fixed concurrency groups and do not
+cancel an in-progress run. Dispatch accepts no arbitrary command, corpus or
+profile; the integration workflow accepts only its two declared tiers. Runtime
+pool environment limits do not independently cap Cargo build workers or every OS
+thread. No GPU/self-hosted runner is selected. Profile allowlist code also caps
+repetitions at 5, timeout at 900 seconds and input at 1 MB; no warmups are selected.
+
+The protocol-invariants task remains explicitly unavailable and returns nonzero;
+it is not a successful skipped experiment. Nightly adds three separately labelled
+reference-only model trials, whose local `reports/models` manifest is not in the
+uploaded `research/` tree. Do not claim a retained model proof/performance bundle
+from that step. Public report publication is a distinct protected workflow.
+
+Each run uploads an initial operational journal before execution. Journals are
+atomically persisted with fsync after each transition. Raw command stdout is
+discarded; failure emits a bounded profile/repetition reproducer. Always-running
+summary/journal-validation steps attempt final retention, but uploads cannot be
+guaranteed after runner loss or cancellation. Guarded public artifact validation
+continues to reject unapproved scientific proof results; it is not an approval
+bypass. Operational journals are uploaded separately from scientific candidates.
+
+The default-branch workflow_run reconciler has a 5-minute timeout, contents/actions
+read permissions and no artifact execution/download. It records success, failure,
+cancellation, timeout and skip conclusions without fabricating repetition data.
+Without a journal it returns inconclusive/unknown even when the upstream job
+succeeded. Join via upstream run/attempt artifact name, API job identity, source
+SHA and journal profile. The current reconciliation JSON does not itself repeat
+all of those binding fields; missing join metadata remains an evidence gap.
+Diagnostics expire after 7 days; reconciliation after 14. Those durations are not
+archival scientific retention. See [the integration audit](CI-INTEGRATION-AUDIT.md)
+for actual hosted run IDs, artifact digests and remaining dependencies.
 
 The GPU workflow has no GPU runner, provider credentials or provisioning code. It
 fails after the protected `gpu-research` environment gate. A variable alone cannot
@@ -48,7 +64,9 @@ can occur. There is no GPU dependency in required CPU checks.
 
 # Fair comparison policy
 
-`fzkml_ci.benchmark.compare` consumes the shared result schema, extended with
+The qualified entry point is `./scripts/ci-evidence`, which invokes Session 01's
+`fzkml_ci.evidence_gates.matched_benchmark`. It reuses the lower-level
+`fzkml_ci.benchmark.compare` over the shared result schema, extended with
 optional `benchmark` declarations. Match relation/statement, numerical semantics,
 security parameters, dataset/model versions, workload, quality threshold and
 hardware. Backend identity may differ; unmatched proof statements cannot be ranked.
@@ -66,3 +84,20 @@ reviewed calibration on comparable hardware with a preregistered noise-aware
 threshold, minimum repetitions and environment controls. No threshold is enabled
 here. One circuit, model or machine cannot support a global fastest claim. The
 policy supplies the CI side of FZK-R035/R036; it does not duplicate their experiments.
+
+
+CI-21 additionally requires the exact planned repetition IDs, attempt 1, only
+predeclared warmup exclusions and all attempts completed successfully with passed
+quality. Missing attempts, retries, timeouts, failed quality and undeclared
+exclusions are inconclusive and emit no comparison distribution. Unequal workload,
+hardware or setup/cache/amortization policy is unmatched. Retain raw failed or
+incomplete records even though they cannot satisfy this qualified comparison.
+
+The lower-level compare helper can describe successful samples alongside failure
+counts; that diagnostic alone does not satisfy CI-21. Do not use it as a bypass
+for incomplete or survivor-only comparisons. Setup includes compile/precomputation;
+online and total scope must be declared consistently. The validator checks phase
+presence and matching declarations, not a universal additive total or the truth
+of a producer's instrumentation. Reviewed cost boundaries and actual phase/resource
+instrumentation remain obligations. The checked-in accepted comparison uses
+controlled synthetic times and unavailable component phases, not CPU measurements.
