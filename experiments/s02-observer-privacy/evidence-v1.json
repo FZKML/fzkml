@@ -9,7 +9,7 @@
         "Clip coordinates to \u00b148, then round ties toward positive infinity",
         "One record occupies one slot"
       ],
-      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "tested_sha": "0b3530b2a5f01763218a3a4f94dc6d232337fd88",
       "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
       "inputs": {
         "rows": [
@@ -87,7 +87,7 @@
         "Fixed public odd modulus; admitted integer query",
         "Unbiased secret rank draws, independent coordinates"
       ],
-      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "tested_sha": "0b3530b2a5f01763218a3a4f94dc6d232337fd88",
       "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
       "inputs": {
         "numerator": 1,
@@ -138,7 +138,7 @@
         "Same folded law as #55",
         "Selective retry keeps noise only when centered value is nonnegative"
       ],
-      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "tested_sha": "0b3530b2a5f01763218a3a4f94dc6d232337fd88",
       "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
       "inputs": {
         "clean_shift": 1,
@@ -171,13 +171,13 @@
     },
     {
       "issue": 57,
-      "statement": "Charge every fresh admitted application, list exact cached redelivery as post-processing, and stop after an unclassified failure.",
+      "statement": "Charge every fresh admitted application, list exact cached redelivery as post-processing, and stop after an explicitly unprotected failure.",
       "assumptions": [
         "One serialized trusted process; one public observer",
         "Fresh journal and exactly two fresh applications",
         "No amplification"
       ],
-      "tested_sha": "810dc00bf4b39159ac5f15353bfc0ce45195a58d",
+      "tested_sha": "0b3530b2a5f01763218a3a4f94dc6d232337fd88",
       "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_privacy_reference.py -v",
       "inputs": {
         "deterministic_noise_residues": [
@@ -219,7 +219,8 @@
         "delta": "0",
         "budget_exhaustion": "blocked",
         "failure_charge": "24",
-        "failure_transcript": "explicitly-unprotected and stopped"
+        "failure_transcript": "explicitly-unprotected and stopped",
+        "locked_policy_parameter_swap": "rejected before sampling"
       },
       "limitations": [
         "Counterexample tape supplies no real privacy. Journal is an execution inventory; timing, errors and transport are outside the conditional output theorem. Executor cache is volatile."
