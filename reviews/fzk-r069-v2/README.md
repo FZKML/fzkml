@@ -41,6 +41,25 @@ suite or an asserted 128-bit security level. The reviewer must supply/check the
 concrete proof-system/library/group/composition assumptions; no formal reduction
 is invented by this packet.
 
+## Applying the review to a release candidate
+
+Start with the pinned commit and dependency inventory in the packet. Record
+the compiler, lockfiles and proof relation used for each finding. If the
+release candidate differs, compare its reachable implementation and
+dependencies with the pinned candidate. Mark each reviewed obligation as
+carried forward with a written rationale or reopened with a named change.
+A dependency migration that changes proof encodings, keys, arithmetic or
+the binding interface reopens the affected obligations. Preserve the
+original candidate and disposition in the review record.
+
+The packet contains no recorded vulnerability findings. The volatile
+private-transition consumption state, custom generator derivation, trusted
+release authority and restricted observer/collusion model are explicit
+scope limitations and review obligations. Ask which limitations prevent the
+proposed release scope and record the answer against a checklist item and
+exact code revision. Route any confirmed sensitive vulnerability through
+the repository's private disclosure process.
+
 ## Clean reproduction
 
 From a clean checkout of this packet branch, with pinned uv 0.9.11,
