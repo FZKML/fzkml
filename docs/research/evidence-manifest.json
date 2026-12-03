@@ -107,6 +107,10 @@
       "sha256": "27feeaec52610dcba57643e1e602c5fa6d7d02553c291827eb3592b86950a3f7"
     },
     {
+      "path": "experiments/m0/capability-evidence-v1.json",
+      "sha256": "245e7aceedecf6ea99d6b19a65080e2eb6e02e7876408c8f23f70fabee29aed1"
+    },
+    {
       "path": "experiments/m0/preregistration-v0.1.md",
       "sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c"
     },
@@ -117,6 +121,10 @@
     {
       "path": "experiments/m0/reporting-cases.json",
       "sha256": "fffaaf53b511b5b003c8558a18982c8378c22f1992b9be4c2cd3acb3019e96d1"
+    },
+    {
+      "path": "scripts/check_research.py",
+      "sha256": "f2558aa53c41880d523f269e271bd190444ff94ebc6f6e87911819897f3c9669"
     },
     {
       "path": "specifications/README.md",
@@ -193,6 +201,22 @@
     {
       "path": "specifications/ci_assurance/software-v1.json",
       "sha256": "661bb190e301e90f8658e591b87123aab4061fbc35337926bf948e5fcfe6f7ed"
+    },
+    {
+      "path": "specifications/conformance/README.md",
+      "sha256": "d90d1cf0d5bde50d0d2a2cec6281639153bf5cd43ba996375eeccfc9c6630d81"
+    },
+    {
+      "path": "specifications/conformance/history-observation-v1.json",
+      "sha256": "91253a078a6a3e52803ce52aef4da4f3b657dd21e012b927aedf4597a890653f"
+    },
+    {
+      "path": "specifications/conformance/history_check.py",
+      "sha256": "931335c554c5f7e8c5de83d1e324a90758da2bf2516026618a12ea9f0164e4a4"
+    },
+    {
+      "path": "specifications/conformance/proof-observation-v1.json",
+      "sha256": "ba6295b9a47ae47da34b8dc32ddf22889499dcd44323d063e2fc7cc73bf21629"
     },
     {
       "path": "specifications/data_outcomes/README.md",
@@ -353,6 +377,10 @@
     {
       "path": "tests/test_m4_contracts.py",
       "sha256": "c5a19aec2e7f5a380f057fa08c080a46f002057c75dddfc58a31b28d8785d53c"
+    },
+    {
+      "path": "tests/test_research.py",
+      "sha256": "a06ce20ead7c5d91c00c73c2c9946941289f8a4dfc453e0c84e99d558b74ff55"
     },
     {
       "path": "tests/test_specification_registry.py",

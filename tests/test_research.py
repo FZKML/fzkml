@@ -146,6 +146,32 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "authorized inspected artifact"):
             validate(self.root)
 
+    def test_family_capability_cannot_claim_configuration_evidence(self):
+        self.mutate(
+            "experiments/m0/capabilities.json",
+            lambda d: d["families"][0]["assurance_modes"].update(
+                {"full-training-proof": "implemented"}
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "family-level implementation"):
+            validate(self.root)
+
+    def test_reference_capability_cannot_inherit_real_proof_scope(self):
+        self.mutate(
+            "experiments/m0/capability-evidence-v1.json",
+            lambda d: d["configurations"][1].update(execution_mode="proof-backed"),
+        )
+        with self.assertRaisesRegex(ValueError, "capability execution mismatch"):
+            validate(self.root)
+
+    def test_capability_evidence_is_source_and_content_bound(self):
+        self.mutate(
+            "experiments/m0/capability-evidence-v1.json",
+            lambda d: d["configurations"][0].update(source_commit="0" * 40),
+        )
+        with self.assertRaisesRegex(ValueError, "capability source mismatch"):
+            validate(self.root)
+
     def test_missing_assurance_cell_fails(self):
         self.mutate(
             "experiments/m0/capabilities.json",

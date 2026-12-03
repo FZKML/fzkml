@@ -943,6 +943,15 @@
       ],
       "notice_files": []
     },
+    "experiments/m0/capability-evidence-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m0/preregistration-v0.1.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -1280,6 +1289,42 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/history-observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/history_check.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/proof-observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
