@@ -59,6 +59,8 @@ jobs:
         run: ./scripts/s04-private
       - name: Require genuine ridge and fixed-factor research proofs
         run: ./scripts/models
+      - name: Require CI-15 genuine proof and zero-exit invalid-receipt rejection
+        run: ./scripts/assurance proof
       - name: Genuine-proof result and assurance boundary
         if: always()
         run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
@@ -83,6 +85,8 @@ jobs:
         run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
       - run: ./scripts/research init conformance
       - run: ./scripts/research run conformance
+      - name: Require CI-14 independent numerical goldens and mutation rejection
+        run: ./scripts/assurance golden
       - name: Independent oracle and serialization outcome
         if: always()
         run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
