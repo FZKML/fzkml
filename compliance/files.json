@@ -3750,6 +3750,15 @@
       ],
       "notice_files": []
     },
+    "experiments/m5_s03_language/observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Raw original synthetic CPU observation; captured from the declared clean source.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m5_s03_language/run.py": {
       "license": "Apache-2.0",
       "origin": "original",
