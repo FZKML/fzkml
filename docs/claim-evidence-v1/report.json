@@ -961,6 +961,23 @@
           "path": "tests/test_transcript_privacy.py::test_failure_retry_recovery_keeps_cost",
           "receipt_check": {
             "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "configuration": {
+              "job": "validate",
+              "job_timeout_minutes": 20,
+              "python": "3.11.14",
+              "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v",
+              "runner_image": "ubuntu-24.04",
+              "runner_image_revision": "20261116.133.1",
+              "rust": "1.85.1",
+              "workflow": ".github/workflows/cpu.yml"
+            },
+            "data_provenance": {
+              "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+              "kind": "public synthetic and analytic test inputs",
+              "path": "tests/test_transcript_privacy.py",
+              "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module.",
+              "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+            },
             "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
             "status": "verified-historical-test"
           },
@@ -1061,6 +1078,23 @@
           "path": "tests/test_transcript_privacy.py::test_half_normal_retry_counterexample",
           "receipt_check": {
             "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "configuration": {
+              "job": "validate",
+              "job_timeout_minutes": 20,
+              "python": "3.11.14",
+              "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v",
+              "runner_image": "ubuntu-24.04",
+              "runner_image_revision": "20261116.133.1",
+              "rust": "1.85.1",
+              "workflow": ".github/workflows/cpu.yml"
+            },
+            "data_provenance": {
+              "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+              "kind": "public synthetic and analytic test inputs",
+              "path": "tests/test_transcript_privacy.py",
+              "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module.",
+              "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+            },
             "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
             "status": "verified-historical-test"
           },
@@ -1176,6 +1210,23 @@
           "path": "tests/test_transcript_privacy.py::test_source_inverse_inclusion_example",
           "receipt_check": {
             "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "configuration": {
+              "job": "validate",
+              "job_timeout_minutes": 20,
+              "python": "3.11.14",
+              "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v",
+              "runner_image": "ubuntu-24.04",
+              "runner_image_revision": "20261116.133.1",
+              "rust": "1.85.1",
+              "workflow": ".github/workflows/cpu.yml"
+            },
+            "data_provenance": {
+              "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+              "kind": "public synthetic and analytic test inputs",
+              "path": "tests/test_transcript_privacy.py",
+              "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module.",
+              "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+            },
             "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
             "status": "verified-historical-test"
           },
@@ -1291,6 +1342,23 @@
           "path": "tests/test_transcript_privacy.py::test_resource_coverage_and_no_amplification",
           "receipt_check": {
             "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "configuration": {
+              "job": "validate",
+              "job_timeout_minutes": 20,
+              "python": "3.11.14",
+              "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v",
+              "runner_image": "ubuntu-24.04",
+              "runner_image_revision": "20261116.133.1",
+              "rust": "1.85.1",
+              "workflow": ".github/workflows/cpu.yml"
+            },
+            "data_provenance": {
+              "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+              "kind": "public synthetic and analytic test inputs",
+              "path": "tests/test_transcript_privacy.py",
+              "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module.",
+              "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+            },
             "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
             "status": "verified-historical-test"
           },
@@ -1617,6 +1685,23 @@
           "path": "tests/test_transcript_privacy.py::test_singular_support_is_not_zero_cost",
           "receipt_check": {
             "actual_checkout_commit": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+            "configuration": {
+              "job": "validate",
+              "job_timeout_minutes": 20,
+              "python": "3.11.14",
+              "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v",
+              "runner_image": "ubuntu-24.04",
+              "runner_image_revision": "20261116.133.1",
+              "rust": "1.85.1",
+              "workflow": ".github/workflows/cpu.yml"
+            },
+            "data_provenance": {
+              "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+              "kind": "public synthetic and analytic test inputs",
+              "path": "tests/test_transcript_privacy.py",
+              "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module.",
+              "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+            },
             "job_url": "https://github.com/FZKML/fzkml/actions/runs/45304417381/job/138144606837",
             "status": "verified-historical-test"
           },
@@ -2905,9 +2990,9 @@
     }
   ],
   "generator": {
-    "commit": "29f6f412bd2602b7864e72ccb7f9963f1b83112a",
+    "commit": "25824842a22cae4b52c89747c40385bdb188ff20",
     "path": "src/fzkml_ci/claim_report.py",
-    "sha256": "5ab3b7ffb1c1a16da368d1ca5fe219c3a96260ebcd3b90a59f0fe14ccb2624a2"
+    "sha256": "bb3ef1f56aec8fee228ea9c59b59838fbd51ef29a757626cceee6a31a3763f91"
   },
   "input_artifacts": [
     {
@@ -3285,6 +3370,23 @@
     "artifact_path": "tests/test_transcript_privacy.py",
     "artifact_sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd",
     "conclusion": "success",
+    "configuration": {
+      "job": "validate",
+      "job_timeout_minutes": 20,
+      "python": "3.11.14",
+      "reproduction_command": "PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v",
+      "runner_image": "ubuntu-24.04",
+      "runner_image_revision": "20261116.133.1",
+      "rust": "1.85.1",
+      "workflow": ".github/workflows/cpu.yml"
+    },
+    "data_provenance": {
+      "checkout": "ce978906529e6d9307fc9d02dc2565c4ca8a765b",
+      "kind": "public synthetic and analytic test inputs",
+      "path": "tests/test_transcript_privacy.py",
+      "scope": "The five recorded tests use literals and synthetic helper state in the pinned test module.",
+      "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+    },
     "head_commit": "be22d33427c8e4ff4abaec41467447482668e633",
     "job_id": 138144606837,
     "job_log_sha256": "07d5980a819053e4fc9a69ef25ebde3e711f85ac9e0b2f6053d2903842e67ebd",
