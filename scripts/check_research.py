@@ -35,6 +35,52 @@ def local_file(root, relative):
     return path
 
 
+def validate_capabilities(root, matrix):
+    # This version is the frozen M0 family plan, not a backend configuration.
+    require(
+        all("implemented" not in f["assurance_modes"].values() for f in matrix["families"]),
+        "family-level implementation requires a new scoped registry version",
+    )
+    catalog = read(root, "experiments/m0/capability-evidence-v1.json")
+    unique(catalog["configurations"], "id")
+    for row in catalog["configurations"]:
+        artifact = row["observation"]
+        path = local_file(root, artifact["path"])
+        require(
+            hashlib.sha256(path.read_bytes()).hexdigest() == artifact["sha256"],
+            "capability evidence digest mismatch",
+        )
+        observation = json.loads(path.read_text())
+        require(
+            row["source_commit"] == observation["source_commit"]
+            and re.fullmatch(r"[a-f0-9]{40}", row["source_commit"])
+            and observation["source_dirty"] is False,
+            "capability source mismatch",
+        )
+        mode = row["execution_mode"]
+        require(mode == observation["execution_mode"], "capability execution mismatch")
+        expected = {
+            "proof-backed": ("actual-proof-run", True),
+            "reference-only": ("ideal-oracle-reference", False),
+        }
+        require(
+            mode in expected
+            and observation["evidence_kind"] == expected[mode][0]
+            and observation["proof_verified"] is expected[mode][1],
+            "capability proof/reference evidence mismatch",
+        )
+        require(
+            row["evidence_scope"] and row["unsupported"] and row["supported_function"],
+            "missing capability scope",
+        )
+        require(
+            set(row["unproved_steps"])
+            == {"preprocessing", "feature_extraction", "optimization", "randomness", "lineage"}
+            and all(row["unproved_steps"].values()),
+            "capability unproved-step gap",
+        )
+
+
 def validate(root=ROOT, ci_root=None):
     manuscript = read(root, "docs/research/manuscript.json")
     coverage = read(root, "docs/research/coverage.json")
@@ -182,6 +228,7 @@ def validate(root=ROOT, ci_root=None):
             require(claim["independent_review"]["artifact_ids"], "review status without review")
 
     matrix = read(root, "experiments/m0/capabilities.json")
+    validate_capabilities(root, matrix)
     families = unique(matrix["families"], "family")
     require(len(families) == 12, "model family coverage gap")
     for family in families.values():

@@ -45,6 +45,45 @@ def check_software(manifest: Path) -> None:
         )
 
 
+def _totals(jobs: int, config: dict[str, Any]) -> dict[str, int]:
+    resource = config["resources"]
+    attempts = jobs * config["attempts"]
+    simultaneous = min(jobs, config["concurrency"])
+    return {
+        "jobs": jobs,
+        "attempts": attempts,
+        "serial_seconds": attempts * resource["timeout_seconds"],
+        "cpu_seconds": attempts * resource["timeout_seconds"] * resource["cpus"],
+        "gpu_seconds": attempts * resource["timeout_seconds"] * resource["gpus"],
+        "concurrent_ram_mib": simultaneous * resource["ram_mib"],
+        "concurrent_disk_mib": simultaneous * resource["disk_mib"],
+        "cumulative_disk_mib": attempts * resource["disk_mib"],
+    }
+
+
+def _expand_rows(axes: dict[str, list[str]]) -> list[dict[str, str]]:
+    names = sorted(axes)
+    return [
+        dict(zip(names, values, strict=True))
+        for values in itertools.product(*(axes[name] for name in names))
+    ]
+
+
+def _check_expanded(config: dict[str, Any], rows: list[dict[str, str]]) -> dict[str, int]:
+    require(1 <= len(rows) <= 16, "matrix-product-budget-after-expansion")
+    totals = _totals(len(rows), config)
+    require(
+        all(totals[k] <= config["quotas"][k] for k in totals),
+        "total-work-exceeds-quota-after-expansion",
+    )
+    # Derive the complete ordered list independently from the reviewed snapshot.
+    expected: list[dict[str, str]] = [{}]
+    for name in sorted(config["axes"]):
+        expected = [{**row, name: value} for row in expected for value in config["axes"][name]]
+    require(rows == expected, "expanded-jobs-not-bound-to-reviewed-matrix")
+    return totals
+
+
 def plan_matrix(
     config: dict[str, Any],
     trusted_digests: frozenset[str],
@@ -56,7 +95,11 @@ def plan_matrix(
 ) -> dict[str, Any]:
     require(not dispatch_requested, "live-dispatch-unsupported")
     require(trusted_context, "untrusted-dispatch-context")
-    require(matrix_digest(config) in trusted_digests, "matrix-review-digest-not-authorized")
+    original = config
+    canonical = json.dumps(config, sort_keys=True, separators=(",", ":"))
+    reviewed_digest = hashlib.sha256(canonical.encode()).hexdigest()
+    require(reviewed_digest in trusted_digests, "matrix-review-digest-not-authorized")
+    config = json.loads(canonical)  # Private snapshot: later caller edits cannot change expansion.
     require(
         set(config)
         == {
@@ -120,18 +163,7 @@ def plan_matrix(
         )
         jobs *= len(values)
         require(jobs <= 16, "matrix-product-budget")
-    attempts = jobs * config["attempts"]
-    simultaneous = min(jobs, config["concurrency"])
-    totals = {
-        "jobs": jobs,
-        "attempts": attempts,
-        "serial_seconds": attempts * 60,
-        "cpu_seconds": attempts * 60,
-        "gpu_seconds": 0,
-        "concurrent_ram_mib": simultaneous * 2048,
-        "concurrent_disk_mib": simultaneous * 1024,
-        "cumulative_disk_mib": attempts * 1024,
-    }
+    totals = _totals(jobs, config)
     quotas = config["quotas"]
     require(
         set(quotas) == set(totals)
@@ -139,11 +171,25 @@ def plan_matrix(
         "explicit-quota-required",
     )
     require(all(totals[k] <= quotas[k] for k in totals), "total-work-exceeds-quota")
-    rows = [dict(zip(axes, values, strict=True)) for values in itertools.product(*axes.values())]
+    rows = _expand_rows(axes)
+    totals = _check_expanded(config, rows)
+    require(matrix_digest(original) == reviewed_digest, "matrix-changed-during-planning")
     return {
-        "matrix_digest": matrix_digest(config),
+        "matrix_digest": reviewed_digest,
         "totals": totals,
         "rows": rows,
         "dispatch_authorized": False,
         "review_scope": "synthetic-test-only",
     }
+
+
+def validate_plan(
+    config: dict[str, Any],
+    trusted_digests: frozenset[str],
+    dataset: Path,
+    software: Path,
+    result: dict[str, Any],
+) -> None:
+    """Revalidate a returned plan before any future consumer uses its mutable rows."""
+    expected = plan_matrix(config, trusted_digests, dataset, software)
+    require(result == expected, "expanded-plan-not-bound-to-reviewed-matrix")

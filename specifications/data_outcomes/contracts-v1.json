@@ -177,7 +177,10 @@
       ],
       "required_tests": [
         "test_planned_adoption_cannot_claim_effect",
-        "test_willingness_and_synthetic_records_are_not_access"
+        "test_willingness_and_synthetic_records_are_not_access",
+        "test_adoption_synthetic_report_preserves_missing_outcomes",
+        "test_adoption_rejects_assignment_authorization_and_withdrawal_corruption",
+        "test_adoption_report_cannot_claim_real_outcomes_or_forge_counts"
       ]
     }
   ]

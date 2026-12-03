@@ -943,6 +943,15 @@
       ],
       "notice_files": []
     },
+    "experiments/m0/capability-evidence-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m0/preregistration-v0.1.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -1285,6 +1294,42 @@
       ],
       "notice_files": []
     },
+    "specifications/conformance/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/history-observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/history_check.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/conformance/proof-observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 engineering reference documentation, metadata and synthetic execution receipts; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/data_outcomes/README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -1303,6 +1348,24 @@
       ],
       "notice_files": []
     },
+    "specifications/data_outcomes/adoption-protocol-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/adoption-report-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/data_outcomes/adoption-schema-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -1312,10 +1375,28 @@
       ],
       "notice_files": []
     },
+    "specifications/data_outcomes/adoption-synthetic-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/data_outcomes/adoption-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original engineering specification, mathematical reference, synthetic pilot or source metadata generated with Codex assistance; contributor provenance in Git history. No manuscript or external paper/code/data payload is included.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/adoption_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -1420,6 +1501,15 @@
       ],
       "notice_files": []
     },
+    "specifications/data_outcomes/valuation-reporting-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/m4/README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -1438,10 +1528,37 @@
       ],
       "notice_files": []
     },
+    "specifications/m4/admission-fixtures-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/m4/certificate-conformance-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/m4/contracts-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original research specification, source metadata or synthetic conformance code generated with Codex assistance; contributor provenance in Git history. Private manuscript content is excluded.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/m4/memory-adoption-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification and synthetic fixtures developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],

@@ -107,6 +107,10 @@
       "sha256": "27feeaec52610dcba57643e1e602c5fa6d7d02553c291827eb3592b86950a3f7"
     },
     {
+      "path": "experiments/m0/capability-evidence-v1.json",
+      "sha256": "245e7aceedecf6ea99d6b19a65080e2eb6e02e7876408c8f23f70fabee29aed1"
+    },
+    {
       "path": "experiments/m0/preregistration-v0.1.md",
       "sha256": "4373395f984e7e3dd860608a7bc95586d5b5ae6cde0c6a800dc786ccea81765c"
     },
@@ -119,6 +123,10 @@
       "sha256": "fffaaf53b511b5b003c8558a18982c8378c22f1992b9be4c2cd3acb3019e96d1"
     },
     {
+      "path": "scripts/check_research.py",
+      "sha256": "f2558aa53c41880d523f269e271bd190444ff94ebc6f6e87911819897f3c9669"
+    },
+    {
       "path": "specifications/README.md",
       "sha256": "1918b56d719da1cc207811932d992239346595b9edeb88144b6ad8e884b0f98c"
     },
@@ -128,7 +136,7 @@
     },
     {
       "path": "specifications/ci_assurance/README.md",
-      "sha256": "e9872a3075aea44d0d05afc925e559d78511bc3a6eca6737b85f812290543b77"
+      "sha256": "5cfe7124a7c0b40fb47d578ee8c07022aa3f8b6e0086db821cc94798e8968146"
     },
     {
       "path": "specifications/ci_assurance/__init__.py",
@@ -136,7 +144,7 @@
     },
     {
       "path": "specifications/ci_assurance/contracts-v1.json",
-      "sha256": "db75fcd0509fbc40f2d190a5519cabf2ddf5cbc12597f97b0b82c9b8e903e7ad"
+      "sha256": "454f13bf00a488c6a7c083d0f2b56e15e3e3b0405eb0373a4a3dac91f211fbec"
     },
     {
       "path": "specifications/ci_assurance/dataset-v1.json",
@@ -160,11 +168,11 @@
     },
     {
       "path": "specifications/ci_assurance/matrix-review-v1.json",
-      "sha256": "b02f36fc487bc8471e6acd39ac172a97f66334c3dbe690dd7b31bcb5c182e520"
+      "sha256": "05aa1fa349a4e07f8358df89a93df134820b1ead2aa7a2d52ccf561fb093f9ad"
     },
     {
       "path": "specifications/ci_assurance/matrix-v1.json",
-      "sha256": "55100191eff965a61eec88070e60e9ff14c006117f309844dc94b35984536431"
+      "sha256": "b8f39d5f55163b254fc0cb8d2f5c2687f8d6e40312d482483db97bae9e695109"
     },
     {
       "path": "specifications/ci_assurance/parameters.py",
@@ -172,7 +180,7 @@
     },
     {
       "path": "specifications/ci_assurance/planner.py",
-      "sha256": "a56d4b6ea740bf37f3aa3208c6dfc9d40dddb4115c83b1616aa94cad0b23402c"
+      "sha256": "654c0cbdbabdd7dd30f4c0a5a461d6ff18013655e0ab6138e7ebe0d31fae092f"
     },
     {
       "path": "specifications/ci_assurance/report-schema-v1.json",
@@ -192,31 +200,63 @@
     },
     {
       "path": "specifications/ci_assurance/software-v1.json",
-      "sha256": "abaf7f14a3afce7aacad2f500932416327dc3675b0429f6d2036cf9d5881851c"
+      "sha256": "661bb190e301e90f8658e591b87123aab4061fbc35337926bf948e5fcfe6f7ed"
+    },
+    {
+      "path": "specifications/conformance/README.md",
+      "sha256": "d90d1cf0d5bde50d0d2a2cec6281639153bf5cd43ba996375eeccfc9c6630d81"
+    },
+    {
+      "path": "specifications/conformance/history-observation-v1.json",
+      "sha256": "91253a078a6a3e52803ce52aef4da4f3b657dd21e012b927aedf4597a890653f"
+    },
+    {
+      "path": "specifications/conformance/history_check.py",
+      "sha256": "931335c554c5f7e8c5de83d1e324a90758da2bf2516026618a12ea9f0164e4a4"
+    },
+    {
+      "path": "specifications/conformance/proof-observation-v1.json",
+      "sha256": "ba6295b9a47ae47da34b8dc32ddf22889499dcd44323d063e2fc7cc73bf21629"
     },
     {
       "path": "specifications/data_outcomes/README.md",
-      "sha256": "1ef10875fcc9b861d6fea9a0135e7851aa5ac9f491fbd02c53e5b9ddef80379b"
+      "sha256": "d1a8a7dfd3e0ecb3f7d488d1ef569aea8c90c92943077e1e05beee0644396396"
     },
     {
       "path": "specifications/data_outcomes/__init__.py",
       "sha256": "7fff548e62717a389f0f9f691ae40da783e833a5d4ee6aa13c20884460f94d9f"
     },
     {
+      "path": "specifications/data_outcomes/adoption-protocol-v1.md",
+      "sha256": "d7fa38b020f68510b23f833bd72d41e2f8623922573d98a34631d2f4672896c0"
+    },
+    {
+      "path": "specifications/data_outcomes/adoption-report-schema-v1.json",
+      "sha256": "34a323b358f293ac3f94dda39ca71beac4dc124fae6b7f2b35e20ecc0d988597"
+    },
+    {
       "path": "specifications/data_outcomes/adoption-schema-v1.json",
-      "sha256": "e2f082dac36c952d4cf47f4d027d5b252ad8e9f921bef12d6072c86a702c4523"
+      "sha256": "036876b34ed79fd1cb9e9cdf1fd0f4ca501209b70663ac3ad5697dbb0c624be0"
+    },
+    {
+      "path": "specifications/data_outcomes/adoption-synthetic-v1.json",
+      "sha256": "ab44b4a8fe8ce991022a8031445a7ff0b7d0a024650d43930305af0fb27d6856"
     },
     {
       "path": "specifications/data_outcomes/adoption-v1.json",
-      "sha256": "c2da208a56ca437264226c6b814f6911cc76edd904b7e084a45d522f6451f8b5"
+      "sha256": "de637af91a80916cef70b9ef069d8d8210018c3c17d1c5f7fc211354d1c8f090"
+    },
+    {
+      "path": "specifications/data_outcomes/adoption_report.py",
+      "sha256": "ea62c1ac3255dc3be1a41f65092a323695e85e2918abb0c8c13b490c15cdc698"
     },
     {
       "path": "specifications/data_outcomes/contracts-v1.json",
-      "sha256": "376b016e558cc52911558b6dadbf567a952ee1ad9d2baa9c5c13042e3b009175"
+      "sha256": "e6b338205f75a867cdde4636a53be5bb7a201d4a0b2dc2a8b78f4fda4e61a407"
     },
     {
       "path": "specifications/data_outcomes/design.py",
-      "sha256": "b523ceffb76a673e97eb3d0b5022959513eb7f988613d0400251deb7d50d6437"
+      "sha256": "bdb91a58d863f0aaa8cafa9fb37bd7e9006cd55007cd07e311491802a47272db"
     },
     {
       "path": "specifications/data_outcomes/factorial-schema-v1.json",
@@ -255,6 +295,10 @@
       "sha256": "332dbbce5425e5d0ef3dae4d11e536017948a18d63e41ccd685c63a13204bf9c"
     },
     {
+      "path": "specifications/data_outcomes/valuation-reporting-v1.md",
+      "sha256": "bfd836bfb9b1fdb3fef1d932abb7f5289939857e93468e229de4e18f4638f792"
+    },
+    {
       "path": "specifications/m4/README.md",
       "sha256": "4af8b6ce3b6c2e6f004c91159fbeab21db9de0476d38946d2fdb4ee56b0a4b1d"
     },
@@ -263,8 +307,20 @@
       "sha256": "e34ab05b8aa0396ae40bb9496f3b6823e046ed560bda65719f5b0f8532afd6fb"
     },
     {
+      "path": "specifications/m4/admission-fixtures-v1.md",
+      "sha256": "c1d0dfaa6e4088a7ba4adc7fc79ec2be8ea4107c5efb4a327ef2c59d4cfef592"
+    },
+    {
+      "path": "specifications/m4/certificate-conformance-v1.md",
+      "sha256": "c4fbab68dbbf80938c5bfdbb4cf5c7cebd5231595c0b634691b18acda19c33ec"
+    },
+    {
       "path": "specifications/m4/contracts-v1.json",
-      "sha256": "2d537f03430d5c1514c87e658de18ce343e9af6b9434af0a850386c165a81e06"
+      "sha256": "4505fe75f42d5815ae22144750e8bf66b91e0dec8d695b032e95673fcf589fb9"
+    },
+    {
+      "path": "specifications/m4/memory-adoption-v1.md",
+      "sha256": "30c29d0411f8703731f22fbe6618758a709bea9975ffc7884ee65c93ffd91aa1"
     },
     {
       "path": "specifications/m4/reference.py",
@@ -312,7 +368,7 @@
     },
     {
       "path": "specifications/validate.py",
-      "sha256": "1e0118561a0d22ba7a683c28745380b49f794bfd55b1dcb96ba8441bdb8443b3"
+      "sha256": "e6bbed6c42428df34b727b40a8239b0bd7ae59ea48dc629820f27d504e19432d"
     },
     {
       "path": "specs/m0/capabilities-v0.1.md",
@@ -344,15 +400,19 @@
     },
     {
       "path": "tests/test_ci_assurance.py",
-      "sha256": "f8c8ecc798bf0fd4e0977d6edc1b551a93d3075b50b54fcac3be53c1599c8cb3"
+      "sha256": "52969bb84a8bac43c2ba9e2c49edfea36f21401ea4cd0b6e0b23192602b18783"
     },
     {
       "path": "tests/test_data_outcomes.py",
-      "sha256": "1c57333147b8d8b9e0bb3934eb43c4862b0221fabf6ad9e6a3ae173adbf512c8"
+      "sha256": "361e03900c84403fafdae0088d5a4ab7f5f8f9c344ada3f3f0fee3a47b7079f2"
     },
     {
       "path": "tests/test_m4_contracts.py",
-      "sha256": "230fea0b4c292f82e9ab32721099b8fd9cafef3db07fd77a7c55ce1520619765"
+      "sha256": "8e2d2496795250f5809ce11ec41d3a1919d68c01cb243e884e482ba18ffe1c8c"
+    },
+    {
+      "path": "tests/test_research.py",
+      "sha256": "a06ce20ead7c5d91c00c73c2c9946941289f8a4dfc453e0c84e99d558b74ff55"
     },
     {
       "path": "tests/test_specification_registry.py",

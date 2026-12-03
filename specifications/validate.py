@@ -95,6 +95,7 @@ def schemas(root: Path) -> Registry[Any]:
         "specifications/data_outcomes/report-schema-v1.json",
         "specifications/data_outcomes/factorial-schema-v1.json",
         "specifications/data_outcomes/adoption-schema-v1.json",
+        "specifications/data_outcomes/adoption-report-schema-v1.json",
         "specifications/data_outcomes/sector-schema-v1.json",
         "specifications/ci_assurance/schema-v1.json",
         "specifications/ci_assurance/fixture-schema-v1.json",
@@ -481,6 +482,10 @@ def validate(root: Path = ROOT) -> Json:
         validator(plan)
         if name == "factorial":
             checked_ref(root, {"path": plan["extends"], "sha256": plan["extends_sha256"]})
+        else:
+            checked_ref(
+                root, {"path": plan["review_protocol"], "sha256": plan["review_protocol_sha256"]}
+            )
     sector_cards = read(root, "specifications/data_outcomes/sector-cards-v1.json")
     check_schema(
         root, "specifications/data_outcomes/sector-schema-v1.json", sector_cards, local_schemas

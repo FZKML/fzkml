@@ -83,6 +83,9 @@ not erase the manuscript/source archives or earlier public artifacts.
 
 ## #102: valuation transformation and its limits
 
+The [reporting reconciliation](valuation-reporting-v1.md) maps PR #141's existing
+checks to the contract, reproduces the surrogate and inventories visible fields.
+
 The historical three-player utility table is enumerated exactly. Its Shapley
 allocation is `(13/30,1/3,2/15)`, summing to 9/10. This certifies a finite table
 transformation; it does not establish that the table came from an authorized
@@ -168,6 +171,12 @@ One deterministic fixture supplies no population CI. It exercises the pipeline
 and leakage checks; it cannot certify any sector's source replication or benefit.
 
 ## #105: prospective access/adoption design
+
+The [review protocol 1.1.0](adoption-protocol-v1.md) details assignment, the
+authorization gate, consent/withdrawal, missingness and intended analysis.
+Its offline synthetic report rehearsal is `python -m
+specifications.data_outcomes.adoption_report --output OUTPUT.json`; it supplies
+no field observations or recruitment authorization.
 
 `adoption-v1.json` fixes the comparison at institution-level offers: locality-only,
 secure aggregate and verified protected. Every offer must describe actual versioned

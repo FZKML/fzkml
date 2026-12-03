@@ -30,15 +30,55 @@ from specifications.m4.run import ROOT, memory_case, observations, validate_obse
 
 class M4ContractsTests(unittest.TestCase):
     def test_memory_strategies_bind_one_statement(self) -> None:
-        rows = [memory_case(64, mode) for mode in ("ram", "recompute", "external-memory")]
-        self.assertEqual(len({r["statement_sha256"] for r in rows}), 1)
-        self.assertEqual(len({r["witness_sha256"] for r in rows}), 1)
-        self.assertEqual(rows[1]["compute_generated_records"], 128)
-        self.assertEqual(rows[2]["application_file_read_bytes"], 512)
-        self.assertEqual(rows[2]["application_file_write_bytes"], 512)
-        self.assertTrue(all(r["proof_outcome"] == "not-run" for r in rows))
+        for n in (64, 256, 1024):
+            rows = [memory_case(n, mode) for mode in ("ram", "recompute", "external-memory")]
+            with self.subTest(n=n):
+                self.assertEqual(len({r["statement_sha256"] for r in rows}), 1)
+                self.assertEqual(len({r["witness_sha256"] for r in rows}), 1)
+                self.assertEqual([r["prepare_generated_records"] for r in rows], [n] * 3)
+                self.assertEqual([r["compute_generated_records"] for r in rows], [n, 2 * n, n])
+                for i, row in enumerate(rows):
+                    for field in (
+                        "application_file_read_bytes",
+                        "application_file_write_bytes",
+                        "temporary_file_bytes_peak",
+                    ):
+                        self.assertEqual(row[field], n * 8 if i == 2 else 0)
+                    for field in (
+                        "peak_process_rss_bytes",
+                        "peak_vram_bytes",
+                        "prove_seconds",
+                        "verify_seconds",
+                    ):
+                        self.assertIsNone(row[field])
+                    self.assertEqual(row["proof_outcome"], "not-run")
         with self.assertRaises(ValueError):
             memory_case(1000000, "ram")
+
+    def test_checkpoint_resume_matches_uninterrupted_reference(self) -> None:
+        bound = {
+            "n": 64,
+            "checkpoint_version": "synthetic-prefix-v1",
+            "program": "indexed-word-v1",
+            "parameters": "seed17-u64-le",
+            "witness": hashlib.sha256(b"".join(word(i) for i in range(64))).hexdigest(),
+            "statement": "same-witness-hash",
+            "randomness": "deterministic-no-challenge-adaptation",
+            "transcript_position": 32,
+        }
+        prefix = b"".join(word(i) for i in range(32))
+        record = checkpoint(bound, 1, 32, prefix)
+        check_checkpoint(record, bound, 1, 32, prefix)
+        restored = hashlib.sha256(prefix)
+        for i in range(32, 64):
+            restored.update(word(i))
+        self.assertEqual(restored.hexdigest(), bound["witness"])
+        for field in bound:
+            if field == "n":
+                continue
+            changed = dict(bound, **{field: "changed"})
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "binding-or-replay"):
+                check_checkpoint(record, changed, 1, 32, prefix)
 
     def test_checkpoint_replay_context_and_truncation(self) -> None:
         bound = {"n": 64, "statement": "original", "transcript_position": 32}
@@ -70,15 +110,85 @@ class M4ContractsTests(unittest.TestCase):
         self.assertEqual(q.reserved, 2)
         self.assertFalse(q.finish(key, token, True))
         self.assertEqual(q.reserved, 0)
+        self.assertFalse(q.finish(key, token, True))
+        self.assertEqual(q.cancel(key), "cancelled")
+        self.assertEqual(q.accepted, {})
+        self.assertEqual((q.running, q.reserved), (0, 0))
+        self.assertEqual(q.submit(key, b"fixture", 2), "joined-or-terminal-retry")
+        self.assertEqual((len(q.queue), q.reserved), (0, 0))
         self.assertEqual(q.submit("two", b"fixture", 1), "queued")
         with self.assertRaises(ValueError):
             q.submit("two", b"changed", 1)
         with self.assertRaises(ValueError):
             q.submit("oversized", b"x" * 257, 1)
 
+    def test_waiting_saturation_and_queued_cancel_release_once(self) -> None:
+        q = AdmissionReference(workers=1, waiting=2, work=8)
+        self.assertEqual(q.submit("a", b"payload-a", 2), "queued")
+        self.assertEqual(q.submit("b", b"payload-b", 2), "queued")
+        self.assertEqual(q.submit("c", b"payload-c", 2), "backpressure")
+        self.assertNotIn("c", q.jobs)
+        self.assertEqual((len(q.queue), q.running, q.reserved, len(q.accepted)), (2, 0, 4, 0))
+        first = q.start()
+        assert first is not None
+        self.assertEqual(q.cancel("b"), "cancelled")
+        self.assertEqual((len(q.queue), q.running, q.reserved), (0, 1, 2))
+        self.assertEqual(q.cancel("b"), "cancelled")
+        self.assertEqual(q.reserved, 2)
+        self.assertEqual(q.submit("c", b"payload-c", 2), "queued")
+        self.assertIsNone(q.start())  # Worker bound, not queue/work exhaustion.
+        self.assertEqual((len(q.queue), q.running, q.reserved), (1, 1, 4))
+        self.assertTrue(q.finish(*first, True))
+        second = q.start()
+        assert second is not None
+        self.assertFalse(q.finish(*second, False))
+        self.assertEqual(q.accepted, {"a": hashlib.sha256(b"payload-a").hexdigest()})
+        self.assertEqual((len(q.queue), q.running, q.reserved), (0, 0, 0))
+        self.assertEqual((q.peak_queue, q.peak_reserved), (2, 4))
+
+    def test_concurrent_completion_commits_once_per_logical_request(self) -> None:
+        q = AdmissionReference(workers=2, waiting=2, work=4)
+        for key in ("a", "b"):
+            self.assertEqual(q.submit(key, ("payload-" + key).encode(), 2), "queued")
+        first, second = q.start(), q.start()
+        assert first is not None and second is not None
+        jobs = (first, second)
+        self.assertFalse(q.finish(first[0], second[1], True))
+        self.assertEqual((q.running, q.reserved, len(q.accepted)), (2, 4, 0))
+        barrier = threading.Barrier(8, timeout=10)
+
+        def complete(index: int) -> tuple[str, bool]:
+            key, token = jobs[index % 2]
+            barrier.wait()
+            return key, q.finish(key, token, True)
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            outcomes = list(pool.map(complete, range(8)))
+        commits = {key: sum(ok for name, ok in outcomes if name == key) for key in ("a", "b")}
+        self.assertEqual(commits, {"a": 1, "b": 1})
+        expected = {
+            key: hashlib.sha256(("payload-" + key).encode()).hexdigest() for key in ("a", "b")
+        }
+        self.assertEqual(q.accepted, expected)
+        self.assertEqual((q.running, q.reserved, len(q.queue)), (0, 0, 0))
+        for key, token in jobs:
+            self.assertFalse(q.finish(key, token, True))
+            self.assertEqual(q.cancel(key), "already-committed")
+            self.assertEqual(q.submit(key, ("payload-" + key).encode(), 2), "retransmission")
+            with self.assertRaisesRegex(ValueError, "conflicting-retry"):
+                q.submit(key, b"changed", 2)
+        self.assertEqual(q.accepted, expected)
+        self.assertEqual((q.running, q.reserved, len(q.queue)), (0, 0, 0))
+
     def test_concurrent_duplicate_completion(self) -> None:
         q = AdmissionReference()
-        q.submit("same-context-nullifier", b"fixture", 2)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            admitted = list(
+                pool.map(lambda _: q.submit("same-context-nullifier", b"fixture", 2), range(32))
+            )
+        self.assertEqual(admitted.count("queued"), 1)
+        self.assertEqual(admitted.count("joined-or-terminal-retry"), 31)
+        self.assertEqual((len(q.queue), q.reserved), (1, 2))
         job = q.start()
         assert job is not None
         with ThreadPoolExecutor(max_workers=8) as pool:
@@ -154,6 +264,27 @@ class M4ContractsTests(unittest.TestCase):
                 bad["children"].reverse()
             with self.assertRaises(ValueError):
                 check_certificate_structure(bad, context())
+
+    def test_certificate_preserves_history_and_public_scope(self) -> None:
+        expected, tree = context(), certificate()
+        original = copy.deepcopy(tree)
+        result = check_certificate_structure(tree, expected)
+        self.assertEqual(
+            (result["sum"], result["weight"], result["depth"], result["leaves"]), (10, 4, 2, 4)
+        )
+        self.assertEqual(tree, original)
+        self.assertEqual(result["proof_backend"], "not-integrated")
+        self.assertEqual(result["zero_knowledge"], "not-established")
+        for field in expected:
+            if field == "roster":
+                continue  # Existing duplicate/omission/weight/order fixtures cover roster policy.
+            bad = copy.deepcopy(tree)
+            bad["children"][1]["children"][1]["context"][field] = "changed"
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(ValueError, "disconnected-state"),
+            ):
+                check_certificate_structure(bad, expected)
 
     def test_hierarchy_global_cohort_and_views(self) -> None:
         roster = [f"c{i}" for i in range(12)]

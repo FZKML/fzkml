@@ -1,0 +1,133 @@
+{
+  "origin": "synthetic",
+  "assignment_roster": [
+    {
+      "institution": "synthetic:s0-0",
+      "stratum": "s0",
+      "assigned_offer": "locality-only"
+    },
+    {
+      "institution": "synthetic:s0-1",
+      "stratum": "s0",
+      "assigned_offer": "secure-aggregate"
+    },
+    {
+      "institution": "synthetic:s0-2",
+      "stratum": "s0",
+      "assigned_offer": "verified-protected"
+    },
+    {
+      "institution": "synthetic:s1-0",
+      "stratum": "s1",
+      "assigned_offer": "locality-only"
+    },
+    {
+      "institution": "synthetic:s1-1",
+      "stratum": "s1",
+      "assigned_offer": "secure-aggregate"
+    },
+    {
+      "institution": "synthetic:s1-2",
+      "stratum": "s1",
+      "assigned_offer": "verified-protected"
+    }
+  ],
+  "records": [
+    {
+      "institution": "synthetic:s0-0",
+      "stratum": "s0",
+      "assigned_offer": "locality-only",
+      "study_consented_before_assignment": true,
+      "follow_up_day": 90,
+      "withdrawn": false,
+      "outcome_retention_permitted": true,
+      "willing": true,
+      "authorized": true,
+      "authorization_day": 10,
+      "authorization_evidence": "synthetic:authorization-0",
+      "transferred": true,
+      "novelty_validated": true,
+      "reason": "completed"
+    },
+    {
+      "institution": "synthetic:s0-1",
+      "stratum": "s0",
+      "assigned_offer": "secure-aggregate",
+      "study_consented_before_assignment": true,
+      "follow_up_day": 90,
+      "withdrawn": false,
+      "outcome_retention_permitted": true,
+      "willing": true,
+      "authorized": true,
+      "authorization_day": 11,
+      "authorization_evidence": "synthetic:authorization-1",
+      "transferred": false,
+      "novelty_validated": null,
+      "reason": "cost-no-transfer"
+    },
+    {
+      "institution": "synthetic:s0-2",
+      "stratum": "s0",
+      "assigned_offer": "verified-protected",
+      "study_consented_before_assignment": true,
+      "follow_up_day": 90,
+      "withdrawn": false,
+      "outcome_retention_permitted": true,
+      "willing": true,
+      "authorized": true,
+      "authorization_day": 12,
+      "authorization_evidence": "synthetic:authorization-2",
+      "transferred": true,
+      "novelty_validated": true,
+      "reason": "completed"
+    },
+    {
+      "institution": "synthetic:s1-0",
+      "stratum": "s1",
+      "assigned_offer": "locality-only",
+      "study_consented_before_assignment": true,
+      "follow_up_day": 90,
+      "withdrawn": false,
+      "outcome_retention_permitted": true,
+      "willing": true,
+      "authorized": false,
+      "authorization_day": null,
+      "authorization_evidence": null,
+      "transferred": false,
+      "novelty_validated": null,
+      "reason": "authorization-refused"
+    },
+    {
+      "institution": "synthetic:s1-1",
+      "stratum": "s1",
+      "assigned_offer": "secure-aggregate",
+      "study_consented_before_assignment": true,
+      "follow_up_day": 90,
+      "withdrawn": true,
+      "outcome_retention_permitted": false,
+      "willing": null,
+      "authorized": null,
+      "authorization_day": null,
+      "authorization_evidence": null,
+      "transferred": null,
+      "novelty_validated": null,
+      "reason": "withdrawal-no-outcome-retention"
+    },
+    {
+      "institution": "synthetic:s1-2",
+      "stratum": "s1",
+      "assigned_offer": "verified-protected",
+      "study_consented_before_assignment": true,
+      "follow_up_day": 90,
+      "withdrawn": false,
+      "outcome_retention_permitted": true,
+      "willing": null,
+      "authorized": true,
+      "authorization_day": 15,
+      "authorization_evidence": "synthetic:authorization-5",
+      "transferred": true,
+      "novelty_validated": null,
+      "reason": "validation-missing"
+    }
+  ]
+}
