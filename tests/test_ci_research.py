@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import copy
+import gzip
+import hashlib
+import io
 import json
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from collections.abc import Callable
@@ -13,9 +17,11 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from test_s04_ci import fake_receipt
+
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
-from fzkml_ci.release import FILES, inventory, sha, verify
+from fzkml_ci.release import inventory, sha, source_archive, verify
 from fzkml_ci.research import (
     execute,
     initialize,
@@ -157,12 +163,109 @@ class JournalTests(unittest.TestCase):
 
 
 class ReleaseTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+
+    def source(self, path: str) -> bytes:
+        return subprocess.check_output(["git", "show", f"{self.commit}:{path}"], cwd=ROOT)
+
     def bundle(self, directory: Path) -> None:
-        for name in FILES:
-            (directory / name).write_bytes(b"synthetic artifact")
-        (directory / "results.json").write_text(json.dumps(proof_fixture()))
-        manifest = inventory(directory, "1" * 40, "v0.0.0")
+        receipt = fake_receipt()
+        receipt.update(source_commit=self.commit, workflow_run=17)
+        fixture = (
+            "sha256:" + hashlib.sha256(self.source("assets/public/numeric-v1.json")).hexdigest()
+        )
+        for key, path in [
+            ("contract_digest", "specs/numeric-contract-v1.json"),
+            ("program_digest", "crates/fzkml-core/src/lib.rs"),
+            ("circuit_digest", "crates/fzkml-core/src/proof.rs"),
+        ]:
+            receipt[key] = "sha256:" + hashlib.sha256(self.source(path)).hexdigest()
+        results = proof_fixture()
+        results["schema_version"] = "1.1.0"
+        for row in results["results"]:
+            row["schema_version"] = "1.1.0"
+            row["provenance"].update(
+                execution_kind="github-actions",
+                source_commit=self.commit,
+                workflow_run=17,
+                workflow_path=".github/workflows/reports.yml",
+                dependency_digest="sha256:"
+                + hashlib.sha256(self.source("Cargo.lock") + self.source("uv.lock")).hexdigest(),
+            )
+            row["scenario"].update(
+                statement="public-exact-linear-three-client",
+                relation_version="fzknum-1.0.0",
+                backend=receipt["backend"],
+                **{
+                    key: receipt[key]
+                    for key in (
+                        "program_digest",
+                        "circuit_digest",
+                        "parameters_digest",
+                        "key_digest",
+                    )
+                },
+            )
+            for kind in ("model", "dataset"):
+                row["scenario"][kind] = dict(
+                    id=f"synthetic:s04-{kind}",
+                    version="numeric-v1",
+                    digest=fixture,
+                    license="Apache-2.0",
+                    publication="permitted",
+                )
+        (directory / "libfzkml_core.rlib").write_bytes(b"dummy library for metadata tests")
+        (directory / "REPRODUCE.md").write_bytes(self.source("docs/REPRODUCE.md"))
+        (directory / "source.tar.gz").write_bytes(gzip.compress(source_archive(self.commit)))
+        (directory / "dependencies.json").write_text(json.dumps(generate()))
+        (directory / "proof-check.json").write_text(json.dumps(receipt))
+        (directory / "results.json").write_text(json.dumps(results))
+        (directory / "manifest.json").write_text(
+            json.dumps(inventory(directory, self.commit, "v0.0.0"))
+        )
+
+    def rehash(self, directory: Path, filename: str) -> None:
+        manifest = load(directory / "manifest.json")
+        manifest["files"][filename] = sha(directory / filename)
         (directory / "manifest.json").write_text(json.dumps(manifest))
+
+    def test_rehashed_archive_with_nested_canary_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            self.bundle(directory)
+            path = directory / "source.tar.gz"
+            with tarfile.open(path, "w:gz") as archive:
+                content = b'{"record":"FZKML_FORBIDDEN_RESTRICTED_DATASET-dummy"}'
+                member = tarfile.TarInfo("nested/unreleased.json")
+                member.size = len(content)
+                archive.addfile(member, io.BytesIO(content))
+            self.rehash(directory, path.name)
+            with self.assertRaisesRegex(Invalid, "release-source-archive-mismatch"):
+                verify(directory, self.commit, "v0.0.0", attest=False)
+
+    def test_rehashed_dependency_or_relation_substitution_is_refused(self) -> None:
+        for filename, key, expected in [
+            ("dependencies.json", "lock_digests", "release-dependency-inventory-mismatch"),
+            ("proof-check.json", "contract_digest", "release-relation-mismatch"),
+            ("proof-check.json", "workflow_run", "release-proof-execution-mismatch"),
+        ]:
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                self.bundle(directory)
+                artifact = load(directory / filename)
+                if key == "lock_digests":
+                    artifact[key]["Cargo.lock"] = "2" * 64
+                elif key == "workflow_run":
+                    artifact[key] = 18
+                else:
+                    artifact[key] = "sha256:" + "2" * 64
+                (directory / filename).write_text(json.dumps(artifact))
+                self.rehash(directory, filename)
+                with self.assertRaisesRegex(Invalid, expected):
+                    verify(directory, self.commit, "v0.0.0", attest=False)
 
     def test_missing_artifact_rejects_before_attestation(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -171,7 +274,7 @@ class ReleaseTests(unittest.TestCase):
             (directory / "source.tar.gz").unlink()
             with patch("fzkml_ci.release.subprocess.run") as verifier:
                 with self.assertRaisesRegex(Invalid, "release-extra-file"):
-                    verify(directory, "1" * 40, "v0.0.0")
+                    verify(directory, self.commit, "v0.0.0")
                 verifier.assert_not_called()
 
     def test_results_source_binding_survives_rehashed_artifact_substitution(self) -> None:
@@ -185,14 +288,14 @@ class ReleaseTests(unittest.TestCase):
             manifest["files"]["results.json"] = sha(directory / "results.json")
             (directory / "manifest.json").write_text(json.dumps(manifest))
             with self.assertRaisesRegex(Invalid, "results-source-mismatch"):
-                verify(directory, "1" * 40, "v0.0.0", attest=False)
+                verify(directory, self.commit, "v0.0.0", attest=False)
 
     def test_binary_and_manifest_tampering_detected(self) -> None:
         for filename in ["libfzkml_core.rlib", "manifest.json"]:
             with tempfile.TemporaryDirectory() as temporary:
                 directory = Path(temporary)
                 self.bundle(directory)
-                verify(directory, "1" * 40, "v0.0.0", attest=False)
+                verify(directory, self.commit, "v0.0.0", attest=False)
                 if filename == "manifest.json":
                     value = load(directory / filename)
                     value["commit"] = "2" * 40
@@ -200,14 +303,14 @@ class ReleaseTests(unittest.TestCase):
                 else:
                     (directory / filename).write_bytes(b"tampered")
                 with self.assertRaises(Invalid):
-                    verify(directory, "1" * 40, "v0.0.0", attest=False)
+                    verify(directory, self.commit, "v0.0.0", attest=False)
 
     def test_identity_constrained_verification_is_required(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             self.bundle(directory)
             with patch("fzkml_ci.release.subprocess.run") as verifier:
-                verify(directory, "1" * 40, "v0.0.0")
+                verify(directory, self.commit, "v0.0.0")
                 self.assertEqual(verifier.call_count, 2)
                 command = verifier.call_args.args[0]
                 for option in [
@@ -223,7 +326,7 @@ class ReleaseTests(unittest.TestCase):
                 side_effect=subprocess.CalledProcessError(1, "gh"),
             ):
                 with self.assertRaises(subprocess.CalledProcessError):
-                    verify(directory, "1" * 40, "v0.0.0")
+                    verify(directory, self.commit, "v0.0.0")
 
     def test_extra_files_and_symlinks_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -231,12 +334,12 @@ class ReleaseTests(unittest.TestCase):
             self.bundle(directory)
             (directory / "unexpected").write_text("extra")
             with self.assertRaises(Invalid):
-                verify(directory, "1" * 40, "v0.0.0", attest=False)
+                verify(directory, self.commit, "v0.0.0", attest=False)
             (directory / "unexpected").unlink()
             (directory / "libfzkml_core.rlib").unlink()
             (directory / "libfzkml_core.rlib").symlink_to(directory / "source.tar.gz")
             with self.assertRaises(Invalid):
-                verify(directory, "1" * 40, "v0.0.0", attest=False)
+                verify(directory, self.commit, "v0.0.0", attest=False)
 
 
 class BenchmarkTests(unittest.TestCase):

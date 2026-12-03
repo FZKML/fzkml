@@ -5975,6 +5975,15 @@
       ],
       "notice_files": []
     },
+    "docs/PUBLIC-EVIDENCE-BOUNDARIES.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/CI-INTEGRATION-AUDIT.md": {
       "license": "Apache-2.0",
       "origin": "original",

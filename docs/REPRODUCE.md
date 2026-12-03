@@ -28,11 +28,14 @@ that does not impose byte-identical proofs on a new reproduction.
 Tagged evidence is published only from protected version tags whose commit is an
 ancestor of the protected default branch, after `release-evidence` environment
 approval, actual validation and real proof success. The bundle includes a Rust
-library, source archive, schema-valid results, transitive SPDX inventory,
-reproduction instructions and a digest manifest. It records experimental limits.
+library, source archive, hosted proof receipt, schema-valid results, transitive
+SPDX inventory, reproduction instructions and a version 2 digest manifest.
+It records experimental limits.
 Routine PR artifacts are never all attested or promoted to a release.
 
-Independently obtain the expected SHA and version tag from a reviewed release:
+Independently obtain the expected SHA and version tag from a reviewed release.
+Fetch the pinned source commit into the verifier's local Git repository before
+checking the bundle.
 
 ```sh
 gh release download vX.Y.Z --repo FZKML/fzkml --dir release-bundle
@@ -40,7 +43,10 @@ gh release download vX.Y.Z --repo FZKML/fzkml --dir release-bundle
 ```
 
 The command first checks the allowed file set, inventory digests, publication
-status and declared result/manifest source binding. It then requires real
+status, hosted receipt, and result-to-source binding. It compares the bounded
+decompressed archive with the exact Git archive of the expected commit, then
+recomputes the SPDX inventory from the archived lockfiles. It checks relation
+and fixture digests and the common proof execution identity. It then requires real
 attestations for the manifest and library separately, constraining GitHub
 repository, signer workflow, independently expected source SHA/ref and hosted
 runner identity using `gh attestation verify`. A consumer can run verification
