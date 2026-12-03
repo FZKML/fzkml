@@ -128,7 +128,7 @@
     },
     {
       "path": "specifications/ci_assurance/README.md",
-      "sha256": "e9872a3075aea44d0d05afc925e559d78511bc3a6eca6737b85f812290543b77"
+      "sha256": "5cfe7124a7c0b40fb47d578ee8c07022aa3f8b6e0086db821cc94798e8968146"
     },
     {
       "path": "specifications/ci_assurance/__init__.py",
@@ -136,7 +136,7 @@
     },
     {
       "path": "specifications/ci_assurance/contracts-v1.json",
-      "sha256": "db75fcd0509fbc40f2d190a5519cabf2ddf5cbc12597f97b0b82c9b8e903e7ad"
+      "sha256": "454f13bf00a488c6a7c083d0f2b56e15e3e3b0405eb0373a4a3dac91f211fbec"
     },
     {
       "path": "specifications/ci_assurance/dataset-v1.json",
@@ -160,11 +160,11 @@
     },
     {
       "path": "specifications/ci_assurance/matrix-review-v1.json",
-      "sha256": "b02f36fc487bc8471e6acd39ac172a97f66334c3dbe690dd7b31bcb5c182e520"
+      "sha256": "05aa1fa349a4e07f8358df89a93df134820b1ead2aa7a2d52ccf561fb093f9ad"
     },
     {
       "path": "specifications/ci_assurance/matrix-v1.json",
-      "sha256": "55100191eff965a61eec88070e60e9ff14c006117f309844dc94b35984536431"
+      "sha256": "b8f39d5f55163b254fc0cb8d2f5c2687f8d6e40312d482483db97bae9e695109"
     },
     {
       "path": "specifications/ci_assurance/parameters.py",
@@ -172,7 +172,7 @@
     },
     {
       "path": "specifications/ci_assurance/planner.py",
-      "sha256": "a56d4b6ea740bf37f3aa3208c6dfc9d40dddb4115c83b1616aa94cad0b23402c"
+      "sha256": "654c0cbdbabdd7dd30f4c0a5a461d6ff18013655e0ab6138e7ebe0d31fae092f"
     },
     {
       "path": "specifications/ci_assurance/report-schema-v1.json",
@@ -192,7 +192,7 @@
     },
     {
       "path": "specifications/ci_assurance/software-v1.json",
-      "sha256": "abaf7f14a3afce7aacad2f500932416327dc3675b0429f6d2036cf9d5881851c"
+      "sha256": "661bb190e301e90f8658e591b87123aab4061fbc35337926bf948e5fcfe6f7ed"
     },
     {
       "path": "specifications/data_outcomes/README.md",
@@ -283,12 +283,16 @@
       "sha256": "e34ab05b8aa0396ae40bb9496f3b6823e046ed560bda65719f5b0f8532afd6fb"
     },
     {
+      "path": "specifications/m4/admission-fixtures-v1.md",
+      "sha256": "c1d0dfaa6e4088a7ba4adc7fc79ec2be8ea4107c5efb4a327ef2c59d4cfef592"
+    },
+    {
       "path": "specifications/m4/certificate-conformance-v1.md",
       "sha256": "c4fbab68dbbf80938c5bfdbb4cf5c7cebd5231595c0b634691b18acda19c33ec"
     },
     {
       "path": "specifications/m4/contracts-v1.json",
-      "sha256": "d9f3681ce713f2eba5fa32a2aa5a36ee9f924749804f05803117674cec37ccb5"
+      "sha256": "b81c483405cb7e3839843312e54c68431f87ad23346d6c2c91a2e5d523b5d62a"
     },
     {
       "path": "specifications/m4/memory-adoption-v1.md",
@@ -368,7 +372,7 @@
     },
     {
       "path": "tests/test_ci_assurance.py",
-      "sha256": "f8c8ecc798bf0fd4e0977d6edc1b551a93d3075b50b54fcac3be53c1599c8cb3"
+      "sha256": "52969bb84a8bac43c2ba9e2c49edfea36f21401ea4cd0b6e0b23192602b18783"
     },
     {
       "path": "tests/test_data_outcomes.py",
@@ -376,7 +380,7 @@
     },
     {
       "path": "tests/test_m4_contracts.py",
-      "sha256": "9a70b2b72ff94a254e220a866e42f53e69bd2b2862639a8b2a8dedf751152882"
+      "sha256": "ce0d6e58fffb73691b807ddef9a7c0f847a261fb922a2dabc86ea58643787c86"
     },
     {
       "path": "tests/test_specification_registry.py",

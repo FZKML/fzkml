@@ -109,15 +109,85 @@ class M4ContractsTests(unittest.TestCase):
         self.assertEqual(q.reserved, 2)
         self.assertFalse(q.finish(key, token, True))
         self.assertEqual(q.reserved, 0)
+        self.assertFalse(q.finish(key, token, True))
+        self.assertEqual(q.cancel(key), "cancelled")
+        self.assertEqual(q.accepted, {})
+        self.assertEqual((q.running, q.reserved), (0, 0))
+        self.assertEqual(q.submit(key, b"fixture", 2), "joined-or-terminal-retry")
+        self.assertEqual((len(q.queue), q.reserved), (0, 0))
         self.assertEqual(q.submit("two", b"fixture", 1), "queued")
         with self.assertRaises(ValueError):
             q.submit("two", b"changed", 1)
         with self.assertRaises(ValueError):
             q.submit("oversized", b"x" * 257, 1)
 
+    def test_waiting_saturation_and_queued_cancel_release_once(self) -> None:
+        q = AdmissionReference(workers=1, waiting=2, work=8)
+        self.assertEqual(q.submit("a", b"payload-a", 2), "queued")
+        self.assertEqual(q.submit("b", b"payload-b", 2), "queued")
+        self.assertEqual(q.submit("c", b"payload-c", 2), "backpressure")
+        self.assertNotIn("c", q.jobs)
+        self.assertEqual((len(q.queue), q.running, q.reserved, len(q.accepted)), (2, 0, 4, 0))
+        first = q.start()
+        assert first is not None
+        self.assertEqual(q.cancel("b"), "cancelled")
+        self.assertEqual((len(q.queue), q.running, q.reserved), (0, 1, 2))
+        self.assertEqual(q.cancel("b"), "cancelled")
+        self.assertEqual(q.reserved, 2)
+        self.assertEqual(q.submit("c", b"payload-c", 2), "queued")
+        self.assertIsNone(q.start())  # Worker bound, not queue/work exhaustion.
+        self.assertEqual((len(q.queue), q.running, q.reserved), (1, 1, 4))
+        self.assertTrue(q.finish(*first, True))
+        second = q.start()
+        assert second is not None
+        self.assertFalse(q.finish(*second, False))
+        self.assertEqual(q.accepted, {"a": hashlib.sha256(b"payload-a").hexdigest()})
+        self.assertEqual((len(q.queue), q.running, q.reserved), (0, 0, 0))
+        self.assertEqual((q.peak_queue, q.peak_reserved), (2, 4))
+
+    def test_concurrent_completion_commits_once_per_logical_request(self) -> None:
+        q = AdmissionReference(workers=2, waiting=2, work=4)
+        for key in ("a", "b"):
+            self.assertEqual(q.submit(key, ("payload-" + key).encode(), 2), "queued")
+        first, second = q.start(), q.start()
+        assert first is not None and second is not None
+        jobs = (first, second)
+        self.assertFalse(q.finish(first[0], second[1], True))
+        self.assertEqual((q.running, q.reserved, len(q.accepted)), (2, 4, 0))
+        barrier = threading.Barrier(8, timeout=10)
+
+        def complete(index: int) -> tuple[str, bool]:
+            key, token = jobs[index % 2]
+            barrier.wait()
+            return key, q.finish(key, token, True)
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            outcomes = list(pool.map(complete, range(8)))
+        commits = {key: sum(ok for name, ok in outcomes if name == key) for key in ("a", "b")}
+        self.assertEqual(commits, {"a": 1, "b": 1})
+        expected = {
+            key: hashlib.sha256(("payload-" + key).encode()).hexdigest() for key in ("a", "b")
+        }
+        self.assertEqual(q.accepted, expected)
+        self.assertEqual((q.running, q.reserved, len(q.queue)), (0, 0, 0))
+        for key, token in jobs:
+            self.assertFalse(q.finish(key, token, True))
+            self.assertEqual(q.cancel(key), "already-committed")
+            self.assertEqual(q.submit(key, ("payload-" + key).encode(), 2), "retransmission")
+            with self.assertRaisesRegex(ValueError, "conflicting-retry"):
+                q.submit(key, b"changed", 2)
+        self.assertEqual(q.accepted, expected)
+        self.assertEqual((q.running, q.reserved, len(q.queue)), (0, 0, 0))
+
     def test_concurrent_duplicate_completion(self) -> None:
         q = AdmissionReference()
-        q.submit("same-context-nullifier", b"fixture", 2)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            admitted = list(
+                pool.map(lambda _: q.submit("same-context-nullifier", b"fixture", 2), range(32))
+            )
+        self.assertEqual(admitted.count("queued"), 1)
+        self.assertEqual(admitted.count("joined-or-terminal-retry"), 31)
+        self.assertEqual((len(q.queue), q.reserved), (1, 2))
         job = q.start()
         assert job is not None
         with ThreadPoolExecutor(max_workers=8) as pool:
