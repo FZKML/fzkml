@@ -20,8 +20,8 @@ class Observation(TypedDict):
     y: F
 
 
-def run_pilot(available: bool = True, rights_approved: bool = True) -> dict[str, Any]:
-    require(available and rights_approved, "pilot-source-unavailable-or-rights-denied")
+def generate_records() -> list[Observation]:
+    """Public deterministic fixture; no imported data or stochastic sampling."""
     records: list[Observation] = []
     for site in range(6):
         for machine in range(12):
@@ -41,11 +41,35 @@ def run_pilot(available: bool = True, rights_approved: bool = True) -> dict[str,
                         "y": y,
                     }
                 )
+    return records
+
+
+def split_records(records: list[Observation]) -> dict[str, list[Observation]]:
+    """Freeze original entity/time/site policies and account for unused rows."""
     train = [r for r in records if r["site"] < 4 and r["machine"] < 8 and r["time"] < 3]
     temporal = [r for r in records if r["site"] < 4 and r["machine"] >= 8 and r["time"] == 3]
     sites = [r for r in records if r["site"] >= 4 and r["time"] == 3]
     check_split(train, temporal, False)
     check_split(train, sites, True)
+    selected = {r["id"] for r in train + temporal + sites}
+    return {
+        "train": train,
+        "temporal": temporal,
+        "sites": sites,
+        "excluded": [r for r in records if r["id"] not in selected],
+    }
+
+
+def run_pilot(available: bool = True, rights_approved: bool = True) -> dict[str, Any]:
+    require(available and rights_approved, "pilot-source-unavailable-or-rights-denied")
+    records = generate_records()
+    return fit_pilot(records, split_records(records))
+
+
+def fit_pilot(
+    records: list[Observation], partitions: dict[str, list[Observation]]
+) -> dict[str, Any]:
+    train, temporal, sites = (partitions[k] for k in ("train", "temporal", "sites"))
     matrix, rhs = statistics(tuple(Row(r["id"], (F(1), r["x"]), r["y"]) for r in train), F(1))
     weights = solve(matrix, rhs)
     mean = sum((r["y"] for r in train), F(0)) / len(train)

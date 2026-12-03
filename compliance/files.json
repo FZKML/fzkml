@@ -1501,6 +1501,87 @@
       ],
       "notice_files": []
     },
+    "specifications/data_outcomes/industrial-pilot-schema-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/industrial-pilot-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/industrial-replication-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/industrial_pilot.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_industrial_evidence/dataset.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original clean-source synthetic outcome report; inputs and generation are documented with the experiment.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_industrial_evidence/manifest.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original clean-source synthetic outcome report; inputs and generation are documented with the experiment.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_industrial_evidence/predictions.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original clean-source synthetic outcome report; inputs and generation are documented with the experiment.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_industrial_evidence/result.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original clean-source synthetic outcome report; inputs and generation are documented with the experiment.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_industrial_evidence/splits.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original clean-source synthetic outcome report; inputs and generation are documented with the experiment.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specifications/data_outcomes/pilot.py": {
       "license": "Apache-2.0",
       "origin": "original",
