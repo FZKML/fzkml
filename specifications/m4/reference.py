@@ -237,7 +237,15 @@ def check_topology(
     available: set[str],
     views: dict[str, list[str]],
     colluding_recipients: int = 1,
+    *,
+    available_relays: set[str] | None = None,
+    available_recipients: set[str] | None = None,
 ) -> None:
+    """Check declared release preconditions, not shares, transport or confidentiality.
+
+    Omitted availability arguments retain the original all-online fixture.
+    Recipient slots denote three distinct principals, globally, in every route.
+    """
     require(1 <= len(groups) <= 12 and all(groups), "topology-shape")
     roster = [f"c{i}" for i in range(12)]
     flattened = [client for group in groups for client in group]
@@ -261,6 +269,14 @@ def check_topology(
         type(colluding_recipients) is int and 0 <= colluding_recipients < 2,
         "reconstruction-threshold-exceeded",
     )
+    relays = roles - {"coordinator"}
+    require(
+        available_relays is None or available_relays == relays,
+        "relay-partition-requires-abort",
+    )
+    recipients = {"recipient0", "recipient1", "recipient2"}
+    online = recipients if available_recipients is None else available_recipients
+    require(online <= recipients and len(online) >= 2, "global-recipient-quorum-not-met")
 
 
 def subgroup_counterexample() -> dict[str, Any]:

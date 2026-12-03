@@ -316,7 +316,7 @@
     },
     {
       "path": "specifications/m4/contracts-v1.json",
-      "sha256": "b81c483405cb7e3839843312e54c68431f87ad23346d6c2c91a2e5d523b5d62a"
+      "sha256": "4505fe75f42d5815ae22144750e8bf66b91e0dec8d695b032e95673fcf589fb9"
     },
     {
       "path": "specifications/m4/memory-adoption-v1.md",
@@ -324,7 +324,7 @@
     },
     {
       "path": "specifications/m4/reference.py",
-      "sha256": "883956d924fad4f53fe373128366c0d6ea06684043c467943e8311bba0b39040"
+      "sha256": "22c2c5f7f432deb40b1c659d8d407d5282efb9c938ae263e5c4459245fcdec95"
     },
     {
       "path": "specifications/m4/report-schema-v1.json",
@@ -337,6 +337,10 @@
     {
       "path": "specifications/m4/schema-v1.json",
       "sha256": "df24ba36cbc5911042e51c1970e09d9a4f53e3c78491d40170a6e7b3f10d07e6"
+    },
+    {
+      "path": "specifications/m4/topology-fixtures-v1.md",
+      "sha256": "74a07e3696375630bc69f71409f692c7172ec77073818bfa3888eb0bf5545922"
     },
     {
       "path": "specifications/protocol-v1.json",
@@ -404,7 +408,7 @@
     },
     {
       "path": "tests/test_m4_contracts.py",
-      "sha256": "ce0d6e58fffb73691b807ddef9a7c0f847a261fb922a2dabc86ea58643787c86"
+      "sha256": "8e2d2496795250f5809ce11ec41d3a1919d68c01cb243e884e482ba18ffe1c8c"
     },
     {
       "path": "tests/test_research.py",
