@@ -1,0 +1,144 @@
+{
+  "fixture_sha256": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+  "license": "Apache-2.0",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.14",
+  "records": {
+    "correspondence": {
+      "evidence": {
+        "privacy_proof": "unsupported",
+        "reference": "executed",
+        "training_or_inference_proof": "unproved"
+      },
+      "invalid_fixture": {
+        "reason": "alignment-manifest",
+        "rejected": true
+      },
+      "outcome": {
+        "boundary": "authorized synthetic pair IDs at one cleartext trainer; no alignment proof",
+        "held_out_mse": {
+          "paired": "0",
+          "permuted": "36",
+          "unpaired_marginal_mean": "9"
+        },
+        "held_out_pairs": 2,
+        "marginal_histograms_equal": true,
+        "masking": "predict the masked target view from a scalar visible view; no class labels",
+        "paired_slopes": [
+          "1",
+          "-1"
+        ],
+        "train_pairs": 4
+      },
+      "peak_traced_python_bytes": 6598,
+      "process_cpu_ns": 258000
+    },
+    "denoising": {
+      "evidence": {
+        "privacy_proof": "unsupported",
+        "reference": "executed",
+        "training_or_inference_proof": "unproved"
+      },
+      "invalid_fixture": {
+        "reason": "entity-overlap",
+        "rejected": true
+      },
+      "outcome": {
+        "boundary": "one fitted linear shrinkage, repeated three times; no image sampling",
+        "denoiser_calls": 12,
+        "fit": "1/2",
+        "held_out_mse_per_step": [
+          "5",
+          "1/8",
+          "61/32",
+          "493/128"
+        ],
+        "held_out_pairs": 4,
+        "train_pairs": 4
+      },
+      "peak_traced_python_bytes": 1608,
+      "process_cpu_ns": 178000
+    },
+    "forecast": {
+      "evidence": {
+        "privacy_proof": "unsupported",
+        "reference": "executed",
+        "training_or_inference_proof": "unproved"
+      },
+      "invalid_fixture": {
+        "reason": "future-training-row",
+        "rejected": true
+      },
+      "outcome": {
+        "boundary": "new entities and strictly later observations; row-wise no window overlap",
+        "cutoff_after_event": 3,
+        "held_out_mse": {
+          "global_train_mean": "5/2",
+          "phase_mean": "1/4"
+        },
+        "held_out_rows": 4,
+        "resource_profile": "host CPU; no device or network emulation in this experiment",
+        "train_rows": 4
+      },
+      "peak_traced_python_bytes": 1360,
+      "process_cpu_ns": 221000
+    },
+    "recommendation": {
+      "evidence": {
+        "privacy_proof": "unsupported",
+        "reference": "executed",
+        "training_or_inference_proof": "unproved"
+      },
+      "invalid_fixture": {
+        "reason": "unauthorized-item-link",
+        "rejected": true
+      },
+      "outcome": {
+        "boundary": "one link per synthetic user, public item tags, allow-listed links only",
+        "embedding_negative_sampling_message_passing": "unsupported",
+        "held_out_users": 2,
+        "hit_at_1": {
+          "context_counts": "1",
+          "global_popularity": "1/2"
+        },
+        "recommendation": "item tag",
+        "train_users": 4
+      },
+      "peak_traced_python_bytes": 1392,
+      "process_cpu_ns": 93000
+    },
+    "world": {
+      "evidence": {
+        "privacy_proof": "unsupported",
+        "reference": "executed",
+        "training_or_inference_proof": "unproved"
+      },
+      "invalid_fixture": {
+        "reason": "missing-state-action",
+        "rejected": true
+      },
+      "outcome": {
+        "boundary": "synthetic finite simulator; training rows cover all transitions",
+        "held_out_episodes": 2,
+        "return_by_episode": {
+          "always_stay": [
+            0,
+            12
+          ],
+          "learned_greedy": [
+            7,
+            12
+          ]
+        },
+        "total_environment_steps": 14,
+        "training_transitions": 4
+      },
+      "peak_traced_python_bytes": 1100,
+      "process_cpu_ns": 75000
+    }
+  },
+  "runner_sha256": "2cd2ed4638d2caceadb6838fdbb36305ec8302ef6cbeac4cd85b3e53d00d9db1",
+  "schema_version": "s03-family-observations-1",
+  "source_commit": "7248ff79b31920c1cc6bf6e61afd6ba8f4a33e70",
+  "source_dirty": false
+}
