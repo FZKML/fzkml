@@ -34,11 +34,25 @@ class ReachabilityTests(unittest.TestCase):
             git("init", "-b", "main")
             (root / "readme").write_text("Fixture\n")
             original = commit("Initial main")
-            git("checkout", "-b", "session")
+            git("checkout", "-b", "feature")
             (root / "gate.py").write_text("pass\n")
-            session = commit("Implement gate")
+            feature = commit("Implement gate")
+            git("checkout", "-b", "session", original)
+            git(
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=test@example.invalid",
+                "merge",
+                "--no-ff",
+                "-m",
+                "Integrate on session branch",
+                feature,
+            )
+            session = git("rev-parse", "HEAD")
             git("checkout", "main")
-            git("merge", "--ff-only", session)
+            git("merge", "--ff-only", feature)
+            present = git("rev-parse", "HEAD")
             (root / "cpu.yml").write_text(
                 "jobs:\n  proof:\n    steps:\n      - name: Gate\n        run: python gate.py\n"
             )
@@ -58,6 +72,8 @@ class ReachabilityTests(unittest.TestCase):
             self.assertFalse(row(original, [])["implementation_present"])
             self.assertTrue(row(session, [])["implementation_present"])
             self.assertFalse(row(session, [])["invocation_present"])
+            self.assertTrue(row(present, [])["implementation_present"])
+            self.assertFalse(row(present, [])["invocation_present"])
             self.assertEqual(row(invoked, [])["execution"], "unavailable")
             receipt: dict[str, object] = dict(
                 workflow="cpu.yml",
