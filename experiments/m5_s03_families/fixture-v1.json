@@ -1,0 +1,263 @@
+{
+  "version": "s03-family-fixture-1",
+  "license": "Apache-2.0",
+  "correspondence": {
+    "train_views": [
+      [
+        "a",
+        -2
+      ],
+      [
+        "b",
+        2
+      ],
+      [
+        "c",
+        -1
+      ],
+      [
+        "d",
+        1
+      ]
+    ],
+    "paired_targets": [
+      [
+        "a",
+        -2
+      ],
+      [
+        "b",
+        2
+      ],
+      [
+        "c",
+        -1
+      ],
+      [
+        "d",
+        1
+      ]
+    ],
+    "permuted_targets": [
+      [
+        "a",
+        2
+      ],
+      [
+        "b",
+        -2
+      ],
+      [
+        "c",
+        1
+      ],
+      [
+        "d",
+        -1
+      ]
+    ],
+    "held_out": [
+      [
+        "e",
+        -3,
+        -3
+      ],
+      [
+        "f",
+        3,
+        3
+      ]
+    ]
+  },
+  "recommendation": {
+    "items": {
+      "solar": "generation",
+      "wind": "generation",
+      "storage": "reserve"
+    },
+    "train": [
+      [
+        "a",
+        "weather",
+        "solar"
+      ],
+      [
+        "b",
+        "weather",
+        "wind"
+      ],
+      [
+        "c",
+        "reserve",
+        "storage"
+      ],
+      [
+        "d",
+        "reserve",
+        "storage"
+      ]
+    ],
+    "held_out": [
+      [
+        "e",
+        "weather",
+        "wind"
+      ],
+      [
+        "f",
+        "reserve",
+        "storage"
+      ]
+    ],
+    "allowed_item_tags": [
+      "generation",
+      "reserve"
+    ]
+  },
+  "forecast": {
+    "train": [
+      [
+        "a",
+        0,
+        0,
+        2
+      ],
+      [
+        "a",
+        1,
+        1,
+        5
+      ],
+      [
+        "b",
+        2,
+        0,
+        3
+      ],
+      [
+        "b",
+        3,
+        1,
+        6
+      ]
+    ],
+    "held_out": [
+      [
+        "c",
+        4,
+        0,
+        3
+      ],
+      [
+        "c",
+        5,
+        1,
+        6
+      ],
+      [
+        "d",
+        6,
+        0,
+        2
+      ],
+      [
+        "d",
+        7,
+        1,
+        5
+      ]
+    ]
+  },
+  "denoising": {
+    "train": [
+      [
+        "a",
+        -4,
+        -2
+      ],
+      [
+        "b",
+        4,
+        2
+      ],
+      [
+        "c",
+        -2,
+        -1
+      ],
+      [
+        "d",
+        2,
+        1
+      ]
+    ],
+    "held_out": [
+      [
+        "e",
+        -6,
+        -3
+      ],
+      [
+        "f",
+        6,
+        3
+      ],
+      [
+        "g",
+        -3,
+        -2
+      ],
+      [
+        "h",
+        3,
+        2
+      ]
+    ]
+  },
+  "world": {
+    "transitions": [
+      [
+        "low",
+        "stay",
+        "low",
+        0
+      ],
+      [
+        "low",
+        "advance",
+        "high",
+        1
+      ],
+      [
+        "high",
+        "stay",
+        "high",
+        3
+      ],
+      [
+        "high",
+        "advance",
+        "low",
+        0
+      ]
+    ],
+    "held_out": [
+      [
+        "a",
+        "low",
+        3
+      ],
+      [
+        "b",
+        "high",
+        4
+      ]
+    ]
+  },
+  "provenance": {
+    "origin": "original repository-authored synthetic experiment material",
+    "external_inputs": [],
+    "terms": "Apache-2.0, see repository LICENSE",
+    "redistribution_scope": "original synthetic inputs and synthetic reference output in this research PR"
+  }
+}
