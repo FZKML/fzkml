@@ -5803,6 +5803,78 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-join/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/join_exhaustive.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-ideal-join-run-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/run_s02_join_exhaustive.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_join_exhaustive.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/synthetic/join-exhaustive-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/ideal-join-v1/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original exact ideal plaintext synthetic finite join observations and declared limitations.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "evidence/s02/ideal-join-v1/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original exact ideal plaintext synthetic finite join observations and declared limitations.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

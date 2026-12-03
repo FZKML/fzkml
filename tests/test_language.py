@@ -153,6 +153,7 @@ def load_tests(
         tests.addTests(loader.discover(str(ROOT / "tests"), pattern="test_s02_math.py"))
         tests.addTests(loader.discover(str(ROOT / "tests"), pattern="test_s02_protected.py"))
         tests.addTests(loader.discover(str(ROOT / "tests"), pattern="test_s02_data.py"))
+        tests.addTests(loader.discover(str(ROOT / "tests"), pattern="test_s02_join_exhaustive.py"))
     return tests
 
 
