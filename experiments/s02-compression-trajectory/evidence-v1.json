@@ -1,0 +1,161 @@
+{
+  "version": "s02-assurance-evidence-1.0.0",
+  "records": [
+    {
+      "tested_sha": "8ed5d1822039886595c4db7f1264b4b1d4bb2d21",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_compression_trajectory.py -v",
+      "issue": 60,
+      "statement": "With fixed-step addition, the sum of clipped top-one decoded updates equals the quantized dense sum minus the terminal residual. This identity alone does not preserve a momentum trajectory.",
+      "assumptions": [
+        "Original two-step externally fixed update tape",
+        "Nearest-even input quantization at scale 4",
+        "L2 cap 1, top-one with coordinate postclip, residual v+r−decoded, deterministic ties by index"
+      ],
+      "inputs": {
+        "dense_updates": [
+          [
+            "3/8",
+            "3/8"
+          ],
+          [
+            "1/8",
+            "3/8"
+          ]
+        ],
+        "initial_residual": [
+          0,
+          0
+        ],
+        "momentum": "1/2"
+      },
+      "expected": {
+        "terminal_residual": [
+          0,
+          0
+        ],
+        "unweighted_sum_preservation": true,
+        "stale_state": "rejected"
+      },
+      "observed": {
+        "quantized_updates": [
+          [
+            "1/2",
+            "1/2"
+          ],
+          [
+            "0",
+            "1/2"
+          ]
+        ],
+        "decoded_updates": [
+          [
+            "1/2",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "residuals": [
+          [
+            "0",
+            "1/2"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "decoded_squared_norms": [
+          "1/4",
+          "1"
+        ],
+        "quantized_and_decoded_additive_sum": [
+          "1/2",
+          "1"
+        ],
+        "exact_additive_sum": [
+          "1/2",
+          "3/4"
+        ],
+        "stale_state": "rejected"
+      },
+      "limitations": [
+        "Existing decoded range-diameter replacement bound is 2C for this mode. No compressed-transcript DP or adaptive-gradient claim."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/71",
+        "https://github.com/FZKML/fzkml/pull/164"
+      ]
+    },
+    {
+      "tested_sha": "8ed5d1822039886595c4db7f1264b4b1d4bb2d21",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_compression_trajectory.py -v",
+      "issue": 85,
+      "statement": "Equal cumulative decoded updates can produce unequal parameter endpoints under momentum because the first update has weight 3/2.",
+      "assumptions": [
+        "Deterministic two-step tape, initial weight and momentum zero",
+        "Arbitrary-precision Fraction and nearest-even quantization",
+        "BN254 scalar embedding with decoded magnitude bound 4 for the scale-4 transmitted values"
+      ],
+      "inputs": {
+        "scale": 4,
+        "momentum": "1/2",
+        "signed_field_range": [
+          -4,
+          4
+        ],
+        "ties": [
+          "-3/8",
+          "-1/8",
+          "1/8",
+          "3/8"
+        ]
+      },
+      "expected": {
+        "quantized_dense_endpoint": [
+          "3/4",
+          "5/4"
+        ],
+        "compressed_endpoint": [
+          "3/4",
+          "1"
+        ],
+        "outside_declared_field_and_machine_range": "rejected"
+      },
+      "observed": {
+        "exact_dense_endpoint": [
+          "11/16",
+          "15/16"
+        ],
+        "quantized_dense_endpoint": [
+          "3/4",
+          "5/4"
+        ],
+        "compressed_endpoint": [
+          "3/4",
+          "1"
+        ],
+        "squared_endpoint_errors": [
+          "13/128",
+          "1/128"
+        ],
+        "negative_tie_outputs": [
+          "-1/2",
+          "0"
+        ],
+        "field_roundtrips": 9,
+        "outside_declared_field_and_machine_range": "rejected",
+        "proof_cost_per_precision": "unsupported"
+      },
+      "limitations": [
+        "Endpoint errors for one fixed tape cannot establish a convergence ordering. PR #151 covers six precision trajectories and overflow margins. The existing 196140-constraint audit is for the fixed scale-16 scalar v2 relation, not this optimizer. Comparable proof costs require matching circuits with the same workload at each supported precision."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/151",
+        "https://github.com/FZKML/fzkml/blob/7dc673aa3519bb2b82020fa189e7b85656e54d98/docs/PRIVATE-TRANSITION.md"
+      ]
+    }
+  ]
+}

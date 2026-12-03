@@ -5992,6 +5992,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-compression-trajectory/evidence-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic conformance evidence and immutable source links.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
