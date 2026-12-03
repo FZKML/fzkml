@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export RAYON_NUM_THREADS=2 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 CARGO_BUILD_JOBS=2
+if test "${1:-}" = run || test "${1:-}" = validate; then
+  cargo build --release --locked -p fzkml-models
+fi
+PYTHONPATH=src uv run --locked python -m fzkml_models.queue_recovery "$@"

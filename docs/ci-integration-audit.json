@@ -1,0 +1,294 @@
+{
+  "audited_source": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "benchmark": {
+    "cases": [
+      {
+        "expected": "diagnostic",
+        "id": "matched-benchmark",
+        "observed": "diagnostic",
+        "reason": null
+      },
+      {
+        "expected": "unmatched",
+        "id": "unequal-relation",
+        "observed": "unmatched",
+        "reason": "unmatched-scientific-workload"
+      },
+      {
+        "expected": "inconclusive",
+        "id": "survivor-only",
+        "observed": "inconclusive",
+        "reason": "raw-attempt-ledger-incomplete"
+      },
+      {
+        "expected": "inconclusive",
+        "id": "recorded-timeout",
+        "observed": "inconclusive",
+        "reason": "failed-or-censored-attempt"
+      },
+      {
+        "expected": "inconclusive",
+        "id": "hidden-setup-or-warmup",
+        "observed": "inconclusive",
+        "reason": "undeclared-exclusion"
+      }
+    ],
+    "classification": "controlled synthetic timings; accepted means diagnostic only",
+    "entrypoint": "./scripts/ci-evidence --output \"$PWD/reports/integration-audit/ci21\"",
+    "entrypoint_exit": 0,
+    "initial_output_attempt": "failed I/O because output parent was absent; fixed by mkdir, no validator change",
+    "negative_command": "PYTHONPATH=src uv run --locked python -m fzkml_ci.evidence_gates --binary target/debug/fzkml-contract --mutation benchmark-scope",
+    "negative_exit": 1,
+    "source_clean": true
+  },
+  "hosted": {
+    "main_integration": {
+      "integration": "success",
+      "protocol-invariants": "failure; declared unavailable",
+      "run": 45717479131,
+      "weekly": "skipped"
+    },
+    "nightly": {
+      "artifacts": [
+        {
+          "digest": "sha256:ec2139470f96d624b53ec619786d3438e7afec06afad91c353ddce7b04de0fd4",
+          "expires_date": "2026-12-07",
+          "id": 15386561761,
+          "name": "initial-nightly-1"
+        },
+        {
+          "digest": "sha256:e7e05904523a3b088ff6c9fb5181450499b86cbaf8db204a7d15254d1d577f06",
+          "expires_date": "2026-12-07",
+          "id": 15386307001,
+          "name": "journal-nightly-0-1"
+        }
+      ],
+      "job": 141900022755,
+      "journal": {
+        "attempt": "1",
+        "limitations": [
+          "Operational journal, not scientific measurement or proof evidence.",
+          "Artifact survival is not guaranteed; reconcile missing jobs from API."
+        ],
+        "profile": "nightly-adversarial",
+        "repetitions": [
+          {
+            "index": 0,
+            "seconds": 145.965156154,
+            "status": "completed"
+          }
+        ],
+        "source_sha": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "status": "completed",
+        "version": 1,
+        "workflow_run": "46433734428"
+      },
+      "outcome": "success",
+      "profile": "nightly-adversarial",
+      "run": 46433734428
+    },
+    "reconciliation": {
+      "artifact": {
+        "digest": "sha256:30659cd43a6ba63f10e13fe9d25b5da9f35b25b55620bc64669216006c695609",
+        "expires_date": "2026-12-14",
+        "id": 15386577226
+      },
+      "job_outcome": "success",
+      "record": {
+        "jobs": [
+          {
+            "conclusion": "success",
+            "id": 141900022755,
+            "repetitions": "unknown-without-journal",
+            "status": "completed"
+          }
+        ],
+        "limitations": [
+          "Never infer successful repetitions from a job conclusion.",
+          "Cancelled/timed-out/missing journals retain unknown repetitions."
+        ],
+        "status": "inconclusive",
+        "version": 1
+      },
+      "run": 46434262094
+    },
+    "skipped_reconciler": {
+      "job": 142603387801,
+      "metadata_only_replay": "inconclusive/unknown-without-journal",
+      "outcome": "skipped",
+      "run": 46636246005,
+      "steps": 0
+    },
+    "weekly": {
+      "artifact": {
+        "digest": "sha256:4e337467c36605fdaf9662faffabd11b73f1817abea36aa307bad6e298e31966",
+        "expires_date": "2026-12-07",
+        "id": 15397058326
+      },
+      "evidence_upload": "skipped",
+      "failed_step": "Validate bounded public artifact tree",
+      "job": 141988137310,
+      "journal": {
+        "attempt": "1",
+        "limitations": [
+          "Operational journal, not scientific measurement or proof evidence.",
+          "Artifact survival is not guaranteed; reconcile missing jobs from API."
+        ],
+        "profile": "weekly-proof",
+        "repetitions": [
+          {
+            "index": 0,
+            "seconds": 98.761847109,
+            "status": "completed"
+          },
+          {
+            "index": 1,
+            "seconds": 1.0164883580000037,
+            "status": "completed"
+          },
+          {
+            "index": 2,
+            "seconds": 1.0163712349999798,
+            "status": "completed"
+          }
+        ],
+        "source_sha": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "status": "completed",
+        "version": 1,
+        "workflow_run": "46458551274"
+      },
+      "outcome": "failure",
+      "run": 46458551274
+    }
+  },
+  "local_artifacts": [
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 47566,
+      "path": "reports/integration-audit/ci21/evidence.json",
+      "sha256": "6dfb628fa2124824f3454802e10606dfd9577f41cd9ece0d0a3f32b3d3e0a54f"
+    },
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 1508,
+      "path": "reports/integration-audit/release/local-verification.json",
+      "sha256": "76e9bc1100483a1ec50587a95398a9e2e3ba5d0276a25524efd650638548ecea"
+    },
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 474,
+      "path": "reports/integration-audit/nightly-initial.json",
+      "sha256": "7a5de94bbcee279065052072d4ae6b9671443037b3ff792037dccff6d059b08b"
+    },
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 479,
+      "path": "reports/integration-audit/nightly-final.json",
+      "sha256": "cc6e84703db8aa3d402bc9fa79bad3eb0e5c37c7e8d6103973306ebf80919347"
+    },
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 663,
+      "path": "reports/integration-audit/weekly-final.json",
+      "sha256": "ba3f8f17d35e7cb4c8f4a1735f3d3d28761049c44e3049073d56f52da45ebbf7"
+    },
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 369,
+      "path": "reports/integration-audit/reconciliation.json",
+      "sha256": "2eaa8f4f5770a80d8650ade45e6b9fc724bb15d8cbf14aded88a3351139090a1"
+    },
+    {
+      "availability": "local review file, not a repository artifact URL",
+      "bytes": 369,
+      "path": "reports/integration-audit/skipped-metadata-only.json",
+      "sha256": "1375e4d9edb405a0127654a75b8cd8bbac91c467d88608e2be7d1f7268027fce"
+    }
+  ],
+  "observed_date": "2026-12-01",
+  "publication_review": {
+    "approved": false
+  },
+  "reachability": {
+    "122": {
+      "ancestor": true,
+      "head": "49a6f96a1b2c03857566eb6e296ca9160c2dfd5f"
+    },
+    "130": {
+      "ancestor": false,
+      "content": "gate implementation, fixture and wrapper identical on main",
+      "original_head": "29093c61a6d0747a963bcc6087bb647a7d5db0c1"
+    },
+    "140": {
+      "ancestor": false,
+      "head": "71df3b02d1a52470411ab22e4e0ff017a20400a1",
+      "state": "open/unmerged"
+    },
+    "68": {
+      "ancestor": false,
+      "content": "benchmark and release workflow identical; later journal/publication changes already integrated",
+      "original_head": "221b1c1d1bd878704ddc27ff50e6256c692ebb73"
+    }
+  },
+  "release": {
+    "approval": "fixture booleans are not human authorization",
+    "classification": "synthetic validator fixture only; not a built, genuine-proof, approved, tagged or attested release",
+    "fixture_origin": "tests/test_ci_research.py::proof_fixture; made-up records and dummy artifact bytes",
+    "hosted_checks": "not-run: protected-tag main ancestry/environment authorization, OIDC attestation generation for manifest/library and approved publication. Real signature/issuer/workflow/source/ref/runner verification can run on a consumer machine once signed artifacts exist; it was not exercised by this local synthetic fixture.",
+    "manifest_sha256": "552585cebd0ff9eefa154f89a0f46886fd53bddb52e8230f8589d26b824274f9",
+    "missing_artifact_cli_exit": 1,
+    "outcomes": [
+      {
+        "attestation_checked": false,
+        "case": "consistent-synthetic-byte-fixture",
+        "genuine_proof_execution": false,
+        "outcome": "digest-and-declared-source-checks-passed"
+      },
+      {
+        "case": "tampered-library",
+        "outcome": "rejected",
+        "reason": "release-digest-mismatch"
+      },
+      {
+        "case": "wrong-expected-commit",
+        "outcome": "rejected",
+        "reason": "release-source-policy"
+      },
+      {
+        "case": "rehash-wrong-result-source",
+        "outcome": "rejected",
+        "reason": "results-source-mismatch"
+      },
+      {
+        "case": "missing-artifact",
+        "outcome": "rejected",
+        "reason": "release-extra-file"
+      }
+    ],
+    "pending_publication_1_1": "publication-review-pending",
+    "publication_review": {
+      "approved": false
+    },
+    "source_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+    "tag_label": "v0.0.0 label only; no Git tag created"
+  },
+  "remaining_dependencies": [
+    "CI14/15 merge in existing #140; no duplicate workflow integration",
+    "real publication approval: policy is proposed with human_approval null; raw scientific export remains blocked",
+    "reviewed real candidate, protected release tag/environment and actual manifest/library attestations; none performed locally",
+    "protocol-invariants implementation unavailable",
+    "model reference manifest not retained by research uploads; no genuine model proof claim from reference-only step",
+    "reconciliation source/run/attempt/profile binding relies on artifact/API/journal join; absent join stays inconclusive",
+    "strict calibrated benchmark thresholds and reviewed producer phase/resource instrumentation remain pending"
+  ],
+  "scientific_claim_statuses": "unchanged",
+  "scope": "operational integration/controlled validator fixtures; not scientific performance, attested release or independent review",
+  "version": 1,
+  "workflow_digests": {
+    "cpu.yml": "98fa65dd8d1001c7eb6c21a907961b608143012ba90bc45434a1bd11ee086e59",
+    "language.yml": "068b5131168581c5d5f8c35866ef1b6c0989b96773baa8272a5ed308f2385175",
+    "release.yml": "253812d8103e10ba72dbe0d8324c3da6f158ab081e11869f4cd3f63afeac5291",
+    "research-reconcile.yml": "45d75079daa7c122066bbef91adfad2860577e790df4e6fa8c865e6d947f56a7",
+    "research.yml": "391beb48753e31f018d3f900430ae8c17daec515031813b58dfe95403c8b1f04"
+  }
+}
