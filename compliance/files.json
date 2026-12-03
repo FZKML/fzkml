@@ -6055,6 +6055,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "experiments/s02-matched-completion/run-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
