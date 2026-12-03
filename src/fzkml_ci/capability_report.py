@@ -59,7 +59,17 @@ def report(matrix: dict[str, Any], catalog: dict[str, Any]) -> dict[str, Any]:
     for profile in catalog["profiles"]:
         require(
             set(profile)
-            == {"id", "family", "mode", "scope", "main", "execution", "required_ci", "unsupported"},
+            == {
+                "id",
+                "family",
+                "mode",
+                "scope",
+                "main",
+                "execution",
+                "required_ci",
+                "unsupported",
+                "payload",
+            },
             "capability-profile-fields",
         )
         require(profile["id"] not in identifiers, "duplicate-capability-profile")
@@ -68,6 +78,13 @@ def report(matrix: dict[str, Any], catalog: dict[str, Any]) -> dict[str, Any]:
             profile["family"] in families and bool(profile["scope"].strip()), "capability-scope"
         )
         require(bool(profile["unsupported"]), "capability-limitations-required")
+        payload = profile["payload"]
+        require(
+            set(payload) == {"type", "initialization_and_model_binding"}
+            and payload["type"] in {*matrix["payload_types"], "not-applicable"}
+            and bool(payload["initialization_and_model_binding"].strip()),
+            "capability-payload-binding",
+        )
         main = profile["main"]
         if main is not None:
             require(

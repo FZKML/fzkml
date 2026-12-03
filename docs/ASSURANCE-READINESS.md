@@ -76,10 +76,31 @@ have their own proposed integrations in #153 and #173.
 | #41 | Synthetic source and digest verification, including missing-artifact rejection. | Protected tag and approved evidence with signed attestations and independent retrieval. |
 | #43 | Fresh-checkout model reproducer and local verification receipt in merged #171. | Hosted fresh model reproduction and approved long-term retention of release evidence. |
 
-The audited main SHA was followed by `7a0f7457be694f066e08320f8fd134bfadeb8916`,
-which added synthetic snapshot replay. Its run is separate from the proof
-and conformance receipts cited here.
-[Snapshot replay PR #143](https://github.com/FZKML/fzkml/pull/143).
+The subsequent main checkout `7a0f7457be694f066e08320f8fd134bfadeb8916`
+added synthetic snapshot replay and passed CI-14 and CI-15. The job logs
+identify that exact checkout. The catalog above retains its original audit
+revision, and #174 records both observations.
+[Main CPU run](https://github.com/FZKML/fzkml/actions/runs/47103069025).
+
+On that newer commit the clean-checkout reproduction completed locally with
+the pinned Python, Rust and uv. It created and reverified a fresh 128-byte
+proof for each of `ridge-statistics-v1` and `fixed-factor-v1`. The recorded
+negative-case rejection counts were 15 and 13. The manifest was bound to
+the source and the `model-capacity-1.0.0` fixture
+`0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584`.
+The local manifest digest was
+`b551dd33e2d9a4067182448f21c653d15f1b438ecb40515724c798b14394bd0a`.
+The local verification receipt digest was
+`1e514cb6d92c0f373eb3c9fdd5e8cb3826bced61741c17c5901c4f7d1f202ae8`.
+New keys and fresh runtime measurements can produce different file hashes.
+
+```sh
+./scripts/reproduce-models "$PWD/reports/assurance-main-reproduction"
+```
+
+The run retained the manifest, results, verification receipt, and log
+locally. Publication approval remains false and hosted clean model
+reproduction is still pending.
 
 ## Dependency admission checks
 
@@ -88,6 +109,9 @@ and conformance receipts cited here.
 | PyO3 0.30.1 on PR #136, head `68ce4a6041d3e43cdbc0ff91689eff29da8ba22f` | On the hosted merge checkout `b12051f`, Rust rejected three calls to `Python::allow_threads`. The candidate failed compilation before a usable wheel could be exercised. | Port to the reviewed detach API, verify the module's code generation, import and public bindings with the pinned Python and maturin, and exercise concurrent call behavior. Run fresh genuine proof generation and verification, including negative cases. |
 | ark-bn254 0.6.0 on PR #138, head `34ea14fdc225905f38987f60b3d35d9bf076a9fc` | On checkout `5ff8fbf`, the 0.6 field and curve types failed the 0.5 trait bounds used by the circuit and verifier. The build did not reach proof generation. | Evaluate the arkworks stack as a compatible set. Compare constraint/public-input behavior, canonical proof/key serialization and retained proof verification. Regenerate and check fresh proofs with independent goldens and mandatory negative cases. |
 
+The candidate lockfiles corroborate the build failures. PyO3 moves its macro
+and build-configuration crates to 0.30.1. The arkworks candidate retains
+Groth16 and R1CS 0.5 while resolving both 0.5 and 0.6 field and curve crates.
 Both candidates also had governance and DCO failures. Neither has successful
 end-to-end upgrade evidence. Existing dependency lock, workflow digest,
 security and proof checks remain admission requirements.

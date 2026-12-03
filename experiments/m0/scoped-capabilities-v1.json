@@ -32,7 +32,11 @@
       "unsupported": [
         "Private training",
         "Protocol security and production setup"
-      ]
+      ],
+      "payload": {
+        "type": "full-state",
+        "initialization_and_model_binding": "The public initial weight binds the one step. External model provenance remains open."
+      }
     },
     {
       "id": "private-transition-v1",
@@ -63,7 +67,11 @@
       },
       "unsupported": [
         "Real data authenticity, aggregate privacy, DP and durable state"
-      ]
+      ],
+      "payload": {
+        "type": "full-state",
+        "initialization_and_model_binding": "The context binds the declared model version and parent receipt. The model commitment binds the admitted state."
+      }
     },
     {
       "id": "private-fixed16-v2",
@@ -84,7 +92,11 @@
       "unsupported": [
         "General or multistep training",
         "Default-branch integration of this v2 profile unverified"
-      ]
+      ],
+      "payload": {
+        "type": "full-state",
+        "initialization_and_model_binding": "The observation applies to its recorded parent state and domain. General initialization provenance remains open."
+      }
     },
     {
       "id": "history-ideal-reference-v1",
@@ -105,7 +117,11 @@
       "unsupported": [
         "Certified-history cryptographic proof",
         "Durable authority, consensus and availability"
-      ]
+      ],
+      "payload": {
+        "type": "full-state",
+        "initialization_and_model_binding": "The reference checks declared genesis and exact public parent-state roots."
+      }
     },
     {
       "id": "ridge-exact-reference",
@@ -136,7 +152,11 @@
       "unsupported": [
         "General solver proof",
         "Feature and sufficient-statistic provenance"
-      ]
+      ],
+      "payload": {
+        "type": "not-applicable",
+        "initialization_and_model_binding": "The reference consumes sufficient statistics and returns an endpoint and residual."
+      }
     },
     {
       "id": "ridge-native-endpoint",
@@ -167,7 +187,11 @@
       },
       "unsupported": [
         "General numerical ranges and full learning trajectory"
-      ]
+      ],
+      "payload": {
+        "type": "not-applicable",
+        "initialization_and_model_binding": "The fixed relation proves a declared endpoint and residual."
+      }
     },
     {
       "id": "fixed-factor-native",
@@ -198,7 +222,11 @@
       },
       "unsupported": [
         "Language model training and protected aggregation of heterogeneous adapters"
-      ]
+      ],
+      "payload": {
+        "type": "full-state",
+        "initialization_and_model_binding": "The contract fixes the public adapter factor and shape. Client training initialization is external."
+      }
     },
     {
       "id": "cpu-queue-and-restart",
@@ -228,7 +256,11 @@
       "required_ci": null,
       "unsupported": [
         "Heterogeneous capacity, production restart semantics and network experiments"
-      ]
+      ],
+      "payload": {
+        "type": "not-applicable",
+        "initialization_and_model_binding": "The study reuses a fixed proof bundle and synthetic SQLite workload."
+      }
     }
   ]
 }
