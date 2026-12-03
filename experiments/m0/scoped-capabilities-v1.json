@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "main_commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+  "profiles": [
+    {
+      "id": "public-fixed16-relation",
+      "family": "linear-regression",
+      "mode": "update-property-proof",
+      "scope": "Exact synthetic public three-client scalar one-step fixed16/RNE relation.",
+      "main": {
+        "path": "crates/fzkml-assurance/src/main.rs",
+        "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd"
+      },
+      "execution": [
+        {
+          "kind": "genuine-proof",
+          "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+          "url": "https://github.com/FZKML/fzkml/actions/runs/47098090522/job/144224325883",
+          "command": "./scripts/assurance proof",
+          "result": "passed"
+        }
+      ],
+      "required_ci": {
+        "source": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "checkout": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "job": "proof",
+        "step": "Require CI-15 genuine proof and zero-exit invalid-receipt rejection",
+        "run_id": 47098090522,
+        "job_id": 144224325883,
+        "conclusion": "success"
+      },
+      "unsupported": [
+        "Private training",
+        "Protocol security and production setup"
+      ]
+    },
+    {
+      "id": "private-transition-v1",
+      "family": "linear-regression",
+      "mode": "update-property-proof",
+      "scope": "Research private-witness one-step SHA256-commitment adapter on the main CPU proof lane.",
+      "main": {
+        "path": "crates/fzkml-core/src/private.rs",
+        "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd"
+      },
+      "execution": [
+        {
+          "kind": "genuine-proof",
+          "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+          "url": "https://github.com/FZKML/fzkml/actions/runs/47098090522/job/144224325883",
+          "command": "./scripts/s04-private",
+          "result": "passed"
+        }
+      ],
+      "required_ci": {
+        "source": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "checkout": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "job": "proof",
+        "step": "Require Session 01 genuine private transition proof",
+        "run_id": 47098090522,
+        "job_id": 144224325883,
+        "conclusion": "success"
+      },
+      "unsupported": [
+        "Real data authenticity, aggregate privacy, DP and durable state"
+      ]
+    },
+    {
+      "id": "private-fixed16-v2",
+      "family": "linear-regression",
+      "mode": "update-property-proof",
+      "scope": "PR #166 retained a local synthetic proof observation for the distinct v2 profile.",
+      "main": null,
+      "execution": [
+        {
+          "kind": "genuine-proof",
+          "commit": "9af2c3d46af36e29766e24596b51c54a2fdcc3ba",
+          "url": "https://github.com/FZKML/fzkml/blob/df5400cf68db736ec479b3ba2c9bb5bef609fa23/specifications/conformance/proof-observation-v1.json",
+          "command": "See the commands in specifications/conformance/README.md at PR #166",
+          "result": "passed"
+        }
+      ],
+      "required_ci": null,
+      "unsupported": [
+        "General or multistep training",
+        "Default-branch integration of this v2 profile unverified"
+      ]
+    },
+    {
+      "id": "history-ideal-reference-v1",
+      "family": "linear-regression",
+      "mode": "certified-history",
+      "scope": "PR #166 ideal-verifier connected history and optional trusted in-memory selection.",
+      "main": null,
+      "execution": [
+        {
+          "kind": "reference",
+          "commit": "859c3128538d2070067ff536b68bffa18b9be147",
+          "url": "https://github.com/FZKML/fzkml/blob/df5400cf68db736ec479b3ba2c9bb5bef609fa23/specifications/conformance/history-observation-v1.json",
+          "command": "See the commands in specifications/conformance/README.md at PR #166",
+          "result": "passed"
+        }
+      ],
+      "required_ci": null,
+      "unsupported": [
+        "Certified-history cryptographic proof",
+        "Durable authority, consensus and availability"
+      ]
+    },
+    {
+      "id": "ridge-exact-reference",
+      "family": "linear-regression",
+      "mode": "endpoint-certificate",
+      "scope": "Exact rational ridge sufficient statistics and residual bounds.",
+      "main": {
+        "path": "src/fzkml_models/ridge.py",
+        "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd"
+      },
+      "execution": [
+        {
+          "kind": "derivation",
+          "commit": "fdee1e167afb7fa59df9c244151ef05f65e6eb7a",
+          "url": "https://github.com/FZKML/fzkml/blob/fb3bee90743a5fd8adca6923f25819e359af2db6/docs/MODEL-CERTIFICATE-FOLLOWUP.md",
+          "command": "PYTHONPATH=src:tests uv run --locked python -m unittest test_models.RidgeTests",
+          "result": "derived"
+        },
+        {
+          "kind": "reference",
+          "commit": "fdee1e167afb7fa59df9c244151ef05f65e6eb7a",
+          "url": "https://github.com/FZKML/fzkml/blob/fb3bee90743a5fd8adca6923f25819e359af2db6/docs/MODEL-CERTIFICATE-FOLLOWUP.md",
+          "command": "PYTHONPATH=src:tests uv run --locked python -m unittest test_models.RidgeTests",
+          "result": "passed"
+        }
+      ],
+      "required_ci": null,
+      "unsupported": [
+        "General solver proof",
+        "Feature and sufficient-statistic provenance"
+      ]
+    },
+    {
+      "id": "ridge-native-endpoint",
+      "family": "linear-regression",
+      "mode": "endpoint-certificate",
+      "scope": "Native two-row integer ridge certificate and zero residual for the fixed contract.",
+      "main": {
+        "path": "crates/fzkml-models/src/main.rs",
+        "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd"
+      },
+      "execution": [
+        {
+          "kind": "genuine-proof",
+          "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+          "url": "https://github.com/FZKML/fzkml/actions/runs/47098090522/job/144224325883",
+          "command": "./scripts/models",
+          "result": "passed"
+        }
+      ],
+      "required_ci": {
+        "source": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "checkout": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "job": "proof",
+        "step": "Require genuine ridge and fixed-factor research proofs",
+        "run_id": 47098090522,
+        "job_id": 144224325883,
+        "conclusion": "success"
+      },
+      "unsupported": [
+        "General numerical ranges and full learning trajectory"
+      ]
+    },
+    {
+      "id": "fixed-factor-native",
+      "family": "language-models",
+      "mode": "adapter-aggregation",
+      "scope": "Fixed rank-one factor and two synthetic clients with equal public weights.",
+      "main": {
+        "path": "crates/fzkml-models/src/main.rs",
+        "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd"
+      },
+      "execution": [
+        {
+          "kind": "genuine-proof",
+          "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+          "url": "https://github.com/FZKML/fzkml/actions/runs/47098090522/job/144224325883",
+          "command": "./scripts/models",
+          "result": "passed"
+        }
+      ],
+      "required_ci": {
+        "source": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "checkout": "167d1c300b0029c97c741ce0850c8b70148ddcfd",
+        "job": "proof",
+        "step": "Require genuine ridge and fixed-factor research proofs",
+        "run_id": 47098090522,
+        "job_id": 144224325883,
+        "conclusion": "success"
+      },
+      "unsupported": [
+        "Language model training and protected aggregation of heterogeneous adapters"
+      ]
+    },
+    {
+      "id": "cpu-queue-and-restart",
+      "family": "linear-regression",
+      "mode": "operational-measurement",
+      "scope": "Single-host synthetic CPU queue and abrupt pre-commit SQLite recovery.",
+      "main": {
+        "path": "src/fzkml_models/queue_recovery.py",
+        "commit": "167d1c300b0029c97c741ce0850c8b70148ddcfd"
+      },
+      "execution": [
+        {
+          "kind": "experiment",
+          "commit": "8eeb3ed371f7dd34df1fb02731c74c741cf3a393",
+          "url": "https://github.com/FZKML/fzkml/blob/fe6b29374b967c65da785e7625b0d5e6eedd8728/assets/public/queue-recovery-84/attempt-02/run.json",
+          "command": "./scripts/queue-recovery run --output \"$PWD/reports/queue84\"",
+          "result": "passed"
+        },
+        {
+          "kind": "experiment",
+          "commit": "64e21ba6c0842084a6f779d3415d62e461dea88c",
+          "url": "https://github.com/FZKML/fzkml/blob/fe6b29374b967c65da785e7625b0d5e6eedd8728/assets/public/queue-recovery-84/attempt-01/run.json",
+          "command": "./scripts/queue-recovery run --output \"$PWD/reports/queue84\"",
+          "result": "failed"
+        }
+      ],
+      "required_ci": null,
+      "unsupported": [
+        "Heterogeneous capacity, production restart semantics and network experiments"
+      ]
+    }
+  ]
+}
