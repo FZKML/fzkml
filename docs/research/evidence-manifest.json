@@ -123,6 +123,26 @@
       "sha256": "fffaaf53b511b5b003c8558a18982c8378c22f1992b9be4c2cd3acb3019e96d1"
     },
     {
+      "path": "experiments/s03_industrial_evidence/dataset.json",
+      "sha256": "efb61c9ee3d2d5ecd6abacd1f1a608c3b94bbb89e38ac146e018491db4e0d5ce"
+    },
+    {
+      "path": "experiments/s03_industrial_evidence/manifest.json",
+      "sha256": "3d0642bdad9183fc1f72c2af627ebd9011047b3564eaf9f5702455f936da273a"
+    },
+    {
+      "path": "experiments/s03_industrial_evidence/predictions.json",
+      "sha256": "d005a3a343d1c31b3c3f0129bb0fcdefe7e2af90e1b953636c218588fcdfa04d"
+    },
+    {
+      "path": "experiments/s03_industrial_evidence/result.json",
+      "sha256": "8c007187b3f52a3833897fff25b5468845e49512c10d1668add73218bac4f2cc"
+    },
+    {
+      "path": "experiments/s03_industrial_evidence/splits.json",
+      "sha256": "c132c1febca438f09e7513c06b8a3ba6b09b46f36c24d6283ed536e3f02caf83"
+    },
+    {
       "path": "scripts/check_research.py",
       "sha256": "f2558aa53c41880d523f269e271bd190444ff94ebc6f6e87911819897f3c9669"
     },
