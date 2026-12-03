@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Read-only public history; hydrate the current checkout so generator attribution
+# cannot mistake a shallow synthetic merge for the commit that authored the module.
+if [[ $(git rev-parse --is-shallow-repository) == true ]]; then
+  git fetch --no-tags --unshallow origin "$(git rev-parse HEAD)"
+fi
+# No private document or fetched source text is rendered.
+for revision in 1a8192fb1552ae4e124ef305841e81f540079d43 be22d33427c8e4ff4abaec41467447482668e633 ce978906529e6d9307fc9d02dc2565c4ca8a765b 9b2550023ec84f68c9ea703f0a7304e4c535830c; do
+  if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
+    if ! git fetch --no-tags origin "$revision"; then
+      printf '%s\n' 'Historical public revision unavailable; report will retain unresolved evidence.' >&2
+    fi
+  fi
+done
+PYTHONPATH=.:src uv run --locked python -m fzkml_ci.claim_report "$@"
