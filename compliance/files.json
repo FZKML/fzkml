@@ -3732,6 +3732,33 @@
       ],
       "notice_files": []
     },
+    "experiments/m5_s03_language/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_language/model-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_language/run.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/language-tiny.json": {
       "license": "Apache-2.0",
       "origin": "original",
