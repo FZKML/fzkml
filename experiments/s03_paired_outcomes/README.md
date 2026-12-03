@@ -56,3 +56,27 @@ PYTHONPATH=.:src uv run --locked python experiments/s03_paired_outcomes/run.py f
 ```
 
 [Baseline receipt](baseline-v1.json) · [Factorial receipt](factorial-observations-v1.json).
+
+## Observed model quality
+
+The selected four-seed baseline completed four attempts per arm. Each attempt
+used four virtual participants and 192 row gradients. Mean future MSE was
+0.293535 for local and 0.318172 for federation. On the site holdout it was
+0.285594 and 0.301660, respectively. The local reference was better in this cell.
+
+| Training count | Sources | Labels | Local site MSE | Federated site MSE |
+| ---: | ---: | --- | ---: | ---: |
+| 8 | 1 | Exact | 0.493209 | 0.345061 |
+| 8 | 1 | Quarter-corrupted | 0.641002 | 0.370442 |
+| 8 | 4 | Exact | 0.468014 | 0.328214 |
+| 8 | 4 | Quarter-corrupted | 0.595743 | 0.356528 |
+| 32 | 1 | Exact | 0.332794 | 0.303499 |
+| 32 | 1 | Quarter-corrupted | 0.382844 | 0.314326 |
+| 32 | 4 | Exact | 0.265315 | 0.284234 |
+| 32 | 4 | Quarter-corrupted | 0.322194 | 0.302816 |
+
+All 320 planned factorial attempts completed. A separate intentional stop
+retained 64 row gradients and no outcome. No attempt failed unexpectedly.
+In the ordinary federated arm, the four site-holdout diversity contrasts ranged
+from 0.01151 to 0.01926 MSE. Every descriptive interval crossed zero and the
+0.01 minimum-useful threshold. The estimates leave that threshold inconclusive.
