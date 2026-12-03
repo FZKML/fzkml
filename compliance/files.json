@@ -808,6 +808,24 @@
       ],
       "notice_files": []
     },
+    "experiments/s03_participation/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_participation/simulate.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic outcome engineering code or evidence; AI-assisted; contributor provenance in Git.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/research/implementation-evidence.md": {
       "license": "Apache-2.0",
       "origin": "original",
