@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "source_commit": "9b2550023ec84f68c9ea703f0a7304e4c535830c",
+  "checkout_commit": "9b2550023ec84f68c9ea703f0a7304e4c535830c",
+  "event": "push",
+  "head_branch": "main",
+  "run_id": 47107245797,
+  "job_id": 144256197771,
+  "workflow": ".github/workflows/cpu.yml",
+  "job": "validate",
+  "job_conclusion": "success",
+  "step": "Run ./scripts/validate",
+  "step_conclusion": "success",
+  "job_url": "https://github.com/FZKML/fzkml/actions/runs/47107245797/job/144256197771",
+  "job_log_sha256": "c297ffcbdb98b4779025f294602d0bdade4a5433cdf9301b77abfd7f759609e5",
+  "named_tests": {
+    "test_half_normal_retry_counterexample": {
+      "path": "src/fzkml_transcript/entropy.py",
+      "sha256": "e00504c2b3b57eda93ebd143ea6c1f71fc94dd1e4d265c2bd44ad7754089bc9f"
+    },
+    "test_failure_retry_recovery_keeps_cost": {
+      "path": "src/fzkml_transcript/ledger.py",
+      "sha256": "bdd31f22335cced02b709c81410a44f7b8b1d25c05253a3c6ef58b5183f7c9bb"
+    },
+    "test_singular_support_is_not_zero_cost": {
+      "path": "src/fzkml_transcript/algebra.py",
+      "sha256": "b8402347eefe1b640735f934ddf80a623ef38f308378e69030cc6c59aad94fb5"
+    },
+    "test_source_inverse_inclusion_example": {
+      "path": "src/fzkml_transcript/sampling.py",
+      "sha256": "d89a086970e7678e08c73458b393be152d019168f1fbcc60cdccd05a4b9b74d5"
+    },
+    "test_resource_coverage_and_no_amplification": {
+      "path": "src/fzkml_transcript/sampling.py",
+      "sha256": "d89a086970e7678e08c73458b393be152d019168f1fbcc60cdccd05a4b9b74d5"
+    }
+  },
+  "test_artifact": {
+    "path": "tests/test_transcript_privacy.py",
+    "sha256": "bcefd5493dad4c2776e68ea297135ffd4c7c52bf6395da11222609560770d4cd"
+  },
+  "workflow_artifact": {
+    "path": ".github/workflows/cpu.yml",
+    "sha256": "2f0e2f39707c275accc5f5f29819553c22a1481e72768c102e9c07a83f3a374f"
+  },
+  "command_artifact": {
+    "path": "scripts/validate",
+    "sha256": "8697824ce336ecc4099909014544c75d0c946a60e6bc5c029336766b207377eb"
+  },
+  "required_within_cpu_workflow": true,
+  "required_by_branch_protection": false
+}
