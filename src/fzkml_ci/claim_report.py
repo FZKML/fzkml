@@ -22,6 +22,7 @@ from .validate import ROOT, load, public_tree, require, validate_claims
 
 SNAPSHOT = "1a8192fb1552ae4e124ef305841e81f540079d43"
 RECEIPT = "ci/claim-report-receipt-v1.json"
+MAIN_RECEIPT = "ci/claim-report-main-receipt-v1.json"
 OUTPUT = ROOT / "docs/claim-evidence-v1"
 INPUTS = [
     "claims/registry.json",
@@ -142,6 +143,85 @@ def receipt_check(entry: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def main_reference(entry: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any] | None:
+    """Attach only a named test that ran with the same reference bytes on pinned main."""
+    path, _, name = entry["path"].partition("::")
+    artifact = receipt["test_artifact"]
+    implementation = receipt["named_tests"].get(name)
+    commit = receipt["checkout_commit"]
+    if not (
+        receipt["version"] == 1
+        and commit == receipt["source_commit"]
+        and receipt["event"] == "push"
+        and receipt["head_branch"] == "main"
+        and receipt["job_conclusion"] == receipt["step_conclusion"] == "success"
+        and receipt["workflow"]
+        == receipt["workflow_artifact"]["path"]
+        == ".github/workflows/cpu.yml"
+        and receipt["job"] == "validate"
+        and receipt["step"] == "Run ./scripts/validate"
+        and artifact["path"] == path
+        and artifact["sha256"] == entry["sha256"]
+        and implementation
+    ):
+        return None
+    test = resolve(entry["path"], entry["sha256"], commit)
+    source = resolve(implementation["path"], implementation["sha256"], commit)
+    historical = resolve(implementation["path"], implementation["sha256"], entry["source_commit"])
+    pins = [
+        resolve(receipt[key]["path"], receipt[key]["sha256"], commit)
+        for key in ("workflow_artifact", "command_artifact")
+    ]
+    if not all(ref["availability"] == "available" for ref in [test, source, historical, *pins]):
+        return None
+    workflow = blob(commit, receipt["workflow"])
+    command = blob(commit, "scripts/validate")
+    if not (
+        b"needs: [validate, proof, conformance, registry]" in workflow
+        and b"run: ./scripts/validate" in workflow
+        and b"-p test_transcript_privacy.py -v" in command
+        and receipt["required_within_cpu_workflow"] is True
+        and receipt["required_by_branch_protection"] is False
+    ):
+        return None
+    return {
+        "checkout_commit": commit,
+        "test": test,
+        "implementation": source,
+        "job_url": (
+            f"https://github.com/FZKML/fzkml/actions/runs/{receipt['run_id']}"
+            f"/job/{receipt['job_id']}"
+        ),
+        "job_outcome": "successful",
+        "required_within_cpu_workflow": True,
+        "required_by_branch_protection": False,
+    }
+
+
+def claim_assurance(row: dict[str, Any]) -> dict[str, Any]:
+    evidence = row["evidence"]
+    checked_main = [item["main_reference"] for item in evidence if item.get("main_reference")]
+    observed = any(
+        (item.get("receipt_check") or {}).get("status") == "verified-historical-test"
+        for item in evidence
+    )
+    attached = (
+        "verified-execution"
+        if observed
+        else "public-reference-available"
+        if any(item["availability"] == "available" for item in evidence)
+        else "unavailable"
+    )
+    return {
+        "implementation": row["implementation_status"],
+        "main_integration": "verified-reference" if checked_main else "unverified",
+        "main_actions": checked_main,
+        "attached_evidence": attached,
+        "independent_review": row["independent_review"]["status"],
+        "scientific_publication": "pending-authorization",
+    }
+
+
 def rows(trace: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     registry = read("claims/registry.json")
     validate_claims(registry)
@@ -150,6 +230,7 @@ def rows(trace: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     claims = {c["id"]: c for c in registry["claims"]}
     contexts = read("docs/research/claim-context.json")["claims"]
     attestations = {e["evidence_id"]: e for e in manifest["evidence"]}
+    main_receipt = load(ROOT / MAIN_RECEIPT)
     for row in portal:
         claim, context = claims[row["id"]], contexts[row["id"]]
         # Existing registry statements are already public, but this preview is metadata only.
@@ -190,9 +271,12 @@ def rows(trace: dict[str, Any] | None = None) -> list[dict[str, Any]]:
             )
             if entry["execution"] and entry["source_commit"]:
                 row["tested_commits"].append(entry["source_commit"])
+            if item["receipt_check"]["status"] == "verified-historical-test":
+                item["main_reference"] = main_reference(entry, main_receipt)
             enriched.append(item)
         row["tested_commits"] = sorted(set(row["tested_commits"]))
         row["evidence"] = enriched
+        row["assurance"] = claim_assurance(row)
     return portal
 
 
@@ -270,6 +354,7 @@ def build() -> dict[str, Any]:
         ],
         "fictional_reporting_cases": read("experiments/m0/reporting-cases.json")["cases"],
         "receipt_observation": load(ROOT / RECEIPT),
+        "main_observation": load(ROOT / MAIN_RECEIPT),
         "limitations": [
             "Historical public metadata snapshot, not the latest private manuscript.",
             "Authored status, actual execution outcome and artifact availability are separate.",
@@ -334,6 +419,23 @@ def markdown(report: dict[str, Any]) -> str:
             )
             + " |"
         )
+    lines += [
+        "",
+        "## Assurance by claim",
+        "",
+        "| Claim | Implementation | On main | Main Actions | Attached evidence |"
+        " Review | Publication |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in report["claims"]:
+        state = row["assurance"]
+        action = next(iter(state["main_actions"]), None)
+        job = f"[passed]({action['job_url']})" if action else "unverified"
+        lines.append(
+            f"| {row['id']} | {state['implementation']} | {state['main_integration']} | "
+            f"{job} | {state['attached_evidence']} | {state['independent_review']} | "
+            f"{state['scientific_publication']} |"
+        )
     lines += ["", "## Awaiting execution evidence", ""] + [
         "- " + x for x in report["awaiting_execution_evidence"]
     ]
@@ -378,7 +480,7 @@ def preview(report: dict[str, Any]) -> str:
         f"with Python {html.escape(config['python'])}. See report.json for the "
         "tested checkout, input provenance and reproduction command.</p>",
         "<table><caption>Claim evidence</caption><tr><th>Claim</th><th>Status / experiment</th>"
-        "<th>Tested commit</th><th>Evidence</th><th>Scope</th><th>Independent review</th></tr>",
+        "<th>Tested commit</th><th>Evidence</th><th>Scope</th><th>Assurance status</th></tr>",
     ]
     for r in report["claims"]:
         links = []
@@ -390,17 +492,34 @@ def preview(report: dict[str, Any]) -> str:
                 if ref and ref["url"]
                 else label
             )
+        state = r["assurance"]
+        action = next(iter(state["main_actions"]), None)
+        job = (
+            f'<a href="{html.escape(action["job_url"], quote=True)}">main job passed</a>'
+            if action
+            else "main Actions unverified"
+        )
         cells = [
             html.escape(r["id"]),
             html.escape(r["status"] + " / " + r["experiment_status"]),
             html.escape(", ".join(r["tested_commits"]) or "none recorded"),
             "<br>".join(links),
             html.escape(r["scope"]),
-            html.escape(r["independent_review"]["status"]),
+            "<br>".join(
+                [
+                    "Implementation " + html.escape(state["implementation"]),
+                    "On main " + html.escape(state["main_integration"]),
+                    job,
+                    "Attached evidence " + html.escape(state["attached_evidence"]),
+                    "Independent review " + html.escape(state["independent_review"]),
+                    "Publication " + html.escape(state["scientific_publication"]),
+                ]
+            ),
         ]
         table.append("<tr>" + "".join("<td>" + c + "</td>" for c in cells) + "</tr>")
     table.append(
-        "</table><p>report.json and report.md retain all128 items and pending ledgers.</p>"
+        '</table><p>See the <a href="../EVIDENCE-INTEGRITY-STATUS.md">issue evidence matrix</a> '
+        "for source, reproduction and unavailable results.</p>"
     )
     return base.replace(
         "<h2>Synthetic gate outcomes</h2>",

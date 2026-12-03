@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fzkml_ci import claim_report as cr
-from fzkml_ci.validate import ROOT
+from fzkml_ci.validate import ROOT, load
 
 
 class ClaimReportTests(unittest.TestCase):
@@ -53,6 +53,37 @@ class ClaimReportTests(unittest.TestCase):
                 self.assertEqual(ref["availability"], "available")
                 self.assertIn(e["source_commit"], ref["url"])
                 self.assertRegex(ref["url"], r"#L\d+$")
+
+    def test_main_receipt_matches_named_reference_without_promoting_review(self) -> None:
+        report = cr.build()
+        main = [row for row in report["claims"] if row["assurance"]["main_actions"]]
+        self.assertEqual(len(main), 5)
+        for row in main:
+            assurance = row["assurance"]
+            self.assertEqual(assurance["main_integration"], "verified-reference")
+            self.assertEqual(assurance["scientific_publication"], "pending-authorization")
+            self.assertEqual(assurance["independent_review"], "pending")
+            self.assertFalse(assurance["main_actions"][0]["required_by_branch_protection"])
+        self.assertTrue(
+            all(
+                row["assurance"]["main_integration"] == "unverified"
+                for row in report["claims"]
+                if row not in main
+            )
+        )
+        receipt = load(ROOT / cr.MAIN_RECEIPT)
+        entry = next(
+            e for e in cr.read("claims/traceability-v1.json")["evidence"] if e["execution"]
+        )
+        self.assertIsNotNone(cr.main_reference(entry, receipt))
+        for field, value in (("step_conclusion", "skipped"), ("checkout_commit", "0" * 40)):
+            bad = dict(receipt, **{field: value})
+            with self.subTest(field=field):
+                self.assertIsNone(cr.main_reference(entry, bad))
+        bad = copy.deepcopy(receipt)
+        symbol = entry["path"].partition("::")[2]
+        bad["named_tests"][symbol]["sha256"] = "0" * 64
+        self.assertIsNone(cr.main_reference(entry, bad))
 
     def test_missing_attestation_or_symbol_remains_visible(self) -> None:
         trace = cr.read("claims/traceability-v1.json")
