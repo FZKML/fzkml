@@ -23,6 +23,7 @@ def check_software(manifest: Path) -> None:
     descriptor = json.loads(manifest.read_text())
     expected = {
         "__init__.py",
+        "completion.py",
         "disclosure.py",
         "parameters.py",
         "planner.py",
