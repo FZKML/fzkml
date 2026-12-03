@@ -1,6 +1,6 @@
 # Claim evidence metadata preview
 
-Input snapshot: `1a8192fb1552ae4e124ef305841e81f540079d43`. Generator: `25824842a22cae4b52c89747c40385bdb188ff20`.
+Input snapshot: `1a8192fb1552ae4e124ef305841e81f540079d43`. Generator: `2936e6066e020b76632ae4366cd8b0e11dbef034`.
 Historical metadata only; authored status is not a new execution or independent review.
 Private manuscript text and URLs are excluded. No canonical book is edited.
 
@@ -29,6 +29,34 @@ Private manuscript text and URLs are excluded. No canonical book is edited.
 | FZK-MS20261124-C77-HYP-001 | planned / not-run | none recorded | [spec-preregistration-v0.1](https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md): not-run / available | Proposed synthetic factorial study; no real-world outcome claim. | pending |
 | FZK-MS20261124-C80-ADOPT-001 | planned / not-run | none recorded | [spec-preregistration-v0.1](https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md): not-run / available | No institutional, clinical or commercial outcome evidence exists. | pending |
 | FZK-MS20261124-C80-HYP-001 | planned / not-run | none recorded | [spec-preregistration-v0.1](https://github.com/FZKML/fzkml/blob/1a8192fb1552ae4e124ef305841e81f540079d43/experiments/m0/preregistration-v0.1.md): not-run / available | Threshold MSE&lt;=0.05 in the proposed public synthetic profile only. | pending |
+
+## Assurance by claim
+
+| Claim | Implementation | On main | Main Actions | Attached evidence | Review | Publication |
+| --- | --- | --- | --- | --- | --- | --- |
+| FZK-MS20261124-C02-DEF-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C03-MATH-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C04-SEC-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C05-SEC-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C07-REL-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C14-SEC-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C17-DEF-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C38-DEF-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C40-REL-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C43-DEF-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C43-EXP-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C47-ENTROPY-001 | analytic-specification-only | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C47-LEDGER-001 | reference-implemented | verified-reference | [passed](https://github.com/FZKML/fzkml/actions/runs/47107245797/job/144256197771) | verified-execution | pending | pending-authorization |
+| FZK-MS20261124-C47-RETRY-001 | reference-implemented | verified-reference | [passed](https://github.com/FZKML/fzkml/actions/runs/47107245797/job/144256197771) | verified-execution | pending | pending-authorization |
+| FZK-MS20261124-C53-INCLUSION-001 | reference-implemented | verified-reference | [passed](https://github.com/FZKML/fzkml/actions/runs/47107245797/job/144256197771) | verified-execution | pending | pending-authorization |
+| FZK-MS20261124-C67-POPULATION-001 | reference-implemented | verified-reference | [passed](https://github.com/FZKML/fzkml/actions/runs/47107245797/job/144256197771) | verified-execution | pending | pending-authorization |
+| FZK-MS20261124-C73-MATH-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C73-SEC-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C75-GEOMETRY-001 | analytic-specification-only | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C75-REFERENCE-001 | reference-implemented | verified-reference | [passed](https://github.com/FZKML/fzkml/actions/runs/47107245797/job/144256197771) | verified-execution | pending | pending-authorization |
+| FZK-MS20261124-C77-HYP-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C80-ADOPT-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
+| FZK-MS20261124-C80-HYP-001 | unimplemented | unverified | unverified | public-reference-available | pending | pending-authorization |
 
 ## Awaiting execution evidence
 
