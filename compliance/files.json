@@ -6082,6 +6082,60 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "scripts/reconcile_s02_collaborative.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML reference evidence developed with Codex assistance; provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-collaborative-evidence/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML reference evidence developed with Codex assistance; provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-collaborative-evidence/EVIDENCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-collaborative-evidence/public/output.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-collaborative-evidence/public/proof.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-collaborative-evidence/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

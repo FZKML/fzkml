@@ -1,0 +1,592 @@
+{
+  "budget": "9 reverifications; optional1 tiny trusted proof; CPU10s/process; timeout30s",
+  "fresh_trusted_repeat": {
+    "backend": "snarkjs0.7.5 singleThread:true",
+    "communication_bytes": 0,
+    "communication_scope": "structural interworker zero; no network run",
+    "comparison_scope": "one diagnostic repeat; do not backfill old RSS/times or infer speedup",
+    "installed_npm_lock_sha256": "8d2e2d82b970f4b1d8928c14914c04efeb1b11310087b36ebc1f229360f8ae72",
+    "node": "v26.8.1",
+    "node_process_max_rss_bytes": 100433920,
+    "node_process_wall_seconds": 0.1422818749997532,
+    "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+    "phases": {
+      "module_setup_seconds": 0.018221415999999997,
+      "output_write_seconds": 0.00029220800000000224,
+      "prove_api_seconds": 0.0951125
+    },
+    "proof_sha256": "8e630c0133d468a8975d657801fe04d2eb8efbef9f780d6f4594c4ca77faad5a",
+    "public_transcript": {
+      "limitation": "Field allowlist is not a proof of zero knowledge or absence of side channels.",
+      "proof_fields": [
+        "curve",
+        "pi_a",
+        "pi_b",
+        "pi_c",
+        "protocol"
+      ],
+      "public_outputs": [
+        "33"
+      ],
+      "witness_columns_exported": false
+    },
+    "reason": "only missing trusted-node peak RSS and phase boundaries",
+    "repetitions": 1,
+    "rss_scope": "maximum of the single Node prover process; verifier/harness excluded",
+    "setup_scope": "import measured; ceremony unmeasured; key/witness loading inside prove API",
+    "snarkjs_entrypoint_sha256": "e99bbb85ee536fd64476f87492665d1a382e930e4e412278a3fd8e2f987c283f",
+    "verification_seconds": 0.005592458001046907,
+    "verified": true,
+    "wrong_output_rejected": true
+  },
+  "hardware_now": "macOS-26.5.2-arm64-arm-64bit",
+  "historical_calculation_sha": "6ce9767228fe6d9755fd818dd70b47ef7eeb9e56",
+  "historical_hardware": {
+    "gpu": "not-used",
+    "isolation": "shared local host",
+    "logical_cpus": 12,
+    "machine": "arm64",
+    "os": "Darwin"
+  },
+  "historical_pr_head": "45345c6b5b0d222fe43979b90eaa4a8edec651dc",
+  "historical_raw_sha256": "208396ca57ed7661a18179b978eb76c3af79d7d90e435d393d5fc166322f58f8",
+  "limitations": [
+    "No manuscript/claim status promotion, merge or independent security approval.",
+    "Simulation clocks are exact model outputs; local process timings are diagnostics on this host.",
+    "No WAN latency/bandwidth emulation, distributed physical machines, production input owners or private channels.",
+    "No DP theorem or statistical generalization from these deterministic examples.",
+    "Private operands/model coefficient are not authenticated by input commitments in the selected external circuit.",
+    "Protocol round trips and combined live coordinator/cluster memory remain unmeasured.",
+    "External proofs check one field multiplication; they do not certify full FZKML training or integer range constraints."
+  ],
+  "negative_runs": [
+    {
+      "case": "missing-share",
+      "expected": "not-verified",
+      "result": {
+        "end_to_end_seconds": 2.1503714160062373,
+        "parties": [
+          {
+            "collection_elapsed_seconds_upper_bound": 1.9968384579988196,
+            "max_rss_bytes": null,
+            "party": 0,
+            "prover_kernel_ms": null,
+            "returncode": -9,
+            "status": "timeout"
+          },
+          {
+            "collection_elapsed_seconds_upper_bound": 1.9957329579629004,
+            "max_rss_bytes": 5734400,
+            "party": 1,
+            "prover_kernel_ms": null,
+            "returncode": 1,
+            "status": "failed"
+          }
+        ],
+        "preprocessing": "trusted-public-fixture-SRS-and-dealer-split; no ceremony measured",
+        "proof_and_split_wall_seconds": 2.0104072079993784,
+        "proof_json_bytes": null,
+        "protocol_rounds": null,
+        "relay_delay_per_read_seconds": 0,
+        "relay_errors": [],
+        "retained_artifacts": {},
+        "round_trip_measurement": "not-instrumented",
+        "split_seconds": 0.006190833984874189,
+        "status": "timeout",
+        "tcp_connections": 2,
+        "tcp_payload_bytes": 112,
+        "verification_seconds": null,
+        "verified": false
+      }
+    },
+    {
+      "case": "malformed-share",
+      "expected": "not-verified",
+      "result": {
+        "end_to_end_seconds": 0.12792333296965808,
+        "parties": [
+          {
+            "collection_elapsed_seconds_upper_bound": 0.020354957960080355,
+            "max_rss_bytes": 5636096,
+            "party": 0,
+            "prover_kernel_ms": null,
+            "returncode": 1,
+            "status": "failed"
+          },
+          {
+            "collection_elapsed_seconds_upper_bound": 0.018519042001571506,
+            "max_rss_bytes": 5455872,
+            "party": 1,
+            "prover_kernel_ms": null,
+            "returncode": 1,
+            "status": "failed"
+          },
+          {
+            "collection_elapsed_seconds_upper_bound": 0.01718187500955537,
+            "max_rss_bytes": 5619712,
+            "party": 2,
+            "prover_kernel_ms": null,
+            "returncode": 1,
+            "status": "failed"
+          }
+        ],
+        "preprocessing": "trusted-public-fixture-SRS-and-dealer-split; no ceremony measured",
+        "proof_and_split_wall_seconds": 0.028729457990266383,
+        "proof_json_bytes": null,
+        "protocol_rounds": null,
+        "relay_delay_per_read_seconds": 0,
+        "relay_errors": [],
+        "retained_artifacts": {},
+        "round_trip_measurement": "not-instrumented",
+        "split_seconds": 0.0054865420097485185,
+        "status": "failed",
+        "tcp_connections": 6,
+        "tcp_payload_bytes": 304,
+        "verification_seconds": null,
+        "verified": false
+      }
+    },
+    {
+      "accepted": false,
+      "case": "wrong-public-output"
+    },
+    {
+      "accepted": false,
+      "case": "malformed-proof"
+    }
+  ],
+  "observer_model": {
+    "HE": "Key owner knows a and full secret key; evaluator knows b and receives Enc(a); both receive only declared product as output.",
+    "REP3_workers": "Each holds two additive shares; at most one passive corrupt worker under assumed private channels.",
+    "attestation": "No TEE, hardware attestation, quote or certificate verification executed.",
+    "authorized_output": "Product33; possession of either nonzero operand recovers the other. No output privacy/DP claim.",
+    "network": "Pinned upstream0.10 uses raw TCP; loopback demonstration does not supply private authenticated channels.",
+    "trusted_harness": "Owns public synthetic full witness, shared host, all relay traffic and tool files."
+  },
+  "phase_scope": {
+    "ceremony_setup": "unmeasured; preexisting public test SRS/key, no ceremony assurance",
+    "collaborative_online": "joint-wall-minus-split; includes process/IO/network waiting",
+    "communication": "framed TCP bytes; no link headers, calibration or WAN RTT",
+    "dealer_preprocessing": "historical split measured separately per repetition",
+    "legacy_trusted": "invocation measured; module import and prove API not separated",
+    "protocol_rounds_and_joint_memory": "unmeasured; connection/peak sums not equivalent"
+  },
+  "pinned_runtime_sha256": "07e1a9c9f94157189341c0c48d87a58356719d2f7403dc976b211aae0ba037e0",
+  "publication_approved": false,
+  "retained_collaborative": [
+    {
+      "communication_bytes_measured": 2720,
+      "dealer_split_seconds_measured": 0.005468583025503904,
+      "delay_per_relay_read_seconds": 0,
+      "end_to_end_seconds_measured": 0.13781137502519414,
+      "online_after_split_seconds_derived": 0.028465541952755302,
+      "parties": [
+        {
+          "collection_elapsed_seconds_upper_bound": 0.025276875006966293,
+          "max_rss_bytes": 6864896,
+          "party": 0,
+          "prover_kernel_ms": 2.876,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.023989791981875896,
+          "max_rss_bytes": 6815744,
+          "party": 1,
+          "prover_kernel_ms": 16.187,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.022742292028851807,
+          "max_rss_bytes": 6848512,
+          "party": 2,
+          "prover_kernel_ms": 2.862,
+          "returncode": 0,
+          "status": "completed"
+        }
+      ],
+      "protocol_rounds": null,
+      "repetition": 0,
+      "tcp_connections": 6,
+      "verification_seconds_measured": 0.008084542001597583,
+      "verified": true
+    },
+    {
+      "communication_bytes_measured": 2720,
+      "dealer_split_seconds_measured": 0.004583834030199796,
+      "delay_per_relay_read_seconds": 0.005,
+      "end_to_end_seconds_measured": 0.24060308298794553,
+      "online_after_split_seconds_derived": 0.08491945796413347,
+      "parties": [
+        {
+          "collection_elapsed_seconds_upper_bound": 0.07748233299935237,
+          "max_rss_bytes": 6782976,
+          "party": 0,
+          "prover_kernel_ms": 38.953,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.08114745799684897,
+          "max_rss_bytes": 6897664,
+          "party": 1,
+          "prover_kernel_ms": 56.286,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.07982395903673023,
+          "max_rss_bytes": 6815744,
+          "party": 2,
+          "prover_kernel_ms": 37.301,
+          "returncode": 0,
+          "status": "completed"
+        }
+      ],
+      "protocol_rounds": null,
+      "repetition": 0,
+      "tcp_connections": 6,
+      "verification_seconds_measured": 0.008032292011193931,
+      "verified": true
+    },
+    {
+      "communication_bytes_measured": 2720,
+      "dealer_split_seconds_measured": 0.0051723329816013575,
+      "delay_per_relay_read_seconds": 0,
+      "end_to_end_seconds_measured": 0.1409208329860121,
+      "online_after_split_seconds_derived": 0.026826667017303407,
+      "parties": [
+        {
+          "collection_elapsed_seconds_upper_bound": 0.024715667008422315,
+          "max_rss_bytes": 6815744,
+          "party": 0,
+          "prover_kernel_ms": 3.048,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.02318754105363041,
+          "max_rss_bytes": 6864896,
+          "party": 1,
+          "prover_kernel_ms": 3.212,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.021805041003972292,
+          "max_rss_bytes": 6864896,
+          "party": 2,
+          "prover_kernel_ms": 3.014,
+          "returncode": 0,
+          "status": "completed"
+        }
+      ],
+      "protocol_rounds": null,
+      "repetition": 1,
+      "tcp_connections": 6,
+      "verification_seconds_measured": 0.012550958956126124,
+      "verified": true
+    },
+    {
+      "communication_bytes_measured": 2720,
+      "dealer_split_seconds_measured": 0.0062709160265512764,
+      "delay_per_relay_read_seconds": 0.005,
+      "end_to_end_seconds_measured": 0.24794758297502995,
+      "online_after_split_seconds_derived": 0.08617804193636402,
+      "parties": [
+        {
+          "collection_elapsed_seconds_upper_bound": 0.07758466695668176,
+          "max_rss_bytes": 6881280,
+          "party": 0,
+          "prover_kernel_ms": 33.046,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.07308287505293265,
+          "max_rss_bytes": 6848512,
+          "party": 1,
+          "prover_kernel_ms": 46.119,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.07282058300916106,
+          "max_rss_bytes": 6930432,
+          "party": 2,
+          "prover_kernel_ms": 40.182,
+          "returncode": 0,
+          "status": "completed"
+        }
+      ],
+      "protocol_rounds": null,
+      "repetition": 1,
+      "tcp_connections": 6,
+      "verification_seconds_measured": 0.007064750010613352,
+      "verified": true
+    },
+    {
+      "communication_bytes_measured": 2720,
+      "dealer_split_seconds_measured": 0.01151704101357609,
+      "delay_per_relay_read_seconds": 0,
+      "end_to_end_seconds_measured": 0.14809441700344905,
+      "online_after_split_seconds_derived": 0.034527416981291026,
+      "parties": [
+        {
+          "collection_elapsed_seconds_upper_bound": 0.029991584015078843,
+          "max_rss_bytes": 6864896,
+          "party": 0,
+          "prover_kernel_ms": 3.633,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.02640725002856925,
+          "max_rss_bytes": 6864896,
+          "party": 1,
+          "prover_kernel_ms": 4.492,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.0235883750137873,
+          "max_rss_bytes": 6799360,
+          "party": 2,
+          "prover_kernel_ms": 3.7,
+          "returncode": 0,
+          "status": "completed"
+        }
+      ],
+      "protocol_rounds": null,
+      "repetition": 2,
+      "tcp_connections": 6,
+      "verification_seconds_measured": 0.008050791977439076,
+      "verified": true
+    },
+    {
+      "communication_bytes_measured": 2720,
+      "dealer_split_seconds_measured": 0.004484042001422495,
+      "delay_per_relay_read_seconds": 0.005,
+      "end_to_end_seconds_measured": 0.2682332919794135,
+      "online_after_split_seconds_derived": 0.069980249973014,
+      "parties": [
+        {
+          "collection_elapsed_seconds_upper_bound": 0.06744595797499642,
+          "max_rss_bytes": 6815744,
+          "party": 0,
+          "prover_kernel_ms": 27.164,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.06572104099905118,
+          "max_rss_bytes": 6832128,
+          "party": 1,
+          "prover_kernel_ms": 40.532,
+          "returncode": 0,
+          "status": "completed"
+        },
+        {
+          "collection_elapsed_seconds_upper_bound": 0.06418483302695677,
+          "max_rss_bytes": 6832128,
+          "party": 2,
+          "prover_kernel_ms": 29.616,
+          "returncode": 0,
+          "status": "completed"
+        }
+      ],
+      "protocol_rounds": null,
+      "repetition": 2,
+      "tcp_connections": 6,
+      "verification_seconds_measured": 0.035066874988842756,
+      "verified": true
+    }
+  ],
+  "retained_trusted": [
+    {
+      "backend": "snarkjs0.7.5 Groth16 singleThread",
+      "communication_bytes": 0,
+      "excluded": false,
+      "limitations": [
+        "Different prover implementation/runtime; no speedup ratio inferred.",
+        "Reads the complete public synthetic witness; trusted prover baseline."
+      ],
+      "max_rss_bytes": null,
+      "proof_json_bytes": 723,
+      "protocol_rounds": 0,
+      "public_transcript": {
+        "limitation": "Field allowlist is not a proof of zero knowledge or absence of side channels.",
+        "proof_fields": [
+          "curve",
+          "pi_a",
+          "pi_b",
+          "pi_c",
+          "protocol"
+        ],
+        "public_outputs": [
+          "33"
+        ],
+        "witness_columns_exported": false
+      },
+      "repetition": 0,
+      "rss_status": "not-instrumented",
+      "seconds": 0.4622600420261733,
+      "status": "verified",
+      "verification": "pinned independent coCircom verifier accepted"
+    },
+    {
+      "backend": "snarkjs0.7.5 Groth16 singleThread",
+      "communication_bytes": 0,
+      "excluded": false,
+      "limitations": [
+        "Different prover implementation/runtime; no speedup ratio inferred.",
+        "Reads the complete public synthetic witness; trusted prover baseline."
+      ],
+      "max_rss_bytes": null,
+      "proof_json_bytes": 724,
+      "protocol_rounds": 0,
+      "public_transcript": {
+        "limitation": "Field allowlist is not a proof of zero knowledge or absence of side channels.",
+        "proof_fields": [
+          "curve",
+          "pi_a",
+          "pi_b",
+          "pi_c",
+          "protocol"
+        ],
+        "public_outputs": [
+          "33"
+        ],
+        "witness_columns_exported": false
+      },
+      "repetition": 1,
+      "rss_status": "not-instrumented",
+      "seconds": 0.18338850000873208,
+      "status": "verified",
+      "verification": "pinned independent coCircom verifier accepted"
+    },
+    {
+      "backend": "snarkjs0.7.5 Groth16 singleThread",
+      "communication_bytes": 0,
+      "excluded": false,
+      "limitations": [
+        "Different prover implementation/runtime; no speedup ratio inferred.",
+        "Reads the complete public synthetic witness; trusted prover baseline."
+      ],
+      "max_rss_bytes": null,
+      "proof_json_bytes": 722,
+      "protocol_rounds": 0,
+      "public_transcript": {
+        "limitation": "Field allowlist is not a proof of zero knowledge or absence of side channels.",
+        "proof_fields": [
+          "curve",
+          "pi_a",
+          "pi_b",
+          "pi_c",
+          "protocol"
+        ],
+        "public_outputs": [
+          "33"
+        ],
+        "witness_columns_exported": false
+      },
+      "repetition": 2,
+      "rss_status": "not-instrumented",
+      "seconds": 0.1823192919837311,
+      "status": "verified",
+      "verification": "pinned independent coCircom verifier accepted"
+    }
+  ],
+  "reverification": [
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "2a356dbcb1da84d1556b746db4d4c68c700d62d36221d0f4202e8da5a234adb0",
+      "run": "trusted-0",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "cf2f62729fbe311865e0c5475a2b4afec3d0bc18f9b27663d4d3294f4d658eaf",
+      "run": "trusted-1",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "98b52f1dca908012f41c9c50cc66d55454d1e7e0b75bda2d8a3730da403f1eba",
+      "run": "trusted-2",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "d897b12f2497496ced77c7d4dcb104bcaa085fbddd8ddc9dc18639a26862ef46",
+      "run": "rep3-0-0",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "d1bd22f9fc45413773358c5e503416a4f8a3d7aac5f5164b5c31899af634e33d",
+      "run": "rep3-0-0.005",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "78f835ece0365c482513aaf1716942b08f414678928b401f418719125753b194",
+      "run": "rep3-1-0",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "fa394d82b96534a992aa641221f7c9354b540d59e4d8216391a4514e010aad99",
+      "run": "rep3-1-0.005",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "0a11376b702148f627fcabfcc3de018a5ced45c7130a4530b4909e3bf5e71537",
+      "run": "rep3-2-0",
+      "wrong_output_rejected": true
+    },
+    {
+      "accepted": true,
+      "output_sha256": "0327562ac0e86ecba365bd4a19df8d4fdc735811c34d8825f4b6c83f6d2fe2dd",
+      "proof_sha256": "86eeeefacc678107df420d62911b199ac1ce8509191a8e883823628e45e70f6d",
+      "run": "rep3-2-0.005",
+      "wrong_output_rejected": true
+    }
+  ],
+  "runner_commit": "79e7d153a509c63f95c7f9738024af0a68530795",
+  "runner_sha256": "167e41d50d5c5c7a44462595bf48d73c13622b3712c0a0a943b8bbb3dbd516cf",
+  "schema_version": "s02-collaborative-evidence-1.0.0",
+  "statement": {
+    "constraints": 1,
+    "field_modulus": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "integer_domain": "abs(a),abs(b)<=32; abs(y)<=1024",
+    "private_inputs": 2,
+    "public_input_variables": 0,
+    "public_inputs": [
+      33
+    ],
+    "public_outputs": 1,
+    "r1cs_sha256": "18e7e2acedabd39db3efaa8a9b457e3dbd3883ae1c421be4a725eec530574ee2",
+    "relation": "a*b=y mod BN254-Fr",
+    "witness": [
+      1,
+      33,
+      3,
+      11
+    ],
+    "witness_sha256": "7aa8efe33fc086e3ea026e1785eddb647934c51d9aeba574fc39f62a174f9ce4"
+  },
+  "tracked_dirty": false,
+  "verification_key_sha256": "4b69f1f57533b9225c16d43f4ccb4e20f324bb90bf26b8fb9c07ee81a6a2e00c",
+  "zkey_sha256": "4d7b1662843a4fa2e952eb3abad3022126efeddab6cd5532c2e89cab70aab15b"
+}
