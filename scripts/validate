@@ -23,6 +23,7 @@ uv run --locked python scripts/check_auditor_guide.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_epic.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_promotion.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_paired_cell.py -v
+PYTHONPATH=src uv run --locked python experiments/s03_paired_cell/paired_cell.py check
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_publication.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v

@@ -183,6 +183,29 @@ class PairedCellTests(unittest.TestCase):
         self.assertEqual(document["result"], self.result)
         cell.validate_result_bundle(document["result_1_1_0"])
 
+    def test_checked_in_evidence_reproduces(self) -> None:
+        evidence = json.loads((ROOT / cell.EVIDENCE).read_text(encoding="utf-8"))
+        self.assertEqual(evidence["result"], self.result)
+        self.assertEqual(evidence["result_digest"], cell.digest(self.result))
+        self.assertIs(evidence["run"]["source_dirty"], False)
+        self.assertEqual(
+            cell.check(ROOT / cell.EVIDENCE)["result_digest"], cell.digest(self.result)
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "cell.json"
+            edited = copy.deepcopy(evidence)
+            edited["result"]["arms"]["F"]["future_mean_mse"] = 0.01
+            path.write_text(json.dumps(edited), encoding="utf-8")
+            with self.assertRaisesRegex(cell.PilotError, "evidence-digest-differs"):
+                cell.check(path)
+            edited["result_digest"] = cell.digest(edited["result"])
+            path.write_text(json.dumps(edited), encoding="utf-8")
+            with self.assertRaisesRegex(cell.PilotError, "evidence-not-reproduced"):
+                cell.check(path)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(cell.main(["check", "--evidence", str(path)]), 1)
+                self.assertEqual(cell.main(["check", "--evidence", temp + "/absent"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
