@@ -76,6 +76,9 @@ class AuditorGuideTests(unittest.TestCase):
                 (report["weighted_sum"], report["denominator"], report["model"]), (36, 4, 9)
             )
             self.assertIs(report["reference_match"], True)
+            # Step 4 built the bundle, and its last line asserted exit 3 for the substituted copy.
+            self.assertTrue((audit_dir / "out/manifest.json").is_file())
+            self.assertTrue((audit_dir / "out-substituted/receipt-projection.json").is_file())
 
     def test_second_run_gives_same_verdicts(self) -> None:
         verdicts = []
@@ -89,7 +92,7 @@ class AuditorGuideTests(unittest.TestCase):
 
     def test_checked_in_guide_and_record_are_consistent(self) -> None:
         found = check_guide(self.text)
-        self.assertEqual({s.plan_id for s in found if not s.available}, {"OS-13", "OS-24"})
+        self.assertEqual({s.plan_id for s in found if not s.available}, {"OS-13"})
         self.assertEqual(check_record(json.loads(RECORD.read_text()), MAINTAINERS), "pending")
         self.assertEqual(main([]), 0)
 

@@ -37,7 +37,7 @@
   ],
   "signature": null,
   "limitations": [
-    "Template only: no auditor is named (DEC-10) and no receipt or bundle exists on main yet (OS-13 #201, OS-24 #212).",
+    "Template only: no auditor is named (DEC-10), no round receipt exists on main yet (OS-13 #201), and the step 4 export bundle is built from a synthetic stand-in round, not from a protocol run.",
     "One auditor is not an audit."
   ]
 }

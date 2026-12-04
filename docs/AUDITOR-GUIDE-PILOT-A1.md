@@ -5,8 +5,10 @@ Audience: one named person outside the four implementation sessions, working on 
 clean machine from this guide alone. One auditor is not an audit, and nothing in
 this guide is a security review (#107).
 
-Status: the receipt (OS-13, #201) and the export bundle (OS-24, #212) are not on
-`main` yet. Steps marked `pending` below name the issue that adds their command;
+Status: the receipt (OS-13, #201) is not on `main` yet. The export bundle command
+(OS-24, #212) is, but no protocol run produces its input yet, so step 4 builds the
+bundle from the synthetic stand-in round `ci/fixtures/export-round-pilot-a1-synthetic-v1`
+(made-up values, not a receipt-v1 document). Steps marked `pending` below name the issue that adds their command;
 `tests/test_auditor_guide.py` fails as soon as a pending command appears on `main`
 so that this guide is switched to `available` and re-checked, never left stale.
 Steps marked `available` run on `main` today and are executed verbatim by that test.
@@ -18,7 +20,7 @@ Steps marked `available` run on `main` today and are executed verbatim by that t
 | Source revision | a commit of `FZKML/fzkml` recorded in the walkthrough record | the operator |
 | Round receipt `<release_id>.json` | `scripts/demo-multiprocess` output (OS-13) | the operator (DEC-9 decides whether the auditor may receive it) |
 | Trust anchors `anchors.json` | authority, issuer and recipient verifying keys of the run | the operator |
-| Export bundle directory `out/` | `scripts/export-evidence` output (OS-24) | the operator, handed over; there is no approved retrieval location |
+| Export bundle directory `out/` | `scripts/export-evidence` output (OS-24); until OS-13, built in step 4 from the synthetic stand-in round | the operator, handed over; there is no approved retrieval location |
 
 Trust anchors come from the operator. A verifier that accepts a receipt shows that
 the receipt is consistent with those anchors, not that the anchors are the right ones.
@@ -67,14 +69,23 @@ changed) exits 3 with a registry code; the missing trust anchor exits 2.
 
 ### 4. Verify the export bundle and see it reject a substituted file
 
-<!-- auditor-step: pending OS-24 (#212) -->
+<!-- auditor-step: available -->
 ```bash
+./scripts/export-evidence build ci/fixtures/export-round-pilot-a1-synthetic-v1 --output "$AUDIT_DIR/out"
 ./scripts/export-evidence verify "$AUDIT_DIR/out"
-./scripts/export-evidence verify "$AUDIT_DIR/out-substituted"
+cp -R "$AUDIT_DIR/out" "$AUDIT_DIR/out-substituted"
+printf '{}\n' > "$AUDIT_DIR/out-substituted/receipt-projection.json"
+./scripts/export-evidence verify "$AUDIT_DIR/out-substituted"; test $? -eq 3
 ```
 
-Expected output: the bundle exits 0; the copy with one file replaced exits 3 and
-names the path of the substituted file.
+Expected output: `build` prints `status=exported` with `approval_state=none` and
+`approved=false`, because the round publication policy has no human approval. The
+bundle verifies with exit 0 (`verdict=accepted approved=false`). The copy with one
+file replaced exits 3 with `verdict=rejected code=export-digest-mismatch
+path=receipt-projection.json`; the last line turns that expected rejection into exit 0.
+When the operator hands over a bundle, skip `build` and verify the handed-over
+directory instead, with `--expected-manifest-sha256` set to the digest the operator
+published.
 
 ## Not established by verification
 
