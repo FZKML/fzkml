@@ -1,0 +1,7 @@
+{
+  "policy_id": "fzkml-pilot-a1-consent-policy",
+  "rule": "A pinned version maps to exactly one consent_policy_digest. Any change to the document requires a new, higher version entry; old entries are never edited or removed.",
+  "versions": {
+    "0.1.0": "e259a477787151d51b78e06afedadadb11020637713830c1a76ca5a8e92c6121"
+  }
+}
