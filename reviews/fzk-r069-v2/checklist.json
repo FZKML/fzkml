@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+  "review_status": "pending",
+  "items": [
+    {
+      "id": "A01",
+      "title": "Integer encoding/domain",
+      "obligation": "84-byte FZKNUM01 frame; two-complement i64le; exact[-32,32] inputs; three counts1..4; reject other shapes/scales/trailing bytes.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/lib.rs",
+        "assets/public/numeric-v1.json"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "A02",
+      "title": "RNE constraints",
+      "obligation": "n=d*q+r; d>0;0<=r<d; increment for2r>d or tie and odd q. Check negative ties, q parity/ranges and every missing-range/equality mutant.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/proof.rs",
+        "crates/fzkml-core/src/private_transition/tests.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "A03",
+      "title": "Integer-field correspondence",
+      "obligation": "Establish no modular wrap for every intermediate; equality in Fr alone is insufficient. Check field embedding, bounds and divisor constraints.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/proof.rs",
+        "crates/fzkml-core/src/aggregation/crypto.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "A04",
+      "title": "Output/successor boundary",
+      "obligation": "Input bound32 and output bound80 are not closure. w32,x_i8,y_i32,counts1 yields34: valid one step; next admission under unchanged bound32 must fail. RNE(.5)=0 and RNE(1.5)=2 defeat unqualified translation/ceil sensitivity shortcuts.",
+      "artifact_paths": [
+        "specs/numeric-contract-v1.json",
+        "crates/fzkml-core/src/aggregation/mod.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "C01",
+      "title": "Groth16 implementation/setup",
+      "obligation": "Supply/check the concrete soundness, ZK/extraction and setup assumptions and library/curve security rationale. Fresh local research setup is not an audited ceremony or a claimed security level.",
+      "artifact_paths": [
+        "Cargo.lock",
+        "crates/fzkml-core/src/proof.rs",
+        "crates/fzkml-core/src/private.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "C02",
+      "title": "SHA256 commitments/entropy",
+      "obligation": "Check domain/context/encoding and constrained witness equality; binding versus hiding; independent uniform secret256-bit blindings and entropy handling; no secure-erasure guarantee.",
+      "artifact_paths": [
+        "specs/private-transition-v1.json",
+        "crates/fzkml-core/src/private.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "C03",
+      "title": "Pedersen generator/composition",
+      "obligation": "Check BabyJubJub subgroup validation and custom try-and-increment/cofactor H derivation with ROM/unknown-DL assumption, not RFC9380. Verify proved/opened/delivered objects and field-to-scalar integer injection.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/aggregation/crypto.rs",
+        "crates/fzkml-core/src/aggregation/roles.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "V01",
+      "title": "Verifier expectation/authentication",
+      "obligation": "Inspect exact public-input order, canonical decoders, configured VK and independent ExpectedTransition source; changed context/key/commitment/output/proof/subgroup negatives. Never equate producer exit0 or constraint-only success with a genuine proof.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/private.rs",
+        "crates/fzkml-core/src/private_transition/tests.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "P01",
+      "title": "Identity/accepted population",
+      "obligation": "Pinned Ed25519 keys, issuer-attested entity not personhood; one entity contribution per round; weights/roster/root binding, revocation and post-freeze behavior.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/aggregation/roles.rs",
+        "crates/fzkml-core/src/aggregation/durable.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "P02",
+      "title": "Consumption/crash semantics",
+      "obligation": "Separate cryptographic re-verification from consumption; reserve possible disclosure before shares; trusted SQLite FULL/WAL authority, immutable decisions/cache/redelivery, crash/concurrency regressions. No malicious rollback/consensus guarantee.",
+      "artifact_paths": [
+        "crates/fzkml-core/src/private.rs",
+        "crates/fzkml-core/src/aggregation/durable.rs",
+        "crates/fzkml-core/src/aggregation/tests.rs"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "P03",
+      "title": "Observer/privacy/availability",
+      "obligation": "Coordinator clean aggregate and failure metadata remain visible; at most1 colluding recipient plus honest-but-curious coordinator, conditioned on permitted aggregate. All3 availability receipts before freeze,2 verified recipients for release; no unconditional liveness or DP guarantee.",
+      "artifact_paths": [
+        "specs/aggregation-v1.json",
+        "docs/PROTECTED-AGGREGATION.md"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    },
+    {
+      "id": "R01",
+      "title": "Findings/remediation/release label",
+      "obligation": "Record severity, rationale, exact source locations, targeted reproduction and fixed/refuted/deferred/open obligations. A later remediation SHA requires a new scoped packet/reverification; never generalize b602 review to other models/backends or later revisions.",
+      "artifact_paths": [
+        "docs/assurance.md",
+        "docs/PROTECTED-AGGREGATION.md"
+      ],
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "reviewer_disposition": null,
+      "finding_ids": [],
+      "notes": ""
+    }
+  ],
+  "scope_digest": "f6d585b8ff9cc2220eff03501d360a4f319b623a04acb062b41d6a656233a02b"
+}
