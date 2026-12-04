@@ -141,6 +141,32 @@ def by_role(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return roles
 
 
+def proofs(run_dir: Path) -> list[dict[str, Any]]:
+    """One entry per client process that proved, from its own metrics file."""
+    found = []
+    for path in sorted((run_dir / "run" / "metrics").glob("client-*.json")):
+        value = json.loads(path.read_text())
+        prove = value.get("phase_seconds", {}).get("prove")
+        if prove is not None:
+            found.append({"role": value["role"], "pid": value["pid"], "seconds": float(prove)})
+    return found
+
+
+def processes(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each role process of the round: lifetime, peak RSS and socket bytes."""
+    return [
+        {
+            "role": str(p["role"]),
+            "pid": p.get("pid"),
+            "wall_seconds": float(p.get("wall_seconds") or 0.0),
+            "peak_rss_bytes": int(p.get("peak_rss_kb") or 0) * 1024,
+            "socket_bytes": int(p.get("socket_bytes_sent") or 0)
+            + int(p.get("socket_bytes_received") or 0),
+        }
+        for p in report.get("per_process", [])
+    ]
+
+
 def spread(values: list[float]) -> dict[str, float]:
     return {
         "min": min(values),
@@ -168,7 +194,63 @@ def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
         key: spread([float(v[key]) for v in verifier])
         for key in ("wall_seconds", "user_seconds", "system_seconds", "peak_rss_bytes")
     }
+    summary["demo_process"] = {
+        key: spread([float(r["demo_process"][key]) for r in done])
+        for key in ("wall_seconds", "user_seconds", "system_seconds", "peak_rss_bytes")
+    }
+    summary["readiness_rows"] = readiness_rows(done)
     return summary
+
+
+def readiness_rows(done: list[dict[str, Any]]) -> dict[str, Any]:
+    """The four cost rows of governance/pilot-readiness-v1.json, each over all samples.
+
+    client and recipient are medians over every process of that kind in every completed
+    run; proof_generation is per proof. A proof's own peak RSS is not separable from its
+    client process, so that row carries the client process peak as an upper bound.
+    """
+
+    def kind(prefix: str) -> list[dict[str, Any]]:
+        return [p for r in done for p in r["processes"] if p["role"].startswith(prefix)]
+
+    clients, recipients = kind("client-"), kind("recipient-")
+    verifier = [v for r in done for v in r["verifier"]["samples"]]
+    proved = [p["seconds"] for r in done for p in r["proofs"]]
+    rows: dict[str, Any] = {}
+    for name, wall, rss, basis in (
+        (
+            "client",
+            [p["wall_seconds"] for p in clients],
+            [p["peak_rss_bytes"] for p in clients],
+            "client process lifetime (includes proving and waits)",
+        ),
+        (
+            "recipient",
+            [p["wall_seconds"] for p in recipients],
+            [p["peak_rss_bytes"] for p in recipients],
+            "recipient process lifetime (mostly waiting; compute not separable)",
+        ),
+        (
+            "verifier",
+            [v["wall_seconds"] for v in verifier],
+            [v["peak_rss_bytes"] for v in verifier],
+            "fzkml-verify receipt as its own process",
+        ),
+        (
+            "proof_generation",
+            proved,
+            [p["peak_rss_bytes"] for p in clients],
+            "prove phase per proof; peak RSS is the client process peak (upper bound)",
+        ),
+    ):
+        if wall:
+            rows[name] = {
+                "wall_seconds": statistics.median(wall),
+                "peak_rss_bytes": max(rss),
+                "samples": len(wall),
+                "basis": basis,
+            }
+    return rows
 
 
 def attempt(index: int, work: Path) -> dict[str, Any]:
@@ -215,6 +297,8 @@ def attempt(index: int, work: Path) -> dict[str, Any]:
             "socket_bytes_total": int(report.get("socket_bytes") or 0),
             "receipt_bytes": int(report.get("receipt_bytes") or 0),
             "roles": by_role(report),
+            "processes": processes(report),
+            "proofs": proofs(out),
             "verifier": {
                 "command": "target/release/fzkml-verify receipt <receipt> --trust <anchors>",
                 "samples": samples,
@@ -246,8 +330,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--runs must be at least 3 (#236)")
     build_start = time.perf_counter()
     for build in (
-        ["cargo", "build", "--release", "--locked", "-p", "fzkml-run", "--features",
-         "fault-injection"],
+        [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "fzkml-run",
+            "--features",
+            "fault-injection",
+        ],
         ["cargo", "build", "--release", "--locked", "-p", "fzkml-core", "--bin", "fzkml-verify"],
     ):
         subprocess.run(build, cwd=ROOT, check=True)
@@ -288,6 +380,14 @@ def main(argv: list[str] | None = None) -> int:
             "peak_rss_bytes per role is the largest process of that role.",
             "The verifier is timed as a separate process per sample with wait4 rusage.",
             "Proving is the only client phase timed separately; see unavailable_phases.",
+            "The round includes a refused client-2 attempt (expired enrollment) that proves "
+            "before it is rejected, so client-2 has two processes and two proofs; "
+            "proof_generation is reported per proof.",
+            "recipient-3 is killed after acknowledging its packets (dropout at threshold), so "
+            "its lifetime is shorter than the other recipients'.",
+            "demo_process is fzkml-run demo with every role process it reaped: CPU is summed "
+            "over the round (and the demo's six internal verifier calls), peak RSS is the "
+            "largest single process.",
         ],
     }
     if args.output is None:
