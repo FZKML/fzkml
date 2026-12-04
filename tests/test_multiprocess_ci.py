@@ -1,22 +1,90 @@
-"""OS-31 (#218): multi-process round profile, report gate and proposed CI job."""
+"""OS-31 (#218), #235: multi-process round profile, report projection, gate and CI job."""
 
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import yaml
 
-from fzkml_ci.multiprocess import REPORT, check_demo_report, verify_demo_report
+from fzkml_ci import research
+from fzkml_ci.multiprocess import (
+    PRIVATE,
+    REPORT,
+    WORK,
+    check_demo_report,
+    keys,
+    oracle,
+    project,
+    verify_demo_report,
+)
 from fzkml_ci.research import PROFILES, initialize, profile, reconcile, run, write
 from fzkml_ci.s04 import COMMANDS, journal
 from fzkml_ci.validate import ROOT, Invalid
 
-JOB = ROOT / "ci/proposed/research-multiprocess-job.yml"
+WORKFLOW = ROOT / ".github/workflows/research.yml"
+
+
+def job() -> dict[str, Any]:
+    jobs: dict[str, Any] = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)[
+        "jobs"
+    ]
+    return dict(jobs["multiprocess-round"])
+
+
+def internal() -> dict[str, Any]:
+    """The shape `fzkml-run demo` writes (crates/fzkml-run/src/demo.rs DemoReport)."""
+    return {
+        "version": "fzkml-demo-report-v1",
+        "variant": "A",
+        "run_id": "ab" * 32,
+        "outcome": "released",
+        "release_id": "cd" * 32,
+        "model": 9,
+        "weighted_sum": 36,
+        "denominator": 4,
+        "verifier": {"accepted": True, "model": 9, "weighted_sum": 36, "denominator": 4},
+        "verifier_exit": 0,
+        "mutations": [
+            {"name": n, "exit": 3, "code": "receipt-" + n}
+            for n in (
+                "changed_model",
+                "removed_contribution",
+                "swapped_share",
+                "wrong_verifying_key",
+                "foreign_permit",
+            )
+        ],
+        "per_process": [
+            {
+                "role": "coordinator",
+                "pid": 11,
+                "peak_rss_kb": 2048,
+                "socket_bytes_sent": 100,
+                "socket_bytes_received": 50,
+            },
+            {
+                "role": "recipient-1",
+                "pid": 12,
+                "peak_rss_kb": 1024,
+                "socket_bytes_sent": 10,
+                "socket_bytes_received": 5,
+            },
+        ],
+        "phase_seconds": {"coordinator:freeze": 0.5, "coordinator:release": 0.25},
+        "socket_bytes": 110,
+        "receipt_bytes": 43700,
+        "wall_seconds": 7.8,
+        "steps": ["1 setup"],
+        "limitations": ["One host, one user, synthetic inputs."],
+    }
 
 
 def report() -> dict[str, Any]:
@@ -31,29 +99,39 @@ def report() -> dict[str, Any]:
             {"name": "signature-byte", "exit_code": 3, "verdict": "rejected", "code": "y"},
         ],
         "processes": [
-            {"role": "coordinator", "wall_seconds": 1.0, "peak_rss_bytes": 1, "socket_bytes": 1}
+            {"role": "coordinator", "phase_seconds": 1.0, "peak_rss_bytes": 1, "socket_bytes": 1}
         ],
         "limitations": ["Synthetic unit fixture."],
     }
+
+
+# Set from local release runs (see the PR): build plus demo, with headroom.
+PROFILE_TIMEOUT_SECONDS = 900
+JOB_TIMEOUT_MINUTES = 25
 
 
 class MultiprocessCiTests(unittest.TestCase):
     def test_multiprocess_profile_is_allowlisted_and_bounded(self) -> None:
         self.assertIn("multiprocess-round", PROFILES)
         config = profile("multiprocess-round")
-        self.assertLessEqual(config["timeout_seconds"], 900)
+        self.assertLessEqual(config["timeout_seconds"], PROFILE_TIMEOUT_SECONDS)
+        self.assertLess(config["timeout_seconds"], JOB_TIMEOUT_MINUTES * 60)
         self.assertLessEqual(config["threads"], 2)
         self.assertEqual(config["repetitions"], 1)
-        self.assertIn("multiprocess", COMMANDS)
-        # OS-13 (#201) added scripts/demo-multiprocess, but it takes OUTPUT_DIR as its
-        # first argument (not --output) and writes the fzkml-run demo-report.json, not
-        # this gate's report shape. The profile stays unavailable until an adapter
-        # exists (OS-31 follow-up, #235).
-        self.assertEqual(config["task"], "unavailable")
+        # #235: the profile runs the adapter, which runs scripts/demo-multiprocess
+        # (OS-13, #201) and projects its internal report into the gate's shape.
+        self.assertEqual(config["task"], "multiprocess")
+        self.assertEqual(COMMANDS["multiprocess"], ["./scripts/research", "multiprocess-demo"])
         self.assertTrue((ROOT / "scripts/demo-multiprocess").exists())
+        self.assertIn(".tools/", (ROOT / ".gitignore").read_text(encoding="utf-8").split())
+        self.assertEqual(WORK.parts[0], ".tools")
 
     def test_unavailable_profile_fails_and_journal_validates(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
+        unavailable = dict(profile("multiprocess-round"), task="unavailable")
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch.object(research, "profile", return_value=unavailable),
+        ):
             path = Path(temporary) / "journal.json"
             initialize("multiprocess-round", path)
             self.assertEqual(run("multiprocess-round", path), 1)
@@ -106,16 +184,14 @@ class MultiprocessCiTests(unittest.TestCase):
             check_demo_report(value)
 
     def test_receipt_path_absent_from_upload_list(self) -> None:
-        job = yaml.load(JOB.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)[
-            "multiprocess-round"
-        ]
-        uploads = [s for s in job["steps"] if "upload-artifact" in s.get("uses", "")]
+        spec = job()
+        uploads = [s for s in spec["steps"] if "upload-artifact" in s.get("uses", "")]
         self.assertEqual([u["with"]["path"] for u in uploads], [str(REPORT)])
         self.assertEqual(uploads[0]["with"]["if-no-files-found"], "error")
-        self.assertNotRegex(JOB.read_text(encoding="utf-8").split("steps:")[1], r"receipt\S*\.json")
-        self.assertEqual(job["concurrency"]["group"], "research-multiprocess-round")
-        self.assertLessEqual(int(job["timeout-minutes"]), 15)
-        self.assertEqual(job["permissions"], {"contents": "read"})
+        self.assertNotRegex(json.dumps(spec["steps"]), r"receipt\S*\.json|\.tools")
+        self.assertEqual(spec["concurrency"]["group"], "research-multiprocess-round")
+        self.assertLessEqual(int(spec["timeout-minutes"]), JOB_TIMEOUT_MINUTES)
+        self.assertEqual(spec["permissions"], {"contents": "read"})
         for private in ("receipt", "accepted_envelopes", "aggregate_shares", "weighted_sum"):
             with self.subTest(private=private):
                 value = copy.deepcopy(report())
@@ -123,9 +199,115 @@ class MultiprocessCiTests(unittest.TestCase):
                 with self.assertRaisesRegex(Invalid, "contains-private-field"):
                     check_demo_report(value)
 
-    def test_proposed_job_not_active_until_entry_conditions_hold(self) -> None:
-        workflow = (ROOT / ".github/workflows/research.yml").read_text(encoding="utf-8")
-        self.assertNotIn("multiprocess-round", workflow)
+    def test_job_is_active_on_main_schedule_and_dispatch_only(self) -> None:
+        spec = job()
+        self.assertIn("github.ref == 'refs/heads/main'", spec["if"])
+        self.assertIn("workflow_dispatch", spec["if"])
+        commands = [s.get("run", "") for s in spec["steps"]]
+        self.assertIn('./scripts/research run "$PROFILE"', commands)
+        self.assertIn("./scripts/research verify-demo-report", commands)
+        gate = next(s for s in spec["steps"] if s.get("id") == "public")
+        self.assertEqual(gate["run"], "./scripts/research verify-demo-report")
+        self.assertEqual(gate["if"], "always()")
+        self.assertFalse((ROOT / "ci/proposed/research-multiprocess-job.yml").exists())
+
+    def test_workflow_digest_matches_research_yml(self) -> None:
+        digests = json.loads((ROOT / "ci/workflow-digests.json").read_text(encoding="utf-8"))
+        self.assertEqual(hashlib.sha256(WORKFLOW.read_bytes()).hexdigest(), digests["research.yml"])
+
+    def test_projection_of_real_demo_report_passes_gate(self) -> None:
+        value = project(internal(), "1" * 40)
+        self.assertEqual(check_demo_report(value), "completed")
+        self.assertEqual(
+            value["rounds"], [{"round": 0, "status": "released", "model": 9, "oracle_match": True}]
+        )
+        self.assertEqual(len(value["mutations"]), 5)
+        self.assertEqual(
+            value["processes"][0],
+            {
+                "role": "coordinator",
+                "phase_seconds": 0.75,
+                "peak_rss_bytes": 2048 * 1024,
+                "socket_bytes": 150,
+            },
+        )
+
+    def test_projection_drops_every_private_field(self) -> None:
+        value = project(internal(), "1" * 40)
+        self.assertFalse({k for k in keys(value) if PRIVATE.search(k)})
+        text = json.dumps(value)
+        for private in ("weighted_sum", "receipt_bytes", "verifier", "release_id", "run_id"):
+            with self.subTest(private=private):
+                self.assertNotIn(private, text)
+
+    def test_projected_accepted_mutation_fails_gate(self) -> None:
+        source = internal()
+        source["mutations"][2]["exit"] = 0
+        with self.assertRaisesRegex(Invalid, "verifier-mutation-accepted: swapped_share"):
+            check_demo_report(project(source, "1" * 40))
+
+    def test_projected_wrong_model_fails_oracle(self) -> None:
+        self.assertEqual(oracle(36, 4, 0), 9)
+        self.assertEqual(oracle(40, 4, 1), 10)
+        self.assertIsNone(oracle(37, 4, 0))
+        source = internal()
+        source["model"] = 10
+        with self.assertRaisesRegex(Invalid, "oracle-mismatch"):
+            check_demo_report(project(source, "1" * 40))
+        source = internal()
+        source["weighted_sum"] = 40
+        with self.assertRaisesRegex(Invalid, "oracle-mismatch"):
+            check_demo_report(project(source, "1" * 40))
+
+    def test_projected_failed_demo_fails_gate(self) -> None:
+        source = internal()
+        source["outcome"] = "aborted-without-disclosure"
+        source["model"] = None
+        with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
+            check_demo_report(project(source, "1" * 40))
+
+    def test_demo_without_internal_report_writes_failed_public_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            calls: list[list[str]] = []
+
+            def demo(command: list[str], **_: Any) -> int:
+                calls.append(command)
+                return 1
+
+            with (
+                patch("fzkml_ci.multiprocess.subprocess.check_output", return_value="2" * 40),
+                patch("fzkml_ci.multiprocess.subprocess.call", side_effect=demo),
+            ):
+                from fzkml_ci.multiprocess import run_multiprocess
+
+                with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
+                    run_multiprocess(root)
+            self.assertEqual(calls, [["./scripts/demo-multiprocess", str(root / WORK)]])
+            written = json.loads((root / REPORT).read_text())
+            self.assertEqual(written["status"], "failed")
+            self.assertEqual(written["source_sha"], "2" * 40)
+            with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
+                verify_demo_report(root)
+
+    def test_demo_success_writes_projected_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+
+            def demo(command: list[str], **_: Any) -> int:
+                Path(command[1]).mkdir(parents=True, exist_ok=True)
+                (Path(command[1]) / "demo-report.json").write_text(json.dumps(internal()))
+                return 0
+
+            with (
+                patch("fzkml_ci.multiprocess.subprocess.check_output", return_value="3" * 40),
+                patch("fzkml_ci.multiprocess.subprocess.call", side_effect=demo),
+            ):
+                from fzkml_ci.multiprocess import run_multiprocess
+
+                self.assertEqual(run_multiprocess(root), 0)
+            self.assertEqual(verify_demo_report(root), "completed")
+            self.assertIsNone(re.search(r"weighted_sum", (root / REPORT).read_text()))
 
     def test_runner_lost_job_reconciled_as_incomplete(self) -> None:
         lost = {"jobs": [{"id": 7, "status": "completed", "conclusion": None}]}
