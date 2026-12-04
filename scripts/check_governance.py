@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from check_ci_inventory import validate_ci_inventory
+from pilot_readiness import ReadinessError, validate_pilot_readiness
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -95,7 +96,8 @@ def validate(root, paths=None):
         raise ValueError("dependency inventory differs from pinned requirements")
     validate_ci_inventory(root)
     integrated = {"pyproject.toml", "Cargo.toml", "crates/fzkml-core/Cargo.toml",
-                  "crates/fzkml-python/Cargo.toml", "crates/fzkml-models/Cargo.toml", "crates/fzkml-assurance/Cargo.toml", "bindings/pyproject.toml"}
+                  "crates/fzkml-python/Cargo.toml", "crates/fzkml-models/Cargo.toml", "crates/fzkml-assurance/Cargo.toml",
+                  "crates/fzkml-run/Cargo.toml", "bindings/pyproject.toml"}
     # Additional runtime/build manifests still require explicit inventory integration.
     for name in actual:
         basename = Path(name).name
@@ -144,7 +146,21 @@ def validate(root, paths=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--pilot-readiness", type=Path,
+                        help="validate a pilot-readiness checklist (OS-25) instead")
     args = parser.parse_args()
+    if args.pilot_readiness is not None:
+        try:
+            record = read_json(args.pilot_readiness)
+        except (OSError, ValueError) as error:
+            print("pilot-readiness input error: " + str(error), file=sys.stderr)
+            return 2
+        try:
+            print(json.dumps(validate_pilot_readiness(record, args.root), sort_keys=True))
+        except (ReadinessError, KeyError, TypeError, OSError, ValueError) as error:
+            print("pilot readiness check failed: " + str(error), file=sys.stderr)
+            return 1
+        return 0
     try:
         print(json.dumps(validate(args.root), sort_keys=True))
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:

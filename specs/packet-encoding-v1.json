@@ -1,0 +1,126 @@
+{
+  "version": "fzkml-packet-encoding-v1",
+  "status": "proposed-pending-review",
+  "issue": "OS-28 (#216)",
+  "decisions": {
+    "DEC-8": "open: new dependency for the encryption construction (maintainer); added only through S03's single workspace PR",
+    "DEC-10": "open: reviewer under #107 confirms the construction; nobody is named"
+  },
+  "payload": {
+    "source_type": "Packet (crates/fzkml-core/src/aggregation/roles.rs); unchanged, no Serialize or Debug",
+    "plaintext": [
+      {
+        "field": "format",
+        "bytes": 1,
+        "value": 1
+      },
+      {
+        "field": "share",
+        "bytes": 32,
+        "encoding": "BabyJubJub scalar, canonical compressed little-endian (ark-serialize), rejected if non-canonical"
+      },
+      {
+        "field": "blind",
+        "bytes": 32,
+        "encoding": "BabyJubJub scalar, canonical compressed little-endian (ark-serialize), rejected if non-canonical"
+      }
+    ],
+    "plaintext_bytes": 65
+  },
+  "associated_data": {
+    "encoding": "SHA-256 domain-separated canonical JSON, as hash() in aggregation/mod.rs, domain 'sealed-packet-aad-v1'",
+    "fields": [
+      "context_id",
+      "serial",
+      "contribution_body",
+      "recipient_index"
+    ],
+    "rule": "Opening fails unless the associated data recomputed by the addressed recipient from its own Context, the received Contribution and its own index equals the sealed one; this rebinds nothing and rejects a packet moved to another context, client, contribution or recipient."
+  },
+  "construction_proposed": {
+    "name": "HPKE base mode (RFC 9180)",
+    "kem": "DHKEM(X25519, HKDF-SHA256)",
+    "kdf": "HKDF-SHA256",
+    "aead": "ChaCha20-Poly1305",
+    "info": "fzkml-packet-v1",
+    "recipient_key": "per-recipient X25519 public key; until OS-27 (#215) places it in Context it is carried in the signed run manifest (OS-10, #198) and certified by the recipient's Ed25519 key in context.recipients, as a recorded deviation",
+    "confirmed_by_reviewer": false
+  },
+  "frame": {
+    "fields": [
+      {
+        "field": "format",
+        "bytes": 1,
+        "value": 1
+      },
+      {
+        "field": "recipient_index",
+        "bytes": 1,
+        "range": [
+          1,
+          3
+        ]
+      },
+      {
+        "field": "enc",
+        "bytes": 32
+      },
+      {
+        "field": "ciphertext",
+        "bytes": 81
+      }
+    ],
+    "sealed_bytes": 115,
+    "size_limit_bytes": 256,
+    "rule": "A frame longer than the limit, with another format byte, or whose ciphertext length differs from plaintext_bytes + 16 is rejected before any decryption."
+  },
+  "holder_rule": {
+    "client": "holds the plaintext Packet and its sealed frame until the addressed recipient acknowledges it; retries resend the same sealed frame, never a re-encryption of a new proof",
+    "addressed_recipient": "opens the frame and holds the Packet after acknowledgement",
+    "coordinator": "never holds a Packet or a sealed frame: the coordinator endpoint rejects the packet frame type (coordinator_endpoint_rejects_packet_frame, OS-11 #199)",
+    "logs_and_receipts": "no role log, receipt or export contains a Packet or a sealed frame (canary absence, S02-E1(b))"
+  },
+  "rust_api_proposed": {
+    "type": "SealedPacket: opaque bytes, no Serialize of the inner Packet, Debug prints only length and recipient index",
+    "seal": "fn seal(packet: &Packet, recipient_key: &[u8; 32]) -> Result<SealedPacket>",
+    "open": "fn open(sealed: &SealedPacket, secret: &RecipientEncryptionKey, context: &Context, contribution: &Contribution, index: u8) -> Result<Packet>",
+    "error_codes": [
+      "sealed-packet-format",
+      "sealed-packet-size",
+      "sealed-packet-recipient",
+      "sealed-packet-authentication",
+      "sealed-packet-scalar-encoding"
+    ]
+  },
+  "tests": {
+    "available_now": [
+      "packet_still_has_no_serialize_or_debug (compile_fail doctests on Packet in roles.rs)"
+    ],
+    "with_implementation": [
+      "sealed_packet_opens_for_addressed_recipient",
+      "sealed_packet_wrong_recipient_key_fails",
+      "sealed_packet_tampered_ciphertext_rejected",
+      "sealed_packet_rebound_to_other_context_rejected",
+      "sealed_packet_oversized_rejected",
+      "redelivered_sealed_packet_acknowledged_once_after_recipient_restart"
+    ],
+    "with_OS-11": [
+      "coordinator_endpoint_rejects_packet_frame"
+    ],
+    "with_S02-E1(b)": [
+      "canary absence from role logs"
+    ]
+  },
+  "out_of_scope": [
+    "transport and TLS (OS-11, #199)",
+    "shares at rest (OS-14, #202)",
+    "any relation change"
+  ],
+  "limitations": [
+    "Relaxes a deliberate safeguard: the private payload gains a wire form.",
+    "Static keys, no forward secrecy; sizes and timing stay visible.",
+    "A recipient sees its own share; two colluding recipients remain unsupported.",
+    "Tests show absence from the exercised endpoint, logs and receipt only; they are not a confidentiality proof.",
+    "Unreviewed until #107 names a reviewer."
+  ]
+}
