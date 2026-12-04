@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from check_governance import ROOT, digest, read_json, validate
 from check_dco import check_message
 from build_source import build
+from pilot_readiness import OPERATOR_RULE, ReadinessError, validate_pilot_readiness
 
 
 class GovernanceTests(unittest.TestCase):
@@ -152,6 +153,147 @@ class DCOTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing Signed-off-by"):
             check_message(self.author, message)
         check_message(self.author, message + "Signed-off-by: B Contributor <b@example.org>\n")
+
+
+PILOT_THREAT_MODEL = (
+    "At most one colluding recipient of three; honest-but-curious coordinator; "
+    "trusted issuer; single non-rollbackable authority."
+)
+
+
+def complete_checklist(kind="multi-institution"):
+    cost = {"wall_seconds": 1.5, "peak_rss_bytes": 1000, "repetitions": 3,
+            "record": "evidence/synthetic-cost.json"}
+    return {
+        "version": 1, "id": "pilot-readiness-v1", "kind": kind,
+        "operator_rule": OPERATOR_RULE,
+        "institutions": [{"name": "Synthetic Institution A", "authorization": {
+            "signed_by": "Synthetic Signer", "date": "2026-12-04", "record": "synthetic-1"}}],
+        "data": {"rights": "synthetic Apache-2.0 data", "release_audience": "maintainers",
+                 "policy": "specs/data/pilot-data-policy-v0.1.json"},
+        "review": {"reviewer": "Synthetic Reviewer", "reviewed_commit": "0" * 40,
+                   "record": "https://github.com/FZKML/fzkml/issues/107"},
+        "profile": {"id": "protected-aggregation-v1-candidate", "label": "pilot-a1"},
+        "threat_model": {"source": "specs/profiles/pilot-a1.json",
+                         "statement": PILOT_THREAT_MODEL},
+        "incident": {"owner": "Synthetic Owner", "contact": "incident route A",
+                     "route": "OS-36 runbook"},
+        "resource_baseline": {k: dict(cost) for k in
+                              ("client", "recipient", "verifier", "proof_generation")},
+        "rollback_plan": "Stop admission, keep the ledger read-only, restore from backup.",
+        "operators": [{"id": f"op-{i}", "name": f"Operator {i}"} for i in range(5)],
+        "coordinator": {"id": "coordinator", "operator": "op-0"},
+        "training_clients": [{"id": f"client-{i}", "operator": "op-1", "key": f"ck-{i}"}
+                             for i in range(3)],
+        "recipients": [{"id": f"recipient-{i}", "operator": f"op-{i + 2}", "key": f"rk-{i}"}
+                       for i in range(3)],
+        "signature": {"maintainer": "Synthetic Maintainer", "date": "2026-12-04",
+                      "commit": "0" * 40},
+    }
+
+
+class PilotReadinessTests(unittest.TestCase):
+    """OS-25 (#213). Synthetic records only; no participant is named here."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "specifications").mkdir()
+        shutil.copyfile(ROOT / "specifications/protocol-v1.json",
+                        self.root / "specifications/protocol-v1.json")
+        (self.root / "specs/profiles").mkdir(parents=True)
+        (self.root / "specs/profiles/pilot-a1.json").write_text(json.dumps({
+            "registry_profile": "protected-aggregation-v1-candidate",
+            "threat_model": PILOT_THREAT_MODEL}))
+
+    def check(self, record):
+        return validate_pilot_readiness(record, self.root)
+
+    def test_complete_synthetic_checklist_passes(self):
+        for kind in ("local-synthetic", "multi-institution"):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.check(complete_checklist(kind))["pilot_readiness"],
+                                 "complete")
+
+    def test_checked_in_template_fails(self):
+        with self.assertRaisesRegex(ReadinessError, "empty-or-tbd"):
+            validate_pilot_readiness(read_json(ROOT / "governance/pilot-readiness-v1.json"),
+                                     ROOT)
+
+    def test_readiness_with_tbd_reviewer_fails(self):
+        for value in ("TBD", " tbd ", "", "?", None):
+            with self.subTest(value=value):
+                record = complete_checklist()
+                record["review"]["reviewer"] = value
+                with self.assertRaisesRegex(ReadinessError, "empty-or-tbd: \\$.review.reviewer"):
+                    self.check(record)
+
+    def test_scale_claim_without_separate_cost_rows_fails(self):
+        record = complete_checklist()
+        record["resource_baseline"] = {"total": record["resource_baseline"]["client"]}
+        with self.assertRaisesRegex(ReadinessError, "without-separate-cost-rows"):
+            self.check(record)
+        record = complete_checklist()
+        record["resource_baseline"]["verifier"]["repetitions"] = 1
+        with self.assertRaisesRegex(ReadinessError, "three-repetitions"):
+            self.check(record)
+
+    def test_recipient_listed_as_training_client_fails(self):
+        for field in ("id", "key"):
+            with self.subTest(field=field):
+                record = complete_checklist("local-synthetic")
+                record["recipients"][1][field] = record["training_clients"][0][field]
+                with self.assertRaisesRegex(ReadinessError, "recipient-listed-as-training-client"):
+                    self.check(record)
+
+    def test_multi_institution_recipient_operated_by_client_or_coordinator_operator_fails(self):
+        for operator in ("op-0", "op-1", "op-3"):
+            with self.subTest(operator=operator):
+                record = complete_checklist()
+                record["recipients"][0]["operator"] = operator
+                with self.assertRaisesRegex(ReadinessError, "multi-institution-recipient"):
+                    self.check(record)
+        record = complete_checklist("local-synthetic")
+        for recipient in record["recipients"]:
+            recipient["operator"] = "op-0"
+        self.check(record)  # co-location is allowed; no independence is claimed
+
+    def test_unregistered_profile_id_fails(self):
+        record = complete_checklist()
+        record["profile"]["id"] = "pilot-a1"
+        with self.assertRaisesRegex(ReadinessError, "unregistered-profile-id"):
+            self.check(record)
+
+    def test_threat_model_must_be_copied_not_strengthened(self):
+        record = complete_checklist()
+        record["threat_model"]["statement"] = "Up to two colluding recipients."
+        with self.assertRaisesRegex(ReadinessError, "threat-model-not-copied"):
+            self.check(record)
+        (self.root / "specs/profiles/pilot-a1.json").unlink()
+        with self.assertRaisesRegex(ReadinessError, "threat-model-source-missing"):
+            self.check(complete_checklist())
+
+    def test_operator_rule_is_quoted_verbatim(self):
+        record = complete_checklist()
+        record["operator_rule"] = OPERATOR_RULE.replace("three distinct", "two distinct")
+        with self.assertRaisesRegex(ReadinessError, "operator-rule"):
+            self.check(record)
+
+    def test_cli_exit_codes(self):
+        script = ROOT / "scripts/check_governance.py"
+        template = subprocess.run([sys.executable, str(script), "--pilot-readiness",
+                                   str(ROOT / "governance/pilot-readiness-v1.json")],
+                                  capture_output=True, text=True)
+        self.assertEqual(template.returncode, 1, template.stderr)
+        path = self.root / "complete.json"
+        path.write_text(json.dumps(complete_checklist()))
+        complete = subprocess.run([sys.executable, str(script), "--root", str(self.root),
+                                   "--pilot-readiness", str(path)], capture_output=True, text=True)
+        self.assertEqual(complete.returncode, 0, complete.stderr)
+        missing = subprocess.run([sys.executable, str(script), "--pilot-readiness",
+                                  str(self.root / "absent.json")], capture_output=True, text=True)
+        self.assertEqual(missing.returncode, 2)
 
 
 if __name__ == "__main__":
