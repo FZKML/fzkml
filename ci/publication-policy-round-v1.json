@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "accepted-round-v1",
+  "status": "proposed",
+  "scope": "Accepted-round evidence of the synthetic pilot-a1 profile (protected-aggregation-v1-candidate): only the fields in the Public / verifier column of the pilot observer table. No private, manuscript or participant inputs.",
+  "producer_files": {
+    "src/fzkml_ci/publication.py": "sha256:c7a8a07ae44a5bcd5afe075d1ef79431199aa17c362ae47407cf5f85402d583e",
+    "src/fzkml_ci/validate.py": "sha256:d831c6b263cfdc4b695bdae1330a392b8d4c756a15ea20e9c59e8f97d0522ce4",
+    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:6b079f565b96deef4715ef2f155e20e2e87c91949f94acc1675733741faa9571",
+    "specifications/protocol-v1.json": "sha256:6ead5e53241a51cb352ab2ec79ccb3b0fa512e6d517c83e300644cd7778b4954"
+  },
+  "schemas": {
+    "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107"
+  },
+  "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
+  "public_fields": [
+    "model",
+    "release_id",
+    "accepted_root"
+  ],
+  "forbidden_fields": [
+    "weighted_sum",
+    "aggregate_shares",
+    "accepted_envelopes"
+  ],
+  "pending_producer_files": [
+    "specs/privacy/observer-views-pilot-a1-v1.json",
+    "specs/run/receipt-v1.json",
+    "scripts/export-evidence",
+    "crates/fzkml-core/src/bin/fzkml-verify.rs"
+  ],
+  "allowed_outcomes": [
+    "accepted",
+    "failed",
+    "unsupported"
+  ],
+  "limitations": [
+    "No human approval exists for this proposal; DEC-9 (release audience and receipt contents) and DEC-10 (an approver who is not the producer's author) are open.",
+    "The allowlist follows the DEC-9 recommendation (model, release_id, accepted_root) and is only as correct as the observer table, which is not on main yet.",
+    "A publication policy is a publication control. It is not a privacy analysis.",
+    "Approval of the fixture policy s04-public-synthetic-v1 does not carry over: each approval signs one policy digest."
+  ],
+  "human_approval": null
+}
