@@ -1,0 +1,381 @@
+//! `fzkml-run`: research-only operator CLI and role processes for pilot-a1.
+//!
+//! Exit codes: 0 success, 3 refused with a stable code (JSON `{"code": ...}` on stdout),
+//! 2 usage error.
+use fzkml_core::ContractError;
+use fzkml_core::aggregation::{Ledger, LedgerView, VerifyingParameters, export_receipt, hex};
+use fzkml_run::api::{self, Hello};
+use fzkml_run::demo::{DemoOptions, Variant, run_demo};
+use fzkml_run::roles::{self, Setup, read_file};
+use fzkml_run::{Result, inspect, keys, ops};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+const USAGE: &str = "usage: fzkml-run <command> [options]
+
+operator setup and keys
+  setup --setup DIR [--validity SECONDS]
+  keygen --role ROLE --out FILE
+  enroll --setup DIR --index N --out FILE [--validity SECONDS] [--not-before UNIX]
+  revoke --setup DIR --ledger FILE --index N
+  export-revocations --setup DIR --ledger FILE --out FILE
+  rotate-authority --setup DIR --ledger FILE
+
+run API (ledger directly, or a running authority with --sockets)
+  start   --setup DIR --ledger FILE
+  status  --setup DIR (--ledger FILE | --sockets DIR) [--human] [--all]
+  events  --setup DIR --ledger FILE [--human]
+  cancel  --setup DIR (--ledger FILE | --sockets DIR)
+  resume  --setup DIR (--ledger FILE --publish DIR | --sockets DIR)
+
+role processes
+  authority   --sockets DIR --setup DIR --ledger FILE --publish DIR [--checkpoint FILE]
+  coordinator --sockets DIR --setup DIR [--wait-trigger]
+  recipient   --sockets DIR --setup DIR --index N [--durable]
+  client      --sockets DIR --setup DIR --index N [--enrollment FILE]
+
+operations
+  backup  --ledger FILE --out FILE
+  checkpoint --setup DIR --ledger FILE --out FILE
+  restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
+  export-receipt --setup DIR --ledger FILE --out FILE
+  check-logs --sockets DIR
+  demo --out DIR [--variant a|b] [--fault K4] [--with-backup-restore] [--verifier PATH]
+";
+
+struct Args {
+    flags: BTreeMap<String, Option<String>>,
+}
+impl Args {
+    fn parse(rest: &[String]) -> std::result::Result<Self, String> {
+        let mut flags = BTreeMap::new();
+        let mut i = 0;
+        while i < rest.len() {
+            let name = rest[i]
+                .strip_prefix("--")
+                .ok_or_else(|| format!("unexpected argument {}", rest[i]))?;
+            let value = rest.get(i + 1).filter(|v| !v.starts_with("--")).cloned();
+            if value.is_some() {
+                i += 1;
+            }
+            flags.insert(name.to_string(), value);
+            i += 1;
+        }
+        Ok(Self { flags })
+    }
+    fn get(&self, name: &str) -> std::result::Result<String, String> {
+        self.flags
+            .get(name)
+            .cloned()
+            .flatten()
+            .ok_or_else(|| format!("missing --{name}"))
+    }
+    fn path(&self, name: &str) -> std::result::Result<PathBuf, String> {
+        self.get(name).map(PathBuf::from)
+    }
+    fn opt(&self, name: &str) -> Option<String> {
+        self.flags.get(name).cloned().flatten()
+    }
+    fn has(&self, name: &str) -> bool {
+        self.flags.contains_key(name)
+    }
+    fn number<T: std::str::FromStr>(&self, name: &str) -> std::result::Result<T, String> {
+        self.get(name)?
+            .parse()
+            .map_err(|_| format!("--{name} must be a number"))
+    }
+}
+
+enum Failure {
+    Usage(String),
+    Refused(ContractError),
+    /// Refused, with the outcome already printed.
+    Reported,
+}
+impl From<ContractError> for Failure {
+    fn from(e: ContractError) -> Self {
+        Self::Refused(e)
+    }
+}
+impl From<String> for Failure {
+    fn from(e: String) -> Self {
+        Self::Usage(e)
+    }
+}
+
+fn print_json<T: serde::Serialize>(value: &T) -> Result<()> {
+    println!(
+        "{}",
+        serde_json::to_string_pretty(value).map_err(|_| ContractError("frame-encoding"))?
+    );
+    Ok(())
+}
+fn writer(setup: &Setup, ledger: &std::path::Path) -> Result<Ledger> {
+    let manifest = setup.manifest()?;
+    Ledger::open_writer(
+        ledger,
+        setup.key("authority")?,
+        manifest.context.issuer,
+        &setup.genesis()?,
+    )
+}
+fn hello(setup: &Setup, operation: &str) -> Result<Hello> {
+    Hello::new(
+        &setup.manifest()?,
+        "operator",
+        operation,
+        &setup.key("operator")?,
+    )
+}
+fn write_json<T: serde::Serialize>(path: &std::path::Path, value: &T) -> Result<()> {
+    let bytes = serde_json::to_vec_pretty(value).map_err(|_| ContractError("frame-encoding"))?;
+    std::fs::write(path, bytes).map_err(|_| ContractError("setup-write"))
+}
+
+fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
+    let setup = || a.path("setup").map(Setup);
+    match command {
+        "setup" => {
+            let dir = a.path("setup")?;
+            let validity = a
+                .opt("validity")
+                .map_or(Ok(3600), |_| a.number("validity"))?;
+            print_json(&roles::setup(
+                &dir,
+                validity,
+                keys::now().saturating_sub(60),
+            )?)?;
+        }
+        "keygen" => {
+            let (_, file) = keys::generate(&a.get("role")?, None, 1)?;
+            file.save(&a.path("out")?)?;
+            print_json(&serde_json::json!({"role": file.role, "key_id": file.header.key_id}))?;
+        }
+        "enroll" => {
+            let s = setup()?;
+            let index: usize = a.number("index")?;
+            let manifest = s.manifest()?;
+            let credential = s.credential(index)?;
+            let validity = a
+                .opt("validity")
+                .map_or(Ok(3600), |_| a.number("validity"))?;
+            let not_before = a
+                .opt("not-before")
+                .map_or(Ok(keys::now().saturating_sub(60)), |_| {
+                    a.number("not-before")
+                })?;
+            let enrollment = keys::Enrollment::issue(
+                &s.key("issuer")?,
+                "client",
+                credential.public_key,
+                manifest.session,
+                not_before,
+                validity,
+            )?;
+            write_json(&a.path("out")?, &enrollment)?;
+        }
+        "revoke" => {
+            let s = setup()?;
+            let index: usize = a.number("index")?;
+            let serial = s.credential(index)?.serial;
+            writer(&s, &a.path("ledger")?)?.revoke(serial)?;
+            print_json(&serde_json::json!({"revoked": hex(&serial)}))?;
+        }
+        "export-revocations" => {
+            let s = setup()?;
+            let ledger = writer(&s, &a.path("ledger")?)?;
+            let list = keys::RevocationList::export(&ledger, &s.key("authority")?)?;
+            write_json(&a.path("out")?, &list)?;
+        }
+        "rotate-authority" => {
+            let s = setup()?;
+            let mut ledger = writer(&s, &a.path("ledger")?)?;
+            let (new, file) = keys::generate("authority", None, 1)?;
+            let record = keys::rotate_authority(&mut ledger, &new)?;
+            drop(ledger);
+            let path = s.0.join("keys/authority.key");
+            let retired =
+                s.0.join(format!("keys/authority.retired-{}.key", keys::now()));
+            std::fs::rename(&path, &retired).map_err(|_| ContractError("setup-write"))?;
+            file.save(&path)?;
+            print_json(&record)?;
+        }
+        "start" => {
+            let s = setup()?;
+            let mut ledger = writer(&s, &a.path("ledger")?)?;
+            let (run_id, created) = api::start(&mut ledger, &s.manifest()?, &hello(&s, "start")?)?;
+            print_json(&serde_json::json!({"run_id": hex(&run_id), "created": created}))?;
+        }
+        "status" | "cancel" | "resume" => {
+            let s = setup()?;
+            let status = if let Some(sockets) = a.opt("sockets") {
+                let value = roles::operator_request(&PathBuf::from(sockets), &s, command)?;
+                serde_json::from_value(value).map_err(|_| ContractError("frame-encoding"))?
+            } else if command == "status" {
+                let ledger = a.path("ledger")?;
+                if a.has("all") {
+                    let all = inspect::all(&ledger)?;
+                    if a.has("human") {
+                        for s in &all {
+                            println!("{}", inspect::human_status(s));
+                        }
+                    } else {
+                        print_json(&all)?;
+                    }
+                    return Ok(());
+                }
+                let run_id = s.manifest()?.run_id()?;
+                inspect::operator_status(&ledger, run_id, &s.key("operator")?)?
+            } else {
+                let mut ledger = writer(&s, &a.path("ledger")?)?;
+                if command == "cancel" {
+                    api::cancel(&mut ledger, &hello(&s, "cancel")?)?
+                } else {
+                    api::resume(&mut ledger, &hello(&s, "resume")?, &a.path("publish")?)?
+                }
+            };
+            if a.has("human") {
+                print!("{}", inspect::human_status(&status));
+            } else {
+                print_json(&status)?;
+            }
+        }
+        "events" => {
+            let s = setup()?;
+            let run_id = s.manifest()?.run_id()?;
+            let events = inspect::operator_events(&a.path("ledger")?, run_id, &s.key("operator")?)?;
+            if a.has("human") {
+                print!("{}", inspect::human_events(&events));
+            } else {
+                print_json(&events)?;
+            }
+        }
+        "authority" => roles::run_authority(roles::AuthorityOptions {
+            sockets: a.path("sockets")?,
+            setup: setup()?,
+            ledger: a.path("ledger")?,
+            publish: a.path("publish")?,
+            checkpoint: a.opt("checkpoint").map(PathBuf::from),
+        })?,
+        "coordinator" => roles::run_coordinator(roles::CoordinatorOptions {
+            sockets: a.path("sockets")?,
+            setup: setup()?,
+            wait_trigger: a.has("wait-trigger"),
+        })?,
+        "recipient" => roles::run_recipient(roles::RecipientOptions {
+            sockets: a.path("sockets")?,
+            setup: setup()?,
+            index: a.number("index")?,
+            durable: a.has("durable"),
+        })?,
+        "client" => {
+            let outcome = roles::run_client(roles::ClientOptions {
+                sockets: a.path("sockets")?,
+                setup: setup()?,
+                index: a.number("index")?,
+                enrollment: a.opt("enrollment").map(PathBuf::from),
+            })?;
+            println!(
+                "{}",
+                serde_json::to_string(&outcome).map_err(|_| ContractError("frame-encoding"))?
+            );
+            if outcome.code.is_some() {
+                return Err(Failure::Reported);
+            }
+        }
+        "backup" => print_json(&ops::backup(&a.path("ledger")?, &a.path("out")?)?)?,
+        "checkpoint" => {
+            let s = setup()?;
+            let ledger = writer(&s, &a.path("ledger")?)?;
+            let checkpoint = ops::Checkpoint::create(&ledger, &s.key("authority")?)?;
+            checkpoint.save(&a.path("out")?)?;
+            print_json(&checkpoint)?;
+        }
+        "restore" => {
+            let s = setup()?;
+            let checkpoint = ops::Checkpoint::load(&a.path("checkpoint")?)?;
+            let authority = s.key("authority")?.verifying_key().to_bytes();
+            print_json(&ops::restore(
+                &a.path("backup")?,
+                &a.path("ledger")?,
+                &checkpoint,
+                authority,
+            )?)?;
+        }
+        "export-receipt" => {
+            let s = setup()?;
+            let view = LedgerView::open(&a.path("ledger")?)?;
+            let verifying =
+                VerifyingParameters::from_bytes(&read_file(&s.0.join("verifying-key.bin"))?)?;
+            let receipt = export_receipt(&view, s.manifest()?.context.id()?, &verifying)?;
+            write_json(&a.path("out")?, &receipt)?;
+            print_json(&serde_json::json!({"release_id": hex(&receipt.released.release_id)}))?;
+        }
+        "check-logs" => {
+            let dir = a.path("sockets")?.join("logs");
+            let mut lines = 0;
+            let entries = std::fs::read_dir(&dir).map_err(|_| ContractError("setup-read"))?;
+            for entry in entries.flatten() {
+                lines += ops::check_log_file(&entry.path())?;
+            }
+            print_json(&serde_json::json!({"checked_lines": lines}))?;
+        }
+        "demo" => {
+            let bin = std::env::current_exe().map_err(|_| ContractError("setup-read"))?;
+            let verifier = match a.opt("verifier") {
+                Some(p) => PathBuf::from(p),
+                None => bin.with_file_name("fzkml-verify"),
+            };
+            let variant = match a.opt("variant").as_deref() {
+                None | Some("a") | Some("A") => Variant::A,
+                Some("b") | Some("B") => Variant::B,
+                Some(other) => return Err(Failure::Usage(format!("unknown variant {other}"))),
+            };
+            let report = run_demo(&DemoOptions {
+                bin,
+                verifier,
+                output: a.path("out")?,
+                variant,
+                with_backup_restore: a.has("with-backup-restore"),
+                authority_fault: a.opt("fault"),
+            })?;
+            for step in &report.steps {
+                println!("{step}");
+            }
+            println!("outcome {} (report: demo-report.json)", report.outcome);
+        }
+        _ => return Err(Failure::Usage(format!("unknown command {command}"))),
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().collect();
+    let Some(command) = args.get(1) else {
+        eprint!("{USAGE}");
+        return ExitCode::from(2);
+    };
+    if command == "--help" || command == "help" {
+        print!("{USAGE}");
+        return ExitCode::SUCCESS;
+    }
+    let result = Args::parse(&args[2..])
+        .map_err(Failure::Usage)
+        .and_then(|a| run(command, &a));
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(Failure::Usage(message)) => {
+            eprintln!("{message}\n\n{USAGE}");
+            ExitCode::from(2)
+        }
+        Err(Failure::Reported) => ExitCode::from(3),
+        Err(Failure::Refused(e)) => {
+            println!(
+                "{}",
+                serde_json::json!({"code": e.0, "explanation": api::explain(e.0)})
+            );
+            ExitCode::from(3)
+        }
+    }
+}

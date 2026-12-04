@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "release_id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "metric": "held-out-squared-error",
+  "value": "1/4",
+  "evaluation": "synthetic fixture; the measured utility cell is #148 (OS-04), not on main"
+}

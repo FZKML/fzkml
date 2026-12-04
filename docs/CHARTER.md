@@ -21,6 +21,12 @@ Planned: a complete federated security protocol and broader scientific experimen
 Untested: training-data privacy, reviewed cryptographic soundness, scalability,
 robustness and learning utility. There is no production readiness or external audit claim.
 
+Runtime scope is undecided. Whether a runtime that runs federated rounds across
+processes is repository scope, or whether this repository stays a research library
+with a downstream runtime, is maintainer decision DEC-4, recorded in
+`docs/ADR-003-RUNTIME-SCOPE.md`. Until it is recorded the exclusion above stands;
+only stage-1 and stage-2 items of `governance/os-epic-v1.json` proceed.
+
 ## Claims and evidence
 
 Every scientific or security assertion gets a stable claim ID in `claims/` before

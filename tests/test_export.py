@@ -156,7 +156,9 @@ class ExportTests(unittest.TestCase):
         self.assertNotIn("verdict", stdout)
 
     def test_manifest_approval_state_is_none_without_approval(self) -> None:
-        export.build(self.round, self.out)
+        # No round policy at all (the state before OS-32 #219 landed).
+        with patch.object(export, "ROUND_POLICY", "ci/absent-round-policy.json"):
+            export.build(self.round, self.out)
         manifest = self.manifest()
         self.assertEqual(manifest["approval_state"], "none")
         self.assertIsNone(manifest["approval"])
@@ -169,6 +171,17 @@ class ExportTests(unittest.TestCase):
         (self.out / export.MANIFEST).write_bytes(manifest_bytes)
         (self.out / export.ANCHOR).write_bytes(export.anchor(manifest_bytes))
         self.assertRejected("export-manifest-schema", export.MANIFEST)
+
+    def test_checked_in_proposed_round_policy_is_bound_but_not_approval(self) -> None:
+        # OS-32 (#219): the proposed policy is bound by digest; with human_approval null
+        # the export stays local and unapproved.
+        export.build(self.round, self.out)
+        manifest = self.manifest()
+        self.assertEqual(manifest["approval_state"], "none")
+        self.assertIsNone(manifest["approval"])
+        self.assertEqual(manifest["policy"]["id"], "accepted-round-v1")
+        rows = {r["id"]: r for r in json.loads((self.out / export.EVIDENCE).read_text())["rows"]}
+        self.assertEqual(rows["publication-policy"]["status"], "missing")
 
     def test_substituted_receipt_rehashed_in_manifest_rejected(self) -> None:
         original = export.build(self.round, self.out)["manifest_sha256"]
@@ -326,7 +339,9 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(rows["proof-verification:client-c"]["status"], "missing")
         self.assertEqual(rows["receipt-verification"]["status"], "unsupported")
         self.assertEqual(rows["receipt-verification"]["tool"], "fzkml-verify receipt")
-        for name in ["receipt-schema", "observer-table", "release-certificate"]:
+        # The receipt schema exists (OS-13 #201) but is not consumed yet: unsupported.
+        self.assertEqual(rows["receipt-schema"]["status"], "unsupported")
+        for name in ["observer-table", "release-certificate"]:
             self.assertEqual(rows[name]["status"], "missing")
         self.assertEqual(export.verify(self.out)["verdict"], "accepted")
         # Dropping a failed row, or upgrading the receipt check to passed, is rejected.

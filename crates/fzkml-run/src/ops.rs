@@ -1,0 +1,520 @@
+//! Pilot operations (OS-15 (#203)): backup, restore with release reconciliation,
+//! rollback detection against an authority-signed checkpoint kept outside the ledger,
+//! structured logs with a field allowlist, and local counters. No hosted dashboard,
+//! remote metrics or disaster-recovery guarantee. The checkpoint holder is the
+//! operator until DEC-5 names one; an attacker holding both the ledger and the
+//! checkpoint defeats rollback detection.
+use crate::{Result, ensure, hash, sign, verify};
+use ed25519_dalek::SigningKey;
+use fzkml_core::ContractError;
+use fzkml_core::aggregation::{Id, Ledger, LedgerRead, LedgerView, hex};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+
+pub const CHECKPOINT_VERSION: &str = "fzkml-checkpoint-v1";
+
+/// Authority-signed head checkpoint `(writer_epoch, head_id, last_release_id, event_head)`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Checkpoint {
+    pub version: String,
+    pub authority: [u8; 32],
+    pub writer_epoch: u64,
+    pub head_id: Id,
+    pub last_release_id: Option<Id>,
+    pub release_ids: Vec<Id>,
+    pub event_sequence: u64,
+    pub event_head: Id,
+    pub signature: Vec<u8>,
+}
+impl Checkpoint {
+    fn body(&self) -> Result<Id> {
+        let mut unsigned = self.clone();
+        unsigned.signature = vec![];
+        hash("ledger-checkpoint-v1", &unsigned)
+    }
+    pub fn create(ledger: &Ledger, authority: &SigningKey) -> Result<Self> {
+        ensure(
+            ledger.authority_key() == authority.verifying_key().to_bytes(),
+            "checkpoint-signature",
+        )?;
+        let events = ledger.events(None)?;
+        let releases = ledger.releases()?;
+        let mut checkpoint = Self {
+            version: CHECKPOINT_VERSION.into(),
+            authority: ledger.authority_key(),
+            writer_epoch: ledger.writer_epoch()?,
+            head_id: ledger.current_head()?.id()?,
+            last_release_id: releases.last().map(|r| r.release_id),
+            release_ids: releases.iter().map(|r| r.release_id).collect(),
+            event_sequence: events.last().map(|e| e.sequence).unwrap_or(0),
+            event_head: ledger.verify_events()?,
+            signature: vec![],
+        };
+        checkpoint.signature = sign(authority, checkpoint.body()?);
+        Ok(checkpoint)
+    }
+    pub fn verify(&self, authority: [u8; 32]) -> Result<()> {
+        ensure(
+            self.version == CHECKPOINT_VERSION && self.authority == authority,
+            "checkpoint-signature",
+        )?;
+        verify(authority, self.body()?, &self.signature)
+            .map_err(|_| ContractError("checkpoint-signature"))
+    }
+    pub fn save(&self, path: &Path) -> Result<()> {
+        crate::commit::write_atomic(
+            path,
+            &serde_json::to_vec_pretty(self).map_err(|_| ContractError("checkpoint-encoding"))?,
+        )
+    }
+    pub fn load(path: &Path) -> Result<Self> {
+        serde_json::from_slice(&std::fs::read(path).map_err(|_| ContractError("checkpoint-read"))?)
+            .map_err(|_| ContractError("checkpoint-encoding"))
+    }
+}
+
+/// Reconciliation of a ledger against the latest checkpoint.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Reconciliation {
+    pub checkpoint_release_ids: Vec<String>,
+    pub ledger_release_ids: Vec<String>,
+    pub checkpoint_event_sequence: u64,
+    pub ledger_event_sequence: u64,
+    pub newer_than_checkpoint: bool,
+}
+
+/// Refuse a ledger that predates the checkpoint or lacks a release it names.
+pub fn reconcile(ledger: &impl LedgerRead, checkpoint: &Checkpoint) -> Result<Reconciliation> {
+    let events = ledger.events(None)?;
+    let head = ledger.verify_events()?;
+    let sequence = events.last().map(|e| e.sequence).unwrap_or(0);
+    ensure(sequence >= checkpoint.event_sequence, "stale-ledger")?;
+    // Same history: the event at the checkpoint's sequence carries its hash.
+    if checkpoint.event_sequence > 0 {
+        let at = &events[checkpoint.event_sequence as usize - 1];
+        ensure(at.hash == checkpoint.event_head, "stale-ledger")?;
+    } else {
+        let _ = head;
+    }
+    let releases: Vec<Id> = ledger.releases()?.iter().map(|r| r.release_id).collect();
+    for id in &checkpoint.release_ids {
+        ensure(releases.contains(id), "missing-release")?;
+    }
+    ensure(
+        ledger.writer_epoch()? >= checkpoint.writer_epoch,
+        "stale-ledger",
+    )?;
+    Ok(Reconciliation {
+        checkpoint_release_ids: checkpoint.release_ids.iter().map(|r| hex(r)).collect(),
+        ledger_release_ids: releases.iter().map(|r| hex(r)).collect(),
+        checkpoint_event_sequence: checkpoint.event_sequence,
+        ledger_event_sequence: sequence,
+        newer_than_checkpoint: sequence > checkpoint.event_sequence,
+    })
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct BackupReport {
+    pub backup: String,
+    pub bytes: u64,
+    pub event_sequence: u64,
+    pub release_ids: Vec<String>,
+}
+pub fn backup(ledger: &Path, destination: &Path) -> Result<BackupReport> {
+    let view = LedgerView::open(ledger)?;
+    view.backup_to(destination)?;
+    let copy = LedgerView::open(destination)?;
+    Ok(BackupReport {
+        backup: destination.display().to_string(),
+        bytes: std::fs::metadata(destination).map(|m| m.len()).unwrap_or(0),
+        event_sequence: copy.events(None)?.last().map(|e| e.sequence).unwrap_or(0),
+        release_ids: copy
+            .releases()?
+            .iter()
+            .map(|r| hex(&r.release_id))
+            .collect(),
+    })
+}
+
+/// Restore `backup` to `ledger` after reconciling it with the signed checkpoint. An
+/// existing ledger file is moved aside, never deleted.
+pub fn restore(
+    backup: &Path,
+    ledger: &Path,
+    checkpoint: &Checkpoint,
+    authority: [u8; 32],
+) -> Result<Reconciliation> {
+    checkpoint.verify(authority)?;
+    let report = reconcile(&LedgerView::open(backup)?, checkpoint)?;
+    if ledger.exists() {
+        let aside = ledger.with_extension(format!("replaced-{}", crate::keys::now()));
+        std::fs::rename(ledger, aside).map_err(|_| ContractError("restore-write"))?;
+        for suffix in ["-wal", "-shm"] {
+            let mut side = ledger.as_os_str().to_owned();
+            side.push(suffix);
+            let _ = std::fs::remove_file(PathBuf::from(side));
+        }
+    }
+    let view = LedgerView::open(backup)?;
+    view.backup_to(ledger)?;
+    Ok(report)
+}
+
+/// Open the writer only if the ledger is not older than the checkpoint.
+pub fn open_checked(
+    path: &Path,
+    authority: SigningKey,
+    issuer: [u8; 32],
+    genesis: &fzkml_core::aggregation::State,
+    checkpoint: Option<&Checkpoint>,
+) -> Result<Ledger> {
+    if let Some(checkpoint) = checkpoint {
+        checkpoint.verify(authority.verifying_key().to_bytes())?;
+        reconcile(&LedgerView::open(path)?, checkpoint)?;
+    }
+    Ledger::open_writer(path, authority, issuer, genesis)
+}
+
+// ---------------------------------------------------------------- logs and counters
+
+/// Fields a log line may carry. Anything else (a share, a packet, a witness, a key)
+/// fails `check_log_line`.
+pub const LOG_FIELDS: [&str; 9] = [
+    "ts",
+    "role",
+    "pid",
+    "event",
+    "code",
+    "phase",
+    "release_id",
+    "seconds",
+    "bytes",
+];
+
+struct Logger {
+    role: &'static str,
+    dir: PathBuf,
+    counters: BTreeMap<String, u64>,
+    phases: BTreeMap<String, f64>,
+}
+static LOGGER: OnceLock<Mutex<Logger>> = OnceLock::new();
+
+pub fn init(role: &'static str, dir: &Path) {
+    let _ = std::fs::create_dir_all(dir.join("logs"));
+    let _ = std::fs::create_dir_all(dir.join("metrics"));
+    let _ = LOGGER.set(Mutex::new(Logger {
+        role,
+        dir: dir.to_path_buf(),
+        counters: BTreeMap::new(),
+        phases: BTreeMap::new(),
+    }));
+}
+pub fn current_role() -> &'static str {
+    LOGGER
+        .get()
+        .and_then(|l| l.lock().ok().map(|l| l.role))
+        .unwrap_or("none")
+}
+fn timestamp() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0)
+}
+
+/// Append one allowlisted JSON line to `<dir>/logs/<role>.log` and count the code.
+pub fn log(role: &str, event: &str, code: Option<&str>, release_id: Option<Id>) {
+    let Some(logger) = LOGGER.get() else { return };
+    let Ok(mut logger) = logger.lock() else {
+        return;
+    };
+    let mut line = serde_json::Map::new();
+    line.insert("ts".into(), serde_json::json!(timestamp()));
+    line.insert("role".into(), serde_json::json!(role));
+    line.insert("pid".into(), serde_json::json!(std::process::id()));
+    line.insert("event".into(), serde_json::json!(event));
+    if let Some(code) = code {
+        line.insert("code".into(), serde_json::json!(code));
+        *logger.counters.entry(code.to_string()).or_default() += 1;
+    }
+    if let Some(id) = release_id {
+        line.insert("release_id".into(), serde_json::json!(hex(&id)));
+    }
+    *logger.counters.entry(format!("event:{event}")).or_default() += 1;
+    let path = logger.dir.join("logs").join(format!("{}.log", logger.role));
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
+        let _ = writeln!(file, "{}", serde_json::Value::Object(line));
+    }
+}
+/// Record a phase latency (seconds) in the local counters file.
+pub fn phase(name: &str, seconds: f64) {
+    if let Some(Ok(mut logger)) = LOGGER.get().map(|l| l.lock()) {
+        *logger.phases.entry(name.into()).or_default() += seconds;
+    }
+    log(current_role(), &format!("phase-{name}"), None, None);
+}
+fn peak_rss_kb() -> u64 {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("VmHWM:"))
+                .and_then(|l| l.split_whitespace().nth(1).and_then(|v| v.parse().ok()))
+        })
+        .unwrap_or(0)
+}
+/// Write `<dir>/metrics/<role>-<pid>.json`: peak RSS, socket bytes, counters, phases.
+pub fn record_metrics() {
+    let Some(Ok(logger)) = LOGGER.get().map(|l| l.lock()) else {
+        return;
+    };
+    let pid = std::process::id();
+    let value = serde_json::json!({
+        "role": logger.role,
+        "pid": pid,
+        "peak_rss_kb": peak_rss_kb(),
+        "socket_bytes_sent": crate::transport::BYTES_SENT.load(std::sync::atomic::Ordering::Relaxed),
+        "socket_bytes_received": crate::transport::BYTES_RECEIVED.load(std::sync::atomic::Ordering::Relaxed),
+        "counters": logger.counters,
+        "phase_seconds": logger.phases,
+    });
+    let path = logger
+        .dir
+        .join("metrics")
+        .join(format!("{}-{pid}.json", logger.role));
+    let tmp = path.with_extension("tmp");
+    if std::fs::write(&tmp, value.to_string()).is_ok() {
+        let _ = std::fs::rename(tmp, path);
+    }
+}
+
+/// Check one log line against the allowlist.
+pub fn check_log_line(line: &str) -> Result<()> {
+    let value: serde_json::Value =
+        serde_json::from_str(line).map_err(|_| ContractError("forbidden-log-field"))?;
+    let object = value
+        .as_object()
+        .ok_or(ContractError("forbidden-log-field"))?;
+    ensure(
+        object.keys().all(|k| LOG_FIELDS.contains(&k.as_str())),
+        "forbidden-log-field",
+    )
+}
+pub fn check_log_file(path: &Path) -> Result<usize> {
+    let text = std::fs::read_to_string(path).map_err(|_| ContractError("log-read"))?;
+    let mut lines = 0;
+    for line in text.lines().filter(|l| !l.trim().is_empty()) {
+        check_log_line(line)?;
+        lines += 1;
+    }
+    Ok(lines)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::Kit;
+
+    fn started(kit: &Kit) -> Ledger {
+        let mut ledger = kit.writer();
+        let hello =
+            crate::api::Hello::new(&kit.manifest, "operator", "start", &kit.operator).unwrap();
+        crate::api::start(&mut ledger, &kit.manifest, &hello).unwrap();
+        ledger
+    }
+
+    #[test]
+    fn restore_same_generation_resumes() {
+        let mut kit = Kit::new();
+        let mut ledger = started(&kit);
+        let released = kit.finish_registered(&mut ledger);
+        crate::commit::publish_pending(&mut ledger, &kit.dir().join("pub")).unwrap();
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        let backup_path = kit.dir().join("backup.sqlite");
+        let report = backup(&kit.ledger_path(), &backup_path).unwrap();
+        assert_eq!(report.release_ids, vec![hex(&released.release_id)]);
+        drop(ledger);
+        let target = kit.dir().join("restored.sqlite");
+        let reconciliation =
+            restore(&backup_path, &target, &checkpoint, kit.first_authority()).unwrap();
+        assert_eq!(
+            reconciliation.ledger_release_ids,
+            reconciliation.checkpoint_release_ids
+        );
+        let mut ledger = open_checked(
+            &target,
+            kit.authority.clone(),
+            kit.context.issuer,
+            &kit.context.parent,
+            Some(&checkpoint),
+        )
+        .unwrap();
+        assert_eq!(ledger.current_head().unwrap(), released.child);
+        assert!(
+            crate::commit::publish_pending(&mut ledger, &kit.dir().join("pub"))
+                .unwrap()
+                .is_empty()
+        );
+        println!("{}", serde_json::to_string(&reconciliation).unwrap());
+    }
+
+    #[test]
+    fn migration_v1_to_v2_and_back_preserves_release_ids() {
+        let mut kit = Kit::new();
+        let mut ledger = started(&kit);
+        let released = kit.finish_registered(&mut ledger);
+        let before = ledger.releases().unwrap();
+        let head = ledger.verify_events().unwrap();
+        drop(ledger);
+        // Rehearse on a copy, as the runbook prescribes.
+        let copy = kit.dir().join("rehearsal.sqlite");
+        backup(&kit.ledger_path(), &copy).unwrap();
+        Ledger::downgrade_to_v1(&copy).unwrap();
+        assert_eq!(
+            LedgerView::open(&copy).unwrap().schema().unwrap(),
+            "fzkml-ledger-v1"
+        );
+        let migrated = Ledger::open_writer(
+            &copy,
+            kit.authority.clone(),
+            kit.context.issuer,
+            &kit.context.parent,
+        )
+        .unwrap();
+        assert_eq!(
+            migrated.schema().unwrap(),
+            fzkml_core::aggregation::LEDGER_SCHEMA
+        );
+        assert_eq!(migrated.releases().unwrap(), before);
+        assert_eq!(
+            migrated.releases().unwrap()[0].release_id,
+            released.release_id
+        );
+        assert_eq!(migrated.verify_events().unwrap(), head);
+    }
+
+    #[test]
+    fn restore_older_than_checkpoint_refused_stale_ledger() {
+        let mut kit = Kit::new();
+        let mut ledger = started(&kit);
+        let old = kit.dir().join("old.sqlite");
+        backup(&kit.ledger_path(), &old).unwrap();
+        kit.finish_registered(&mut ledger);
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        drop(ledger);
+        let target = kit.dir().join("restored.sqlite");
+        assert_eq!(
+            restore(&old, &target, &checkpoint, kit.first_authority()).err(),
+            Some(ContractError("stale-ledger"))
+        );
+        assert!(!target.exists());
+        // The live ledger replaced by the old copy is refused at writer open as well.
+        std::fs::copy(&old, &target).unwrap();
+        assert_eq!(
+            open_checked(
+                &target,
+                kit.authority.clone(),
+                kit.context.issuer,
+                &kit.context.parent,
+                Some(&checkpoint)
+            )
+            .err(),
+            Some(ContractError("stale-ledger"))
+        );
+    }
+
+    #[test]
+    fn restore_with_missing_release_refused() {
+        let mut kit = Kit::new();
+        let mut ledger = started(&kit);
+        kit.finish_registered(&mut ledger);
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        drop(ledger);
+        let copy = kit.dir().join("tampered.sqlite");
+        backup(&kit.ledger_path(), &copy).unwrap();
+        let c = rusqlite::Connection::open(&copy).unwrap();
+        c.execute_batch("PRAGMA foreign_keys=OFF; DELETE FROM outbox; DELETE FROM releases;")
+            .unwrap();
+        drop(c);
+        assert_eq!(
+            restore(
+                &copy,
+                &kit.dir().join("r.sqlite"),
+                &checkpoint,
+                kit.first_authority()
+            )
+            .err(),
+            Some(ContractError("missing-release"))
+        );
+    }
+
+    #[test]
+    fn log_line_with_forbidden_field_fails_test() {
+        let kit = Kit::new();
+        init("authority", &kit.dir());
+        log("authority", "round-released", None, Some([3; 32]));
+        record_metrics();
+        let path = kit.dir().join("logs/authority.log");
+        assert_eq!(check_log_file(&path).unwrap(), 1);
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap();
+        writeln!(
+            file,
+            "{{\"ts\":1,\"role\":\"recipient-1\",\"share\":\"00ff\"}}"
+        )
+        .unwrap();
+        assert_eq!(
+            check_log_file(&path).err(),
+            Some(ContractError("forbidden-log-field"))
+        );
+    }
+
+    #[test]
+    fn backup_taken_between_commit_and_publication_republishes_same_release_id() {
+        let mut kit = Kit::new();
+        let mut ledger = started(&kit);
+        let released = kit.finish_registered(&mut ledger);
+        assert_eq!(ledger.outbox().unwrap()[0].state, "pending");
+        let backup_path = kit.dir().join("mid.sqlite");
+        backup(&kit.ledger_path(), &backup_path).unwrap();
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        // Publication proceeds on the live ledger, which is then lost.
+        crate::commit::publish_pending(&mut ledger, &kit.dir().join("pub-live")).unwrap();
+        drop(ledger);
+        let target = kit.dir().join("restored.sqlite");
+        restore(&backup_path, &target, &checkpoint, kit.first_authority()).unwrap();
+        let mut ledger = open_checked(
+            &target,
+            kit.authority.clone(),
+            kit.context.issuer,
+            &kit.context.parent,
+            Some(&checkpoint),
+        )
+        .unwrap();
+        let published =
+            crate::commit::publish_pending(&mut ledger, &kit.dir().join("pub-restored")).unwrap();
+        assert_eq!(published, vec![released.release_id]);
+        assert_eq!(
+            std::fs::read(crate::commit::publication_path(
+                &kit.dir().join("pub-live"),
+                released.release_id
+            ))
+            .unwrap(),
+            std::fs::read(crate::commit::publication_path(
+                &kit.dir().join("pub-restored"),
+                released.release_id
+            ))
+            .unwrap()
+        );
+    }
+}

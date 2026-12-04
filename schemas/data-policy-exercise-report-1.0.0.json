@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/data-policy-exercise-report-1.0.0.json",
+  "title": "Synthetic data-policy deletion exercise report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "policy_version",
+    "policy_digest",
+    "deleted",
+    "retained",
+    "retained_unchanged",
+    "log_entries",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "data-policy-exercise-1.0.0" },
+    "policy_id": { "type": "string" },
+    "policy_version": { "type": "string" },
+    "policy_digest": { "$ref": "#/$defs/digest" },
+    "deleted": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
+    "retained": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
+    "retained_unchanged": { "type": "boolean" },
+    "log_entries": { "type": "integer", "minimum": 1 },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "location", "sha256"],
+      "properties": {
+        "artifact": { "type": "string" },
+        "location": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}
