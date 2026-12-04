@@ -12,7 +12,6 @@ from fzkml_transcript.ledger import Observation
 from fzkml_transcript.release_identity import (
     COHORT_DEFAULT,
     OBSERVERS,
-    REQUESTED_CODES,
     RESERVATION_ROWS,
     ROW_CLASSES,
     AccountantSet,
@@ -65,12 +64,12 @@ class Case(unittest.TestCase):
         return release
 
     def rejects(self, code: str) -> unittest.case._AssertRaisesContext[ReleaseIdentityError]:
-        self.assertIn(code, registry_codes() | REQUESTED_CODES)
+        self.assertIn(code, registry_codes())
         return self.assertRaisesRegex(ReleaseIdentityError, f"^{code}$")
 
 
 class ReleaseIdentityTests(Case):
-    def test_every_code_is_registered_or_requested(self) -> None:
+    def test_every_code_is_registered(self) -> None:
         tree = ast.parse((ROOT / "src/fzkml_transcript/release_identity.py").read_text())
         used = {
             node.args[-1].value
@@ -82,7 +81,7 @@ class ReleaseIdentityTests(Case):
             and isinstance(node.args[-1].value, str)
         }
         self.assertGreater(len(used), 10)
-        self.assertLessEqual(used, registry_codes() | REQUESTED_CODES)
+        self.assertLessEqual(used, registry_codes())
 
     def test_synthetic_export_lists_rows_and_unprotected_summary(self) -> None:
         (self.dir / "export").mkdir()

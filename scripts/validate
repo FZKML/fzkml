@@ -24,6 +24,21 @@ PYTHONPATH=src uv run --locked python scripts/check_research.py
 PYTHONPATH=src uv run --locked python specifications/validate.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_transcript_privacy*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_specification_registry.py -v
+# OS-01..OS-09 (pilot-a1 profile, keys, envelope, data binding and policy, release identity, S02 port).
+OS_TESTS="tests/test_rejection_codes.py tests/test_release_identity.py"
+uv run --locked ruff check $OS_TESTS
+uv run --locked ruff format --check $OS_TESTS
+MYPYPATH=src:bindings/python uv run --locked mypy $OS_TESTS
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rejection_codes.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
+S02_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py scripts/exercise_data_policy.py tests/test_data_binding.py tests/test_data_policy.py python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py python/fzkml_math/distributions.py python/fzkml_math/privacy_reference.py python/fzkml_math/join_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/summary_cache.py tests/test_s02_sensitivity.py tests/test_s02_folded_mechanism.py tests/test_s02_privacy_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py tests/test_s02_summaries.py"
+uv run --locked ruff check $S02_PY
+uv run --locked ruff format --check $S02_PY
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $S02_PY
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s02_*.py' -v
+PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
 git diff --exit-code -- Cargo.lock uv.lock
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_models.py -v

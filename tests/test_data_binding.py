@@ -26,8 +26,6 @@ CODES = {
         "codes"
     ]
 }
-# Requested from the registry editor (S01); remove from this set once listed.
-PENDING_CODES = {"data-binding-encoding"} - CODES
 CONTEXT_ID = hashlib.sha256(b"synthetic pilot-a1 context v1").hexdigest()
 AUTHORITY = "aa" * 32
 ISSUER = "bb" * 32
@@ -56,7 +54,7 @@ class DataBindingTests(unittest.TestCase):
         )
 
     def assertCode(self, code: str, call: Any, *args: Any) -> None:
-        self.assertIn(code, CODES | PENDING_CODES)
+        self.assertIn(code, CODES)
         with self.assertRaises(ValueError) as caught:
             call(*args)
         self.assertEqual(str(caught.exception), code)
