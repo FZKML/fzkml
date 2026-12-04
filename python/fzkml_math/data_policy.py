@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator
 from .data_lineage import canonical, digest, synthetic_parts
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY_PATH = ROOT / "specs/policy/consent-policy-pilot-a1-0.1.0.json"
+POLICY_PATH = ROOT / "specs/policy/consent-policy-pilot-a1-0.2.0.json"
 HISTORY_PATH = ROOT / "specs/policy/consent-policy-history.json"
 POLICY_SCHEMA_PATH = ROOT / "schemas/consent-policy-1.0.0.json"
 REPORT_SCHEMA_PATH = ROOT / "schemas/data-policy-exercise-report-1.0.0.json"
@@ -31,6 +31,21 @@ TERMINAL_PHASES = frozenset({"released", "aborted"})
 
 # Exact copies of the CREATE statements in durable.rs; a test fails if they drift.
 LEDGER_DDL = (
+    "CREATE TABLE IF NOT EXISTS runs (run_id BLOB PRIMARY KEY, session BLOB NOT NULL UNIQUE, "
+    "context BLOB NOT NULL UNIQUE, manifest BLOB NOT NULL, binding BLOB NOT NULL);",
+    "CREATE TABLE IF NOT EXISTS events (sequence INTEGER PRIMARY KEY, kind TEXT NOT NULL, "
+    "context BLOB NOT NULL, subject BLOB NOT NULL, previous BLOB NOT NULL, "
+    "hash BLOB NOT NULL UNIQUE);",
+    "CREATE TABLE IF NOT EXISTS rejections (round BLOB NOT NULL, serial BLOB NOT NULL, "
+    "code TEXT NOT NULL, PRIMARY KEY(round,serial));",
+    "CREATE TABLE IF NOT EXISTS releases (parent BLOB PRIMARY KEY, "
+    "release_id BLOB NOT NULL UNIQUE, round BLOB NOT NULL UNIQUE, certificate BLOB NOT NULL, "
+    "shares BLOB NOT NULL);",
+    "CREATE TABLE IF NOT EXISTS outbox (release_id BLOB PRIMARY KEY REFERENCES "
+    "releases(release_id), state TEXT NOT NULL CHECK(state IN ('pending','published')), "
+    "payload BLOB NOT NULL);",
+    "CREATE TABLE IF NOT EXISTS rotations (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL, "
+    "certificate BLOB);",
     "CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS rounds (id BLOB PRIMARY KEY, context BLOB NOT NULL, "
     "phase TEXT NOT NULL, root BLOB, permit BLOB, result BLOB);",
@@ -56,6 +71,12 @@ LEDGER_TABLES = {
     "ledger-attempts": "attempts",
     "ledger-session-slots": "session_slots",
     "ledger-disclosure-slots": "disclosure_slots",
+    "ledger-runs": "runs",
+    "ledger-events": "events",
+    "ledger-rejections": "rejections",
+    "ledger-releases": "releases",
+    "ledger-outbox": "outbox",
+    "ledger-rotations": "rotations",
 }
 
 
@@ -167,6 +188,40 @@ def make_synthetic_run(root: Path) -> None:
             "INSERT INTO disclosure_slots VALUES (?,?)", (_hex(0xD0), rounds["released"])
         )
         connection.execute("INSERT INTO revoked VALUES (?)", (_hex(9),))
+        connection.execute(
+            "INSERT INTO runs VALUES (?,?,?,?,?)",
+            (_hex(0xE0), _hex(8), _hex(0xE1), canonical({"manifest": "synthetic"}), _hex(0xB1)),
+        )
+        previous = _hex(0)
+        for sequence, kind in enumerate(("run-started", "round-opened", "released")):
+            event = _hex(0xF0 + sequence)
+            connection.execute(
+                "INSERT INTO events VALUES (?,?,?,?,?,?)",
+                (sequence, kind, _hex(0xE1), rounds["released"], previous, event),
+            )
+            previous = event
+        connection.execute(
+            "INSERT INTO rejections VALUES (?,?,?)",
+            (rounds["aborted"], _hex(4), "enrollment-expired"),
+        )
+        connection.execute(
+            "INSERT INTO releases VALUES (?,?,?,?,?)",
+            (
+                _hex(0xD0),
+                _hex(0xD1),
+                rounds["released"],
+                canonical({"certificate": "synthetic"}),
+                canonical({"shares": [1, 2]}),
+            ),
+        )
+        connection.execute(
+            "INSERT INTO outbox VALUES (?,'published',?)",
+            (_hex(0xD1), canonical({"publication": "synthetic"})),
+        )
+        connection.execute(
+            "INSERT INTO rotations VALUES (?,?,?)",
+            (0, canonical({"rotation": "synthetic"}), canonical({"handover": "synthetic"})),
+        )
         connection.commit()
     finally:
         connection.close()

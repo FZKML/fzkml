@@ -5,10 +5,12 @@ Audience: one named person outside the four implementation sessions, working on 
 clean machine from this guide alone. One auditor is not an audit, and nothing in
 this guide is a security review (#107).
 
-Status: the receipt (OS-13, #201) is not on `main` yet. The export bundle command
-(OS-24, #212) is, but no protocol run produces its input yet, so step 4 builds the
-bundle from the synthetic stand-in round `ci/fixtures/export-round-pilot-a1-synthetic-v1`
-(made-up values, not a receipt-v1 document). Steps marked `pending` below name the issue that adds their command;
+Status: the round receipt and `fzkml-verify receipt` (OS-13, #201) are on `main`;
+steps 2 and 3 run the multi-process demo to produce a receipt when the operator has
+not handed one over. The export bundle command (OS-24, #212) is on `main`, but no
+protocol run produces its input yet, so step 4 builds the bundle from the synthetic
+stand-in round `ci/fixtures/export-round-pilot-a1-synthetic-v1` (made-up values, not
+a receipt-v1 document). Steps marked `pending` below name the issue that adds their command;
 `tests/test_auditor_guide.py` fails as soon as a pending command appears on `main`
 so that this guide is switched to `available` and re-checked, never left stale.
 Steps marked `available` run on `main` today and are executed verbatim by that test.
@@ -18,9 +20,9 @@ Steps marked `available` run on `main` today and are executed verbatim by that t
 | Input | Source | Who supplies it |
 | --- | --- | --- |
 | Source revision | a commit of `FZKML/fzkml` recorded in the walkthrough record | the operator |
-| Round receipt `<release_id>.json` | `scripts/demo-multiprocess` output (OS-13) | the operator (DEC-9 decides whether the auditor may receive it) |
+| Round receipt `<release_id>.json` (also copied to `receipt.json`) | `scripts/demo-multiprocess` output (OS-13) | the operator (DEC-9 decides whether the auditor may receive it); step 2 can produce one locally |
 | Trust anchors `anchors.json` | authority, issuer and recipient verifying keys of the run | the operator |
-| Export bundle directory `out/` | `scripts/export-evidence` output (OS-24); until OS-13, built in step 4 from the synthetic stand-in round | the operator, handed over; there is no approved retrieval location |
+| Export bundle directory `out/` | `scripts/export-evidence` output (OS-24); until the exporter reads a protocol run's receipt, built in step 4 from the synthetic stand-in round | the operator, handed over; there is no approved retrieval location |
 
 Trust anchors come from the operator. A verifier that accepts a receipt shows that
 the receipt is consistent with those anchors, not that the anchors are the right ones.
@@ -48,24 +50,34 @@ is claimed.
 
 ### 2. Verify the round receipt
 
-<!-- auditor-step: pending OS-13 (#201) -->
+<!-- auditor-step: available -->
 ```bash
+./scripts/demo-multiprocess "$AUDIT_DIR/demo" > "$AUDIT_DIR/demo.log"
+cp "$AUDIT_DIR/demo/receipt.json" "$AUDIT_DIR/demo/anchors.json" "$AUDIT_DIR/"
 cargo build --release --locked -p fzkml-core --bin fzkml-verify
 target/release/fzkml-verify receipt "$AUDIT_DIR/receipt.json" --trust "$AUDIT_DIR/anchors.json"
 ```
 
-Expected output: exit 0 and a line reporting sum 36, denominator 4, model 9.
+The first two lines run one synthetic multi-process round (one host, one user; no
+independence is claimed) and copy its receipt and trust anchors. With a receipt and
+`anchors.json` handed over by the operator, skip them and place those files in
+`$AUDIT_DIR`. Expected output: exit 0 and one JSON line with `"accepted":true`,
+`weighted_sum` 36, `denominator` 4 and `model` 9, plus the release, run and profile
+identifiers.
 
 ### 3. See the receipt check reject one mutation
 
-<!-- auditor-step: pending OS-13 (#201) -->
+<!-- auditor-step: available -->
 ```bash
-target/release/fzkml-verify receipt "$AUDIT_DIR/receipt-mutated.json" --trust "$AUDIT_DIR/anchors.json"
-target/release/fzkml-verify receipt "$AUDIT_DIR/receipt.json" --trust "$AUDIT_DIR/absent-anchors.json"
+python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); r["released"]["model"] += 1; json.dump(r, open(sys.argv[2], "w"))' "$AUDIT_DIR/receipt.json" "$AUDIT_DIR/receipt-mutated.json"
+target/release/fzkml-verify receipt "$AUDIT_DIR/receipt-mutated.json" --trust "$AUDIT_DIR/anchors.json"; test $? -eq 3
+target/release/fzkml-verify receipt "$AUDIT_DIR/receipt.json" --trust "$AUDIT_DIR/absent-anchors.json"; test $? -eq 2
 ```
 
-Expected output: the mutated receipt (one byte of a signature or of the model
-changed) exits 3 with a registry code; the missing trust anchor exits 2.
+Expected output: the receipt with its released model changed from 9 to 10 exits 3
+with `{"accepted":false,"code":"release-certificate-mismatch"}`; the missing trust
+anchor file exits 2 (`input-io` and the usage text). Each `test` turns the expected
+exit code into exit 0.
 
 ### 4. Verify the export bundle and see it reject a substituted file
 
