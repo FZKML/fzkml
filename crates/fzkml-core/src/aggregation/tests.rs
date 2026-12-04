@@ -7,9 +7,9 @@ use ed25519_dalek::SigningKey;
 use rand::{RngCore, rngs::OsRng};
 use std::{path::PathBuf, sync::Arc, time::Instant};
 
-struct Directory(PathBuf);
+pub(super) struct Directory(pub(super) PathBuf);
 impl Directory {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let mut id = [0u8; 16];
         OsRng.fill_bytes(&mut id);
         let path =
@@ -17,7 +17,7 @@ impl Directory {
         std::fs::create_dir(&path).unwrap();
         Self(path)
     }
-    fn db(&self) -> PathBuf {
+    pub(super) fn db(&self) -> PathBuf {
         self.0.join("ledger.sqlite")
     }
 }
@@ -27,17 +27,17 @@ impl Drop for Directory {
     }
 }
 
-struct Fixture {
-    context: Context,
-    parameters: Arc<Parameters>,
-    authority: SigningKey,
-    issuer: SigningKey,
-    clients: Vec<Client>,
-    recipients: Vec<Recipient>,
-    recipient_keys: Vec<SigningKey>,
+pub(super) struct Fixture {
+    pub(super) context: Context,
+    pub(super) parameters: Arc<Parameters>,
+    pub(super) authority: SigningKey,
+    pub(super) issuer: SigningKey,
+    pub(super) clients: Vec<Client>,
+    pub(super) recipients: Vec<Recipient>,
+    pub(super) recipient_keys: Vec<SigningKey>,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let authority = SigningKey::generate(&mut OsRng);
         let issuer = SigningKey::generate(&mut OsRng);
         let recipient_keys: Vec<_> = (0..3).map(|_| SigningKey::generate(&mut OsRng)).collect();
@@ -89,7 +89,7 @@ impl Fixture {
             recipient_keys,
         }
     }
-    fn ledger(&self, path: &std::path::Path) -> Ledger {
+    pub(super) fn ledger(&self, path: &std::path::Path) -> Ledger {
         Ledger::open(
             path,
             self.authority.clone(),
@@ -98,7 +98,7 @@ impl Fixture {
         )
         .unwrap()
     }
-    fn contribution(&self, index: usize) -> (Contribution, [Packet; 3]) {
+    pub(super) fn contribution(&self, index: usize) -> (Contribution, [Packet; 3]) {
         let values = [(16, 16), (-8, -16), (24, 8)];
         self.clients[index]
             .contribute(
@@ -108,7 +108,7 @@ impl Fixture {
             )
             .unwrap()
     }
-    fn deliver(&mut self, c: &Contribution, packets: [Packet; 3]) -> Vec<Availability> {
+    pub(super) fn deliver(&mut self, c: &Contribution, packets: [Packet; 3]) -> Vec<Availability> {
         packets
             .into_iter()
             .enumerate()
@@ -175,7 +175,9 @@ fn actual_proof_bound_three_client_aggregate_and_adversaries() {
             .is_err()
     );
     ledger.admit(&f.context, &f.parameters, &c0, &acks).unwrap();
-    assert!(ledger.admit(&f.context, &f.parameters, &c0, &acks).is_err());
+    // Exact redelivery is acknowledged without a second row (OS-12 (#200)).
+    ledger.admit(&f.context, &f.parameters, &c0, &acks).unwrap();
+    assert_eq!(ledger.accepted_count(&f.context).unwrap(), 1);
     assert!(ledger.freeze(&f.context).is_err());
     for i in 1..3 {
         let (c, packets) = f.contribution(i);
@@ -306,14 +308,16 @@ fn concurrent_admission_and_abort_accounting() {
             })
         })
         .collect();
+    // Idempotent admission (OS-12 (#200)): every exact retry is acknowledged, one row.
     assert_eq!(
         joins
             .into_iter()
             .filter_map(|join| join.join().ok())
             .filter(|x| *x)
             .count(),
-        1
+        4
     );
+    assert_eq!(ledger.accepted_count(&f.context).unwrap(), 1);
     ledger.abort(&f.context, [4; 32]).unwrap();
     assert!(ledger.observation(&f.context).unwrap().is_none());
     // Same session/round cannot be reinterpreted with changed weight/roster metadata.

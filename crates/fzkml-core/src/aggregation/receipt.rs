@@ -1,0 +1,189 @@
+//! Release receipt export and independent re-check (OS-13 (#201)); schema
+//! `specs/run/receipt-v1.json`. The receipt is internal: it carries the coordinator view
+//! (accepted contributions, permit and the aggregate shares used at release). It never
+//! carries a private packet, witness or recipient-held share opening beyond what the
+//! coordinator already received.
+use super::crypto::VerifyingParameters;
+use super::durable::{
+    LedgerRead, ReleaseCertificate, Released, RotationRecord, decode_sum, verify_authority_chain,
+};
+use super::roles::{accepted_root, reconstruct, verify_signature};
+use super::{AggregateShare, Context, Contribution, Id, Permit, Result, ensure};
+use crate::ContractError;
+use serde::{Deserialize, Serialize};
+
+pub const RECEIPT_VERSION: &str = "fzkml-receipt-v1";
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Receipt {
+    pub version: String,
+    pub certificate: ReleaseCertificate,
+    pub released: Released,
+    pub context: Context,
+    pub accepted: Vec<Contribution>,
+    pub permit: Permit,
+    pub shares: Vec<AggregateShare>,
+    /// Hex of the compressed Groth16 verifying key.
+    pub verifying_key: String,
+    /// Every authority hand-over from the ledger's first key (OS-17).
+    pub authority_chain: Vec<RotationRecord>,
+}
+
+/// What the verifier trusts, delivered out of band (`anchors.json`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrustAnchors {
+    pub version: String,
+    /// The authority key the ledger was created with.
+    pub authority: [u8; 32],
+    pub issuer: [u8; 32],
+    pub proof_key: Id,
+    pub relation_id: Id,
+    pub profile: String,
+    pub key_epoch: u32,
+    /// Issuer keys that were retired by manifest (OS-17); credentials they signed fail.
+    #[serde(default)]
+    pub retired_issuers: Vec<[u8; 32]>,
+}
+
+pub fn hex(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        out.push(DIGITS[usize::from(b >> 4)] as char);
+        out.push(DIGITS[usize::from(b & 15)] as char);
+    }
+    out
+}
+pub fn unhex(text: &str) -> Result<Vec<u8>> {
+    ensure(text.len() % 2 == 0 && text.len() <= 131_072, "hex-encoding")?;
+    (0..text.len())
+        .step_by(2)
+        .map(|i| {
+            u8::from_str_radix(text.get(i..i + 2).unwrap_or("zz"), 16)
+                .map_err(|_| ContractError("hex-encoding"))
+        })
+        .collect()
+}
+
+/// Build the receipt for one released context from any ledger handle.
+pub fn export_receipt(
+    ledger: &impl LedgerRead,
+    context: Id,
+    verifying: &VerifyingParameters,
+) -> Result<Receipt> {
+    let round = ledger
+        .round(context)?
+        .ok_or(ContractError("unknown-round"))?;
+    let released = round.result.ok_or(ContractError("release-not-committed"))?;
+    let release = ledger
+        .release_for(context)?
+        .ok_or(ContractError("release-certificate-missing"))?;
+    Ok(Receipt {
+        version: RECEIPT_VERSION.into(),
+        certificate: release.certificate,
+        released,
+        context: round.context,
+        accepted: ledger.accepted_contributions(context)?,
+        permit: round
+            .permit
+            .ok_or(ContractError("release-permit-missing"))?,
+        shares: release.shares,
+        verifying_key: hex(&verifying.to_bytes()?),
+        authority_chain: ledger.rotations()?,
+    })
+}
+
+/// Fresh-process recheck. Returns the release id on acceptance; a registry code otherwise.
+pub fn verify_receipt(receipt: &Receipt, anchors: &TrustAnchors) -> Result<Id> {
+    ensure(
+        receipt.version == super::receipt::RECEIPT_VERSION && anchors.version == "fzkml-anchors-v1",
+        "receipt-version",
+    )?;
+    let verifying = VerifyingParameters::from_bytes(&unhex(&receipt.verifying_key)?)?;
+    ensure(
+        verifying.key_id == anchors.proof_key && receipt.context.proof_key == anchors.proof_key,
+        "wrong-verifying-key",
+    )?;
+    let context = &receipt.context;
+    context.validate()?;
+    ensure(
+        context.issuer == anchors.issuer && !anchors.retired_issuers.contains(&context.issuer),
+        "untrusted-issuer",
+    )?;
+    let authority = verify_authority_chain(anchors.authority, &receipt.authority_chain)?;
+    let certificate = &receipt.certificate;
+    ensure(
+        context.authority == certificate.authority,
+        "untrusted-round-authority",
+    )?;
+    // The signing key must be the anchor or appear in the verified hand-over chain.
+    ensure(
+        certificate.authority == anchors.authority
+            || receipt
+                .authority_chain
+                .iter()
+                .any(|r| r.new == certificate.authority),
+        "untrusted-round-authority",
+    )?;
+    let _ = authority;
+    certificate.verify(certificate.authority)?;
+    let chain_ids = receipt
+        .authority_chain
+        .iter()
+        .map(RotationRecord::id)
+        .collect::<Result<Vec<_>>>()?;
+    ensure(
+        certificate.rotations.iter().all(|r| chain_ids.contains(r)),
+        "authority-rotation-chain",
+    )?;
+    ensure(
+        certificate.relation_id == anchors.relation_id
+            && certificate.profile == anchors.profile
+            && certificate.key_epoch == anchors.key_epoch,
+        "release-certificate-binding",
+    )?;
+    certificate.matches(context, &receipt.released)?;
+    // Each contribution: credential, lineage, signature and genuine proof.
+    for c in &receipt.accepted {
+        c.credential.verify(context)?;
+        ensure(
+            c.context == context.id()?
+                && c.weight == context.weights[context.index(c.credential.serial)?]
+                && c.child_state == c.child(context)?,
+            "contribution-lineage-weight",
+        )?;
+        verify_signature(c.credential.public_key, c.body()?, &c.signature)?;
+        ensure(
+            verifying.verify(context, c)?,
+            "invalid-private-transition-proof",
+        )?;
+    }
+    let root = accepted_root(context, &receipt.accepted)?;
+    receipt.permit.verify(context)?;
+    ensure(
+        root == receipt.permit.accepted_root && root == certificate.accepted_root,
+        "released-accepted-set",
+    )?;
+    ensure(
+        receipt.shares.len() >= 3 - context.max_unavailable_recipients as usize
+            && receipt.shares.len() <= 3,
+        "threshold-unavailable",
+    )?;
+    for share in &receipt.shares {
+        share.verify(context, &receipt.permit, &receipt.accepted)?;
+    }
+    let (sum, denominator, model) = decode_sum(context, reconstruct(&receipt.shares)?)?;
+    let mut child = context.parent.clone();
+    child.model = model;
+    child.sequence += 1;
+    ensure(
+        receipt.released.weighted_sum == sum
+            && receipt.released.denominator == denominator
+            && receipt.released.model == model
+            && receipt.released.child == child,
+        "release-decision-substitution",
+    )?;
+    Ok(certificate.release_id)
+}

@@ -4,12 +4,27 @@ mod crypto;
 mod demo;
 mod durable;
 pub use demo::{DemoReport, demo};
+#[cfg(test)]
+mod durable_tests;
+mod receipt;
+mod recipient_store;
 mod roles;
 #[cfg(test)]
 mod tests;
-pub use crypto::{Parameters, Witness, local_update};
-pub use durable::{Ledger, Observation, Released};
-pub use roles::{AggregateShare, Availability, Client, Credential, Permit, Recipient};
+mod wire;
+pub use crypto::{Parameters, VerifyingParameters, Witness, local_update};
+pub use durable::{
+    CERTIFICATE_VERSION, Event, LEDGER_SCHEMA, Ledger, LedgerRead, LedgerView, Observation,
+    OutboxRecord, Publication, ReleaseBinding, ReleaseCertificate, ReleaseRecord, Released,
+    RotationRecord, RoundRecord, RunRecord, Submission, fault_point, verify_authority_chain,
+    verify_event_chain,
+};
+pub use receipt::{
+    RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, hex, unhex, verify_receipt,
+};
+pub use recipient_store::DurableRecipient;
+pub use roles::{AggregateShare, Availability, Client, Credential, Packet, Permit, Recipient};
+pub use wire::SealedPacket;
 
 use crate::ContractError;
 use serde::{Deserialize, Serialize};
