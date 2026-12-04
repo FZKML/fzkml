@@ -190,6 +190,68 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
     })
 }
 
+/// Operator setup for round 2 of a chain (OS-29 (#217)) in a new directory: the same
+/// role keys, Groth16 parameters, credentials, genesis and trust anchors; a fresh
+/// session; a context whose parent is `parent` (the previous round's released child)
+/// at round `parent.sequence`; enrollments for the new session; and a manifest signed
+/// by the same authority. One run per round: the ledger refuses a parent that is not
+/// its head (`stale-parent`) when the run starts.
+pub fn next_round_setup(from: &Setup, dir: &Path, parent: &State) -> Result<Setup> {
+    for sub in ["", "keys", "credentials", "enrollments"] {
+        std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
+    }
+    let copy = |name: &Path| {
+        // std::fs::copy keeps the 0600 mode of private files.
+        std::fs::copy(from.0.join(name), dir.join(name))
+            .map(|_| ())
+            .map_err(|_| ContractError("setup-write"))
+    };
+    let keys = std::fs::read_dir(from.0.join("keys")).map_err(|_| ContractError("setup-read"))?;
+    for entry in keys.flatten() {
+        copy(&Path::new("keys").join(entry.file_name()))?;
+    }
+    for name in [
+        "parameters.bin",
+        "verifying-key.bin",
+        "genesis.json",
+        "anchors.json",
+    ] {
+        copy(Path::new(name))?;
+    }
+    for i in 1..=3 {
+        copy(Path::new(&format!("credentials/client-{i}.json")))?;
+    }
+    let mut manifest = from.manifest()?;
+    let mut session = [0u8; 32];
+    rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut session);
+    manifest.session = session;
+    manifest.context.session = session;
+    manifest.context.round = parent.sequence;
+    manifest.context.parent = parent.clone();
+    manifest.sign(&from.key("authority")?)?;
+    manifest.check()?;
+    std::fs::write(dir.join("manifest.json"), manifest.encode()?)
+        .map_err(|_| ContractError("setup-write"))?;
+    let issuer = from.key("issuer")?;
+    for i in 1..=3 {
+        let credential = from.credential(i)?;
+        let enrollment = Enrollment::issue(
+            &issuer,
+            "client",
+            credential.public_key,
+            session,
+            now().saturating_sub(60),
+            manifest.enrollment_validity_seconds,
+        )?;
+        std::fs::write(
+            dir.join(format!("enrollments/client-{i}.json")),
+            json(&enrollment)?,
+        )
+        .map_err(|_| ContractError("setup-write"))?;
+    }
+    Ok(Setup(dir.into()))
+}
+
 fn role_name(role: &str) -> &'static str {
     match role {
         "authority" => "authority",

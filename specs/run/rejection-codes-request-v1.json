@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "purpose": "Run-level rejection codes requested from S01 for specs/rejection-codes-v1.json (OS-02 (#191) is its single editor). Delete each entry once it appears in the registry; the test api::tests::every_code_in_run_schema_is_in_rejection_registry accepts either file.",
-  "requested_by": "S03 (OS-10 #198, OS-11 #199, OS-12 #200, OS-15 #203)",
+  "requested_by": "S03 (OS-10 #198, OS-11 #199, OS-12 #200, OS-15 #203, OS-29 #217)",
   "codes": [
     {
       "code": "authentication-failed",
@@ -229,7 +229,31 @@
     },
     {
       "code": "synthetic-reference-mismatch",
-      "meaning": "Demo self-check: released model differs from the synthetic reference 36/4 -> 9."
+      "meaning": "Demo self-check: released model differs from the synthetic reference 36/4 -> 9 (round 2 of a chain: 40/4 -> 10)."
+    },
+    {
+      "code": "receipt-chain-order",
+      "meaning": "Receipt 2's round and child sequence do not directly follow receipt 1's (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
+      "code": "receipt-chain-parent",
+      "meaning": "Receipt 2's parent state is not receipt 1's released child (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
+      "code": "receipt-chain-predecessor",
+      "meaning": "Receipt 2's release certificate does not name release certificate 1 as its predecessor (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
+      "code": "unsupported-rounds",
+      "meaning": "Demo option: rounds is 1, or 2 with variant A (OS-29: no claim beyond two rounds)."
+    },
+    {
+      "code": "chain-head-mismatch",
+      "meaning": "Demo self-check: between or after rounds the ledger head, status or round-2 parent is not the previous round's released child (OS-29)."
+    },
+    {
+      "code": "chain-rejected",
+      "meaning": "Demo self-check: the verifier rejected the genuine two-receipt chain (OS-29)."
     },
     {
       "code": "variant-b-disclosed",
