@@ -506,15 +506,9 @@ fn durable_recipient_restart_after_ack_resends_same_ack() {
     assert_eq!(stored_packets(&store(&c, 1)), 1);
     c.kill("recipient-1");
     respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
-    // The restarted process replayed the stored packet: the same packet gets the
-    // identical ack and no second row; a different body for the serial is refused.
-    let again = peer
-        .open(&c, "recipient-1")
-        .unwrap()
-        .call(&peer.packet(0))
-        .unwrap();
-    assert_eq!(again, first);
     assert_eq!(stored_packets(&store(&c, 1)), 1);
+    // First a different body for the same serial: only a process that reloaded the
+    // stored packet can refuse it (an empty store would accept and ack it).
     let other = Peer::new(&c, 1);
     assert_ne!(
         other.contribution.body().unwrap(),
@@ -529,6 +523,14 @@ fn durable_recipient_restart_after_ack_resends_same_ack() {
             .0,
         "recipient-equivocation"
     );
+    assert_eq!(stored_packets(&store(&c, 1)), 1);
+    // Then the original packet: served from the store with the identical ack, no new row.
+    let again = peer
+        .open(&c, "recipient-1")
+        .unwrap()
+        .call(&peer.packet(0))
+        .unwrap();
+    assert_eq!(again, first);
     assert_eq!(stored_packets(&store(&c, 1)), 1);
 }
 
@@ -841,6 +843,72 @@ fn authority_with_checkpoint_refuses_rolled_back_ledger() {
     let view = LedgerView::open(&c.ledger).unwrap();
     assert_eq!(view.writer_epoch().unwrap(), old_epoch);
     assert!(view.releases().unwrap().is_empty());
+}
+
+/// `fzkml-run restore` while the authority still runs: restore fences the running
+/// writer before it moves the ledger aside, so the authority's next write is refused
+/// with `stale-writer-fenced` and nothing is written, unseen, to the moved-aside file.
+#[test]
+fn restore_fences_a_running_authority() {
+    let (root, mut c) = cluster("restore-fence");
+    let backup = root.0.join("backup.sqlite");
+    let checkpoint = root.0.join("checkpoint.json");
+    let setup = c.setup.0.clone();
+    // Checkpoint and backup while no authority runs (`checkpoint` opens the writer).
+    let (code, out) = cli(&[
+        "checkpoint".as_ref(),
+        "--setup".as_ref(),
+        setup.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--out".as_ref(),
+        checkpoint.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = cli(&[
+        "backup".as_ref(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--out".as_ref(),
+        backup.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    c.spawn("authority", &[], &[]).unwrap();
+    c.wait_socket("authority").unwrap();
+    assert_eq!(c.operator("status").unwrap()["phase"], "open");
+    let (code, out) = cli(&[
+        "restore".as_ref(),
+        "--setup".as_ref(),
+        setup.as_os_str(),
+        "--backup".as_ref(),
+        backup.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--checkpoint".as_ref(),
+        checkpoint.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let report: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
+    assert_eq!(report["previous_writer_fenced"], true, "{out}");
+    assert!(report["fence_refused"].is_null(), "{out}");
+    // The running authority holds the moved-aside file; its next write is refused.
+    assert_eq!(c.operator("cancel").unwrap_err().0, "stale-writer-fenced");
+    let aside = std::fs::read_dir(c.ledger.parent().unwrap())
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| p.to_string_lossy().contains("replaced-"))
+        .expect("replaced ledger kept aside");
+    for path in [&aside, &c.ledger] {
+        let view = LedgerView::open(path).unwrap();
+        assert_eq!(
+            view.round(context_id(&c)).unwrap().unwrap().phase,
+            "open",
+            "{}",
+            path.display()
+        );
+        assert!(!event_kinds(path).iter().any(|k| k == "round-aborted"));
+    }
 }
 
 /// S6: a durable recipient restarted on an older copy of its store (missing packets it

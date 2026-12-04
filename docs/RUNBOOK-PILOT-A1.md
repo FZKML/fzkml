@@ -201,7 +201,13 @@ terminal (`next_action` says so); start a new run from the current head.
 ## 8. Backup, checkpoint, restore
 
 Stop the authority first (section 1): `checkpoint` and `restore` open the ledger
-as writer and would fence a running authority.
+as writer and would fence a running authority. `restore` fences only after the
+backup reconciles with the checkpoint, so a refused restore leaves a running
+authority alone. Its output adds `previous_writer_fenced` (the replaced ledger was
+opened once as writer before it was moved aside, so an authority still running on
+it gets `stale-writer-fenced` instead of writing, unseen, to the moved-aside file)
+and `fence_refused` (the code, when the replaced ledger could not be opened as this
+authority's writer, for example because it is damaged).
 
 ```bash
 fzkml-run checkpoint --setup setup --ledger authority/ledger.sqlite --out checkpoint.json
