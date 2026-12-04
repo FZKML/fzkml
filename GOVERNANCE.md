@@ -54,3 +54,23 @@ status, known limitations, provenance/terms review, archive contents, contact
 readiness, independent approvals, and citation version/date. Do not release while
 mandatory review or reporting-channel verification remains pending. Announce
 scientific results only to the extent supported by linked evidence.
+
+## Pilot readiness and operating-system coordination
+
+No multi-institution trial or scale claim starts until the maintainer signs
+`governance/pilot-readiness-v1.json` (#213). The checklist names participating
+institutions and their signed authorization, data rights and release audience, an
+independent reviewer and the reviewed commit, the registered profile ID, the
+threat model copied from the profile file, the incident owner and contact, four
+separately measured cost rows (client, recipient, verifier, proof generation),
+a rollback plan, and separate training-client and recipient rosters with their
+operators. `uv run --locked python scripts/check_governance.py --pilot-readiness
+governance/pilot-readiness-v1.json` fails while any entry is empty or TBD, when a
+recipient is identified with a training client, or when a multi-institution
+recipient is operated by a client or coordinator operator. A complete checklist is
+an administrative record, not a security or privacy finding.
+
+The runtime-scope decision is ADR-003 (`docs/ADR-003-RUNTIME-SCOPE.md`, DEC-4).
+`governance/os-epic-v1.json` lists every operating-system issue with one stage,
+entry condition, exit test and owner; `scripts/check_os_epic.py` checks it offline
+and, given an issue export, that every `[OS-nn]` issue appears exactly once.

@@ -11,12 +11,20 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 # fzkml-run proves with Groth16 in every test; run in release by validate-aggregation.
 cargo test --workspace --locked --exclude fzkml-run
-uv run --locked ruff check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
-uv run --locked ruff format --check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
-MYPYPATH=bindings/python uv run --locked mypy src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
+uv run --locked ruff check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
+uv run --locked ruff format --check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
+MYPYPATH=bindings/python uv run --locked mypy src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
 uv run --locked python scripts/check_governance.py
 uv run --locked python scripts/check_citation.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_governance.py -v
+uv run --locked python scripts/check_os_epic.py
+uv run --locked python scripts/check_promotion.py specs/models promotions
+uv run --locked python scripts/check_auditor_guide.py
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_epic.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_promotion.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_publication.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
@@ -48,6 +56,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_mode
 
 cargo build --release --locked -p fzkml-assurance -p fzkml-core --bin fzkml-assurance --bin fzkml-contract
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_assurance.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_auditor_guide.py -v
 
 if ! git cat-file -e 8eeb3ed371f7dd34df1fb02731c74c741cf3a393^{commit} 2>/dev/null; then
   git fetch --no-tags --depth=2 origin 8eeb3ed371f7dd34df1fb02731c74c741cf3a393

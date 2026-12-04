@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "metric": "held-out-squared-error",
+  "direction": "lower-is-better",
+  "bound": "1/2",
+  "declared_at": "2026-12-04T09:00:00Z",
+  "declared_by": "synthetic approver"
+}

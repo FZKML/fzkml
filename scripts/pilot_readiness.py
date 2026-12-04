@@ -1,0 +1,171 @@
+"""Pilot-readiness checklist validator (OS-25, #213).
+
+A complete checklist is an administrative record, not a security or privacy finding.
+The validator fails while any entry is empty or says TBD, so the checked-in
+template fails until the maintainer completes and signs it.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+OPERATOR_RULE = (
+    "Local synthetic round: roles may be co-located on one host and no independence is "
+    "claimed. Any multi-institution run: three distinct operators, none of which operates "
+    "a training client or the coordinator. A recipient is always a separate role with its "
+    "own key and is never identified with a training client."
+)
+COST_ROWS = ("client", "recipient", "verifier", "proof_generation")
+COST_FIELDS = {"wall_seconds", "peak_rss_bytes", "repetitions", "record"}
+KINDS = {"local-synthetic", "multi-institution"}
+PLACEHOLDER = re.compile(r"^\s*(tbd|todo|tba|n/?a|\?+|unknown|pending|-)\s*$", re.IGNORECASE)
+FIELDS = {
+    "version",
+    "id",
+    "kind",
+    "operator_rule",
+    "institutions",
+    "data",
+    "review",
+    "profile",
+    "threat_model",
+    "incident",
+    "resource_baseline",
+    "rollback_plan",
+    "operators",
+    "coordinator",
+    "training_clients",
+    "recipients",
+    "signature",
+}
+
+
+class ReadinessError(ValueError):
+    pass
+
+
+def require(ok: bool, message: str) -> None:
+    if not ok:
+        raise ReadinessError(message)
+
+
+def walk(value: Any, path: str = "$") -> None:
+    """Every leaf must be present, non-empty and not a placeholder."""
+    if isinstance(value, dict):
+        require(bool(value), "pilot-readiness-entry-empty-or-tbd: " + path)
+        for key, item in value.items():
+            walk(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        require(bool(value), "pilot-readiness-entry-empty-or-tbd: " + path)
+        for index, item in enumerate(value):
+            walk(item, f"{path}[{index}]")
+    elif isinstance(value, str):
+        require(
+            bool(value.strip()) and not PLACEHOLDER.match(value),
+            "pilot-readiness-entry-empty-or-tbd: " + path,
+        )
+    else:
+        require(
+            value is not None and not isinstance(value, bool) and isinstance(value, int | float),
+            "pilot-readiness-entry-empty-or-tbd: " + path,
+        )
+
+
+def registered_profiles(root: Path) -> set[str]:
+    registry = json.loads((root / "specifications/protocol-v1.json").read_text(encoding="utf-8"))
+    return {profile["id"] for profile in registry["profiles"]}
+
+
+def check_costs(baseline: Any) -> None:
+    require(
+        isinstance(baseline, dict) and set(baseline) == set(COST_ROWS),
+        "scale-claim-without-separate-cost-rows",
+    )
+    for row in COST_ROWS:
+        record = baseline[row]
+        require(
+            isinstance(record, dict) and set(record) == COST_FIELDS,
+            "scale-claim-without-separate-cost-rows: " + row,
+        )
+        require(
+            type(record["repetitions"]) is int and record["repetitions"] >= 3,
+            "cost-row-needs-three-repetitions: " + row,
+        )
+        for field in ("wall_seconds", "peak_rss_bytes"):
+            require(
+                isinstance(record[field], int | float)
+                and not isinstance(record[field], bool)
+                and record[field] > 0,
+                f"cost-row-not-measured: {row}.{field}",
+            )
+
+
+def check_roles(record: dict[str, Any]) -> None:
+    operators = {op["id"] for op in record["operators"]}
+    clients = record["training_clients"]
+    recipients = record["recipients"]
+    coordinator = record["coordinator"]["operator"]
+    for role in [*clients, *recipients, record["coordinator"]]:
+        require(role["operator"] in operators, "role-operator-not-listed: " + role["operator"])
+    client_ids = {c["id"] for c in clients}
+    client_keys = {c["key"] for c in clients}
+    recipient_keys = [r["key"] for r in recipients]
+    for recipient in recipients:
+        require(
+            recipient["id"] not in client_ids and recipient["key"] not in client_keys,
+            "recipient-listed-as-training-client: " + recipient["id"],
+        )
+    require(len(set(recipient_keys)) == len(recipient_keys), "recipient-key-shared")
+    require(len(recipients) == 3, "pilot-a1-requires-three-recipients")
+    if record["kind"] == "multi-institution":
+        recipient_ops = [r["operator"] for r in recipients]
+        client_ops = {c["operator"] for c in clients}
+        require(
+            len(set(recipient_ops)) == 3 and not set(recipient_ops) & (client_ops | {coordinator}),
+            "multi-institution-recipient-operated-by-client-or-coordinator-operator",
+        )
+
+
+def check_threat_model(record: dict[str, Any], root: Path) -> None:
+    source = record["threat_model"]["source"]
+    relative = Path(source)
+    require(not relative.is_absolute() and ".." not in relative.parts, "threat-model-source-path")
+    path = root / relative
+    require(path.is_file(), "threat-model-source-missing: " + source)
+    profile = json.loads(path.read_text(encoding="utf-8"))
+    # OS-01 (#190) profile file, e.g. specs/profiles/pilot-a1.json. Field request to S01:
+    # it carries one `threat_model` sentence that this checklist copies verbatim.
+    require(
+        profile.get("registry_profile") == record["profile"]["id"],
+        "threat-model-source-profile-differs",
+    )
+    require(
+        record["threat_model"]["statement"] == profile.get("threat_model"),
+        "threat-model-not-copied-from-profile",
+    )
+
+
+def validate_pilot_readiness(record: Any, root: Path) -> dict[str, Any]:
+    require(isinstance(record, dict) and set(record) == FIELDS, "pilot-readiness-fields")
+    require(
+        record["version"] == 1 and record["id"] == "pilot-readiness-v1", "pilot-readiness-version"
+    )
+    walk(record)
+    require(record["kind"] in KINDS, "pilot-readiness-kind")
+    require(record["operator_rule"] == OPERATOR_RULE, "operator-rule-not-quoted-verbatim")
+    require(
+        record["profile"]["id"] in registered_profiles(root),
+        "unregistered-profile-id: " + str(record["profile"]["id"]),
+    )
+    check_costs(record["resource_baseline"])
+    check_roles(record)
+    check_threat_model(record, root)
+    return {
+        "pilot_readiness": "complete",
+        "kind": record["kind"],
+        "profile": record["profile"]["id"],
+        "recipients": len(record["recipients"]),
+    }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "model_id": "pilot-a1-scalar",
+  "dimensions": 1,
+  "model": 8,
+  "encoding": "dense-rne-offset80-v1",
+  "optimizer": "sgd-rne-v1",
+  "local_steps": 1,
+  "value_kind": "full-state",
+  "momentum": null,
+  "error_feedback": null,
+  "source": "declared genesis of the synthetic protected-aggregation demo: State::new(8) in crates/fzkml-core/src/aggregation/demo.rs"
+}

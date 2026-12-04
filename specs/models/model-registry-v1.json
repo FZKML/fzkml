@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "model-registry-v1",
+  "status": "proposed",
+  "digest_rule": "initialization_digest = 'sha256:' + SHA-256 of the canonical JSON (sorted keys, separators ',' and ':') of the declared initial-state file",
+  "optimizers": [
+    {
+      "id": "sgd-rne-v1",
+      "description": "one local SGD step with round-to-nearest-even fixed16 arithmetic",
+      "source": "crates/fzkml-core/src/aggregation/mod.rs (State.optimizer)"
+    }
+  ],
+  "models": [
+    {
+      "model_id": "pilot-a1-scalar",
+      "version": "1",
+      "optimizer": "sgd-rne-v1",
+      "initial_state": "initial-state-pilot-a1.json",
+      "initialization_digest": "sha256:2032195e4fd6af299f5ecae91fae0276d8fea2684146f311728ef57a11d2e170"
+    }
+  ],
+  "binding": {
+    "status": "signed-manifest-deviation",
+    "deviation": "Until Context/State v2 (OS-27, #215) the model ID, model version, optimizer ID and initialization digest travel in the signed run manifest (OS-10, #198), outside the proved context. State.initialization stays the constant [2; 32] and State.version is the state-schema version, not a model version.",
+    "field_request": "OS-27 (#215): State.initialization becomes initialization_digest; add State.model_version (and the model ID) inside the proved context, under a new relation ID and key epoch."
+  },
+  "limitations": [
+    "One optimizer is supported.",
+    "A registry entry identifies a declared initial state; it does not show the model is good or safe."
+  ]
+}

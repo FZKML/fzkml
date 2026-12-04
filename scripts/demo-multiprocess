@@ -14,6 +14,7 @@ target/release/fzkml-run demo --out "$out" --fault K4 --with-backup-restore \
 target/release/fzkml-run check-logs --sockets "$out/run"
 release_id="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release_id"])' "$out/demo-report.json")"
 receipt="$out/$release_id.json"
+cp "$receipt" "$out/receipt.json"
 echo "receipt: $receipt"
 echo "re-check: target/release/fzkml-verify receipt $receipt --trust $out/anchors.json"
 target/release/fzkml-verify receipt "$receipt" --trust "$out/anchors.json"

@@ -1,0 +1,514 @@
+{
+  "version": 1,
+  "id": "os-epic-v1",
+  "written_against": "3ee01dd3972cb64d42e02a248655d9e7db48d968",
+  "charter": {
+    "decision": "DEC-4",
+    "status": "undecided",
+    "adr": "docs/ADR-003-RUNTIME-SCOPE.md",
+    "blocked_stages": [
+      3,
+      4,
+      5
+    ]
+  },
+  "stages": {
+    "1": {
+      "name": "decisions, repairs and design notes",
+      "exit": "ADR-003 recorded, CI repairs on main, design notes merged"
+    },
+    "2": {
+      "name": "one synthetic multi-process round",
+      "exit": "OS-13 round passes on main and the hosted lane retains demo-report.json"
+    },
+    "3": {
+      "name": "versioned protocol change and publication control",
+      "exit": "Context/State v2 merged; round policy on main as proposed"
+    },
+    "4": {
+      "name": "deployment and recovery",
+      "exit": "recipient restart, backup/restore, key custody, chain and auditor walkthrough pass"
+    },
+    "5": {
+      "name": "pilot readiness",
+      "exit": "pilot-readiness checklist signed by the maintainer"
+    }
+  },
+  "decisions": [
+    {
+      "id": "DEC-1",
+      "subject": "pilot profile and its privacy label",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-2",
+      "subject": "reviewer for workflow changes (GOVERNANCE.md:40-41)",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-3",
+      "subject": "DCO sign-off and landing of session-branch content (#148 cell, local commit c5b4fff8)",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-4",
+      "subject": "charter: is a federated-run runtime repository scope (ADR-003)",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-5",
+      "subject": "key custody, checkpoint holder and incident owner",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-6",
+      "subject": "recipient operators",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-7",
+      "subject": "Context/State v2 and which relation digest is the identifier",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-8",
+      "subject": "new dependency for client-to-recipient packet encryption",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-9",
+      "subject": "release audience and receipt contents",
+      "owner": "repository maintainer",
+      "status": "open"
+    },
+    {
+      "id": "DEC-10",
+      "subject": "independent reviewer, approver and outside auditor",
+      "owner": "repository maintainer",
+      "status": "open"
+    }
+  ],
+  "items": [
+    {
+      "plan_id": "OS-01",
+      "issue": 190,
+      "stage": 1,
+      "owner": "S01 with maintainer sign-off",
+      "entry": "DEC-1 asked of the maintainer",
+      "exit": "pilot profile protected-aggregation-v1-candidate ratified; mismatched profiles rejected",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-02",
+      "issue": 191,
+      "stage": 2,
+      "owner": "S01",
+      "entry": "OS-01 (#190) on main",
+      "exit": "contribution envelope v1 and cross-process verifier with stable rejection codes on main",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-03",
+      "issue": 192,
+      "stage": 2,
+      "owner": "S01",
+      "entry": "OS-01 (#190) on main",
+      "exit": "parameters persisted; keys resolved by relation and epoch",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-05",
+      "issue": 193,
+      "stage": 3,
+      "owner": "S02 (schema, digests); S01 (Rust field change inside OS-27)",
+      "entry": "snapshot/preprocessing/consent schema on main (stage 2 part)",
+      "exit": "digests bound in the round state through OS-27 (#215)",
+      "stage_source": "issue body",
+      "note": "schema part is stage 2; the issue closes with the stage-3 Rust binding",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-06",
+      "issue": 194,
+      "stage": 3,
+      "owner": "S02 (specification, accountant, replay export); S03 (durable.rs table)",
+      "entry": "specification on main (stage 1-2 part, input to OS-12)",
+      "exit": "one release identity across ledger, observer and export",
+      "stage_source": "issue body",
+      "note": "specification part is stage 1-2; the issue closes with the stage-3 bridge",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-07",
+      "issue": 195,
+      "stage": 1,
+      "owner": "S02 (definition); S01 for the v2 field",
+      "entry": "issue body is empty; maintainer to confirm",
+      "exit": "continuation rule after an aborted disclosure reservation written; supersedes field requested from OS-27 (#215)",
+      "stage_source": "assigned by s05: the issue body is empty; its supersedes field is absorbed by OS-27 (#215)",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-08",
+      "issue": 196,
+      "stage": 4,
+      "owner": "maintainer (policy text); S02 (schema, exercise)",
+      "entry": "stage 3 exit",
+      "exit": "pilot data policy v0.1 on main with retention and deletion exercise",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-09",
+      "issue": 197,
+      "stage": 3,
+      "owner": "S02",
+      "entry": "pinned S02 revisions identified",
+      "exit": "S02 privacy and data references on main",
+      "stage_source": "issue body",
+      "note": "issue states stage 1 -> 3; it closes at stage 3",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-10",
+      "issue": 198,
+      "stage": 2,
+      "owner": "S03; reviewer maintainer",
+      "entry": "stage 1 exit",
+      "exit": "operator run API, CLI and run event schema on main",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-11",
+      "issue": 199,
+      "stage": 2,
+      "owner": "S03; cryptographic reviewer under #107 (DEC-10)",
+      "entry": "OS-10 (#198)",
+      "exit": "pilot-a1 roles run as separate authenticated processes",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-12",
+      "issue": 200,
+      "stage": 2,
+      "owner": "S03",
+      "entry": "OS-06 (#194) specification",
+      "exit": "round committed once: release table, outbox, writer fencing, restart trace",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-13",
+      "issue": 201,
+      "stage": 2,
+      "owner": "S03; S01 owns fzkml-verify",
+      "entry": "OS-02 (#191), OS-10 (#198), OS-11 (#199), OS-12 (#200)",
+      "exit": "multi-process synthetic round with genuine proofs and receipt verified by fzkml-verify receipt",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-14",
+      "issue": 202,
+      "stage": 4,
+      "owner": "S03",
+      "entry": "stage 3 exit",
+      "exit": "durable recipient share storage and recipient restart",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-15",
+      "issue": 203,
+      "stage": 4,
+      "owner": "S03",
+      "entry": "stage 3 exit",
+      "exit": "backup and restore with release reconciliation and rollback detection",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-16",
+      "issue": 204,
+      "stage": 4,
+      "owner": "S03; second operator named by maintainer",
+      "entry": "stage 3 exit",
+      "exit": "operator runbook validated by a second operator",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-17",
+      "issue": 205,
+      "stage": 4,
+      "owner": "S03; decision owner maintainer",
+      "entry": "stage 3 exit",
+      "exit": "role signing-key custody, rotation and revocation",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-18",
+      "issue": 206,
+      "stage": 1,
+      "owner": "S04",
+      "entry": "none",
+      "exit": "protocol-invariants profile reported without blocking main",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-19",
+      "issue": 207,
+      "stage": 1,
+      "owner": "S04 with maintainer sign-off",
+      "entry": "none",
+      "exit": "DCO check accepts repaired merge commits; Dependabot rule recorded",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-20",
+      "issue": 208,
+      "stage": 1,
+      "owner": "S04",
+      "entry": "none",
+      "exit": "six red Dependabot PRs triaged; update procedure documented",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-21",
+      "issue": 209,
+      "stage": 1,
+      "owner": "S04",
+      "entry": "none",
+      "exit": "session-branch inventory with land-or-retire decisions",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-22",
+      "issue": 210,
+      "stage": 1,
+      "owner": "S04 (S03 owns check_research.py)",
+      "entry": "none",
+      "exit": "generated research snapshots self-identifying and drift fails validation",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-23",
+      "issue": 211,
+      "stage": 1,
+      "owner": "S04",
+      "entry": "none",
+      "exit": "protected reports and weekly lanes reach a terminal state",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-24",
+      "issue": 212,
+      "stage": 3,
+      "owner": "S04",
+      "entry": "OS-32 (#219) policy as proposed; OS-13 (#201) receipt",
+      "exit": "accepted-round evidence bundle exported with digest-bound approval",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-25",
+      "issue": 213,
+      "stage": 5,
+      "owner": "maintainer (S04/S05 drafts)",
+      "entry": "stage 4 exit (checklist and validator prepared in stage 4)",
+      "exit": "pilot-readiness checklist signed by the maintainer",
+      "stage_source": "issue body",
+      "note": "checklist file and validator prepared in stage 4",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-26",
+      "issue": 214,
+      "stage": 1,
+      "owner": "maintainer; planning session drafts",
+      "entry": "DEC-4 asked of the maintainer",
+      "exit": "ADR-003 merged, epic open, check_os_epic.py passes on an issue export",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-27",
+      "issue": 215,
+      "stage": 3,
+      "owner": "S01 (single editor); S02 and S03 send field requests",
+      "entry": "DEC-7; OS-02 (#191) vectors frozen on v1; design note (stage 1)",
+      "exit": "one PR holds v2 spec, code, vectors and registry pin",
+      "stage_source": "issue body",
+      "note": "design note is stage 1; the versioned change is stage 3",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-28",
+      "issue": 216,
+      "stage": 2,
+      "owner": "S01 with S03; reviewer under #107",
+      "entry": "DEC-8; OS-01 (#190) merged",
+      "exit": "sealed-packet tests pass and an OS-11 (#199) round delivers packets across processes",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-29",
+      "issue": 217,
+      "stage": 4,
+      "owner": "S03 (script, receipt chain); S01 tests on its files",
+      "entry": "OS-13 (#201) passes on main; OS-27 (#215) merged",
+      "exit": "two-round chain verifies and all five mutations are rejected",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-30",
+      "issue": null,
+      "stage": 4,
+      "owner": "S04",
+      "entry": "OS-13 (#201) on main",
+      "exit": "client, recipient, verifier and proof-generation costs measured separately over three repetitions",
+      "stage_source": "issue body",
+      "note": "not filed as an issue",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-31",
+      "issue": 218,
+      "stage": 2,
+      "owner": "S04",
+      "entry": "OS-13 (#201) script on main; workflow reviewer named (DEC-2)",
+      "exit": "one run on refs/heads/main retains demo-report.json and a seeded verifier mutation fails the job",
+      "stage_source": "issue body",
+      "blocked": false
+    },
+    {
+      "plan_id": "OS-32",
+      "issue": 219,
+      "stage": 3,
+      "owner": "S04 with S02",
+      "entry": "observer table and receipt schema on main; DEC-9 recorded",
+      "exit": "policy on main as proposed; publish refused; local export passes",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-33",
+      "issue": 220,
+      "stage": 4,
+      "owner": "S01 with S02",
+      "entry": "OS-27 (#215) design note; #148 cell on main",
+      "exit": "registry on main (stage 3); one synthetic promotion record validates and its negatives fail",
+      "stage_source": "issue body",
+      "note": "registry and field request are stage 3; the issue closes with promotion at stage 4",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-34",
+      "issue": 221,
+      "stage": 4,
+      "owner": "S04 (guide); S03 reviews the receipt section; auditor named by maintainer",
+      "entry": "one receipt and one bundle produced on main at a recorded revision",
+      "exit": "signed walkthrough record exists and the guide test passes",
+      "stage_source": "issue body",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-35",
+      "issue": null,
+      "stage": 4,
+      "owner": "S04",
+      "entry": "OS-13 (#201) on main",
+      "exit": "packaging and upgrade checklist on #41 and #25",
+      "stage_source": "issue body",
+      "note": "not filed as an issue; checklist comment on #41 and #25",
+      "blocked": true
+    },
+    {
+      "plan_id": "OS-36",
+      "issue": null,
+      "stage": 4,
+      "owner": "S03 with maintainer",
+      "entry": "DEC-5 incident owner",
+      "exit": "incident route: contact, severity classes and runbook sections",
+      "stage_source": "issue body",
+      "note": "not filed as an issue",
+      "blocked": true
+    }
+  ],
+  "extensions": [
+    {
+      "plan_id": "S02-E1",
+      "parent": null,
+      "stage": 1,
+      "owner": "S02",
+      "subject": "pilot-a1 observer visibility table specs/privacy/observer-views-pilot-a1-v1.json (part b: canary absence from role logs)",
+      "stage_source": "assigned by s05 from dependency order (input to OS-01 and OS-32)"
+    },
+    {
+      "plan_id": "S02-E5",
+      "parent": 195,
+      "stage": 3,
+      "owner": "S02 -> S01",
+      "subject": "supersedes field, absorbed by OS-27 (#215)",
+      "stage_source": "assigned by s05: lands with OS-27"
+    },
+    {
+      "plan_id": "S02-E6",
+      "parent": 196,
+      "stage": 4,
+      "owner": "S02",
+      "subject": "consent and data-policy references consumed by OS-08 (#196)",
+      "stage_source": "assigned by s05: lands with OS-08"
+    },
+    {
+      "plan_id": "S04-E1",
+      "parent": 149,
+      "stage": 1,
+      "owner": "S04",
+      "subject": "gate inventory row for the multi-process job, reported absent until OS-31 (#218) lands",
+      "stage_source": "assigned by s05 from dependency order"
+    },
+    {
+      "plan_id": "S04-E2",
+      "parent": null,
+      "stage": 1,
+      "owner": "S04",
+      "subject": "corrected docs/REPRODUCE.md consumed by OS-34 (#221)",
+      "stage_source": "assigned by s05 from dependency order"
+    },
+    {
+      "plan_id": "S04-E3",
+      "parent": 209,
+      "stage": 1,
+      "owner": "S04",
+      "subject": "session-branch content inventory input to OS-21 (#209)",
+      "stage_source": "assigned by s05: lands with OS-21"
+    }
+  ],
+  "limitations": [
+    "The epic tracks issues, not whether a capability reached main; a green branch is not such evidence.",
+    "Stages marked blocked wait on DEC-4; stage 2 is useful under either answer."
+  ]
+}

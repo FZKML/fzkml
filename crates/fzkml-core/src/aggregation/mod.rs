@@ -1,5 +1,7 @@
 //! Research-only Pedersen VSS + private local-transition proof + durable authority.
 //! Fixed three clients, three recipients, threshold two. No deployment audit or DP.
+#[cfg(test)]
+mod chain_tests;
 mod crypto;
 mod demo;
 mod durable;
