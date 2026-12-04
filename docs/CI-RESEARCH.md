@@ -46,6 +46,27 @@ reference-only model trials, whose local `reports/models` manifest is not in the
 uploaded `research/` tree. Do not claim a retained model proof/performance bundle
 from that step. Public report publication is a distinct protected workflow.
 
+Approved public reports (`reports.yml`) start with an unprotected, read-only
+`preflight` job (OS-23, #211): `python -m fzkml_ci.publication preflight` checks
+the checked-in `ci/publication-policy.json` and exits 1 with
+`publication-policy-human-review-pending` while `human_approval` is null, or with
+`publication-producer-or-schema-drift` / `publication-policy-approval-drift`
+when an approval no longer matches. The environment-gated `publish` job
+`needs: preflight`, so the `public-reports` environment is requested only when
+an approval exists and no run waits for a deployment review that cannot
+authorize anything. Until a policy approver is named (DEC-10), every main push
+therefore ends with a failed `preflight` and a skipped `publish`: an expected,
+named red, not a regression.
+
+The weekly lane (`language.yml/weekly`) fails for the same underlying reason.
+Its `Validate bounded public artifact tree` step rejects the proof results the
+run produced because they carry no publication approval; `verify-artifacts` now
+prints the specific code (`research gate failed: publication-review-pending`)
+instead of a generic message. This is confirmed by a unit test on the same
+artifact shape; the hosted confirmation is the first weekly run after this
+change. The weekly run of 2026-11-30 (46458551274) failed at that step under the
+old generic message.
+
 Each run uploads an initial operational journal before execution. Journals are
 atomically persisted with fsync after each transition. Raw command stdout is
 discarded; failure emits a bounded profile/repetition reproducer. Always-running

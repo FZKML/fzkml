@@ -363,7 +363,12 @@ def main() -> int:
                 )
             else:
                 print("Local genuine proof executed; publication remains pending review.")
-    except (Invalid, OSError, ValueError, KeyError, TypeError):
+    except Invalid as error:
+        # Name the bounded code (for example publication-review-pending) so a red
+        # lane says why; codes are fixed identifiers, never record contents.
+        print(f"research gate failed: {error}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, KeyError, TypeError):
         print(
             "research gate failed: unavailable backend, invalid record or execution",
             file=sys.stderr,
