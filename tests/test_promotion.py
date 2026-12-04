@@ -116,6 +116,39 @@ class PromotionTests(unittest.TestCase):
                 with self.assertRaisesRegex(PromotionError, code):
                     admit_manifest(dict(manifest, **{field: value}), registry, self.specs)
 
+    def test_evaluation_registry_is_checked_and_disjoint(self) -> None:
+        self.assertEqual(self.check()["evaluation_models"], 1)
+        path = self.specs / "evaluation-models-v1.json"
+        evaluation = self.read(path)
+        evaluation["models"][0]["initialization_digest"] = "sha256:" + "0" * 64
+        self.write(path, evaluation)
+        with self.assertRaisesRegex(PromotionError, "initialization-digest-differs"):
+            self.check()
+        registry = self.read(self.specs / "model-registry-v1.json")
+        duplicate = dict(
+            evaluation, optimizers=registry["optimizers"], models=[registry["models"][0]]
+        )
+        self.write(path, duplicate)
+        with self.assertRaisesRegex(PromotionError, "registry-duplicate-model-version"):
+            self.check()
+        evaluation = json.loads((ROOT / "specs/models/evaluation-models-v1.json").read_text())
+        evaluation["models"][0]["optimizer"] = "adam-v1"
+        self.write(path, evaluation)
+        with self.assertRaisesRegex(PromotionError, "unregistered-optimizer-id: adam-v1"):
+            self.check()
+
+    def test_evaluation_model_is_not_admitted_by_the_run_manifest(self) -> None:
+        registry = self.read(self.specs / "model-registry-v1.json")
+        model = self.read(self.specs / "evaluation-models-v1.json")["models"][0]
+        manifest = {
+            "model_id": model["model_id"],
+            "model_version": model["version"],
+            "optimizer": model["optimizer"],
+            "initialization_digest": model["initialization_digest"],
+        }
+        with self.assertRaisesRegex(PromotionError, "manifest-unregistered-model-version"):
+            admit_manifest(manifest, registry, self.specs)
+
     def test_promotion_without_utility_record_rejected(self) -> None:
         (self.promotions / "utility/synthetic-round-1.json").unlink()
         with self.assertRaisesRegex(PromotionError, "without-utility-record"):
