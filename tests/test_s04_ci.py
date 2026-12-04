@@ -14,7 +14,9 @@ from unittest.mock import patch
 
 import yaml
 
-from fzkml_ci.publication import authorize, policy_digest
+from fzkml_ci import research as research_cli
+from fzkml_ci.publication import authorize, policy_digest, preflight
+from fzkml_ci.publication import main as publication_main
 from fzkml_ci.report import render, write_report
 from fzkml_ci.research import initialize, profile, reconcile, run, write
 from fzkml_ci.s04 import DIGESTS, artifact_tree, journal, proof_receipt, summary, verify_required
@@ -290,6 +292,127 @@ class WorkflowTierTests(unittest.TestCase):
             upload = job["steps"][-1]
             self.assertEqual(upload["if"], "always() && steps.public.outcome == 'success'")
             self.assertEqual(job["steps"][-2]["run"], "./scripts/research verify-artifacts")
+
+
+def synthetic_policy(root: Path) -> dict[str, Any]:
+    """Approved-looking synthetic policy over files under ``root``; no real approval."""
+    (root / "producer.py").write_text("# Synthetic preflight fixture only\n")
+    (root / "schema.json").write_text("{}\n")
+
+    def checksum(name: str) -> str:
+        return "sha256:" + hashlib.sha256((root / name).read_bytes()).hexdigest()
+
+    policy: dict[str, Any] = {
+        "version": 1,
+        "id": "s04-public-synthetic-v1",
+        "status": "approved",
+        "scope": "Synthetic preflight fixture; no real human approval represented.",
+        "producer_files": {"producer.py": checksum("producer.py")},
+        "schemas": {"schema.json": checksum("schema.json")},
+        "allowed_scenarios": ["tiny-proof"],
+        "allowed_outcomes": ["successful"],
+        "limitations": ["Unit fixture"],
+        "human_approval": None,
+    }
+    policy["human_approval"] = {
+        "reviewer": "synthetic-test-approver",
+        "date": "2026-12-04",
+        "scope": "Unit test fixture only",
+        "policy_digest": policy_digest(policy),
+        "evidence_url": "https://github.com/FZKML/fzkml/pull/0",
+    }
+    return policy
+
+
+class PreflightTests(unittest.TestCase):
+    """OS-23 (#211): reports.yml decides before requesting the protected environment."""
+
+    def test_preflight_fails_when_human_approval_null(self) -> None:
+        with self.assertRaisesRegex(Invalid, "^publication-policy-human-review-pending$"):
+            preflight()
+        with patch("sys.stderr") as stderr:
+            self.assertEqual(publication_main(["preflight"]), 1)
+        written = "".join(call.args[0] for call in stderr.write.call_args_list)
+        self.assertIn("publication-policy-human-review-pending", written)
+        with tempfile.TemporaryDirectory() as temporary:
+            policy = synthetic_policy(Path(temporary))
+            preflight(policy, Path(temporary))
+            policy["status"] = "proposed"
+            with self.assertRaisesRegex(Invalid, "human-review-pending"):
+                preflight(policy, Path(temporary))
+
+    def test_preflight_fails_on_policy_digest_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            policy = synthetic_policy(root)
+            (root / "producer.py").write_text("# changed after approval\n")
+            with self.assertRaisesRegex(Invalid, "publication-producer-or-schema-drift"):
+                preflight(policy, root)
+            policy = synthetic_policy(root)
+            policy["scope"] = "Widened after approval"
+            with self.assertRaisesRegex(Invalid, "publication-policy-approval-drift"):
+                preflight(policy, root)
+
+    def test_checked_in_policy_digests_are_current(self) -> None:
+        # The proposal is unapproved, but its producer digests must not silently drift.
+        policy = load(ROOT / "ci/publication-policy.json")
+        from fzkml_ci.publication import check_allowlists
+
+        check_allowlists(policy, ROOT)
+
+    def test_publish_job_requires_preflight(self) -> None:
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/reports.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        jobs = workflow["jobs"]
+        self.assertEqual(set(jobs), {"preflight", "publish"})
+        self.assertEqual(jobs["publish"]["needs"], "preflight")
+        self.assertEqual(jobs["publish"]["environment"], "public-reports")
+        self.assertEqual(jobs["preflight"]["if"], jobs["publish"]["if"])
+        self.assertEqual(
+            jobs["preflight"]["steps"][-1]["run"],
+            "PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight",
+        )
+
+    def test_preflight_never_reads_environment_secrets(self) -> None:
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/reports.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        job = workflow["jobs"]["preflight"]
+        self.assertEqual(job["permissions"], {"contents": "read"})
+        self.assertNotIn("environment", job)
+        self.assertNotIn("env", job)
+        self.assertNotIn("secrets.", json.dumps(job))
+        self.assertNotIn("${{", json.dumps(job["steps"]))
+        # The decision depends on checked-in files only, not on workflow context.
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(Invalid, "human-review-pending"):
+                preflight()
+
+    def test_verify_artifacts_names_publication_review_code(self) -> None:
+        # The weekly lane's public-tree failure: unapproved proof results in research/.
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            initialize("weekly-proof", directory / "journal.json")
+            with patch("fzkml_ci.research.proof_results"):
+                (directory / "rep-0-proof-results.json").write_text(
+                    json.dumps({"results": [{"publication_review": {"approved": False}}]})
+                )
+                with (
+                    patch(
+                        "sys.argv",
+                        [
+                            "research",
+                            "verify-artifacts",
+                            "--output",
+                            str(directory / "journal.json"),
+                        ],
+                    ),
+                    patch("sys.stderr") as stderr,
+                ):
+                    self.assertEqual(research_cli.main(), 1)
+            written = "".join(call.args[0] for call in stderr.write.call_args_list)
+            self.assertIn("research gate failed: publication-review-pending", written)
 
 
 class PublicationTests(unittest.TestCase):

@@ -305,6 +305,34 @@ def generator() -> dict[str, str]:
     }
 
 
+def snapshot_distance(revision: str) -> int | None:
+    """Commits between the pinned input snapshot and ``revision``; None if not a descendant."""
+    if not re.fullmatch("[a-f0-9]{40}", revision):
+        return None
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", SNAPSHOT, revision],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if ancestor.returncode != 0:
+        return None
+    return int(
+        subprocess.check_output(
+            ["git", "rev-list", "--count", f"{SNAPSHOT}..{revision}"], cwd=ROOT, text=True
+        ).strip()
+    )
+
+
+def distance_text(behind: int | None, reference: str) -> str:
+    if behind is None:
+        return (
+            f"Input snapshot `{SNAPSHOT[:12]}` is not an ancestor of {reference}; "
+            "distance unknown (history rewritten, shallow or uncommitted)."
+        )
+    return f"Input snapshot `{SNAPSHOT[:12]}` is {behind} commits behind {reference}."
+
+
 def build() -> dict[str, Any]:
     claims = rows()
     pending = [
@@ -321,6 +349,8 @@ def build() -> dict[str, Any]:
         "version": "claim-evidence-report-1.0.0",
         "report_snapshot_commit": SNAPSHOT,
         "generator": generator(),
+        # The snapshot stays pinned deliberately; its age is stated, not hidden (OS-22).
+        "snapshot_commits_behind_generator": None,
         "metadata_only": True,
         "private_manuscript_included": False,
         "canonical_book_modified": False,
@@ -363,6 +393,7 @@ def build() -> dict[str, Any]:
             "Private manuscript text/URLs and unapproved measurements are excluded.",
         ],
     }
+    report["snapshot_commits_behind_generator"] = snapshot_distance(report["generator"]["commit"])
     public_tree(report)
     return report
 
@@ -389,6 +420,10 @@ def markdown(report: dict[str, Any]) -> str:
         "# Claim evidence metadata preview",
         "",
         f"Input snapshot: `{SNAPSHOT}`. Generator: `{report['generator']['commit']}`.",
+        distance_text(
+            report["snapshot_commits_behind_generator"],
+            f"generator commit `{report['generator']['commit'][:12]}`",
+        ),
         "Historical metadata only; authored status is not a new execution or independent review.",
         "Private manuscript text and URLs are excluded. No canonical book is edited.",
         "",
@@ -544,6 +579,9 @@ def generate(output: Path, check: bool = False) -> None:
             require(path.read_text() == text, "noncanonical-claim-report")
         else:
             path.write_text(text)
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    # The checkout moves with every commit, so this line is printed, not written to report.md.
+    print(distance_text(snapshot_distance(head), f"the checkout `{head[:12]}`"))
     print(
         f"Claim report:23 claims; {len(report['awaiting_execution_evidence'])} await execution; "
         f"{len(report['awaiting_independent_review'])} awaiting independent review."

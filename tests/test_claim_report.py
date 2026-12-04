@@ -38,6 +38,25 @@ class ClaimReportTests(unittest.TestCase):
             else:
                 self.assertEqual(row["tested_commits"], [])
 
+    def test_portal_states_snapshot_distance(self) -> None:
+        # OS-22 (#210): the pinned snapshot is deliberate; its age is stated in report.md.
+        value = cr.build()
+        behind = value["snapshot_commits_behind_generator"]
+        text = cr.markdown(value)
+        if behind is None:
+            self.assertIn("distance unknown", text)
+        else:
+            self.assertGreater(behind, 0)
+            self.assertIn(f"is {behind} commits behind generator commit", text)
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        self.assertEqual(cr.snapshot_distance(cr.SNAPSHOT), 0)
+        self.assertIsNone(cr.snapshot_distance("uncommitted"))
+        distance = cr.snapshot_distance(head)
+        if distance is not None:
+            self.assertGreaterEqual(distance, behind or 0)
+        self.assertIn("not an ancestor", cr.distance_text(None, "the checkout"))
+        self.assertIn("is 3 commits behind the checkout", cr.distance_text(3, "the checkout"))
+
     def test_historical_head_checkout_and_named_test_artifacts(self) -> None:
         trace = cr.read("claims/traceability-v1.json")
         for e in trace["evidence"]:

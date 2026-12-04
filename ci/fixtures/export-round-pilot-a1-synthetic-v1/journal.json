@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC fixture for the OS-24 (#212) round exporter. Made-up values, not produced by a protocol run, not signed and not a receipt-v1 document (specs/run/receipt-v1.json is not on main).",
+  "events": [
+    {
+      "seq": 1,
+      "event": "round-opened"
+    },
+    {
+      "seq": 2,
+      "event": "contributions-frozen"
+    },
+    {
+      "seq": 3,
+      "event": "aggregate-released",
+      "release_id": "edbcaf520303e4b082d476b25ad46b12202e7adf83fe07ba5f1e57b2e288bc5f"
+    },
+    {
+      "seq": 4,
+      "event": "round-accepted",
+      "release_id": "edbcaf520303e4b082d476b25ad46b12202e7adf83fe07ba5f1e57b2e288bc5f"
+    }
+  ]
+}
