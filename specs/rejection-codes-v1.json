@@ -1,0 +1,619 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "fzkml-rejection-codes-v1",
+  "status": "research-draft",
+  "editor": "S01 is the single editor; run-level codes are added on request. Codes are stable strings and are never reused with another meaning.",
+  "verifier_exit_convention": {
+    "0": "accepted; stdout carries {\"accepted\":true,...}",
+    "2": "usage or input/output error; no verdict",
+    "3": "rejected; stdout carries {\"accepted\":false,\"code\":...} with a code from this registry",
+    "other": "defect"
+  },
+  "codes": [
+    {
+      "code": "canonical-json",
+      "scope": "encoding",
+      "description": "A value could not be encoded as canonical JSON."
+    },
+    {
+      "code": "point-encoding",
+      "scope": "encoding",
+      "description": "A curve point could not be serialized."
+    },
+    {
+      "code": "point-length",
+      "scope": "encoding",
+      "description": "A compressed point is not exactly 32 bytes."
+    },
+    {
+      "code": "point-subgroup-encoding",
+      "scope": "encoding",
+      "description": "A point is not a canonical prime-subgroup encoding."
+    },
+    {
+      "code": "scalar-encoding",
+      "scope": "encoding",
+      "description": "A scalar could not be serialized."
+    },
+    {
+      "code": "scalar-length",
+      "scope": "encoding",
+      "description": "A scalar is not exactly 32 bytes."
+    },
+    {
+      "code": "noncanonical-scalar",
+      "scope": "encoding",
+      "description": "A scalar encoding is not canonical."
+    },
+    {
+      "code": "proof-encoding",
+      "scope": "encoding",
+      "description": "A proof could not be serialized."
+    },
+    {
+      "code": "key-encoding",
+      "scope": "encoding",
+      "description": "A verifying key could not be serialized."
+    },
+    {
+      "code": "parameter-encoding",
+      "scope": "encoding",
+      "description": "Proving parameters could not be serialized."
+    },
+    {
+      "code": "signature-length",
+      "scope": "encoding",
+      "description": "A signature is not exactly 64 bytes."
+    },
+    {
+      "code": "signature-encoding",
+      "scope": "encoding",
+      "description": "A signature is not a valid Ed25519 encoding."
+    },
+    {
+      "code": "unsupported-profile",
+      "scope": "profile",
+      "description": "The context, credential, fixture or profile file does not match the pinned pilot profile, including role-key reuse (OS-01)."
+    },
+    {
+      "code": "unsupported-complete-state",
+      "scope": "context",
+      "description": "The parent or child state is outside the version-1 state profile."
+    },
+    {
+      "code": "unsupported-aggregation-model",
+      "scope": "context",
+      "description": "The context is outside the version-1 aggregation model."
+    },
+    {
+      "code": "canonical-roster",
+      "scope": "context",
+      "description": "Client serials are not strictly increasing."
+    },
+    {
+      "code": "recipient-identity-duplicates",
+      "scope": "context",
+      "description": "Two recipient keys in one context are equal."
+    },
+    {
+      "code": "uninvited-credential",
+      "scope": "credential",
+      "description": "The credential serial is not in the context roster."
+    },
+    {
+      "code": "credential-validity",
+      "scope": "credential",
+      "description": "A credential was requested with an invalid round window."
+    },
+    {
+      "code": "credential-expired",
+      "scope": "credential",
+      "description": "The round is outside the credential's validity window."
+    },
+    {
+      "code": "credential-key",
+      "scope": "credential",
+      "description": "A public key is not a valid Ed25519 key."
+    },
+    {
+      "code": "credential-secret-key",
+      "scope": "credential",
+      "description": "The client signing key does not match its credential."
+    },
+    {
+      "code": "authentication-failed",
+      "scope": "credential",
+      "description": "An Ed25519 signature does not verify."
+    },
+    {
+      "code": "unregistered-proof-key",
+      "scope": "proof",
+      "description": "The prover's key ID differs from the context's proof_key."
+    },
+    {
+      "code": "aggregation-research-setup",
+      "scope": "proof",
+      "description": "Local research parameter generation failed."
+    },
+    {
+      "code": "private-transition-proving",
+      "scope": "proof",
+      "description": "Proof generation failed."
+    },
+    {
+      "code": "proof-context",
+      "scope": "proof",
+      "description": "The proof was checked against a different context or proof key."
+    },
+    {
+      "code": "proof-length",
+      "scope": "proof",
+      "description": "A compressed Groth16 proof is not exactly 128 bytes."
+    },
+    {
+      "code": "proof-canonical-encoding",
+      "scope": "proof",
+      "description": "A proof is not a canonical compressed encoding."
+    },
+    {
+      "code": "private-transition-verification",
+      "scope": "proof",
+      "description": "The Groth16 verifier rejected its input."
+    },
+    {
+      "code": "invalid-private-transition-proof",
+      "scope": "proof",
+      "description": "The private local-transition proof does not verify."
+    },
+    {
+      "code": "local-input-range",
+      "scope": "proof",
+      "description": "A local input lies outside [-32, 32]."
+    },
+    {
+      "code": "local-output-range",
+      "scope": "proof",
+      "description": "A local update lies outside [-80, 80]."
+    },
+    {
+      "code": "unknown-proof-key",
+      "scope": "keys",
+      "description": "The verifier's key registry has no key for the requested key ID (OS-03)."
+    },
+    {
+      "code": "key-epoch-mismatch",
+      "scope": "keys",
+      "description": "The key's epoch or relation differs from the epoch or relation under which the round was opened (OS-03)."
+    },
+    {
+      "code": "revoked-proof-key",
+      "scope": "keys",
+      "description": "The key ID is marked revoked in the local key registry (OS-03)."
+    },
+    {
+      "code": "key-file-header",
+      "scope": "keys",
+      "description": "A key file has an unknown magic, version, kind or backend, or a header field is out of range (OS-03)."
+    },
+    {
+      "code": "key-file-encoding",
+      "scope": "keys",
+      "description": "A key file is truncated, has trailing bytes or a noncanonical key encoding (OS-03)."
+    },
+    {
+      "code": "key-file-digest",
+      "scope": "keys",
+      "description": "A key file's body does not hash to the key ID in its header (OS-03)."
+    },
+    {
+      "code": "key-file-permissions",
+      "scope": "keys",
+      "description": "A proving key file is readable or writable by group or others, is a symlink or has more than one link (OS-03)."
+    },
+    {
+      "code": "key-file-io",
+      "scope": "keys",
+      "description": "A key or registry file could not be read or written (OS-03)."
+    },
+    {
+      "code": "key-registry-encoding",
+      "scope": "keys",
+      "description": "The key registry file is malformed or does not match its schema (OS-03)."
+    },
+    {
+      "code": "key-registry-duplicate",
+      "scope": "keys",
+      "description": "The key registry lists one key ID twice, or two active keys for one relation and epoch (OS-03)."
+    },
+    {
+      "code": "envelope-encoding",
+      "scope": "envelope",
+      "description": "An envelope is not valid JSON in the version-1 field set (OS-02)."
+    },
+    {
+      "code": "envelope-version",
+      "scope": "envelope",
+      "description": "An envelope declares an unknown version (OS-02)."
+    },
+    {
+      "code": "envelope-oversized",
+      "scope": "envelope",
+      "description": "An envelope exceeds 65,536 bytes (OS-02)."
+    },
+    {
+      "code": "envelope-trailing-bytes",
+      "scope": "envelope",
+      "description": "Bytes follow the envelope's JSON value (OS-02)."
+    },
+    {
+      "code": "envelope-context-mismatch",
+      "scope": "envelope",
+      "description": "The envelope's context does not hash to the contribution's context ID (OS-02)."
+    },
+    {
+      "code": "stale-parent",
+      "scope": "contribution",
+      "description": "The contribution's parent state is not the expected parent."
+    },
+    {
+      "code": "contribution-lineage-weight",
+      "scope": "contribution",
+      "description": "Context ID, weight or child-state ID does not match the context."
+    },
+    {
+      "code": "contribution-size",
+      "scope": "contribution",
+      "description": "A contribution field has the wrong length."
+    },
+    {
+      "code": "recipient-index",
+      "scope": "recipient",
+      "description": "A recipient index is outside 1..3."
+    },
+    {
+      "code": "private-payload-routing",
+      "scope": "recipient",
+      "description": "A private packet is addressed to another recipient, context or contribution."
+    },
+    {
+      "code": "proved-payload-substitution",
+      "scope": "recipient",
+      "description": "A private share does not open the proved commitment."
+    },
+    {
+      "code": "recipient-equivocation",
+      "scope": "recipient",
+      "description": "A client sent two different contributions to one recipient."
+    },
+    {
+      "code": "recipient-accepted-set",
+      "scope": "recipient",
+      "description": "The permit's accepted root differs from the recipient's accepted set."
+    },
+    {
+      "code": "committed-payload-unavailable",
+      "scope": "recipient",
+      "description": "The recipient holds no payload for an accepted contribution."
+    },
+    {
+      "code": "recipient-payload-version",
+      "scope": "recipient",
+      "description": "The stored payload belongs to a different contribution body."
+    },
+    {
+      "code": "availability-scope",
+      "scope": "recipient",
+      "description": "An availability receipt is for another context, contribution or recipient."
+    },
+    {
+      "code": "release-permit-scope",
+      "scope": "release",
+      "description": "A release permit is for another context or accepted root."
+    },
+    {
+      "code": "aggregate-share-scope",
+      "scope": "release",
+      "description": "An aggregate share is for another permit."
+    },
+    {
+      "code": "aggregate-conservation",
+      "scope": "release",
+      "description": "An aggregate share does not open the weighted commitment sum."
+    },
+    {
+      "code": "accepted-set-incomplete",
+      "scope": "release",
+      "description": "The accepted set does not hold exactly three contributions."
+    },
+    {
+      "code": "accepted-set-order-weight-or-duplicate",
+      "scope": "release",
+      "description": "The accepted set is out of roster order, mis-weighted or duplicated."
+    },
+    {
+      "code": "threshold-unavailable",
+      "scope": "release",
+      "description": "Fewer than two or more than three aggregate shares were supplied."
+    },
+    {
+      "code": "duplicate-recipient",
+      "scope": "release",
+      "description": "Two aggregate shares come from the same recipient."
+    },
+    {
+      "code": "aggregate-integer",
+      "scope": "release",
+      "description": "The reconstructed aggregate is not a small integer."
+    },
+    {
+      "code": "aggregate-range-overflow",
+      "scope": "release",
+      "description": "The reconstructed aggregate is outside its declared range."
+    },
+    {
+      "code": "aggregate-rounding",
+      "scope": "release",
+      "description": "Rounding the released average failed."
+    },
+    {
+      "code": "durable-ledger-operation",
+      "scope": "ledger",
+      "description": "A SQLite ledger operation failed."
+    },
+    {
+      "code": "ledger-record-size",
+      "scope": "ledger",
+      "description": "A ledger record exceeds 65,536 bytes."
+    },
+    {
+      "code": "ledger-record-encoding",
+      "scope": "ledger",
+      "description": "A ledger record is not valid JSON of the expected type."
+    },
+    {
+      "code": "private-ledger-create",
+      "scope": "ledger",
+      "description": "The private ledger file could not be created."
+    },
+    {
+      "code": "private-ledger-metadata",
+      "scope": "ledger",
+      "description": "Ledger file metadata could not be read."
+    },
+    {
+      "code": "private-ledger-path",
+      "scope": "ledger",
+      "description": "The ledger path is not a regular, non-symlink file."
+    },
+    {
+      "code": "private-ledger-permissions",
+      "scope": "ledger",
+      "description": "The ledger file is group/other accessible or hard-linked."
+    },
+    {
+      "code": "wrong-ledger-authority-or-genesis",
+      "scope": "ledger",
+      "description": "The ledger was opened with another authority, issuer or genesis state."
+    },
+    {
+      "code": "untrusted-round-authority",
+      "scope": "ledger",
+      "description": "The context names another authority or issuer than the ledger."
+    },
+    {
+      "code": "session-round-equivocation",
+      "scope": "ledger",
+      "description": "Another context already holds this session sequence slot."
+    },
+    {
+      "code": "round-equivocation",
+      "scope": "ledger",
+      "description": "A different context was already stored under this round ID."
+    },
+    {
+      "code": "closed-or-stale-admission",
+      "scope": "ledger",
+      "description": "The round is not open for admission."
+    },
+    {
+      "code": "payload-availability-incomplete",
+      "scope": "ledger",
+      "description": "Fewer than three availability receipts were supplied."
+    },
+    {
+      "code": "availability-duplicate-order",
+      "scope": "ledger",
+      "description": "Availability receipts are duplicated or out of recipient order."
+    },
+    {
+      "code": "revoked-credential",
+      "scope": "ledger",
+      "description": "The credential serial is revoked."
+    },
+    {
+      "code": "round-already-frozen",
+      "scope": "ledger",
+      "description": "The round's accepted set was already frozen."
+    },
+    {
+      "code": "revocation-before-freeze",
+      "scope": "ledger",
+      "description": "A credential in the accepted set was revoked before freeze."
+    },
+    {
+      "code": "stale-frozen-parent",
+      "scope": "ledger",
+      "description": "The ledger head moved before freeze."
+    },
+    {
+      "code": "released-accepted-set",
+      "scope": "ledger",
+      "description": "The accepted set differs from the frozen set."
+    },
+    {
+      "code": "reserve-round-state",
+      "scope": "ledger",
+      "description": "The round is not in a state that can reserve disclosure."
+    },
+    {
+      "code": "stale-disclosure-parent",
+      "scope": "ledger",
+      "description": "The ledger head moved before reservation."
+    },
+    {
+      "code": "revocation-before-disclosure",
+      "scope": "ledger",
+      "description": "A credential was revoked before disclosure."
+    },
+    {
+      "code": "parent-already-authorized-other-disclosure",
+      "scope": "ledger",
+      "description": "Another round already reserved disclosure for this parent."
+    },
+    {
+      "code": "unreserved-or-aborted-observation",
+      "scope": "ledger",
+      "description": "A sum was observed for a round that is not reserved."
+    },
+    {
+      "code": "unreserved-reconstruction",
+      "scope": "ledger",
+      "description": "Reconstruction was attempted without the reserved permit."
+    },
+    {
+      "code": "release-decision-substitution",
+      "scope": "ledger",
+      "description": "A different release was recorded for an already released round."
+    },
+    {
+      "code": "immutable-abort-decision",
+      "scope": "ledger",
+      "description": "A release was attempted after the round was aborted."
+    },
+    {
+      "code": "immutable-release-decision",
+      "scope": "ledger",
+      "description": "An abort was attempted after the round was released."
+    },
+    {
+      "code": "stale-release-parent",
+      "scope": "ledger",
+      "description": "The ledger head moved before release."
+    },
+    {
+      "code": "unsupported-dropout-threshold",
+      "scope": "ledger",
+      "description": "The round's dropout configuration is outside the profile."
+    },
+    {
+      "code": "missing-observation",
+      "scope": "ledger",
+      "description": "No observation is recorded for the round."
+    },
+    {
+      "code": "synthetic-reference-mismatch",
+      "scope": "demo",
+      "description": "The demo result differs from the public reference."
+    },
+    {
+      "code": "duplicate-demo-release",
+      "scope": "demo",
+      "description": "The demo recorded more than one release."
+    },
+    {
+      "code": "private-database-path-required",
+      "scope": "demo",
+      "description": "The demo binary was started without a ledger path."
+    },
+    {
+      "code": "unexpected-argument",
+      "scope": "cli",
+      "description": "A command received an argument it does not accept."
+    },
+    {
+      "code": "data-binding-missing",
+      "scope": "data-binding",
+      "description": "A pilot-a1 round or receipt carries no data binding (OS-05)."
+    },
+    {
+      "code": "data-binding-mismatch",
+      "scope": "data-binding",
+      "description": "A data-binding digest differs from the value bound for the round (OS-05)."
+    },
+    {
+      "code": "unsalted-partition-digest",
+      "scope": "data-binding",
+      "description": "A public binding carries an unsalted partition digest (OS-05)."
+    },
+    {
+      "code": "consent-policy-version",
+      "scope": "data-policy",
+      "description": "A consent-policy document changed without a version bump (OS-08)."
+    },
+    {
+      "code": "retained-artifact-deletion",
+      "scope": "data-policy",
+      "description": "Deletion targeted an artifact the policy retains, such as a released observation (OS-08)."
+    },
+    {
+      "code": "release-identity-conflict",
+      "scope": "release-identity",
+      "description": "A second release ID was presented for a parent that already reserved disclosure (OS-06)."
+    },
+    {
+      "code": "unprotected-observation",
+      "scope": "release-identity",
+      "description": "An explicitly unprotected observation row blocks an accounted release (OS-06)."
+    },
+    {
+      "code": "data-binding-encoding",
+      "scope": "data-binding",
+      "description": "A data binding or its wrapper is malformed or off-schema (OS-05)."
+    },
+    {
+      "code": "consent-policy-schema",
+      "scope": "data-policy",
+      "description": "A consent-policy document does not match schemas/consent-policy-1.0.0.json (OS-08)."
+    },
+    {
+      "code": "consent-policy-duplicate-id",
+      "scope": "data-policy",
+      "description": "A consent-policy document lists one artifact or class ID twice (OS-08)."
+    },
+    {
+      "code": "consent-policy-unknown-retention-class",
+      "scope": "data-policy",
+      "description": "An inventoried artifact names an undefined retention class (OS-08)."
+    },
+    {
+      "code": "unknown-run-artifact",
+      "scope": "data-policy",
+      "description": "A run artifact is not in the policy inventory (OS-08)."
+    },
+    {
+      "code": "deletion-target-changed",
+      "scope": "data-policy",
+      "description": "A deletion target changed between planning and deletion (OS-08)."
+    },
+    {
+      "code": "deletion-incomplete",
+      "scope": "data-policy",
+      "description": "A deletion did not remove every planned target (OS-08)."
+    },
+    {
+      "code": "data-policy-report-schema",
+      "scope": "data-policy",
+      "description": "A data-policy exercise report does not match its schema (OS-08)."
+    },
+    {
+      "code": "no-release-successor-state",
+      "scope": "release-identity",
+      "description": "A no-release successor was requested for a round that is not aborted after reservation, or is already final (OS-07)."
+    },
+    {
+      "code": "unclassified-observation",
+      "scope": "release-identity",
+      "description": "An observation row's (observer, kind) pair has no #57 class (OS-06)."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+# Key files and key registry, version 1 (OS-03, #192)
+
+Status: research contract. Parameters come from a local randomized setup; the
+setup process saw the trapdoor and can forge proofs. Persisting the proving key
+does not change this. Who runs setup and who may hold its output is DEC-5 (open).
+Whether zero knowledge holds against the setup party is not claimed.
+
+## Header (one format for every key kind)
+
+All integers little-endian. No trailing bytes are accepted.
+
+| Field | Size | Rule |
+| --- | --- | --- |
+| magic | 8 | `FZKMLKEY` |
+| format version | 2 | `1` |
+| key kind | 1 | `1` Groth16 proving, `2` Groth16 verifying, `3` role-signing (reserved for OS-17, #205) |
+| backend ID | 1 + n | length, then ASCII; `groth16-bn254-arkworks-0.5` for this branch |
+| relation ID | 1 + 0/32 | length 32 for proof keys (`relation_id` of `specs/profiles/pilot-a1.json`); length 0 for role keys |
+| `key_epoch` | 4 | ≥ 1 |
+| key ID | 32 | SHA-256 of the compressed verifying key (same value in the proving and the verifying file) |
+| body length | 4 | bytes that follow |
+| body | n | arkworks compressed canonical encoding (`ProvingKey` or `VerifyingKey`) |
+
+A body is decoded with subgroup checks and re-encoded; any difference is
+`key-file-encoding`. A key ID that does not match the body is `key-file-digest`.
+An unknown magic, version, kind or backend is `key-file-header`; a backend bump
+(for example open PR #138, ark-bn254 0.6) therefore needs a new epoch.
+
+Proving-key files are created with mode 0600 and loaded only if they are regular
+files with one link and no group or other permission bits (the rule of
+`aggregation/durable.rs` for the private ledger); otherwise `key-file-permissions`.
+
+## Field names
+
+`proof_key` (the key ID, as already carried by `Context`) and `key_epoch` are the
+only names used for these values in the envelope (OS-02), the run manifest and
+`hello`.
+
+## Registry (`<keys dir>/registry.json`)
+
+```json
+{"schema_version": "1.0.0", "keys": [{
+  "key_id": "<hex>", "parameters_id": "<hex SHA-256 of compressed proving key>",
+  "relation_id": "<hex>", "key_epoch": 1, "status": "active | revoked",
+  "backend": "groth16-bn254-arkworks-0.5",
+  "verifying_key": "<file name>", "proving_key": "<file name> | null",
+  "setup_record": "<file name>", "setup_record_sha256": "<hex>"}]}
+```
+
+At most one active key per `(relation_id, key_epoch)`; key IDs are unique
+(`key-registry-duplicate`). Verifier-only copies set `proving_key` to `null`.
+The registry is replaced atomically (temporary file, sync, rename).
+
+Resolution by `(proof_key, relation_id, key_epoch)`:
+
+| Case | Code |
+| --- | --- |
+| key ID not in the registry | `unknown-proof-key` |
+| entry marked revoked | `revoked-proof-key` |
+| entry or file header names another relation or epoch than the round's | `key-epoch-mismatch` |
+| prover key differs from `Context.proof_key` (prover side, kept) | `unregistered-proof-key` |
+
+Rotation means a new epoch between runs, never inside a round
+(`deployment-v0.1.md:68`, `protocol-v1.md`). A contribution proved under epoch 1
+fails `key-epoch-mismatch` for a round opened under epoch 2.
+
+## Commands
+
+```sh
+fzkml-keys setup --profile specs/profiles/pilot-a1.json --epoch 1 --out "$D"
+fzkml-keys show "$D"
+fzkml-keys revoke "$D" --key-id <hex>
+```
+
+Exit 0 with JSON on stdout; exit 3 with `{"ok":false,"code":…}` for a registered
+rejection; exit 2 for usage or I/O errors. `show` recomputes each key ID as the
+SHA-256 of the stored verifying key and checks the setup-record digest.
+
+## Measured once (not a budget)
+
+One run in the session container (x86_64, 4 vCPU, release build, this branch):
+`setup` 0.58 s wall, peak child RSS 14.1 MiB; `show` 0.005 s. File sizes: proving
+key 1,095,999 bytes, verifying key 567 bytes, registry 688 bytes, setup record
+618 bytes. Not repeated; not a performance claim.
+
+## Out of scope
+
+Multi-party ceremony, hardware custody, automatic rotation during a round, the
+private-transition and public arithmetic circuits, Ed25519 role keys and their
+custody (OS-17).
+
+Tests: `cargo test --release --locked -p fzkml-core --lib aggregation::tests::`
+(`parameters_roundtrip_same_key_id`, `second_process_verifies_first_process_proof`,
+`registry_rejects_unknown_key`, `registry_rejects_revoked_key`,
+`registry_rejects_epoch_relation_mismatch`, `load_rejects_truncated_or_noncanonical_file`,
+`load_rejects_world_readable_proving_key`).
