@@ -3741,6 +3741,42 @@
       ],
       "notice_files": []
     },
+    "experiments/m5_s03_families/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_families/fixture-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_families/observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Raw original synthetic CPU observation; captured from the declared clean source.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m5_s03_families/run.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m0/capabilities.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4573,6 +4609,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original engineering specification, source metadata or validation code generated with Codex assistance; contributor provenance in Git history. Private manuscript bytes are excluded.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_transcript_privacy_observers.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic observer geometry checks, preserving the historical evidence test artifact.",
       "license_files": [
         "LICENSE"
       ],
@@ -6222,6 +6267,303 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original Session02 Python snapshot replay, synthetic fixture, contract and handoff; existing same-repository reference unchanged, no private manuscript inputs.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/claim-report-main-receipt-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/EVIDENCE-INTEGRITY-STATUS.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/claim-report-receipt-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/CLAIM-REPORT-INTERFACE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/claim-evidence-v1/portal.html": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/claim-evidence-v1/report.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/claim-evidence-v1/report.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/claim-evidence-report": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/claim_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_claim_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/checklist.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/disposition.template.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/finding.template.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/functional-reproduction.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/packet.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/schema.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/review-packet": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/review_packet.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_review_packet.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/DEPENDENCY-UPDATES.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/branch-inventory-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/BRANCH-INVENTORY.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/branch_inventory.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_branch_inventory.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/export.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/export-evidence": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/export-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_export.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/fixtures/export-round-pilot-a1-synthetic-v1/receipt.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/fixtures/export-round-pilot-a1-synthetic-v1/release-record.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/fixtures/export-round-pilot-a1-synthetic-v1/proof-verification.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/fixtures/export-round-pilot-a1-synthetic-v1/journal.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
       "license_files": [
         "LICENSE"
       ],

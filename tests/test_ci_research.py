@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,10 +14,14 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+import yaml
+
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
 from fzkml_ci.release import FILES, inventory, sha, verify
 from fzkml_ci.research import (
+    UNAVAILABLE_REPORT,
+    declared_unavailable,
     execute,
     initialize,
     profile,
@@ -25,6 +30,7 @@ from fzkml_ci.research import (
     reconcile,
     run,
 )
+from fzkml_ci.s04 import summary
 from fzkml_ci.validate import ROOT, Invalid, load
 from fzkml_ci.workflow import check_research_workflow
 
@@ -145,6 +151,103 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(value["status"], "inconclusive")
         self.assertEqual(len(value["jobs"]), 5)
         self.assertTrue(all(j["repetitions"] == "unknown-without-journal" for j in value["jobs"]))
+
+    def unavailable_journal(self, directory: Path) -> tuple[Path, int]:
+        path = directory / "journal.json"
+        initialize("protocol-invariants", path)
+        return path, run("protocol-invariants", path)
+
+    def test_declared_unavailable_report_accepts_only_expected_outcome(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, code = self.unavailable_journal(Path(temporary))
+            self.assertEqual(code, 1)
+            declared_unavailable("protocol-invariants", code, load(path))
+
+    def test_declared_unavailable_report_rejects_exit_zero(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, _ = self.unavailable_journal(Path(temporary))
+            with self.assertRaisesRegex(Invalid, "unexpected-exit"):
+                declared_unavailable("protocol-invariants", 0, load(path))
+            # A profile that actually runs and exits 0 is not a declared placeholder.
+            contract = Path(temporary) / "contract.json"
+            initialize("contract", contract)
+            with patch("fzkml_ci.research.execute", return_value=("completed", 1.0)):
+                self.assertEqual(run("contract", contract), 0)
+            with self.assertRaisesRegex(Invalid, "profile-has-task"):
+                declared_unavailable("contract", 0, load(contract))
+
+    def test_declared_unavailable_report_rejects_failed_status(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, code = self.unavailable_journal(Path(temporary))
+            for status, repetition in [
+                ("failed", "failed"),
+                ("completed", "completed"),
+                ("unavailable", "completed"),
+            ]:
+                state = load(path)
+                state["status"] = status
+                state["repetitions"][0]["status"] = repetition
+                with self.assertRaises(Invalid):
+                    declared_unavailable("protocol-invariants", code, state)
+            state = load(path)
+            state["profile"] = "integration"
+            with self.assertRaises(Invalid):
+                declared_unavailable("protocol-invariants", code, state)
+
+    def test_summary_never_prints_passed_for_unavailable(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, _ = self.unavailable_journal(Path(temporary))
+            text = summary(path)
+            self.assertIn(UNAVAILABLE_REPORT, text)
+            self.assertNotIn("passed", text.replace("not passed", ""))
+            self.assertNotIn("success", text.lower().replace("do not establish success", ""))
+
+    def test_reconcile_keeps_unavailable_distinct_from_success(self) -> None:
+        jobs = {
+            "jobs": [
+                {"id": 1, "name": "integration (integration)", "status": "completed"}
+                | {"conclusion": "success"},
+                {
+                    "id": 2,
+                    "name": "declared-unavailable (protocol-invariants, not run, not passed)",
+                    "status": "completed",
+                    "conclusion": "success",
+                },
+                {
+                    "id": 3,
+                    "name": "declared-unavailable (protocol-invariants, not run, not passed)",
+                    "status": "completed",
+                    "conclusion": "failure",
+                },
+            ]
+        }
+        value = reconcile(jobs, None)
+        states = [job["reported_state"] for job in value["jobs"]]
+        self.assertEqual(
+            states,
+            ["success", "unavailable-not-run-not-passed", "declared-unavailable-check-failure"],
+        )
+        self.assertEqual(value["status"], "inconclusive")
+        self.assertTrue(all(j["repetitions"] == "unknown-without-journal" for j in value["jobs"]))
+
+    def test_protocol_invariants_is_reported_outside_the_integration_matrix(self) -> None:
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/language.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        self.assertEqual(
+            workflow["jobs"]["integration"]["strategy"]["matrix"]["profile"], ["integration"]
+        )
+        job = workflow["jobs"]["declared-unavailable"]
+        self.assertEqual(job["if"], workflow["jobs"]["integration"]["if"])
+        self.assertNotIn("continue-on-error", job)
+        for forbidden in ["CI-16", "CI-17", "pass"]:
+            self.assertNotIn(forbidden, job["name"].replace("not passed", ""))
+        script = "\n".join(step.get("run", "") for step in job["steps"])
+        self.assertIn("./scripts/research run protocol-invariants", script)
+        self.assertIn(
+            './scripts/research declared-unavailable protocol-invariants --run-exit "$code"',
+            script,
+        )
 
     def test_allowlist_and_budget(self) -> None:
         with self.assertRaises(Invalid):
@@ -302,6 +405,39 @@ class PolicyTests(unittest.TestCase):
             check_research_workflow(name, data)
             with self.assertRaises(Invalid):
                 check_research_workflow(name, data.replace(b"ubuntu-24.04", b"self-hosted"))
+
+    def test_action_bump_without_digest_update_fails(self) -> None:
+        # OS-20 (#208): an action pin change is a reviewed workflow change; the
+        # digest registry must move in the same PR, as #137 and #157 show.
+        pins = {
+            "codeql.yml": (b"1bd86f2fdb4b86187fa4059f16f31a3202acc9ea", b"f" * 40),
+            "release.yml": (
+                b"actions/attest-build-provenance@",
+                b"actions/attest-build-provenance@0",
+            ),
+        }
+        for name, (old, new) in pins.items():
+            data = (ROOT / ".github" / "workflows" / name).read_bytes()
+            self.assertIn(old, data)
+            with self.assertRaisesRegex(Invalid, "workflow-review-required"):
+                check_research_workflow(name, data.replace(old, new, 1))
+
+    def test_codeql_subactions_share_one_version(self) -> None:
+        workflow = (ROOT / ".github/workflows/codeql.yml").read_text()
+        refs = re.findall(r"uses:\s*github/codeql-action/([\w-]+)@([0-9a-f]{40})", workflow)
+        self.assertEqual({name for name, _ in refs}, {"init", "analyze"})
+        self.assertEqual(len({ref for _, ref in refs}), 1)
+        config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
+        actions = [u for u in config["updates"] if u["package-ecosystem"] == "github-actions"]
+        self.assertEqual(len(actions), 1)
+        patterns = [p for group in actions[0]["groups"].values() for p in group["patterns"]]
+        self.assertIn("github/codeql-action*", patterns)
+
+    def test_deferred_majors_are_ignored_by_dependabot(self) -> None:
+        config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
+        cargo = [u for u in config["updates"] if u["package-ecosystem"] == "cargo"][0]
+        ignored = {rule["dependency-name"]: rule["versions"] for rule in cargo["ignore"]}
+        self.assertEqual(ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"]})
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:
         document = generate()

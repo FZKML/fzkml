@@ -1,0 +1,428 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "issue",
+    "candidate_sha",
+    "status",
+    "release_label",
+    "reviewed_commit",
+    "reviewer",
+    "appointment_status",
+    "external_distribution",
+    "packet_owner",
+    "independent_disposition",
+    "origin",
+    "configuration",
+    "arithmetic",
+    "relations",
+    "exclusions",
+    "reviewer_expertise",
+    "appointment_requirements",
+    "known_unresolved",
+    "artifacts",
+    "scope_digest"
+  ],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "issue": {
+      "type": "integer"
+    },
+    "candidate_sha": {
+      "const": "b602197104d810bc1a41a2ea24085b25484272b7"
+    },
+    "status": {
+      "const": "pending-independent-review"
+    },
+    "release_label": {
+      "const": "unreviewed-research-candidate"
+    },
+    "reviewed_commit": {
+      "const": null
+    },
+    "reviewer": {
+      "const": null
+    },
+    "appointment_status": {
+      "const": "not-appointed"
+    },
+    "external_distribution": {
+      "const": "not-authorized"
+    },
+    "packet_owner": {
+      "type": "string",
+      "maxLength": 2400
+    },
+    "independent_disposition": {
+      "const": null
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pr",
+        "packet",
+        "packet_source_sha",
+        "sha256"
+      ],
+      "properties": {
+        "pr": {
+          "type": "integer"
+        },
+        "packet": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "packet_source_sha": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "sha256": {
+          "type": "string",
+          "maxLength": 2400
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clients",
+        "recipients",
+        "threshold",
+        "per_entity_per_round",
+        "local_steps",
+        "value_kind",
+        "optimizer",
+        "setup",
+        "issuer_and_durable_authority",
+        "delivery"
+      ],
+      "properties": {
+        "clients": {
+          "type": "integer"
+        },
+        "recipients": {
+          "type": "integer"
+        },
+        "threshold": {
+          "type": "integer"
+        },
+        "per_entity_per_round": {
+          "type": "integer"
+        },
+        "local_steps": {
+          "type": "integer"
+        },
+        "value_kind": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "optimizer": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "setup": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "issuer_and_durable_authority": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 2400
+        }
+      }
+    },
+    "arithmetic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "modulus",
+        "wire",
+        "scale",
+        "input_bounds",
+        "count_bounds",
+        "prediction_bounds",
+        "residual_bounds",
+        "gradient_bounds",
+        "update_output_bounds",
+        "rounding_quotient_bounds",
+        "round_even_host_domain",
+        "aggregation_denominator_bounds",
+        "weighted_numerator_abs_bound",
+        "prediction",
+        "gradient",
+        "local_update",
+        "aggregate",
+        "clipping",
+        "range_obligation",
+        "domain_separation"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "modulus": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "wire": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "scale": {
+          "type": "integer"
+        },
+        "input_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "count_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "prediction_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "residual_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "gradient_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "update_output_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "rounding_quotient_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "round_even_host_domain": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "aggregation_denominator_bounds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "weighted_numerator_abs_bound": {
+          "type": "integer"
+        },
+        "prediction": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "gradient": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "local_update": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "aggregate": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "clipping": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "range_obligation": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "domain_separation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "public_domain",
+            "private_domain",
+            "protected_context",
+            "protected_hash_encoding",
+            "protected_relation_id"
+          ],
+          "properties": {
+            "public_domain": {
+              "type": "string",
+              "maxLength": 2400
+            },
+            "private_domain": {
+              "type": "string",
+              "maxLength": 2400
+            },
+            "protected_context": {
+              "type": "string",
+              "maxLength": 2400
+            },
+            "protected_hash_encoding": {
+              "type": "string",
+              "maxLength": 2400
+            },
+            "protected_relation_id": {
+              "type": "string",
+              "maxLength": 2400
+            }
+          }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "contract",
+          "public_inputs",
+          "witness",
+          "statement",
+          "verifier",
+          "code"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "contract": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "public_inputs": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "witness": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "verifier": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "code": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 2400
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "maxLength": 2400
+      }
+    },
+    "reviewer_expertise": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "maxLength": 2400
+      }
+    },
+    "appointment_requirements": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "maxLength": 2400
+      }
+    },
+    "known_unresolved": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "maxLength": 2400
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "candidate_sha",
+          "sha256",
+          "url"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "candidate_sha": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "sha256": {
+            "type": "string",
+            "maxLength": 2400
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2400
+          }
+        }
+      }
+    },
+    "scope_digest": {
+      "type": "string",
+      "maxLength": 2400
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fzkml:review107-packet:v2"
+}
