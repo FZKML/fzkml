@@ -4,15 +4,21 @@
 //! acknowledgement (threshold 2 of 3), restarts the authority after fault point K4, and
 //! has `fzkml-verify receipt` accept the receipt and reject five mutations.
 //!
+//! With `rounds: 2` (OS-29 (#217)) a fresh authority process on the same ledger reports
+//! round 1 released, round 2 runs as a second run whose parent is round 1's released
+//! child (40/4 -> 10), round 1 runs again on an independent ledger under the same setup,
+//! and `fzkml-verify receipt --chain` accepts the chain and rejects five broken variants.
+//!
 //! One host, one user, synthetic inputs, operator-run setup. The verifier shares the Rust
 //! core with the prover: a separate process, not a second implementation.
 use crate::api::{self, Hello, Status};
-use crate::roles::{Setup, setup};
+use crate::roles::{Setup, next_round_setup, setup};
 use crate::{Result, ensure, ops};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
-    LedgerRead, LedgerView, Receipt, VerifyingParameters, export_receipt, hash, hex, unhex,
+    LedgerRead, LedgerView, Receipt, Released, VerifyingParameters, export_receipt, hash, hex,
+    unhex,
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -37,6 +43,8 @@ pub struct DemoOptions {
     /// Restart the authority at this fault point (the binary must be built with
     /// `--features fault-injection`); `None` runs without a crash.
     pub authority_fault: Option<String>,
+    /// 1 (default) or 2 connected rounds on one authority ledger (variant A only).
+    pub rounds: u32,
 }
 
 pub struct Cluster {
@@ -47,6 +55,9 @@ pub struct Cluster {
     pub publish: PathBuf,
     pub children: BTreeMap<String, Child>,
     pub pids: BTreeMap<String, Vec<u32>>,
+    started: BTreeMap<u32, Instant>,
+    /// Wall seconds from spawn to exit (or kill) per process id.
+    pub lifetimes: BTreeMap<u32, f64>,
 }
 fn private_dir(path: &Path) -> Result<()> {
     std::fs::create_dir_all(path).map_err(|_| ContractError("setup-write"))?;
@@ -61,21 +72,68 @@ impl Cluster {
         let setup_dir = root.join("setup");
         private_dir(&setup_dir)?;
         setup(&setup_dir, 3600, crate::keys::now().saturating_sub(60))?;
+        Self::with_setup(bin, root, Setup(setup_dir))
+    }
+    /// A cluster with its own ledger, sockets and publish directory under `root` for an
+    /// existing operator setup; starts the setup's run on that (new) ledger.
+    pub fn with_setup(bin: &Path, root: &Path, setup: Setup) -> Result<Self> {
+        private_dir(root)?;
         let sockets = root.join("run");
         private_dir(&sockets)?;
         let authority = root.join("authority");
         private_dir(&authority)?;
         let cluster = Self {
             bin: bin.into(),
-            setup: Setup(setup_dir),
+            setup,
             sockets,
             ledger: authority.join("ledger.sqlite"),
             publish: root.join("published"),
             children: BTreeMap::new(),
             pids: BTreeMap::new(),
+            started: BTreeMap::new(),
+            lifetimes: BTreeMap::new(),
         };
         cluster.start()?;
         Ok(cluster)
+    }
+    /// Switch to the next round's setup and sockets directory and start its run on the
+    /// same ledger (OS-29 (#217)). Call after `kill_all`: every role process of the
+    /// previous round has exited, so the ledger has no other writer.
+    pub fn next_round(&mut self, setup: Setup, sockets: PathBuf) -> Result<Status> {
+        private_dir(&sockets)?;
+        self.setup = setup;
+        self.sockets = sockets;
+        self.start()
+    }
+    /// Start every role, run the three fixture clients and release (no dropout, no
+    /// fault). Returns the coordinator's released result.
+    pub fn release_round(&mut self, limit: Duration) -> Result<Released> {
+        self.start_roles(&[1, 2, 3], &[])?;
+        for i in 1..=3 {
+            self.client(&format!("client-{i}"), i, &[])?;
+        }
+        for i in 1..=3 {
+            let (code, _) = self.wait(&format!("client-{i}"), limit)?;
+            ensure(code == Some(0), "client-failed")?;
+        }
+        std::fs::write(self.sockets.join("release.go"), b"go")
+            .map_err(|_| ContractError("setup-write"))?;
+        let (code, _) = self.wait("coordinator", limit)?;
+        ensure(code == Some(0), "coordinator-failed")?;
+        self.released()
+    }
+    /// The coordinator's released result for this cluster's current round.
+    pub fn released(&self) -> Result<Released> {
+        serde_json::from_slice(
+            &std::fs::read(self.sockets.join("coordinator-result.json"))
+                .map_err(|_| ContractError("setup-read"))?,
+        )
+        .map_err(|_| ContractError("frame-encoding"))
+    }
+    fn ended(&mut self, pid: u32) {
+        if let Some(start) = self.started.remove(&pid) {
+            self.lifetimes.insert(pid, start.elapsed().as_secs_f64());
+        }
     }
     pub fn start(&self) -> Result<Status> {
         let manifest = self.setup.manifest()?;
@@ -131,6 +189,7 @@ impl Cluster {
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let child = cmd.spawn().map_err(|_| ContractError("role-spawn"))?;
         let pid = child.id();
+        self.started.insert(pid, Instant::now());
         self.pids.entry(name.into()).or_default().push(pid);
         self.children.insert(name.into(), child);
         Ok(pid)
@@ -167,6 +226,7 @@ impl Cluster {
         let start = Instant::now();
         loop {
             if let Ok(Some(status)) = child.try_wait() {
+                self.ended(child.id());
                 let mut out = String::new();
                 if let Some(mut stdout) = child.stdout.take() {
                     use std::io::Read;
@@ -177,6 +237,7 @@ impl Cluster {
             if start.elapsed() > limit {
                 let _ = child.kill();
                 let _ = child.wait();
+                self.ended(child.id());
                 return Err(ContractError("role-timeout"));
             }
             std::thread::sleep(Duration::from_millis(50));
@@ -186,6 +247,7 @@ impl Cluster {
         if let Some(mut child) = self.children.remove(name) {
             let _ = child.kill();
             let _ = child.wait();
+            self.ended(child.id());
         }
     }
     pub fn kill_all(&mut self) {
@@ -232,6 +294,36 @@ pub struct Mutation {
     pub exit: Option<i32>,
     pub code: Option<String>,
 }
+/// One released round (OS-29 (#217)): identifiers, result, the synthetic reference
+/// check and this round's resource figures (its sockets directory and processes).
+#[derive(Serialize)]
+pub struct RoundReport {
+    pub round: u32,
+    pub run_id: String,
+    pub release_id: String,
+    pub certificate_id: String,
+    pub predecessor: Option<String>,
+    pub parent_model: i64,
+    pub weighted_sum: i64,
+    pub denominator: u32,
+    pub model: i64,
+    /// Result equals the synthetic reference for this round (`REFERENCE`).
+    pub oracle_match: bool,
+    /// From starting this round's role processes to the coordinator's release.
+    pub wall_seconds: f64,
+    pub socket_bytes: u64,
+    pub per_process: Vec<serde_json::Value>,
+}
+/// `fzkml-verify receipt --chain` on the genuine pair and on five broken variants.
+#[derive(Serialize)]
+pub struct ChainReport {
+    pub files: [String; 2],
+    pub verifier_exit: Option<i32>,
+    pub verifier: Option<serde_json::Value>,
+    /// Round 1 released again on an independent ledger under the same setup.
+    pub other_ledger_release_id: String,
+    pub mutations: Vec<Mutation>,
+}
 #[derive(Serialize)]
 pub struct DemoReport {
     pub version: &'static str,
@@ -258,6 +350,11 @@ pub struct DemoReport {
     pub phase_seconds: BTreeMap<String, f64>,
     pub backup_restore: Option<serde_json::Value>,
     pub limitations: Vec<&'static str>,
+    /// Per released round; top-level release fields above describe round 1.
+    pub rounds: Vec<RoundReport>,
+    /// Fresh authority process on the same ledger between rounds (two rounds only).
+    pub between_rounds: Option<serde_json::Value>,
+    pub chain: Option<ChainReport>,
 }
 
 fn verify_process(
@@ -265,9 +362,22 @@ fn verify_process(
     receipt: &Path,
     anchors: &Path,
 ) -> Result<(Option<i32>, String)> {
-    let output = Command::new(verifier)
-        .arg("receipt")
-        .arg(receipt)
+    verifier_call(verifier, &[receipt], anchors)
+}
+
+/// `fzkml-verify receipt [--chain] <receipt>... --trust <anchors>` in a clean environment.
+fn verifier_call(
+    verifier: &Path,
+    receipts: &[&Path],
+    anchors: &Path,
+) -> Result<(Option<i32>, String)> {
+    let mut command = Command::new(verifier);
+    command.arg("receipt");
+    if receipts.len() > 1 {
+        command.arg("--chain");
+    }
+    let output = command
+        .args(receipts)
         .arg("--trust")
         .arg(anchors)
         .env_clear()
@@ -277,6 +387,18 @@ fn verify_process(
         output.status.code(),
         String::from_utf8_lossy(&output.stdout).trim().to_string(),
     ))
+}
+
+fn rejection_code(out: &str) -> Option<String> {
+    serde_json::from_str::<serde_json::Value>(out)
+        .ok()
+        .and_then(|v| v["code"].as_str().map(String::from))
+}
+
+fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<u64> {
+    let bytes = serde_json::to_vec_pretty(value).map_err(|_| ContractError("frame-encoding"))?;
+    std::fs::write(path, &bytes).map_err(|_| ContractError("setup-write"))?;
+    Ok(bytes.len() as u64)
 }
 
 fn mutate(receipt: &Receipt, name: &str) -> Result<Receipt> {
@@ -313,12 +435,69 @@ fn mutate(receipt: &Receipt, name: &str) -> Result<Receipt> {
     Ok(r)
 }
 
-fn collect_metrics(sockets: &Path) -> (Vec<serde_json::Value>, u64, BTreeMap<String, f64>) {
+/// Broken chain variants (OS-29 (#217)). `other` is round 1 released on an independent
+/// ledger under the same setup; `authority` re-signs receipt 2's certificate so that
+/// variant isolates the missing link (a faulty authority, not a forged signature).
+const CHAIN_MUTATIONS: [&str; 5] = [
+    "round2_with_stale_parent",
+    "reordered_receipts",
+    "receipt2_without_certificate1",
+    "receipt2_linking_other_ledger_certificate",
+    "released_model_outside_next_context_range",
+];
+pub fn mutate_chain(
+    first: &Receipt,
+    second: &Receipt,
+    other: &Receipt,
+    authority: &SigningKey,
+    name: &str,
+) -> Result<(Receipt, Receipt)> {
+    let (mut a, mut b) = (first.clone(), second.clone());
+    match name {
+        // Round 2 claims the state round 1 consumed (the genesis parent).
+        "round2_with_stale_parent" => {
+            let stale = a.context.parent.clone();
+            b.released.parent = stale.id()?;
+            b.certificate.parent = stale.id()?;
+            b.context.parent = stale;
+        }
+        "reordered_receipts" => std::mem::swap(&mut a, &mut b),
+        "receipt2_without_certificate1" => {
+            b.certificate.predecessor = None;
+            b.certificate.signature = crate::sign(authority, b.certificate.id()?);
+        }
+        // Same run, same released child state, another ledger's release certificate.
+        "receipt2_linking_other_ledger_certificate" => a = other.clone(),
+        // Round 1 released a model the next context refuses (outside +-32).
+        "released_model_outside_next_context_range" => {
+            a.released.model = 33;
+            a.released.child.model = 33;
+            b.context.parent = a.released.child.clone();
+        }
+        _ => return Err(ContractError("unknown-mutation")),
+    }
+    Ok((a, b))
+}
+
+/// Per-process figures from the metrics each role writes under `<sockets>/metrics`, plus
+/// the operator-measured wall time of each process.
+fn collect_metrics(
+    dirs: &[PathBuf],
+    lifetimes: &BTreeMap<u32, f64>,
+) -> (Vec<serde_json::Value>, u64, BTreeMap<String, f64>) {
     let mut per = Vec::new();
     let mut bytes = 0;
     let mut phases = BTreeMap::new();
-    if let Ok(entries) = std::fs::read_dir(sockets.join("metrics")) {
-        let mut paths: Vec<_> = entries.flatten().map(|e| e.path()).collect();
+    for sockets in dirs {
+        let Ok(entries) = std::fs::read_dir(sockets.join("metrics")) else {
+            continue;
+        };
+        // A process killed while rewriting its metrics leaves a `.tmp` beside the `.json`.
+        let mut paths: Vec<_> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|e| e == "json"))
+            .collect();
         paths.sort();
         for path in paths {
             if let Ok(value) = std::fs::read(&path)
@@ -334,11 +513,15 @@ fn collect_metrics(sockets: &Path) -> (Vec<serde_json::Value>, u64, BTreeMap<Str
                             .or_insert(0.0) += v.as_f64().unwrap_or(0.0);
                     }
                 }
+                let wall = value["pid"]
+                    .as_u64()
+                    .and_then(|pid| lifetimes.get(&(pid as u32)));
                 per.push(serde_json::json!({
                     "role": value["role"], "pid": value["pid"],
                     "peak_rss_kb": value["peak_rss_kb"],
                     "socket_bytes_sent": value["socket_bytes_sent"],
                     "socket_bytes_received": value["socket_bytes_received"],
+                    "wall_seconds": wall,
                 }));
             }
         }
@@ -354,9 +537,190 @@ const LIMITATIONS: [&str; 6] = [
     "Profile, relation and key epoch are bound by the signed manifest, not by the proof, until OS-27 (#215). The receipt is internal and carries the coordinator view.",
     "One run is not a performance study; no scale statement follows.",
 ];
+const CHAIN_LIMITATION: &str = "Two rounds, one authority, one host, synthetic inputs. A chain shows order under one trusted, non-rollbackable authority, not global consistency or liveness; nothing is claimed beyond two rounds.";
+
+/// Synthetic reference per round: (parent model, weighted sum, denominator, model).
+/// Fixture inputs (16, 16), (-8, -16), (24, 8), weights 1, 2, 1, round-to-nearest-even.
+pub const REFERENCE: [(i64, i64, u32, i64); 2] = [(8, 36, 4, 9), (9, 40, 4, 10)];
+
+fn check_reference(round: usize, context_parent: i64, released: &Released) -> Result<bool> {
+    let (parent, sum, denominator, model) = REFERENCE[round];
+    let matches = context_parent == parent
+        && released.weighted_sum == sum
+        && released.denominator == denominator
+        && released.model == model;
+    ensure(matches, "synthetic-reference-mismatch")?;
+    Ok(matches)
+}
+
+/// Export the receipt for `released` from `cluster`'s ledger into `dir`.
+fn export(cluster: &Cluster, released: &Released, dir: &Path) -> Result<(Receipt, PathBuf, u64)> {
+    let view = LedgerView::open(&cluster.ledger)?;
+    let verifying = VerifyingParameters::from_bytes(
+        &std::fs::read(cluster.setup.0.join("verifying-key.bin"))
+            .map_err(|_| ContractError("setup-read"))?,
+    )?;
+    let receipt = export_receipt(&view, released.context, &verifying)?;
+    let path = dir.join(format!("{}.json", hex(&released.release_id)));
+    let bytes = write_json(&path, &receipt)?;
+    Ok((receipt, path, bytes))
+}
+
+fn round_report(cluster: &Cluster, receipt: &Receipt, seconds: f64) -> Result<RoundReport> {
+    let (per_process, socket_bytes, _) =
+        collect_metrics(std::slice::from_ref(&cluster.sockets), &cluster.lifetimes);
+    let r = &receipt.released;
+    let round = receipt.context.round as usize;
+    Ok(RoundReport {
+        round: receipt.context.round,
+        run_id: hex(&receipt.certificate.run_id),
+        release_id: hex(&r.release_id),
+        certificate_id: hex(&receipt.certificate.id()?),
+        predecessor: receipt.certificate.predecessor.as_ref().map(|p| hex(p)),
+        parent_model: receipt.context.parent.model,
+        weighted_sum: r.weighted_sum,
+        denominator: r.denominator,
+        model: r.model,
+        oracle_match: check_reference(round, receipt.context.parent.model, r)?,
+        wall_seconds: seconds,
+        socket_bytes,
+        per_process,
+    })
+}
+
+/// Between rounds, round 2, round 1 on an independent ledger, and the chain checks.
+fn second_round(
+    o: &DemoOptions,
+    cluster: &mut Cluster,
+    report: &mut DemoReport,
+    steps: &mut Vec<String>,
+    first: (&Receipt, &Path),
+    anchors: &Path,
+) -> Result<Vec<PathBuf>> {
+    let limit = Duration::from_secs(180);
+    let (first, first_path) = first;
+    let child = first.released.child.clone();
+    // Every round-1 process has exited. A fresh authority process on the same ledger
+    // republishes nothing new, reports round 1 released and keeps the head.
+    let _ = std::fs::remove_file(crate::transport::socket_path(&cluster.sockets, "authority"));
+    let pid = cluster.spawn("authority#between-rounds", &[], &[])?;
+    cluster.wait_socket("authority")?;
+    let status: Status = serde_json::from_value(cluster.operator("status")?)
+        .map_err(|_| ContractError("frame-encoding"))?;
+    cluster.kill("authority#between-rounds");
+    let head = LedgerView::open(&cluster.ledger)?.current_head()?;
+    let release_id = hex(&first.released.release_id);
+    ensure(
+        head == child
+            && status.phase == "released"
+            && status.release.as_ref().map(|r| &r.release_id) == Some(&release_id),
+        "chain-head-mismatch",
+    )?;
+    report.between_rounds = Some(serde_json::json!({
+        "authority_pid": pid,
+        "phase": status.phase,
+        "release_id": release_id,
+        "outbox": status.outbox,
+        "head_model": head.model,
+        "head_sequence": head.sequence,
+    }));
+    steps.push(format!(
+        "R2.1 all round-1 processes stopped; fresh authority (pid {pid}) on the same ledger: round 1 {}, head model {} sequence {}",
+        status.phase, head.model, head.sequence
+    ));
+    // Round 2: a second run whose context takes round 1's released child as parent.
+    let setup = next_round_setup(&cluster.setup, &o.output.join("setup-round-2"), &child)?;
+    cluster.next_round(setup, o.output.join("run-2"))?;
+    steps.push("R2.2 operator start of round 2 (new session, parent = round-1 child)".into());
+    let begin = Instant::now();
+    let released = cluster.release_round(limit)?;
+    let seconds = begin.elapsed().as_secs_f64();
+    ensure(
+        released.parent == first.certificate.child,
+        "chain-head-mismatch",
+    )?;
+    let status = cluster.operator("status")?;
+    ensure(status["outbox"] == "published", "chain-head-mismatch")?;
+    cluster.kill_all();
+    ensure(
+        LedgerView::open(&cluster.ledger)?.current_head()? == released.child,
+        "chain-head-mismatch",
+    )?;
+    let (second, second_path, _) = export(cluster, &released, &o.output)?;
+    report.rounds.push(round_report(cluster, &second, seconds)?);
+    steps.push(format!(
+        "R2.3 released {} : {}/{} -> {} from parent {}",
+        hex(&released.release_id),
+        released.weighted_sum,
+        released.denominator,
+        released.model,
+        child.model
+    ));
+    let (code, _) = verify_process(&o.verifier, &second_path, anchors)?;
+    ensure(code == Some(0), "receipt-rejected")?;
+    let (code, out) = verifier_call(&o.verifier, &[first_path, &second_path], anchors)?;
+    ensure(code == Some(0), "chain-rejected")?;
+    steps.push("R2.4 fzkml-verify receipt --chain accepted (exit 0) in a clean environment".into());
+    let mut chain = ChainReport {
+        files: [file_name(first_path), file_name(&second_path)],
+        verifier_exit: code,
+        verifier: serde_json::from_str(&out).ok(),
+        other_ledger_release_id: String::new(),
+        mutations: vec![],
+    };
+    // Round 1 again on an independent ledger under the same setup and run.
+    let root = o.output.join("other-ledger");
+    let mut other = Cluster::with_setup(&o.bin, &root, Setup(o.output.join("setup")))?;
+    let released_other = other.release_round(limit)?;
+    other.kill_all();
+    cluster.lifetimes.extend(other.lifetimes.clone());
+    for (name, pids) in &other.pids {
+        report
+            .pids
+            .entry(format!("{name}@other-ledger"))
+            .or_default()
+            .extend(pids);
+    }
+    let (other_receipt, _, _) = export(&other, &released_other, &root)?;
+    chain.other_ledger_release_id = hex(&released_other.release_id);
+    steps.push(format!(
+        "R2.5 round 1 released again on an independent ledger: {} (same child state, other certificate)",
+        chain.other_ledger_release_id
+    ));
+    let authority = cluster.setup.key("authority")?;
+    for name in CHAIN_MUTATIONS {
+        let (a, b) = mutate_chain(first, &second, &other_receipt, &authority, name)?;
+        let dir = o.output.join("chain-mutations").join(name);
+        std::fs::create_dir_all(&dir).map_err(|_| ContractError("setup-write"))?;
+        let (pa, pb) = (dir.join("receipt-1.json"), dir.join("receipt-2.json"));
+        write_json(&pa, &a)?;
+        write_json(&pb, &b)?;
+        let (exit, out) = verifier_call(&o.verifier, &[&pa, &pb], anchors)?;
+        ensure(exit == Some(3), "mutation-accepted")?;
+        chain.mutations.push(Mutation {
+            name,
+            exit,
+            code: rejection_code(&out),
+        });
+    }
+    steps.push("R2.6 five broken chains rejected (exit 3)".into());
+    report.chain = Some(chain);
+    report.limitations.push(CHAIN_LIMITATION);
+    Ok(vec![cluster.sockets.clone(), other.sockets.clone()])
+}
+
+fn file_name(path: &Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default()
+}
 
 pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
     let begin = Instant::now();
+    ensure(
+        o.rounds == 1 || (o.rounds == 2 && o.variant == Variant::A),
+        "unsupported-rounds",
+    )?;
     if o.output.exists() {
         ensure(
             std::fs::read_dir(&o.output)
@@ -366,6 +730,7 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         )?;
     }
     let mut cluster = Cluster::new(&o.bin, &o.output)?;
+    let mut metric_dirs = vec![cluster.sockets.clone()];
     let manifest = cluster.setup.manifest()?;
     let run_id = hex(&manifest.run_id()?);
     let mut steps = vec![format!("1 setup and operator start: run {run_id}")];
@@ -394,6 +759,9 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         phase_seconds: BTreeMap::new(),
         backup_restore: None,
         limitations: LIMITATIONS.to_vec(),
+        rounds: vec![],
+        between_rounds: None,
+        chain: None,
     };
     let limit = Duration::from_secs(180);
     if o.variant == Variant::B {
@@ -424,6 +792,7 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
             .as_deref()
             .map(|f| vec![("FZKML_FAULT", f)])
             .unwrap_or_default();
+        let round_begin = Instant::now();
         cluster.start_roles(&[1, 2, 3], &fault)?;
         steps.push(format!(
             "2 authority (fault {:?}), recipients 1-3 (durable stores) and coordinator started",
@@ -487,15 +856,9 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         }
         let (code, _) = cluster.wait("coordinator", limit)?;
         ensure(code == Some(0), "coordinator-failed")?;
-        let released: fzkml_core::aggregation::Released = serde_json::from_slice(
-            &std::fs::read(cluster.sockets.join("coordinator-result.json"))
-                .map_err(|_| ContractError("setup-read"))?,
-        )
-        .map_err(|_| ContractError("frame-encoding"))?;
-        ensure(
-            released.model == 9 && released.weighted_sum == 36 && released.denominator == 4,
-            "synthetic-reference-mismatch",
-        )?;
+        let released = cluster.released()?;
+        let round_seconds = round_begin.elapsed().as_secs_f64();
+        check_reference(0, manifest.context.parent.model, &released)?;
         steps.push(format!(
             "7 released {} : 36/4 -> 9",
             hex(&released.release_id)
@@ -507,17 +870,8 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         report.final_status = cluster.operator("status")?;
         cluster.kill_all();
         // Receipt export (read-only) and fresh-process verification.
-        let view = LedgerView::open(&cluster.ledger)?;
-        let verifying = VerifyingParameters::from_bytes(
-            &std::fs::read(cluster.setup.0.join("verifying-key.bin"))
-                .map_err(|_| ContractError("setup-read"))?,
-        )?;
-        let receipt = export_receipt(&view, released.context, &verifying)?;
-        let receipt_path = o.output.join(format!("{}.json", hex(&released.release_id)));
-        let bytes =
-            serde_json::to_vec_pretty(&receipt).map_err(|_| ContractError("frame-encoding"))?;
-        std::fs::write(&receipt_path, &bytes).map_err(|_| ContractError("setup-write"))?;
-        report.receipt_bytes = Some(bytes.len() as u64);
+        let (receipt, receipt_path, bytes) = export(&cluster, &released, &o.output)?;
+        report.receipt_bytes = Some(bytes);
         let anchors = o.output.join("anchors.json");
         std::fs::copy(cluster.setup.0.join("anchors.json"), &anchors)
             .map_err(|_| ContractError("setup-write"))?;
@@ -543,13 +897,27 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
             )
             .map_err(|_| ContractError("setup-write"))?;
             let (exit, out) = verify_process(&o.verifier, &path, &anchors)?;
-            let code = serde_json::from_str::<serde_json::Value>(&out)
-                .ok()
-                .and_then(|v| v["code"].as_str().map(String::from));
             ensure(exit == Some(3), "mutation-accepted")?;
-            report.mutations.push(Mutation { name, exit, code });
+            report.mutations.push(Mutation {
+                name,
+                exit,
+                code: rejection_code(&out),
+            });
         }
         steps.push("9 five receipt mutations rejected (exit 3)".into());
+        report
+            .rounds
+            .push(round_report(&cluster, &receipt, round_seconds)?);
+        if o.rounds == 2 {
+            metric_dirs.extend(second_round(
+                o,
+                &mut cluster,
+                &mut report,
+                &mut steps,
+                (&receipt, &receipt_path),
+                &anchors,
+            )?);
+        }
         if o.with_backup_restore {
             let backup_path = o.output.join("authority/backup.sqlite");
             let ledger = fzkml_core::aggregation::Ledger::open_writer(
@@ -580,17 +948,19 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
             }));
             steps.push("10 backup, checkpoint and restore reconciled: same release ids".into());
         }
-        let _ = view.verify_events()?;
+        let _ = LedgerView::open(&cluster.ledger)?.verify_events()?;
         report.outcome = "released".into();
     }
     cluster.kill_all();
     report.steps = steps;
-    report.pids = cluster.pids.clone();
+    for (name, pids) in &cluster.pids {
+        report.pids.entry(name.clone()).or_default().extend(pids);
+    }
     let mut all: Vec<u32> = report.pids.values().flatten().copied().collect();
     all.sort_unstable();
     all.dedup();
     report.distinct_pids = all.len();
-    let (per, bytes, phases) = collect_metrics(&cluster.sockets);
+    let (per, bytes, phases) = collect_metrics(&metric_dirs, &cluster.lifetimes);
     report.per_process = per;
     report.socket_bytes = bytes;
     report.phase_seconds = phases;

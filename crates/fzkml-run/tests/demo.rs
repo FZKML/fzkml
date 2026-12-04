@@ -48,6 +48,7 @@ fn demo() -> &'static Demo {
             variant: Variant::A,
             with_backup_restore: true,
             authority_fault: cfg!(feature = "fault-injection").then(|| "K4".to_string()),
+            rounds: 1,
         })
         .unwrap();
         Demo { report, dir }
@@ -208,6 +209,7 @@ fn variant_b_recipient_lost_before_ack_aborts_without_disclosure() {
         variant: Variant::B,
         with_backup_restore: false,
         authority_fault: None,
+        rounds: 1,
     })
     .unwrap();
     assert_eq!(report.outcome, "aborted-without-disclosure");

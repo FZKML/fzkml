@@ -1,7 +1,7 @@
 # Two connected rounds and the receipt chain (OS-29, #217)
 
-Status: in-process half on main; multi-process half blocked on OS-13 (#201) and
-OS-27 (#215). Owner of the script and the receipt chain: S03; tests on S01 files: S01.
+Status: in-process half and multi-process half on main. Owner of the script and the
+receipt chain: S03; tests on S01 files: S01.
 
 ## What runs today
 
@@ -21,22 +21,19 @@ and 11, 11, 7 (sum 40) from parent 9.
 
 Command: `cargo test --release --locked -p fzkml-core --lib aggregation::chain_tests -- --nocapture`.
 
-## What waits on OS-13 (#201) and OS-27 (#215)
+## Multi-process half
 
-- `./scripts/demo-multiprocess --rounds 2 --output "$PWD/reports/demo-a1-chain"`:
-  manifest `rounds: 2`, each role a separate process, one authority.
-- `fzkml-verify receipt --chain <release_id_1>.json <release_id_2>.json --trust anchors.json`:
-  accepts the chain when receipt 2's `previous_certificate_id` (OS-12, #200) is
-  release certificate 1, receipt 2's parent state is receipt 1's child, and both
-  verify under the trust anchors. Exit codes follow OS-02 (#191): 0 accepted,
-  3 rejected with a registry code, 2 usage or input/output error.
-- The five mutations, each exiting 3: `round2_with_stale_parent_rejected`,
-  `reordered_receipts_rejected`, `receipt2_without_certificate1_rejected`,
-  `receipt2_linking_other_ledger_certificate_rejected`,
-  `released_model_outside_next_context_range_rejected`; and the restart case
-  `authority_restart_between_rounds_keeps_head_and_chain` across processes.
-- Local commit `c5b4fff8` cited on #46 and #51 is not on the remote; it is absorbed
-  only if published with a DCO sign-off (DEC-3). Nothing here depends on it.
+Runs as `./scripts/demo-multiprocess <dir> --rounds 2` with
+`fzkml-verify receipt --chain <release_id_1>.json <release_id_2>.json --trust anchors.json`;
+see the section "Two connected rounds and the receipt chain" in
+[`MULTIPROCESS-DEMO.md`](MULTIPROCESS-DEMO.md) for the command, the expected output,
+the five broken chains and their codes, and the tests in
+`crates/fzkml-run/tests/chain.rs`. Each round is its own signed run manifest on the
+one authority ledger (the manifest format is unchanged; `rounds` is a demo option).
+The out-of-range parent stays the OS-27 (#215) dead end: the fixture inputs cannot
+release a model outside ±32, so that case is exercised on a signed manifest and a
+mutated receipt. Local commit `c5b4fff8` cited on #46 and #51 is not on the remote
+and nothing here depends on it (DEC-3).
 
 ## Limitations
 
