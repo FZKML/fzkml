@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "release-index-v1",
+  "synthetic": true,
+  "note": "Synthetic stand-in for the release table of OS-06 (#194) / OS-12 (#200); replace with a ledger export when that table is on main.",
+  "releases": [
+    {
+      "release_id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "model_id": "pilot-a1-scalar",
+      "model_version": "1",
+      "status": "released",
+      "round_started_at": "2026-12-04T10:00:00Z",
+      "model": 9
+    }
+  ]
+}
