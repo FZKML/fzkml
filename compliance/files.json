@@ -3714,6 +3714,15 @@
       ],
       "notice_files": []
     },
+    "evidence/round-cost-pilot-a1-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "examples/claims.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7235,6 +7244,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_round_cost.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_round_publication.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7446,6 +7464,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/ROUND-COST.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
       "license_files": [
         "LICENSE"
       ],

@@ -69,3 +69,9 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_cl
 
 ./scripts/review-packet verify
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_review_packet.py -v
+# OS-30 (#236): round-cost harness and the committed record.
+ROUND_COST="scripts/measure_round_cost.py tests/test_round_cost.py"
+uv run --locked ruff check $ROUND_COST
+uv run --locked ruff format --check $ROUND_COST
+MYPYPATH=bindings/python uv run --locked mypy $ROUND_COST
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_cost.py -v
