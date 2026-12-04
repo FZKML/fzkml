@@ -1,7 +1,9 @@
 use super::crypto::{
     commit, context_scalar, decode_point, encode_point, scalar_bytes, scalar_decode,
 };
-use super::{Context, Contribution, Id, Parameters, Result, Witness, encoded, ensure, hash};
+use super::{
+    Context, Contribution, Id, Parameters, Profile, Result, Witness, encoded, ensure, hash,
+};
 use crate::ContractError;
 use ark_ec::PrimeGroup;
 use ark_ed_on_bn254::{EdwardsProjective as Point, Fr as Scalar};
@@ -118,6 +120,7 @@ impl Client {
         parameters: &Parameters,
         witness: Witness,
     ) -> Result<(Contribution, [Packet; 3])> {
+        Profile::pilot_a1()?.check_credential(context, &self.credential)?;
         self.credential.verify(context)?;
         let index = context.index(self.credential.serial)?;
         let proved = parameters.prove(context, &witness)?;
@@ -158,6 +161,7 @@ pub(crate) fn validate_contribution(
     c: &Contribution,
 ) -> Result<()> {
     context.validate()?;
+    Profile::pilot_a1()?.check_credential(context, &c.credential)?;
     c.credential.verify(context)?;
     ensure(
         c.context == context.id()?

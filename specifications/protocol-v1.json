@@ -88,7 +88,15 @@
         "DP": "unsupported",
         "robustness": "unsupported",
         "availability": "threshold-and-receipt-conditional"
-      }
+      },
+      "pilot_profiles": [
+        {
+          "label": "pilot-a1",
+          "path": "specs/profiles/pilot-a1.json",
+          "sha256": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+          "decision_record": "docs/ADR-002-PILOT-PROFILE.md"
+        }
+      ]
     }
   ],
   "commands": [

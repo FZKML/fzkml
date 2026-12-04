@@ -582,3 +582,146 @@ fn conflicting_disclosures_and_lost_recipient_storage() {
     );
     assert_eq!(ledger.release_count().unwrap(), 0);
 }
+
+// OS-01 pilot-a1 profile gate. Each negative asserts `unsupported-profile` by value and
+// that the shared parameters never started a proof.
+fn profile_error<T: std::fmt::Debug>(result: Result<T>) {
+    assert_eq!(result.unwrap_err(), ContractError("unsupported-profile"));
+}
+fn profile_fixture() -> Fixture {
+    let f = Fixture::new();
+    assert_eq!(f.parameters.proofs_attempted(), 0);
+    f
+}
+fn reject_before_proof(f: &Fixture, context: &Context) {
+    profile_error(Profile::pilot_a1().unwrap().check(context));
+    profile_error(
+        f.clients[0]
+            .contribute(context, &f.parameters, Witness::new(16, 16))
+            .map(|_| ()),
+    );
+    assert_eq!(
+        f.parameters.proofs_attempted(),
+        0,
+        "no proof may be attempted"
+    );
+}
+
+#[test]
+fn profile_accepts_demo_context() {
+    let f = profile_fixture();
+    let profile = Profile::pilot_a1().unwrap();
+    assert_eq!(profile.digest, Profile::pinned_digest());
+    assert_eq!(profile.relation_id, Parameters::relation_id().unwrap());
+    profile.check(&f.context).unwrap();
+    let json = serde_json::to_vec(&f.context).unwrap();
+    assert_eq!(profile.context_from_json(&json).unwrap(), f.context);
+    for client in &f.clients {
+        profile
+            .check_credential(&f.context, &client.credential)
+            .unwrap();
+    }
+    f.contribution(0);
+    assert_eq!(f.parameters.proofs_attempted(), 1);
+}
+
+#[test]
+fn profile_rejects_four_clients() {
+    let f = profile_fixture();
+    let profile = Profile::pilot_a1().unwrap();
+    let mut value = serde_json::to_value(&f.context).unwrap();
+    value["clients"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::to_value([4u8; 32]).unwrap());
+    value["weights"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!(1));
+    profile_error(profile.context_from_json(&serde_json::to_vec(&value).unwrap()));
+    assert_eq!(f.parameters.proofs_attempted(), 0);
+}
+
+#[test]
+fn profile_rejects_two_features() {
+    let f = profile_fixture();
+    let mut context = f.context.clone();
+    context.dimensions = 2;
+    reject_before_proof(&f, &context);
+    let mut value = serde_json::to_value(&f.context).unwrap();
+    value["dimensions"] = serde_json::json!(2);
+    profile_error(
+        Profile::pilot_a1()
+            .unwrap()
+            .context_from_json(&serde_json::to_vec(&value).unwrap()),
+    );
+}
+
+#[test]
+fn profile_rejects_floor_rounding_label() {
+    let f = profile_fixture();
+    let mut context = f.context.clone();
+    context.encoding = "dense-floor-offset80-v1".into();
+    reject_before_proof(&f, &context);
+    let mut context = f.context.clone();
+    context.parent.optimizer = "sgd-floor-v1".into();
+    reject_before_proof(&f, &context);
+}
+
+#[test]
+fn profile_rejects_recipient_key_equal_to_issuer_or_authority_key() {
+    let f = profile_fixture();
+    for case in 0..4 {
+        let mut context = f.context.clone();
+        match case {
+            0 => context.recipients[1] = context.issuer,
+            1 => context.recipients[2] = context.authority,
+            2 => context.issuer = context.authority,
+            _ => context.recipients[0] = context.recipients[1],
+        }
+        reject_before_proof(&f, &context);
+    }
+}
+
+#[test]
+fn contribution_rejects_client_key_equal_to_recipient_key() {
+    let f = profile_fixture();
+    // A recipient key used as a client key: credential-time check, before proving.
+    let key = f.recipient_keys[0].clone();
+    let credential = Credential::issue(
+        &f.issuer,
+        [1; 32],
+        [11; 32],
+        key.verifying_key().to_bytes(),
+        0,
+        1000,
+    )
+    .unwrap();
+    let client = Client::new(key, credential.clone()).unwrap();
+    profile_error(
+        Profile::pilot_a1()
+            .unwrap()
+            .check_credential(&f.context, &credential),
+    );
+    profile_error(
+        client
+            .contribute(&f.context, &f.parameters, Witness::new(16, 16))
+            .map(|_| ()),
+    );
+    assert_eq!(f.parameters.proofs_attempted(), 0);
+    // The verifier side applies the same check to an otherwise valid contribution.
+    let (mut c, _) = f.contribution(0);
+    c.credential = credential;
+    profile_error(roles::validate_contribution(&f.context, &f.parameters, &c));
+}
+
+#[test]
+fn profile_rejects_unknown_profile_digest() {
+    profile_error(Profile::load(b"{}"));
+    let mut changed = PILOT_A1.replace("\"release_threshold\": 2", "\"release_threshold\": 3");
+    assert_ne!(changed, PILOT_A1);
+    profile_error(Profile::load(changed.as_bytes()));
+    changed = format!("{PILOT_A1} ");
+    profile_error(Profile::load(changed.as_bytes()));
+    Profile::load(PILOT_A1.as_bytes()).unwrap();
+}

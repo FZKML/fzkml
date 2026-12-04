@@ -19,6 +19,7 @@ use ark_relations::r1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisE
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use rand::rngs::OsRng;
 use sha2::{Digest, Sha256};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Domain-separated try-and-increment map; ROM/unknown-discrete-log assumption.
 /// This is not an RFC 9380 suite and requires independent parameter review.
@@ -208,6 +209,7 @@ pub struct Parameters {
     vk: PreparedVerifyingKey<Bn254>,
     pub key_id: Id,
     pub parameters_id: Id,
+    attempts: AtomicU64,
 }
 impl Parameters {
     pub fn setup() -> Result<Self> {
@@ -236,10 +238,16 @@ impl Parameters {
             pk,
             key_id,
             parameters_id: Sha256::digest(bytes).into(),
+            attempts: AtomicU64::new(0),
         })
+    }
+    /// Number of proofs this process started with these parameters (diagnostics/tests).
+    pub fn proofs_attempted(&self) -> u64 {
+        self.attempts.load(Ordering::Relaxed)
     }
     pub(crate) fn prove(&self, context: &Context, witness: &Witness) -> Result<Proved> {
         ensure(context.proof_key == self.key_id, "unregistered-proof-key")?;
+        self.attempts.fetch_add(1, Ordering::Relaxed);
         let value = local_update(context.parent.model, witness.x, witness.y)?;
         let encoded = Scalar::from((value + 80) as u64);
         let output = commit(encoded, witness.blind) + Point::generator() * context_scalar(context)?;
