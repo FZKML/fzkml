@@ -6370,6 +6370,96 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "reviews/fzk-r069-v2/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/checklist.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/disposition.template.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/finding.template.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/functional-reproduction.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/packet.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v2/schema.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/review-packet": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/review_packet.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_review_packet.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original review packet, public metadata or engineering code developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
