@@ -154,5 +154,82 @@ class DCOTests(unittest.TestCase):
         check_message(self.author, message + "Signed-off-by: B Contributor <b@example.org>\n")
 
 
+class DCOMergeTests(unittest.TestCase):
+    """OS-19 (#207): merge commits in a PR range are checked like any other commit."""
+
+    author = "A Contributor <contributor@example.org>"
+
+    def git(self, *args, env=None):
+        environment = {
+            "GIT_AUTHOR_NAME": "A Contributor",
+            "GIT_AUTHOR_EMAIL": "contributor@example.org",
+            "GIT_COMMITTER_NAME": "A Contributor",
+            "GIT_COMMITTER_EMAIL": "contributor@example.org",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "HOME": self.directory,
+            "PATH": __import__("os").environ["PATH"],
+        }
+        environment.update(env or {})
+        return subprocess.check_output(
+            ["git", *args], cwd=self.directory, env=environment, text=True
+        ).strip()
+
+    def commit(self, name, message):
+        Path(self.directory, name).write_text(name + "\n")
+        self.git("add", name)
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def check(self, base, head):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_dco.py"), base, head],
+            cwd=self.directory, capture_output=True, text=True,
+        )
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.directory = self.temporary.name
+        self.git("init", "-q", "-b", "main")
+        self.base = self.commit("base.txt", "Base\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "-b", "topic")
+        self.commit("topic.txt", "Topic\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "main")
+        self.main = self.commit("main.txt", "Main moves\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "topic")
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_unsigned_web_merge_is_rejected(self):
+        # GitHub's "Update branch" button writes this message, with the clicking
+        # user as author, GitHub as committer and no Signed-off-by trailer.
+        self.git(
+            "merge", "-q", "--no-ff", "-m", "Merge branch 'main' into topic", "main",
+            env={"GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"},
+        )
+        head = self.git("rev-parse", "HEAD")
+        result = self.check(self.main, head)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(head + ": missing Signed-off-by", result.stderr)
+
+    def test_signed_local_merge_is_accepted(self):
+        self.git("merge", "-q", "--no-ff", "--signoff", "-m", "Merge branch 'main' into topic", "main")
+        head = self.git("rev-parse", "HEAD")
+        result = self.check(self.main, head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 commit(s)", result.stdout)
+
+    def test_signed_rebase_is_accepted(self):
+        self.git("rebase", "-q", "--signoff", "main")
+        result = self.check(self.main, self.git("rev-parse", "HEAD"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_bot_identity_is_not_exempt(self):
+        # No bot exemption is configured (the maintainer has not chosen OS-19 option 3).
+        bot = "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+        with self.assertRaisesRegex(ValueError, "missing Signed-off-by"):
+            check_message(bot, "Bump x\n\nSigned-off-by: dependabot[bot] <support@github.com>\n")
+
+
 if __name__ == "__main__":
     unittest.main()
