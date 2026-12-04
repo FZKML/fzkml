@@ -10,10 +10,10 @@
     "scripts/s04_report.py": "sha256:e72854e34e851e0908e932e09c8208713a4af9df32e3bdf06bc9c8dce03f3af7",
     "scripts/research": "sha256:52493cd159d2bf9f661db1d0796ee423acc55cdb162988108506a0f8cc016737",
     "scripts/reproduce": "sha256:d5397cbfe0e8425cc46fbd55a95e60600c133862f854e7d64e9aff04ad0387b6",
-    "src/fzkml_ci/publication.py": "sha256:6f9cd3634c5a0ad1416998e86d4fcef1e2c36b984ee94168d58ac2b1389f4c71",
+    "src/fzkml_ci/publication.py": "sha256:a9777fd96a4bef8a21d344fd578f8775b0383fb464c9f2a6b8b64724f045a61f",
     "src/fzkml_ci/validate.py": "sha256:092d114448aee83edc96f63296a8f0c26e9777af93e09ba94a315928551e5046",
-    "src/fzkml_ci/research.py": "sha256:a3fc93c19e0af7f3f5c24c30ac053c329b4c2564d35851a283388f952288b372",
-    "src/fzkml_ci/s04.py": "sha256:57454e0eb51f40f44801114fdba33fb18377c47084ef87afda27c359d64a0397",
+    "src/fzkml_ci/research.py": "sha256:4c6993b134eed45fd7a69b836d3ea059da7f7972ec454d871940a37c3cebcc06",
+    "src/fzkml_ci/s04.py": "sha256:3b24858efaa567f455627f0c0c18e2220b41b100fbcd75d0821263010da7948a",
     "src/fzkml_ci/report.py": "sha256:d782c07f226447d10d6daa5c6c1de38b873d174d3dc93b5a5550c3e08167a68e",
     "src/fzkml_ci/benchmark.py": "sha256:cec28480d19ee066b26c4731ba7d23405f6d7d9c0ad2fb079bb38e47b6a28c26",
     "src/fzkml_ci/__main__.py": "sha256:3005e0130ccb393329bcc990c3ea0d2ae90434965e0dd54c0f3dd07c0fad2490",
@@ -31,7 +31,7 @@
     "bindings/pyproject.toml": "sha256:2b389b938d3bc690f88731165d9b68f2459f0412c949ace616181f18427732d8",
     "rust-toolchain.toml": "sha256:b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
     "tools-requirements.txt": "sha256:733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    ".github/workflows/reports.yml": "sha256:37140e98b8e6590837898664e97b812271bb91300a9cb7601172371fae0b0cb3",
+    ".github/workflows/reports.yml": "sha256:624a43daaa9a118d0ac54f661c8b422461628e545ad261a243823f8458713d71",
     "claims/registry.json": "sha256:ceacffa47c1d59d145c0cab0aee295d28b74f21838c4444ccd9853f6652dcebd"
   },
   "schemas": {

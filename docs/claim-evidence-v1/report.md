@@ -1,6 +1,7 @@
 # Claim evidence metadata preview
 
-Input snapshot: `1a8192fb1552ae4e124ef305841e81f540079d43`. Generator: `2936e6066e020b76632ae4366cd8b0e11dbef034`.
+Input snapshot: `1a8192fb1552ae4e124ef305841e81f540079d43`. Generator: `c6c95a10edb43effedaf7de284408e49512628d6`.
+Input snapshot `1a8192fb1552` is 50 commits behind generator commit `c6c95a10edb4`.
 Historical metadata only; authored status is not a new execution or independent review.
 Private manuscript text and URLs are excluded. No canonical book is edited.
 
