@@ -30,6 +30,7 @@ pub struct Profile {
     pub input_range: (i64, i64),
     pub weight_range: (u32, u32),
     pub version: u32,
+    pub state_version: u32,
 }
 
 fn field<'a>(value: &'a Value, pointer: &str) -> Result<&'a Value> {
@@ -78,7 +79,8 @@ pub fn hex(id: &[u8]) -> String {
 impl Profile {
     /// SHA-256 of the pinned profile file compiled into this build.
     pub fn pinned_digest() -> Id {
-        Sha256::digest(PILOT_A1.as_bytes()).into()
+        static DIGEST: std::sync::OnceLock<Id> = std::sync::OnceLock::new();
+        *DIGEST.get_or_init(|| Sha256::digest(PILOT_A1.as_bytes()).into())
     }
     pub fn pilot_a1() -> Result<Self> {
         Self::load(PILOT_A1.as_bytes())
@@ -111,11 +113,14 @@ impl Profile {
                 u32::try_from(weights.1).map_err(|_| UNSUPPORTED)?,
             ),
             version: number(&value, "/computation/context_version")?,
+            state_version: number(&value, "/computation/state_version")?,
         };
         // The compiled relation and fixed array sizes must describe the same profile.
         ensure(
             profile.registry_profile == PILOT_A1_REGISTRY_ID
                 && profile.relation_id == Parameters::relation_id()?
+                && profile.version == super::CONTEXT_VERSION
+                && profile.state_version == super::STATE_VERSION
                 && profile.training_clients == 3
                 && profile.recipients == 3
                 && profile.threshold == 2,
@@ -129,7 +134,7 @@ impl Profile {
         let parent = &context.parent;
         ensure(
             context.version == self.version
-                && parent.version == self.version
+                && parent.version == self.state_version
                 && context.clients.len() == self.training_clients
                 && context.weights.len() == self.training_clients
                 && context.recipients.len() == self.recipients

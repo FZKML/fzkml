@@ -12,7 +12,7 @@ exits 3, usage errors exit 2. Codes are defined in the rejection registry
 
 | Path | Contents | Mode |
 |---|---|---|
-| `setup/` | `manifest.json` (authority-signed, with each recipient's certified HPKE public key), `keys/<role>.key`, `keys/recipient-<i>-encryption.key` (HPKE, OS-28), `parameters.bin`, `verifying-key.bin`, `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | keys and parameters `0600` |
+| `setup/` | `manifest.json` (authority-signed; each recipient's certificate over its HPKE public key, which Context v2 binds), `keys/<role>.key`, `keys/recipient-<i>-encryption.key` (HPKE, OS-28), `parameters.bin`, `verifying-key.bin`, `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | keys and parameters `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
 | `run/` (sockets dir) | `<role>.sock`, recipient stores, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
 | `published/` | `<release_id>.publication.json`, written once by the outbox worker | |

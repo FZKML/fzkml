@@ -78,12 +78,32 @@
     {
       "code": "unsupported-complete-state",
       "scope": "context",
-      "description": "The parent or child state is outside the version-1 state profile."
+      "description": "The parent or child state is outside the State v2 profile (OS-27): version 2, model in [-32,32], registered optimizer, no momentum or error feedback, one local step, full state."
+    },
+    {
+      "code": "unregistered-model",
+      "scope": "context",
+      "description": "The state's model ID and model version are not a row of specs/models/model-registry-v1.json, or its optimizer is not that row's (OS-33 in-proof half, Context/State v2)."
+    },
+    {
+      "code": "initialization-digest-mismatch",
+      "scope": "context",
+      "description": "The state's initialization digest is not the registered initialization_digest of its model row (OS-33 in-proof half, Context/State v2)."
     },
     {
       "code": "unsupported-aggregation-model",
       "scope": "context",
-      "description": "The context is outside the version-1 aggregation model."
+      "description": "The context is outside the Context v2 aggregation model (OS-27): version 2, three clients and recipients, weights, budgets, encoding or a zero deadline."
+    },
+    {
+      "code": "relation-mismatch",
+      "scope": "context",
+      "description": "The context's relation ID is not the relation this build implements (protected-relation-v2, specs/aggregation-v2.json; OS-27)."
+    },
+    {
+      "code": "recipient-encryption-key-uncertified",
+      "scope": "context",
+      "description": "A recipient encryption key bound in the context is not certified by that recipient's Ed25519 key for this session (OS-27; packet encryption itself is OS-28)."
     },
     {
       "code": "canonical-roster",
@@ -254,6 +274,26 @@
       "code": "stale-parent",
       "scope": "contribution",
       "description": "The contribution's parent state is not the expected parent."
+    },
+    {
+      "code": "parent-release-mismatch",
+      "scope": "ledger",
+      "description": "The context's parent_release is absent for a non-genesis parent, present for genesis, or not the release that produced the parent on this ledger (OS-27)."
+    },
+    {
+      "code": "supersedes-unknown-release",
+      "scope": "ledger",
+      "description": "The context's supersedes names no aborted disclosure reservation of this ledger (OS-27)."
+    },
+    {
+      "code": "round-expired",
+      "scope": "ledger",
+      "description": "A contribution is admitted after the context's expires_at (OS-27)."
+    },
+    {
+      "code": "ledger-relation-mismatch",
+      "scope": "ledger",
+      "description": "The ledger was written under another relation (a v1 ledger has no relation record); it is refused and nothing is written, also after reopen (OS-27)."
     },
     {
       "code": "contribution-lineage-weight",
@@ -743,12 +783,17 @@
     {
       "code": "receipt-chain-parent",
       "scope": "release",
-      "description": "Receipt 2's parent state is not receipt 1's released child (fzkml-verify receipt --chain, OS-29)."
+      "description": "Receipt 2's parent state is not receipt 1's released child, or its v2 context does not name receipt 1's release as parent_release (fzkml-verify receipt --chain, OS-29, OS-27)."
     },
     {
       "code": "receipt-chain-predecessor",
       "scope": "release",
       "description": "Receipt 2's release certificate does not name release certificate 1 as its predecessor (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
+      "code": "released-model-outside-parent-range",
+      "scope": "release",
+      "description": "The aggregate child model is outside [-32,32], so it could not be the next parent; finish aborts the reservation instead of releasing (DEC-7 option A, OS-27). The observation stays recorded."
     },
     {
       "code": "untrusted-issuer",

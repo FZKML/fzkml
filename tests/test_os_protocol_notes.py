@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unittest
@@ -88,7 +89,18 @@ class ContextStateV2NoteTests(unittest.TestCase):
     def test_v1_specification_left_untouched(self) -> None:
         note = NOTE.read_text(encoding="utf-8")
         self.assertIn("byte-identical", note)
-        self.assertFalse((ROOT / "specs/aggregation-v2.json").exists())
+        # The v1 file keeps the digest the registry pinned before v2 (DEC-7).
+        self.assertEqual(
+            hashlib.sha256((ROOT / "specs/aggregation-v1.json").read_bytes()).hexdigest(),
+            "7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
+        )
+        self.assertTrue((ROOT / "specs/aggregation-v2.json").exists())
+
+    def test_note_status_reports_implementation_without_claiming_review(self) -> None:
+        status = NOTE.read_text(encoding="utf-8").split("\n\n")[1]
+        self.assertTrue(status.startswith("Status: implemented as designed"))
+        self.assertIn("Independent review: none.", status)
+        self.assertIn("DEC-2", status)
 
 
 if __name__ == "__main__":

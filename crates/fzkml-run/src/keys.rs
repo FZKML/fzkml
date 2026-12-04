@@ -348,7 +348,7 @@ mod tests {
         record.verify().unwrap();
         drop(ledger);
         // Second run under the new authority, from the released head.
-        kit.next_round(&first.child, new.clone(), [42; 32]);
+        kit.next_round(&first, new.clone(), [42; 32]);
         let mut ledger = kit.writer();
         let second = kit.release(&mut ledger);
         let view = LedgerView::open(&kit.ledger_path()).unwrap();
@@ -381,12 +381,13 @@ mod tests {
         stale.session = [43; 32];
         stale.round = 1;
         stale.parent = first.child.clone();
+        stale.parent_release = Some(first.release_id);
         assert_eq!(
             ledger.begin(&stale).err(),
             Some(ContractError("untrusted-round-authority"))
         );
         drop(ledger);
-        kit.next_round(&first.child, new, [44; 32]);
+        kit.next_round(&first, new, [44; 32]);
         let mut ledger = kit.writer();
         ledger.begin(&kit.context).unwrap();
         kit.admit_all(&mut ledger);

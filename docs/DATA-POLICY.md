@@ -34,8 +34,9 @@ A pinned version maps to exactly one digest. Any change to the document, includi
 typo, requires a new and higher version entry in the history file; entries are never
 edited or removed. `check_history` rejects a changed document under a pinned version,
 and a version that is not higher than every pinned one, with `consent-policy-version`.
-A new version changes the digest, so (once the binding is inside the proved context,
-OS-27 #215) a round opened under the old policy no longer verifies under the new one.
+A new version changes the digest, so (the binding is inside the proved context since
+Context/State v2, OS-27 #215) a round opened under the old policy no longer verifies under
+the new one.
 
 ## Retention classes
 

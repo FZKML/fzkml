@@ -7,6 +7,10 @@ use ed25519_dalek::SigningKey;
 use rand::{RngCore, rngs::OsRng};
 use std::{path::PathBuf, sync::Arc, time::Instant};
 
+/// Context/State v2 (OS-27 (#215)): `aggregation::tests::v2::*`.
+#[path = "v2_tests.rs"]
+mod v2;
+
 pub(super) struct Directory(pub(super) PathBuf);
 impl Directory {
     pub(super) fn new() -> Self {
@@ -27,6 +31,41 @@ impl Drop for Directory {
     }
 }
 
+/// Context v2 of the pinned profile at `parent` (sequence 0), session [8; 32], fixture
+/// clients and weights, distinct encryption keys, the first v2 key epoch and a far expiry.
+pub(super) fn context_v2(
+    parent: State,
+    recipients: [[u8; 32]; 3],
+    issuer: [u8; 32],
+    authority: [u8; 32],
+    proof_key: Id,
+) -> Context {
+    Context {
+        version: CONTEXT_VERSION,
+        profile_digest: Profile::pinned_digest(),
+        relation_id: Parameters::relation_id().unwrap(),
+        key_epoch: FIRST_V2_KEY_EPOCH,
+        session: [8; 32],
+        round: parent.sequence,
+        parent,
+        clients: [[1; 32], [2; 32], [3; 32]],
+        weights: [1, 2, 1],
+        recipients,
+        recipient_encryption_keys: [[21; 32], [22; 32], [23; 32]],
+        issuer,
+        authority,
+        proof_key,
+        dimensions: 1,
+        encoding: "dense-rne-offset80-v1".into(),
+        max_corrupt_recipients: 1,
+        max_unavailable_recipients: 1,
+        max_contributions_per_entity: 1,
+        supersedes: None,
+        expires_at: u64::from(u32::MAX),
+        parent_release: None,
+    }
+}
+
 pub(super) struct Fixture {
     pub(super) context: Context,
     pub(super) parameters: Arc<Parameters>,
@@ -40,7 +79,7 @@ impl Fixture {
     pub(super) fn new() -> Self {
         Self::with(Arc::new(Parameters::setup().unwrap()))
     }
-    fn with(parameters: Arc<Parameters>) -> Self {
+    pub(super) fn with(parameters: Arc<Parameters>) -> Self {
         let authority = SigningKey::generate(&mut OsRng);
         let issuer = SigningKey::generate(&mut OsRng);
         let recipient_keys: Vec<_> = (0..3).map(|_| SigningKey::generate(&mut OsRng)).collect();
@@ -64,23 +103,13 @@ impl Fixture {
                 Client::new(key, credential).unwrap()
             })
             .collect();
-        let context = Context {
-            version: 1,
-            session: [8; 32],
-            round: 0,
-            parent: State::new(8),
-            clients: [[1; 32], [2; 32], [3; 32]],
-            weights: [1, 2, 1],
-            recipients: std::array::from_fn(|i| recipients[i].public_key()),
-            issuer: issuer.verifying_key().to_bytes(),
-            authority: authority.verifying_key().to_bytes(),
-            proof_key: parameters.key_id,
-            dimensions: 1,
-            encoding: "dense-rne-offset80-v1".into(),
-            max_corrupt_recipients: 1,
-            max_unavailable_recipients: 1,
-            max_contributions_per_entity: 1,
-        };
+        let context = context_v2(
+            State::new(8),
+            std::array::from_fn(|i| recipients[i].public_key()),
+            issuer.verifying_key().to_bytes(),
+            authority.verifying_key().to_bytes(),
+            parameters.key_id,
+        );
         Self {
             context,
             parameters,
@@ -767,7 +796,13 @@ fn keys_worker_entry() {
     };
     let dir = PathBuf::from(dir);
     if step == "setup" {
-        setup_epoch(&dir, Profile::pinned_digest(), relation(), 1).unwrap();
+        setup_epoch(
+            &dir,
+            Profile::pinned_digest(),
+            relation(),
+            FIRST_V2_KEY_EPOCH,
+        )
+        .unwrap();
         std::process::exit(80);
     }
     let registry = KeyRegistry::load(&dir).unwrap();
@@ -785,20 +820,28 @@ fn keys_worker_entry() {
 #[test]
 fn parameters_roundtrip_same_key_id() {
     let directory = Directory::new();
-    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let record = setup_epoch(
+        &directory.0,
+        Profile::pinned_digest(),
+        relation(),
+        FIRST_V2_KEY_EPOCH,
+    )
+    .unwrap();
     let (loaded, header) =
         Parameters::load(&directory.0.join(record.proving_key.as_ref().unwrap())).unwrap();
     assert_eq!(hex(&loaded.key_id), record.key_id);
     assert_eq!(hex(&loaded.parameters_id), record.parameters_id);
     assert_eq!(
         (header.kind, header.key_epoch, header.relation_id.as_slice()),
-        (KeyKind::Proving, 1, relation().as_slice())
+        (KeyKind::Proving, FIRST_V2_KEY_EPOCH, relation().as_slice())
     );
     let verifier = Verifier::load(&directory.0.join(&record.verifying_key)).unwrap();
     assert_eq!(verifier.key_id(), loaded.key_id);
     // The same key ID survives a second write/load cycle.
     let again = Directory::new();
-    let files = loaded.write(&again.0, relation(), 1).unwrap();
+    let files = loaded
+        .write(&again.0, relation(), FIRST_V2_KEY_EPOCH)
+        .unwrap();
     let (reloaded, _) = Parameters::load(&again.0.join(files.proving)).unwrap();
     assert_eq!(reloaded.key_id, loaded.key_id);
     assert_eq!(reloaded.parameters_id, loaded.parameters_id);
@@ -817,17 +860,33 @@ fn second_process_verifies_first_process_proof() {
         serde_json::from_slice(&std::fs::read(directory.0.join("contribution.json")).unwrap())
             .unwrap();
     let verifier = registry
-        .resolve(&directory.0, context.proof_key, relation(), 1)
+        .resolve(
+            &directory.0,
+            context.proof_key,
+            relation(),
+            FIRST_V2_KEY_EPOCH,
+        )
         .unwrap();
     verifier.validate_contribution(&context, &c).unwrap();
     let mut forged = c.clone();
     forged.output = c.data.clone();
     assert!(verifier.validate_contribution(&context, &forged).is_err());
-    // Rotation: a round opened under epoch 2 rejects the epoch-1 key.
-    let second = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 2).unwrap();
+    // Rotation: a round opened under the next epoch rejects the earlier key.
+    let second = setup_epoch(
+        &directory.0,
+        Profile::pinned_digest(),
+        relation(),
+        FIRST_V2_KEY_EPOCH + 1,
+    )
+    .unwrap();
     let registry = KeyRegistry::load(&directory.0).unwrap();
     key_error(
-        registry.resolve(&directory.0, context.proof_key, relation(), 2),
+        registry.resolve(
+            &directory.0,
+            context.proof_key,
+            relation(),
+            FIRST_V2_KEY_EPOCH + 1,
+        ),
         "key-epoch-mismatch",
     );
     registry
@@ -835,7 +894,7 @@ fn second_process_verifies_first_process_proof() {
             &directory.0,
             profile::hex_id(&second.key_id).unwrap(),
             relation(),
-            2,
+            FIRST_V2_KEY_EPOCH + 1,
         )
         .unwrap();
 }
@@ -843,15 +902,26 @@ fn second_process_verifies_first_process_proof() {
 #[test]
 fn registry_rejects_unknown_key() {
     let directory = Directory::new();
-    setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    setup_epoch(
+        &directory.0,
+        Profile::pinned_digest(),
+        relation(),
+        FIRST_V2_KEY_EPOCH,
+    )
+    .unwrap();
     let registry = KeyRegistry::load(&directory.0).unwrap();
     key_error(
-        registry.resolve(&directory.0, [7; 32], relation(), 1),
+        registry.resolve(&directory.0, [7; 32], relation(), FIRST_V2_KEY_EPOCH),
         "unknown-proof-key",
     );
     // A second active key for the same relation and epoch is refused.
     key_error(
-        setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1),
+        setup_epoch(
+            &directory.0,
+            Profile::pinned_digest(),
+            relation(),
+            FIRST_V2_KEY_EPOCH,
+        ),
         "key-registry-duplicate",
     );
 }
@@ -859,15 +929,23 @@ fn registry_rejects_unknown_key() {
 #[test]
 fn registry_rejects_revoked_key() {
     let directory = Directory::new();
-    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let record = setup_epoch(
+        &directory.0,
+        Profile::pinned_digest(),
+        relation(),
+        FIRST_V2_KEY_EPOCH,
+    )
+    .unwrap();
     let key = profile::hex_id(&record.key_id).unwrap();
     let mut registry = KeyRegistry::load(&directory.0).unwrap();
-    registry.resolve(&directory.0, key, relation(), 1).unwrap();
+    registry
+        .resolve(&directory.0, key, relation(), FIRST_V2_KEY_EPOCH)
+        .unwrap();
     registry.revoke(key).unwrap();
     registry.save(&directory.0).unwrap();
     let registry = KeyRegistry::load(&directory.0).unwrap();
     key_error(
-        registry.resolve(&directory.0, key, relation(), 1),
+        registry.resolve(&directory.0, key, relation(), FIRST_V2_KEY_EPOCH),
         "revoked-proof-key",
     );
 }
@@ -898,7 +976,13 @@ fn registry_rejects_epoch_relation_mismatch() {
 #[test]
 fn load_rejects_truncated_or_noncanonical_file() {
     let directory = Directory::new();
-    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let record = setup_epoch(
+        &directory.0,
+        Profile::pinned_digest(),
+        relation(),
+        FIRST_V2_KEY_EPOCH,
+    )
+    .unwrap();
     let path = directory.0.join(&record.verifying_key);
     let good = std::fs::read(&path).unwrap();
     let (header, body) = KeyHeader::decode(&good).unwrap();
@@ -961,7 +1045,13 @@ fn load_rejects_truncated_or_noncanonical_file() {
 fn load_rejects_world_readable_proving_key() {
     use std::os::unix::fs::PermissionsExt;
     let directory = Directory::new();
-    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let record = setup_epoch(
+        &directory.0,
+        Profile::pinned_digest(),
+        relation(),
+        FIRST_V2_KEY_EPOCH,
+    )
+    .unwrap();
     let path = directory.0.join(record.proving_key.as_ref().unwrap());
     assert_eq!(
         std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
@@ -990,23 +1080,16 @@ struct Sealed {
 }
 impl Sealed {
     fn new() -> Self {
-        let context = Context {
-            version: 1,
-            session: [8; 32],
-            round: 0,
-            parent: State::new(8),
-            clients: [[1; 32], [2; 32], [3; 32]],
-            weights: [1, 2, 1],
-            recipients: [[21; 32], [22; 32], [23; 32]],
-            issuer: [24; 32],
-            authority: [25; 32],
-            proof_key: [26; 32],
-            dimensions: 1,
-            encoding: "dense-rne-offset80-v1".into(),
-            max_corrupt_recipients: 1,
-            max_unavailable_recipients: 1,
-            max_contributions_per_entity: 1,
-        };
+        let keys: [RecipientEncryptionKey; 3] =
+            std::array::from_fn(|_| RecipientEncryptionKey::generate());
+        let mut context = context_v2(
+            State::new(8),
+            [[21; 32], [22; 32], [23; 32]],
+            [24; 32],
+            [25; 32],
+            [26; 32],
+        );
+        context.recipient_encryption_keys = std::array::from_fn(|i| keys[i].public_key());
         let contribution = Contribution {
             context: context.id().unwrap(),
             credential: Credential {
@@ -1030,7 +1113,7 @@ impl Sealed {
             context,
             contribution,
             packet,
-            keys: std::array::from_fn(|_| RecipientEncryptionKey::generate()),
+            keys,
         }
     }
     fn packet(context: &Context, c: &Contribution, recipient: u8) -> Packet {

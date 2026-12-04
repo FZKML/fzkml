@@ -76,11 +76,30 @@
       "stage": "candidate-pending-review",
       "implementation": {
         "repository": "FZKML/fzkml",
-        "commit": "cb3590648f3a6d38c8092e6f24ee3ad1461daef4",
-        "path": "specs/aggregation-v1.json",
-        "sha256": "7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
-        "url": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json"
+        "commit": "9449a7527dacb60d157516ce9979342a52ce51b7",
+        "path": "specs/aggregation-v2.json",
+        "sha256": "bd5192eed652219c622aea4f3d840838d0045086e14caf9ffca3819dc6fd12ce",
+        "relation_domain": "protected-relation-v2",
+        "relation_digest": "215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f",
+        "url": "https://github.com/FZKML/fzkml/blob/9449a7527dacb60d157516ce9979342a52ce51b7/specs/aggregation-v2.json"
       },
+      "superseded_implementations": [
+        {
+          "repository": "FZKML/fzkml",
+          "commit": "cb3590648f3a6d38c8092e6f24ee3ad1461daef4",
+          "path": "specs/aggregation-v1.json",
+          "sha256": "7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
+          "relation_domain": "protected-relation-v1",
+          "relation_digest": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
+          "url": "https://github.com/FZKML/fzkml/blob/cb3590648f3a6d38c8092e6f24ee3ad1461daef4/specs/aggregation-v1.json",
+          "key_epochs": [
+            1,
+            2
+          ],
+          "superseded_by": "DEC-7 (2026-12-04), OS-27 (#215): Context/State v2",
+          "evidence_rule": "Relation v1 evidence (Context/State v1, key epochs 1 and 2) is valid for v1 only; verify it with the build at this commit. The v2 build refuses it."
+        }
+      ],
       "capabilities": {
         "computational-validity": "conditional-local-proof-and-conservation",
         "witness-privacy": "conditional-private-input-custody",
@@ -93,7 +112,7 @@
         {
           "label": "pilot-a1",
           "path": "specs/profiles/pilot-a1.json",
-          "sha256": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+          "sha256": "66be16a24a95a7ad3799d0f5e41dd0b429833663f63c36c346072f80149fea87",
           "decision_record": "docs/ADR-002-PILOT-PROFILE.md"
         }
       ]

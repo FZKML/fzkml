@@ -99,6 +99,11 @@ pub fn verify_receipt(receipt: &Receipt, anchors: &TrustAnchors) -> Result<Id> {
     )?;
     let context = &receipt.context;
     context.validate()?;
+    // The proved context binds relation and key epoch (v2); both must be the anchors'.
+    ensure(
+        context.relation_id == anchors.relation_id && context.key_epoch == anchors.key_epoch,
+        "release-certificate-binding",
+    )?;
     ensure(
         context.issuer == anchors.issuer && !anchors.retired_issuers.contains(&context.issuer),
         "untrusted-issuer",
@@ -196,12 +201,20 @@ pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -
             && second.released.parent == first.certificate.child,
         "receipt-chain-parent",
     )?;
-    // Receipt 1's released child must be a parent the next context accepts (+-32).
+    // Receipt 1's released child must be a parent the next context accepts (+-32; v2
+    // releases only such children).
     second.context.validate()?;
     // The certificate link: the same parent state released on another ledger differs here.
     ensure(
         second.certificate.predecessor == Some(first.certificate.id()?),
         "receipt-chain-predecessor",
+    )?;
+    // v2: the proved context of round 2 names the release that produced its parent.
+    // Checked after the certificate link so a certificate from another ledger keeps its
+    // OS-29 code.
+    ensure(
+        second.context.parent_release == Some(first.certificate.release_id),
+        "receipt-chain-parent",
     )?;
     Ok([
         verify_receipt(first, anchors)?,

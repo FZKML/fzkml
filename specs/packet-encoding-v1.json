@@ -50,7 +50,7 @@
     "kdf": "HKDF-SHA256",
     "aead": "ChaCha20-Poly1305",
     "info": "fzkml-packet-v1",
-    "recipient_key": "per-recipient X25519 public key; until OS-27 (#215) places it in Context it is carried in the signed run manifest (OS-10, #198) as manifest.recipient_encryption_keys[i] = {public_key, signature}, certified by the recipient's Ed25519 key in context.recipients[i] over SHA-256('recipient-encryption-key-v1' 0x00 JSON([ed25519_key, index, public_key])), as a recorded deviation; the manifest is in turn authority-signed",
+    "recipient_key": "per-recipient X25519 public key; since OS-27 (#215) bound in Context v2 (context.recipient_encryption_keys[i]) and certified for the session by the recipient's Ed25519 key in context.recipients[i] over SHA-256('recipient-encryption-key-v1' 0x00 JSON([session, i+1, key])); the certificates are manifest.recipient_encryption_certificates in the authority-signed run manifest (OS-10, #198)",
     "confirmed_by_reviewer": false,
     "recipient_key_file": "keys/recipient-<i>-encryption.key, 0600, fzkml-key-v1 header with kind recipient-encryption and algorithm hpke-dhkem-x25519-hkdf-sha256 (crates/fzkml-run/src/keys.rs)"
   },
@@ -131,7 +131,7 @@
     "Static keys, no forward secrecy; sizes and timing stay visible.",
     "A recipient sees its own share; two colluding recipients remain unsupported.",
     "The operator runs setup and generates every recipient's HPKE key (DEC-5 default), so the operator can open every frame; process separation is not operator independence (DEC-6).",
-    "The recipient encryption key is bound by the signed manifest and the recipient's certification, not by Context or the proof, until OS-27 (#215).",
+    "The recipient encryption key is bound by Context v2 (OS-27 (#215)) and certified per session by the recipient; whoever generates the recipient keys (the operator in the pilot) can open every frame.",
     "Tests show rejection of the exercised mismatches and absence from the exercised endpoint, logs and receipt only; they are not a confidentiality proof.",
     "No zeroization of plaintext buffers or keys is claimed.",
     "Unreviewed until #107 names a reviewer (DEC-10); the maintainer reviews (DEC-2)."

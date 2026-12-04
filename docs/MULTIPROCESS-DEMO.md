@@ -114,11 +114,11 @@ The release ids are `rounds[0].release_id` and `rounds[1].release_id` in
 | `reordered_receipts`: receipt 2 given first | `receipt-chain-order` |
 | `receipt2_without_certificate1`: receipt 2's certificate re-signed by the authority without a predecessor (valid on its own) | `receipt-chain-predecessor` |
 | `receipt2_linking_other_ledger_certificate`: receipt 1 from the independent ledger (same child state) | `receipt-chain-predecessor` |
-| `released_model_outside_next_context_range`: receipt 1 released 33, outside the next context's ±32 | `unsupported-aggregation-model` |
+| `released_model_outside_next_context_range`: receipt 1 claims a release of 33, outside ±32 (v2 never releases one) | `unsupported-complete-state` |
 
 The chain check takes the links first (order, parent state, next-context range,
-certificate predecessor) and then runs every single-receipt check on both
-receipts. The single-receipt command is unchanged. Usage or I/O errors exit 2.
+certificate predecessor, then the v2 `parent_release`) and then runs every
+single-receipt check on both receipts. The single-receipt command is unchanged. Usage or I/O errors exit 2.
 
 Both models match an exact oracle: `tests/chain.rs` runs the `sgd-rne-v1` rule of
 `reference/numeric.py` with Python's `fractions.Fraction` (round half to even) on
@@ -182,9 +182,9 @@ variant B. `--test roles` covers the per-role socket behaviour (OS-11).
 
 - Profile check (`crates/fzkml-run/src/profile.rs`) stands in for OS-01.
 - Parameter export and the key-file header stand in for OS-03 (`fzkml-keys`).
-- The recipient HPKE keys travel in the signed run manifest, certified by each
-  recipient's Ed25519 key, until OS-27 (#215) places them in `Context` (recorded
-  deviation). The OS-28 (#216) construction is implemented but unreviewed
+- The recipient HPKE public keys are bound in Context v2 (OS-27 (#215)) and
+  certified for each session by the recipient's Ed25519 key; the operator generates
+  every recipient key. The OS-28 (#216) construction is implemented but unreviewed
   (`confirmed_by_reviewer: false`).
 - Rejection codes are requested in `specs/run/rejection-codes-request-v1.json`
   until `specs/rejection-codes-v1.json` (S01) lands.
