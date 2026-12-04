@@ -1,0 +1,220 @@
+{
+  "amplification": "no-amplification",
+  "budget": "one exact finite enumeration; CPU limit10s; no backend/network/GPU",
+  "completion_filter": {
+    "correct_final_probability_weighting": {
+      "final_inclusion": {
+        "a": "1",
+        "b": "1/10"
+      },
+      "joint_a_b": "1/10",
+      "mean": "0",
+      "outcomes": [
+        {
+          "completed_accepted_released": [
+            "a"
+          ],
+          "estimate": "1/2",
+          "probability": "9/10"
+        },
+        {
+          "completed_accepted_released": [
+            "a",
+            "b"
+          ],
+          "estimate": "-9/2",
+          "probability": "1/10"
+        }
+      ],
+      "stage_probabilities": {
+        "a": {
+          "acceptance_given_completed": "1",
+          "accepted": "1",
+          "completed": "1",
+          "completion_given_invited": "1",
+          "invited": "1",
+          "released": "1",
+          "selected": "1"
+        },
+        "b": {
+          "acceptance_given_completed": "1",
+          "accepted": "1/10",
+          "completed": "1/10",
+          "completion_given_invited": "1/10",
+          "invited": "1",
+          "released": "1/10",
+          "selected": "1"
+        }
+      },
+      "variance": "9/4"
+    },
+    "coverage_scope": "finite error event about known target0; not a confidence interval",
+    "exact_probability_absolute_error_at_most1": {
+      "correct": "9/10",
+      "wrong": "1"
+    },
+    "observed_unweighted_subset_mean_expectation": "9/10",
+    "wrong_invitation_weighting": {
+      "bias": "9/20",
+      "mean": "9/20",
+      "variance": "9/400"
+    }
+  },
+  "deployment_data_needed": [
+    "invited/selected/completed/accepted/released unit logs",
+    "conditional resource/deadline/proof-failure probabilities",
+    "joint inclusion laws and adaptation across rounds",
+    "positive inclusion support, target population and estimator coverage"
+  ],
+  "estimator": "sum accepted w_i*g_i/p_i with fixed target weights and final inclusion p_i",
+  "limitations": [
+    "Equal marginals do not determine joint laws or stage decomposition.",
+    "Inverse weighting can inflate variance; zero inclusion cannot be corrected.",
+    "No DP amplification theorem or deployed fairness/coverage claim."
+  ],
+  "pair": {
+    "exclusive": {
+      "final_inclusion": {
+        "a": "1/2",
+        "b": "1/2"
+      },
+      "joint_a_b": "0",
+      "mean": "0",
+      "outcomes": [
+        {
+          "completed_accepted_released": [
+            "a"
+          ],
+          "estimate": "1",
+          "probability": "1/2"
+        },
+        {
+          "completed_accepted_released": [
+            "b"
+          ],
+          "estimate": "-1",
+          "probability": "1/2"
+        }
+      ],
+      "stage_probabilities": {
+        "a": {
+          "acceptance_given_completed": "1",
+          "accepted": "1/2",
+          "completed": "1/2",
+          "completion_given_invited": "1/2",
+          "invited": "1",
+          "released": "1/2",
+          "selected": "1"
+        },
+        "b": {
+          "acceptance_given_completed": "1",
+          "accepted": "1/2",
+          "completed": "1/2",
+          "completion_given_invited": "1/2",
+          "invited": "1",
+          "released": "1/2",
+          "selected": "1"
+        }
+      },
+      "variance": "1"
+    },
+    "together": {
+      "final_inclusion": {
+        "a": "1/2",
+        "b": "1/2"
+      },
+      "joint_a_b": "1/2",
+      "mean": "0",
+      "outcomes": [
+        {
+          "completed_accepted_released": [],
+          "estimate": "0",
+          "probability": "1/2"
+        },
+        {
+          "completed_accepted_released": [
+            "a",
+            "b"
+          ],
+          "estimate": "0",
+          "probability": "1/2"
+        }
+      ],
+      "stage_probabilities": {
+        "a": {
+          "acceptance_given_completed": "1",
+          "accepted": "1/2",
+          "completed": "1/2",
+          "completion_given_invited": "1/2",
+          "invited": "1",
+          "released": "1/2",
+          "selected": "1"
+        },
+        "b": {
+          "acceptance_given_completed": "1",
+          "accepted": "1/2",
+          "completed": "1/2",
+          "completion_given_invited": "1/2",
+          "invited": "1",
+          "released": "1/2",
+          "selected": "1"
+        }
+      },
+      "variance": "0"
+    }
+  },
+  "publication_approved": false,
+  "reference_sha": "7dc673aa3519bb2b82020fa189e7b85656e54d98",
+  "resource_population_fixture": {
+    "accepted": {
+      "fast": 2,
+      "slow": 0
+    },
+    "completed": {
+      "fast": 2,
+      "slow": 1
+    },
+    "invited": {
+      "fast": 2,
+      "slow": 2
+    },
+    "released": {
+      "fast": 2,
+      "slow": 0
+    },
+    "selected": {
+      "fast": 2,
+      "slow": 2
+    }
+  },
+  "resource_scope": "realized synthetic counts, not deployment probability estimates",
+  "result_class": "exact-finite-law-calculation-not-deployment-estimation",
+  "runner_commit": "591749605584baa887d0bf9485acd6b250f8fb1e",
+  "runner_sha256": "c2f11e6e499adbdf8f17062d222d4711ee08667531e917e5d91b4ad9f2b9d834",
+  "schema_version": "s02-completion-evidence-1.0.0",
+  "source_fixtures": {
+    "PR124": "435561a614edc9e5092f8802b4d0e47d47c3de41:tests/test_s02_math.py",
+    "PR73": "be22d33427c8e4ff4abaec41467447482668e633:src/fzkml_transcript/fixtures.py",
+    "fixture_version": "transcript-analytic-1"
+  },
+  "source_sha256": {
+    "python/reference-sources.json": "8bec58ca7d622838612fbf0f2a3b1164acb24b3de459253d581538bef45c464a",
+    "src/fzkml_transcript/sampling.py": "d89a086970e7678e08c73458b393be152d019168f1fbcc60cdccd05a4b9b74d5",
+    "tests/test_s02_math.py": "5b9ea9719f52058980063a510daaf80676966c7e10fb151e6a4a54390b8b3348"
+  },
+  "stage_embedding": "Explicit synthetic coupling: both invited/selected; original law samples completion; all completed accepted/released. Declared coupling, not inferred from final marginals.",
+  "target": "0",
+  "target_weights": {
+    "a": "1/2",
+    "b": "1/2"
+  },
+  "tracked_dirty": false,
+  "vectors": {
+    "a": [
+      "1"
+    ],
+    "b": [
+      "-1"
+    ]
+  }
+}

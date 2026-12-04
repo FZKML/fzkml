@@ -1,0 +1,188 @@
+{
+  "version": "s02-assurance-evidence-1.0.0",
+  "records": [
+    {
+      "tested_sha": "e092229c01c05c292368e10c7741c9d5491c44ce",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_observer_outcomes.py -v",
+      "issue": 61,
+      "statement": "For the declared 6+6 complete test, only the count pair (6,0) contradicts epsilon=0 at delta=0.",
+      "assumptions": [
+        "Fixed predeclared binary attack and public observer",
+        "Independent complete IID runs on each dataset",
+        "One registered test, family error 1/20, one-sided error 1/40 for each tail"
+      ],
+      "inputs": {
+        "invited_per_side": 6,
+        "modeled_p": "3/4",
+        "modeled_q": "1/4",
+        "case_counts": [
+          6,
+          0
+        ],
+        "timeout": "last D-prime run",
+        "correlation_mutation": "repeat first model run ID"
+      },
+      "expected": {
+        "rejection_region": [
+          [
+            6,
+            0
+          ]
+        ],
+        "design_power": "531441/16777216",
+        "timeout": "inconclusive",
+        "duplicate_run": "rejected"
+      },
+      "observed": {
+        "rejection_region": [
+          [
+            6,
+            0
+          ]
+        ],
+        "design_power": "531441/16777216",
+        "complete_trace": "contradiction-under-assumptions",
+        "timeout": "inconclusive",
+        "D-prime_with_timeout": {
+          "invited": 6,
+          "completed": 5,
+          "events": 0
+        },
+        "duplicate_run": "rejected",
+        "independent_trainings_executed": 0
+      },
+      "limitations": [
+        "Power is calculated under stipulated Bernoulli probabilities, not measured on any model. Low power does not validate a DP claim."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/71",
+        "https://github.com/FZKML/fzkml/pull/124"
+      ]
+    },
+    {
+      "tested_sha": "e092229c01c05c292368e10c7741c9d5491c44ce",
+      "command": "PYTHONPATH=.:src python -m unittest discover -s tests -p test_s02_observer_outcomes.py -v",
+      "issue": 62,
+      "statement": "A missing positive-label subgroup denominator leaves the conditional comparison inconclusive, and distinct evaluation attempts still consume their declared budget.",
+      "assumptions": [
+        "Frozen one-coordinate classifier with threshold zero",
+        "One public observer and fixed synthetic holdout",
+        "Deterministic zero tape tests accounting only"
+      ],
+      "inputs": {
+        "records": [
+          [
+            "a",
+            0,
+            true,
+            1
+          ],
+          [
+            "b",
+            0,
+            true,
+            -1
+          ],
+          [
+            "c",
+            0,
+            false,
+            1
+          ]
+        ],
+        "absent_group": 1,
+        "queries": [
+          "q1",
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "epsilon_limit": 2,
+        "alpha": 0.04,
+        "beta": 0.01
+      },
+      "expected": {
+        "reported_counts": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "certificate": "inconclusive",
+        "upper_bound": null,
+        "cumulative_charges_after_success": [
+          1,
+          1,
+          2
+        ]
+      },
+      "observed": {
+        "reported_counts": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "certificate_ideal_noise_hypothesis": "inconclusive-denominator",
+        "actual_zero_tape": "inconclusive-no-ideal-noise",
+        "upper_bound": null,
+        "conditional_confidence_level": 0.95,
+        "cumulative_charges_after_success": [
+          1,
+          1,
+          2
+        ],
+        "draws": [
+          4,
+          4,
+          8,
+          8
+        ],
+        "q3": "budget exhausted"
+      },
+      "limitations": [
+        "Requires an authentic protected fixed holdout, justified missingness/shift allowances, proper sampler and durable release authority. The supported historical denominator fixture is already in PR #169."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/169",
+        "https://github.com/FZKML/fzkml/pull/124"
+      ]
+    },
+    {
+      "tested_sha": "ad1b7c412757fc515f435ab81aab6f952dc020a4",
+      "command": "PYTHONPATH=tests:.:src python -m unittest -v test_data_outcomes.DataOutcomeTests.test_shapley_source_table_and_replication test_data_outcomes.DataOutcomeTests.test_surrogate_requires_uniform_premise test_data_outcomes.DataOutcomeTests.test_visible_allocation_can_reveal_private_utility",
+      "issue": 102,
+      "statement": "The existing exact valuation gives a conditional 2η surrogate error bound. Identity replication can increase the original entity's combined allocation, and visible allocation can reveal utility.",
+      "assumptions": [
+        "Owner's finite fixed-roster utility game",
+        "Uniform surrogate error across every coalition",
+        "Recipient/observer split is specified but no authenticated payout executed"
+      ],
+      "inputs": {
+        "fixture": "valuation_examples() at PR #141",
+        "identity_cases": "original entity versus two labels",
+        "visible_allocation": "one-recipient games at utilities 1/3 and 2/3"
+      },
+      "expected": {
+        "allocation_error_max": "1/60",
+        "bound": "1/50",
+        "clone_gain": "1/6",
+        "payments": 0
+      },
+      "observed": {
+        "allocation_error_max": "1/60",
+        "bound": "1/50",
+        "clone_gain": "1/6",
+        "visible_utility_matches_payout": true,
+        "payments": 0
+      },
+      "limitations": [
+        "Observed participation fixes the relevant coalition set. Absent participants have no measured marginal contribution. Credential uniqueness, payout recipient authorization and real observer disclosures require review."
+      ],
+      "sources": [
+        "https://github.com/FZKML/fzkml/pull/141",
+        "https://github.com/FZKML/fzkml/pull/156"
+      ]
+    }
+  ]
+}
