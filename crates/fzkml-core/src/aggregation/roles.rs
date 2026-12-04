@@ -82,6 +82,41 @@ impl Credential {
 }
 
 /// Per-recipient private payload. Never Serialize/Debug or send to the coordinator.
+///
+/// OS-28 (#216) keeps this safeguard: a sealed wire form is a separate opaque type
+/// (`specs/packet-encoding-v1.json`), and `Packet` itself never gains `Debug`:
+///
+/// ```compile_fail,E0277
+/// use fzkml_core::aggregation::{Client, Context, Parameters, Witness};
+/// fn needs_debug<T: std::fmt::Debug>(_: &T) {}
+/// fn leak(client: &Client, context: &Context, parameters: &Parameters) {
+///     let (_, packets) = client.contribute(context, parameters, Witness::new(16, 16)).unwrap();
+///     needs_debug(&packets[0]);
+/// }
+/// ```
+///
+/// nor `Serialize`:
+///
+/// ```compile_fail,E0277
+/// use fzkml_core::aggregation::{Client, Context, Parameters, Witness};
+/// fn needs_serialize<T: serde::Serialize>(_: &T) {}
+/// fn leak(client: &Client, context: &Context, parameters: &Parameters) {
+///     let (_, packets) = client.contribute(context, parameters, Witness::new(16, 16)).unwrap();
+///     needs_serialize(&packets[0]);
+/// }
+/// ```
+///
+/// Control: the same call shape compiles for a type that is `Debug`, so the two
+/// failures above come from the missing traits, not from the surrounding code.
+///
+/// ```no_run
+/// use fzkml_core::aggregation::{Client, Context, Parameters, Witness};
+/// fn needs_debug<T: std::fmt::Debug>(_: &T) {}
+/// fn control(client: &Client, context: &Context, parameters: &Parameters) {
+///     let (contribution, _) = client.contribute(context, parameters, Witness::new(16, 16)).unwrap();
+///     needs_debug(&contribution);
+/// }
+/// ```
 #[derive(Clone)]
 pub struct Packet {
     pub(crate) context: Id,

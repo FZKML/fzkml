@@ -15,7 +15,8 @@
         "nightly-adversarial",
         "weekly-proof",
         "integration",
-        "protocol-invariants"
+        "protocol-invariants",
+        "multiprocess-round"
       ]
     },
     "source_sha": {

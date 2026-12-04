@@ -1,0 +1,530 @@
+{
+  "backbone": [
+    [
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "0",
+      "1",
+      "0"
+    ]
+  ],
+  "backbone_held_out_multiplications_per_arm": 24,
+  "backbone_shape": [
+    2,
+    3
+  ],
+  "backbone_train_multiplications_per_model_and_contamination_setting": 90,
+  "basis": [
+    [
+      "1",
+      "0",
+      "0"
+    ]
+  ],
+  "client_steps": 1,
+  "held_out_records": 4,
+  "learning_rate": 3,
+  "no_update_held_out_mse": "21/8",
+  "peak_traced_python_bytes": 103490,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "privacy_mode": "plaintext-synthetic-reference",
+  "process_cpu_ns": 25979000,
+  "proof_status": "unproved",
+  "python": "3.11.14",
+  "rank": 1,
+  "rows": [
+    {
+      "aggregate_delta": [
+        [
+          "113/56",
+          "1",
+          "0"
+        ],
+        [
+          "-57/56",
+          "0",
+          "1"
+        ]
+      ],
+      "aggregate_quantization_error_max": "1/280",
+      "aggregation": "weighted-mean",
+      "contaminated_clients": 0,
+      "eligible_clients_per_coordinate": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      "held_out_mse": "1/3136",
+      "input_quantization_error_max": "1/20",
+      "mode": "dense",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 65,
+      "wire_uplink_hex": [
+        "3f110008000000f7ff00000800",
+        "3f0f0008000000f8ff00000800",
+        "3f100008000000f9ff00000800",
+        "3f120008000000f8ff00000800",
+        "3f0e0008000000f7ff00000800"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "2",
+          "1",
+          "0"
+        ],
+        [
+          "-1",
+          "0",
+          "1"
+        ]
+      ],
+      "aggregate_quantization_error_max": "0",
+      "aggregation": "coordinate-median",
+      "contaminated_clients": 0,
+      "eligible_clients_per_coordinate": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      "held_out_mse": "0",
+      "input_quantization_error_max": "1/20",
+      "mode": "dense",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 65,
+      "wire_uplink_hex": [
+        "3f110008000000f7ff00000800",
+        "3f0f0008000000f8ff00000800",
+        "3f100008000000f9ff00000800",
+        "3f120008000000f8ff00000800",
+        "3f0e0008000000f7ff00000800"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "113/56",
+          "0",
+          "0"
+        ],
+        [
+          "-57/56",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "1/280",
+      "aggregation": "weighted-mean",
+      "contaminated_clients": 0,
+      "eligible_clients_per_coordinate": [
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7"
+      ],
+      "held_out_mse": "1975/3136",
+      "input_quantization_error_max": "1/20",
+      "mode": "fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 25,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "030f00f8ff",
+        "031000f9ff",
+        "031200f8ff",
+        "030e00f7ff"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "-1",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "0",
+      "aggregation": "coordinate-median",
+      "contaminated_clients": 0,
+      "eligible_clients_per_coordinate": [
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7"
+      ],
+      "held_out_mse": "5/8",
+      "input_quantization_error_max": "1/20",
+      "mode": "fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 25,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "030f00f8ff",
+        "031000f9ff",
+        "031200f8ff",
+        "030e00f7ff"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "113/56",
+          "0",
+          "0"
+        ],
+        [
+          "-25/24",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "1/120",
+      "aggregation": "weighted-mean",
+      "contaminated_clients": 0,
+      "eligible_clients_per_coordinate": [
+        5,
+        3
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "3"
+      ],
+      "held_out_mse": "17795/28224",
+      "input_quantization_error_max": "1/20",
+      "mode": "heterogeneous-fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 21,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "010f00",
+        "031000f9ff",
+        "011200",
+        "030e00f7ff"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "-9/8",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "1/40",
+      "aggregation": "coordinate-median",
+      "contaminated_clients": 0,
+      "eligible_clients_per_coordinate": [
+        5,
+        3
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "3"
+      ],
+      "held_out_mse": "81/128",
+      "input_quantization_error_max": "1/20",
+      "mode": "heterogeneous-fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 21,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "010f00",
+        "031000f9ff",
+        "011200",
+        "030e00f7ff"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "59/56",
+          "6/7",
+          "0"
+        ],
+        [
+          "-2/7",
+          "0",
+          "6/7"
+        ]
+      ],
+      "aggregate_quantization_error_max": "3/280",
+      "aggregation": "weighted-mean",
+      "contaminated_clients": 1,
+      "eligible_clients_per_coordinate": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      "held_out_mse": "611/896",
+      "input_quantization_error_max": "1/20",
+      "mode": "dense",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 65,
+      "wire_uplink_hex": [
+        "3f110008000000f7ff00000800",
+        "3f0f0008000000f8ff00000800",
+        "3f100008000000f9ff00000800",
+        "3f120008000000f8ff00000800",
+        "3fd8ff00000000200000000000"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "2",
+          "1",
+          "0"
+        ],
+        [
+          "-1",
+          "0",
+          "1"
+        ]
+      ],
+      "aggregate_quantization_error_max": "0",
+      "aggregation": "coordinate-median",
+      "contaminated_clients": 1,
+      "eligible_clients_per_coordinate": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      "held_out_mse": "0",
+      "input_quantization_error_max": "1/20",
+      "mode": "dense",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 65,
+      "wire_uplink_hex": [
+        "3f110008000000f7ff00000800",
+        "3f0f0008000000f8ff00000800",
+        "3f100008000000f9ff00000800",
+        "3f120008000000f8ff00000800",
+        "3fd8ff00000000200000000000"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "59/56",
+          "0",
+          "0"
+        ],
+        [
+          "-2/7",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "3/280",
+      "aggregation": "weighted-mean",
+      "contaminated_clients": 1,
+      "eligible_clients_per_coordinate": [
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7"
+      ],
+      "held_out_mse": "6845/6272",
+      "input_quantization_error_max": "1/20",
+      "mode": "fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 25,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "030f00f8ff",
+        "031000f9ff",
+        "031200f8ff",
+        "03d8ff2000"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "-1",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "0",
+      "aggregation": "coordinate-median",
+      "contaminated_clients": 1,
+      "eligible_clients_per_coordinate": [
+        5,
+        5
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "7"
+      ],
+      "held_out_mse": "5/8",
+      "input_quantization_error_max": "1/20",
+      "mode": "fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 25,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "030f00f8ff",
+        "031000f9ff",
+        "031200f8ff",
+        "03d8ff2000"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "59/56",
+          "0",
+          "0"
+        ],
+        [
+          "2/3",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "3/280",
+      "aggregation": "weighted-mean",
+      "contaminated_clients": 1,
+      "eligible_clients_per_coordinate": [
+        5,
+        3
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "3"
+      ],
+      "held_out_mse": "125605/56448",
+      "input_quantization_error_max": "1/20",
+      "mode": "heterogeneous-fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 21,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "010f00",
+        "031000f9ff",
+        "011200",
+        "03d8ff2000"
+      ]
+    },
+    {
+      "aggregate_delta": [
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "-7/8",
+          "0",
+          "0"
+        ]
+      ],
+      "aggregate_quantization_error_max": "1/40",
+      "aggregation": "coordinate-median",
+      "contaminated_clients": 1,
+      "eligible_clients_per_coordinate": [
+        5,
+        3
+      ],
+      "eligible_weight_mass": [
+        "7",
+        "3"
+      ],
+      "held_out_mse": "81/128",
+      "input_quantization_error_max": "1/20",
+      "mode": "heterogeneous-fixed-factor",
+      "participating_clients": 5,
+      "wire_uplink_bytes": 21,
+      "wire_uplink_hex": [
+        "031100f7ff",
+        "010f00",
+        "031000f9ff",
+        "011200",
+        "03d8ff2000"
+      ]
+    }
+  ],
+  "runner_sha256": "7018096e44255cbcee87abe02e8d06592881ebe1cbc5b48ceaa7893a9a523ad8",
+  "schema_version": "s03-adapter-experiment-1",
+  "scope": "original-public-synthetic",
+  "source_commit": "5dd268011b2f341a9f24c443080726c5aa3105e1",
+  "source_dirty": false,
+  "train_per_client": 3,
+  "transmission_quantum": "1/8",
+  "weights": [
+    "1",
+    "2",
+    "1",
+    "2",
+    "1"
+  ]
+}
