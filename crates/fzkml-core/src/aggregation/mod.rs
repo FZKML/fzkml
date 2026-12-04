@@ -3,7 +3,9 @@
 mod crypto;
 mod demo;
 mod durable;
+mod profile;
 pub use demo::{DemoReport, demo};
+pub use profile::{PILOT_A1, Profile, hex};
 mod roles;
 #[cfg(test)]
 mod tests;

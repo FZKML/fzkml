@@ -73,12 +73,7 @@
     {
       "code": "unsupported-profile",
       "scope": "profile",
-      "description": "The context, fixture or file does not match the pinned pilot profile (OS-01)."
-    },
-    {
-      "code": "role-key-reuse",
-      "scope": "profile",
-      "description": "Two roles of one context share a signing key, or a client credential key equals a recipient, issuer or authority key (OS-01)."
+      "description": "The context, credential, fixture or profile file does not match the pinned pilot profile, including role-key reuse (OS-01)."
     },
     {
       "code": "unsupported-complete-state",
