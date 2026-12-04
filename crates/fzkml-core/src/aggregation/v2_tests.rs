@@ -258,6 +258,45 @@ fn changed_profile_digest_changes_context_id() {
     );
 }
 
+/// OS-01 (#190) with OS-27 (#215): `Profile::check` alone refuses a context bound to
+/// another profile, relation or key epoch, or one `Context::validate` refuses, so callers
+/// that switch from a stand-in to it (#243) keep every v2 binding.
+#[test]
+fn profile_check_binds_v2_profile_relation_and_key_epoch() {
+    let f = Fixture::new();
+    let profile = Profile::pilot_a1().unwrap();
+    profile.check(&f.context).unwrap();
+    type Change = fn(&mut Context);
+    let cases: [(Change, &str); 6] = [
+        (|c| c.profile_digest[0] ^= 1, "unsupported-profile"),
+        (|c| c.relation_id[0] ^= 1, "relation-mismatch"),
+        (
+            |c| c.relation_id = Parameters::relation_v1_id().unwrap(),
+            "relation-mismatch",
+        ),
+        (
+            |c| c.key_epoch = FIRST_V2_KEY_EPOCH - 1,
+            "key-epoch-mismatch",
+        ),
+        (|c| c.expires_at = 0, "unsupported-aggregation-model"),
+        (
+            |c| c.parent_release = Some([9; 32]),
+            "parent-release-mismatch",
+        ),
+    ];
+    for (change, expected) in cases {
+        let mut changed = f.context.clone();
+        change(&mut changed);
+        assert_eq!(code(profile.check(&changed)), expected);
+        let credential = &f.clients[0].credential;
+        assert_eq!(
+            code(profile.check_credential(&changed, credential)),
+            expected
+        );
+    }
+    assert_eq!(f.parameters.proofs_attempted(), 0);
+}
+
 #[test]
 fn changed_data_binding_rejects_old_proof() {
     let f = Fixture::new();
