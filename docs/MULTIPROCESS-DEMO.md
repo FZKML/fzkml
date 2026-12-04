@@ -80,6 +80,79 @@ process ids (authority twice, client 2 twice); 115 kB written on sockets; receip
 43.7 kB; authority peak RSS about 10 MB, client peak RSS about 22 MB; proof phase
 0.35–0.75 s per client. These figures describe that run only.
 
+## Two connected rounds and the receipt chain (OS-29, #217)
+
+`--rounds 2` (variant A only; the default stays 1) adds a second round on the same
+authority ledger after the steps above:
+
+```bash
+./scripts/demo-multiprocess "$PWD/reports/demo-a1-chain" --rounds 2
+```
+
+```bash
+target/release/fzkml-verify receipt --chain reports/demo-a1-chain/<release_id_1>.json reports/demo-a1-chain/<release_id_2>.json --trust reports/demo-a1-chain/anchors.json
+```
+
+The release ids are `rounds[0].release_id` and `rounds[1].release_id` in
+`demo-report.json`; the script runs the chain check itself as its last step.
+
+| Step | Processes | Observable result |
+|---|---|---|
+| R2.1 | every round-1 process stopped; a fresh authority process on the same ledger | `status` reports round 1 `released`, outbox `published`; ledger head is round 1's child (model 9, sequence 1) |
+| R2.2 | operator (`setup-round-2`, `start`) | same keys, parameters, credentials and anchors; new session; context round 1 with round 1's released child as parent; run registered on the same ledger, which refuses any other parent (`stale-parent`) |
+| R2.3 | authority, recipients 1–3, coordinator, clients 1–3 (new processes, `run-2/`) | three new proofs; release `40/4 -> 10` from parent 9; the release certificate's `predecessor` is release certificate 1 |
+| R2.4 | `fzkml-verify receipt --chain` (cleared environment) | exit 0, models 9 and 10 |
+| R2.5 | round 1 again on an independent ledger under the same setup (`other-ledger/`) | a second release certificate for the same run and the same child state |
+| R2.6 | five broken chains (`chain-mutations/<name>/`) | exit 3 each, below |
+
+| Broken chain | Code |
+|---|---|
+| `round2_with_stale_parent`: receipt 2 claims the genesis state round 1 consumed | `receipt-chain-parent` |
+| `reordered_receipts`: receipt 2 given first | `receipt-chain-order` |
+| `receipt2_without_certificate1`: receipt 2's certificate re-signed by the authority without a predecessor (valid on its own) | `receipt-chain-predecessor` |
+| `receipt2_linking_other_ledger_certificate`: receipt 1 from the independent ledger (same child state) | `receipt-chain-predecessor` |
+| `released_model_outside_next_context_range`: receipt 1 released 33, outside the next context's ±32 | `unsupported-aggregation-model` |
+
+The chain check takes the links first (order, parent state, next-context range,
+certificate predecessor) and then runs every single-receipt check on both
+receipts. The single-receipt command is unchanged. Usage or I/O errors exit 2.
+
+Both models match an exact oracle: `tests/chain.rs` runs the `sgd-rne-v1` rule of
+`reference/numeric.py` with Python's `fractions.Fraction` (round half to even) on
+the fixture inputs (16, 16), (−8, −16), (24, 8) and weights 1, 2, 1, giving 36/4 → 9
+from parent 8 and 40/4 → 10 from parent 9.
+
+`demo-report.json` keeps every one-round field (the top-level release fields
+describe round 1; process ids, socket bytes and per-process figures cover the
+whole demo) and adds `rounds` (per round: ids, certificate and predecessor ids,
+result, `oracle_match`, wall time from role start to release, socket bytes,
+per-process peak RSS, socket bytes and wall time), `between_rounds` and `chain`
+(verifier output and the five mutation verdicts). One-round reports have one
+`rounds` entry and no `chain`.
+
+One observed run (development container, release build, 2026-12-04; that run
+only): whole demo 21.4 s including the independent-ledger round; round 1 8.2 s and
+116 kB on sockets (with the K4 restart and the refused client), round 2 5.4 s and
+116 kB; 27 distinct process ids; client peak RSS about 22 MB, authority about 11 MB.
+
+Tests: `cargo test --release -p fzkml-run --features fault-injection --test chain`
+runs the two-round demo once and checks `two_round_chain_multiprocess_releases_twice`,
+`round2_with_stale_parent_rejected` (also `fzkml-run start` against a copy of the
+ledger: `stale-parent` for the genesis parent and for round 1's child after round
+2), `reordered_receipts_rejected`, `receipt2_without_certificate1_rejected`,
+`receipt2_linking_other_ledger_certificate_rejected`,
+`released_model_outside_next_context_range_rejected` (also `fzkml-run start` of a
+signed round-2 manifest with parent model 33: `unsupported-profile`) and
+`authority_restart_between_rounds_keeps_head_and_chain`. The fixture inputs cannot
+release a model outside ±32, so that case is exercised on a signed manifest and a
+mutated receipt, not on a released round.
+
+**Limitations.** One authority, one host, synthetic inputs, two rounds. A chain
+shows order under one trusted, non-rollbackable authority, not global consistency
+or liveness; an authority that keeps two ledgers is caught only when a verifier
+holds certificates from both. Nothing is claimed beyond two rounds, about forks
+across authorities, or about client dropout in round 2.
+
 ## Receipt
 
 Schema: [`specs/run/receipt-v1.json`](../specs/run/receipt-v1.json). The receipt

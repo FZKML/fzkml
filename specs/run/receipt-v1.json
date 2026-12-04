@@ -23,6 +23,15 @@
       "permit signed by the round authority (authentication-failed)",
       "threshold shares signed and reconstructing the weighted sum (aggregate-conservation)",
       "released result equals certificate (release-certificate-mismatch)"
+    ],
+    "chain_command": "fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>",
+    "chain_checks": [
+      "receipt 2's round and child sequence directly follow receipt 1's (receipt-chain-order)",
+      "receipt 2's parent state is receipt 1's released child (receipt-chain-parent)",
+      "receipt 1's released child is in the next context's parent range (unsupported-aggregation-model)",
+      "receipt 2's certificate predecessor is the id of release certificate 1 (receipt-chain-predecessor)",
+      "both receipts pass every single-receipt check above",
+      "scope: two rounds under one trusted, non-rollbackable authority (OS-29); order only, not global consistency or liveness"
     ]
   },
   "type": "object",

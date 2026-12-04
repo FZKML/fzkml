@@ -17,8 +17,65 @@ pub const HELLO_VERSION: &str = "fzkml-hello-v1";
 pub const STATUS_VERSION: &str = "fzkml-run-status-v1";
 pub const OPERATIONS: [&str; 5] = ["hello", "start", "status", "cancel", "resume"];
 
-/// Authority-signed run manifest. Profile, relation and key epoch are bound here, not by
-/// the proof, until OS-27 (#215) (recorded deviation, DEC-7 default).
+/// Model identifiers of a run (OS-33 (#220)): model ID, model version, optimizer ID and
+/// initialization digest, each as registered in `specs/models/model-registry-v1.json`.
+/// Until Context/State v2 (OS-27 (#215)) they travel in the signed manifest, outside the
+/// proved context: a recorded deviation. `State.initialization` stays `[2; 32]`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelBinding {
+    pub model_id: String,
+    pub version: String,
+    pub optimizer: String,
+    pub initialization_digest: String,
+}
+/// The checked-in model registry, embedded so `start` reads no file at run time.
+const MODEL_REGISTRY: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../specs/models/model-registry-v1.json"
+));
+impl ModelBinding {
+    /// Registered models: one entry per `models[]` row whose optimizer is registered.
+    pub fn registered() -> Result<Vec<Self>> {
+        let registry: serde_json::Value = serde_json::from_str(MODEL_REGISTRY)
+            .map_err(|_| ContractError("unregistered-model"))?;
+        let optimizers: Vec<&str> = registry["optimizers"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|o| o["id"].as_str()).collect())
+            .unwrap_or_default();
+        let mut models = Vec::new();
+        for row in registry["models"].as_array().into_iter().flatten() {
+            let field = |name: &str| row[name].as_str().map(String::from);
+            if let (Some(model_id), Some(version), Some(optimizer), Some(digest)) = (
+                field("model_id"),
+                field("version"),
+                field("optimizer"),
+                field("initialization_digest"),
+            ) {
+                if optimizers.contains(&optimizer.as_str()) {
+                    models.push(Self {
+                        model_id,
+                        version,
+                        optimizer,
+                        initialization_digest: digest,
+                    });
+                }
+            }
+        }
+        Ok(models)
+    }
+    /// The pilot-a1 model (`pilot-a1-scalar`, version 1).
+    pub fn pilot() -> Result<Self> {
+        Self::registered()?
+            .into_iter()
+            .find(|m| m.model_id == "pilot-a1-scalar" && m.version == "1")
+            .ok_or(ContractError("unregistered-model"))
+    }
+}
+
+/// Authority-signed run manifest. Profile, relation, key epoch and the model identifiers
+/// are bound here, not by the proof, until OS-27 (#215) (recorded deviation, DEC-7
+/// default).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
@@ -35,6 +92,8 @@ pub struct Manifest {
     pub coordinator: [u8; 32],
     /// Enrollment validity in seconds (OS-11); a manifest value, no default proposed.
     pub enrollment_validity_seconds: u64,
+    /// Registered model identifiers (OS-33 (#220)); `start` refuses any other.
+    pub model: ModelBinding,
     #[serde(default)]
     pub retired_issuers: Vec<[u8; 32]>,
     pub signature: Vec<u8>,
@@ -75,6 +134,10 @@ impl Manifest {
             "unsupported-profile",
         )?;
         profile::check(&self.context)?;
+        ensure(
+            ModelBinding::registered()?.contains(&self.model),
+            "unregistered-model",
+        )?;
         ensure(
             self.relation_id == Parameters::relation_id()?,
             "relation-mismatch",
@@ -753,6 +816,36 @@ mod tests {
             manifest.check().err(),
             Some(ContractError("unsupported-profile"))
         );
+    }
+
+    #[test]
+    fn manifest_with_unregistered_model_version_refused_at_start() {
+        let kit = Kit::new();
+        assert_eq!(kit.manifest.model, ModelBinding::pilot().unwrap());
+        let mut ledger = kit.writer();
+        for change in [
+            |m: &mut ModelBinding| m.version = "2".into(),
+            |m: &mut ModelBinding| m.model_id = "pilot-a1-other".into(),
+            |m: &mut ModelBinding| m.optimizer = "adam-v1".into(),
+            |m: &mut ModelBinding| m.initialization_digest = format!("sha256:{}", "0".repeat(64)),
+        ] {
+            let mut manifest = kit.manifest.clone();
+            change(&mut manifest.model);
+            manifest.sign(&kit.authority).unwrap();
+            let hello = Hello::new(&manifest, "operator", "start", &kit.operator).unwrap();
+            assert_eq!(
+                start(&mut ledger, &manifest, &hello).err(),
+                Some(ContractError("unregistered-model"))
+            );
+        }
+        assert!(ledger.runs().unwrap().is_empty());
+        // The registered model starts, and it is part of the signed body and the run id.
+        let hello = Hello::new(&kit.manifest, "operator", "start", &kit.operator).unwrap();
+        let (run_id, _) = start(&mut ledger, &kit.manifest, &hello).unwrap();
+        let mut other = kit.manifest.clone();
+        other.model.version = "2".into();
+        assert_ne!(other.run_id().unwrap(), run_id);
+        assert!(other.check().is_err());
     }
 
     #[test]

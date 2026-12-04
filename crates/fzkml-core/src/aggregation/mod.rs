@@ -32,7 +32,9 @@ pub use durable::{
     RotationRecord, RoundRecord, RunRecord, Submission, fault_point, verify_authority_chain,
     verify_event_chain,
 };
-pub use receipt::{RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, unhex, verify_receipt};
+pub use receipt::{
+    RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, unhex, verify_chain, verify_receipt,
+};
 pub use recipient_store::DurableRecipient;
 pub use roles::{AggregateShare, Availability, Client, Credential, Packet, Permit, Recipient};
 pub use wire::SealedPacket;
