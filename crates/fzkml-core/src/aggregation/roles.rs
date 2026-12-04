@@ -160,6 +160,15 @@ pub(crate) fn validate_contribution(
     parameters: &Parameters,
     c: &Contribution,
 ) -> Result<()> {
+    validate_contribution_with(context, c, |context, c| parameters.verify(context, c))
+}
+
+/// Shared by in-process parameters and the verifier-only key (OS-03).
+pub(crate) fn validate_contribution_with(
+    context: &Context,
+    c: &Contribution,
+    verify: impl Fn(&Context, &Contribution) -> Result<bool>,
+) -> Result<()> {
     context.validate()?;
     Profile::pilot_a1()?.check_credential(context, &c.credential)?;
     c.credential.verify(context)?;
@@ -178,10 +187,7 @@ pub(crate) fn validate_contribution(
     )?;
     let _ = decode_point(&c.coefficient)?;
     verify_signature(c.credential.public_key, c.body()?, &c.signature)?;
-    ensure(
-        parameters.verify(context, c)?,
-        "invalid-private-transition-proof",
-    )
+    ensure(verify(context, c)?, "invalid-private-transition-proof")
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

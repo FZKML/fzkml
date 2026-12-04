@@ -3,6 +3,11 @@
 mod crypto;
 mod demo;
 mod durable;
+mod keys;
+pub use keys::{
+    GROTH16_BACKEND, KeyFiles, KeyHeader, KeyKind, KeyRecord, KeyRegistry, KeyStatus, SetupRecord,
+    Verifier, setup_epoch,
+};
 mod profile;
 pub use demo::{DemoReport, demo};
 pub use profile::{PILOT_A1, Profile, hex};
