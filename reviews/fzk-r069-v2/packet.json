@@ -1,0 +1,375 @@
+{
+  "version": 2,
+  "issue": 107,
+  "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+  "status": "pending-independent-review",
+  "release_label": "unreviewed-research-candidate",
+  "reviewed_commit": null,
+  "reviewer": null,
+  "appointment_status": "not-appointed",
+  "external_distribution": "not-authorized",
+  "packet_owner": "Codex Session 04",
+  "independent_disposition": null,
+  "origin": {
+    "pr": 133,
+    "packet": "docs/assurance/review-packet-v1.json",
+    "packet_source_sha": "468ef1a36a0cc1af7926753a542b675b4aba8814",
+    "sha256": "a340fe8303c34213ee995ad33900e6919e4a0d0adb5f7721779337a96cadac7c"
+  },
+  "configuration": {
+    "clients": 3,
+    "recipients": 3,
+    "threshold": 2,
+    "per_entity_per_round": 1,
+    "local_steps": 1,
+    "value_kind": "full-state",
+    "optimizer": "fixed16/RNE SGD step1/4",
+    "setup": "fresh local research Groth16, OsRng",
+    "issuer_and_durable_authority": "trusted pinned Ed25519 signing keys and non-rollbackable local storage",
+    "delivery": "authenticated private API assumption; no isolated network transport demonstrated"
+  },
+  "arithmetic": {
+    "field": "BN254 scalar Fr",
+    "modulus": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "wire": "two-complement signed i64 little endian; z<0 maps to p-abs(z)",
+    "scale": 16,
+    "input_bounds": [
+      -32,
+      32
+    ],
+    "count_bounds": [
+      1,
+      4
+    ],
+    "prediction_bounds": [
+      -64,
+      64
+    ],
+    "residual_bounds": [
+      -96,
+      96
+    ],
+    "gradient_bounds": [
+      -192,
+      192
+    ],
+    "update_output_bounds": [
+      -80,
+      80
+    ],
+    "rounding_quotient_bounds": [
+      -1024,
+      1024
+    ],
+    "round_even_host_domain": "|n|<=2^20,1<=d<=16",
+    "aggregation_denominator_bounds": [
+      3,
+      12
+    ],
+    "weighted_numerator_abs_bound": 960,
+    "prediction": "p_i=RNE(w*x_i/16)",
+    "gradient": "g_i=RNE((p_i-y_i)*x_i/16)",
+    "local_update": "delta_i=w-RNE(g_i/4)",
+    "aggregate": "RNE(sum_i(count_i*delta_i)/sum_i(count_i))",
+    "clipping": "none; no saturation or modular wrap",
+    "range_obligation": "Reviewer must justify all integer/Fr/BabyJubJub scalar connections and strict divisor/remainder bounds.",
+    "domain_separation": {
+      "public_domain": "Fr(first31 SHA256 bytes of exact numeric-contract-v1.json, little-endian)",
+      "private_domain": "Fr(first31 SHA256 bytes of exact private-transition-v1.json, little-endian); full32-byte SHA256 of316-byte context enters commitments and public byte fields",
+      "protected_context": "hash(aggregation-context-v1,Context); first31bytes little-endian, constrained to248bits; verifier and sharing-layer scalar conversion must agree without wrap",
+      "protected_hash_encoding": "hash(domain,value)=SHA256(UTF8(domain)||NUL||serde_json::to_vec(value)); pinned Rust type field order, not an RFC8785 canonicalization claim",
+      "protected_relation_id": "hash(protected-relation-v1, include_str!(specs/aggregation-v1.json)); value is a serialized JSON string, not the raw-file SHA256"
+    }
+  },
+  "relations": [
+    {
+      "id": "R-PUBLIC",
+      "contract": "fzknum-1.0.0",
+      "public_inputs": "12 Fr elements excluding the implicit R1CS constant: domain,w,(x_i,y_i,count_i) for i=0..2,output",
+      "witness": "Bounded arithmetic intermediates; w,x,y and counts are public in this wrapper.",
+      "statement": "There exist bounded Euclidean quotient/remainder and comparison/parity witnesses satisfying every RNE operation and output equality for the canonical 84-byte batch.",
+      "verifier": "ResearchSession.verify decodes/range-checks Batch, checks output[-80,80] and proof length128, deserializes compressed proof and verifies with its own prepared VK against the supplied batch/output public inputs. It has no replay/authorization service.",
+      "code": [
+        "crates/fzkml-core/src/proof.rs",
+        "crates/fzkml-core/src/lib.rs"
+      ]
+    },
+    {
+      "id": "R-PRIVATE-SHA256",
+      "contract": "fzk-private-1.0.0",
+      "public_inputs": "101 Fr elements excluding the implicit constant: private domain,32 context-digest byte fields,32 model-commitment byte fields,32 data-commitment byte fields,3 counts,output.",
+      "witness": "w,x_i,y_i and independent secret32-byte model/data blindings; same bounded arithmetic implementation.",
+      "statement": "The complete three-client transition is correct, and SHA256 commitments open to the same constrained w,x,y under the hashed316-byte context. Model commitment=SHA256(FZKMOD01||model_blinding||context_hash||i64le(w)); data commitment=SHA256(FZKDAT01||data_blinding||context_hash||concat_i(i64le(x_i)||i64le(y_i))).",
+      "verifier": "PrivateSession.verify validates trusted ExpectedTransition.context and own key ID, parses the exact576-byte envelope/backend/version/proof framing, canonical points/subgroups and reserialization, compares context plus the two commitments against the independently supplied ExpectedTransition, then verifies Groth16. ExpectedTransition does not preselect output: output correctness is a proved relation, not a quality/utility assertion. ConsumptionState.accept separately rejects repeat consumption in one process.",
+      "code": [
+        "crates/fzkml-core/src/private.rs",
+        "crates/fzkml-core/src/private_transition/tests.rs"
+      ]
+    },
+    {
+      "id": "R-PROTECTED-VSS",
+      "contract": "fzkml-protected-aggregation-v1",
+      "public_inputs": "6 native verifier Fr inputs:248-bit context scalar,parent w,C0.x,C0.y,D.x,D.y.",
+      "witness": "Bounded private x,y and output/data Pedersen blindings; local SGD arithmetic intermediates.",
+      "statement": "For delta=w-RNE(RNE((RNE(w*x/16)-y)*x/16)/4), u=delta+80 in[0,160], C0=(u+context_scalar)G+r0H and D=(x+32+65(y+32))G+rdH. The VSS layer separately uses C1=aG+bH and recipient j shares(s_j,t_j)=(u+j*a,r0+j*b); recipient opening checks bind the delivered shares to C0 minus its context term plus j*C1.",
+      "verifier": "Parameters.verify validates context/key/digest, exact128-byte proof and canonical subgroup points, then verifies Groth16. Recipient.receive additionally verifies authenticated contribution/routing/opening. Ledger.admit requires all3 ordered distinct signed availability receipts and checks credential/revocation/entity quota; freeze requires complete canonical3-contribution roster/root. Ledger.reserve precedes aggregate disclosure; finish verifies2 distinct signed aggregate shares and parent/root/release binding, decodes bounded sum and applies weighted RNE. These are separate application checks, not implied by proof validity.",
+      "code": [
+        "crates/fzkml-core/src/aggregation/crypto.rs",
+        "crates/fzkml-core/src/aggregation/roles.rs",
+        "crates/fzkml-core/src/aggregation/durable.rs",
+        "crates/fzkml-core/src/aggregation/mod.rs"
+      ]
+    }
+  ],
+  "exclusions": [
+    "Ridge/fixed-factor and any other model circuits, backends or shapes in the same repository tree.",
+    "Four-client M0 half-up/two-feature manuscript relation; it is not the RNE relation under review.",
+    "Private/field data authenticity, general ML utility/convergence, DP accountant/sampler/output release.",
+    "Production trusted setup, side-channel/secure-erasure guarantees, malicious storage rollback, network consensus and unconditional availability.",
+    "Any later commit, configuration or package outside the enumerated artifact/scope list."
+  ],
+  "reviewer_expertise": [
+    "Groth16/R1CS/arkworks and Rust cryptographic implementation auditing.",
+    "Finite-field versus bounded signed-integer/fixed-point arithmetic, Euclidean division and ties-to-even constraints.",
+    "Elliptic-curve subgroup/canonical encoding, Pedersen commitments, Shamir/VSS and hash-to-group parameter review.",
+    "Authenticated distributed protocols, trusted authority/storage, crash/replay state machines and observer/privacy composition."
+  ],
+  "appointment_requirements": [
+    "Maintainer approval before contact, appointment, assignment or external distribution.",
+    "Demonstrated relevant expertise and disclosure of conflicts/independence.",
+    "Written severity-rated findings, explicit scoped disposition and agreed remediation reverification."
+  ],
+  "known_unresolved": [
+    "No independent reviewer, findings, disposition, formal soundness reduction or production ceremony is provided.",
+    "Custom generator assumptions and end-to-end proof/commitment/share/authentication composition require independent assessment.",
+    "Successor-domain re-admission, RNE tie translation and exact loss semantics need explicit arithmetic review.",
+    "In-memory ConsumptionState is not a durable replay service; durable aggregation assumes trusted authority/storage.",
+    "Coordinator clean aggregate disclosure is not DP. No empirical utility or full observer-composition certification.",
+    "Existing passing conformance/adversarial tests are bounded implementation evidence, never external review."
+  ],
+  "artifacts": [
+    {
+      "path": "Cargo.toml",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "fc25b7320d47b7332d0993e6ef5aae113cafc5bb253fc51ebd4ee759a2673e1a",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/Cargo.toml"
+    },
+    {
+      "path": "Cargo.lock",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "a331067fcc9b226954f792a85e956ad5655a68155d63f828ac09cc8ba11db8ef",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/Cargo.lock"
+    },
+    {
+      "path": "uv.lock",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "430a20df79b8fdd69a2eab08b08f35b4123fffd388131043552edd046bc600a5",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/uv.lock"
+    },
+    {
+      "path": "pyproject.toml",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "3108c38d3133f1894999fc2aab0120a2374ea4ba627366d6e88824bf8ebe0daa",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/pyproject.toml"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/rust-toolchain.toml"
+    },
+    {
+      "path": "tools-requirements.txt",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/tools-requirements.txt"
+    },
+    {
+      "path": "crates/fzkml-core/Cargo.toml",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "ba09e90604e8b6587da65fb362f359aa6635b16b45a3ea49d4bb181af9de4e6a",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/Cargo.toml"
+    },
+    {
+      "path": "specs/numeric-contract-v1.json",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/specs/numeric-contract-v1.json"
+    },
+    {
+      "path": "specs/private-transition-v1.json",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "def1e6e093e5897a99f572b8674a78e88af978f67a63fd2187f1913da6ce23ab",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/specs/private-transition-v1.json"
+    },
+    {
+      "path": "specs/aggregation-v1.json",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/specs/aggregation-v1.json"
+    },
+    {
+      "path": "crates/fzkml-core/src/lib.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "31d1680a7be386ca36b549797d61e1efeb81296c627404e5d650f4c2ef2e1b1c",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/lib.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/proof.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "aa8b1ce49cb5aa59b525f1dd10619917af37d56ac1cdd7b02fbbe0d10767946d",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/proof.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/private.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "d3a251f73315cf85783358a011877dba6231d4dc91acdd9099563cd2193061e9",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/private.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/private_transition/tests.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "64a515a5b6e98e3ad6949b52456068c70ac8360647788c4f5dfe2cb5db6ca83f",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/private_transition/tests.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/aggregation/mod.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "cd4d27c966d78da319b387b2edc95beeb0ef7bc4b5ad7503e059295834ecc988",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/aggregation/mod.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/aggregation/crypto.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "ffdb72a94a3a435bfeea810a707620f7ae58dd0832776cd62b12363a9c6782ae",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/aggregation/crypto.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/aggregation/roles.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "92ec79e0d9c1405e901b495fde838651fe3494cfaf3975a0e97a1ee60f1b4683",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/aggregation/roles.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/aggregation/durable.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "6b079f565b96deef4715ef2f155e20e2e87c91949f94acc1675733741faa9571",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/aggregation/durable.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/aggregation/tests.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "cb3b0e448fd72d6208035224056e84eaa421df9f64dd38dbb2905c1e8afd3bcc",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/aggregation/tests.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/aggregation/demo.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "a1b38c0a2a734e4cddacd08961d951c3f6719276b13add2f7c54c941e14ab0d5",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/aggregation/demo.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/bin/fzkml-contract.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "1d6a12724bca8f1d050c5f6f42456b33cc6e8cfe0436b4cf9a6f4693ff4871e8",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/bin/fzkml-contract.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/bin/fzkml-private.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "aa6829d3547b041185c7f26356e6c9ad8565d652786fc2057ec30ba55759b6ed",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/bin/fzkml-private.rs"
+    },
+    {
+      "path": "crates/fzkml-core/src/bin/fzkml-aggregate-demo.rs",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "6d505868a9b75cdb9a335c7320f578be6eb814b7339d24eee6376ff9fa4f0593",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/crates/fzkml-core/src/bin/fzkml-aggregate-demo.rs"
+    },
+    {
+      "path": "reference/numeric.py",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "f11d110fa07e11a7047a8f1286eb65bda82c8e7fa669d92f7e15d70a8f5dd69a",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/reference/numeric.py"
+    },
+    {
+      "path": "reference/private_transcript.py",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "65f5bb1f8c129b3e059d83b150dd9a8b21c72a719a0c7e5881a0ed32d868c3c7",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/reference/private_transcript.py"
+    },
+    {
+      "path": "assets/public/numeric-v1.json",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/assets/public/numeric-v1.json"
+    },
+    {
+      "path": "assets/public/private-transcript-v1.json",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "8d015695e3bd4ccae26c81c1ee1c2ab7342e7a8206e16bb63b683e8a50e678e7",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/assets/public/private-transcript-v1.json"
+    },
+    {
+      "path": "scripts/conformance.py",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "6f3f40867e4aaeaee0c75e663dfe5c3d903b2dee25ff93b9a27568155bbc9b5f",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/scripts/conformance.py"
+    },
+    {
+      "path": "scripts/private_conformance.py",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "a16e1350a928e60ee12ceb436714e72ba05c5626e37fb87c05f52a7469605187",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/scripts/private_conformance.py"
+    },
+    {
+      "path": "scripts/profile_aggregation.py",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "04bf57f992fbf7777258f92d89d0faf373faf46547342ee6f5424eed2c238253",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/scripts/profile_aggregation.py"
+    },
+    {
+      "path": "scripts/validate-aggregation",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "9585c577e2b100c270572e24b23d98aeba8199cc0f464227824ffb75f5669dba",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/scripts/validate-aggregation"
+    },
+    {
+      "path": "scripts/install-rust-toolchain",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "37eddce9888b9f5472952a9aa123204b4358fd93cb287e01b08884d3ae5f528e",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/scripts/install-rust-toolchain"
+    },
+    {
+      "path": "docs/PRIVATE-TRANSITION.md",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "f912bfd69739f57c11aebba4b4fba59660493d5112373f8c626bdadb3f68654e",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/docs/PRIVATE-TRANSITION.md"
+    },
+    {
+      "path": "docs/PROTECTED-AGGREGATION.md",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "31dad4d1590750036ca843f6d8f0c7e9ae673d6cb7b363327a2e70667660f332",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/docs/PROTECTED-AGGREGATION.md"
+    },
+    {
+      "path": "docs/assurance.md",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "db64323d2843c3d940564d71301d209735988838aabc103a45f84de70cb3975e",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/docs/assurance.md"
+    },
+    {
+      "path": "specs/m0/security-v0.1.md",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "9da084f5babf476132cd817aed97dd2e6cea775e77002676565f2a67ec9a47a3",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/specs/m0/security-v0.1.md"
+    },
+    {
+      "path": "compliance/rust-dependencies.json",
+      "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+      "sha256": "a52959a8f1ae8c0be806bdf126d3b7d78639e83b240311fa68976fad26c743fe",
+      "url": "https://github.com/FZKML/fzkml/blob/b602197104d810bc1a41a2ea24085b25484272b7/compliance/rust-dependencies.json"
+    }
+  ],
+  "scope_digest": "f6d585b8ff9cc2220eff03501d360a4f319b623a04acb062b41d6a656233a02b"
+}

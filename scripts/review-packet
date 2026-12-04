@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for revision in b602197104d810bc1a41a2ea24085b25484272b7 468ef1a36a0cc1af7926753a542b675b4aba8814; do
+  if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
+    git fetch --no-tags origin "$revision"
+  fi
+done
+PYTHONPATH=src uv run --locked python -m fzkml_ci.review_packet "$@"
