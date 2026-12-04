@@ -64,6 +64,7 @@ fi
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_queue_recovery.py -v
 PYTHONPATH=src uv run --locked python -m fzkml_ci.capability_report >/dev/null
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_capability_report.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_gate_reachability.py -v
 
 ./scripts/claim-evidence-report --check
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_claim_report.py -v
