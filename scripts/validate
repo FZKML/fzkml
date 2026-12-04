@@ -75,3 +75,9 @@ uv run --locked ruff check $ROUND_COST
 uv run --locked ruff format --check $ROUND_COST
 MYPYPATH=bindings/python uv run --locked mypy $ROUND_COST
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_cost.py -v
+# OS-25 (#213): readiness status report; the checklist holds measured entries only.
+READINESS="scripts/pilot_readiness.py tests/test_pilot_readiness_status.py"
+uv run --locked ruff check $READINESS
+uv run --locked ruff format --check $READINESS
+MYPYPATH=bindings/python uv run --locked mypy $READINESS
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_readiness_status.py -v

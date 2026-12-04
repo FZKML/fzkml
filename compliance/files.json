@@ -4623,6 +4623,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_pilot_readiness_status.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_pipeline.py": {
       "license": "Apache-2.0",
       "origin": "original",

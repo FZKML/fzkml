@@ -94,8 +94,18 @@ from the record's `summary.readiness_rows`.
 | verifier | 0.016 | 17.8 | 9 | `fzkml-verify receipt` as its own process |
 | proof_generation | 0.475 | 21.6 | 12 | prove phase per proof; peak RSS is the client process peak (upper bound) |
 
-This PR does not fill these rows into the readiness checklist. The checklist is OS-25
-(#213), and a complete checklist still needs maintainer entries (DEC-5, DEC-6, DEC-10).
+`governance/pilot-readiness-v1.json` copies these four rows, and each row's `record`
+points back to the row in the round-cost record. The rest of the checklist (OS-25, #213)
+is still empty. To list every missing entry and who supplies it, run:
+
+```bash
+uv run --locked python scripts/check_governance.py --pilot-readiness-status governance/pilot-readiness-v1.json
+```
+
+The command exits 1 while the checklist is incomplete. Every missing entry is a
+maintainer entry, covering participants, operators (DEC-6), the reviewer (DEC-10), the
+incident owner (DEC-5), data rights and retention (DEC-9 remainder), the rollback plan
+and the signature.
 
 ## Failed attempts and runs outside the record
 
