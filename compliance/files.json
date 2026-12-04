@@ -6263,6 +6263,51 @@
       ],
       "notice_files": []
     },
+    "scripts/s02_matched_completion.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_matched_completion.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-matched-completion/fixture-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-matched-completion/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-matched-completion/run-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic experiment and engineering evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_s02_compression_trajectory.py": {
       "license": "Apache-2.0",
       "origin": "original",
