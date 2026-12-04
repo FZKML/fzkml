@@ -8,8 +8,9 @@ OS-06/OS-12 release table until that table is on main).
 Exit codes: 0 valid, 1 rejected, 2 usage or input/output error.
 
 A promotion records a decision. It does not show the model is good or safe.
-Before OS-27 (#215) the identifiers are bound by signature in the run manifest,
-outside the proved context; `State.initialization` is still the constant [2; 32].
+Since Context/State v2 (OS-27 (#215), DEC-7) the pilot relation binds model ID,
+model version, optimizer and initialization digest inside the proved context; the
+signed run manifest repeats them. Before v2 they were bound by signature only.
 """
 
 from __future__ import annotations

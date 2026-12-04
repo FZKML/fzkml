@@ -356,6 +356,11 @@ fn canary_smoke_absent_from_role_logs() {
         canaries.push(value["secret_key"].as_str().unwrap().to_string());
         let _ = RoleKeyFile::load(&entry.path()).unwrap();
     }
+    // Recipient encryption-key seeds (v2 context binds the public keys; OS-27).
+    for i in 1..=3 {
+        let seed = c.setup.encryption_key(i).unwrap().to_bytes();
+        canaries.push(hex(&seed));
+    }
     let mut checked = 0;
     for dir in ["logs", "metrics"] {
         for entry in std::fs::read_dir(c.sockets.join(dir)).unwrap().flatten() {

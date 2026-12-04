@@ -5633,6 +5633,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/src/aggregation/v2_tests.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/src/bin/fzkml-aggregate-demo.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -6848,7 +6857,7 @@
       ],
       "notice_files": []
     },
-    "specs/vectors/pilot-a1/keys/setup-e1-1608fdf7e15b6cc6.json": {
+    "specs/vectors/pilot-a1/keys/setup-e3-e187f719f7f2592a.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -6857,7 +6866,7 @@
       ],
       "notice_files": []
     },
-    "specs/vectors/pilot-a1/keys/setup-e2-f135c4a818c26a7d.json": {
+    "specs/vectors/pilot-a1/keys/setup-e4-8f5125b6aac38462.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -6866,7 +6875,7 @@
       ],
       "notice_files": []
     },
-    "specs/vectors/pilot-a1/keys/verifying-e1-1608fdf7e15b6cc6.key": {
+    "specs/vectors/pilot-a1/keys/verifying-e3-e187f719f7f2592a.key": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -6875,7 +6884,7 @@
       ],
       "notice_files": []
     },
-    "specs/vectors/pilot-a1/keys/verifying-e2-f135c4a818c26a7d.key": {
+    "specs/vectors/pilot-a1/keys/verifying-e4-8f5125b6aac38462.key": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",

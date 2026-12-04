@@ -5,8 +5,8 @@
 //!  -- --ignored generate_pilot_a1_vectors`.
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{
-    Client, Context, Credential, Envelope, KeyRegistry, PILOT_A1, Parameters, Profile, State,
-    Witness, hex, setup_epoch,
+    CONTEXT_VERSION, Client, Context, Credential, Envelope, FIRST_V2_KEY_EPOCH, KeyRegistry,
+    PILOT_A1, Parameters, Profile, State, Witness, encryption_public_key, hex, setup_epoch,
 };
 use rand::rngs::OsRng;
 use serde_json::Value;
@@ -24,6 +24,9 @@ fn manifest() -> Value {
     serde_json::from_slice(&std::fs::read(vectors().join("manifest.json")).unwrap()).unwrap()
 }
 fn verify(envelope: &Path) -> (Option<i32>, Vec<u8>) {
+    verify_round(&vectors().join("round.json"), envelope)
+}
+fn verify_round(round: &Path, envelope: &Path) -> (Option<i32>, Vec<u8>) {
     let out = Command::new(env!("CARGO_BIN_EXE_fzkml-verify"))
         .arg("contribution")
         .arg("--profile")
@@ -31,7 +34,7 @@ fn verify(envelope: &Path) -> (Option<i32>, Vec<u8>) {
         .arg("--keys")
         .arg(vectors().join("keys"))
         .arg("--round")
-        .arg(vectors().join("round.json"))
+        .arg(round)
         .arg("--envelope")
         .arg(envelope)
         .output()
@@ -134,6 +137,37 @@ fn envelope_oversized_rejected() {
     std::fs::remove_dir_all(directory).unwrap();
 }
 
+/// OS-27 (#215): a round file in the Context/State v1 layout (what the superseded
+/// vectors used) is refused by the v2 verifier in a fresh process, before any key lookup.
+#[test]
+fn envelope_v1_round_rejected_by_v2_verifier() {
+    let directory = tempdir();
+    let mut round: Value =
+        serde_json::from_slice(&std::fs::read(vectors().join("round.json")).unwrap()).unwrap();
+    assert_eq!(round["key_epoch"], FIRST_V2_KEY_EPOCH);
+    let context = round["context"].as_object_mut().unwrap();
+    for field in [
+        "profile_digest",
+        "relation_id",
+        "key_epoch",
+        "recipient_encryption_keys",
+        "supersedes",
+        "expires_at",
+        "parent_release",
+    ] {
+        assert!(context.remove(field).is_some(), "{field}");
+    }
+    context.insert("version".into(), 1.into());
+    round["key_epoch"] = 1.into();
+    let path = directory.join("round-v1.json");
+    std::fs::write(&path, serde_json::to_vec(&round).unwrap()).unwrap();
+    let (code, stdout) = verify_round(&path, &vectors().join("positive-001/envelope.json"));
+    assert_eq!(code, Some(3), "{}", String::from_utf8_lossy(&stdout));
+    let value: Value = serde_json::from_slice(&stdout).unwrap();
+    assert_eq!(value["code"], "unsupported-profile");
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
 #[test]
 fn verifier_exit_codes_are_0_3_2() {
     assert_eq!(
@@ -181,6 +215,7 @@ struct Roles {
     issuer: SigningKey,
     authority: [u8; 32],
     recipients: [[u8; 32]; 3],
+    encryption: [[u8; 32]; 3],
     clients: Vec<Client>,
 }
 fn roles() -> Roles {
@@ -205,19 +240,26 @@ fn roles() -> Roles {
         recipients: std::array::from_fn(|_| {
             SigningKey::generate(&mut OsRng).verifying_key().to_bytes()
         }),
+        encryption: std::array::from_fn(|_| {
+            encryption_public_key(&SigningKey::generate(&mut OsRng))
+        }),
         issuer,
         clients,
     }
 }
-fn context(roles: &Roles, parent: i64, proof_key: [u8; 32]) -> Context {
+fn context(roles: &Roles, parent: i64, proof_key: [u8; 32], key_epoch: u32) -> Context {
     Context {
-        version: 1,
+        version: CONTEXT_VERSION,
+        profile_digest: Profile::pinned_digest(),
+        relation_id: Parameters::relation_id().unwrap(),
+        key_epoch,
         session: [8; 32],
         round: 0,
         parent: State::new(parent),
         clients: [[1; 32], [2; 32], [3; 32]],
         weights: [1, 2, 1],
         recipients: roles.recipients,
+        recipient_encryption_keys: roles.encryption,
         issuer: roles.issuer.verifying_key().to_bytes(),
         authority: roles.authority,
         proof_key,
@@ -226,6 +268,10 @@ fn context(roles: &Roles, parent: i64, proof_key: [u8; 32]) -> Context {
         max_corrupt_recipients: 1,
         max_unavailable_recipients: 1,
         max_contributions_per_entity: 1,
+        supersedes: None,
+        // Fixed so the published vectors stay verifiable (no wall-clock expiry here).
+        expires_at: u64::from(u32::MAX),
+        parent_release: None,
     }
 }
 fn write_json(path: &Path, value: &impl serde::Serialize) {
@@ -247,10 +293,12 @@ fn generate_pilot_a1_vectors() {
     let keys = out.join("keys");
     let profile = Profile::pilot_a1().unwrap();
     let relation = profile.relation_id;
-    // Epoch 1 is the round's key; epoch 2 exists but belongs to a later round.
+    // Epoch 3 (the first v2 epoch) is the round's key; epoch 4 exists but belongs to a
+    // later round. Epochs 1 and 2 were relation v1 and are not in this registry.
+    let (epoch, later) = (FIRST_V2_KEY_EPOCH, FIRST_V2_KEY_EPOCH + 1);
     let private = tempdir();
-    let first = setup_epoch(&private, profile.digest, relation, 1).unwrap();
-    let second = setup_epoch(&private, profile.digest, relation, 2).unwrap();
+    let first = setup_epoch(&private, profile.digest, relation, epoch).unwrap();
+    let second = setup_epoch(&private, profile.digest, relation, later).unwrap();
     let k1 = Parameters::load(&private.join(first.proving_key.as_ref().unwrap()))
         .unwrap()
         .0;
@@ -271,42 +319,42 @@ fn generate_pilot_a1_vectors() {
     std::fs::remove_dir_all(&private).unwrap();
 
     let roles = roles();
-    let round_context = context(&roles, 8, k1.key_id);
+    let round_context = context(&roles, 8, k1.key_id, epoch);
     write_json(
         &out.join("round.json"),
-        &serde_json::json!({"round_version": 1, "key_epoch": 1, "context": round_context}),
+        &serde_json::json!({"round_version": 1, "key_epoch": epoch, "context": round_context}),
     );
     let envelope = |context: &Context, parameters: &Parameters| {
         let (c, _) = roles.clients[0]
             .contribute(context, parameters, Witness::new(16, 16))
             .unwrap();
-        Envelope::new(&profile, 1, context, c).unwrap()
+        Envelope::new(&profile, context.key_epoch, context, c).unwrap()
     };
     let positive = envelope(&round_context, &k1);
     let mut cases: Vec<(&str, Value, &str, &str)> = vec![(
         "positive-001",
         serde_json::to_value(&positive).unwrap(),
         "accepted",
-        "Client 1 of the round, proved with the round's epoch-1 key.",
+        "Client 1 of the round, proved with the round's epoch-3 key.",
     )];
     let mut wrong_key =
-        serde_json::to_value(envelope(&context(&roles, 8, k2.key_id), &k2)).unwrap();
-    wrong_key["key_epoch"] = 1.into();
+        serde_json::to_value(envelope(&context(&roles, 8, k2.key_id, later), &k2)).unwrap();
+    wrong_key["key_epoch"] = epoch.into();
     cases.push((
         "wrong-key-001",
         wrong_key,
         "key-epoch-mismatch",
-        "Proved with the registered epoch-2 key while the round is open under epoch 1.",
+        "Proved with the registered epoch-4 key (for a context naming epoch 4) and relabelled epoch 3, the round's epoch.",
     ));
     cases.push((
         "wrong-key-002",
-        serde_json::to_value(envelope(&context(&roles, 8, k3.key_id), &k3)).unwrap(),
+        serde_json::to_value(envelope(&context(&roles, 8, k3.key_id, epoch), &k3)).unwrap(),
         "unknown-proof-key",
         "Proved with a key that is not in the registry.",
     ));
     cases.push((
         "wrong-parent-001",
-        serde_json::to_value(envelope(&context(&roles, 9, k1.key_id), &k1)).unwrap(),
+        serde_json::to_value(envelope(&context(&roles, 9, k1.key_id, epoch), &k1)).unwrap(),
         "stale-parent",
         "Valid proof under the round's key for parent model 9; the round's parent is model 8.",
     ));
@@ -366,13 +414,13 @@ fn generate_pilot_a1_vectors() {
             "rejection_codes": "specs/rejection-codes-v1.json",
             "generator": "FZKML_WRITE_VECTORS=1 cargo test --release --locked -p fzkml-core --test verify_cli -- --ignored generate_pilot_a1_vectors",
             "check": "cargo test --release --locked -p fzkml-core --test verify_cli",
-            "frozen_on": "Context v1 and State v1; OS-27 (#215) regenerates these vectors once",
-            "inputs": "Original synthetic fixture: client 1 of three, x=16, y=16, parent model 8, weights [1,2,1]; public keys only, no signing or proving key is checked in.",
+            "frozen_on": "Context v2 and State v2 (specs/aggregation-v2.json, key epochs 3 and 4); replaces the v1 set (key epochs 1 and 2), which remains verifiable only with the v1 build",
+            "inputs": "Original synthetic fixture: client 1 of three, x=16, y=16, registered model pilot-a1-scalar version 1 at parent model 8, weights [1,2,1]; public keys only, no signing or proving key is checked in.",
             "vectors": listed,
             "files": files,
             "limitations": [
                 "Verifying an envelope says nothing about data truth, share delivery, aggregate conservation or release.",
-                "Profile digest, relation ID and key_epoch are compared by the verifier, not bound by the proof, until Context/State v2 (OS-27).",
+                "Profile digest, relation ID, key_epoch, model ID/version and initialization digest are bound by the proved context (v2); the data-binding digests are declared synthetic stand-ins, not measured data.",
                 "Local research setup: the party that generated the keys could forge proofs."
             ]
         }),

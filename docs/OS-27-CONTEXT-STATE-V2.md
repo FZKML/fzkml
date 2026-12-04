@@ -1,9 +1,38 @@
 # Design note: Context and State v2 for the pilot relation (OS-27, #215)
 
-Status: design note (OS stage 1). Proposed; not implemented.
-Decision owner: maintainer with S01 (DEC-7). Independent review: none appointed
-(DEC-10, `GOVERNANCE.md:10-15`); the versioned change waits for one.
-Single editor of the change: S01. S02 and S03 send field requests, listed below.
+Status: implemented as designed (OS stage 3 change, research only). DEC-7 was decided
+on 2026-12-04: "v2 proceeds as designed in docs/OS-27-CONTEXT-STATE-V2.md: model ID,
+model version and initialization digest go inside the proved context, under a new
+relation ID and key epoch" (record: FZKML/fzkml#234, comment 7421353657).
+Independent review: none. DEC-10 is open; under DEC-2 the maintainer reviews, which is
+not independent review. No privacy, security or production claim follows from this change.
+Single editor of the change: S01. S02 and S03 sent the field requests listed below.
+
+What the change carries: `specs/aggregation-v2.json` (relation ID
+`215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f`, key epochs from 3),
+the v2 `Context`/`State` types in `crates/fzkml-core/src/aggregation/mod.rs`, parent
+range option A in `finish`, lineage checks (`parent_release`, `supersedes`) and the
+deadline (`expires_at`) in the durable ledger, the run manifest check that its model
+binding equals the proved context, regenerated `specs/vectors/pilot-a1` (epochs 3 and 4),
+and the registry entry with both pins (`specifications/protocol-v1.json`). The code
+implements v2 only: v1 evidence (Context/State v1, key epochs 1 and 2) is refused by this
+build and verifies with the build at the registry's superseded commit.
+
+What remains:
+
+- The data-binding digests in the pilot state are declared synthetic stand-ins (consent
+  policy: highest version of `specs/policy/consent-policy-history.json`; preprocessing and
+  snapshot: fixed digests of the synthetic fixture). Nothing measures real data, and
+  `python/fzkml_math/data_binding.py` still models the v1 wrapper (`docs/DATA-BINDING.md`).
+- Recipient encryption keys are generated, certified and bound, but packets are not yet
+  encrypted with them (OS-28, #216).
+- `supersedes` is checked against aborted reservations of the same ledger; the OS-07
+  (#195) continuation rule D (when a successor may release after a possibly exposed
+  reservation) is not implemented: the ledger's one-disclosure-per-parent rule still
+  refuses a reservation by the superseding round
+  (`parent-already-authorized-other-disclosure`).
+- `fzkml-keys setup` refuses epochs 1 and 2; there is no v1 build in this tree.
+- Independent review (DEC-10).
 
 The change itself (OS stage 3) is one pull request that carries the v2 spec, the
 Rust types, a new relation ID, a new key epoch, regenerated vectors and the updated
@@ -104,6 +133,11 @@ Negative: `v1_context_rejected_by_v2_verifier`, `v1_proof_rejected_under_v2_key_
 `registry_rejects_relation_digest_drift` (Python).
 Restart: `v1_ledger_refuses_v2_context_after_reopen`.
 Command: `cargo test --release --locked -p fzkml-core --lib aggregation::tests:: -- --nocapture && PYTHONPATH=src uv run --locked python specifications/validate.py`.
+The Rust tests live in `crates/fzkml-core/src/aggregation/v2_tests.rs`
+(`aggregation::tests::v2::*`), with the OS-33 (#220) in-proof negatives
+`initialization_digest_mismatch_rejected_by_relation` and
+`unregistered_model_version_rejected_by_relation`; the Python test is
+`tests/test_specification_registry.py::test_registry_rejects_relation_digest_drift`.
 
 ## Entry conditions for the change
 
@@ -111,13 +145,9 @@ DEC-7 recorded; OS-01 (#190) profile file on main (profile digest); OS-02 (#191)
 vectors frozen on v1; OS-03 (#192) key epochs; field lists from OS-05 (#193),
 OS-28 (#216) and OS-33 (#220) received; an independent reviewer named (DEC-10).
 Since this note was written, `specs/profiles/pilot-a1.json` (OS-01), the OS-02 envelope
-and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) have
-reached `main` without changing `Context` or `State`, so the field tables above still
-describe the current types. DEC-7, the remaining field lists and a reviewer are still open.
-Since this note was written, `specs/profiles/pilot-a1.json` (OS-01), the OS-02 envelope
-and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) have
-reached `main` without changing `Context` or `State`, so the field tables above still
-describe the current types. DEC-7, the remaining field lists and a reviewer are still open.
+and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) reached
+`main` without changing `Context` or `State`; DEC-7 was then decided (2026-12-04) and the
+change above implements the field tables as written. No reviewer is named (DEC-10).
 Fallback while blocked: the signed run-manifest wrapper (OS-10, #198) carries the
 identifiers as a recorded deviation, and no privacy-labelled evidence is produced.
 

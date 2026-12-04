@@ -52,13 +52,19 @@ pub fn demo(path: &Path) -> Result<DemoReport> {
     let parameters = Parameters::setup()?;
     seconds.insert("setup", start.elapsed().as_secs_f64());
     let context = Context {
-        version: 1,
+        version: CONTEXT_VERSION,
+        profile_digest: Profile::pinned_digest(),
+        relation_id: Parameters::relation_id()?,
+        key_epoch: FIRST_V2_KEY_EPOCH,
         session: [8; 32],
         round: 0,
         parent: State::new(8),
         clients: [[1; 32], [2; 32], [3; 32]],
         weights: [1, 2, 1],
         recipients: std::array::from_fn(|i| recipients[i].public_key()),
+        recipient_encryption_keys: std::array::from_fn(|_| {
+            encryption_public_key(&SigningKey::generate(&mut OsRng))
+        }),
         issuer: issuer.verifying_key().to_bytes(),
         authority: authority.verifying_key().to_bytes(),
         proof_key: parameters.key_id,
@@ -67,6 +73,9 @@ pub fn demo(path: &Path) -> Result<DemoReport> {
         max_corrupt_recipients: 1,
         max_unavailable_recipients: 1,
         max_contributions_per_entity: 1,
+        supersedes: None,
+        expires_at: u64::from(u32::MAX),
+        parent_release: None,
     };
     let mut ledger = Ledger::open(path, authority, context.issuer, &context.parent)?;
     ledger.begin(&context)?;

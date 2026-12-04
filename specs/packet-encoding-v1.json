@@ -43,7 +43,7 @@
     "kdf": "HKDF-SHA256",
     "aead": "ChaCha20-Poly1305",
     "info": "fzkml-packet-v1",
-    "recipient_key": "per-recipient X25519 public key; until OS-27 (#215) places it in Context it is carried in the signed run manifest (OS-10, #198) and certified by the recipient's Ed25519 key in context.recipients, as a recorded deviation",
+    "recipient_key": "per-recipient X25519 public key; since OS-27 (#215) bound in Context v2 (recipient_encryption_keys) and certified by the recipient's Ed25519 key in context.recipients (certificates in the signed run manifest, OS-10, #198)",
     "confirmed_by_reviewer": false
   },
   "frame": {

@@ -17,7 +17,8 @@ its paper does not certify our circuit, authentication, storage, generator map o
 composition. See [Pedersen, CRYPTO 1991, sections 3–4](https://cgi.di.uoa.gr/~aggelos/crypto/page8/assets/Pedersen-VSS.PDF).
 The present decision is a proposal for independent review, not an approved
 protocol standard. Exact machine-readable choices are in
-[aggregation-v1.json](../specs/aggregation-v1.json).
+[aggregation-v2.json](../specs/aggregation-v2.json) (Context/State v2, OS-27; the v1 file
+[aggregation-v1.json](../specs/aggregation-v1.json) is unchanged and superseded).
 
 Pairwise masking was considered: it would require a distinct key agreement,
 mask-cancellation and dropout-reconstruction protocol before a credible vertical

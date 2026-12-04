@@ -1,10 +1,12 @@
 """OS-05 pilot-a1 data binding: public digests of snapshot, schema, preprocessing and policy.
 
-Until Context/State v2 (OS-27) the Rust `State` keeps the constants preprocessing=[1;32],
-initialization=[2;32] and policy=[3;32], so these digests are NOT inside the proved context.
-They travel in a digest-bound wrapper beside it, checked against those constants. That is a
-recorded deviation from specifications/protocol-v1.md. Digests bind representations, not
-truth, consent, completeness or rights. Synthetic research code; no privacy claim.
+This module is the v1 stand-in. It models the Rust `State` v1 with the constants
+preprocessing=[1;32], initialization=[2;32] and policy=[3;32], and a digest-bound wrapper
+beside the proved context, checked against those constants. Since Context/State v2 (OS-27,
+#215) the Rust proved state carries preprocessing, policy, snapshot and initialization
+digests itself (docs/DATA-BINDING.md); this module does not model v2. Digests bind
+representations, not truth, consent, completeness or rights. Synthetic research code; no
+privacy claim.
 """
 
 from __future__ import annotations

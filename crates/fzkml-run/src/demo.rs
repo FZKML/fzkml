@@ -534,7 +534,7 @@ const LIMITATIONS: [&str; 6] = [
     "Same-host Unix sockets in a 0700 directory; no network confidentiality. The packet frame is the unencrypted OS-28 (#216) stand-in.",
     "The verifier shares the Rust core with the prover: a separate process, not a second implementation.",
     "Recipient dropout at threshold only; all three clients are required to freeze, so client dropout is unsupported in this profile.",
-    "Profile, relation and key epoch are bound by the signed manifest, not by the proof, until OS-27 (#215). The receipt is internal and carries the coordinator view.",
+    "Profile digest, relation, key epoch and model identifiers are bound by the proved context (Context/State v2, OS-27 (#215)); data-binding digests are synthetic declarations and no independent review exists. The receipt is internal and carries the coordinator view.",
     "One run is not a performance study; no scale statement follows.",
 ];
 const CHAIN_LIMITATION: &str = "Two rounds, one authority, one host, synthetic inputs. A chain shows order under one trusted, non-rollbackable authority, not global consistency or liveness; nothing is claimed beyond two rounds.";
@@ -629,7 +629,12 @@ fn second_round(
         status.phase, head.model, head.sequence
     ));
     // Round 2: a second run whose context takes round 1's released child as parent.
-    let setup = next_round_setup(&cluster.setup, &o.output.join("setup-round-2"), &child)?;
+    let setup = next_round_setup(
+        &cluster.setup,
+        &o.output.join("setup-round-2"),
+        &child,
+        Some(first.released.release_id),
+    )?;
     cluster.next_round(setup, o.output.join("run-2"))?;
     steps.push("R2.2 operator start of round 2 (new session, parent = round-1 child)".into());
     let begin = Instant::now();
