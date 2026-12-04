@@ -283,7 +283,8 @@ impl DurableRecipient {
             rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
         ))?;
         database(connection.busy_timeout(Duration::from_secs(2)))?;
-        database(connection.execute_batch(PRAGMAS))?;
+        // Check the recipient binding with a plain read before any pragma: `journal_mode=WAL`
+        // would rewrite the header of a file that is not a recipient store.
         let bound: Option<Vec<u8>> = database(
             connection
                 .query_row("SELECT value FROM meta WHERE name='recipient'", [], |r| {
@@ -292,6 +293,7 @@ impl DurableRecipient {
                 .optional(),
         )?;
         ensure(bound.is_some(), "recipient-store-operation")?;
+        database(connection.execute_batch(PRAGMAS))?;
         database(
             connection
                 .execute_batch("CREATE TABLE IF NOT EXISTS forgotten (context BLOB PRIMARY KEY);"),
@@ -569,6 +571,41 @@ mod tests {
             Some(ContractError("recipient-store-metadata"))
         );
         assert!(!missing.exists());
+    }
+
+    #[test]
+    fn offline_forget_leaves_a_file_that_is_not_a_store_unchanged() {
+        let r = Round::new();
+        let id = r.f.context.id().unwrap();
+        let private = |name: &str| {
+            let path = r.directory.0.join(name);
+            std::fs::File::create(&path).unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+            }
+            path
+        };
+        let empty = private("empty.sqlite");
+        let other = private("other.sqlite");
+        {
+            let c = Connection::open(&other).unwrap();
+            c.execute_batch(
+                "PRAGMA journal_mode=DELETE; CREATE TABLE t (x); INSERT INTO t VALUES (1);",
+            )
+            .unwrap();
+        }
+        for path in [&empty, &other] {
+            let before = std::fs::read(path).unwrap();
+            assert_eq!(
+                DurableRecipient::forget_stored(path, id).err(),
+                Some(ContractError("recipient-store-operation"))
+            );
+            assert_eq!(std::fs::read(path).unwrap(), before, "{path:?} changed");
+            let wal = format!("{}-wal", path.display());
+            assert!(!std::path::Path::new(&wal).exists(), "{wal} created");
+        }
     }
 
     #[derive(serde::Serialize, serde::Deserialize)]
