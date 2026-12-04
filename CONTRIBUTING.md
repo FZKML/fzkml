@@ -44,6 +44,37 @@ For earlier commits on your own PR branch, coordinate with collaborators, use
 Ask maintainers for help when rewriting shared history is inappropriate. The
 initial upstream commit predates this policy; the check covers new PR commits.
 
+### Merge commits and "Update branch"
+
+The `dco` check covers every commit between the PR base and head, including
+merge commits. Do not press GitHub's web **Update branch** button (or resolve
+conflicts in the web editor): it creates a merge commit authored by you with
+no `Signed-off-by` trailer, and `dco` then fails on that commit. Update a branch
+locally instead, with either of:
+
+```sh
+git fetch origin main
+git merge --signoff origin/main
+```
+
+```sh
+git fetch origin main
+git rebase --signoff origin/main
+```
+
+If a web merge is already on your branch, replace it with a local signed-off
+merge or rebase of your own commits and push with `git push --force-with-lease`.
+Only the author of a commit may add its sign-off; nobody repairs another
+person's commit by signing for them.
+
+Bot commits get no exemption. Dependabot signs off as
+`dependabot[bot] <support@github.com>` while authoring as
+`49699333+dependabot[bot]@users.noreply.github.com`, so its PRs fail `dco`.
+Accepting that exact identity pair would be a maintainer policy decision
+(OS-19, #207), not a technical finding; until one is recorded, a maintainer
+re-creates an accepted bot change as their own signed-off commit (see
+[docs/DEPENDENCY-UPDATES.md](docs/DEPENDENCY-UPDATES.md)).
+
 PRs must link validation commands and actual artifacts, failures and untested
 conditions, affected specifications/claims, and license/provenance impact. Adding
 assets requires manifest and terms review before benchmark use. Credit follows

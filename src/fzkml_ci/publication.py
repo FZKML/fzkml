@@ -7,15 +7,17 @@ review; this validator does not certify the honesty of a reviewer declaration.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import hashlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
-from .validate import ROOT, bounded_file, load, public_tree, require, validate_bundle
+from .validate import ROOT, Invalid, bounded_file, load, public_tree, require, validate_bundle
 
 
 def canonical_digest(value: Any) -> str:
@@ -33,32 +35,56 @@ def policy_digest(policy: dict[str, Any]) -> str:
     )
 
 
-def authorize(
-    bundle: dict[str, Any],
-    claims: dict[str, Any],
-    policy: dict[str, Any] | None = None,
+FIXTURE_POLICY_ID = "s04-public-synthetic-v1"
+ROUND_POLICY_ID = "accepted-round-v1"
+POLICIES = {
+    FIXTURE_POLICY_ID: "ci/publication-policy.json",
+    ROUND_POLICY_ID: "ci/publication-policy-round-v1.json",
+}
+COMMON_FIELDS = {
+    "version",
+    "id",
+    "status",
+    "scope",
+    "producer_files",
+    "schemas",
+    "allowed_outcomes",
+    "limitations",
+    "human_approval",
+}
+FIXTURE_FIELDS = COMMON_FIELDS | {"allowed_scenarios"}
+ROUND_FIELDS = COMMON_FIELDS | {
+    "observer_table",
+    "public_fields",
+    "forbidden_fields",
+    "pending_producer_files",
+}
+# Under the DEC-9 recommendation these never leave the coordinator view (OS-32, #219).
+ROUND_FORBIDDEN = {"weighted_sum", "aggregate_shares", "accepted_envelopes"}
+
+
+def load_policy(policy_id: str, root: Path = ROOT) -> dict[str, Any]:
+    require(policy_id in POLICIES, "publication-policy-unknown")
+    policy: dict[str, Any] = load(root / POLICIES[policy_id])
+    return policy
+
+
+def check_policy(
+    policy: dict[str, Any],
     root: Path = ROOT,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    policy = load(root / "ci/publication-policy.json") if policy is None else policy
+    policy_id: str = FIXTURE_POLICY_ID,
+    fields: set[str] | None = None,
+) -> dict[str, Any]:
+    """Policy-only checks shared by the unprotected preflight and ``authorize``.
+
+    Reads only checked-in files; needs no environment, secret or workflow context.
+    Returns the human approval record. ``policy_id`` selects which policy this must be.
+    """
+    fields = FIXTURE_FIELDS if fields is None else fields
     public_tree(policy)
+    require(set(policy) == fields, "publication-policy-fields")
     require(
-        set(policy)
-        == {
-            "version",
-            "id",
-            "status",
-            "scope",
-            "producer_files",
-            "schemas",
-            "allowed_scenarios",
-            "allowed_outcomes",
-            "limitations",
-            "human_approval",
-        },
-        "publication-policy-fields",
-    )
-    require(
-        policy["version"] == 1 and policy["id"] == "s04-public-synthetic-v1",
+        policy["version"] == 1 and policy["id"] == policy_id,
         "publication-policy-version",
     )
     approval = policy["human_approval"]
@@ -80,15 +106,11 @@ def authorize(
         and approval["evidence_url"].startswith("https://github.com/FZKML/fzkml/"),
         "publication-review-evidence",
     )
-    require(
-        os.environ.get("GITHUB_REPOSITORY") == "FZKML/fzkml"
-        and os.environ.get("GITHUB_REF") == "refs/heads/main"
-        and os.environ.get("S04_PUBLICATION_CONTEXT") == "protected-public-reports"
-        and ".github/workflows/reports.yml@" in os.environ.get("GITHUB_WORKFLOW_REF", ""),
-        "publication-trusted-source-required",
-    )
-    run = os.environ.get("GITHUB_RUN_ID", "")
-    require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
+    check_allowlists(policy, root)
+    return dict(approval)
+
+
+def check_allowlists(policy: dict[str, Any], root: Path = ROOT) -> None:
     for mapping in [policy["producer_files"], policy["schemas"]]:
         require(isinstance(mapping, dict) and 0 < len(mapping) <= 64, "publication-allowlist-size")
         for relative, expected in mapping.items():
@@ -106,6 +128,31 @@ def authorize(
             )
             actual = "sha256:" + hashlib.sha256(bounded_file(path)).hexdigest()
             require(actual == expected, "publication-producer-or-schema-drift")
+
+
+def preflight(policy: dict[str, Any] | None = None, root: Path = ROOT) -> None:
+    """OS-23 (#211): decide before the protected environment is requested."""
+    policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
+    check_policy(policy, root)
+
+
+def authorize(
+    bundle: dict[str, Any],
+    claims: dict[str, Any],
+    policy: dict[str, Any] | None = None,
+    root: Path = ROOT,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
+    approval = check_policy(policy, root)
+    require(
+        os.environ.get("GITHUB_REPOSITORY") == "FZKML/fzkml"
+        and os.environ.get("GITHUB_REF") == "refs/heads/main"
+        and os.environ.get("S04_PUBLICATION_CONTEXT") == "protected-public-reports"
+        and ".github/workflows/reports.yml@" in os.environ.get("GITHUB_WORKFLOW_REF", ""),
+        "publication-trusted-source-required",
+    )
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
     validate_bundle(bundle, claims)
     require(
         bundle["schema_version"] == "1.1.0" and 1 <= len(bundle["results"]) <= 3,
@@ -173,3 +220,95 @@ def authorize(
         ],
     }
     return approved, receipt
+
+
+def observer_public_column(table: dict[str, Any]) -> tuple[set[str], set[str]]:
+    """Public/verifier column of the pilot observer table: (public fields, unresolved cells).
+
+    Proposed table shape (S02-E1, `specs/privacy/observer-views-pilot-a1-v1.json`):
+    {"fields": [{"field": name, "public": "yes" | "no" | "?"}, ...]}.
+    """
+    rows = table.get("fields")
+    require(isinstance(rows, list) and bool(rows), "observer-table-fields")
+    assert isinstance(rows, list)
+    names = [row.get("field") for row in rows]
+    require(
+        all(isinstance(n, str) and n for n in names) and len(set(names)) == len(names),
+        "observer-table-field-names",
+    )
+    require(all(row.get("public") in {"yes", "no", "?"} for row in rows), "observer-table-cell")
+    public = {row["field"] for row in rows if row["public"] == "yes"}
+    unresolved = {row["field"] for row in rows if row["public"] == "?"}
+    return public, unresolved
+
+
+def check_round_policy(policy: dict[str, Any], table: dict[str, Any]) -> None:
+    """Structural checks of the accepted-round policy; approval is checked separately."""
+    public_tree(policy)
+    require(set(policy) == ROUND_FIELDS, "publication-policy-fields")
+    require(
+        policy["version"] == 1 and policy["id"] == ROUND_POLICY_ID, "publication-policy-version"
+    )
+    allowlist = policy["public_fields"]
+    require(
+        isinstance(allowlist, list) and len(set(allowlist)) == len(allowlist),
+        "round-policy-allowlist",
+    )
+    require(not set(allowlist) & ROUND_FORBIDDEN, "round-policy-forbidden-field-allowlisted")
+    require(set(policy["forbidden_fields"]) >= ROUND_FORBIDDEN, "round-policy-forbidden-list")
+    public, unresolved = observer_public_column(table)
+    require(set(allowlist) == public, "round-policy-allowlist-differs-from-observer-public-column")
+    if policy["status"] == "approved":
+        require(not unresolved, "round-policy-unresolved-observer-cell")
+        require(not policy["pending_producer_files"], "round-policy-producer-pending")
+
+
+def round_candidate(
+    export: dict[str, Any], policy: dict[str, Any], table: dict[str, Any]
+) -> dict[str, Any]:
+    """Local export check under the round policy; the result is never approved."""
+    check_round_policy(policy, table)
+    require(isinstance(export, dict) and bool(export), "round-export-empty")
+    require(not set(export) & ROUND_FORBIDDEN, "round-export-forbidden-field")
+    require(set(export) <= set(policy["public_fields"]), "round-export-field-not-allowlisted")
+    return {
+        "policy": ROUND_POLICY_ID,
+        "policy_digest": policy_digest(policy),
+        "approved": False,
+        "candidate_digest": canonical_digest(export),
+        "fields": sorted(export),
+    }
+
+
+def authorize_round(
+    export: dict[str, Any],
+    policy: dict[str, Any],
+    table: dict[str, Any],
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Publish only under an identified approver's signature over this policy's digest."""
+    candidate = round_candidate(export, policy, table)
+    approval = check_policy(policy, root, ROUND_POLICY_ID, ROUND_FIELDS)
+    return dict(
+        candidate,
+        approved=True,
+        human_policy_approver=approval["reviewer"],
+        approval_evidence=approval["evidence_url"],
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Read-only publication policy checks.")
+    parser.add_argument("operation", choices=["preflight"])
+    parser.parse_args(argv)
+    try:
+        preflight()
+    except Invalid as error:
+        print(f"publication preflight failed: {error}", file=sys.stderr)
+        return 1
+    print("publication preflight passed: policy approved and producer digests current")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

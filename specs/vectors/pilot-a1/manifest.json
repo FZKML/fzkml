@@ -1,0 +1,122 @@
+{
+  "check": "cargo test --release --locked -p fzkml-core --test verify_cli",
+  "envelope_contract": "specs/contribution-envelope-v1.json",
+  "files": [
+    {
+      "path": "keys/registry.json",
+      "sha256": "a199ffa15d97208b13f05995d93d19a18e1a46cfd2e25d0f255e552c8b402ec4"
+    },
+    {
+      "path": "keys/setup-e1-1608fdf7e15b6cc6.json",
+      "sha256": "a45f5e49e3e769c679fcdc9bbc1f85e0ba8f58601d1da48d83176dead7225d07"
+    },
+    {
+      "path": "keys/setup-e2-f135c4a818c26a7d.json",
+      "sha256": "2e88d9ee9eb2c5de50d86ea3f2c3ca95e4a435486e0d64d8e34ed1829fe0c335"
+    },
+    {
+      "path": "keys/verifying-e1-1608fdf7e15b6cc6.key",
+      "sha256": "3b79078305a1cffd4d93a5467267f0be9b807793d5854e2471f0a01ba822f8dd"
+    },
+    {
+      "path": "keys/verifying-e2-f135c4a818c26a7d.key",
+      "sha256": "4aab946ec35f5b6e5ff414e4c71d09b01101465642bc1c9506f0fdadfc80df18"
+    },
+    {
+      "path": "positive-001/envelope.json",
+      "sha256": "4dffa56882ba315281e430d360a6dadfb35fa18adc7e8ab1be8a620c47ca3659"
+    },
+    {
+      "path": "round.json",
+      "sha256": "1424f692ca1b6f407cc6202bb8bd7d201fb4dd3e1baaa25b20adbc31b3be15ea"
+    },
+    {
+      "path": "trailing-bytes-001/envelope.json",
+      "sha256": "5bcb35cf1326388d03bfa2f1a03ee4ec0a3cf1893b9dd014199a7eae593a125e"
+    },
+    {
+      "path": "unknown-version-001/envelope.json",
+      "sha256": "3c4fedecb792f19c5251fefdb19f57aea825670588e01283d3382c29e1a33934"
+    },
+    {
+      "path": "wrong-key-001/envelope.json",
+      "sha256": "6cce8fee1a3d2e7fa42fafb4c84cd4b10f0fcd29ce91f5d324679f47d7cc9202"
+    },
+    {
+      "path": "wrong-key-002/envelope.json",
+      "sha256": "0af91ef0a1af0790b22e90d2e4e823433f34e07e27fde888adf3c2f27c925575"
+    },
+    {
+      "path": "wrong-parent-001/envelope.json",
+      "sha256": "c46d2362f17e6f78736ea4eb180a36140cc8ded506b85d988e5d0d73faa2aaf2"
+    },
+    {
+      "path": "wrong-profile-001/envelope.json",
+      "sha256": "9d65fea0324710a3e7babc2a05991a7b4bd0a966625771a8c75d15fb7a17c2dc"
+    }
+  ],
+  "frozen_on": "Context v1 and State v1; OS-27 (#215) regenerates these vectors once",
+  "generator": "FZKML_WRITE_VECTORS=1 cargo test --release --locked -p fzkml-core --test verify_cli -- --ignored generate_pilot_a1_vectors",
+  "inputs": "Original synthetic fixture: client 1 of three, x=16, y=16, parent model 8, weights [1,2,1]; public keys only, no signing or proving key is checked in.",
+  "limitations": [
+    "Verifying an envelope says nothing about data truth, share delivery, aggregate conservation or release.",
+    "Profile digest, relation ID and key_epoch are compared by the verifier, not bound by the proof, until Context/State v2 (OS-27).",
+    "Local research setup: the party that generated the keys could forge proofs."
+  ],
+  "profile_sha256": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+  "rejection_codes": "specs/rejection-codes-v1.json",
+  "relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
+  "schema_version": "1.0.0",
+  "status": "synthetic research vectors; randomized proofs, regenerated only on purpose",
+  "vector_set": "pilot-a1-contribution-envelope-v1",
+  "vectors": [
+    {
+      "expected_code": "accepted",
+      "expected_exit": 0,
+      "name": "positive-001",
+      "note": "Client 1 of the round, proved with the round's epoch-1 key."
+    },
+    {
+      "expected_code": "key-epoch-mismatch",
+      "expected_exit": 3,
+      "name": "wrong-key-001",
+      "note": "Proved with the registered epoch-2 key while the round is open under epoch 1."
+    },
+    {
+      "expected_code": "unknown-proof-key",
+      "expected_exit": 3,
+      "name": "wrong-key-002",
+      "note": "Proved with a key that is not in the registry."
+    },
+    {
+      "expected_code": "stale-parent",
+      "expected_exit": 3,
+      "name": "wrong-parent-001",
+      "note": "Valid proof under the round's key for parent model 9; the round's parent is model 8."
+    },
+    {
+      "expected_code": "unsupported-profile",
+      "expected_exit": 3,
+      "name": "wrong-profile-001",
+      "note": "The positive envelope relabelled with the M0 registry profile."
+    },
+    {
+      "expected_code": "envelope-version",
+      "expected_exit": 3,
+      "name": "unknown-version-001",
+      "note": "The positive envelope with envelope_version 2."
+    },
+    {
+      "expected_code": "envelope-trailing-bytes",
+      "expected_exit": 3,
+      "name": "trailing-bytes-001",
+      "note": "The positive envelope followed by a second JSON value."
+    },
+    {
+      "expected_code": "envelope-oversized",
+      "expected_exit": 3,
+      "name": "oversized (synthesized by the test)",
+      "note": "The positive envelope padded with whitespace to 65,537 bytes; not checked in."
+    }
+  ]
+}

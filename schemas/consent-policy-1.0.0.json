@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/consent-policy-1.0.0.json",
+  "title": "Pilot consent-policy document",
+  "description": "Versioned run-data policy. Its consent_policy_digest is data_lineage.digest('consent-policy', document). Synthetic research placeholder; not a legal instrument.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "version",
+    "status",
+    "profile",
+    "data_scope",
+    "purposes",
+    "excluded_uses",
+    "data_rights_owner",
+    "retention_classes",
+    "artifacts",
+    "correction",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "consent-policy-1.0.0" },
+    "policy_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,79}$" },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "status": { "enum": ["draft-synthetic-placeholder", "maintainer-approved"] },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registry_profile", "label", "profile_file"],
+      "properties": {
+        "registry_profile": { "const": "protected-aggregation-v1-candidate" },
+        "label": { "const": "pilot-a1" },
+        "profile_file": { "const": "specs/profiles/pilot-a1.json" }
+      }
+    },
+    "data_scope": { "const": "synthetic-only" },
+    "purposes": { "$ref": "#/$defs/texts" },
+    "excluded_uses": { "$ref": "#/$defs/texts" },
+    "data_rights_owner": { "$ref": "#/$defs/text" },
+    "retention_classes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "period", "rule"],
+        "properties": {
+          "id": {
+            "enum": [
+              "source-deletable",
+              "terminal-deletable",
+              "receipt-evidence",
+              "observation-permanent",
+              "operational-deletable"
+            ]
+          },
+          "period": { "$ref": "#/$defs/text" },
+          "rule": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "store", "contents", "retention_class"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+          "owner": { "$ref": "#/$defs/text" },
+          "store": { "$ref": "#/$defs/text" },
+          "contents": { "$ref": "#/$defs/text" },
+          "retention_class": { "type": "string" }
+        }
+      }
+    },
+    "correction": { "$ref": "#/$defs/text" },
+    "limitations": { "$ref": "#/$defs/texts" }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "texts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+  }
+}

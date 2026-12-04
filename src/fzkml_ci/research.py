@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .multiprocess import verify_demo_report
 from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
 from .validate import ROOT, Invalid, load, require, schema, validate_result
 
@@ -26,6 +27,7 @@ PROFILES = {
     "weekly-proof",
     "integration",
     "protocol-invariants",
+    "multiprocess-round",
 }
 
 
@@ -244,16 +246,50 @@ def run(name: str, output: Path) -> int:
     return 0 if state["status"] == "completed" else 1
 
 
+UNAVAILABLE_REPORT = "UNAVAILABLE \u2014 not run, not passed"
+DECLARED_UNAVAILABLE_JOB = "declared-unavailable"
+
+
+def declared_unavailable(name: str, exit_code: int, state: Any) -> None:
+    """Accept only the expected unavailable outcome of a declared placeholder profile.
+
+    The report job concludes successfully when, and only when, the placeholder
+    still behaves as declared: the inner command exits 1, the journal says
+    ``unavailable`` and no repetition ran. It is not a gate and never a pass.
+    """
+    require(profile(name)["task"] == "unavailable", "declared-unavailable-profile-has-task")
+    journal(state)
+    require(state["profile"] == name, "declared-unavailable-journal-profile")
+    require(exit_code == 1, "declared-unavailable-unexpected-exit")
+    require(state["status"] == "unavailable", "declared-unavailable-journal-status")
+    require(
+        bool(state["repetitions"])
+        and all(r["status"] == "not-run" and r["seconds"] is None for r in state["repetitions"]),
+        "declared-unavailable-repetition-ran",
+    )
+
+
 def reconcile(jobs: Any, journal: Any | None) -> dict[str, Any]:
     require(isinstance(jobs, dict) and isinstance(jobs.get("jobs"), list), "workflow-jobs-shape")
     records = []
     for job in jobs["jobs"]:
         conclusion = job.get("conclusion")
+        name = job.get("name")
+        declared = isinstance(name, str) and name.startswith(DECLARED_UNAVAILABLE_JOB)
+        # A successful declared-unavailable job only confirms the placeholder did not run.
+        if declared and conclusion == "success":
+            reported = "unavailable-not-run-not-passed"
+        elif declared:
+            reported = "declared-unavailable-check-" + str(conclusion)
+        else:
+            reported = str(conclusion)
         records.append(
             {
                 "id": job["id"],
+                "name": name,
                 "status": job["status"],
                 "conclusion": conclusion,
+                "reported_state": reported,
                 "repetitions": "unknown-without-journal" if journal is None else "see-journal",
             }
         )
@@ -263,6 +299,7 @@ def reconcile(jobs: Any, journal: Any | None) -> dict[str, Any]:
         "status": "inconclusive" if journal is None else "reconciled",
         "limitations": [
             "Never infer successful repetitions from a job conclusion.",
+            "A declared-unavailable job reports a placeholder that was not run, never a pass.",
             "Cancelled/timed-out/missing journals retain unknown repetitions.",
         ],
     }
@@ -280,17 +317,22 @@ def main() -> int:
             "verify-artifacts",
             "verify-journal",
             "summary",
+            "verify-demo-report",
+            "declared-unavailable",
         ],
     )
     parser.add_argument("profile", nargs="?", default="contract")
     parser.add_argument("--output", type=Path, default=Path("research/journal.json"))
     parser.add_argument("--jobs", type=Path)
+    parser.add_argument("--run-exit", type=int)
     args = parser.parse_args()
     try:
         if args.operation == "verify-journal":
             journal(load(args.output))
         elif args.operation == "verify-artifacts":
             artifact_tree(args.output.parent)
+        elif args.operation == "verify-demo-report":
+            print(verify_demo_report(ROOT))
         elif args.operation == "summary":
             print(summary(args.output))
         elif args.operation == "init":
@@ -299,6 +341,10 @@ def main() -> int:
             if not args.output.exists():
                 initialize(args.profile, args.output)
             return run(args.profile, args.output)
+        elif args.operation == "declared-unavailable":
+            require(args.run_exit is not None, "run-exit-required")
+            declared_unavailable(args.profile, args.run_exit, load(args.output))
+            print(f"{args.profile}: {UNAVAILABLE_REPORT}")
         elif args.operation == "reconcile":
             require(args.jobs is not None, "jobs-metadata-required")
             write(args.output, reconcile(load(args.jobs), None))
@@ -322,7 +368,12 @@ def main() -> int:
                 )
             else:
                 print("Local genuine proof executed; publication remains pending review.")
-    except (Invalid, OSError, ValueError, KeyError, TypeError):
+    except Invalid as error:
+        # Name the bounded code (for example publication-review-pending) so a red
+        # lane says why; codes are fixed identifiers, never record contents.
+        print(f"research gate failed: {error}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, KeyError, TypeError):
         print(
             "research gate failed: unavailable backend, invalid record or execution",
             file=sys.stderr,
