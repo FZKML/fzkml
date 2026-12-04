@@ -11,7 +11,7 @@
     "scripts/research": "sha256:52493cd159d2bf9f661db1d0796ee423acc55cdb162988108506a0f8cc016737",
     "scripts/reproduce": "sha256:d5397cbfe0e8425cc46fbd55a95e60600c133862f854e7d64e9aff04ad0387b6",
     "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
-    "src/fzkml_ci/validate.py": "sha256:d831c6b263cfdc4b695bdae1330a392b8d4c756a15ea20e9c59e8f97d0522ce4",
+    "src/fzkml_ci/validate.py": "sha256:92dfb30060cef6839585a888d6a5d13574ac0435b70f6f539cd9b57a12059020",
     "src/fzkml_ci/research.py": "sha256:1c8921650931970aaa9fa2c8557ff501badaf0083f86f3055e57a8a40bc4428c",
     "src/fzkml_ci/multiprocess.py": "sha256:79f2581ae6943459a10ae6478f25b318006014708fc659c1015dc2e403d7ee5a",
     "src/fzkml_ci/s04.py": "sha256:5c046a7b7602a4a70918c48914cd7f57588b219f664ca0a700fd3aac9a6c1692",
