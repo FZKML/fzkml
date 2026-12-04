@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 2
+    ignore:
+      # Deferred majors (OS-20, #208; DEC-3). Porting needs S01 engineering and
+      # numerical/cryptographic review, not a bot merge.
+      - dependency-name: "ark-*"
+        versions: [">=0.6.0"]
+      - dependency-name: "pyo3"
+        versions: [">=0.24.0"]
   - package-ecosystem: pip
     directory: /
     schedule:
@@ -15,3 +22,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 2
+    groups:
+      # CodeQL refuses to run when init and analyze are on different versions.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

@@ -1,0 +1,1487 @@
+{
+  "schema": "fzkml-branch-inventory-v1",
+  "main_revision": "d0d970b9973b52236965438ec5127a79a7c5b46c",
+  "recorded_on": "2026-12-04",
+  "recorded_from": "Branch heads from git ls-remote origin refs/heads/codex/*; PR number, base and state from the GitHub pulls API; issues are issue numbers referenced in each owning PR's description. Recorded once; the command itself makes no network call.",
+  "branches": [
+    {
+      "branch": "codex/s02/exact-math-references",
+      "head_sha": "aba28ea8009b72f88083c171c933ab4a80b28958",
+      "prs": [
+        {
+          "number": 124,
+          "base": "codex/language-contract-bindings",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        20,
+        28,
+        29,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        85
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": "Issue #209 minimum row. Base of open PRs #168, #169, #179, #180, #185. Branch head moved after PR #124 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s02/protected-experiments",
+      "head_sha": "45345c6b5b0d222fe43979b90eaa4a8edec651dc",
+      "prs": [
+        {
+          "number": 126,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        80,
+        81,
+        82,
+        83
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": "Issue #209 minimum row. Base of open PRs #162."
+    },
+    {
+      "branch": "codex/language-contract-bindings",
+      "head_sha": "cacc8d03f43cae2311799417ac80e9f1e1bafa10",
+      "prs": [
+        {
+          "number": 72,
+          "base": "codex/ci-foundation",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        9,
+        26,
+        27,
+        29,
+        30,
+        31
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Issue #209 minimum row. Base of open PRs #158, #160. Branch head moved after PR #72 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s03/authoritative-research-registry",
+      "head_sha": "1ef990362fd4bbc3e894f3faae9348fe5c3a29d2",
+      "prs": [
+        {
+          "number": 121,
+          "base": "codex/transcript-privacy-research",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        1,
+        12,
+        13,
+        14,
+        15,
+        16,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; S03 (#148 cell)",
+      "note": "Issue #209 minimum row. Branch head moved after PR #121 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s03/77-admission-fixtures",
+      "head_sha": "8f7ef87051732fd2e96cdf88f9c0a7e835f0d311",
+      "prs": [
+        {
+          "number": 154,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        35,
+        48,
+        49,
+        63,
+        77
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": "Issue #209 minimum row. Branch head moved after PR #154 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s01/117-s02-lineage",
+      "head_sha": "6c69b99aa1fa685b4bf5ffd88888448bd6fdb3e7",
+      "prs": [
+        {
+          "number": 143,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        97,
+        99,
+        117
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) slice (S02) for the negatives under scripts/, specs/ci/, src/fzkml_ci/, tests/; S04 applies the scripts/validate and compliance/files.json lines",
+      "note": "Issue #209 minimum row. Branch head moved after PR #143 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s04/model-capacity",
+      "head_sha": "6d832d6704d4f4956ba5829924e2c50ac7b62b1f",
+      "prs": [
+        {
+          "number": 127,
+          "base": "codex/s04/research-ci",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        84,
+        86,
+        87,
+        88
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Issue #209 minimum row. Branch head moved after PR #127 (later stacked merges)."
+    },
+    {
+      "branch": "codex/ci-foundation",
+      "head_sha": "3806d0a997758bb8188f5679e243181b763c7b22",
+      "prs": [
+        {
+          "number": 67,
+          "base": "codex/m0-governance-foundation",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Branch head moved after PR #67 (later stacked merges)."
+    },
+    {
+      "branch": "codex/ci-research-release",
+      "head_sha": "71a6af568f418cb86e8e09de10370430d266eecc",
+      "prs": [
+        {
+          "number": 68,
+          "base": "codex/ci-foundation",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Branch head moved after PR #68 (later stacked merges)."
+    },
+    {
+      "branch": "codex/history-witness-dp",
+      "head_sha": "859c3128538d2070067ff536b68bffa18b9be147",
+      "prs": [
+        {
+          "number": 70,
+          "base": "codex/m0-scientific-specifications",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/m0-governance-foundation",
+      "head_sha": "782fa993ad8ec3de9fae3597ebef9441758cbaa0",
+      "prs": [
+        {
+          "number": 66,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/m0-scientific-specifications",
+      "head_sha": "f537ae6c65f230cb7665df9a3fea0fddedd112eb",
+      "prs": [
+        {
+          "number": 69,
+          "base": "codex/ci-foundation",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Branch head moved after PR #69 (later stacked merges)."
+    },
+    {
+      "branch": "codex/privacy-performance-research",
+      "head_sha": "46161a8a0b82652958a7cf87d6ff0ce94eb425a8",
+      "prs": [
+        {
+          "number": 71,
+          "base": "codex/ci-research-release",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        21,
+        26,
+        33,
+        55,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/private-transition-proof",
+      "head_sha": "9af2c3d46af36e29766e24596b51c54a2fdcc3ba",
+      "prs": [
+        {
+          "number": 75,
+          "base": "codex/language-contract-bindings",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/protected-aggregation",
+      "head_sha": "cb3590648f3a6d38c8092e6f24ee3ad1461daef4",
+      "prs": [
+        {
+          "number": 74,
+          "base": "codex/language-contract-bindings",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/118-provenance",
+      "head_sha": "f1595ea159b6ffe08e766dd2a6dbb3170750fa24",
+      "prs": [
+        {
+          "number": 147,
+          "base": "codex/s01/117-s02-lineage",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        7,
+        18,
+        91,
+        118
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/119-matched-outcomes",
+      "head_sha": "49fdbf4ec8fb55d18058d9bdeafd70ea1d40b9b6",
+      "prs": [
+        {
+          "number": 150,
+          "base": "codex/s01/117-s02-lineage",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        119
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/90-neural-reproduction",
+      "head_sha": "12f9fcfc759fa71f475cc416d0ff18d6104c5647",
+      "prs": [
+        {
+          "number": 158,
+          "base": "codex/language-contract-bindings",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        90
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/95-edge-availability",
+      "head_sha": "80f935ec5b4e223bad5b847214221dd2d7b3f361",
+      "prs": [
+        {
+          "number": 160,
+          "base": "codex/language-contract-bindings",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        95
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/ci-evidence-gates",
+      "head_sha": "29093c61a6d0747a963bcc6087bb647a7d5db0c1",
+      "prs": [
+        {
+          "number": 130,
+          "base": "codex/s04/research-ci",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        116,
+        117,
+        118,
+        119,
+        120
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/m5-model-workloads",
+      "head_sha": "4205c94131dcc364b6482838982c46ff19a6d3a0",
+      "prs": [
+        {
+          "number": 129,
+          "base": "codex/language-contract-bindings",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s01/rust-core-zkproofs",
+      "head_sha": "b58b43e792bca93dfc6f5eb9323d03a93e99492b",
+      "prs": [
+        {
+          "number": 123,
+          "base": "codex/private-transition-proof",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        9,
+        26,
+        27,
+        29,
+        32,
+        33,
+        34,
+        35,
+        36,
+        45
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/146-coalition-value",
+      "head_sha": "1f44f03b788c5928235beaf6f4e9a48c3cfb9756",
+      "prs": [
+        {
+          "number": 186,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        102,
+        146
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/59-completion-evidence",
+      "head_sha": "4bd71ff5d1cfd39665f68e8a5d05ab44a56a052d",
+      "prs": [
+        {
+          "number": 168,
+          "base": "codex/s02/exact-math-references",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        59,
+        81
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/59-matched-completion",
+      "head_sha": "ed3721bfb762b4074df51437a7500e5540724be1",
+      "prs": [
+        {
+          "number": 185,
+          "base": "codex/s02/exact-math-references",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        59
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/62-fairness-evidence",
+      "head_sha": "ba944eb98bfef2f2018819e26f344868f18015fc",
+      "prs": [
+        {
+          "number": 169,
+          "base": "codex/s02/exact-math-references",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        62,
+        81
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/63-pipeline-unit-cost",
+      "head_sha": "c24e932f0c59184129aa0ce53e1f265fb86569a7",
+      "prs": [
+        {
+          "number": 187,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        63
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/81-collaborative-evidence",
+      "head_sha": "c16b6fe1056031a7f59b040005c4cb539353029b",
+      "prs": [
+        {
+          "number": 167,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        59,
+        62,
+        81
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/compression-trajectory",
+      "head_sha": "9a8d54c830d56d06aec4a44c944a0ed6e8fba37b",
+      "prs": [
+        {
+          "number": 180,
+          "base": "codex/s02/exact-math-references",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        60,
+        85
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/data-lineage",
+      "head_sha": "22298f4624aa693e9078e1344e1c4555dcfaedae",
+      "prs": [
+        {
+          "number": 132,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": "Branch head moved after PR #132 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s02/four-reference-checks",
+      "head_sha": "0645cecce1662eda983800694f9b42137a32e0d4",
+      "prs": [
+        {
+          "number": 164,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        60,
+        80,
+        83,
+        96
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/he-mpc-costs",
+      "head_sha": "1d635f3665eb5ff065b8b47b010c44db0ebc0daa",
+      "prs": [
+        {
+          "number": 162,
+          "base": "codex/s02/protected-experiments",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        82
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/join-exhaustive",
+      "head_sha": "cf8ba25c230e442a54ae71586c5f6cd6ffb21a5b",
+      "prs": [
+        {
+          "number": 159,
+          "base": "codex/s02/data-lineage",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        98
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/joint-release-observers",
+      "head_sha": "b5dbc1b2503347ec26e94cbfb52dff75b4592f51",
+      "prs": [
+        {
+          "number": 170,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        58
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/multivariate-refinement",
+      "head_sha": "cb8c8e714b78a31dca461ae53c831b974befbba3",
+      "prs": [
+        {
+          "number": 151,
+          "base": "codex/language-contract-bindings",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        85,
+        100
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/observer-outcome-evidence",
+      "head_sha": "c80e3c3499d467f9f100a8d58bc795f4dc7fc1f5",
+      "prs": [
+        {
+          "number": 179,
+          "base": "codex/s02/exact-math-references",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        61,
+        62,
+        102
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/observer-privacy-reference",
+      "head_sha": "14cb20ced8e03f21d9694af606fde0b62819e628",
+      "prs": [
+        {
+          "number": 181,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        58
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s02/snapshot-replay",
+      "head_sha": "9133b0e0dbbca62414d5a44b066ed2656ef383ec",
+      "prs": [
+        {
+          "number": 142,
+          "base": "codex/s02/exact-math-references",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        97,
+        99,
+        117
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/101-retained-recompute",
+      "head_sha": "72a9b6de950b8ce7435b46f6b500b2cb62c91027",
+      "prs": [
+        {
+          "number": 139,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        45,
+        57,
+        86,
+        97,
+        99,
+        101,
+        102,
+        105
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/102-shapley-reference",
+      "head_sha": "ad1b7c412757fc515f435ab81aab6f952dc020a4",
+      "prs": [
+        {
+          "number": 141,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        13,
+        47,
+        54,
+        57,
+        62,
+        102,
+        103,
+        105
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/103-factorial-reference",
+      "head_sha": "3ecab95dc71affcf02e49fb47bc9ba5751a7bcff",
+      "prs": [
+        {
+          "number": 144,
+          "base": "codex/s03/102-shapley-reference",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        19,
+        20,
+        22,
+        59,
+        62,
+        63,
+        97,
+        98,
+        102,
+        103,
+        104,
+        105
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/115-matrix-binding",
+      "head_sha": "f3a942f58f9c144cd289b5b2423f511b46c313c0",
+      "prs": [
+        {
+          "number": 152,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        15,
+        38,
+        40,
+        104,
+        115
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/79-topology-fixtures",
+      "head_sha": "d5d8ec614b94ee54587fbb75971da91b01b60b15",
+      "prs": [
+        {
+          "number": 155,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        46,
+        48,
+        54,
+        63,
+        79
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/assurance-refinement",
+      "head_sha": "ca8c0b64b2a663f9dae03e7dcfd20113e595b8e8",
+      "prs": [
+        {
+          "number": 161,
+          "base": "codex/s03/77-admission-fixtures",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        46,
+        111,
+        112,
+        114
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/capability-arithmetic-history",
+      "head_sha": "df5400cf68db736ec479b3ba2c9bb5bef609fa23",
+      "prs": [
+        {
+          "number": 166,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        21,
+        34,
+        51
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/ci-assurance-contracts",
+      "head_sha": "91445ba22f57eaa25ccbdefc074670a7aef08993",
+      "prs": [
+        {
+          "number": 131,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        111,
+        112,
+        113,
+        114,
+        115
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/data-outcome-contracts",
+      "head_sha": "62404a65f63de8addeb1c351d76bef2a62d1f008",
+      "prs": [
+        {
+          "number": 128,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/industrial-replication-pilot",
+      "head_sha": "8e984b47190ceb377bf52356a44e69299f880251",
+      "prs": [
+        {
+          "number": 184,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        104
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/m4-scaling-contracts",
+      "head_sha": "129f2ad722240e3bb8ecc1c876d2309cea284b63",
+      "prs": [
+        {
+          "number": 125,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        76,
+        77,
+        78,
+        79
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/m5-adapter-comparison",
+      "head_sha": "e7bf3431e1a10d77400d18a957fd04876765cc9b",
+      "prs": [
+        {
+          "number": 176,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        87,
+        88,
+        89
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/m5-family-references",
+      "head_sha": "a7a7f8b95530062da7006fe4302bb52f5ee9abbc",
+      "prs": [
+        {
+          "number": 177,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        93,
+        94,
+        95,
+        96
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/m5-language-transfer",
+      "head_sha": "140013d13fa5ddc0c97f782ce83be1926ffab2ce",
+      "prs": [
+        {
+          "number": 175,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        91,
+        92
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/paired-outcome-pilot",
+      "head_sha": "f2786ab65d1134c0497eadf105577300abffdec2",
+      "prs": [
+        {
+          "number": 183,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        15,
+        103,
+        148
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/participation-sensitivity",
+      "head_sha": "8e660c7dbd7700aac46f711a7867c5551aac2daf",
+      "prs": [
+        {
+          "number": 182,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        105
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s03/reference-adoption-review",
+      "head_sha": "b8efc7783e7dbd95449742b2df8b862ee5b6e835",
+      "prs": [
+        {
+          "number": 156,
+          "base": "codex/s03/authoritative-research-registry",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        13,
+        23,
+        33,
+        52,
+        76,
+        78,
+        102,
+        103,
+        105
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/assurance-readiness",
+      "head_sha": "aee8b98b33c7b41a3143e04dfbd441788ae1f4c9",
+      "prs": [
+        {
+          "number": 178,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        21,
+        23,
+        24,
+        25
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/ci-policy-provenance-lane",
+      "head_sha": "020c0408005eaf60bae3c0ca3b4fa91dd5360c89",
+      "prs": [
+        {
+          "number": 172,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        38,
+        41,
+        42
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/claim-evidence-report",
+      "head_sha": "960164c10ba7c5e559b81b12cb3a2167ee2f9061",
+      "prs": [
+        {
+          "number": 153,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        106,
+        108,
+        120
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/cpu-result-summaries",
+      "head_sha": "02ee1636220dd20408f22769333a2b8e8eb53192",
+      "prs": [
+        {
+          "number": 173,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        15,
+        17,
+        18
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/crypto-arithmetic-review",
+      "head_sha": "d1c13c9308a8589aae064372f1a157172b5e3d6d",
+      "prs": [
+        {
+          "number": 163,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        107
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/evidence-assurance",
+      "head_sha": "468ef1a36a0cc1af7926753a542b675b4aba8814",
+      "prs": [
+        {
+          "number": 133,
+          "base": "codex/s04/model-capacity",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        106,
+        107,
+        108,
+        109,
+        110
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/evidence-integrity",
+      "head_sha": "7e24d34929a15fa597964c3ce56c427ed8c4607b",
+      "prs": [
+        {
+          "number": 188,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        18,
+        41,
+        113
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/gate-reachability",
+      "head_sha": "9a0c08e2a02253d654bec223cd93af1643838fab",
+      "prs": [
+        {
+          "number": 174,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        120,
+        149
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/integrate-ci14-ci15",
+      "head_sha": "71df3b02d1a52470411ab22e4e0ff017a20400a1",
+      "prs": [
+        {
+          "number": 140,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        109,
+        110
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/model-certificate-followup",
+      "head_sha": "52ef76267128a0ca5bfed55b4aae616430b67e58",
+      "prs": [
+        {
+          "number": 171,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        43,
+        86,
+        87,
+        88
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/portal-integrity",
+      "head_sha": "8eb81fabf38b3ef9febb295e6042e55f625af3f4",
+      "prs": [
+        {
+          "number": 189,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        18,
+        41,
+        43,
+        113,
+        118,
+        119,
+        120
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/queue-recovery-84",
+      "head_sha": "c7092f02ad8f55f7768262fa8df7687b3bb759e3",
+      "prs": [
+        {
+          "number": 165,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        84,
+        106
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/s04/research-ci",
+      "head_sha": "49a6f96a1b2c03857566eb6e296ca9160c2dfd5f",
+      "prs": [
+        {
+          "number": 122,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        10,
+        11,
+        15,
+        16,
+        17,
+        18,
+        37,
+        43
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": ""
+    },
+    {
+      "branch": "codex/transcript-privacy-research",
+      "head_sha": "aa66cbdf451376a329d5432b7653d80c078fee1d",
+      "prs": [
+        {
+          "number": 73,
+          "base": "codex/m0-scientific-specifications",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Branch head moved after PR #73 (later stacked merges)."
+    }
+  ]
+}

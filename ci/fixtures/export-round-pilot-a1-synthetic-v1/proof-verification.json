@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC fixture for the OS-24 (#212) round exporter. Made-up values, not produced by a protocol run, not signed and not a receipt-v1 document (specs/run/receipt-v1.json is not on main).",
+  "rows": [
+    {
+      "client": "client-a",
+      "status": "passed",
+      "reason": "synthetic-fixture-row: no Groth16 proof was generated or verified"
+    },
+    {
+      "client": "client-b",
+      "status": "passed",
+      "reason": "synthetic-fixture-row: no Groth16 proof was generated or verified"
+    },
+    {
+      "client": "client-c",
+      "status": "passed",
+      "reason": "synthetic-fixture-row: no Groth16 proof was generated or verified"
+    }
+  ]
+}
