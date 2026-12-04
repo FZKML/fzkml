@@ -92,11 +92,20 @@ class AuditorGuideTests(unittest.TestCase):
 
     def test_checked_in_guide_and_record_are_consistent(self) -> None:
         found = check_guide(self.text)
-        self.assertEqual({s.plan_id for s in found if not s.available}, {"OS-13"})
+        # OS-13 (#201) landed with this guide's steps 2 and 3 switched to `available`.
+        self.assertEqual({s.plan_id for s in found if not s.available}, set())
         self.assertEqual(check_record(json.loads(RECORD.read_text()), MAINTAINERS), "pending")
         self.assertEqual(main([]), 0)
 
     def test_pending_step_flips_when_its_command_lands(self) -> None:
+        # The guide as it stood before OS-13 (#201): steps 2 and 3 pending.
+        text = self.text
+        for head in ('./scripts/demo-multiprocess "$AUDIT_DIR/demo"', "python3 -c "):
+            marked = "<!-- auditor-step: available -->\n```bash\n" + head
+            self.assertIn(marked, text)
+            text = text.replace(
+                marked, "<!-- auditor-step: pending OS-13 (#201) -->\n```bash\n" + head
+            )
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "scripts").mkdir()
@@ -106,13 +115,15 @@ class AuditorGuideTests(unittest.TestCase):
             (binaries / "fzkml-aggregate-demo.rs").write_text("fn main() {}\n")
             # OS-02 (#191) ships fzkml-verify with `contribution` only: still pending.
             (binaries / "fzkml-verify.rs").write_text('const SUB: &str = "contribution";\n')
-            check_guide(self.text, root)
-            # OS-13 (#201) adds the `receipt` subcommand: the guide must be switched.
+            check_guide(text, root)
+            # OS-13 (#201) adds the `receipt` subcommand and the demo: switch the guide.
             (binaries / "fzkml-verify.rs").write_text(
                 'const SUB: [&str; 2] = ["contribution", "receipt"];'
             )
+            (root / "scripts/demo-multiprocess").write_text("#!/bin/sh\n")
             with self.assertRaisesRegex(GuideError, "pending-step-now-available: OS-13"):
-                check_guide(self.text, root)
+                check_guide(text, root)
+            check_guide(self.text, root)
 
     def test_guide_without_three_unverifiable_properties_fails(self) -> None:
         for phrase in ("one trusted authority", "not a multiparty ceremony"):

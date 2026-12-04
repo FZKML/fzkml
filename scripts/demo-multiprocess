@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Multi-process pilot-a1 demo (OS-13, #201). One host, one user, synthetic inputs.
+# Usage: scripts/demo-multiprocess [OUTPUT_DIR] [extra fzkml-run demo flags]
+# Default: variant A with an authority restart at K4 and backup/restore.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="${1:-.tools/multiprocess-demo}"
+shift || true
+cargo build --release --locked -p fzkml-run --features fault-injection
+cargo build --release --locked -p fzkml-core --bin fzkml-verify
+rm -rf "$out"
+target/release/fzkml-run demo --out "$out" --fault K4 --with-backup-restore \
+  --verifier target/release/fzkml-verify "$@"
+target/release/fzkml-run check-logs --sockets "$out/run"
+release_id="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release_id"])' "$out/demo-report.json")"
+receipt="$out/$release_id.json"
+cp "$receipt" "$out/receipt.json"
+echo "receipt: $receipt"
+echo "re-check: target/release/fzkml-verify receipt $receipt --trust $out/anchors.json"
+target/release/fzkml-verify receipt "$receipt" --trust "$out/anchors.json"

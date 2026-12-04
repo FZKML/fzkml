@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/specs/run/receipt-v1.json",
+  "title": "FZKML release receipt v1 (pilot-a1)",
+  "description": "Internal receipt for one released pilot-a1 round (OS-13, #201), re-checked by `fzkml-verify receipt <receipt.json> --trust <anchors.json>` in a separate process. The receipt carries the coordinator view (accepted contributions, permit, the aggregate shares used); it never carries a private packet, witness or per-client share. Profile, relation and key epoch are bound by the signed manifest and certificate, not by the proof, until OS-27 (#215). The verifier shares the Rust core with the prover: a separate process, not a second implementation.",
+  "version": "1.0.0",
+  "rejection_registry": "specs/rejection-codes-v1.json",
+  "verifier": {
+    "command": "fzkml-verify receipt <receipt.json> --trust <anchors.json>",
+    "exit_codes": {
+      "0": "accepted; stdout {accepted: true, release_id, model, weighted_sum, denominator, profile, run_id}",
+      "3": "rejected; stdout {accepted: false, code}",
+      "2": "usage or I/O error"
+    },
+    "checks": [
+      "anchors decode (trust-anchor-encoding)",
+      "receipt decodes with every field present (receipt-encoding)",
+      "verifying key equals anchors.proof_key (wrong-verifying-key)",
+      "context issuer and authority trusted, authority chain from anchors.authority (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
+      "certificate signature and binding to profile, relation, key epoch, context (release-certificate-binding)",
+      "every accepted contribution: credential, signature, Groth16 proof (invalid-private-transition-proof)",
+      "accepted root equals permit and certificate (accepted-set-incomplete)",
+      "permit signed by the round authority (authentication-failed)",
+      "threshold shares signed and reconstructing the weighted sum (aggregate-conservation)",
+      "released result equals certificate (release-certificate-mismatch)"
+    ]
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "certificate",
+    "released",
+    "context",
+    "accepted",
+    "permit",
+    "shares",
+    "verifying_key",
+    "authority_chain"
+  ],
+  "properties": {
+    "version": {
+      "const": "fzkml-receipt-v1"
+    },
+    "certificate": {
+      "$ref": "#/$defs/certificate"
+    },
+    "released": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_id",
+        "context",
+        "accepted_root",
+        "weighted_sum",
+        "denominator",
+        "model",
+        "parent",
+        "child"
+      ],
+      "properties": {
+        "release_id": {
+          "$ref": "#/$defs/id"
+        },
+        "context": {
+          "$ref": "#/$defs/id"
+        },
+        "accepted_root": {
+          "$ref": "#/$defs/id"
+        },
+        "weighted_sum": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model": {
+          "type": "integer"
+        },
+        "parent": {
+          "$ref": "#/$defs/id"
+        },
+        "child": {
+          "$ref": "#/$defs/state"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "description": "Round context as in specs/aggregation-v1.json."
+    },
+    "accepted": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contribution"
+      },
+      "minItems": 1
+    },
+    "permit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "accepted_root",
+        "release_id",
+        "signature"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/id"
+        },
+        "accepted_root": {
+          "$ref": "#/$defs/id"
+        },
+        "release_id": {
+          "$ref": "#/$defs/id"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      }
+    },
+    "shares": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/share"
+      },
+      "minItems": 2
+    },
+    "verifying_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]+$",
+      "description": "Hex of the compressed Groth16 verifying key (stand-in export until OS-03)."
+    },
+    "authority_chain": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rotation"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "minItems": 32,
+      "maxItems": 32
+    },
+    "signature": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "minItems": 64,
+      "maxItems": 64
+    },
+    "certificate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profile",
+        "relation_id",
+        "proof_key",
+        "key_epoch",
+        "run_id",
+        "context",
+        "session",
+        "round",
+        "parent",
+        "child",
+        "accepted_root",
+        "release_id",
+        "weighted_sum",
+        "denominator",
+        "model",
+        "observation",
+        "observer_ledger_root",
+        "predecessor",
+        "writer_epoch",
+        "rotations",
+        "authority",
+        "signature"
+      ],
+      "properties": {
+        "version": {
+          "const": "fzkml-release-certificate-v1"
+        },
+        "profile": {
+          "const": "pilot-a1"
+        },
+        "relation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "proof_key": {
+          "$ref": "#/$defs/id"
+        },
+        "key_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "run_id": {
+          "$ref": "#/$defs/id"
+        },
+        "context": {
+          "$ref": "#/$defs/id"
+        },
+        "session": {
+          "$ref": "#/$defs/id"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parent": {
+          "$ref": "#/$defs/id"
+        },
+        "child": {
+          "$ref": "#/$defs/id"
+        },
+        "accepted_root": {
+          "$ref": "#/$defs/id"
+        },
+        "release_id": {
+          "$ref": "#/$defs/id"
+        },
+        "weighted_sum": {
+          "type": "integer"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model": {
+          "type": "integer"
+        },
+        "observation": {
+          "type": "string"
+        },
+        "observer_ledger_root": {
+          "$ref": "#/$defs/id"
+        },
+        "predecessor": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ],
+          "description": "Required; null for the first release of a ledger."
+        },
+        "writer_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "authority": {
+          "$ref": "#/$defs/id"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "description": "Authority-signed release certificate. Every field is required: a receipt missing one is refused with receipt-encoding. Rule-7 fields are provisional until S01 records the rule-7 text."
+    },
+    "state": {
+      "type": "object",
+      "description": "Complete model state (aggregation-v1 complete-state-v1)."
+    },
+    "contribution": {
+      "type": "object",
+      "description": "Accepted contribution as in specs/aggregation-v1.json: context, credential, weight, output, coefficient, data, child_state, Groth16 proof, client signature.",
+      "required": [
+        "context",
+        "credential",
+        "weight",
+        "output",
+        "coefficient",
+        "data",
+        "child_state",
+        "proof",
+        "signature"
+      ]
+    },
+    "share": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "accepted_root",
+        "release_id",
+        "recipient",
+        "share",
+        "blind",
+        "signature"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/id"
+        },
+        "accepted_root": {
+          "$ref": "#/$defs/id"
+        },
+        "release_id": {
+          "$ref": "#/$defs/id"
+        },
+        "recipient": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "share": {
+          "$ref": "#/$defs/id"
+        },
+        "blind": {
+          "$ref": "#/$defs/id"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        }
+      },
+      "description": "Recipient-signed aggregate share used at release (coordinator view). Never a per-client packet."
+    },
+    "rotation": {
+      "type": "object",
+      "description": "Authority hand-over signed by the old and the new key (OS-17)."
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "authority",
+        "issuer",
+        "proof_key",
+        "relation_id",
+        "profile",
+        "key_epoch"
+      ],
+      "properties": {
+        "version": {
+          "const": "fzkml-anchors-v1"
+        },
+        "authority": {
+          "$ref": "#/$defs/id"
+        },
+        "issuer": {
+          "$ref": "#/$defs/id"
+        },
+        "proof_key": {
+          "$ref": "#/$defs/id"
+        },
+        "relation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "profile": {
+          "const": "pilot-a1"
+        },
+        "key_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retired_issuers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "description": "Trust anchors delivered out of band (anchors.json). retired_issuers may be omitted."
+    }
+  }
+}
