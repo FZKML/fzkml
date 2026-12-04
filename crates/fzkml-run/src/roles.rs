@@ -1,0 +1,744 @@
+//! Role processes (OS-11 (#199)): authority, coordinator, three recipients and clients
+//! run as separate OS processes with separate 0600 key files and talk over the local
+//! transport. Setup (`setup`) is run by the operator (DEC-5 default); the operator
+//! therefore holds the Groth16 setup trapdoor and every key it generates.
+use crate::api::{self, Hello, MANIFEST_VERSION, Manifest};
+use crate::keys::{Enrollment, RoleKeyFile, now, read_private, write_private};
+use crate::transport::{Connection, Message, bind, serve};
+use crate::{Result, ensure, hex_id, ops, profile};
+use ed25519_dalek::SigningKey;
+use fzkml_core::ContractError;
+use fzkml_core::aggregation::{
+    AggregateShare, Availability, Client, Contribution, Credential, DurableRecipient, Id, Ledger,
+    LedgerRead, Parameters, Recipient, SealedPacket, State, TrustAnchors, Witness, hex, unhex,
+};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+/// Original synthetic fixture inputs (x, y) for clients 1..3; no witness on the CLI.
+pub const FIXTURE: [(i64, i64); 3] = [(16, 16), (-8, -16), (24, 8)];
+
+fn json<T: Serialize>(value: &T) -> Result<Vec<u8>> {
+    serde_json::to_vec_pretty(value).map_err(|_| ContractError("frame-encoding"))
+}
+fn from_json<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T> {
+    serde_json::from_slice(bytes).map_err(|_| ContractError("frame-encoding"))
+}
+fn value<T: Serialize>(v: &T) -> Result<serde_json::Value> {
+    serde_json::to_value(v).map_err(|_| ContractError("frame-encoding"))
+}
+fn take<T: serde::de::DeserializeOwned>(v: serde_json::Value) -> Result<T> {
+    serde_json::from_value(v).map_err(|_| ContractError("frame-encoding"))
+}
+pub fn read_file(path: &Path) -> Result<Vec<u8>> {
+    std::fs::read(path).map_err(|_| ContractError("setup-read"))
+}
+
+/// Paths inside an operator setup directory.
+#[derive(Clone)]
+pub struct Setup(pub PathBuf);
+impl Setup {
+    pub fn manifest(&self) -> Result<Manifest> {
+        Manifest::decode(&read_file(&self.0.join("manifest.json"))?)
+    }
+    pub fn key(&self, role: &str) -> Result<SigningKey> {
+        Ok(RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?.0)
+    }
+    pub fn parameters(&self) -> Result<Parameters> {
+        Parameters::import_proving(&read_private(&self.0.join("parameters.bin"))?)
+    }
+    pub fn credential(&self, index: usize) -> Result<Credential> {
+        from_json(&read_file(
+            &self.0.join(format!("credentials/client-{index}.json")),
+        )?)
+    }
+    pub fn enrollment(&self, index: usize) -> Result<Enrollment> {
+        from_json(&read_file(
+            &self.0.join(format!("enrollments/client-{index}.json")),
+        )?)
+    }
+    pub fn genesis(&self) -> Result<State> {
+        from_json(&read_file(&self.0.join("genesis.json"))?)
+    }
+}
+
+#[derive(Serialize)]
+pub struct SetupReport {
+    pub run_id: String,
+    pub session: String,
+    pub proof_key: String,
+    pub roles: Vec<(String, String)>,
+}
+
+/// Operator setup for one synthetic pilot-a1 run: role keys, Groth16 parameters
+/// (stand-in for `fzkml-keys`, OS-03), credentials, enrollments, signed manifest and
+/// the verifier's trust anchors.
+pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> {
+    for sub in ["", "keys", "credentials", "enrollments"] {
+        std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
+    }
+    let mut session = [0u8; 32];
+    rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut session);
+    let roles = [
+        "authority",
+        "issuer",
+        "operator",
+        "coordinator",
+        "recipient-1",
+        "recipient-2",
+        "recipient-3",
+        "client-1",
+        "client-2",
+        "client-3",
+    ];
+    let mut keys = Vec::new();
+    for role in roles {
+        let (key, file) = crate::keys::generate(role, None, 1)?;
+        file.save(&dir.join("keys").join(format!("{role}.key")))?;
+        keys.push(key);
+    }
+    let key = |role: &str| keys[roles.iter().position(|r| *r == role).unwrap_or(0)].clone();
+    let parameters = Parameters::setup()?;
+    write_private(&dir.join("parameters.bin"), &parameters.export_proving()?)?;
+    std::fs::write(
+        dir.join("verifying-key.bin"),
+        parameters.verifying()?.to_bytes()?,
+    )
+    .map_err(|_| ContractError("setup-write"))?;
+    let issuer = key("issuer");
+    let genesis = State::new(8);
+    let context = fzkml_core::aggregation::Context {
+        version: 1,
+        session,
+        round: 0,
+        parent: genesis.clone(),
+        clients: [[1; 32], [2; 32], [3; 32]],
+        weights: [1, 2, 1],
+        recipients: std::array::from_fn(|i| {
+            key(&format!("recipient-{}", i + 1))
+                .verifying_key()
+                .to_bytes()
+        }),
+        issuer: issuer.verifying_key().to_bytes(),
+        authority: key("authority").verifying_key().to_bytes(),
+        proof_key: parameters.key_id,
+        dimensions: 1,
+        encoding: "dense-rne-offset80-v1".into(),
+        max_corrupt_recipients: 1,
+        max_unavailable_recipients: 1,
+        max_contributions_per_entity: 1,
+    };
+    for i in 1..=3u8 {
+        let client = key(&format!("client-{i}")).verifying_key().to_bytes();
+        let credential = Credential::issue(&issuer, [i; 32], [i + 10; 32], client, 0, 1000)?;
+        std::fs::write(
+            dir.join(format!("credentials/client-{i}.json")),
+            json(&credential)?,
+        )
+        .map_err(|_| ContractError("setup-write"))?;
+        let enrollment =
+            Enrollment::issue(&issuer, "client", client, session, not_before, validity)?;
+        std::fs::write(
+            dir.join(format!("enrollments/client-{i}.json")),
+            json(&enrollment)?,
+        )
+        .map_err(|_| ContractError("setup-write"))?;
+    }
+    let mut manifest = Manifest {
+        version: MANIFEST_VERSION.into(),
+        profile: profile::PROFILE.into(),
+        registry_profile: profile::REGISTRY_PROFILE.into(),
+        relation_id: Parameters::relation_id()?,
+        proof_key: parameters.key_id,
+        key_epoch: 1,
+        session,
+        context,
+        operators: vec![key("operator").verifying_key().to_bytes()],
+        coordinator: key("coordinator").verifying_key().to_bytes(),
+        enrollment_validity_seconds: validity,
+        retired_issuers: vec![],
+        signature: vec![],
+    };
+    manifest.sign(&key("authority"))?;
+    manifest.check()?;
+    std::fs::write(dir.join("manifest.json"), manifest.encode()?)
+        .map_err(|_| ContractError("setup-write"))?;
+    std::fs::write(dir.join("genesis.json"), json(&genesis)?)
+        .map_err(|_| ContractError("setup-write"))?;
+    let anchors = TrustAnchors {
+        version: "fzkml-anchors-v1".into(),
+        authority: manifest.context.authority,
+        issuer: manifest.context.issuer,
+        proof_key: manifest.proof_key,
+        relation_id: manifest.relation_id,
+        profile: manifest.profile.clone(),
+        key_epoch: manifest.key_epoch,
+        retired_issuers: vec![],
+    };
+    std::fs::write(dir.join("anchors.json"), json(&anchors)?)
+        .map_err(|_| ContractError("setup-write"))?;
+    Ok(SetupReport {
+        run_id: hex(&manifest.run_id()?),
+        session: hex(&session),
+        proof_key: hex(&parameters.key_id),
+        roles: roles
+            .iter()
+            .zip(&keys)
+            .map(|(r, k)| (r.to_string(), hex(&k.verifying_key().to_bytes())))
+            .collect(),
+    })
+}
+
+fn role_name(role: &str) -> &'static str {
+    match role {
+        "authority" => "authority",
+        "coordinator" => "coordinator",
+        "recipient-1" => "recipient-1",
+        "recipient-2" => "recipient-2",
+        "recipient-3" => "recipient-3",
+        "client-1" => "client-1",
+        "client-2" => "client-2",
+        "client-3" => "client-3",
+        "operator" => "operator",
+        _ => "role",
+    }
+}
+
+// ------------------------------------------------------------------ authority
+
+pub struct AuthorityOptions {
+    pub sockets: PathBuf,
+    pub setup: Setup,
+    pub ledger: PathBuf,
+    pub publish: PathBuf,
+    pub checkpoint: Option<PathBuf>,
+}
+struct AuthorityState {
+    ledger: Ledger,
+    manifest: Manifest,
+    parameters: Parameters,
+    publish: PathBuf,
+    reserved_at: Option<std::time::Instant>,
+}
+
+pub fn run_authority(o: AuthorityOptions) -> Result<()> {
+    ops::init("authority", &o.sockets);
+    let manifest = o.setup.manifest()?;
+    manifest.check()?;
+    let key = o.setup.key("authority")?;
+    let checkpoint = o
+        .checkpoint
+        .as_deref()
+        .map(ops::Checkpoint::load)
+        .transpose()?;
+    let mut ledger = ops::open_checked(
+        &o.ledger,
+        key,
+        manifest.context.issuer,
+        &o.setup.genesis()?,
+        checkpoint.as_ref(),
+    )?;
+    // Resume after any stop: republish a committed release (same release id).
+    for id in crate::commit::publish_pending(&mut ledger, &o.publish)? {
+        ops::log("authority", "release-republished", None, Some(id));
+    }
+    let listener = bind(&o.sockets, "authority")?;
+    ops::log("authority", "listening", None, None);
+    ops::record_metrics();
+    let mut state = AuthorityState {
+        ledger,
+        parameters: o.setup.parameters()?,
+        manifest: manifest.clone(),
+        publish: o.publish,
+        reserved_at: None,
+    };
+    serve(
+        &listener,
+        &manifest,
+        &mut state,
+        |_, hello, _, _| {
+            ensure(
+                matches!(hello.role.as_str(), "coordinator" | "operator" | "client"),
+                "unknown-role",
+            )
+        },
+        authority_handle,
+        |_| false,
+    )
+}
+
+fn authority_handle(
+    s: &mut AuthorityState,
+    peer: &Hello,
+    _: Option<&Enrollment>,
+    message: Message,
+) -> Result<serde_json::Value> {
+    let coordinator = peer.role == "coordinator";
+    let context = s.manifest.context.clone();
+    let result = match message {
+        Message::CheckHello {
+            hello,
+            enrollment,
+            credential,
+        } if coordinator => {
+            hello.check(&s.manifest)?;
+            ensure(hello.role == "client", "unknown-role")?;
+            let checked = profile::check_client_key(&context, hello.key).and_then(|_| {
+                enrollment
+                    .ok_or(ContractError("enrollment-out-of-scope"))?
+                    .check(
+                        context.issuer,
+                        &s.manifest.retired_issuers,
+                        s.manifest.session,
+                        "client",
+                        hello.key,
+                        now(),
+                    )
+            });
+            // Record the refusal against the serial when the client showed a valid
+            // credential for this key, so status reports `rejected` rather than pending.
+            if let (Err(e), Some(credential)) = (checked, credential) {
+                if credential.public_key == hello.key && credential.verify(&context).is_ok() {
+                    s.ledger.reject(&context, credential.serial, e.0)?;
+                }
+            }
+            checked.map(|_| serde_json::Value::Null)
+        }
+        Message::Admit {
+            contribution,
+            acks,
+            enrollment,
+        } if coordinator => {
+            let serial = contribution.credential.serial;
+            api::submit(
+                &mut s.ledger,
+                &s.parameters,
+                &s.manifest,
+                &contribution,
+                &acks,
+                &enrollment,
+                now(),
+            )?;
+            value(&hex(&serial))
+        }
+        Message::Freeze if coordinator => {
+            let id = context.id()?;
+            let round = s.ledger.round(id)?.ok_or(ContractError("unknown-round"))?;
+            let root = match round.root {
+                Some(root) => root,
+                None => s.ledger.freeze(&context)?.0,
+            };
+            value(&(root, s.ledger.accepted_contributions(id)?))
+        }
+        Message::Reserve { root, attempt } if coordinator => {
+            let permit = s.ledger.reserve(&context, root, attempt)?;
+            s.reserved_at = Some(std::time::Instant::now());
+            ops::log(
+                "authority",
+                "disclosure-reserved",
+                None,
+                Some(permit.release_id),
+            );
+            value(&permit)
+        }
+        Message::Finish {
+            permit,
+            shares,
+            attempt,
+        } if coordinator => {
+            let released = s.ledger.finish(&context, &permit, &shares, attempt)?;
+            if let Some(at) = s.reserved_at {
+                ops::phase("reserve-to-finish", at.elapsed().as_secs_f64());
+            }
+            ops::log(
+                "authority",
+                "round-released",
+                None,
+                Some(released.release_id),
+            );
+            ops::record_metrics();
+            let start = std::time::Instant::now();
+            crate::commit::publish_pending(&mut s.ledger, &s.publish)?;
+            ops::phase("finish-to-publish", start.elapsed().as_secs_f64());
+            value(&released)
+        }
+        Message::Publish if coordinator => {
+            let ids = crate::commit::publish_pending(&mut s.ledger, &s.publish)?;
+            value(&ids)
+        }
+        Message::Operator { hello, credential } => {
+            ensure(hello.key == peer.key, "unauthorized-reader")?;
+            match hello.operation.as_str() {
+                "status" => value(&api::status(&s.ledger, &hello, credential.as_ref())?),
+                "cancel" => value(&api::cancel(&mut s.ledger, &hello)?),
+                "resume" => value(&api::resume(&mut s.ledger, &hello, &s.publish)?),
+                _ => Err(ContractError("unauthorized-operator")),
+            }
+        }
+        Message::Packet { .. } => Err(ContractError("unexpected-frame")),
+        _ => Err(ContractError("unexpected-frame")),
+    };
+    result
+}
+
+// ------------------------------------------------------------------ coordinator
+
+pub struct CoordinatorOptions {
+    pub sockets: PathBuf,
+    pub setup: Setup,
+    /// Wait for `<sockets>/release.go` before freezing (lets the operator, or the demo,
+    /// stage a recipient dropout after acknowledgements).
+    pub wait_trigger: bool,
+}
+struct CoordinatorState {
+    authority: Connection,
+    hello: Hello,
+    sockets: PathBuf,
+    admitted: BTreeSet<Id>,
+}
+
+fn authority_call(s: &mut CoordinatorState, message: &Message) -> Result<serde_json::Value> {
+    for attempt in 0..3 {
+        match s.authority.call(message) {
+            Err(ContractError("role-unavailable")) if attempt < 2 => {
+                ops::log(
+                    "coordinator",
+                    "authority-reconnect",
+                    Some("role-unavailable"),
+                    None,
+                );
+                s.authority = Connection::open_retry(&s.sockets, "authority", &s.hello, None, 300)?;
+            }
+            other => return other,
+        }
+    }
+    Err(ContractError("role-unavailable"))
+}
+
+pub fn run_coordinator(o: CoordinatorOptions) -> Result<()> {
+    ops::init("coordinator", &o.sockets);
+    let manifest = o.setup.manifest()?;
+    let key = o.setup.key("coordinator")?;
+    let hello = Hello::new(&manifest, "coordinator", "hello", &key)?;
+    let authority = Connection::open_retry(&o.sockets, "authority", &hello, None, 150)?;
+    let listener = bind(&o.sockets, "coordinator")?;
+    ops::log("coordinator", "listening", None, None);
+    let mut state = CoordinatorState {
+        authority,
+        hello: hello.clone(),
+        sockets: o.sockets.clone(),
+        admitted: BTreeSet::new(),
+    };
+    serve(
+        &listener,
+        &manifest,
+        &mut state,
+        |s, peer, enrollment, credential| {
+            ensure(peer.role == "client", "unknown-role")?;
+            authority_call(
+                s,
+                &Message::CheckHello {
+                    hello: peer.clone(),
+                    enrollment: enrollment.cloned(),
+                    credential: credential.cloned(),
+                },
+            )
+            .map(|_| ())
+        },
+        |s, peer, enrollment, message| {
+            match message {
+                Message::Submit { contribution, acks } => {
+                    ensure(
+                        contribution.credential.public_key == peer.key,
+                        "unknown-role-key",
+                    )?;
+                    let enrollment = enrollment.ok_or(ContractError("enrollment-out-of-scope"))?;
+                    let serial = contribution.credential.serial;
+                    authority_call(
+                        s,
+                        &Message::Admit {
+                            contribution,
+                            acks,
+                            enrollment: enrollment.clone(),
+                        },
+                    )
+                    .inspect(|_| {
+                        s.admitted.insert(serial);
+                    })
+                }
+                // Never logged beyond its kind; never forwarded.
+                Message::Packet { .. } => Err(ContractError("packet-frame-at-coordinator")),
+                _ => Err(ContractError("unexpected-frame")),
+            }
+        },
+        |s| s.admitted.len() == 3,
+    )?;
+    drop(listener);
+    let _ = std::fs::remove_file(crate::transport::socket_path(&o.sockets, "coordinator"));
+    if o.wait_trigger {
+        let trigger = o.sockets.join("release.go");
+        while !trigger.exists() {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+    let released = release(&mut state, &manifest, &key)?;
+    std::fs::write(o.sockets.join("coordinator-result.json"), json(&released)?)
+        .map_err(|_| ContractError("setup-write"))?;
+    ops::record_metrics();
+    Ok(())
+}
+
+fn release(
+    s: &mut CoordinatorState,
+    manifest: &Manifest,
+    key: &SigningKey,
+) -> Result<fzkml_core::aggregation::Released> {
+    let (root, accepted): (Id, Vec<Contribution>) = take(authority_call(s, &Message::Freeze)?)?;
+    let attempt = crate::hash("coordinator-attempt-v1", &(root, std::process::id()))?;
+    let permit: fzkml_core::aggregation::Permit =
+        take(authority_call(s, &Message::Reserve { root, attempt })?)?;
+    let hello = Hello::new(manifest, "coordinator", "hello", key)?;
+    let mut shares: Vec<AggregateShare> = Vec::new();
+    for i in 1..=3 {
+        let role = format!("recipient-{i}");
+        let share = Connection::open(&s.sockets, &role, &hello, None).and_then(|mut c| {
+            c.call(&Message::Aggregate {
+                permit: permit.clone(),
+                accepted: accepted.clone(),
+            })
+        });
+        match share.and_then(take::<AggregateShare>) {
+            Ok(share) => shares.push(share),
+            Err(e) => ops::log(
+                "coordinator",
+                &format!("share-unavailable-{role}"),
+                Some(e.0),
+                None,
+            ),
+        }
+    }
+    ensure(shares.len() >= 2, "threshold-unavailable")?;
+    let released: fzkml_core::aggregation::Released = take(authority_call(
+        s,
+        &Message::Finish {
+            permit,
+            shares,
+            attempt,
+        },
+    )?)?;
+    authority_call(s, &Message::Publish)?;
+    ops::log("coordinator", "released", None, Some(released.release_id));
+    Ok(released)
+}
+
+// ------------------------------------------------------------------ recipient
+
+pub struct RecipientOptions {
+    pub sockets: PathBuf,
+    pub setup: Setup,
+    pub index: u8,
+    pub durable: bool,
+}
+enum Store {
+    Memory(Recipient),
+    Durable(DurableRecipient),
+}
+struct RecipientState {
+    store: Store,
+    index: u8,
+    manifest: Manifest,
+    parameters: Parameters,
+}
+
+pub fn run_recipient(o: RecipientOptions) -> Result<()> {
+    ensure((1..=3).contains(&o.index), "recipient-index")?;
+    let role = role_name(&format!("recipient-{}", o.index));
+    ops::init(role, &o.sockets);
+    let manifest = o.setup.manifest()?;
+    let key = o.setup.key(role)?;
+    // A recipient whose key is not the context's key for its slot refuses to serve.
+    ensure(
+        key.verifying_key().to_bytes() == manifest.context.recipients[o.index as usize - 1],
+        "unknown-role-key",
+    )?;
+    let parameters = o.setup.parameters()?;
+    let store = if o.durable {
+        Store::Durable(DurableRecipient::open(
+            &o.sockets.join(format!("{role}.sqlite")),
+            o.index,
+            key,
+            &parameters,
+        )?)
+    } else {
+        Store::Memory(Recipient::new(o.index, key)?)
+    };
+    let listener = bind(&o.sockets, role)?;
+    ops::log(role, "listening", None, None);
+    ops::record_metrics();
+    let mut state = RecipientState {
+        store,
+        index: o.index,
+        manifest: manifest.clone(),
+        parameters,
+    };
+    serve(
+        &listener,
+        &manifest,
+        &mut state,
+        |s, hello, enrollment, _| {
+            ensure(
+                matches!(hello.role.as_str(), "client" | "coordinator"),
+                "unknown-role",
+            )?;
+            if hello.role == "client" {
+                // A client outside its enrollment never reaches a recipient store.
+                enrollment
+                    .ok_or(ContractError("enrollment-out-of-scope"))?
+                    .check(
+                        s.manifest.context.issuer,
+                        &s.manifest.retired_issuers,
+                        s.manifest.session,
+                        "client",
+                        hello.key,
+                        now(),
+                    )?;
+            }
+            Ok(())
+        },
+        move |s, peer, _, message| {
+            let context = s.manifest.context.clone();
+            match message {
+                Message::Packet {
+                    contribution,
+                    frame,
+                } if peer.role == "client" => {
+                    ensure(
+                        contribution.credential.public_key == peer.key,
+                        "unknown-role-key",
+                    )?;
+                    let frame = SealedPacket::from_bytes(unhex(&frame)?)?;
+                    ensure(frame.recipient() == s.index, "private-payload-routing")?;
+                    let ack: Availability = match &mut s.store {
+                        Store::Memory(r) => {
+                            let packet = frame.open(context.id()?, s.index, &contribution)?;
+                            r.receive(&context, &s.parameters, &contribution, packet)?
+                        }
+                        Store::Durable(r) => {
+                            r.receive(&context, &s.parameters, &contribution, &frame, s.index)?
+                        }
+                    };
+                    value(&ack)
+                }
+                Message::Aggregate { permit, accepted } if peer.role == "coordinator" => {
+                    let share = match &s.store {
+                        Store::Memory(r) => r.aggregate(&context, &permit, &accepted)?,
+                        Store::Durable(r) => r.aggregate(&context, &permit, &accepted)?,
+                    };
+                    value(&share)
+                }
+                _ => Err(ContractError("unexpected-frame")),
+            }
+        },
+        |_| false,
+    )
+}
+
+// ------------------------------------------------------------------ client
+
+pub struct ClientOptions {
+    pub sockets: PathBuf,
+    pub setup: Setup,
+    pub index: usize,
+    /// Override the enrollment file (tests: expired or out-of-scope enrollment).
+    pub enrollment: Option<PathBuf>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct ClientOutcome {
+    pub accepted: bool,
+    pub code: Option<String>,
+    pub serial: String,
+}
+
+/// One-shot client: prove, deliver one packet to each addressed recipient, submit.
+pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
+    ensure((1..=3).contains(&o.index), "client-index")?;
+    let role = role_name(&format!("client-{}", o.index));
+    ops::init(role, &o.sockets);
+    let manifest = o.setup.manifest()?;
+    let key = o.setup.key(role)?;
+    let credential = o.setup.credential(o.index)?;
+    let enrollment = match &o.enrollment {
+        Some(path) => from_json(&read_file(path)?)?,
+        None => o.setup.enrollment(o.index)?,
+    };
+    let parameters = o.setup.parameters()?;
+    let client = Client::new(key.clone(), credential.clone())?;
+    let (x, y) = FIXTURE[o.index - 1];
+    let start = std::time::Instant::now();
+    let (contribution, packets) =
+        client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;
+    ops::phase("prove", start.elapsed().as_secs_f64());
+    let hello = Hello::new(&manifest, "client", "hello", &key)?;
+    let outcome = (|| {
+        // Hello to the coordinator first: a refused client is recorded by the authority
+        // (visible in status) and never sends a packet to any recipient.
+        let mut coordinator = Connection::open_with(
+            &o.sockets,
+            "coordinator",
+            &hello,
+            Some(&enrollment),
+            Some(&credential),
+        )?;
+        let mut acks = Vec::new();
+        for (i, packet) in packets.iter().enumerate() {
+            let frame = SealedPacket::seal(packet)?;
+            let mut connection = Connection::open(
+                &o.sockets,
+                &format!("recipient-{}", i + 1),
+                &hello,
+                Some(&enrollment),
+            )?;
+            acks.push(take::<Availability>(connection.call(
+                &Message::Packet {
+                    contribution: contribution.clone(),
+                    frame: hex(frame.as_bytes()),
+                },
+            )?)?);
+        }
+        coordinator.call(&Message::Submit {
+            contribution: contribution.clone(),
+            acks,
+        })
+    })();
+    ops::log(role, "submit", outcome.as_ref().err().map(|e| e.0), None);
+    ops::record_metrics();
+    Ok(ClientOutcome {
+        accepted: outcome.is_ok(),
+        code: outcome.err().map(|e| e.0.to_string()),
+        serial: hex(&credential.serial),
+    })
+}
+
+/// Operator request to a running authority (status, cancel, resume).
+pub fn operator_request(
+    sockets: &Path,
+    setup: &Setup,
+    operation: &str,
+) -> Result<serde_json::Value> {
+    let manifest = setup.manifest()?;
+    let key = setup.key("operator")?;
+    let hello = Hello::new(&manifest, "operator", "hello", &key)?;
+    let request = Hello::new(&manifest, "operator", operation, &key)?;
+    let mut connection = Connection::open(sockets, "authority", &hello, None)?;
+    connection.call(&Message::Operator {
+        hello: request,
+        credential: None,
+    })
+}
+
+/// Parse a 64-hex-digit identifier from the CLI.
+pub fn parse_id(text: &str) -> Result<Id> {
+    hex_id(text)
+}

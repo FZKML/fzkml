@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/fzkml-core", "crates/fzkml-python", "crates/fzkml-models", "crates/fzkml-assurance"]
+members = ["crates/fzkml-core", "crates/fzkml-python", "crates/fzkml-models", "crates/fzkml-assurance", "crates/fzkml-run"]
 resolver = "2"
 
 [workspace.package]

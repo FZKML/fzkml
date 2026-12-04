@@ -1,0 +1,888 @@
+//! Operator run API (OS-10 (#198)): signed manifest, signed `hello`, and the four
+//! operations `start`, `status`, `cancel`, `resume`. Schemas: `specs/run/run-api-v1.json`
+//! and `specs/run/run-event-v1.json`. Every state change emits exactly one hash-chained
+//! event, written in the same ledger transaction as the change.
+use crate::keys::Enrollment;
+use crate::{Result, ensure, hash, profile, sign, verify};
+use ed25519_dalek::SigningKey;
+use fzkml_core::ContractError;
+use fzkml_core::aggregation::{
+    Availability, Context, Contribution, Credential, Event, Id, Ledger, LedgerRead, Parameters,
+    ReleaseBinding, hex,
+};
+use serde::{Deserialize, Serialize};
+
+pub const MANIFEST_VERSION: &str = "fzkml-run-manifest-v1";
+pub const HELLO_VERSION: &str = "fzkml-hello-v1";
+pub const STATUS_VERSION: &str = "fzkml-run-status-v1";
+pub const OPERATIONS: [&str; 5] = ["hello", "start", "status", "cancel", "resume"];
+
+/// Authority-signed run manifest. Profile, relation and key epoch are bound here, not by
+/// the proof, until OS-27 (#215) (recorded deviation, DEC-7 default).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Manifest {
+    pub version: String,
+    pub profile: String,
+    pub registry_profile: String,
+    pub relation_id: Id,
+    pub proof_key: Id,
+    pub key_epoch: u32,
+    pub session: Id,
+    pub context: Context,
+    /// Keys allowed to start, cancel, resume and read the full status.
+    pub operators: Vec<[u8; 32]>,
+    pub coordinator: [u8; 32],
+    /// Enrollment validity in seconds (OS-11); a manifest value, no default proposed.
+    pub enrollment_validity_seconds: u64,
+    #[serde(default)]
+    pub retired_issuers: Vec<[u8; 32]>,
+    pub signature: Vec<u8>,
+}
+impl Manifest {
+    fn body(&self) -> Result<Id> {
+        let mut unsigned = self.clone();
+        unsigned.signature = vec![];
+        hash("run-manifest-v1", &unsigned)
+    }
+    pub fn run_id(&self) -> Result<Id> {
+        hash("run-id-v1", &self.body()?)
+    }
+    pub fn sign(&mut self, authority: &SigningKey) -> Result<()> {
+        self.signature = sign(authority, self.body()?);
+        Ok(())
+    }
+    pub fn binding(&self) -> Result<ReleaseBinding> {
+        Ok(ReleaseBinding {
+            profile: self.profile.clone(),
+            relation_id: self.relation_id,
+            key_epoch: self.key_epoch,
+            run_id: self.run_id()?,
+        })
+    }
+    pub fn encode(&self) -> Result<Vec<u8>> {
+        serde_json::to_vec(self).map_err(|_| ContractError("manifest-encoding"))
+    }
+    pub fn decode(bytes: &[u8]) -> Result<Self> {
+        ensure(bytes.len() <= 65_536, "manifest-encoding")?;
+        serde_json::from_slice(bytes).map_err(|_| ContractError("manifest-encoding"))
+    }
+    /// Everything `start` checks before anything is written.
+    pub fn check(&self) -> Result<()> {
+        ensure(self.version == MANIFEST_VERSION, "manifest-version")?;
+        ensure(
+            self.profile == profile::PROFILE && self.registry_profile == profile::REGISTRY_PROFILE,
+            "unsupported-profile",
+        )?;
+        profile::check(&self.context)?;
+        ensure(
+            self.relation_id == Parameters::relation_id()?,
+            "relation-mismatch",
+        )?;
+        ensure(
+            self.context.session == self.session && self.context.proof_key == self.proof_key,
+            "manifest-context-mismatch",
+        )?;
+        ensure(
+            !self.retired_issuers.contains(&self.context.issuer),
+            "retired-issuer",
+        )?;
+        let roles = [
+            self.context.recipients[0],
+            self.context.recipients[1],
+            self.context.recipients[2],
+            self.context.issuer,
+            self.context.authority,
+        ];
+        ensure(
+            !self.operators.is_empty() && self.operators.len() <= 8,
+            "unauthorized-operator",
+        )?;
+        for (i, key) in self.operators.iter().chain([&self.coordinator]).enumerate() {
+            ensure(!roles.contains(key), "operator-role-key-reuse")?;
+            ensure(
+                !self.operators[..i.min(self.operators.len())].contains(key),
+                "operator-role-key-reuse",
+            )?;
+        }
+        verify(self.context.authority, self.body()?, &self.signature)
+    }
+    /// The fixed key a role must present in `hello`; `None` for clients (enrollment).
+    pub fn role_key(&self, role: &str) -> Result<Option<[u8; 32]>> {
+        Ok(Some(match role {
+            "authority" => self.context.authority,
+            "coordinator" => self.coordinator,
+            "recipient-1" => self.context.recipients[0],
+            "recipient-2" => self.context.recipients[1],
+            "recipient-3" => self.context.recipients[2],
+            "client" | "operator" | "verifier" => return Ok(None),
+            _ => return Err(ContractError("unknown-role")),
+        }))
+    }
+}
+
+/// Signed handshake and request envelope. `operation` is `hello` for a role connection
+/// and one of the four operations for an operator request.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Hello {
+    pub version: String,
+    pub profile: String,
+    pub relation_id: Id,
+    pub proof_key: Id,
+    pub key_epoch: u32,
+    pub run_id: Id,
+    pub role: String,
+    pub key: [u8; 32],
+    pub operation: String,
+    pub signature: Vec<u8>,
+}
+impl Hello {
+    fn body(&self) -> Result<Id> {
+        hash(
+            "run-hello-v1",
+            &(
+                &self.version,
+                &self.profile,
+                self.relation_id,
+                self.proof_key,
+                self.key_epoch,
+                self.run_id,
+                &self.role,
+                self.key,
+                &self.operation,
+            ),
+        )
+    }
+    pub fn new(manifest: &Manifest, role: &str, operation: &str, key: &SigningKey) -> Result<Self> {
+        let mut hello = Self {
+            version: HELLO_VERSION.into(),
+            profile: manifest.profile.clone(),
+            relation_id: manifest.relation_id,
+            proof_key: manifest.proof_key,
+            key_epoch: manifest.key_epoch,
+            run_id: manifest.run_id()?,
+            role: role.into(),
+            key: key.verifying_key().to_bytes(),
+            operation: operation.into(),
+            signature: vec![],
+        };
+        hello.resign(key)?;
+        Ok(hello)
+    }
+    pub fn resign(&mut self, key: &SigningKey) -> Result<()> {
+        self.signature = sign(key, self.body()?);
+        Ok(())
+    }
+    /// Negotiation check, in a fixed order so the first mismatch names the code.
+    pub fn check(&self, manifest: &Manifest) -> Result<()> {
+        ensure(
+            self.version == HELLO_VERSION && OPERATIONS.contains(&self.operation.as_str()),
+            "hello-version",
+        )?;
+        ensure(self.profile == manifest.profile, "profile-mismatch")?;
+        ensure(
+            self.relation_id == manifest.relation_id,
+            "relation-mismatch",
+        )?;
+        ensure(self.proof_key == manifest.proof_key, "unknown-proof-key")?;
+        ensure(self.key_epoch == manifest.key_epoch, "key-epoch-mismatch")?;
+        ensure(self.run_id == manifest.run_id()?, "run-mismatch")?;
+        if let Some(expected) = manifest.role_key(&self.role)? {
+            ensure(self.key == expected, "unknown-role-key")?;
+        }
+        if self.role == "operator" {
+            ensure(
+                manifest.operators.contains(&self.key),
+                "unauthorized-operator",
+            )?;
+        }
+        verify(self.key, self.body()?, &self.signature)
+    }
+    fn operator(&self, manifest: &Manifest, operation: &str) -> Result<()> {
+        ensure(
+            self.role == "operator" && self.operation == operation,
+            "unauthorized-operator",
+        )?;
+        self.check(manifest)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SubmissionStatus {
+    pub serial: String,
+    pub state: String,
+    pub code: Option<String>,
+    pub explanation: Option<String>,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReleaseStatus {
+    pub release_id: String,
+    pub certificate_id: String,
+    pub model: i64,
+    pub weighted_sum: i64,
+    pub denominator: u32,
+}
+/// Status document (`run-api-v1.json#/$defs/status`). `release` and `outbox` are `none`
+/// until OS-12's release table and outbox hold a row for this run.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Status {
+    pub version: String,
+    pub run_id: String,
+    pub profile: String,
+    pub view: String,
+    pub phase: String,
+    pub submissions: Vec<SubmissionStatus>,
+    pub release: Option<ReleaseStatus>,
+    pub outbox: String,
+    pub disclosure_class: String,
+    pub retry_safe: bool,
+    pub terminal: bool,
+    pub next_action: String,
+    pub evidence_scope: String,
+    pub export: String,
+    pub event_head: String,
+}
+
+/// Human explanation for codes a submitter or operator commonly sees (OS-16 (#204)).
+pub fn explain(code: &str) -> &'static str {
+    match code {
+        "enrollment-expired" => {
+            "The client's enrollment is outside its validity window at the authority's clock; re-enroll and resubmit."
+        }
+        "enrollment-out-of-scope" => {
+            "The enrollment names another run session or role; enroll for this run."
+        }
+        "revoked-credential" => "The issuer revoked this credential; it cannot contribute.",
+        "credential-expired" => "The credential's round range excludes this round.",
+        "uninvited-credential" => "The serial is not on this run's client roster.",
+        "invalid-private-transition-proof" => {
+            "The Groth16 proof does not verify for this context; the client must re-prove."
+        }
+        "payload-availability-incomplete" | "availability-scope" => {
+            "Not every recipient acknowledged the private packet; redeliver packets, then resubmit."
+        }
+        "closed-or-stale-admission" => "The round is no longer open for admission.",
+        "duplicate-submission" => {
+            "A different contribution for this serial was already accepted; only exact retries succeed."
+        }
+        "entity-contribution-quota" => "This entity already contributed in this round.",
+        "role-key-reuse" => "The client key equals a recipient, issuer or authority key.",
+        "role-unavailable" => {
+            "A role process did not answer on its socket; check that it runs (runbook: role stopped)."
+        }
+        "stale-ledger" => {
+            "The ledger is older than the signed checkpoint; restore a newer backup (runbook: ledger restore refused)."
+        }
+        "missing-release" => {
+            "The ledger lacks a release the checkpoint names; restore a newer backup (runbook: ledger restore refused)."
+        }
+        "stale-writer-fenced" => {
+            "Another authority opened the ledger after this one; stop this process (runbook: authority stopped)."
+        }
+        "unknown-role-key" => "The signing key is not the manifest's key for this role.",
+        "unauthorized-operator" => "The operator key is not listed in the run manifest.",
+        "parent-already-released" => {
+            "Another run already released from this parent; this run cannot release."
+        }
+        _ => "See specs/rejection-codes-v1.json and the runbook.",
+    }
+}
+
+fn run_and_manifest(ledger: &impl LedgerRead, run_id: Id) -> Result<(Manifest, Id)> {
+    let run = ledger.run(run_id)?.ok_or(ContractError("unknown-run"))?;
+    Ok((Manifest::decode(&run.manifest)?, run.context))
+}
+
+/// `start`: idempotent for the identical manifest; the operator's hello is checked against
+/// the manifest before anything is written, so a mismatch never opens a round.
+pub fn start(ledger: &mut Ledger, manifest: &Manifest, hello: &Hello) -> Result<(Id, bool)> {
+    manifest.check()?;
+    hello.operator(manifest, "start")?;
+    let created =
+        ledger.register_run(&manifest.encode()?, &manifest.binding()?, &manifest.context)?;
+    Ok((manifest.run_id()?, created))
+}
+
+/// Read-only. Operators see everything; a client (hello role `client` plus its own
+/// credential) sees only its own submission.
+pub fn status(
+    ledger: &impl LedgerRead,
+    hello: &Hello,
+    credential: Option<&Credential>,
+) -> Result<Status> {
+    let (manifest, context_id) = run_and_manifest(ledger, hello.run_id)?;
+    let own = if hello.role == "operator" {
+        hello.operator(&manifest, "status")?;
+        None
+    } else {
+        ensure(
+            hello.role == "client" && hello.operation == "status",
+            "unauthorized-reader",
+        )?;
+        let credential = credential.ok_or(ContractError("unauthorized-reader"))?;
+        ensure(
+            credential.public_key == hello.key && credential.verify(&manifest.context).is_ok(),
+            "unauthorized-reader",
+        )?;
+        hello.check(&manifest)?;
+        Some(credential.serial)
+    };
+    build_status(ledger, &manifest, context_id, own)
+}
+
+pub(crate) fn build_status(
+    ledger: &impl LedgerRead,
+    manifest: &Manifest,
+    context_id: Id,
+    own: Option<Id>,
+) -> Result<Status> {
+    let round = ledger
+        .round(context_id)?
+        .ok_or(ContractError("unknown-round"))?;
+    let recorded = ledger.submissions(context_id)?;
+    let mut submissions = Vec::new();
+    for serial in manifest.context.clients {
+        if own.is_some_and(|o| o != serial) {
+            continue;
+        }
+        let found = recorded.iter().find(|s| s.serial == serial);
+        let (state, code) = match found {
+            Some(s) => (s.state.clone(), s.code.clone()),
+            None => ("pending".into(), None),
+        };
+        submissions.push(SubmissionStatus {
+            serial: hex(&serial),
+            explanation: code.as_deref().map(|c| explain(c).to_string()),
+            state,
+            code,
+        });
+    }
+    let release = ledger.release_for(context_id)?;
+    let outbox = match &release {
+        None => "none".to_string(),
+        Some(r) => ledger
+            .outbox()?
+            .into_iter()
+            .find(|o| o.release_id == r.release_id)
+            .map(|o| o.state)
+            .unwrap_or_else(|| "none".into()),
+    };
+    let observation = ledger.observation_for(context_id)?;
+    let disclosure_class = observation.map(|o| o.kind).unwrap_or_else(|| "none".into());
+    let accepted = recorded.iter().filter(|s| s.state == "accepted").count();
+    let consumed = round.phase != "released"
+        && round.phase != "aborted"
+        && ledger.current_head()?.id()? != manifest.context.parent.id()?;
+    let (terminal, retry_safe, next_action) = match round.phase.as_str() {
+        _ if consumed => (
+            true,
+            false,
+            "Parent state already consumed by another release; start a new run from the current head.".to_string(),
+        ),
+        "open" if accepted < 3 => (
+            false,
+            true,
+            format!("Await submissions: {accepted} of 3 accepted. Retrying a submission is safe."),
+        ),
+        "open" => (false, true, "Freeze the accepted set.".into()),
+        "frozen" => (false, true, "Reserve the disclosure (permit).".into()),
+        "observing" => (
+            false,
+            true,
+            "Collect at least two aggregate shares and finish; finish is idempotent.".into(),
+        ),
+        "released" if outbox == "pending" => (
+            true,
+            true,
+            "Run `fzkml-run resume` to publish the committed release (same release id).".into(),
+        ),
+        "released" => (true, true, "None: released and published.".into()),
+        "aborted" => (
+            true,
+            false,
+            "None for this run. Disclosure class is retained; see the runbook section 'disclosure reserved, round aborted'.".into(),
+        ),
+        _ => (false, false, "Unknown phase; stop and escalate.".into()),
+    };
+    Ok(Status {
+        version: STATUS_VERSION.into(),
+        run_id: hex(&manifest.run_id()?),
+        profile: manifest.profile.clone(),
+        view: if own.is_some() { "client" } else { "operator" }.into(),
+        phase: round.phase,
+        submissions,
+        release: release
+            .map(|r| {
+                Ok::<_, ContractError>(ReleaseStatus {
+                    release_id: hex(&r.release_id),
+                    certificate_id: hex(&r.certificate.id()?),
+                    model: r.certificate.model,
+                    weighted_sum: r.certificate.weighted_sum,
+                    denominator: r.certificate.denominator,
+                })
+            })
+            .transpose()?,
+        outbox,
+        disclosure_class,
+        retry_safe,
+        terminal,
+        next_action,
+        evidence_scope:
+            "local synthetic round; one host, one user; no independence claimed (DEC-6)".into(),
+        export: "none".into(),
+        event_head: hex(&ledger.event_head()?),
+    })
+}
+
+/// `cancel`: abort the round; refused with `immutable-release-decision` after release.
+pub fn cancel(ledger: &mut Ledger, hello: &Hello) -> Result<Status> {
+    let (manifest, context_id) = run_and_manifest(ledger, hello.run_id)?;
+    hello.operator(&manifest, "cancel")?;
+    ledger.abort(
+        &manifest.context,
+        hash("cancel-attempt-v1", &hello.signature)?,
+    )?;
+    build_status(ledger, &manifest, context_id, None)
+}
+
+/// `resume`: re-enter after any stop. Publishes a committed but unpublished release
+/// (OS-12 worker); otherwise changes nothing and emits no event.
+pub fn resume(ledger: &mut Ledger, hello: &Hello, publish_dir: &std::path::Path) -> Result<Status> {
+    let (manifest, context_id) = run_and_manifest(ledger, hello.run_id)?;
+    hello.operator(&manifest, "resume")?;
+    crate::commit::publish_pending(ledger, publish_dir)?;
+    build_status(ledger, &manifest, context_id, None)
+}
+
+/// Events of one run, after verifying the whole chain in the file.
+pub fn events(ledger: &impl LedgerRead, run_id: Id) -> Result<Vec<Event>> {
+    let (_, context_id) = run_and_manifest(ledger, run_id)?;
+    ledger.verify_events()?;
+    ledger.events(Some(context_id))
+}
+
+/// Admission with enrollment (OS-11) and rejection recording: a refused submission is
+/// recorded so `status` reports `rejected` with its code instead of `pending`.
+#[allow(clippy::too_many_arguments)]
+pub fn submit(
+    ledger: &mut Ledger,
+    parameters: &Parameters,
+    manifest: &Manifest,
+    contribution: &Contribution,
+    acks: &[Availability],
+    enrollment: &Enrollment,
+    now: u64,
+) -> Result<()> {
+    let context = &manifest.context;
+    let checked = (|| {
+        profile::check_client_key(context, contribution.credential.public_key)?;
+        enrollment.check(
+            context.issuer,
+            &manifest.retired_issuers,
+            manifest.session,
+            "client",
+            contribution.credential.public_key,
+            now,
+        )?;
+        ledger.admit(context, parameters, contribution, acks)
+    })();
+    match checked {
+        Ok(()) => Ok(()),
+        Err(ContractError(code))
+            if code == "durable-ledger-operation" || code == "stale-writer-fenced" =>
+        {
+            Err(ContractError(code))
+        }
+        Err(ContractError(code)) => {
+            if context.index(contribution.credential.serial).is_ok() {
+                ledger.reject(context, contribution.credential.serial, code)?;
+            }
+            Err(ContractError(code))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::Kit;
+    use fzkml_core::aggregation::LedgerView;
+
+    fn operator(kit: &Kit, operation: &str) -> Hello {
+        Hello::new(&kit.manifest, "operator", operation, &kit.operator).unwrap()
+    }
+
+    #[test]
+    fn start_twice_same_manifest_same_run_id() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        let (a, created) = start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let head = ledger.event_head().unwrap();
+        let (b, again) = start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        assert!(created && !again);
+        assert_eq!(a, b);
+        assert_eq!(ledger.event_head().unwrap(), head);
+        assert_eq!(ledger.runs().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn start_same_session_different_manifest_rejected() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let mut other = kit.manifest.clone();
+        other.enrollment_validity_seconds += 1;
+        other.sign(&kit.authority).unwrap();
+        let hello = Hello::new(&other, "operator", "start", &kit.operator).unwrap();
+        assert_eq!(
+            start(&mut ledger, &other, &hello).err(),
+            Some(ContractError("run-session-equivocation"))
+        );
+    }
+
+    #[test]
+    fn status_distinguishes_pending_accepted_rejected() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        kit.submit(&mut ledger, 0).unwrap();
+        // Client 1 presents an expired enrollment: rejected with a registry code.
+        let expired = kit.enrollment(1, 0, 10);
+        assert_eq!(
+            kit.submit_with(&mut ledger, 1, &expired).err(),
+            Some(ContractError("enrollment-expired"))
+        );
+        let status = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = status
+            .submissions
+            .iter()
+            .map(|s| s.state.as_str())
+            .collect();
+        assert_eq!(states, ["accepted", "rejected", "pending"]);
+        assert_eq!(
+            status.submissions[1].code.as_deref(),
+            Some("enrollment-expired")
+        );
+        assert_eq!(status.phase, "open");
+        assert_eq!((&status.release, status.outbox.as_str()), (&None, "none"));
+        println!("{}", serde_json::to_string_pretty(&status).unwrap());
+    }
+
+    #[test]
+    fn resume_is_noop_in_every_phase() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let out = kit.dir().join("published");
+        let check = |ledger: &mut Ledger, kit: &Kit| {
+            let head = ledger.event_head().unwrap();
+            let before = status(ledger, &operator(kit, "status"), None).unwrap();
+            let after = resume(ledger, &operator(kit, "resume"), &out).unwrap();
+            assert_eq!(ledger.event_head().unwrap(), head, "phase {}", before.phase);
+            assert_eq!(before, after);
+            println!("{}", serde_json::to_string(&after).unwrap());
+        };
+        check(&mut ledger, &kit);
+        kit.admit_all(&mut ledger);
+        check(&mut ledger, &kit);
+        let (root, accepted) = ledger.freeze(&kit.context).unwrap();
+        check(&mut ledger, &kit);
+        let permit = ledger.reserve(&kit.context, root, [1; 32]).unwrap();
+        check(&mut ledger, &kit);
+        let shares: Vec<_> = kit
+            .recipients
+            .iter()
+            .map(|r| r.aggregate(&kit.context, &permit, &accepted).unwrap())
+            .collect();
+        ledger
+            .finish(&kit.context, &permit, &shares, [1; 32])
+            .unwrap();
+        // The first resume after commit publishes (a state change); the next is a no-op.
+        resume(&mut ledger, &operator(&kit, "resume"), &out).unwrap();
+        check(&mut ledger, &kit);
+        // Aborted run: separate session.
+        let kit2 = Kit::new();
+        let mut ledger2 = kit2.writer();
+        start(&mut ledger2, &kit2.manifest, &operator(&kit2, "start")).unwrap();
+        cancel(&mut ledger2, &operator(&kit2, "cancel")).unwrap();
+        check(&mut ledger2, &kit2);
+    }
+
+    #[test]
+    fn status_non_operator_key_unauthorized() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let stranger = SigningKey::generate(&mut rand::rngs::OsRng);
+        let hello = Hello::new(&kit.manifest, "operator", "status", &stranger).unwrap();
+        assert_eq!(
+            status(&ledger, &hello, None).err(),
+            Some(ContractError("unauthorized-operator"))
+        );
+        let as_recipient = Hello::new(
+            &kit.manifest,
+            "recipient-1",
+            "status",
+            &kit.recipient_keys[0],
+        )
+        .unwrap();
+        assert_eq!(
+            status(&ledger, &as_recipient, None).err(),
+            Some(ContractError("unauthorized-reader"))
+        );
+        let client = Hello::new(&kit.manifest, "client", "status", &kit.client_keys[0]).unwrap();
+        assert_eq!(
+            status(&ledger, &client, None).err(),
+            Some(ContractError("unauthorized-reader"))
+        );
+    }
+
+    #[test]
+    fn client_key_cannot_read_other_submission() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        kit.submit(&mut ledger, 0).unwrap();
+        kit.submit(&mut ledger, 1).unwrap();
+        let hello = Hello::new(&kit.manifest, "client", "status", &kit.client_keys[1]).unwrap();
+        let own = status(&ledger, &hello, Some(&kit.clients[1].credential)).unwrap();
+        assert_eq!(own.view, "client");
+        assert_eq!(own.submissions.len(), 1);
+        assert_eq!(own.submissions[0].serial, hex(&kit.context.clients[1]));
+        // Presenting another client's credential with one's own key is refused.
+        assert_eq!(
+            status(&ledger, &hello, Some(&kit.clients[0].credential)).err(),
+            Some(ContractError("unauthorized-reader"))
+        );
+    }
+
+    #[test]
+    fn hello_profile_mismatch_refused_before_round_open() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        let mut hello = operator(&kit, "start");
+        hello.profile = "pilot-a2".into();
+        hello.resign(&kit.operator).unwrap();
+        assert_eq!(
+            start(&mut ledger, &kit.manifest, &hello).err(),
+            Some(ContractError("profile-mismatch"))
+        );
+        assert!(ledger.round(kit.context.id().unwrap()).unwrap().is_none());
+        assert!(ledger.events(None).unwrap().is_empty());
+    }
+
+    #[test]
+    fn hello_relation_or_key_mismatch_refused() {
+        let kit = Kit::new();
+        let mut hello =
+            Hello::new(&kit.manifest, "coordinator", "hello", &kit.coordinator).unwrap();
+        hello.check(&kit.manifest).unwrap();
+        hello.relation_id[0] ^= 1;
+        hello.resign(&kit.coordinator).unwrap();
+        assert_eq!(
+            hello.check(&kit.manifest).err(),
+            Some(ContractError("relation-mismatch"))
+        );
+        let mut hello =
+            Hello::new(&kit.manifest, "coordinator", "hello", &kit.coordinator).unwrap();
+        hello.proof_key[0] ^= 1;
+        hello.resign(&kit.coordinator).unwrap();
+        assert_eq!(
+            hello.check(&kit.manifest).err(),
+            Some(ContractError("unknown-proof-key"))
+        );
+        let wrong = Hello::new(&kit.manifest, "coordinator", "hello", &kit.operator).unwrap();
+        assert_eq!(
+            wrong.check(&kit.manifest).err(),
+            Some(ContractError("unknown-role-key"))
+        );
+    }
+
+    #[test]
+    fn hello_key_epoch_mismatch_refused() {
+        let kit = Kit::new();
+        let mut hello = Hello::new(
+            &kit.manifest,
+            "recipient-2",
+            "hello",
+            &kit.recipient_keys[1],
+        )
+        .unwrap();
+        hello.key_epoch += 1;
+        hello.resign(&kit.recipient_keys[1]).unwrap();
+        assert_eq!(
+            hello.check(&kit.manifest).err(),
+            Some(ContractError("key-epoch-mismatch"))
+        );
+    }
+
+    #[test]
+    fn cancel_after_release_immutable() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        kit.finish_registered(&mut ledger);
+        let head = ledger.event_head().unwrap();
+        assert_eq!(
+            cancel(&mut ledger, &operator(&kit, "cancel")).err(),
+            Some(ContractError("immutable-release-decision"))
+        );
+        assert_eq!(ledger.event_head().unwrap(), head);
+        let status = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        assert_eq!(status.phase, "released");
+        assert!(status.release.is_some());
+    }
+
+    #[test]
+    fn start_manifest_failing_profile_check_unsupported_profile() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        let mut manifest = kit.manifest.clone();
+        manifest.context.issuer = manifest.context.authority; // issuer == authority
+        manifest.sign(&kit.authority).unwrap();
+        let hello = Hello::new(&manifest, "operator", "start", &kit.operator).unwrap();
+        assert_eq!(
+            start(&mut ledger, &manifest, &hello).err(),
+            Some(ContractError("unsupported-profile"))
+        );
+        let mut manifest = kit.manifest.clone();
+        manifest.profile = "pilot-b".into();
+        manifest.sign(&kit.authority).unwrap();
+        assert_eq!(
+            manifest.check().err(),
+            Some(ContractError("unsupported-profile"))
+        );
+    }
+
+    #[test]
+    fn operator_key_equal_to_role_key_refused_at_start() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        let mut manifest = kit.manifest.clone();
+        manifest.operators = vec![manifest.context.recipients[2]];
+        manifest.sign(&kit.authority).unwrap();
+        let hello = Hello::new(&manifest, "operator", "start", &kit.recipient_keys[2]).unwrap();
+        assert_eq!(
+            start(&mut ledger, &manifest, &hello).err(),
+            Some(ContractError("operator-role-key-reuse"))
+        );
+        assert!(ledger.runs().unwrap().is_empty());
+    }
+
+    #[test]
+    fn every_code_in_run_schema_is_in_rejection_registry() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let schema: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join("specs/run/run-api-v1.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            schema["rejection_registry"],
+            "specs/rejection-codes-v1.json"
+        );
+        let codes: Vec<String> = schema["$defs"]["rejection_code"]["enum"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c.as_str().unwrap().to_string())
+            .collect();
+        assert!(!codes.is_empty());
+        // The registry is S01's (OS-02 (#191)); run-level codes are requested from S01 in
+        // `specs/run/rejection-codes-request-v1.json` until they appear in the registry.
+        let mut known = std::collections::BTreeSet::new();
+        for file in [
+            "specs/rejection-codes-v1.json",
+            "specs/run/rejection-codes-request-v1.json",
+        ] {
+            if let Ok(bytes) = std::fs::read(root.join(file)) {
+                let doc: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+                for entry in doc["codes"].as_array().unwrap() {
+                    known.insert(entry["code"].as_str().unwrap().to_string());
+                }
+            }
+        }
+        let missing: Vec<_> = codes.iter().filter(|c| !known.contains(*c)).collect();
+        assert!(
+            missing.is_empty(),
+            "codes missing from registry and request: {missing:?}"
+        );
+        // Every code is one the Rust source can actually emit.
+        let mut source = String::new();
+        for dir in ["crates/fzkml-run/src", "crates/fzkml-core/src/aggregation"] {
+            for entry in std::fs::read_dir(root.join(dir)).unwrap() {
+                source.push_str(&std::fs::read_to_string(entry.unwrap().path()).unwrap());
+            }
+        }
+        for code in &codes {
+            assert!(
+                source.contains(&format!("\"{code}\"")),
+                "code {code} not emitted"
+            );
+        }
+    }
+
+    #[test]
+    fn event_chain_verifies_after_reopen() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let (run_id, _) = start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        kit.finish_registered(&mut ledger);
+        let head = ledger.verify_events().unwrap();
+        drop(ledger);
+        let view = LedgerView::open(&kit.ledger_path()).unwrap();
+        assert_eq!(view.verify_events().unwrap(), head);
+        let events = events(&view, run_id).unwrap();
+        assert_eq!(events.first().unwrap().kind, "round-opened");
+        assert_eq!(events[1].kind, "run-started");
+        assert_eq!(events.last().unwrap().kind, "round-released");
+        drop(view);
+        let ledger = kit.writer();
+        assert_eq!(ledger.verify_events().unwrap(), head);
+    }
+
+    // Subprocess entry: finish with fault point K3 armed (exit before commit).
+    #[test]
+    fn crash_before_commit_worker() {
+        let Ok(dir) = std::env::var("FZKML_API_CRASH_WORKER") else {
+            return;
+        };
+        crate::testkit::finish_worker(std::path::Path::new(&dir));
+    }
+
+    #[test]
+    fn no_event_without_state_change_after_crash_before_commit() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let (permit, shares) = kit.reserved(&mut ledger);
+        // Make the observation change now so the crashing finish has only its own writes.
+        ledger
+            .observe_sum(&kit.context, &permit, &shares, [1; 32])
+            .unwrap();
+        let before = ledger.events(None).unwrap();
+        drop(ledger);
+        kit.save_finish_input(&permit, &shares);
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "api::tests::crash_before_commit_worker",
+                "--nocapture",
+            ])
+            .env("FZKML_API_CRASH_WORKER", kit.dir())
+            .env("FZKML_FAULT", "K3")
+            .status()
+            .unwrap();
+        assert_eq!(status.code(), Some(86));
+        let ledger = kit.writer();
+        assert_eq!(ledger.events(None).unwrap(), before);
+        assert_eq!(
+            ledger
+                .round(kit.context.id().unwrap())
+                .unwrap()
+                .unwrap()
+                .phase,
+            "observing"
+        );
+        assert!(ledger.releases().unwrap().is_empty());
+    }
+}

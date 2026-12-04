@@ -51,6 +51,7 @@ def validate_ci_inventory(root: Path) -> None:
         ("fzkml-python", "0.1.0"),
         ("fzkml-models", "0.1.0"),
         ("fzkml-assurance", "0.1.0"),
+        ("fzkml-run", "0.1.0"),
     }:
         raise ValueError("local Rust package metadata differs from reviewed workspace")
     native = json.loads((root / "compliance/rust-dependencies.json").read_text())
