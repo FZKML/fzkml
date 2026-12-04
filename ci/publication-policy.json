@@ -10,11 +10,11 @@
     "scripts/s04_report.py": "sha256:e72854e34e851e0908e932e09c8208713a4af9df32e3bdf06bc9c8dce03f3af7",
     "scripts/research": "sha256:52493cd159d2bf9f661db1d0796ee423acc55cdb162988108506a0f8cc016737",
     "scripts/reproduce": "sha256:d5397cbfe0e8425cc46fbd55a95e60600c133862f854e7d64e9aff04ad0387b6",
-    "src/fzkml_ci/publication.py": "sha256:c7a8a07ae44a5bcd5afe075d1ef79431199aa17c362ae47407cf5f85402d583e",
+    "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
     "src/fzkml_ci/validate.py": "sha256:d831c6b263cfdc4b695bdae1330a392b8d4c756a15ea20e9c59e8f97d0522ce4",
-    "src/fzkml_ci/research.py": "sha256:f411e96d6ce0f6967657d49079012db126357adaa8efd612cc46698a33da1f41",
+    "src/fzkml_ci/research.py": "sha256:1c8921650931970aaa9fa2c8557ff501badaf0083f86f3055e57a8a40bc4428c",
     "src/fzkml_ci/multiprocess.py": "sha256:79f2581ae6943459a10ae6478f25b318006014708fc659c1015dc2e403d7ee5a",
-    "src/fzkml_ci/s04.py": "sha256:38356a04052eb3f3060ec9e0a9dbdb7a8baefe85b34877bda6ad938072300a60",
+    "src/fzkml_ci/s04.py": "sha256:5c046a7b7602a4a70918c48914cd7f57588b219f664ca0a700fd3aac9a6c1692",
     "src/fzkml_ci/report.py": "sha256:d782c07f226447d10d6daa5c6c1de38b873d174d3dc93b5a5550c3e08167a68e",
     "src/fzkml_ci/benchmark.py": "sha256:cec28480d19ee066b26c4731ba7d23405f6d7d9c0ad2fb079bb38e47b6a28c26",
     "src/fzkml_ci/__main__.py": "sha256:3005e0130ccb393329bcc990c3ea0d2ae90434965e0dd54c0f3dd07c0fad2490",
@@ -32,7 +32,7 @@
     "bindings/pyproject.toml": "sha256:2b389b938d3bc690f88731165d9b68f2459f0412c949ace616181f18427732d8",
     "rust-toolchain.toml": "sha256:b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
     "tools-requirements.txt": "sha256:733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    ".github/workflows/reports.yml": "sha256:37140e98b8e6590837898664e97b812271bb91300a9cb7601172371fae0b0cb3",
+    ".github/workflows/reports.yml": "sha256:624a43daaa9a118d0ac54f661c8b422461628e545ad261a243823f8458713d71",
     "claims/registry.json": "sha256:ceacffa47c1d59d145c0cab0aee295d28b74f21838c4444ccd9853f6652dcebd"
   },
   "schemas": {

@@ -9,12 +9,13 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from fzkml_ci.export import FORBIDDEN_FIELDS, PROJECTION_FIELDS
 from fzkml_ci.publication import (
     FIXTURE_POLICY_ID,
     ROUND_POLICY_ID,
     authorize,
     authorize_round,
-    check_digests,
+    check_allowlists,
     load_policy,
     policy_digest,
     round_candidate,
@@ -24,14 +25,8 @@ from fzkml_ci.validate import ROOT, Invalid
 
 def table(**cells: str) -> dict[str, Any]:
     """Synthetic observer table in the proposed S02-E1 shape (DEC-9 recommendation)."""
-    values = {
-        "model": "yes",
-        "release_id": "yes",
-        "accepted_root": "yes",
-        "weighted_sum": "no",
-        "aggregate_shares": "no",
-        "accepted_envelopes": "no",
-    }
+    values = {field: "yes" for field in sorted(PROJECTION_FIELDS)}
+    values.update({"weighted_sum": "no", "aggregate_shares": "no", "accepted_envelopes": "no"})
     values.update(cells)
     return {"fields": [{"field": k, "public": v} for k, v in values.items()]}
 
@@ -50,7 +45,11 @@ def approve(policy: dict[str, Any], digest: str | None = None) -> dict[str, Any]
     return approved
 
 
-EXPORT = {"model": 9, "release_id": "a1" * 32, "accepted_root": "b2" * 32}
+EXPORT = {
+    "model_id": "synthetic:pilot-a1-linear-model",
+    "release_id": "a1" * 32,
+    "roots": {"accepted_root": "b2" * 32},
+}
 
 
 class RoundPublicationTests(unittest.TestCase):
@@ -60,14 +59,14 @@ class RoundPublicationTests(unittest.TestCase):
     def test_checked_in_round_policy_is_proposed_and_digest_bound(self) -> None:
         self.assertEqual(self.policy["status"], "proposed")
         self.assertIsNone(self.policy["human_approval"])
-        check_digests(self.policy, ROOT)
+        check_allowlists(self.policy, ROOT)
         receipt = round_candidate(EXPORT, self.policy, table())
         self.assertFalse(receipt["approved"])
         self.assertEqual(receipt["policy_digest"], policy_digest(self.policy))
 
     def test_round_policy_allowlist_equals_observer_public_column(self) -> None:
         with self.assertRaisesRegex(Invalid, "allowlist-differs-from-observer-public-column"):
-            round_candidate(EXPORT, self.policy, table(accepted_root="no"))
+            round_candidate(EXPORT, self.policy, table(roots="no"))
         with self.assertRaisesRegex(Invalid, "allowlist-differs-from-observer-public-column"):
             round_candidate(EXPORT, self.policy, table(context_id="yes"))
 
@@ -128,7 +127,7 @@ class RoundPublicationTests(unittest.TestCase):
     def test_fixture_policy_behaviour_unchanged(self) -> None:
         fixture = load_policy(FIXTURE_POLICY_ID)
         self.assertEqual(fixture["status"], "proposed")
-        check_digests(fixture, ROOT)
+        check_allowlists(fixture, ROOT)
         with self.assertRaisesRegex(Invalid, "human-review-pending"):
             authorize({}, {}, fixture)
         with self.assertRaisesRegex(Invalid, "publication-policy-fields"):
@@ -140,6 +139,11 @@ class RoundPublicationTests(unittest.TestCase):
         first = round_candidate(EXPORT, self.policy, table())
         second = round_candidate(EXPORT, load_policy(ROUND_POLICY_ID), table())
         self.assertEqual(first, second)
+
+    def test_round_policy_matches_exporter_projection(self) -> None:
+        # OS-24 (#212) exporter and this policy must name one allowlist and forbid its fields.
+        self.assertEqual(set(self.policy["public_fields"]), set(PROJECTION_FIELDS))
+        self.assertTrue(set(self.policy["forbidden_fields"]) >= set(FORBIDDEN_FIELDS))
 
 
 if __name__ == "__main__":

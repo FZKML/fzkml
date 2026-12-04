@@ -7,15 +7,17 @@ review; this validator does not certify the honesty of a reviewer declaration.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import hashlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
-from .validate import ROOT, bounded_file, load, public_tree, require, validate_bundle
+from .validate import ROOT, Invalid, bounded_file, load, public_tree, require, validate_bundle
 
 
 def canonical_digest(value: Any) -> str:
@@ -67,8 +69,18 @@ def load_policy(policy_id: str, root: Path = ROOT) -> dict[str, Any]:
     return policy
 
 
-def check_approval(policy: dict[str, Any], policy_id: str, fields: set[str]) -> dict[str, Any]:
-    """Shared identity and human-approval checks for every publication policy."""
+def check_policy(
+    policy: dict[str, Any],
+    root: Path = ROOT,
+    policy_id: str = FIXTURE_POLICY_ID,
+    fields: set[str] | None = None,
+) -> dict[str, Any]:
+    """Policy-only checks shared by the unprotected preflight and ``authorize``.
+
+    Reads only checked-in files; needs no environment, secret or workflow context.
+    Returns the human approval record. ``policy_id`` selects which policy this must be.
+    """
+    fields = FIXTURE_FIELDS if fields is None else fields
     public_tree(policy)
     require(set(policy) == fields, "publication-policy-fields")
     require(
@@ -80,7 +92,6 @@ def check_approval(policy: dict[str, Any], policy_id: str, fields: set[str]) -> 
         policy["status"] == "approved" and isinstance(approval, dict),
         "publication-policy-human-review-pending",
     )
-    assert isinstance(approval, dict)
     require(
         set(approval) == {"reviewer", "date", "scope", "policy_digest", "evidence_url"},
         "publication-human-approval-fields",
@@ -95,10 +106,11 @@ def check_approval(policy: dict[str, Any], policy_id: str, fields: set[str]) -> 
         and approval["evidence_url"].startswith("https://github.com/FZKML/fzkml/"),
         "publication-review-evidence",
     )
-    return approval
+    check_allowlists(policy, root)
+    return dict(approval)
 
 
-def check_digests(policy: dict[str, Any], root: Path) -> None:
+def check_allowlists(policy: dict[str, Any], root: Path = ROOT) -> None:
     for mapping in [policy["producer_files"], policy["schemas"]]:
         require(isinstance(mapping, dict) and 0 < len(mapping) <= 64, "publication-allowlist-size")
         for relative, expected in mapping.items():
@@ -118,14 +130,20 @@ def check_digests(policy: dict[str, Any], root: Path) -> None:
             require(actual == expected, "publication-producer-or-schema-drift")
 
 
+def preflight(policy: dict[str, Any] | None = None, root: Path = ROOT) -> None:
+    """OS-23 (#211): decide before the protected environment is requested."""
+    policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
+    check_policy(policy, root)
+
+
 def authorize(
     bundle: dict[str, Any],
     claims: dict[str, Any],
     policy: dict[str, Any] | None = None,
     root: Path = ROOT,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    policy = load_policy(FIXTURE_POLICY_ID) if policy is None else policy
-    approval = check_approval(policy, FIXTURE_POLICY_ID, FIXTURE_FIELDS)
+    policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
+    approval = check_policy(policy, root)
     require(
         os.environ.get("GITHUB_REPOSITORY") == "FZKML/fzkml"
         and os.environ.get("GITHUB_REF") == "refs/heads/main"
@@ -135,7 +153,6 @@ def authorize(
     )
     run = os.environ.get("GITHUB_RUN_ID", "")
     require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
-    check_digests(policy, root)
     validate_bundle(bundle, claims)
     require(
         bundle["schema_version"] == "1.1.0" and 1 <= len(bundle["results"]) <= 3,
@@ -271,11 +288,27 @@ def authorize_round(
 ) -> dict[str, Any]:
     """Publish only under an identified approver's signature over this policy's digest."""
     candidate = round_candidate(export, policy, table)
-    approval = check_approval(policy, ROUND_POLICY_ID, ROUND_FIELDS)
-    check_digests(policy, root)
+    approval = check_policy(policy, root, ROUND_POLICY_ID, ROUND_FIELDS)
     return dict(
         candidate,
         approved=True,
         human_policy_approver=approval["reviewer"],
         approval_evidence=approval["evidence_url"],
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Read-only publication policy checks.")
+    parser.add_argument("operation", choices=["preflight"])
+    parser.parse_args(argv)
+    try:
+        preflight()
+    except Invalid as error:
+        print(f"publication preflight failed: {error}", file=sys.stderr)
+        return 1
+    print("publication preflight passed: policy approved and producer digests current")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
