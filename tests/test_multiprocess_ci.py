@@ -69,6 +69,7 @@ def internal() -> dict[str, Any]:
                 "peak_rss_kb": 2048,
                 "socket_bytes_sent": 100,
                 "socket_bytes_received": 50,
+                "wall_seconds": 4.5,
             },
             {
                 "role": "recipient-1",
@@ -76,9 +77,9 @@ def internal() -> dict[str, Any]:
                 "peak_rss_kb": 1024,
                 "socket_bytes_sent": 10,
                 "socket_bytes_received": 5,
+                "wall_seconds": 3.0,
             },
         ],
-        "phase_seconds": {"coordinator:freeze": 0.5, "coordinator:release": 0.25},
         "socket_bytes": 110,
         "receipt_bytes": 43700,
         "wall_seconds": 7.8,
@@ -99,10 +100,35 @@ def report() -> dict[str, Any]:
             {"name": "signature-byte", "exit_code": 3, "verdict": "rejected", "code": "y"},
         ],
         "processes": [
-            {"role": "coordinator", "phase_seconds": 1.0, "peak_rss_bytes": 1, "socket_bytes": 1}
+            {"role": "coordinator", "wall_seconds": 1.0, "peak_rss_bytes": 1, "socket_bytes": 1}
         ],
         "limitations": ["Synthetic unit fixture."],
     }
+
+
+def two_rounds() -> dict[str, Any]:
+    """`fzkml-run demo --rounds 2` adds per-round entries and the chain check (#217)."""
+    value = internal()
+    value["rounds"] = [
+        {
+            "round": i,
+            "weighted_sum": w,
+            "denominator": 4,
+            "model": m,
+            "oracle_match": True,
+            "certificate_id": "ef" * 32,
+            "per_process": [],
+        }
+        for i, (w, m) in enumerate([(36, 9), (40, 10)])
+    ]
+    value["chain"] = {
+        "verifier_exit": 0,
+        "mutations": [
+            {"name": n, "exit": 3, "code": "receipt-chain-" + n}
+            for n in ("reordered", "stale_parent", "no_predecessor", "other_ledger", "range")
+        ],
+    }
+    return value
 
 
 # Set from local release runs (see the PR): build plus demo, with headroom.
@@ -226,7 +252,7 @@ class MultiprocessCiTests(unittest.TestCase):
             value["processes"][0],
             {
                 "role": "coordinator",
-                "phase_seconds": 0.75,
+                "wall_seconds": 4.5,
                 "peak_rss_bytes": 2048 * 1024,
                 "socket_bytes": 150,
             },
@@ -239,6 +265,26 @@ class MultiprocessCiTests(unittest.TestCase):
         for private in ("weighted_sum", "receipt_bytes", "verifier", "release_id", "run_id"):
             with self.subTest(private=private):
                 self.assertNotIn(private, text)
+
+    def test_two_round_chain_is_projected_and_gated(self) -> None:
+        source = two_rounds()
+        value = project(source, "1" * 40)
+        self.assertEqual(check_demo_report(value), "completed")
+        self.assertEqual([r["model"] for r in value["rounds"]], [9, 10])
+        self.assertEqual(len([m for m in value["mutations"] if m["name"].startswith("chain:")]), 5)
+        self.assertNotIn("certificate", json.dumps(value))
+        accepted = two_rounds()
+        accepted["chain"]["mutations"][0]["exit"] = 0
+        with self.assertRaisesRegex(Invalid, "verifier-mutation-accepted: chain:reordered"):
+            check_demo_report(project(accepted, "1" * 40))
+        rejected = two_rounds()
+        rejected["chain"]["verifier_exit"] = 3
+        with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
+            check_demo_report(project(rejected, "1" * 40))
+        wrong = two_rounds()
+        wrong["rounds"][1]["model"] = 11
+        with self.assertRaisesRegex(Invalid, "oracle-mismatch"):
+            check_demo_report(project(wrong, "1" * 40))
 
     def test_projected_accepted_mutation_fails_gate(self) -> None:
         source = internal()
@@ -283,7 +329,9 @@ class MultiprocessCiTests(unittest.TestCase):
 
                 with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
                     run_multiprocess(root)
-            self.assertEqual(calls, [["./scripts/demo-multiprocess", str(root / WORK)]])
+            self.assertEqual(
+                calls, [["./scripts/demo-multiprocess", str(root / WORK), "--rounds", "2"]]
+            )
             written = json.loads((root / REPORT).read_text())
             self.assertEqual(written["status"], "failed")
             self.assertEqual(written["source_sha"], "2" * 40)

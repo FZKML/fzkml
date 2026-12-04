@@ -29,6 +29,8 @@ WORK = Path(".tools/multiprocess-ci")
 # In-process references for each synthetic round (weighted sum, denominator), the
 # values `fzkml-aggregate-demo` and `aggregation/chain_tests.rs` use.
 REFERENCES = [(36, 4), (40, 4)]
+# The CI round runs the two-round chain (OS-29, #217): both releases and the chain check.
+ROUNDS = 2
 FIELDS = {
     "version",
     "profile",
@@ -84,7 +86,7 @@ def check_demo_report(value: Any) -> str:
         )
     for process in value["processes"]:
         require(
-            {"role", "phase_seconds", "peak_rss_bytes", "socket_bytes"} <= set(process),
+            {"role", "wall_seconds", "peak_rss_bytes", "socket_bytes"} <= set(process),
             "demo-report-process-costs",
         )
     return str(value["status"])
@@ -108,12 +110,18 @@ def oracle(weighted_sum: int, denominator: int, index: int) -> int | None:
 
 
 def project(internal: Any, source_sha: str) -> dict[str, Any]:
-    """Project the internal `fzkml-run demo` report into the public gate report."""
+    """Project the internal `fzkml-run demo` report into the public gate report.
+
+    Each round's model is checked against this module's own exact oracle, not the
+    demo's self-reported `oracle_match`. With two rounds, the chain verification and its
+    broken-chain mutations (OS-29, #217) are gated as well.
+    """
     require(isinstance(internal, dict), "internal-report-shape")
+    released_all = internal.get("outcome") == "released"
     rounds_in = internal.get("rounds") or [internal]
     rounds = []
     for index, item in enumerate(rounds_in):
-        released = item.get("outcome", "released") == "released" and item.get("model") is not None
+        released = released_all and item.get("model") is not None
         expected = (
             oracle(int(item["weighted_sum"]), int(item["denominator"]), index) if released else None
         )
@@ -125,32 +133,32 @@ def project(internal: Any, source_sha: str) -> dict[str, Any]:
                 "oracle_match": released and expected is not None and expected == item["model"],
             }
         )
-    mutations = [
-        {
-            "name": str(m["name"]),
+
+    def verdict(m: Any, prefix: str = "") -> dict[str, Any]:
+        return {
+            "name": prefix + str(m["name"]),
             "exit_code": m.get("exit"),
             "verdict": "rejected" if m.get("exit") == 3 else "accepted",
             "code": m.get("code"),
         }
-        for m in internal.get("mutations", [])
-    ]
-    phases: dict[str, float] = {}
-    for key, seconds in (internal.get("phase_seconds") or {}).items():
-        role = str(key).split(":", 1)[0]
-        phases[role] = phases.get(role, 0.0) + float(seconds)
+
+    mutations = [verdict(m) for m in internal.get("mutations", [])]
+    chain = internal.get("chain")
+    chain_ok = True
+    if len(rounds_in) > 1:
+        chain_ok = isinstance(chain, dict) and chain.get("verifier_exit") == 0
+        mutations += [verdict(m, "chain:") for m in (chain or {}).get("mutations", [])]
     processes = [
         {
             "role": str(p["role"]),
-            "phase_seconds": round(phases.get(str(p["role"]), 0.0), 6),
+            "wall_seconds": p.get("wall_seconds"),
             "peak_rss_bytes": int(p.get("peak_rss_kb") or 0) * 1024,
             "socket_bytes": int(p.get("socket_bytes_sent") or 0)
             + int(p.get("socket_bytes_received") or 0),
         }
         for p in internal.get("per_process", [])
     ]
-    completed = internal.get("outcome") == "released" and all(
-        r["status"] == "released" for r in rounds
-    )
+    completed = released_all and chain_ok and all(r["status"] == "released" for r in rounds)
     return {
         "version": 1,
         "profile": "pilot-a1",
@@ -161,7 +169,6 @@ def project(internal: Any, source_sha: str) -> dict[str, Any]:
         "processes": processes,
         "limitations": [str(x) for x in internal.get("limitations", [])]
         + [
-            "phase_seconds sums the latencies recorded by every process of that role; it is not process wall time.",
             "Projected from the internal demo report; weighted sums, receipts and the "
             "coordinator view are not uploaded.",
         ],
@@ -191,7 +198,9 @@ def run_multiprocess(root: Path = ROOT) -> int:
     internal_path = work / "demo-report.json"
     internal_path.unlink(missing_ok=True)
     code = subprocess.call(
-        ["./scripts/demo-multiprocess", str(work)], cwd=root, env=dict(os.environ)
+        ["./scripts/demo-multiprocess", str(work), "--rounds", str(ROUNDS)],
+        cwd=root,
+        env=dict(os.environ),
     )
     try:
         value = project(load(internal_path), source_sha) if internal_path.is_file() else None
