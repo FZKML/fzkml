@@ -33,16 +33,20 @@ role processes
   authority   --sockets DIR --setup DIR --ledger FILE --publish DIR [--checkpoint FILE]
   coordinator --sockets DIR --setup DIR [--wait-trigger]
   recipient   --sockets DIR --setup DIR --index N [--durable]
-  client      --sockets DIR --setup DIR --index N [--enrollment FILE]
+  client      --sockets DIR --setup DIR --index N [--enrollment FILE] [--canary-input]
 
 operations
   backup  --ledger FILE --out FILE
   checkpoint --setup DIR --ledger FILE --out FILE
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
+  recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
   check-logs --sockets DIR
   demo --out DIR [--variant a|b] [--rounds 1|2] [--fault K4] [--with-backup-restore]
-       [--verifier PATH]
+       [--verifier PATH] [--canary-inputs]
+
+--canary-input and --canary-inputs (per-run client inputs as leak canaries, test only)
+need a build with the fault-injection feature.
 ";
 
 struct Args {
@@ -132,6 +136,16 @@ fn hello(setup: &Setup, operation: &str) -> Result<Hello> {
 fn write_json<T: serde::Serialize>(path: &std::path::Path, value: &T) -> Result<()> {
     let bytes = serde_json::to_vec_pretty(value).map_err(|_| ContractError("frame-encoding"))?;
     std::fs::write(path, bytes).map_err(|_| ContractError("setup-write"))
+}
+
+/// The canary-input switches exist only in `fault-injection` (test) builds.
+fn canary_flag(a: &Args, name: &str) -> std::result::Result<(), Failure> {
+    if a.has(name) && !cfg!(feature = "fault-injection") {
+        return Err(Failure::Usage(format!(
+            "--{name} needs a build with the fault-injection feature"
+        )));
+    }
+    Ok(())
 }
 
 fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
@@ -271,11 +285,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             durable: a.has("durable"),
         })?,
         "client" => {
+            canary_flag(a, "canary-input")?;
             let outcome = roles::run_client(roles::ClientOptions {
                 sockets: a.path("sockets")?,
                 setup: setup()?,
                 index: a.number("index")?,
                 enrollment: a.opt("enrollment").map(PathBuf::from),
+                canary_input: a.has("canary-input"),
             })?;
             println!(
                 "{}",
@@ -313,6 +329,17 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             write_json(&a.path("out")?, &receipt)?;
             print_json(&serde_json::json!({"release_id": hex(&receipt.released.release_id)}))?;
         }
+        "recipient-forget" => {
+            let round = match a.opt("round") {
+                Some(text) => fzkml_run::hex_id(&text)?,
+                None => setup()?.manifest()?.context.id()?,
+            };
+            print_json(&ops::forget_recipient(
+                &a.path("ledger")?,
+                &a.path("store")?,
+                round,
+            )?)?;
+        }
         "check-logs" => {
             let dir = a.path("sockets")?.join("logs");
             let mut lines = 0;
@@ -323,6 +350,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             print_json(&serde_json::json!({"checked_lines": lines}))?;
         }
         "demo" => {
+            canary_flag(a, "canary-inputs")?;
             let bin = std::env::current_exe().map_err(|_| ContractError("setup-read"))?;
             let verifier = match a.opt("verifier") {
                 Some(p) => PathBuf::from(p),
@@ -347,6 +375,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 with_backup_restore: a.has("with-backup-restore"),
                 authority_fault: a.opt("fault"),
                 rounds,
+                canary_inputs: a.has("canary-inputs"),
             })?;
             for step in &report.steps {
                 println!("{step}");

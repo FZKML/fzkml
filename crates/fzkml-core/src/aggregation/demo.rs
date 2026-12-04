@@ -152,7 +152,9 @@ pub fn demo(path: &Path) -> Result<DemoReport> {
         release_id: result.release_id,
         accepted_root: result.accepted_root,
         observation: ledger
-            .observation(&context)?
+            .observations(context.id()?)?
+            .into_iter()
+            .find(|o| o.observer == "coordinator" && o.kind == "exposed-clean-sum")
             .ok_or(ContractError("missing-observation"))?,
         limitations: vec![
             "Original synthetic scalar fixture; all roles share one native process, authenticated private delivery is an API assumption, no network isolation demonstrated.",

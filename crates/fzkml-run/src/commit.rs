@@ -12,11 +12,15 @@
 //!
 //! Every restart converges on the same release id: `reserve` and `finish` are idempotent
 //! and the outbox republishes the committed payload unchanged.
+//!
+//! The publication file is public (DEC-9, #234): model, release id and roots only
+//! ([`Publication`]). The weighted sum, denominator, shares and certificate stay in the
+//! ledger and the receipt (coordinator view).
 use crate::{Result, ensure};
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
-    AggregateShare, Context, Contribution, Id, Ledger, LedgerRead, Permit, Released, fault_point,
-    hex,
+    AggregateShare, Context, Contribution, Id, Ledger, LedgerRead, Permit, Publication, Released,
+    fault_point, hex,
 };
 use std::path::{Path, PathBuf};
 
@@ -52,7 +56,9 @@ pub fn publish_pending(ledger: &mut Ledger, dir: &Path) -> Result<Vec<Id>> {
         }
         fault_point("K4");
         std::fs::create_dir_all(dir).map_err(|_| ContractError("publication-write"))?;
-        write_atomic(&publication_path(dir, entry.release_id), &entry.payload)?;
+        // A pre-DEC-9 payload is projected; its weighted sum is never written here.
+        let bytes = Publication::public_bytes(&entry.payload)?;
+        write_atomic(&publication_path(dir, entry.release_id), &bytes)?;
         fault_point("K5");
         if ledger.mark_published(entry.release_id)? {
             published.push(entry.release_id);
@@ -89,7 +95,7 @@ mod tests {
     use crate::testkit::{Kit, Saved, parameters};
     use ed25519_dalek::SigningKey;
     use fzkml_core::aggregation::{
-        DurableRecipient, LedgerView, Parameters, Publication, SealedPacket, Witness, hash,
+        DurableRecipient, LedgerView, Parameters, SealedPacket, Witness, hash,
     };
     use serde::{Deserialize, Serialize};
 
@@ -166,6 +172,8 @@ mod tests {
         outbox: &'static str,
         file: bool,
         observation: &'static str,
+        /// Observation rows (OS-06): 9 at reservation, +2 at the observed sum, +3 at release.
+        rows: usize,
     }
 
     fn restart(point: &str, after: After) {
@@ -247,10 +255,20 @@ mod tests {
             "{point} file"
         );
         assert_eq!(
-            view.observation_for(context_id).unwrap().unwrap().kind,
+            view.disclosure_class(context_id).unwrap(),
             after.observation,
             "{point} observation"
         );
+        let rows = view.observations(context_id).unwrap();
+        assert_eq!(rows.len(), after.rows, "{point} rows");
+        let observers: std::collections::BTreeSet<_> =
+            rows.iter().map(|o| o.observer.as_str()).collect();
+        assert_eq!(
+            observers,
+            fzkml_core::aggregation::OBSERVERS.into_iter().collect(),
+            "{point} every declared observer has a row after the crash"
+        );
+        assert!(rows.iter().all(|o| o.release_id == release_id));
         let expected_head = if after.releases == 1 {
             round.result.clone().unwrap().child
         } else {
@@ -282,19 +300,26 @@ mod tests {
         assert_eq!(ledger.releases().unwrap().len(), 1);
         assert_eq!(ledger.current_head().unwrap(), released.child);
         assert_eq!(
-            ledger.observation_for(context_id).unwrap().unwrap().kind,
+            ledger.disclosure_class(context_id).unwrap(),
             "exposed-clean-sum"
+        );
+        // Recovery re-entered reserve/observe/finish: no row was added twice or replaced.
+        let recovered = ledger.observations(context_id).unwrap();
+        assert_eq!(recovered.len(), 14, "{point} rows after recovery");
+        assert_eq!(
+            recovered[..after.rows],
+            rows[..],
+            "{point} rows kept unchanged"
         );
         assert_eq!(ledger.outbox().unwrap()[0].state, "published");
         let publication: Publication = serde_json::from_slice(
             &std::fs::read(publication_path(&published, release_id)).unwrap(),
         )
         .unwrap();
-        assert_eq!(publication.released, released);
-        publication
-            .certificate
-            .verify(kit.context.authority)
-            .unwrap();
+        assert_eq!(publication, Publication::of(&released).unwrap());
+        let record = ledger.release_for(context_id).unwrap().unwrap();
+        record.certificate.verify(kit.context.authority).unwrap();
+        record.certificate.matches(&kit.context, &released).unwrap();
         ledger.verify_events().unwrap();
         let kinds: Vec<_> = ledger
             .events(Some(context_id))
@@ -324,6 +349,7 @@ mod tests {
                 outbox: "none",
                 file: false,
                 observation: "possibly-exposed-clean-sum",
+                rows: 9,
             },
         );
     }
@@ -337,6 +363,7 @@ mod tests {
                 outbox: "none",
                 file: false,
                 observation: "exposed-clean-sum",
+                rows: 11,
             },
         );
     }
@@ -350,6 +377,7 @@ mod tests {
                 outbox: "none",
                 file: false,
                 observation: "exposed-clean-sum",
+                rows: 11,
             },
         );
     }
@@ -363,6 +391,7 @@ mod tests {
                 outbox: "pending",
                 file: false,
                 observation: "exposed-clean-sum",
+                rows: 14,
             },
         );
     }
@@ -376,6 +405,7 @@ mod tests {
                 outbox: "pending",
                 file: true,
                 observation: "exposed-clean-sum",
+                rows: 14,
             },
         );
     }
@@ -389,8 +419,94 @@ mod tests {
                 outbox: "published",
                 file: true,
                 observation: "exposed-clean-sum",
+                rows: 14,
             },
         );
+    }
+
+    /// DEC-9 (#234): the published file carries the model, release id and roots only.
+    #[test]
+    fn publication_file_omits_weighted_sum() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let hello =
+            crate::api::Hello::new(&kit.manifest, "operator", "start", &kit.operator).unwrap();
+        crate::api::start(&mut ledger, &kit.manifest, &hello).unwrap();
+        let released = kit.finish_registered(&mut ledger);
+        let dir = kit.dir().join("published");
+        assert_eq!(
+            publish_pending(&mut ledger, &dir).unwrap(),
+            vec![released.release_id]
+        );
+        let bytes = std::fs::read(publication_path(&dir, released.release_id)).unwrap();
+        let text = std::str::from_utf8(&bytes).unwrap();
+        let certificate = ledger
+            .release_for(released.context)
+            .unwrap()
+            .unwrap()
+            .certificate;
+        for word in [
+            "weighted_sum",
+            "denominator",
+            "certificate",
+            "signature",
+            "share",
+            "envelope",
+            "witness",
+        ] {
+            assert!(!text.contains(word), "{word} in {text}");
+        }
+        assert!(!text.contains(&hex(&certificate.id().unwrap())), "{text}");
+        let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(
+            value,
+            serde_json::json!({
+                "version": fzkml_core::aggregation::PUBLICATION_VERSION,
+                "release_id": hex(&released.release_id),
+                "model_id": released.child.model_id,
+                "model": released.model,
+                "roots": {
+                    "context": hex(&released.context),
+                    "accepted_root": hex(&released.accepted_root),
+                    "parent_state": hex(&released.parent),
+                    "child_state": hex(&released.child.id().unwrap()),
+                },
+            })
+        );
+        assert_ne!(released.weighted_sum, released.model);
+        // The file has exactly the fields `run-api-v1.json#/$defs/publication` requires.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let schema: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join("specs/run/run-api-v1.json")).unwrap())
+                .unwrap();
+        let def = &schema["$defs"]["publication"];
+        let names = |v: &serde_json::Value| {
+            let mut k: Vec<String> = v.as_object().unwrap().keys().cloned().collect();
+            k.sort();
+            k
+        };
+        let required = |v: &serde_json::Value| {
+            let mut k: Vec<String> = v["required"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|x| x.as_str().unwrap().to_string())
+                .collect();
+            k.sort();
+            k
+        };
+        assert_eq!(names(&value), required(def));
+        assert_eq!(
+            names(&value["roots"]),
+            required(&def["properties"]["roots"])
+        );
+        assert_eq!(
+            def["properties"]["version"]["const"],
+            fzkml_core::aggregation::PUBLICATION_VERSION
+        );
+        // The outbox row holds the same public bytes; republishing is byte-identical.
+        assert_eq!(ledger.outbox().unwrap()[0].payload, bytes);
+        assert_eq!(ledger.outbox().unwrap()[0].state, "published");
     }
 
     #[test]
