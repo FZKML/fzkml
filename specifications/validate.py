@@ -317,6 +317,46 @@ def check_attestation(root: Path, item: Json) -> None:
     require(item["kind"] == "experiment" or replication is None, "replication kind mismatch")
 
 
+def relation_identifier(text: str) -> str:
+    """Rust `hash("protected-relation-v1", &text)`: domain, NUL, serde_json string."""
+    encoded = json.dumps(text, ensure_ascii=False, separators=(",", ":")).encode()
+    return hashlib.sha256(b"protected-relation-v1\0" + encoded).hexdigest()
+
+
+def check_pilot_profile(root: Path, profile: Json, pilot: Json) -> None:
+    """OS-01: the registry pins the pilot file, and both relation digests name one file."""
+    path = local_file(root, pilot["path"])
+    require(digest(path) == pilot["sha256"], "pilot profile digest drift: " + pilot["path"])
+    local_file(root, pilot["decision_record"])
+    data = json.loads(path.read_text())
+    relation = data["relation"]
+    require(
+        data["profile_label"] == pilot["label"] and data["registry_profile"] == profile["id"],
+        "pilot profile registry mismatch",
+    )
+    relation_path = local_file(root, relation["relation_file"])
+    implementation = profile.get("implementation", {})
+    require(
+        relation["relation_file"] == implementation.get("path")
+        and relation["relation_file_sha256"]
+        == implementation.get("sha256")
+        == digest(relation_path),
+        "pilot relation file pin mismatch",
+    )
+    require(
+        relation["relation_id"] == relation_identifier(relation_path.read_text()),
+        "pilot relation identifier mismatch",
+    )
+    roles = data["roles"]
+    require(
+        (roles["training_clients"], roles["aggregation_recipients"], roles["release_threshold"])
+        == (3, 3, 2)
+        and data["privacy"]["DP"] == "unsupported"
+        and profile["capabilities"]["DP"] == "unsupported",
+        "pilot profile trust model mismatch",
+    )
+
+
 def validate(root: Path = ROOT) -> Json:
     root = root.resolve()
     registry = read(root, "claims/registry.json")
@@ -348,12 +388,16 @@ def validate(root: Path = ROOT) -> Json:
         "protocol identity mismatch",
     )
     local_file(root, protocol["normative_document"])
+    pilot_count = 0
     for profile in protocol["profiles"]:
         require(
             profile["relation_id"] in relations
             and profile["specification"] == relations[profile["relation_id"]]["path"],
             "profile relation mismatch",
         )
+        for pilot in profile.get("pilot_profiles", []):
+            check_pilot_profile(root, profile, pilot)
+            pilot_count += 1
     for eid, item in attestations.items():
         canonical = evidence[eid]
         require(
@@ -520,6 +564,7 @@ def validate(root: Path = ROOT) -> Json:
         "pending_equations": 417 - manuscript["native_equations"]["inspected_count"],
         "declared_formal_artifacts": formal_count,
         "declared_independent_reviews": reviewed_count,
+        "pilot_profiles": pilot_count,
         "trust": "Metadata checked; external receipts/reviews require trusted verification.",
     }
 

@@ -235,6 +235,40 @@ class SpecificationRegistryTests(unittest.TestCase):
         self.save("claims/registry.json", d)
         self.invalid("schema validation failed")
 
+    def test_registry_rejects_profile_file_digest_drift(self) -> None:
+        path = self.root / "specs/profiles/pilot-a1.json"
+        text = path.read_text().replace('"release_threshold": 2', '"release_threshold": 3')
+        path.write_text(text)
+        self.invalid("pilot profile digest drift")
+
+    def _repin_profile(self, data: Any) -> None:
+        text = json.dumps(data, indent=2) + "\n"
+        (self.root / "specs/profiles/pilot-a1.json").write_text(text)
+        protocol = self.read("specifications/protocol-v1.json")
+        for profile in protocol["profiles"]:
+            for pilot in profile.get("pilot_profiles", []):
+                pilot["sha256"] = hashlib.sha256(text.encode()).hexdigest()
+        self.save("specifications/protocol-v1.json", protocol)
+        trace = self.read("claims/traceability-v1.json")
+        trace["protocol"]["sha256"] = hashlib.sha256(
+            (self.root / "specifications/protocol-v1.json").read_bytes()
+        ).hexdigest()
+        self.save("claims/traceability-v1.json", trace)
+
+    def test_registry_rejects_pilot_relation_identifier_drift(self) -> None:
+        data = self.read("specs/profiles/pilot-a1.json")
+        self._repin_profile(data)
+        validate(self.root)
+        data["relation"]["relation_id"] = "0" * 64
+        self._repin_profile(data)
+        self.invalid("pilot relation identifier mismatch")
+
+    def test_registry_rejects_pilot_four_clients(self) -> None:
+        data = self.read("specs/profiles/pilot-a1.json")
+        data["roles"]["training_clients"] = 4
+        self._repin_profile(data)
+        self.invalid("pilot profile trust model mismatch")
+
 
 if __name__ == "__main__":
     unittest.main()
