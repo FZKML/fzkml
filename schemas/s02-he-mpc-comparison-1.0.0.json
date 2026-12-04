@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/s02-he-mpc-comparison-1.0.0.json",
+  "type": "object",
+  "required": [
+    "version",
+    "issue",
+    "status",
+    "source_commit",
+    "source_dirty",
+    "digests",
+    "workload",
+    "compatibility",
+    "attestation",
+    "he",
+    "mpc",
+    "failures"
+  ],
+  "properties": {
+    "version": {
+      "const": "s02-he-mpc-comparison-1.0.0"
+    },
+    "issue": {
+      "const": "FZK-R044"
+    },
+    "status": {
+      "enum": [
+        "running",
+        "completed",
+        "unsupported",
+        "failed"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "source_dirty": {
+      "type": "boolean"
+    },
+    "workload": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "const": 3
+        },
+        "b": {
+          "const": 11
+        },
+        "output": {
+          "const": 33
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "output"
+      ]
+    },
+    "compatibility": {
+      "type": "object",
+      "properties": {
+        "same_security_or_privacy_guarantee": {
+          "const": false
+        }
+      },
+      "required": [
+        "same_security_or_privacy_guarantee"
+      ]
+    },
+    "attestation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "not-run"
+        },
+        "setup_seconds": {
+          "type": "null"
+        },
+        "computation_seconds": {
+          "type": "null"
+        },
+        "communication_seconds": {
+          "type": "null"
+        },
+        "output_recovery_seconds": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "status",
+        "setup_seconds",
+        "computation_seconds",
+        "communication_seconds",
+        "output_recovery_seconds"
+      ]
+    },
+    "he": {
+      "type": "array",
+      "maxItems": 3
+    },
+    "mpc": {
+      "type": "array",
+      "maxItems": 3
+    },
+    "failures": {
+      "type": "array"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "he": {
+            "minItems": 1
+          },
+          "mpc": {
+            "minItems": 1
+          },
+          "failures": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}
