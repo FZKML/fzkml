@@ -1,0 +1,239 @@
+{
+  "version": "1.0.0",
+  "purpose": "Run-level rejection codes requested from S01 for specs/rejection-codes-v1.json (OS-02 (#191) is its single editor). Delete each entry once it appears in the registry; the test api::tests::every_code_in_run_schema_is_in_rejection_registry accepts either file.",
+  "requested_by": "S03 (OS-10 #198, OS-11 #199, OS-12 #200, OS-15 #203)",
+  "codes": [
+    {
+      "code": "authentication-failed",
+      "meaning": "Signature does not verify (existing aggregation code)."
+    },
+    {
+      "code": "checkpoint-signature",
+      "meaning": "Checkpoint signature or authority does not verify (OS-15)."
+    },
+    {
+      "code": "enrollment-expired",
+      "meaning": "Enrollment outside its wall-clock validity at the authority."
+    },
+    {
+      "code": "enrollment-out-of-scope",
+      "meaning": "Enrollment names another session, role or key."
+    },
+    {
+      "code": "forbidden-log-field",
+      "meaning": "A log line carries a field outside the allowlist (OS-15)."
+    },
+    {
+      "code": "frame-encoding",
+      "meaning": "Frame is not a known message."
+    },
+    {
+      "code": "hello-required",
+      "meaning": "First frame on a connection was not a valid hello."
+    },
+    {
+      "code": "hello-version",
+      "meaning": "Hello version or operation is unknown."
+    },
+    {
+      "code": "immutable-release-decision",
+      "meaning": "Cancel after release (existing aggregation code)."
+    },
+    {
+      "code": "key-epoch-mismatch",
+      "meaning": "Hello key_epoch differs from the manifest (OS-03 name)."
+    },
+    {
+      "code": "manifest-context-mismatch",
+      "meaning": "Manifest session or proof_key differs from the embedded context."
+    },
+    {
+      "code": "manifest-encoding",
+      "meaning": "Manifest is not valid canonical JSON or exceeds 65,536 bytes."
+    },
+    {
+      "code": "manifest-version",
+      "meaning": "Manifest version is not fzkml-run-manifest-v1."
+    },
+    {
+      "code": "missing-release",
+      "meaning": "Ledger lacks a release named by the checkpoint (OS-15)."
+    },
+    {
+      "code": "operator-role-key-reuse",
+      "meaning": "An operator or coordinator key equals a recipient, issuer or authority key."
+    },
+    {
+      "code": "oversized-frame",
+      "meaning": "Frame longer than 65,536 bytes."
+    },
+    {
+      "code": "packet-frame-at-coordinator",
+      "meaning": "A client-to-recipient packet frame reached the coordinator endpoint."
+    },
+    {
+      "code": "packet-frame-encoding",
+      "meaning": "Packet frame has the wrong length or magic (OS-28 stand-in)."
+    },
+    {
+      "code": "private-payload-routing",
+      "meaning": "Packet frame addressed to another recipient, context or contribution."
+    },
+    {
+      "code": "profile-mismatch",
+      "meaning": "Hello profile differs from the manifest."
+    },
+    {
+      "code": "publication-conflict",
+      "meaning": "An outbox publication file exists with different bytes (OS-12)."
+    },
+    {
+      "code": "relation-mismatch",
+      "meaning": "relation_id differs from the implemented relation."
+    },
+    {
+      "code": "retired-issuer",
+      "meaning": "Issuer key was retired by manifest (OS-17)."
+    },
+    {
+      "code": "role-key-reuse",
+      "meaning": "Client credential key equals a recipient, issuer or authority key (OS-01 credential-time rule)."
+    },
+    {
+      "code": "role-unavailable",
+      "meaning": "A role process did not answer on its socket."
+    },
+    {
+      "code": "run-mismatch",
+      "meaning": "Hello run_id differs from the manifest's run id."
+    },
+    {
+      "code": "run-session-equivocation",
+      "meaning": "The run session already belongs to a different manifest."
+    },
+    {
+      "code": "stale-ledger",
+      "meaning": "Ledger is older than the latest signed checkpoint; refused for writing (OS-15)."
+    },
+    {
+      "code": "stale-writer-fenced",
+      "meaning": "A newer writer opened the ledger; this handle may not write (OS-12)."
+    },
+    {
+      "code": "unauthorized-operator",
+      "meaning": "Request not signed by a key in the manifest operator list."
+    },
+    {
+      "code": "unauthorized-reader",
+      "meaning": "Status requested by a key that is neither an operator nor the client owning the submission."
+    },
+    {
+      "code": "unknown-ledger-schema",
+      "meaning": "Ledger schema is neither fzkml-ledger-v1 nor fzkml-ledger-v2 (OS-12)."
+    },
+    {
+      "code": "unknown-proof-key",
+      "meaning": "Hello proof_key is not the manifest's (OS-03 name)."
+    },
+    {
+      "code": "unknown-role",
+      "meaning": "Hello names a role outside the pilot-a1 roles."
+    },
+    {
+      "code": "unknown-role-key",
+      "meaning": "Hello key is not the manifest key for that role."
+    },
+    {
+      "code": "unknown-round",
+      "meaning": "No round for this context in the ledger."
+    },
+    {
+      "code": "unknown-run",
+      "meaning": "No run with this run id in the ledger."
+    },
+    {
+      "code": "unsupported-profile",
+      "meaning": "Manifest or context fails the pilot-a1 profile check (OS-01)."
+    },
+    {
+      "code": "untrusted-issuer",
+      "meaning": "Enrollment or receipt issuer is not the manifest issuer."
+    },
+    {
+      "code": "receipt-encoding",
+      "meaning": "Receipt does not decode or lacks a required field (certificate fields included)."
+    },
+    {
+      "code": "trust-anchor-encoding",
+      "meaning": "anchors.json does not decode."
+    },
+    {
+      "code": "release-certificate-mismatch",
+      "meaning": "Released result differs from the authority-signed certificate (existing aggregation code)."
+    },
+    {
+      "code": "accepted-set-incomplete",
+      "meaning": "Receipt accepted set does not match the permit and certificate root (existing aggregation code)."
+    },
+    {
+      "code": "aggregate-conservation",
+      "meaning": "Threshold shares do not reconstruct the released weighted sum (existing aggregation code)."
+    },
+    {
+      "code": "committed-payload-unavailable",
+      "meaning": "A recipient lacks a packet it acknowledged (restart without a durable store) (existing aggregation code)."
+    },
+    {
+      "code": "unexpected-frame",
+      "meaning": "A frame type the role does not accept from this peer."
+    },
+    {
+      "code": "role-spawn",
+      "meaning": "The operator could not start a role process."
+    },
+    {
+      "code": "role-timeout",
+      "meaning": "A role process did not finish within the operator's bound."
+    },
+    {
+      "code": "verifier-spawn",
+      "meaning": "The verifier process could not be started."
+    },
+    {
+      "code": "output-not-empty",
+      "meaning": "Demo output directory exists and is not empty."
+    },
+    {
+      "code": "unknown-mutation",
+      "meaning": "Demo self-check: unknown receipt mutation name."
+    },
+    {
+      "code": "client-failed",
+      "meaning": "Demo self-check: a valid client was refused."
+    },
+    {
+      "code": "coordinator-failed",
+      "meaning": "Demo self-check: the coordinator did not release."
+    },
+    {
+      "code": "receipt-rejected",
+      "meaning": "Demo self-check: the verifier rejected the genuine receipt."
+    },
+    {
+      "code": "mutation-accepted",
+      "meaning": "Demo self-check: the verifier accepted a mutated receipt."
+    },
+    {
+      "code": "refused-client-not-visible",
+      "meaning": "Demo self-check: the refused client is not reported rejected in status."
+    },
+    {
+      "code": "synthetic-reference-mismatch",
+      "meaning": "Demo self-check: released model differs from the synthetic reference 36/4 -> 9."
+    },
+    {
+      "code": "variant-b-disclosed",
+      "meaning": "Demo self-check: variant B disclosed or released."
+    }
+  ]
+}

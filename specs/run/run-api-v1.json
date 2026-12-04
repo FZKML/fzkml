@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/specs/run/run-api-v1.json",
+  "title": "FZKML run API v1 (pilot-a1)",
+  "description": "Signed manifest, signed hello and the operations start, status, cancel, resume for one pilot-a1 run (OS-10, #198). Identifiers are 32-byte arrays in protocol messages and lowercase hex in status documents. Profile, relation and key epoch are bound by the authority-signed manifest, not by the proof, until OS-27 (#215). Rejection codes are defined by reference to the single registry.",
+  "version": "1.0.0",
+  "rejection_registry": "specs/rejection-codes-v1.json",
+  "operations": {
+    "start": {
+      "request": "#/$defs/hello (role operator, operation start) plus #/$defs/manifest",
+      "effect": "Registers the run and opens its round in one ledger transaction; identical manifest is a no-op returning the same run_id.",
+      "events": [
+        "round-opened",
+        "run-started"
+      ]
+    },
+    "status": {
+      "request": "#/$defs/hello (operation status; role operator, or role client with its own credential)",
+      "effect": "Read-only; opens the ledger read-only.",
+      "events": []
+    },
+    "cancel": {
+      "request": "#/$defs/hello (role operator, operation cancel)",
+      "effect": "Aborts the round; refused with immutable-release-decision after release.",
+      "events": [
+        "round-aborted"
+      ]
+    },
+    "resume": {
+      "request": "#/$defs/hello (role operator, operation resume)",
+      "effect": "Publishes a committed but unpublished release (OS-12 outbox); otherwise no state change and no event.",
+      "events": [
+        "release-published"
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "minItems": 32,
+      "maxItems": 32
+    },
+    "hex_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profile",
+        "registry_profile",
+        "relation_id",
+        "proof_key",
+        "key_epoch",
+        "session",
+        "context",
+        "operators",
+        "coordinator",
+        "enrollment_validity_seconds",
+        "signature"
+      ],
+      "properties": {
+        "version": {
+          "const": "fzkml-run-manifest-v1"
+        },
+        "profile": {
+          "const": "pilot-a1"
+        },
+        "registry_profile": {
+          "const": "protected-aggregation-v1-candidate"
+        },
+        "relation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "proof_key": {
+          "$ref": "#/$defs/id"
+        },
+        "key_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "session": {
+          "$ref": "#/$defs/id"
+        },
+        "context": {
+          "type": "object",
+          "description": "aggregation Context v1 (specs/aggregation-v1.json); unchanged here"
+        },
+        "operators": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "coordinator": {
+          "$ref": "#/$defs/id"
+        },
+        "enrollment_validity_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Manifest value; no default proposed (OS-11)."
+        },
+        "retired_issuers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "signature": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 64,
+          "maxItems": 64,
+          "description": "Ed25519 by context.authority over SHA-256('run-manifest-v1' 0x00 JSON(manifest with empty signature))."
+        }
+      },
+      "run_id": "SHA-256('run-id-v1' 0x00 JSON(manifest body digest))"
+    },
+    "hello": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profile",
+        "relation_id",
+        "proof_key",
+        "key_epoch",
+        "run_id",
+        "role",
+        "key",
+        "operation",
+        "signature"
+      ],
+      "properties": {
+        "version": {
+          "const": "fzkml-hello-v1"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "relation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "proof_key": {
+          "$ref": "#/$defs/id"
+        },
+        "key_epoch": {
+          "type": "integer"
+        },
+        "run_id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "authority",
+            "coordinator",
+            "recipient-1",
+            "recipient-2",
+            "recipient-3",
+            "client",
+            "operator",
+            "verifier"
+          ]
+        },
+        "key": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "enum": [
+            "hello",
+            "start",
+            "status",
+            "cancel",
+            "resume"
+          ]
+        },
+        "signature": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "check_order": [
+        "hello-version",
+        "profile-mismatch",
+        "relation-mismatch",
+        "unknown-proof-key",
+        "key-epoch-mismatch",
+        "run-mismatch",
+        "unknown-role-key",
+        "unauthorized-operator",
+        "authentication-failed"
+      ]
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "run_id",
+        "profile",
+        "view",
+        "phase",
+        "submissions",
+        "release",
+        "outbox",
+        "disclosure_class",
+        "retry_safe",
+        "terminal",
+        "next_action",
+        "evidence_scope",
+        "export",
+        "event_head"
+      ],
+      "properties": {
+        "version": {
+          "const": "fzkml-run-status-v1"
+        },
+        "run_id": {
+          "$ref": "#/$defs/hex_id"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "view": {
+          "enum": [
+            "operator",
+            "client"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "open",
+            "frozen",
+            "observing",
+            "released",
+            "aborted"
+          ]
+        },
+        "submissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "serial",
+              "state",
+              "code",
+              "explanation"
+            ],
+            "properties": {
+              "serial": {
+                "$ref": "#/$defs/hex_id"
+              },
+              "state": {
+                "enum": [
+                  "pending",
+                  "accepted",
+                  "rejected"
+                ]
+              },
+              "code": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rejection_code"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "explanation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "release": {
+          "description": "null ('none') until OS-12's release table holds a row for this run.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "release_id",
+                "certificate_id",
+                "model",
+                "weighted_sum",
+                "denominator"
+              ]
+            }
+          ]
+        },
+        "outbox": {
+          "enum": [
+            "none",
+            "pending",
+            "published"
+          ]
+        },
+        "disclosure_class": {
+          "enum": [
+            "none",
+            "possibly-exposed-clean-sum",
+            "exposed-clean-sum"
+          ]
+        },
+        "retry_safe": {
+          "type": "boolean"
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "next_action": {
+          "type": "string"
+        },
+        "evidence_scope": {
+          "type": "string"
+        },
+        "export": {
+          "description": "Whether OS-24 (#212) recorded an export for the release; approval is not shown. 'none' until OS-24 exists.",
+          "type": "string"
+        },
+        "event_head": {
+          "$ref": "#/$defs/hex_id"
+        }
+      }
+    },
+    "rejection_code": {
+      "description": "Run-level codes. Each must be in specs/rejection-codes-v1.json (S01's single registry); until S01 adds them they are listed in specs/run/rejection-codes-request-v1.json.",
+      "enum": [
+        "authentication-failed",
+        "checkpoint-signature",
+        "enrollment-expired",
+        "enrollment-out-of-scope",
+        "forbidden-log-field",
+        "frame-encoding",
+        "hello-required",
+        "hello-version",
+        "immutable-release-decision",
+        "key-epoch-mismatch",
+        "manifest-context-mismatch",
+        "manifest-encoding",
+        "manifest-version",
+        "missing-release",
+        "operator-role-key-reuse",
+        "oversized-frame",
+        "packet-frame-at-coordinator",
+        "packet-frame-encoding",
+        "private-payload-routing",
+        "profile-mismatch",
+        "publication-conflict",
+        "relation-mismatch",
+        "retired-issuer",
+        "role-key-reuse",
+        "role-unavailable",
+        "run-mismatch",
+        "run-session-equivocation",
+        "stale-ledger",
+        "stale-writer-fenced",
+        "unauthorized-operator",
+        "unauthorized-reader",
+        "unknown-ledger-schema",
+        "unknown-proof-key",
+        "unknown-role",
+        "unknown-role-key",
+        "unknown-round",
+        "unknown-run",
+        "unsupported-profile",
+        "untrusted-issuer"
+      ]
+    }
+  }
+}

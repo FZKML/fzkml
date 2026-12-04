@@ -339,7 +339,9 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(rows["proof-verification:client-c"]["status"], "missing")
         self.assertEqual(rows["receipt-verification"]["status"], "unsupported")
         self.assertEqual(rows["receipt-verification"]["tool"], "fzkml-verify receipt")
-        for name in ["receipt-schema", "observer-table", "release-certificate"]:
+        # The receipt schema exists (OS-13 #201) but is not consumed yet: unsupported.
+        self.assertEqual(rows["receipt-schema"]["status"], "unsupported")
+        for name in ["observer-table", "release-certificate"]:
             self.assertEqual(rows[name]["status"], "missing")
         self.assertEqual(export.verify(self.out)["verdict"], "accepted")
         # Dropping a failed row, or upgrading the receipt check to passed, is rejected.

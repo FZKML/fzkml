@@ -45,7 +45,7 @@ class DataPolicyTests(unittest.TestCase):
         value = dp.policy_digest(self.policy)
         self.assertRegex(value, r"^[0-9a-f]{64}$")
         self.assertEqual(value, dp.policy_digest(copy.deepcopy(self.policy)))
-        self.assertEqual(dp.read_json(dp.HISTORY_PATH)["versions"]["0.1.0"], value)
+        self.assertEqual(dp.read_json(dp.HISTORY_PATH)["versions"][self.policy["version"]], value)
         self.assertEqual(dp.check_history(self.policy, dp.read_json(dp.HISTORY_PATH)), "pinned")
         broken = copy.deepcopy(self.policy)
         broken["artifacts"][0]["retention_class"] = "forever"
@@ -117,7 +117,7 @@ class DataPolicyTests(unittest.TestCase):
         self.assertCode("consent-policy-version", dp.check_history, changed, history)
         changed["version"] = "0.0.9"
         self.assertCode("consent-policy-version", dp.check_history, changed, history)
-        changed["version"] = "0.2.0"
+        changed["version"] = "0.3.0"
         self.assertEqual(dp.check_history(changed, history), "new-version")
         self.assertNotEqual(dp.policy_digest(changed), dp.policy_digest(self.policy))
 
