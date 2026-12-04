@@ -52,8 +52,8 @@
     "unsupported"
   ],
   "limitations": [
-    "No human approval exists for this proposal; DEC-9 (release audience and receipt contents) and DEC-10 (an approver who is not the producer's author) are open.",
-    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots under the DEC-9 default, plus role identifiers) and is only as correct as the observer table, which is not on main yet.",
+    "No human approval exists for this proposal: DEC-10 (an approver who is not the producer's author) is open. DEC-9 was decided on 2026-12-04 at the default this policy encodes: published accepted-round evidence carries the model, release_id and roots only; accepted envelopes, aggregate shares and the weighted sum never leave the coordinator view.",
+    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots as decided under DEC-9, plus role identifiers) and is only as correct as the observer table, which is not on main yet.",
     "A publication policy is a publication control. It is not a privacy analysis.",
     "Approval of the fixture policy s04-public-synthetic-v1 does not carry over: each approval signs one policy digest."
   ],
