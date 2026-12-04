@@ -10,7 +10,7 @@ claim. Issue: OS-08 (#196). Parents: #25, #101.
 
 | Item | File |
 | --- | --- |
-| Consent-policy document (machine-readable, versioned) | `specs/policy/consent-policy-pilot-a1-0.1.0.json` |
+| Consent-policy document (machine-readable, versioned) | `specs/policy/consent-policy-pilot-a1-0.2.0.json` (current; 0.1.0 kept) |
 | Its schema | `schemas/consent-policy-1.0.0.json` |
 | Version → digest pins | `specs/policy/consent-policy-history.json` |
 | Digest, inventory and deletion code | `python/fzkml_math/data_policy.py` |
@@ -22,7 +22,11 @@ The `consent_policy_digest` that OS-05 (#193) binds into a round is
 `data_lineage.digest("consent-policy", document)`: SHA-256 over
 `FZK-S02-DATA-01\0consent-policy\0` and the canonical JSON of the whole document
 (sorted keys, no whitespace). Version 0.1.0 pins to
-`e259a477787151d51b78e06afedadadb11020637713830c1a76ca5a8e92c6121`.
+`e259a477787151d51b78e06afedadadb11020637713830c1a76ca5a8e92c6121`. Version 0.2.0
+pins to `89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7`; it adds
+the `fzkml-ledger-v2` tables (`runs`, `events`, `rejections`, `releases`, `outbox`,
+`rotations`, OS-10/OS-12/OS-17) as receipt evidence and names the durable
+recipient store (OS-14).
 
 ## Versioning rule
 
@@ -51,7 +55,7 @@ Periods for every class: `PLACEHOLDER-DEC-9`.
 | --- | --- | --- | --- | --- |
 | `client-source-partition` | training client | client file | synthetic raw rows and partition digest | source-deletable |
 | `client-snapshot-opening` | training client | client file | selected rows, manifest, commitment salt | source-deletable |
-| `recipient-private-packet` | recipient | `Recipient.stored` (in memory today; durable in OS-14) | Shamir share and blinding per contribution | terminal-deletable |
+| `recipient-private-packet` | recipient | `Recipient.stored`, or the durable recipient store (OS-14) | Shamir share and blinding per contribution | terminal-deletable |
 | `ledger-meta` | authority | SQLite `meta` | authority/issuer/genesis binding, head state | receipt-evidence |
 | `ledger-rounds` | authority | SQLite `rounds` | context, phase, accepted root, permit, result | receipt-evidence |
 | `ledger-accepted` | authority | SQLite `accepted` | public contributions and availability receipts | receipt-evidence |
@@ -60,6 +64,12 @@ Periods for every class: `PLACEHOLDER-DEC-9`.
 | `ledger-attempts` | authority | SQLite `attempts` | reservation/release attempt IDs | receipt-evidence |
 | `ledger-session-slots` | authority | SQLite `session_slots` | session sequence → round | receipt-evidence |
 | `ledger-disclosure-slots` | authority | SQLite `disclosure_slots` | parent → disclosed round | receipt-evidence |
+| `ledger-runs` | authority | SQLite `runs` | run id, session, context, signed manifest, binding | receipt-evidence |
+| `ledger-events` | authority | SQLite `events` | hash-chained run events | receipt-evidence |
+| `ledger-rejections` | authority | SQLite `rejections` | refusal code per round and serial | receipt-evidence |
+| `ledger-releases` | authority | SQLite `releases` | signed release certificate and shares used | receipt-evidence |
+| `ledger-outbox` | authority | SQLite `outbox` | publication payload and state | receipt-evidence |
+| `ledger-rotations` | authority | SQLite `rotations` | authority rotation records and hand-over certificates | receipt-evidence |
 | `observer-journal` | observer accountant | `ReferenceAccountant` journal | hash-chained declared observations | observation-permanent |
 | `verifying-key` | setup party | key directory (OS-03) | verifying key and registry entry | receipt-evidence |
 | `run-report` | operator | report file | timings, byte counts, public IDs | operational-deletable |
@@ -99,7 +109,8 @@ PYTHONPATH=.:src uv run --locked python -m unittest tests.test_data_policy -v
   deletion, which is necessary but not sufficient for receipt re-verification.
 * The synthetic ledger mirrors the `durable.rs` tables with synthetic rows; the exercise
   is not run against a ledger written by the Rust demo.
-* Recipient payloads are in memory today; durable recipient storage is OS-14 (#202).
+* Recipient payloads are in memory unless the durable recipient store (OS-14, #202) is
+  enabled; the synthetic exercise uses files, not that store.
 * Published exports and their tombstones are OS-24 (#212).
 
 ## Limitations

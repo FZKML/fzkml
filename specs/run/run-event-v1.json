@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/specs/run/run-event-v1.json",
+  "title": "FZKML run event v1",
+  "version": "1.0.0",
+  "description": "One hash-chained event per ledger state change, written in the same SQLite transaction as the change (table events in crates/fzkml-core/src/aggregation/durable.rs). The chain detects edits within one file, not replacement of the whole file. Event fields are provisional until S02 defines them; the four content fields are kind, context, subject, previous.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sequence",
+    "kind",
+    "context",
+    "subject",
+    "previous",
+    "hash"
+  ],
+  "properties": {
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based, gap-free within the ledger file."
+    },
+    "kind": {
+      "enum": [
+        "run-started",
+        "round-opened",
+        "submission-accepted",
+        "submission-rejected",
+        "credential-revoked",
+        "round-frozen",
+        "disclosure-reserved",
+        "clean-sum-observed",
+        "round-released",
+        "release-published",
+        "round-aborted",
+        "authority-rotated"
+      ]
+    },
+    "context": {
+      "$ref": "run-api-v1.json#/$defs/id",
+      "description": "Aggregation context id; all-zero for ledger-wide events (revocation, rotation)."
+    },
+    "subject": {
+      "$ref": "run-api-v1.json#/$defs/id",
+      "description": "run-started: run_id; round-opened: session; submission-*: credential serial; round-frozen: accepted root; disclosure-reserved, clean-sum-observed, round-released, release-published: release_id; round-aborted: attempt id; credential-revoked: serial; authority-rotated: rotation record id."
+    },
+    "previous": {
+      "$ref": "run-api-v1.json#/$defs/id",
+      "description": "hash of the previous event; all-zero for sequence 1."
+    },
+    "hash": {
+      "$ref": "run-api-v1.json#/$defs/id",
+      "description": "SHA-256('run-event-v1' 0x00 JSON([sequence, kind, context, subject, previous]))."
+    }
+  },
+  "not_emitted": [
+    "status",
+    "resume with nothing pending",
+    "start of an identical manifest",
+    "exact redelivery of an accepted contribution",
+    "opening a writer (writer_epoch is fencing metadata, not run state)"
+  ]
+}

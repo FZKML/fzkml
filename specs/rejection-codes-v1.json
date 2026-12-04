@@ -614,6 +614,166 @@
       "code": "unclassified-observation",
       "scope": "release-identity",
       "description": "An observation row's (observer, kind) pair has no #57 class (OS-06)."
+    },
+    {
+      "code": "authority-rotation-chain",
+      "scope": "ledger",
+      "description": "An authority rotation record does not continue the chain from the trusted anchor (sequence, old key or previous record), in the ledger or in a receipt (OS-17)."
+    },
+    {
+      "code": "backup-create",
+      "scope": "ledger",
+      "description": "The ledger backup file could not be created as a new 0600 file (OS-15)."
+    },
+    {
+      "code": "backup-exists",
+      "scope": "ledger",
+      "description": "The ledger backup destination already exists; backups never overwrite (OS-15)."
+    },
+    {
+      "code": "duplicate-submission",
+      "scope": "contribution",
+      "description": "A different contribution body was already admitted for this credential serial; only an exact retry is acknowledged (OS-12 idempotent admission)."
+    },
+    {
+      "code": "entity-contribution-quota",
+      "scope": "contribution",
+      "description": "The credential's entity already contributed in this round."
+    },
+    {
+      "code": "event-chain-broken",
+      "scope": "ledger",
+      "description": "A ledger event's hash or link to the previous event does not verify (OS-10 hash-chained events)."
+    },
+    {
+      "code": "parent-already-released",
+      "scope": "release",
+      "description": "Another release already consumed this parent state; the finish transaction is refused (OS-12)."
+    },
+    {
+      "code": "release-certificate-mismatch",
+      "scope": "release",
+      "description": "The released result differs from the authority-signed release certificate (OS-12)."
+    },
+    {
+      "code": "release-certificate-scope",
+      "scope": "release",
+      "description": "Release certificate version, authority or release identifier does not match its context and accepted root (OS-12)."
+    },
+    {
+      "code": "rotation-record-scope",
+      "scope": "keys",
+      "description": "An authority rotation record has an unknown version or does not change the key (OS-17)."
+    },
+    {
+      "code": "rotation-with-active-round",
+      "scope": "keys",
+      "description": "Authority rotation is refused while a round is open, frozen or observing (OS-17)."
+    },
+    {
+      "code": "run-session-equivocation",
+      "scope": "ledger",
+      "description": "The run session is already registered under a different manifest (OS-10)."
+    },
+    {
+      "code": "stale-writer-fenced",
+      "scope": "ledger",
+      "description": "A newer writer opened the ledger; this handle may no longer write (OS-12 writer-epoch fencing)."
+    },
+    {
+      "code": "unknown-ledger-schema",
+      "scope": "ledger",
+      "description": "The ledger schema is neither fzkml-ledger-v1 nor fzkml-ledger-v2; the ledger is not opened (OS-12)."
+    },
+    {
+      "code": "unknown-round",
+      "scope": "ledger",
+      "description": "The ledger holds no round for this context."
+    },
+    {
+      "code": "hex-encoding",
+      "scope": "encoding",
+      "description": "A hex string has odd length, exceeds its bound or contains a non-hex digit."
+    },
+    {
+      "code": "receipt-version",
+      "scope": "release",
+      "description": "Receipt or trust-anchor version is not fzkml-receipt-v1 / fzkml-anchors-v1 (OS-13)."
+    },
+    {
+      "code": "release-certificate-binding",
+      "scope": "release",
+      "description": "Receipt certificate profile, relation or key epoch differs from the verifier's trust anchors (OS-13)."
+    },
+    {
+      "code": "release-certificate-missing",
+      "scope": "release",
+      "description": "The ledger has a committed result for the context but no release certificate; no receipt is exported (OS-13)."
+    },
+    {
+      "code": "release-not-committed",
+      "scope": "release",
+      "description": "The round has no committed release; no receipt is exported (OS-13)."
+    },
+    {
+      "code": "release-permit-missing",
+      "scope": "release",
+      "description": "The released round has no stored permit; no receipt is exported (OS-13)."
+    },
+    {
+      "code": "wrong-verifying-key",
+      "scope": "release",
+      "description": "The receipt's verifying key or context proof key is not the trusted proof key (OS-13)."
+    },
+    {
+      "code": "receipt-encoding",
+      "scope": "release",
+      "description": "A receipt does not decode or lacks a required field, certificate fields included (fzkml-verify receipt, OS-13)."
+    },
+    {
+      "code": "trust-anchor-encoding",
+      "scope": "release",
+      "description": "The trust anchors file does not decode (fzkml-verify receipt, OS-13)."
+    },
+    {
+      "code": "untrusted-issuer",
+      "scope": "credential",
+      "description": "Enrollment or receipt context issuer is not the trusted issuer, or the issuer is retired (OS-17)."
+    },
+    {
+      "code": "recipient-store-create",
+      "scope": "recipient",
+      "description": "The durable recipient store could not be created as a new 0600 file (OS-14)."
+    },
+    {
+      "code": "recipient-store-key",
+      "scope": "recipient",
+      "description": "The durable recipient store was written under a different recipient key or slot; it is not opened (OS-14)."
+    },
+    {
+      "code": "recipient-store-metadata",
+      "scope": "recipient",
+      "description": "The durable recipient store's file metadata could not be read (OS-14)."
+    },
+    {
+      "code": "recipient-store-operation",
+      "scope": "recipient",
+      "description": "A durable recipient store database operation failed (OS-14)."
+    },
+    {
+      "code": "recipient-store-path",
+      "scope": "recipient",
+      "description": "The durable recipient store path is not a regular file (OS-14)."
+    },
+    {
+      "code": "recipient-store-permissions",
+      "scope": "recipient",
+      "description": "The durable recipient store is group- or world-accessible or has extra hard links (OS-14)."
+    },
+    {
+      "code": "packet-frame-encoding",
+      "scope": "recipient",
+      "description": "A sealed packet frame has the wrong length or magic (unencrypted OS-28 stand-in frame)."
     }
   ]
 }

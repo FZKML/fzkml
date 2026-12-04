@@ -33,7 +33,7 @@ jobs:
       - run: ./scripts/validate-aggregation
       - run: ./scripts/build-public-report
       - run: ./scripts/reproduce --contract-only
-      - run: cat dist/report.md >> "$GITHUB_STEP_SUMMARY"
+      - run: PYTHONPATH=src uv run --locked python -m fzkml_ci.job_summary >> "$GITHUB_STEP_SUMMARY"
   proof:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

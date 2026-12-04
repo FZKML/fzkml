@@ -1,18 +1,21 @@
-//! One verifier binary (OS-02). Subcommand `contribution` here; `receipt` is added by
-//! OS-13 with a checking function supplied by S03. No second verifier binary exists.
+//! One verifier binary (OS-02). Subcommands `contribution` (OS-02) and `receipt`
+//! (OS-13 (#201), checking function `verify_receipt` from S03). No second verifier binary
+//! exists. The verifier shares the Rust core with the prover: a separate process, not a
+//! second implementation.
 //!
 //! fzkml-verify contribution --profile <pilot-a1.json> --keys <dir> --round <round.json>
 //!                           --envelope <envelope.json>
+//! fzkml-verify receipt <receipt.json> --trust <anchors.json>
 //!
 //! Exit convention (also used by OS-13 and OS-24):
 //!   0 accepted, `{"accepted":true,...}` on stdout;
 //!   3 rejected, `{"accepted":false,"code":...}` with a code from specs/rejection-codes-v1.json;
 //!   2 usage or input/output error, no verdict; any other status is a defect.
-use fzkml_core::aggregation::verify_envelope;
+use fzkml_core::aggregation::{Receipt, TrustAnchors, hex, verify_envelope, verify_receipt};
 use serde_json::json;
 use std::path::PathBuf;
 
-const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>";
+const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>";
 const LIMIT: u64 = 1 << 20;
 
 fn usage(reason: &str) -> ! {
@@ -31,10 +34,50 @@ fn read(path: &str) -> Vec<u8> {
     bytes
 }
 
+fn rejected(code: &str) -> ! {
+    println!("{}", json!({"accepted": false, "code": code}));
+    std::process::exit(3);
+}
+
+/// `receipt <receipt.json> --trust <anchors.json>` (OS-13 (#201), `specs/run/receipt-v1.json`).
+/// A receipt missing any field, certificate fields included, is `receipt-encoding`.
+fn receipt(args: &[String]) {
+    let [receipt, flag, anchors] = args else {
+        usage("unexpected-argument");
+    };
+    if flag != "--trust" {
+        usage("unexpected-argument");
+    }
+    let (receipt, anchors) = (read(receipt), read(anchors));
+    let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
+        rejected("trust-anchor-encoding");
+    };
+    let Ok(receipt) = serde_json::from_slice::<Receipt>(&receipt) else {
+        rejected("receipt-encoding");
+    };
+    match verify_receipt(&receipt, &anchors) {
+        Ok(release_id) => println!(
+            "{}",
+            json!({
+                "accepted": true,
+                "release_id": hex(&release_id),
+                "model": receipt.released.model,
+                "weighted_sum": receipt.released.weighted_sum,
+                "denominator": receipt.released.denominator,
+                "profile": receipt.certificate.profile,
+                "run_id": hex(&receipt.certificate.run_id),
+            })
+        ),
+        Err(error) => rejected(error.0),
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().map(String::as_str) != Some("contribution") {
-        usage("unknown-subcommand");
+    match args.first().map(String::as_str) {
+        Some("contribution") => {}
+        Some("receipt") => return receipt(&args[1..]),
+        _ => usage("unknown-subcommand"),
     }
     let mut options = std::collections::BTreeMap::new();
     let mut rest = args[1..].iter();
