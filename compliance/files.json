@@ -5759,6 +5759,15 @@
       ],
       "notice_files": []
     },
+    "scripts/measure_round_cost.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "scripts/models": {
       "license": "Apache-2.0",
       "origin": "original",
