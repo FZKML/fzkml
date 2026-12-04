@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/data-binding-1.0.0.json",
+  "title": "pilot-a1 public data binding",
+  "description": "Public digests a pilot-a1 round declares about its data: one salted (hiding) snapshot commitment per client, schema, preprocessing and consent-policy digests and the model state ID. Until Context/State v2 (OS-27) the binding travels in a wrapper beside the proved context ($defs/wrapper); that is a recorded deviation from specifications/protocol-v1.md. Digests bind representations, not truth, consent, completeness or rights.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_label",
+    "commitment_scheme",
+    "clients",
+    "schema_digest",
+    "preprocessing_digest",
+    "consent_policy_digest",
+    "model_state_id"
+  ],
+  "properties": {
+    "schema_version": { "const": "data-binding-1.0.0" },
+    "profile_id": { "const": "protected-aggregation-v1-candidate" },
+    "profile_label": { "const": "pilot-a1" },
+    "commitment_scheme": { "const": "sha256-salted-snapshot-v1" },
+    "clients": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "snapshot_commitment"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "snapshot_commitment": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "schema_digest": { "$ref": "#/$defs/digest" },
+    "preprocessing_digest": { "$ref": "#/$defs/digest" },
+    "consent_policy_digest": { "$ref": "#/$defs/digest" },
+    "model_state_id": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "wrapper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "context_id",
+        "state_id",
+        "proved_state_constants",
+        "binding",
+        "binding_digest",
+        "bound_context_id",
+        "deviation"
+      ],
+      "properties": {
+        "schema_version": { "const": "data-binding-wrapper-1.0.0" },
+        "context_id": { "$ref": "#/$defs/digest" },
+        "state_id": { "$ref": "#/$defs/digest" },
+        "proved_state_constants": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preprocessing", "initialization", "policy"],
+          "properties": {
+            "preprocessing": { "$ref": "#/$defs/digest" },
+            "initialization": { "$ref": "#/$defs/digest" },
+            "policy": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "binding": { "$ref": "#" },
+        "binding_digest": { "$ref": "#/$defs/digest" },
+        "bound_context_id": { "$ref": "#/$defs/digest" },
+        "deviation": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
