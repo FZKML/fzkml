@@ -23,6 +23,7 @@ from python.fzkml_math.distributions import (
     law,
     postprocess,
 )
+from python.fzkml_math.privacy_reference import ReleaseProfile
 
 
 class PrivacyMathTests(unittest.TestCase):
@@ -117,6 +118,12 @@ class UnsupportedSamplerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "uniform-source-contract"):
                 g._noise(bad)  # type: ignore[arg-type]
         self.assertIn(g._noise(lambda n: total - 1), range(g.modulus))
+        with self.assertRaisesRegex(ValueError, "folded-geometric profile required"):
+            ReleaseProfile(
+                ("synthetic:a", "synthetic:b", "synthetic:c", "synthetic:d"),
+                "add-remove-zero-slot",
+                object(),  # type: ignore[arg-type]
+            )
 
 
 if __name__ == "__main__":
