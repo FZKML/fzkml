@@ -41,3 +41,10 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_cl
 
 ./scripts/review-packet verify
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_review_packet.py -v
+
+# S02 reference port (#197).
+S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py"
+uv run --locked ruff check $S02_PORT
+uv run --locked ruff format --check $S02_PORT
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $S02_PORT
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s02_*.py' -v
