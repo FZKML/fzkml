@@ -736,6 +736,21 @@
       "description": "The trust anchors file does not decode (fzkml-verify receipt, OS-13)."
     },
     {
+      "code": "receipt-chain-order",
+      "scope": "release",
+      "description": "Receipt 2's round and child sequence do not directly follow receipt 1's (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
+      "code": "receipt-chain-parent",
+      "scope": "release",
+      "description": "Receipt 2's parent state is not receipt 1's released child (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
+      "code": "receipt-chain-predecessor",
+      "scope": "release",
+      "description": "Receipt 2's release certificate does not name release certificate 1 as its predecessor (fzkml-verify receipt --chain, OS-29)."
+    },
+    {
       "code": "untrusted-issuer",
       "scope": "credential",
       "description": "Enrollment or receipt context issuer is not the trusted issuer, or the issuer is retired (OS-17)."

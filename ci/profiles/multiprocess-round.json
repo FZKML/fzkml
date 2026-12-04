@@ -1,9 +1,9 @@
 {
   "version": 1,
   "id": "multiprocess-round",
-  "task": "unavailable",
+  "task": "multiprocess",
   "repetitions": 1,
-  "timeout_seconds": 600,
+  "timeout_seconds": 900,
   "threads": 2,
   "max_input_bytes": 1000000,
   "warmups": 0
