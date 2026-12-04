@@ -6649,6 +6649,24 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "python/fzkml_math/privacy_reference.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic mathematical reference and conformance evidence. Ported unchanged to main for issue #197; see docs/S02-REFERENCE-PORT.md.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_privacy_reference.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic mathematical reference and conformance evidence. Ported unchanged to main for issue #197; see docs/S02-REFERENCE-PORT.md.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
