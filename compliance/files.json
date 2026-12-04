@@ -6200,6 +6200,24 @@
       ],
       "notice_files": []
     },
+    "ci/claim-report-main-receipt-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/EVIDENCE-INTEGRITY-STATUS.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session04 reporting adapter and public metadata derived from existing repository manifests; contributor history and authorized DCO retained.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "ci/claim-report-receipt-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
