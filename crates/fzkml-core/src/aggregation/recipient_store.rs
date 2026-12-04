@@ -232,6 +232,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn recipient_restart_after_ack_still_aggregates() {
         let mut r = Round::new();
         let mut ledger = r.f.ledger(&r.directory.db());
@@ -254,6 +258,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn second_body_for_same_serial_rejected_after_restart() {
         let mut r = Round::new();
         let mut ledger = r.f.ledger(&r.directory.db());
@@ -289,6 +297,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn shares_deleted_after_release() {
         let mut r = Round::new();
         let mut ledger = r.f.ledger(&r.directory.db());
@@ -351,6 +363,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn recipient_killed_between_store_and_ack_resends_same_ack() {
         let r = Round::new();
         let (c, packets) = r.f.contribution(0);
