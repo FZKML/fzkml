@@ -6136,6 +6136,42 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "python/fzkml_math/privacy_reference.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic mathematical reference and conformance evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_privacy_reference.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic mathematical reference and conformance evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-observer-privacy/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic mathematical reference and conformance evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-observer-privacy/evidence-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original Session 02 synthetic conformance evidence.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
