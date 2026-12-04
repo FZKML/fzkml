@@ -3409,9 +3409,9 @@
     }
   ],
   "generator": {
-    "commit": "2936e6066e020b76632ae4366cd8b0e11dbef034",
+    "commit": "c6c95a10edb43effedaf7de284408e49512628d6",
     "path": "src/fzkml_ci/claim_report.py",
-    "sha256": "1c9475ee05261dee69e66a530a6e467961e48750725423b8b2f351109bf0c31e"
+    "sha256": "f35d33545ca461e7115f8ecbe4c8a2b08e67f710079a4d699a75f2bc168d9015"
   },
   "input_artifacts": [
     {
@@ -3903,6 +3903,7 @@
     }
   ],
   "report_snapshot_commit": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "snapshot_commits_behind_generator": 50,
   "status_counts": {
     "planned": 8,
     "specified": 10,

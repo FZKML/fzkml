@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from check_research import validate  # noqa: E402
+from check_research import check_report, input_digest, report, validate  # noqa: E402
 from research_fixtures import canonical_bytes, default_entities, generate, split  # noqa: E402
 
 
@@ -105,6 +105,45 @@ class ResearchMetadataTests(unittest.TestCase):
             "formal_artifacts_with_declared_assumptions",
         ):
             self.assertEqual(result[name], 0)
+
+    def test_checked_in_coverage_report_matches_generator(self):
+        # OS-22 (#210): the committed report is exactly what the generator writes.
+        check_report(ROOT, validate(ROOT))
+
+    def test_one_count_changed_in_report_is_rejected(self):
+        summary = validate(self.root)
+        path = self.root / "docs/research/coverage-report.md"
+        path.write_text(report(summary, input_digest(self.root), "uncommitted", "2026-12-04"))
+        check_report(self.root, summary)
+        text = path.read_text()
+        path.write_text(text.replace("| claims | 23 |", "| claims | 24 |"))
+        with self.assertRaisesRegex(ValueError, "claims: report 24, generator 23"):
+            check_report(self.root, summary)
+        path.write_text(text.replace("| claims | 23 |\n", ""))
+        with self.assertRaisesRegex(ValueError, "claims: report missing"):
+            check_report(self.root, summary)
+
+    def test_report_input_change_without_regeneration_is_rejected(self):
+        summary = validate(self.root)
+        path = self.root / "docs/research/coverage-report.md"
+        path.write_text(report(summary, input_digest(self.root), "uncommitted", "2026-12-04"))
+        registry = self.root / "claims/registry.json"
+        registry.write_text(registry.read_text() + "\n")
+        # Counts are unchanged, but the bound input content is not.
+        with self.assertRaisesRegex(ValueError, "Input digest"):
+            check_report(self.root, summary)
+
+    def test_report_header_names_input_revision(self):
+        text = (ROOT / "docs/research/coverage-report.md").read_text()
+        self.assertRegex(text, r"Input revision: `([a-f0-9]{40}|uncommitted)`\.")
+        self.assertRegex(text, r"Generated on: \d{4}-\d{2}-\d{2}\.")
+        self.assertIn(f"Input digest: `{input_digest(ROOT)}`.", text)
+        summary = validate(self.root)
+        path = self.root / "docs/research/coverage-report.md"
+        stripped = report(summary, input_digest(self.root), "uncommitted", "2026-12-04")
+        path.write_text(stripped.replace("Input revision: `uncommitted`.\n", ""))
+        with self.assertRaisesRegex(ValueError, "input revision"):
+            check_report(self.root, summary)
 
     def test_missing_chapter_is_not_covered(self):
         self.mutate("docs/research/coverage.json", lambda d: d["items"].pop(0))
