@@ -107,6 +107,26 @@ class GovernanceTests(unittest.TestCase):
                     validate(self.root, self.paths)
                 path.write_text(original)
 
+    def test_cargo_lock_change_without_inventory_fails(self):
+        # OS-20 (#208): a Cargo bump must regenerate compliance/rust-dependencies.json
+        # in the same change (S03-owned), as #136 and #138 show.
+        path = self.root / "Cargo.lock"
+        original = path.read_text()
+        bumped = original.replace('name = "ark-bn254"\nversion = "0.5.0"', 'name = "ark-bn254"\nversion = "0.6.0"')
+        self.assertNotEqual(bumped, original)
+        path.write_text(bumped)
+        with self.assertRaisesRegex(ValueError, "Rust dependency inventory differs from Cargo.lock"):
+            validate(self.root, self.paths)
+
+    def test_pip_bump_without_lock_and_inventory_fails(self):
+        path = self.root / "pyproject.toml"
+        original = path.read_text()
+        bumped = original.replace("types-PyYAML==6.0.12.20250915", "types-PyYAML==6.0.12.20261122")
+        self.assertNotEqual(bumped, original)
+        path.write_text(bumped)
+        with self.assertRaisesRegex(ValueError, "reviewed exact pin"):
+            validate(self.root, self.paths)
+
     def test_private_or_escaped_paths(self):
         for name in ("../secret", "private/secret", "restricted/data"):
             with self.subTest(name=name):

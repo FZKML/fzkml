@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -404,6 +405,39 @@ class PolicyTests(unittest.TestCase):
             check_research_workflow(name, data)
             with self.assertRaises(Invalid):
                 check_research_workflow(name, data.replace(b"ubuntu-24.04", b"self-hosted"))
+
+    def test_action_bump_without_digest_update_fails(self) -> None:
+        # OS-20 (#208): an action pin change is a reviewed workflow change; the
+        # digest registry must move in the same PR, as #137 and #157 show.
+        pins = {
+            "codeql.yml": (b"1bd86f2fdb4b86187fa4059f16f31a3202acc9ea", b"f" * 40),
+            "release.yml": (
+                b"actions/attest-build-provenance@",
+                b"actions/attest-build-provenance@0",
+            ),
+        }
+        for name, (old, new) in pins.items():
+            data = (ROOT / ".github" / "workflows" / name).read_bytes()
+            self.assertIn(old, data)
+            with self.assertRaisesRegex(Invalid, "workflow-review-required"):
+                check_research_workflow(name, data.replace(old, new, 1))
+
+    def test_codeql_subactions_share_one_version(self) -> None:
+        workflow = (ROOT / ".github/workflows/codeql.yml").read_text()
+        refs = re.findall(r"uses:\s*github/codeql-action/([\w-]+)@([0-9a-f]{40})", workflow)
+        self.assertEqual({name for name, _ in refs}, {"init", "analyze"})
+        self.assertEqual(len({ref for _, ref in refs}), 1)
+        config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
+        actions = [u for u in config["updates"] if u["package-ecosystem"] == "github-actions"]
+        self.assertEqual(len(actions), 1)
+        patterns = [p for group in actions[0]["groups"].values() for p in group["patterns"]]
+        self.assertIn("github/codeql-action*", patterns)
+
+    def test_deferred_majors_are_ignored_by_dependabot(self) -> None:
+        config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
+        cargo = [u for u in config["updates"] if u["package-ecosystem"] == "cargo"][0]
+        ignored = {rule["dependency-name"]: rule["versions"] for rule in cargo["ignore"]}
+        self.assertEqual(ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"]})
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:
         document = generate()
