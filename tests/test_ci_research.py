@@ -13,10 +13,14 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+import yaml
+
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
 from fzkml_ci.release import FILES, inventory, sha, verify
 from fzkml_ci.research import (
+    UNAVAILABLE_REPORT,
+    declared_unavailable,
     execute,
     initialize,
     profile,
@@ -25,6 +29,7 @@ from fzkml_ci.research import (
     reconcile,
     run,
 )
+from fzkml_ci.s04 import summary
 from fzkml_ci.validate import ROOT, Invalid, load
 from fzkml_ci.workflow import check_research_workflow
 
@@ -145,6 +150,103 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(value["status"], "inconclusive")
         self.assertEqual(len(value["jobs"]), 5)
         self.assertTrue(all(j["repetitions"] == "unknown-without-journal" for j in value["jobs"]))
+
+    def unavailable_journal(self, directory: Path) -> tuple[Path, int]:
+        path = directory / "journal.json"
+        initialize("protocol-invariants", path)
+        return path, run("protocol-invariants", path)
+
+    def test_declared_unavailable_report_accepts_only_expected_outcome(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, code = self.unavailable_journal(Path(temporary))
+            self.assertEqual(code, 1)
+            declared_unavailable("protocol-invariants", code, load(path))
+
+    def test_declared_unavailable_report_rejects_exit_zero(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, _ = self.unavailable_journal(Path(temporary))
+            with self.assertRaisesRegex(Invalid, "unexpected-exit"):
+                declared_unavailable("protocol-invariants", 0, load(path))
+            # A profile that actually runs and exits 0 is not a declared placeholder.
+            contract = Path(temporary) / "contract.json"
+            initialize("contract", contract)
+            with patch("fzkml_ci.research.execute", return_value=("completed", 1.0)):
+                self.assertEqual(run("contract", contract), 0)
+            with self.assertRaisesRegex(Invalid, "profile-has-task"):
+                declared_unavailable("contract", 0, load(contract))
+
+    def test_declared_unavailable_report_rejects_failed_status(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, code = self.unavailable_journal(Path(temporary))
+            for status, repetition in [
+                ("failed", "failed"),
+                ("completed", "completed"),
+                ("unavailable", "completed"),
+            ]:
+                state = load(path)
+                state["status"] = status
+                state["repetitions"][0]["status"] = repetition
+                with self.assertRaises(Invalid):
+                    declared_unavailable("protocol-invariants", code, state)
+            state = load(path)
+            state["profile"] = "integration"
+            with self.assertRaises(Invalid):
+                declared_unavailable("protocol-invariants", code, state)
+
+    def test_summary_never_prints_passed_for_unavailable(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path, _ = self.unavailable_journal(Path(temporary))
+            text = summary(path)
+            self.assertIn(UNAVAILABLE_REPORT, text)
+            self.assertNotIn("passed", text.replace("not passed", ""))
+            self.assertNotIn("success", text.lower().replace("do not establish success", ""))
+
+    def test_reconcile_keeps_unavailable_distinct_from_success(self) -> None:
+        jobs = {
+            "jobs": [
+                {"id": 1, "name": "integration (integration)", "status": "completed"}
+                | {"conclusion": "success"},
+                {
+                    "id": 2,
+                    "name": "declared-unavailable (protocol-invariants, not run, not passed)",
+                    "status": "completed",
+                    "conclusion": "success",
+                },
+                {
+                    "id": 3,
+                    "name": "declared-unavailable (protocol-invariants, not run, not passed)",
+                    "status": "completed",
+                    "conclusion": "failure",
+                },
+            ]
+        }
+        value = reconcile(jobs, None)
+        states = [job["reported_state"] for job in value["jobs"]]
+        self.assertEqual(
+            states,
+            ["success", "unavailable-not-run-not-passed", "declared-unavailable-check-failure"],
+        )
+        self.assertEqual(value["status"], "inconclusive")
+        self.assertTrue(all(j["repetitions"] == "unknown-without-journal" for j in value["jobs"]))
+
+    def test_protocol_invariants_is_reported_outside_the_integration_matrix(self) -> None:
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/language.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        self.assertEqual(
+            workflow["jobs"]["integration"]["strategy"]["matrix"]["profile"], ["integration"]
+        )
+        job = workflow["jobs"]["declared-unavailable"]
+        self.assertEqual(job["if"], workflow["jobs"]["integration"]["if"])
+        self.assertNotIn("continue-on-error", job)
+        for forbidden in ["CI-16", "CI-17", "pass"]:
+            self.assertNotIn(forbidden, job["name"].replace("not passed", ""))
+        script = "\n".join(step.get("run", "") for step in job["steps"])
+        self.assertIn("./scripts/research run protocol-invariants", script)
+        self.assertIn(
+            './scripts/research declared-unavailable protocol-invariants --run-exit "$code"',
+            script,
+        )
 
     def test_allowlist_and_budget(self) -> None:
         with self.assertRaises(Invalid):

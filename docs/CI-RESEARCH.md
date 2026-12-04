@@ -18,7 +18,8 @@ CI-14/15 from PR #140 remain a separate pending integration as of main `1a8192f`
 | Workflow/job | Entry/profile | Trigger | Limits |
 | --- | --- | --- | --- |
 | research.yml/nightly | nightly-adversarial | daily 03:17 UTC or no-input dispatch; main only | 15-minute job, one 600-second repetition, 2 runtime thread-pool settings, 1 MB input |
-| language.yml/integration | integration, protocol-invariants | main push or integration dispatch | 30-minute jobs, fixed two-profile matrix, max-parallel 1; profile timeouts 900/120 seconds |
+| language.yml/integration | integration | main push or integration dispatch | 30-minute job, one-profile matrix, max-parallel 1; profile timeout 900 seconds |
+| language.yml/declared-unavailable | protocol-invariants (declared unavailable) | same trigger as integration | 30-minute job; reports the placeholder as unavailable, never as passed; profile timeout 120 seconds |
 | language.yml/weekly | weekly-proof | Monday 04:43 UTC or weekly dispatch; main only | 15-minute job, three 240-second repetitions, 2 runtime thread-pool settings, 1 MB input |
 
 Nightly and weekly profiles have separate fixed concurrency groups and do not
@@ -28,8 +29,19 @@ pool environment limits do not independently cap Cargo build workers or every OS
 thread. No GPU/self-hosted runner is selected. Profile allowlist code also caps
 repetitions at 5, timeout at 900 seconds and input at 1 MB; no warmups are selected.
 
-The protocol-invariants task remains explicitly unavailable and returns nonzero;
-it is not a successful skipped experiment. Nightly adds three separately labelled
+The protocol-invariants task remains explicitly unavailable and its inner
+`./scripts/research run protocol-invariants` command still returns nonzero; it is
+not a successful skipped experiment. Since OS-18 (#206, option A, pending explicit
+maintainer approval of this wording under DEC-3) it runs in its own
+`declared-unavailable` job instead of the integration matrix. That job concludes
+successfully only when the inner command exits 1, the journal status is
+`unavailable` and every repetition is `not-run`; any other result, including exit
+0, fails it. The job summary and the reconciler print/record
+`UNAVAILABLE — not run, not passed` (`reported_state:
+unavailable-not-run-not-passed`). The job is not a CI-16/CI-17 gate, closes no
+checkbox on #111 or #112, and must never be listed as passed in a gate
+inventory. A green main run therefore means "no regression", not "protocol
+invariants hold"; read the summary to see the unavailable profile. Nightly adds three separately labelled
 reference-only model trials, whose local `reports/models` manifest is not in the
 uploaded `research/` tree. Do not claim a retained model proof/performance bundle
 from that step. Public report publication is a distinct protected workflow.
