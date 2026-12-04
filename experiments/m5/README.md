@@ -8,24 +8,41 @@ use numerical values taken from the manuscript.
 
 ## Reproduce
 
-Use the repository's Rust and Python environments and run from the repository root.
+Run from the repository root with Rust 1.85.1, uv 0.9.11 and Python 3.11.14.
+The repository pins Rust in `rust-toolchain.toml` and Python in
+`.python-version`. With rustup, install the pinned toolchain using
+`bash scripts/install-rust-toolchain`. Install the reviewed uv version with
+`python3 -m pip install --require-hashes -r tools-requirements.txt` if needed.
 
 ```sh
-uv sync --locked
+uv sync --locked --python 3.11.14
 cargo test --release --locked -p fzkml-core --lib model_workloads::tests
 cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof
-uv run --locked python -m unittest discover -s experiments/m5
-uv run --locked python experiments/m5/run.py --output /tmp/fzkml-m5-run.json
-uv run --locked python experiments/m5/run.py --check /tmp/fzkml-m5-run.json
+uv run --locked python -m unittest discover -s experiments/m5 -p test_workloads.py
+m5_run=$(mktemp -d "${TMPDIR:-/tmp}/fzkml-m5.XXXXXX")
+uv run --locked python experiments/m5/run.py --output "$m5_run/result.json"
+uv run --locked python experiments/m5/run.py --check "$m5_run/result.json"
+printf '%s\n' "$m5_run/result.json"
 ```
 
-The existing Rust workspace test command exercises the three real proof
-round trips and negative cases. The independent Python runner checks each
-output and records a separate release-mode CPU repetition. It measures the
-whole child process peak RSS. Setup, proving and verification times use a
-monotonic clock in the child. The record retains the base Git SHA and exact
-source-file digests when the source tree is dirty. No proof generation is
-performed in `--check` mode. Use the Rust test and runner to reproduce execution.
+The default binary is `target/release/fzkml-m5-proof` under this checkout.
+If Cargo uses a different target directory, supply its release binary with
+`--binary` on the generation command. The binary runs the median, inference,
+and SGD relations in one child process. The Rust tests also check that
+forcing an active ReLU at zero or an incorrect updated weight makes the
+circuit unsatisfiable. The Python runner compares the public output of each
+executed proof with its independent reference before writing the JSON report.
+
+The report records the whole child process peak RSS and separate setup,
+witness-and-proving, and verification timings from monotonic clocks in the
+binary. `--check` validates the report schema, source digests, and reference
+agreement against the current checkout. It neither generates nor
+cryptographically re-verifies the proofs. The report omits the proof bytes,
+keys, and commitment openings. For a historical report use a checkout
+whose files match the recorded source digests. The checked-in
+`observed-arm64.json` came from a dirty tree. Its `source_head` is the
+parent revision, and PR #129's commit `4205c94131dcc364b6482838982c46ff19a6d3a0`
+contains the matching bytes for every hashed file.
 
 ## #89 · Clipped coordinate median
 
@@ -79,25 +96,35 @@ blindings and the modeled hash and proof assumptions.
   relation and account for leakage from the decision. No pairwise distances
   are disclosed or computed by the median relation.
 
-## #90 · Neural inference and full update
+## #90 · Neural inference and one-example SGD
 
-The model has one input, two ReLU units, one linear score, no bias and no
-batch-normalization or preprocessing stage. Weights are in `[-4,4]`, the
-feature is in `[-2,2]` and the training label is in `[-1,1]`. Inference outputs
-the score and uses tag `FZKM5IF1`. Training uses tag `FZKM5TR1` and outputs
-the four updated weights in their original order. Input order is the two
-first-layer weights, two second-layer weights, feature and (training only)
-label. Encode each as one byte after subtracting its declared lower bound.
+The network takes one signed integer feature, applies two ReLU units, and
+returns one linear score. In the ordered weights `(a,b,c,d)`, the first layer
+uses `(a,b)` and the score uses `(c,d)`. The hidden preactivations are
+`(a*x,b*x)`, the activations are their maxima with zero, and the score is
+`c*h0+d*h1`. There are no biases.
 
-The derivative of squared loss `(score-y)^2/2` uses `ReLU'(0)=0`. Each step
-is the gradient divided by four, rounded to the nearest integer with ties
-to even. All four gradients use the previous weights. The prover constrains
-both forward and backward paths, both ReLU branch implications, the
-rounded division and all output equalities. The preregistered fixture gives
-score −2, gradient `[12,-6,-6,-6]` and next weights `[-2,3,0,3]`. Classification
-ties predict the positive class. The integer update gets one of three
-held-out signs right and the rational update gets three of three. This
-fixture illustrates a rounding-induced utility gap on a fixed trace.
+| Relation | Committed witness inputs | Public output and relation |
+| --- | --- | --- |
+| Inference | `[a,b,c,d,x]`, tag `FZKM5IF1` | One signed score. The circuit constrains both ReLU branches and the score. |
+| One-example SGD | `[a,b,c,d,x,y]`, tag `FZKM5TR1` | All four updated weights `[a',b',c',d']`. The circuit constrains the forward pass, squared-loss derivative, backpropagation through both layers, rounded step, and each update. |
+
+In both relations the other public input is the 32-byte SHA-256 commitment.
+The preimage is the eight-byte relation tag, a fresh secret 32-byte blinding,
+and one byte per input in the table's order. Each input byte encodes the
+integer minus its declared lower bound, and the circuit binds it to the
+same range-checked wire used by the arithmetic. The verifier needs the
+expected commitment and the prepared key for the intended relation from a
+trusted source. These runs use separate, local Groth16/BN254 setups. The
+joint prover sees the full witness. The circuits do not link the inference
+commitment to the SGD commitment or authenticate data or model lineage.
+
+The inputs use ordinary integers with unit scale. Each previous weight is
+in `[-4,4]`, the feature in `[-2,2]`, and the training label in `[-1,1]`.
+The SGD relation differentiates `(score-y)^2/2` with `ReLU'(0)=0`. All
+gradients use the previous weights. Each update subtracts the gradient
+divided by four, rounded to the nearest integer with ties to even. The
+score and intermediate products use exact integer arithmetic.
 
 | Value | Integer bound |
 | --- | --- |
@@ -108,13 +135,27 @@ fixture illustrates a rounding-induced utility gap on a fixed trace.
 | Rounded gradient magnitude | 130 |
 | Each next weight magnitude | 134 |
 
-The largest order, range and arithmetic residuals are below (2^{17})
-using the declared operand and gadget bounds. This is below the BN254
-scalar modulus. It prevents modular aliasing in these integer equations.
-SHA-256 has its own Boolean circuit. The proofs use local circuit-specific
-Groth16 setup with the existing arkworks version. The setup and witnesses
-are held in one process. These runs leave multi-example training, external
-key custody and distributed proving open. See [Groth's construction](https://eprint.iacr.org/2016/260).
+The range and arithmetic gadgets keep the relevant integer equation
+residuals below 2^17 and hence below the BN254 scalar modulus. SHA-256 uses
+a separate Boolean gadget. The next-weight range is wider than the input
+range, so a verified update does not by itself establish an admissible
+next step.
+
+The synthetic fixture starts at `[1,1,-2,1]` with feature 2 and training
+label 1. The independent Python reference obtains hidden activations
+`[2,2]`, score −2, residual −3, gradients `[12,-6,-6,-6]`, rounded steps
+`[3,-2,-2,-2]`, and updated weights `[-2,3,0,3]`. The runner checks the
+public score and all four updated weights. The class-wise holdout scores
+and exact-rational rounding comparison are Python diagnostics. The
+classifier predicts positive at score zero. The integer update gets one
+of three held-out signs right and the rational update gets three of three.
+
+The tested training relation is one SGD step on one committed example.
+Batching, epochs, chained state, data preprocessing, batch normalization,
+biases, momentum, Adam, and other optimizer state are outside this relation.
+The holdout evaluation is outside the circuit. Matched public-data utility
+and end-to-end trace costs, protected execution overhead, and independent
+review remain open.
 
 ## #91–#95 · Reference experiments
 
