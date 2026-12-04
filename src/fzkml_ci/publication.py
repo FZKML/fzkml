@@ -7,15 +7,17 @@ review; this validator does not certify the honesty of a reviewer declaration.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import hashlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
-from .validate import ROOT, bounded_file, load, public_tree, require, validate_bundle
+from .validate import ROOT, Invalid, bounded_file, load, public_tree, require, validate_bundle
 
 
 def canonical_digest(value: Any) -> str:
@@ -33,13 +35,12 @@ def policy_digest(policy: dict[str, Any]) -> str:
     )
 
 
-def authorize(
-    bundle: dict[str, Any],
-    claims: dict[str, Any],
-    policy: dict[str, Any] | None = None,
-    root: Path = ROOT,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    policy = load(root / "ci/publication-policy.json") if policy is None else policy
+def check_policy(policy: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
+    """Policy-only checks shared by the unprotected preflight and ``authorize``.
+
+    Reads only checked-in files; needs no environment, secret or workflow context.
+    Returns the human approval record.
+    """
     public_tree(policy)
     require(
         set(policy)
@@ -80,15 +81,11 @@ def authorize(
         and approval["evidence_url"].startswith("https://github.com/FZKML/fzkml/"),
         "publication-review-evidence",
     )
-    require(
-        os.environ.get("GITHUB_REPOSITORY") == "FZKML/fzkml"
-        and os.environ.get("GITHUB_REF") == "refs/heads/main"
-        and os.environ.get("S04_PUBLICATION_CONTEXT") == "protected-public-reports"
-        and ".github/workflows/reports.yml@" in os.environ.get("GITHUB_WORKFLOW_REF", ""),
-        "publication-trusted-source-required",
-    )
-    run = os.environ.get("GITHUB_RUN_ID", "")
-    require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
+    check_allowlists(policy, root)
+    return dict(approval)
+
+
+def check_allowlists(policy: dict[str, Any], root: Path = ROOT) -> None:
     for mapping in [policy["producer_files"], policy["schemas"]]:
         require(isinstance(mapping, dict) and 0 < len(mapping) <= 64, "publication-allowlist-size")
         for relative, expected in mapping.items():
@@ -106,6 +103,31 @@ def authorize(
             )
             actual = "sha256:" + hashlib.sha256(bounded_file(path)).hexdigest()
             require(actual == expected, "publication-producer-or-schema-drift")
+
+
+def preflight(policy: dict[str, Any] | None = None, root: Path = ROOT) -> None:
+    """OS-23 (#211): decide before the protected environment is requested."""
+    policy = load(root / "ci/publication-policy.json") if policy is None else policy
+    check_policy(policy, root)
+
+
+def authorize(
+    bundle: dict[str, Any],
+    claims: dict[str, Any],
+    policy: dict[str, Any] | None = None,
+    root: Path = ROOT,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    policy = load(root / "ci/publication-policy.json") if policy is None else policy
+    approval = check_policy(policy, root)
+    require(
+        os.environ.get("GITHUB_REPOSITORY") == "FZKML/fzkml"
+        and os.environ.get("GITHUB_REF") == "refs/heads/main"
+        and os.environ.get("S04_PUBLICATION_CONTEXT") == "protected-public-reports"
+        and ".github/workflows/reports.yml@" in os.environ.get("GITHUB_WORKFLOW_REF", ""),
+        "publication-trusted-source-required",
+    )
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
     validate_bundle(bundle, claims)
     require(
         bundle["schema_version"] == "1.1.0" and 1 <= len(bundle["results"]) <= 3,
@@ -173,3 +195,20 @@ def authorize(
         ],
     }
     return approved, receipt
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Read-only publication policy checks.")
+    parser.add_argument("operation", choices=["preflight"])
+    parser.parse_args(argv)
+    try:
+        preflight()
+    except Invalid as error:
+        print(f"publication preflight failed: {error}", file=sys.stderr)
+        return 1
+    print("publication preflight passed: policy approved and producer digests current")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

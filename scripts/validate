@@ -10,9 +10,9 @@ cargo metadata --locked --no-deps --format-version 1 >/dev/null
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-uv run --locked ruff check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
-uv run --locked ruff format --check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
-MYPYPATH=bindings/python uv run --locked mypy src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
+uv run --locked ruff check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
+uv run --locked ruff format --check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
+MYPYPATH=bindings/python uv run --locked mypy src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py
 uv run --locked python scripts/check_governance.py
 uv run --locked python scripts/check_citation.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_governance.py -v
@@ -20,11 +20,28 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipe
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_research.py -v
-PYTHONPATH=src uv run --locked python scripts/check_research.py
+PYTHONPATH=src uv run --locked python scripts/check_research.py --check-report
 PYTHONPATH=src uv run --locked python specifications/validate.py
-PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_transcript_privacy.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_transcript_privacy*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_specification_registry.py -v
+# OS-01..OS-08: pilot-a1 profile, keys, envelope, data binding and policy, release identity.
+OS_TESTS="tests/test_rejection_codes.py tests/test_release_identity.py"
+uv run --locked ruff check $OS_TESTS
+uv run --locked ruff format --check $OS_TESTS
+MYPYPATH=src:bindings/python uv run --locked mypy $OS_TESTS
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rejection_codes.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
+OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py scripts/exercise_data_policy.py tests/test_data_binding.py tests/test_data_policy.py"
+uv run --locked ruff check $OS_PY
+uv run --locked ruff format --check $OS_PY
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $OS_PY
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
+PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
+PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory validate --inventory ci/branch-inventory-v1.json
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_branch_inventory.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_export.py -v
 git diff --exit-code -- Cargo.lock uv.lock
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_models.py -v
 
