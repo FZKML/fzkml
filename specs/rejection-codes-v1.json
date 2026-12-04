@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "registry_id": "fzkml-rejection-codes-v1",
   "status": "research-draft",
-  "editor": "S01 is the single editor; run-level codes are added on request. Codes are stable strings and are never reused with another meaning.",
+  "editor": "S01 is the single editor; run-level codes are added on request and are listed here, not in a separate request file. Codes are stable strings and are never reused with another meaning.",
   "verifier_exit_convention": {
     "0": "accepted; stdout carries {\"accepted\":true,...}",
     "2": "usage or input/output error; no verdict",
@@ -73,7 +73,7 @@
     {
       "code": "unsupported-profile",
       "scope": "profile",
-      "description": "The context, credential, fixture or profile file does not match the pinned pilot profile, including role-key reuse (OS-01)."
+      "description": "The context, credential, fixture or profile file does not match the pinned pilot profile, including role-key reuse (OS-01). Also emitted when a run manifest fails the pilot-a1 profile check (OS-10)."
     },
     {
       "code": "unsupported-complete-state",
@@ -83,7 +83,7 @@
     {
       "code": "unregistered-model",
       "scope": "context",
-      "description": "The state's model ID and model version are not a row of specs/models/model-registry-v1.json, or its optimizer is not that row's (OS-33 in-proof half, Context/State v2)."
+      "description": "The state's model ID and model version are not a row of specs/models/model-registry-v1.json, or its optimizer is not that row's (OS-33 in-proof half, Context/State v2). At the run level: the signed run manifest names a model ID, version, optimizer or initialization digest that is not a registry row (OS-10, OS-33)."
     },
     {
       "code": "initialization-digest-mismatch",
@@ -198,12 +198,12 @@
     {
       "code": "unknown-proof-key",
       "scope": "keys",
-      "description": "The verifier's key registry has no key for the requested key ID (OS-03)."
+      "description": "The verifier's key registry has no key for the requested key ID (OS-03). At the run level: the hello or manifest proof_key is not the run's proving key (OS-11)."
     },
     {
       "code": "key-epoch-mismatch",
       "scope": "keys",
-      "description": "The key's epoch or relation differs from the epoch or relation under which the round was opened (OS-03)."
+      "description": "The key's epoch or relation differs from the epoch or relation under which the round was opened (OS-03). At the run level: the hello key_epoch differs from the run manifest (OS-11)."
     },
     {
       "code": "revoked-proof-key",
@@ -859,6 +859,316 @@
       "code": "sealed-packet-scalar-encoding",
       "scope": "recipient",
       "description": "An authenticated sealed packet carries a share or blind that is not a canonical BabyJubJub scalar (OS-28)."
+    },
+    {
+      "code": "checkpoint-signature",
+      "scope": "run-operations",
+      "description": "A ledger checkpoint signature does not verify, or it is not signed by the manifest authority (OS-15)."
+    },
+    {
+      "code": "enrollment-expired",
+      "scope": "credential",
+      "description": "A role enrollment is outside its wall-clock validity at the authority's clock (OS-11)."
+    },
+    {
+      "code": "enrollment-out-of-scope",
+      "scope": "credential",
+      "description": "A role enrollment names another run session, role or key (OS-11)."
+    },
+    {
+      "code": "forbidden-log-field",
+      "scope": "run-operations",
+      "description": "A role log line carries a field outside the log allowlist (OS-15)."
+    },
+    {
+      "code": "frame-encoding",
+      "scope": "run-transport",
+      "description": "A run transport frame is not a known message (OS-11)."
+    },
+    {
+      "code": "hello-required",
+      "scope": "run-transport",
+      "description": "The first frame on a role connection was not a valid hello (OS-11)."
+    },
+    {
+      "code": "hello-version",
+      "scope": "run-transport",
+      "description": "The hello version or operation is unknown (OS-11)."
+    },
+    {
+      "code": "manifest-context-mismatch",
+      "scope": "run-manifest",
+      "description": "The run manifest's session, proof_key, key_epoch or model identifiers differ from those of the context it embeds and signs (OS-10, OS-33)."
+    },
+    {
+      "code": "manifest-encoding",
+      "scope": "run-manifest",
+      "description": "The run manifest is not canonical JSON or exceeds 65,536 bytes (OS-10)."
+    },
+    {
+      "code": "manifest-version",
+      "scope": "run-manifest",
+      "description": "The run manifest version is not fzkml-run-manifest-v1 (OS-10)."
+    },
+    {
+      "code": "missing-release",
+      "scope": "run-operations",
+      "description": "The ledger lacks a release named by the signed checkpoint (OS-15)."
+    },
+    {
+      "code": "operator-role-key-reuse",
+      "scope": "run-manifest",
+      "description": "An operator or coordinator key equals a recipient, issuer or authority key, or is listed twice (OS-10)."
+    },
+    {
+      "code": "oversized-frame",
+      "scope": "run-transport",
+      "description": "A run transport frame is longer than 65,536 bytes (OS-11)."
+    },
+    {
+      "code": "packet-frame-at-coordinator",
+      "scope": "run-transport",
+      "description": "A client-to-recipient packet frame reached the coordinator endpoint; the coordinator never holds private payloads (OS-11, OS-28)."
+    },
+    {
+      "code": "profile-mismatch",
+      "scope": "run-transport",
+      "description": "The hello profile differs from the run manifest's profile (OS-11)."
+    },
+    {
+      "code": "publication-conflict",
+      "scope": "run-storage",
+      "description": "An outbox publication file already exists with different bytes (OS-12)."
+    },
+    {
+      "code": "retired-issuer",
+      "scope": "run-manifest",
+      "description": "The issuer key was retired by the run manifest (OS-17)."
+    },
+    {
+      "code": "role-key-reuse",
+      "scope": "credential",
+      "description": "A client credential key equals a recipient, issuer or authority key (OS-01 credential-time rule)."
+    },
+    {
+      "code": "role-unavailable",
+      "scope": "run-transport",
+      "description": "A role process did not answer on its socket, or answered with an unexpected frame (OS-11)."
+    },
+    {
+      "code": "run-mismatch",
+      "scope": "run-transport",
+      "description": "The hello run_id differs from the run manifest's run ID (OS-11)."
+    },
+    {
+      "code": "stale-ledger",
+      "scope": "run-operations",
+      "description": "The ledger is older than the latest signed checkpoint and is refused for writing (OS-15)."
+    },
+    {
+      "code": "unauthorized-operator",
+      "scope": "run-manifest",
+      "description": "The request is not signed by a key in the run manifest operator list, or that list is empty or longer than 8 (OS-10)."
+    },
+    {
+      "code": "unauthorized-reader",
+      "scope": "run-manifest",
+      "description": "Status was requested by a key that is neither an operator nor the client owning the submission (OS-10)."
+    },
+    {
+      "code": "unknown-role",
+      "scope": "run-transport",
+      "description": "The hello names a role outside the pilot-a1 roles (OS-11)."
+    },
+    {
+      "code": "unknown-role-key",
+      "scope": "run-transport",
+      "description": "The hello or request key is not the run manifest's key for that role (OS-11)."
+    },
+    {
+      "code": "unknown-run",
+      "scope": "run-manifest",
+      "description": "The ledger holds no run with this run ID (OS-10)."
+    },
+    {
+      "code": "unexpected-frame",
+      "scope": "run-transport",
+      "description": "A role received a frame type it does not accept from this peer (OS-11)."
+    },
+    {
+      "code": "role-spawn",
+      "scope": "demo",
+      "description": "The operator could not start a role process (OS-13 demo)."
+    },
+    {
+      "code": "role-timeout",
+      "scope": "demo",
+      "description": "A role process did not finish within the operator's bound (OS-13 demo)."
+    },
+    {
+      "code": "verifier-spawn",
+      "scope": "demo",
+      "description": "The fzkml-verify process could not be started (OS-13 demo)."
+    },
+    {
+      "code": "output-not-empty",
+      "scope": "demo",
+      "description": "The demo output directory exists and is not empty (OS-13 demo)."
+    },
+    {
+      "code": "unknown-mutation",
+      "scope": "demo",
+      "description": "Demo self-check: the receipt mutation name is unknown (OS-13 demo)."
+    },
+    {
+      "code": "client-failed",
+      "scope": "demo",
+      "description": "Demo self-check: a valid client was refused (OS-13 demo)."
+    },
+    {
+      "code": "coordinator-failed",
+      "scope": "demo",
+      "description": "Demo self-check: the coordinator did not release (OS-13 demo)."
+    },
+    {
+      "code": "receipt-rejected",
+      "scope": "demo",
+      "description": "Demo self-check: the verifier rejected the genuine receipt (OS-13 demo)."
+    },
+    {
+      "code": "mutation-accepted",
+      "scope": "demo",
+      "description": "Demo self-check: the verifier accepted a mutated receipt (OS-13 demo)."
+    },
+    {
+      "code": "refused-client-not-visible",
+      "scope": "demo",
+      "description": "Demo self-check: the refused client is not reported as rejected in status (OS-13 demo)."
+    },
+    {
+      "code": "unsupported-rounds",
+      "scope": "demo",
+      "description": "Demo option: rounds is 1, or 2 with variant A; there is no claim beyond two rounds (OS-29)."
+    },
+    {
+      "code": "chain-head-mismatch",
+      "scope": "demo",
+      "description": "Demo self-check: between or after rounds the ledger head, status or round-2 parent is not the previous round's released child (OS-29)."
+    },
+    {
+      "code": "chain-rejected",
+      "scope": "demo",
+      "description": "Demo self-check: the verifier rejected the genuine two-receipt chain (OS-29)."
+    },
+    {
+      "code": "variant-b-disclosed",
+      "scope": "demo",
+      "description": "Demo self-check: variant B disclosed or released (OS-13 demo)."
+    },
+    {
+      "code": "recipient-encryption-key",
+      "scope": "run-manifest",
+      "description": "A recipient's HPKE public key in the run manifest is not certified by that recipient's Ed25519 key in context.recipients, repeats another recipient's key, or differs from the recipient's own encryption key file (OS-28)."
+    },
+    {
+      "code": "unknown-code",
+      "scope": "run-transport",
+      "description": "A peer answered with a code that is not in this registry or the Rust sources; the peer text is not echoed (OS-11)."
+    },
+    {
+      "code": "socket-directory",
+      "scope": "run-transport",
+      "description": "The role socket directory is missing, a symbolic link, not a directory, or not mode 0700 (OS-11)."
+    },
+    {
+      "code": "socket-bind",
+      "scope": "run-transport",
+      "description": "A role socket could not be bound or set non-blocking (OS-11)."
+    },
+    {
+      "code": "client-index",
+      "scope": "demo",
+      "description": "The client index is outside 1..=3 (OS-11 client role)."
+    },
+    {
+      "code": "enrollment-validity",
+      "scope": "credential",
+      "description": "The enrollment validity window overflows the clock range (OS-11)."
+    },
+    {
+      "code": "key-file-mismatch",
+      "scope": "run-storage",
+      "description": "A role key file's public key or key ID does not match its private key (OS-17, OS-28)."
+    },
+    {
+      "code": "private-file-metadata",
+      "scope": "run-storage",
+      "description": "A private file (key, recipient store) cannot be inspected (OS-17)."
+    },
+    {
+      "code": "private-file-path",
+      "scope": "run-storage",
+      "description": "A private file is not a regular file or is a symbolic link (OS-17)."
+    },
+    {
+      "code": "private-file-permissions",
+      "scope": "run-storage",
+      "description": "A private file is readable or writable by group or others, or has more than one hard link (OS-17)."
+    },
+    {
+      "code": "private-file-size",
+      "scope": "run-storage",
+      "description": "A private file is larger than 4 MiB (OS-17)."
+    },
+    {
+      "code": "private-file-read",
+      "scope": "run-storage",
+      "description": "A private file could not be read (OS-17)."
+    },
+    {
+      "code": "private-file-create",
+      "scope": "run-storage",
+      "description": "A private file could not be created exclusively with mode 0600 (OS-17)."
+    },
+    {
+      "code": "private-file-write",
+      "scope": "run-storage",
+      "description": "A private file could not be written and synced (OS-17)."
+    },
+    {
+      "code": "publication-write",
+      "scope": "run-storage",
+      "description": "An outbox publication file or its directory could not be written, synced or renamed (OS-12)."
+    },
+    {
+      "code": "restore-write",
+      "scope": "run-operations",
+      "description": "The replaced ledger could not be moved aside during restore (OS-15)."
+    },
+    {
+      "code": "checkpoint-read",
+      "scope": "run-operations",
+      "description": "The ledger checkpoint file could not be read (OS-15)."
+    },
+    {
+      "code": "checkpoint-encoding",
+      "scope": "run-operations",
+      "description": "The ledger checkpoint file does not encode or decode as fzkml-checkpoint-v1 (OS-15)."
+    },
+    {
+      "code": "log-read",
+      "scope": "run-operations",
+      "description": "A role log file could not be read for the log allowlist check (OS-15)."
+    },
+    {
+      "code": "setup-read",
+      "scope": "run-storage",
+      "description": "A setup, key or role output file or directory could not be read (OS-11, OS-13)."
+    },
+    {
+      "code": "setup-write",
+      "scope": "run-storage",
+      "description": "A setup or demo directory or control file could not be created with the required mode (OS-11, OS-13)."
     }
   ]
 }

@@ -7577,15 +7577,6 @@
       ],
       "notice_files": []
     },
-    "specs/run/rejection-codes-request-v1.json": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "specs/run/run-api-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",

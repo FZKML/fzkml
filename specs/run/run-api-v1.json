@@ -388,7 +388,7 @@
       }
     },
     "rejection_code": {
-      "description": "Run-level codes. Each must be in specs/rejection-codes-v1.json (S01's single registry); until S01 adds them they are listed in specs/run/rejection-codes-request-v1.json.",
+      "description": "Run-level codes. Each is in specs/rejection-codes-v1.json, S01's single registry (#243).",
       "enum": [
         "authentication-failed",
         "checkpoint-signature",
