@@ -49,10 +49,26 @@ class PacketEncodingSpecTests(unittest.TestCase):
         )
         self.assertIn("never holds", holder["coordinator"])
 
-    def test_construction_is_proposed_not_confirmed(self) -> None:
+    def test_construction_is_implemented_not_confirmed(self) -> None:
         value = spec()
-        self.assertEqual(value["status"], "proposed-pending-review")
+        self.assertEqual(value["status"], "implemented")
         self.assertIs(value["construction_proposed"]["confirmed_by_reviewer"], False)
+        self.assertIs(value["implementation"]["reviewed"], False)
+
+    def test_frame_constants_match_the_rust_implementation(self) -> None:
+        wire = (ROOT / "crates/fzkml-core/src/aggregation/wire.rs").read_text(encoding="utf-8")
+        value = spec()
+        self.assertIn(f'const INFO: &[u8] = b"{value["construction_proposed"]["info"]}";', wire)
+        self.assertIn("pub const PACKET_FRAME_LIMIT: usize = 256;", wire)
+        self.assertEqual(value["frame"]["size_limit_bytes"], 256)
+        self.assertIn('const AAD_DOMAIN: &str = "sealed-packet-aad-v1";', wire)
+        for name in ("ChaCha20Poly1305", "HkdfSha256", "X25519HkdfSha256"):
+            self.assertIn(name, wire)
+        registry = json.loads((ROOT / "specs/rejection-codes-v1.json").read_text(encoding="utf-8"))
+        listed = {entry["code"] for entry in registry["codes"]}
+        for code in value["rust_api_proposed"]["error_codes"]:
+            self.assertIn(code, listed)
+            self.assertIn(f'"{code}"', wire)
 
     def test_packet_safeguard_doctests_present(self) -> None:
         roles = (ROOT / "crates/fzkml-core/src/aggregation/roles.rs").read_text(encoding="utf-8")

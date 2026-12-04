@@ -2,7 +2,7 @@
 //! run as separate OS processes with separate 0600 key files and talk over the local
 //! transport. Setup (`setup`) is run by the operator (DEC-5 default); the operator
 //! therefore holds the Groth16 setup trapdoor and every key it generates.
-use crate::api::{self, Hello, MANIFEST_VERSION, Manifest, ModelBinding};
+use crate::api::{self, EncryptionKeyBinding, Hello, MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::keys::{Enrollment, RoleKeyFile, now, read_private, write_private};
 use crate::transport::{Connection, Message, bind, serve};
 use crate::{Result, ensure, hex_id, ops, profile};
@@ -10,7 +10,8 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     AggregateShare, Availability, Client, Contribution, Credential, DurableRecipient, Id, Ledger,
-    LedgerRead, Parameters, Recipient, SealedPacket, State, TrustAnchors, Witness, hex, unhex,
+    LedgerRead, Parameters, Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors,
+    Witness, hex, unhex,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -45,6 +46,16 @@ impl Setup {
     pub fn key(&self, role: &str) -> Result<SigningKey> {
         Ok(RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?.0)
     }
+    /// Recipient `index`'s HPKE key (OS-28 (#216)), `keys/recipient-<index>-encryption.key`.
+    pub fn encryption_key(&self, index: u8) -> Result<RecipientEncryptionKey> {
+        Ok(RoleKeyFile::load_encryption(
+            &self
+                .0
+                .join("keys")
+                .join(format!("recipient-{index}-encryption.key")),
+        )?
+        .0)
+    }
     pub fn parameters(&self) -> Result<Parameters> {
         Parameters::import_proving(&read_private(&self.0.join("parameters.bin"))?)
     }
@@ -71,9 +82,9 @@ pub struct SetupReport {
     pub roles: Vec<(String, String)>,
 }
 
-/// Operator setup for one synthetic pilot-a1 run: role keys, Groth16 parameters
-/// (stand-in for `fzkml-keys`, OS-03), credentials, enrollments, signed manifest and
-/// the verifier's trust anchors.
+/// Operator setup for one synthetic pilot-a1 run: role keys, recipient HPKE keys
+/// (OS-28 (#216)), Groth16 parameters (stand-in for `fzkml-keys`, OS-03), credentials,
+/// enrollments, signed manifest and the verifier's trust anchors.
 pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> {
     for sub in ["", "keys", "credentials", "enrollments"] {
         std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
@@ -99,6 +110,21 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         keys.push(key);
     }
     let key = |role: &str| keys[roles.iter().position(|r| *r == role).unwrap_or(0)].clone();
+    // Each recipient's HPKE key, certified by that recipient's Ed25519 key.
+    let mut encryption = Vec::new();
+    for index in 1..=3u8 {
+        let role = format!("recipient-{index}");
+        let (secret, file) = crate::keys::generate_encryption(&role, None, 1)?;
+        file.save(&dir.join("keys").join(format!("{role}-encryption.key")))?;
+        encryption.push(EncryptionKeyBinding::certify(
+            &key(&role),
+            index,
+            secret.public_key(),
+        )?);
+    }
+    let recipient_encryption_keys: [EncryptionKeyBinding; 3] = encryption
+        .try_into()
+        .map_err(|_| ContractError("recipient-encryption-key"))?;
     let parameters = Parameters::setup()?;
     write_private(&dir.join("parameters.bin"), &parameters.export_proving()?)?;
     std::fs::write(
@@ -158,6 +184,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         coordinator: key("coordinator").verifying_key().to_bytes(),
         enrollment_validity_seconds: validity,
         model: ModelBinding::pilot()?,
+        recipient_encryption_keys,
         retired_issuers: vec![],
         signature: vec![],
     };
@@ -609,6 +636,8 @@ enum Store {
 }
 struct RecipientState {
     store: Store,
+    /// HPKE key of the in-memory store; the durable store holds its own.
+    encryption: Option<RecipientEncryptionKey>,
     index: u8,
     manifest: Manifest,
     parameters: Parameters,
@@ -625,22 +654,34 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
         key.verifying_key().to_bytes() == manifest.context.recipients[o.index as usize - 1],
         "unknown-role-key",
     )?;
+    // Its HPKE key must be the one certified for its slot in the signed manifest.
+    let encryption = o.setup.encryption_key(o.index)?;
+    ensure(
+        manifest.encryption_key(o.index)? == encryption.public_key(),
+        "recipient-encryption-key",
+    )?;
     let parameters = o.setup.parameters()?;
-    let store = if o.durable {
-        Store::Durable(DurableRecipient::open(
+    let (store, encryption) = if o.durable {
+        let store = DurableRecipient::open(
             &o.sockets.join(format!("{role}.sqlite")),
             o.index,
             key,
+            encryption,
             &parameters,
-        )?)
+        )?;
+        (Store::Durable(store), None)
     } else {
-        Store::Memory(Recipient::new(o.index, key)?)
+        (
+            Store::Memory(Recipient::new(o.index, key)?),
+            Some(encryption),
+        )
     };
     let listener = bind(&o.sockets, role)?;
     ops::log(role, "listening", None, None);
     ops::record_metrics();
     let mut state = RecipientState {
         store,
+        encryption,
         index: o.index,
         manifest: manifest.clone(),
         parameters,
@@ -684,7 +725,11 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
                     ensure(frame.recipient() == s.index, "private-payload-routing")?;
                     let ack: Availability = match &mut s.store {
                         Store::Memory(r) => {
-                            let packet = frame.open(context.id()?, s.index, &contribution)?;
+                            let secret = s
+                                .encryption
+                                .as_ref()
+                                .ok_or(ContractError("recipient-encryption-key"))?;
+                            let packet = frame.open(secret, &context, &contribution, s.index)?;
                             r.receive(&context, &s.parameters, &contribution, packet)?
                         }
                         Store::Durable(r) => {
@@ -756,7 +801,8 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         )?;
         let mut acks = Vec::new();
         for (i, packet) in packets.iter().enumerate() {
-            let frame = SealedPacket::seal(packet)?;
+            // Sealed to the recipient's HPKE key as certified in the signed manifest.
+            let frame = SealedPacket::seal(packet, &manifest.encryption_key(i as u8 + 1)?)?;
             let mut connection = Connection::open(
                 &o.sockets,
                 &format!("recipient-{}", i + 1),

@@ -1,4 +1,4 @@
-use super::crypto::{commit, decode_point, scalar_decode};
+use super::crypto::{self, commit, decode_point, scalar_decode};
 use super::roles::{Packet, accepted_root};
 use super::*;
 use ark_ed_on_bn254::Fr as Scalar;
@@ -976,4 +976,319 @@ fn load_rejects_world_readable_proving_key() {
     let link = directory.0.join("link.key");
     std::os::unix::fs::symlink(&path, &link).unwrap();
     key_error(Parameters::load(&link), "key-file-permissions");
+}
+
+// ---------------------------------------------------------------- OS-28 (#216) sealed packets
+
+/// A valid context, a contribution body and the packet for recipient 1, without a proof:
+/// sealing and opening only hash the context and the contribution.
+struct Sealed {
+    context: Context,
+    contribution: Contribution,
+    packet: Packet,
+    keys: [RecipientEncryptionKey; 3],
+}
+impl Sealed {
+    fn new() -> Self {
+        let context = Context {
+            version: 1,
+            session: [8; 32],
+            round: 0,
+            parent: State::new(8),
+            clients: [[1; 32], [2; 32], [3; 32]],
+            weights: [1, 2, 1],
+            recipients: [[21; 32], [22; 32], [23; 32]],
+            issuer: [24; 32],
+            authority: [25; 32],
+            proof_key: [26; 32],
+            dimensions: 1,
+            encoding: "dense-rne-offset80-v1".into(),
+            max_corrupt_recipients: 1,
+            max_unavailable_recipients: 1,
+            max_contributions_per_entity: 1,
+        };
+        let contribution = Contribution {
+            context: context.id().unwrap(),
+            credential: Credential {
+                serial: [1; 32],
+                entity: [11; 32],
+                public_key: [31; 32],
+                first_round: 0,
+                last_round: 1000,
+                signature: vec![0; 64],
+            },
+            weight: 1,
+            output: vec![1; 32],
+            coefficient: vec![2; 32],
+            data: vec![3; 32],
+            child_state: [4; 32],
+            proof: vec![5; 128],
+            signature: vec![6; 64],
+        };
+        let packet = Sealed::packet(&context, &contribution, 1);
+        Self {
+            context,
+            contribution,
+            packet,
+            keys: std::array::from_fn(|_| RecipientEncryptionKey::generate()),
+        }
+    }
+    fn packet(context: &Context, c: &Contribution, recipient: u8) -> Packet {
+        Packet {
+            context: context.id().unwrap(),
+            serial: c.credential.serial,
+            body: c.body().unwrap(),
+            recipient,
+            share: Scalar::from(1234567u64 + recipient as u64),
+            blind: -Scalar::from(7654321u64),
+        }
+    }
+    fn seal(&self) -> SealedPacket {
+        SealedPacket::seal(&self.packet, &self.keys[0].public_key()).unwrap()
+    }
+    fn open(&self, frame: &SealedPacket) -> std::result::Result<Packet, ContractError> {
+        frame.open(&self.keys[0], &self.context, &self.contribution, 1)
+    }
+}
+fn sealed_error<T>(result: std::result::Result<T, ContractError>, code: &str) {
+    assert_eq!(result.err().map(|e| e.0), Some(code));
+}
+
+#[test]
+fn sealed_packet_opens_for_addressed_recipient() {
+    let s = Sealed::new();
+    for index in 1..=3u8 {
+        let packet = Sealed::packet(&s.context, &s.contribution, index);
+        let key = &s.keys[index as usize - 1];
+        let frame = SealedPacket::seal(&packet, &key.public_key()).unwrap();
+        assert_eq!(frame.as_bytes().len(), PACKET_FRAME_BYTES);
+        assert_eq!(PACKET_FRAME_BYTES, 115);
+        assert_eq!(frame.recipient(), index);
+        // The wire bytes parse back to the same frame and open to the same packet.
+        let parsed = SealedPacket::from_bytes(frame.as_bytes().to_vec()).unwrap();
+        let opened = parsed
+            .open(key, &s.context, &s.contribution, index)
+            .unwrap();
+        assert_eq!(
+            (opened.context, opened.serial, opened.body, opened.recipient),
+            (packet.context, packet.serial, packet.body, index)
+        );
+        assert!(opened.share == packet.share && opened.blind == packet.blind);
+        // No scalar in the clear: neither encoding appears in the frame.
+        for scalar in [packet.share, packet.blind] {
+            let encoded = crypto::scalar_bytes(scalar).unwrap();
+            assert!(
+                !frame
+                    .as_bytes()
+                    .windows(32)
+                    .any(|w| w == encoded.as_slice())
+            );
+        }
+    }
+    // Fresh encapsulation per seal: two seals of one packet differ, both open.
+    let (a, b) = (s.seal(), s.seal());
+    assert_ne!(a.as_bytes(), b.as_bytes());
+    s.open(&a).unwrap();
+    s.open(&b).unwrap();
+    // Debug shows only length and recipient index.
+    assert_eq!(
+        format!("{a:?}"),
+        "SealedPacket { bytes: 115, recipient: 1 }"
+    );
+    // The secret key round-trips through its key-file bytes.
+    let again = RecipientEncryptionKey::from_bytes(&s.keys[0].to_bytes()).unwrap();
+    assert_eq!(again.public_key(), s.keys[0].public_key());
+    a.open(&again, &s.context, &s.contribution, 1).unwrap();
+}
+
+#[test]
+fn sealed_packet_wrong_recipient_key_fails() {
+    let s = Sealed::new();
+    let frame = s.seal();
+    // Another recipient's key, or a fresh key, at the addressed index.
+    for key in [&s.keys[1], &s.keys[2], &RecipientEncryptionKey::generate()] {
+        sealed_error(
+            frame.open(key, &s.context, &s.contribution, 1),
+            "sealed-packet-authentication",
+        );
+    }
+    // Recipient 2 with its own key and index: the header names recipient 1.
+    sealed_error(
+        frame.open(&s.keys[1], &s.context, &s.contribution, 2),
+        "sealed-packet-recipient",
+    );
+    // Header rewritten to name recipient 2: recipient 2 cannot open a frame sealed to 1.
+    let mut bytes = frame.as_bytes().to_vec();
+    bytes[1] = 2;
+    let moved = SealedPacket::from_bytes(bytes).unwrap();
+    sealed_error(
+        moved.open(&s.keys[1], &s.context, &s.contribution, 2),
+        "sealed-packet-authentication",
+    );
+    // Header index outside 1..=3 never parses; index 0 is refused at open.
+    for index in [0u8, 4, 255] {
+        let mut bytes = frame.as_bytes().to_vec();
+        bytes[1] = index;
+        sealed_error(SealedPacket::from_bytes(bytes), "sealed-packet-recipient");
+    }
+    sealed_error(
+        frame.open(&s.keys[0], &s.context, &s.contribution, 0),
+        "sealed-packet-recipient",
+    );
+    // Sealing to a low-order (all-zero) X25519 key is refused.
+    sealed_error(
+        SealedPacket::seal(&s.packet, &[0; 32]),
+        "sealed-packet-recipient",
+    );
+}
+
+#[test]
+fn sealed_packet_tampered_ciphertext_rejected() {
+    let s = Sealed::new();
+    let frame = s.seal();
+    // Every byte of the encapsulated key, ciphertext and tag is authenticated.
+    for at in 2..PACKET_FRAME_BYTES {
+        let mut bytes = frame.as_bytes().to_vec();
+        bytes[at] ^= 0x01;
+        let tampered = SealedPacket::from_bytes(bytes).unwrap();
+        sealed_error(s.open(&tampered), "sealed-packet-authentication");
+    }
+    // A malformed plaintext that does authenticate (sealed by a misbehaving client):
+    // wrong inner format byte, non-canonical scalars.
+    let aad = wire::associated_data(
+        s.packet.context,
+        s.packet.serial,
+        s.packet.body,
+        s.packet.recipient,
+    )
+    .unwrap();
+    let key = s.keys[0].public_key();
+    let mut plaintext = [0u8; PACKET_PLAINTEXT_BYTES];
+    plaintext[0] = 2;
+    let frame = SealedPacket::seal_plaintext(plaintext, 1, &aad, &key).unwrap();
+    sealed_error(s.open(&frame), "sealed-packet-format");
+    for range in [1..33, 33..65] {
+        let mut plaintext = [0u8; PACKET_PLAINTEXT_BYTES];
+        plaintext[0] = PACKET_FORMAT;
+        plaintext[range].fill(0xff);
+        let frame = SealedPacket::seal_plaintext(plaintext, 1, &aad, &key).unwrap();
+        sealed_error(s.open(&frame), "sealed-packet-scalar-encoding");
+    }
+}
+
+#[test]
+fn sealed_packet_rebound_to_other_context_rejected() {
+    let s = Sealed::new();
+    let frame = s.seal();
+    // Another context (another session).
+    let mut other = s.context.clone();
+    other.session = [9; 32];
+    sealed_error(
+        frame.open(&s.keys[0], &other, &s.contribution, 1),
+        "sealed-packet-authentication",
+    );
+    // Another client serial (the same body fields otherwise).
+    let mut client = s.contribution.clone();
+    client.credential.serial = [2; 32];
+    sealed_error(
+        frame.open(&s.keys[0], &s.context, &client, 1),
+        "sealed-packet-authentication",
+    );
+    // Another contribution body from the same client (a second proof).
+    let mut body = s.contribution.clone();
+    body.output = vec![9; 32];
+    sealed_error(
+        frame.open(&s.keys[0], &s.context, &body, 1),
+        "sealed-packet-authentication",
+    );
+    // Another recipient index with the addressed key and a rewritten header.
+    for index in [2u8, 3] {
+        let mut bytes = frame.as_bytes().to_vec();
+        bytes[1] = index;
+        let moved = SealedPacket::from_bytes(bytes).unwrap();
+        sealed_error(
+            moved.open(&s.keys[0], &s.context, &s.contribution, index),
+            "sealed-packet-authentication",
+        );
+    }
+    // A packet sealed under another context opens only under that context.
+    let foreign = Sealed::packet(&other, &s.contribution, 1);
+    let frame = SealedPacket::seal(&foreign, &s.keys[0].public_key()).unwrap();
+    sealed_error(s.open(&frame), "sealed-packet-authentication");
+    frame.open(&s.keys[0], &other, &s.contribution, 1).unwrap();
+}
+
+#[test]
+fn sealed_packet_oversized_rejected() {
+    let s = Sealed::new();
+    let good = s.seal().as_bytes().to_vec();
+    let mut over = good.clone();
+    over.resize(PACKET_FRAME_LIMIT + 1, 0);
+    let mut wrong_format = good.clone();
+    wrong_format[0] = 2;
+    let mut longer = good.clone();
+    longer.push(0);
+    let cases: [(Vec<u8>, &str); 7] = [
+        (over, "sealed-packet-size"),
+        (vec![PACKET_FORMAT; 1 << 16], "sealed-packet-size"),
+        (
+            good[..PACKET_FRAME_BYTES - 1].to_vec(),
+            "sealed-packet-size",
+        ),
+        (good[..2].to_vec(), "sealed-packet-size"),
+        (longer, "sealed-packet-size"),
+        (vec![], "sealed-packet-format"),
+        (wrong_format, "sealed-packet-format"),
+    ];
+    for (bytes, code) in cases {
+        sealed_error(SealedPacket::from_bytes(bytes), code);
+    }
+    SealedPacket::from_bytes(good).unwrap();
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn redelivered_sealed_packet_acknowledged_once_after_recipient_restart() {
+    let f = Fixture::new();
+    let directory = Directory::new();
+    let store = directory.0.join("recipient-1.sqlite");
+    let secret = RecipientEncryptionKey::generate().to_bytes();
+    let open = || {
+        DurableRecipient::open(
+            &store,
+            1,
+            f.recipient_keys[0].clone(),
+            RecipientEncryptionKey::from_bytes(&secret).unwrap(),
+            &f.parameters,
+        )
+        .unwrap()
+    };
+    let (c, packets) = f.contribution(0);
+    let mut durable = open();
+    let frame = SealedPacket::seal(&packets[0], &durable.encryption_public_key()).unwrap();
+    let first = durable
+        .receive(&f.context, &f.parameters, &c, &frame, 1)
+        .unwrap();
+    drop(durable); // recipient restart after acknowledging
+    let mut durable = open();
+    let id = f.context.id().unwrap();
+    assert_eq!(durable.stored(id).unwrap(), 1);
+    // The client retries with the same sealed frame: the same ack, stored once.
+    let again = durable
+        .receive(&f.context, &f.parameters, &c, &frame, 1)
+        .unwrap();
+    assert_eq!(again, first);
+    assert_eq!(durable.stored(id).unwrap(), 1);
+    // A frame addressed to another recipient is refused before anything is stored.
+    let other = SealedPacket::seal(&packets[1], &durable.encryption_public_key()).unwrap();
+    assert_eq!(
+        durable
+            .receive(&f.context, &f.parameters, &c, &other, 1)
+            .err(),
+        Some(ContractError("sealed-packet-recipient"))
+    );
+    assert_eq!(durable.stored(id).unwrap(), 1);
 }

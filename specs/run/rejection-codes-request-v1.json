@@ -73,7 +73,7 @@
     },
     {
       "code": "packet-frame-encoding",
-      "meaning": "Packet frame has the wrong length or magic (OS-28 stand-in)."
+      "meaning": "Packet frame has the wrong length or magic (OS-28 stand-in). Retired with the stand-in; sealed frames use the sealed-packet-* codes of specs/rejection-codes-v1.json."
     },
     {
       "code": "private-payload-routing",
@@ -262,6 +262,10 @@
     {
       "code": "unregistered-model",
       "meaning": "The run manifest names a model ID, version, optimizer or initialization digest that is not a row of specs/models/model-registry-v1.json (OS-33, #220)."
+    },
+    {
+      "code": "recipient-encryption-key",
+      "meaning": "A recipient's HPKE public key in the run manifest is not certified by that recipient's Ed25519 key in context.recipients, repeats another recipient's key, or differs from the recipient's own encryption key file (OS-28, #216)."
     }
   ]
 }

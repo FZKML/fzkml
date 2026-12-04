@@ -37,7 +37,10 @@ pub use receipt::{
 };
 pub use recipient_store::DurableRecipient;
 pub use roles::{AggregateShare, Availability, Client, Credential, Packet, Permit, Recipient};
-pub use wire::SealedPacket;
+pub use wire::{
+    PACKET_FORMAT, PACKET_FRAME_BYTES, PACKET_FRAME_LIMIT, PACKET_PLAINTEXT_BYTES,
+    RecipientEncryptionKey, SealedPacket,
+};
 
 use crate::ContractError;
 use serde::{Deserialize, Serialize};

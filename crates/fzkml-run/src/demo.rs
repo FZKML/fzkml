@@ -531,7 +531,7 @@ fn collect_metrics(
 
 const LIMITATIONS: [&str; 6] = [
     "One host, one user, synthetic inputs, operator-run setup; process separation is not operator independence (DEC-6).",
-    "Same-host Unix sockets in a 0700 directory; no network confidentiality. The packet frame is the unencrypted OS-28 (#216) stand-in.",
+    "Same-host Unix sockets in a 0700 directory; no network confidentiality claim. Packets are sealed with HPKE (OS-28 (#216)), a construction not reviewed by an independent cryptographer (#107); the operator generates every recipient HPKE key and can open every frame.",
     "The verifier shares the Rust core with the prover: a separate process, not a second implementation.",
     "Recipient dropout at threshold only; all three clients are required to freeze, so client dropout is unsupported in this profile.",
     "Profile, relation and key epoch are bound by the signed manifest, not by the proof, until OS-27 (#215). The receipt is internal and carries the coordinator view.",

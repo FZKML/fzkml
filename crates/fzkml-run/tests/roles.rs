@@ -55,6 +55,8 @@ struct Peer {
     credential: Credential,
     contribution: fzkml_core::aggregation::Contribution,
     frames: Vec<SealedPacket>,
+    /// Recipient 1's packet sealed to recipient 2's HPKE key (wrong key).
+    misaddressed: SealedPacket,
 }
 impl Peer {
     fn new(cluster: &Cluster, index: usize) -> Self {
@@ -71,13 +73,18 @@ impl Peer {
             )
             .unwrap();
         Self {
+            misaddressed: SealedPacket::seal(&packets[0], &manifest.encryption_key(2).unwrap())
+                .unwrap(),
             hello: Hello::new(&manifest, "client", "hello", &key).unwrap(),
             enrollment: cluster.setup.enrollment(index).unwrap(),
             credential,
             contribution,
             frames: packets
                 .iter()
-                .map(|p| SealedPacket::seal(p).unwrap())
+                .enumerate()
+                .map(|(i, p)| {
+                    SealedPacket::seal(p, &manifest.encryption_key(i as u8 + 1).unwrap()).unwrap()
+                })
                 .collect(),
         }
     }
@@ -134,9 +141,20 @@ fn client_packet_reaches_only_addressed_recipient() {
         to_two.call(&peer.packet(0)).unwrap_err().0,
         "private-payload-routing"
     );
+    // Recipient 1's packet sealed to recipient 2's HPKE key does not open at recipient 1.
+    let mut to_one = peer.open(&c, "recipient-1").unwrap();
+    let misaddressed = Message::Packet {
+        contribution: peer.contribution.clone(),
+        frame: hex(peer.misaddressed.as_bytes()),
+    };
+    assert_eq!(
+        to_one.call(&misaddressed).unwrap_err().0,
+        "sealed-packet-authentication"
+    );
     let mut to_one = peer.open(&c, "recipient-1").unwrap();
     to_one.call(&peer.packet(0)).unwrap();
     assert!(log(&c, "recipient-2").contains("private-payload-routing"));
+    assert!(log(&c, "recipient-1").contains("sealed-packet-authentication"));
 }
 
 #[test]
@@ -203,6 +221,20 @@ fn recipient_key_not_in_context_refused() {
     let (code, out) = c.wait("recipient-1", LIMIT).unwrap();
     assert_eq!(code, Some(3));
     assert!(out.contains("unknown-role-key"), "{out}");
+    assert!(!socket_path(&c.sockets, "recipient-1").exists());
+}
+
+#[test]
+fn recipient_encryption_key_not_in_manifest_refused() {
+    let (_root, mut c) = cluster("recipient-encryption-key");
+    let (_, file) = fzkml_run::keys::generate_encryption("recipient-1", None, 1).unwrap();
+    let path = c.setup.0.join("keys/recipient-1-encryption.key");
+    std::fs::remove_file(&path).unwrap();
+    file.save(&path).unwrap();
+    c.spawn("recipient-1", &["--index", "1"], &[]).unwrap();
+    let (code, out) = c.wait("recipient-1", LIMIT).unwrap();
+    assert_eq!(code, Some(3));
+    assert!(out.contains("recipient-encryption-key"), "{out}");
     assert!(!socket_path(&c.sockets, "recipient-1").exists());
 }
 
@@ -347,15 +379,23 @@ fn canary_smoke_absent_from_role_logs() {
     std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
     assert_eq!(c.wait("coordinator", LIMIT).unwrap().0, Some(0));
     c.kill_all();
-    // Canaries: every role's secret key; and no long hex run (a sealed packet frame is
-    // 338 hex digits, a share 64) appears anywhere in logs or metrics.
+    // Canaries: every role's secret key, recipients' HPKE keys included; and no long
+    // hex run (a sealed packet frame is 230 hex digits, a share 64) appears anywhere in
+    // logs or metrics.
     let mut canaries = Vec::new();
+    let mut encryption = 0;
     for entry in std::fs::read_dir(c.setup.0.join("keys")).unwrap().flatten() {
         let text = std::fs::read_to_string(entry.path()).unwrap();
         let value: serde_json::Value = serde_json::from_str(&text).unwrap();
         canaries.push(value["secret_key"].as_str().unwrap().to_string());
-        let _ = RoleKeyFile::load(&entry.path()).unwrap();
+        if value["header"]["kind"] == "recipient-encryption" {
+            let _ = RoleKeyFile::load_encryption(&entry.path()).unwrap();
+            encryption += 1;
+        } else {
+            let _ = RoleKeyFile::load(&entry.path()).unwrap();
+        }
     }
+    assert_eq!(encryption, 3);
     let mut checked = 0;
     for dir in ["logs", "metrics"] {
         for entry in std::fs::read_dir(c.sockets.join(dir)).unwrap().flatten() {

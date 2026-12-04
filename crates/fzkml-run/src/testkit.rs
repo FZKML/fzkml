@@ -1,11 +1,11 @@
 //! Shared synthetic fixture for fzkml-run unit tests (original public values only).
-use crate::api::{MANIFEST_VERSION, Manifest, ModelBinding};
+use crate::api::{EncryptionKeyBinding, MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::keys::Enrollment;
 use crate::profile;
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{
     AggregateShare, Client, Context, Credential, Id, Ledger, LedgerRead, Parameters, Permit,
-    Recipient, Released, State, TrustAnchors, VerifyingParameters, Witness,
+    Recipient, RecipientEncryptionKey, Released, State, TrustAnchors, VerifyingParameters, Witness,
 };
 use rand::{RngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
@@ -61,6 +61,10 @@ struct FinishInput {
 
 fn key() -> SigningKey {
     SigningKey::generate(&mut OsRng)
+}
+/// Fixed test-only HPKE key of recipient `index` (1..=3), certified in the kit manifest.
+pub fn encryption_key(index: u8) -> RecipientEncryptionKey {
+    RecipientEncryptionKey::from_bytes(&[0x40 + index; 32]).unwrap()
 }
 
 impl Kit {
@@ -132,6 +136,15 @@ impl Kit {
             coordinator: coordinator.verifying_key().to_bytes(),
             enrollment_validity_seconds: 3600,
             model: ModelBinding::pilot().unwrap(),
+            recipient_encryption_keys: std::array::from_fn(|i| {
+                let index = i as u8 + 1;
+                EncryptionKeyBinding::certify(
+                    &recipient_keys[i],
+                    index,
+                    encryption_key(index).public_key(),
+                )
+                .unwrap()
+            }),
             retired_issuers: vec![],
             signature: vec![],
         };
