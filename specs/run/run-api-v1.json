@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fzkml.org/specs/run/run-api-v1.json",
   "title": "FZKML run API v1 (pilot-a1)",
-  "description": "Signed manifest, signed hello and the operations start, status, cancel, resume for one pilot-a1 run (OS-10, #198). Identifiers are 32-byte arrays in protocol messages and lowercase hex in status documents. Since Context/State v2 (OS-27 (#215), DEC-7) profile digest, relation, key epoch and the model identifiers are bound by the proved context; the authority-signed manifest repeats them and start refuses any difference (manifest-context-mismatch, relation-mismatch). Rejection codes are defined by reference to the single registry.",
-  "version": "1.0.0",
+  "description": "Signed manifest, signed hello and the operations start, status, cancel, resume for one pilot-a1 run (OS-10, #198). Identifiers are 32-byte arrays in protocol messages and lowercase hex in status documents. Since Context/State v2 (OS-27 (#215), DEC-7) profile digest, relation, key epoch and the model identifiers are bound by the proved context; the authority-signed manifest repeats them and start refuses any difference (manifest-context-mismatch, relation-mismatch). Rejection codes are defined by reference to the single registry. Version 2.0.0 (DEC-9, #234): the status document is fzkml-run-status-v2, whose release block carries the release id and model only (v1 also carried certificate_id, weighted_sum and denominator), and the publication file is fzkml-release-publication-v2. The file name keeps v1.",
+  "version": "2.0.0",
   "rejection_registry": "specs/rejection-codes-v1.json",
   "operations": {
     "start": {
@@ -268,7 +268,7 @@
       ],
       "properties": {
         "version": {
-          "const": "fzkml-run-status-v1"
+          "const": "fzkml-run-status-v2"
         },
         "run_id": {
           "$ref": "#/$defs/hex_id"
@@ -335,20 +335,26 @@
           }
         },
         "release": {
-          "description": "null ('none') until OS-12's release table holds a row for this run.",
+          "description": "null ('none') until OS-12's release table holds a row for this run. Operator and client views carry the release id and model only (DEC-9, #234): the weighted sum, the denominator and the certificate id (a hash over the weighted sum) stay in the coordinator view.",
           "anyOf": [
             {
               "type": "null"
             },
             {
               "type": "object",
+              "additionalProperties": false,
               "required": [
                 "release_id",
-                "certificate_id",
-                "model",
-                "weighted_sum",
-                "denominator"
-              ]
+                "model"
+              ],
+              "properties": {
+                "release_id": {
+                  "$ref": "#/$defs/hex_id"
+                },
+                "model": {
+                  "type": "integer"
+                }
+              }
             }
           ]
         },
@@ -384,6 +390,56 @@
         },
         "event_head": {
           "$ref": "#/$defs/hex_id"
+        }
+      }
+    },
+    "publication": {
+      "description": "published/<release_id>.publication.json, written once per release by the outbox worker (crates/fzkml-run/src/commit.rs). Public surface under DEC-9 (#234): the model, the release id and the roots only. The weighted sum, the denominator, aggregate shares, accepted envelopes and the release certificate (whose id hashes the weighted sum) stay in the coordinator view: the ledger and the internal receipt. A pre-DEC-9 outbox payload is projected to this shape before it is written.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "release_id",
+        "model_id",
+        "model",
+        "roots"
+      ],
+      "properties": {
+        "version": {
+          "const": "fzkml-release-publication-v2"
+        },
+        "release_id": {
+          "$ref": "#/$defs/hex_id"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "integer"
+        },
+        "roots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "context",
+            "accepted_root",
+            "parent_state",
+            "child_state"
+          ],
+          "properties": {
+            "context": {
+              "$ref": "#/$defs/hex_id"
+            },
+            "accepted_root": {
+              "$ref": "#/$defs/hex_id"
+            },
+            "parent_state": {
+              "$ref": "#/$defs/hex_id"
+            },
+            "child_state": {
+              "$ref": "#/$defs/hex_id"
+            }
+          }
         }
       }
     },

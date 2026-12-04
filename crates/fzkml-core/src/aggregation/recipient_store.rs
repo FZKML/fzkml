@@ -6,6 +6,14 @@
 //! Shares at rest are protected by file permissions only (S03 local decision 8); the
 //! stored frames are the sealed OS-28 (#216) frames, opened again on replay with the
 //! recipient's HPKE key, which sits beside the store under the same file permissions.
+//!
+//! Forgetting a context (#196, #259) deletes its frames and leaves no deleted byte in the
+//! store files: the connection runs with `secure_delete=ON` and `temp_store=MEMORY`, and
+//! every forget ends with `VACUUM` and `wal_checkpoint(TRUNCATE)`. The connection holds
+//! the file in `locking_mode=EXCLUSIVE` (no `-shm` file, one process at a time), so an
+//! operator cannot forget under a live recipient. A tombstone row (the public context id
+//! only) refuses later packets and share requests for a forgotten context. Copies held
+//! elsewhere (backups, freed filesystem blocks, swap) are out of scope.
 use super::wire::{RecipientEncryptionKey, SealedPacket};
 use super::{
     AggregateShare, Availability, Context, Contribution, Id, Parameters, Permit, Recipient, Result,
@@ -13,22 +21,92 @@ use super::{
 };
 use crate::ContractError;
 use ed25519_dalek::SigningKey;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, ErrorCode, OptionalExtension, params};
 use std::{fs::OpenOptions, path::Path, time::Duration};
 
 fn database<T>(result: rusqlite::Result<T>) -> Result<T> {
-    result.map_err(|_| ContractError("recipient-store-operation"))
+    result.map_err(|e| match e.sqlite_error_code() {
+        Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => {
+            ContractError("recipient-store-in-use")
+        }
+        _ => ContractError("recipient-store-operation"),
+    })
+}
+
+/// Pragmas of every store connection. `locking_mode` comes before the first WAL access so
+/// no shared-memory index is created and the lock is held until the connection closes.
+const PRAGMAS: &str = "PRAGMA locking_mode=EXCLUSIVE; PRAGMA secure_delete=ON;
+    PRAGMA temp_store=MEMORY; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;";
+
+/// Refuse a symlink, a non-regular file, a group/world-accessible file or extra links.
+fn check_file(path: &Path) -> Result<()> {
+    let info =
+        std::fs::symlink_metadata(path).map_err(|_| ContractError("recipient-store-metadata"))?;
+    ensure(
+        info.is_file() && !info.file_type().is_symlink(),
+        "recipient-store-path",
+    )?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        ensure(
+            info.mode() & 0o077 == 0 && info.nlink() == 1,
+            "recipient-store-permissions",
+        )?;
+    }
+    Ok(())
+}
+
+fn forgotten(connection: &Connection, context: Id) -> Result<bool> {
+    database(
+        connection
+            .query_row(
+                "SELECT 1 FROM forgotten WHERE context=?1",
+                [context.as_slice()],
+                |_| Ok(()),
+            )
+            .optional(),
+    )
+    .map(|row| row.is_some())
+}
+
+/// Delete a context's frames, record its tombstone, then overwrite what was freed: the
+/// deleted pages are zeroed (`secure_delete`), `VACUUM` rebuilds the file without free
+/// pages or stale cell bytes, and the TRUNCATE checkpoint copies the WAL back and empties
+/// it. Rerunning it on a forgotten context removes nothing and purges again.
+fn erase(connection: &mut Connection, context: Id) -> Result<usize> {
+    let tx = database(connection.transaction())?;
+    let removed =
+        database(tx.execute("DELETE FROM packets WHERE context=?1", [context.as_slice()]))?;
+    database(tx.execute("DELETE FROM contexts WHERE id=?1", [context.as_slice()]))?;
+    database(tx.execute(
+        "INSERT OR IGNORE INTO forgotten VALUES (?1)",
+        [context.as_slice()],
+    ))?;
+    database(tx.commit())?;
+    super::durable::fault_point("F1");
+    database(connection.execute_batch("VACUUM"))?;
+    let (busy, _, _): (i64, i64, i64) = database(connection.query_row(
+        "PRAGMA wal_checkpoint(TRUNCATE)",
+        [],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    ))?;
+    ensure(busy == 0, "recipient-store-in-use")?;
+    Ok(removed)
 }
 
 pub struct DurableRecipient {
     inner: Recipient,
+    index: u8,
+    key: SigningKey,
     encryption: RecipientEncryptionKey,
     connection: Connection,
 }
 impl DurableRecipient {
     /// Open (or create, mode 0600) the store and replay every stored packet. Each replay
     /// re-validates the contribution proof, so a tampered store is refused. The store is
-    /// bound to the recipient's Ed25519 key, index and HPKE public key.
+    /// bound to the recipient's Ed25519 key, index and HPKE public key. A store another
+    /// process holds open is refused with `recipient-store-in-use`.
     pub fn open(
         path: &Path,
         index: u8,
@@ -48,31 +126,18 @@ impl DurableRecipient {
                 .open(path)
                 .map_err(|_| ContractError("recipient-store-create"))?;
         }
-        let info = std::fs::symlink_metadata(path)
-            .map_err(|_| ContractError("recipient-store-metadata"))?;
-        ensure(
-            info.is_file() && !info.file_type().is_symlink(),
-            "recipient-store-path",
-        )?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::MetadataExt;
-            ensure(
-                info.mode() & 0o077 == 0 && info.nlink() == 1,
-                "recipient-store-permissions",
-            )?;
-        }
+        check_file(path)?;
         let connection = database(Connection::open(path))?;
         database(connection.busy_timeout(Duration::from_secs(10)))?;
+        database(connection.execute_batch(PRAGMAS))?;
         database(connection.execute_batch(
-            "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
-            CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value BLOB NOT NULL);
+            "CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value BLOB NOT NULL);
             CREATE TABLE IF NOT EXISTS contexts (id BLOB PRIMARY KEY, context BLOB NOT NULL);
-            CREATE TABLE IF NOT EXISTS packets (context BLOB NOT NULL, serial BLOB NOT NULL, body BLOB NOT NULL, contribution BLOB NOT NULL, frame BLOB NOT NULL, PRIMARY KEY(context,serial));",
+            CREATE TABLE IF NOT EXISTS packets (context BLOB NOT NULL, serial BLOB NOT NULL, body BLOB NOT NULL, contribution BLOB NOT NULL, frame BLOB NOT NULL, PRIMARY KEY(context,serial));
+            CREATE TABLE IF NOT EXISTS forgotten (context BLOB PRIMARY KEY);",
         ))?;
-        let mut inner = Recipient::new(index, key)?;
         let binding = [
-            inner.public_key().as_slice(),
+            key.verifying_key().to_bytes().as_slice(),
             &[index],
             &encryption.public_key(),
         ]
@@ -93,8 +158,20 @@ impl DurableRecipient {
                 ))?;
             }
         }
+        let mut store = Self {
+            inner: Recipient::new(index, key.clone())?,
+            index,
+            key,
+            encryption,
+            connection,
+        };
+        store.replay(parameters)?;
+        Ok(store)
+    }
+    /// Rebuild the in-memory recipient from the stored frames.
+    fn replay(&mut self, parameters: &Parameters) -> Result<()> {
         let rows: Vec<(Vec<u8>, Vec<u8>, Vec<u8>)> = {
-            let mut query = database(connection.prepare(
+            let mut query = database(self.connection.prepare(
                 "SELECT contexts.context,packets.contribution,packets.frame FROM packets JOIN contexts ON contexts.id=packets.context ORDER BY packets.rowid",
             ))?;
             database(
@@ -103,22 +180,20 @@ impl DurableRecipient {
                     .and_then(|rows| rows.collect()),
             )?
         };
+        let mut inner = Recipient::new(self.index, self.key.clone())?;
         for (context, contribution, frame) in rows {
             let context: Context = super::durable::parse(&context)?;
             let contribution: Contribution = super::durable::parse(&contribution)?;
             let packet = SealedPacket::from_bytes(frame)?.open(
-                &encryption,
+                &self.encryption,
                 &context,
                 &contribution,
-                index,
+                self.index,
             )?;
             inner.receive(&context, parameters, &contribution, packet)?;
         }
-        Ok(Self {
-            inner,
-            encryption,
-            connection,
-        })
+        self.inner = inner;
+        Ok(())
     }
     pub fn public_key(&self) -> [u8; 32] {
         self.inner.public_key()
@@ -129,6 +204,7 @@ impl DurableRecipient {
     }
     /// Store first (durably), then acknowledge. A crash between the two leaves the
     /// packet stored; redelivery returns the identical deterministic Ed25519 ack.
+    /// A packet for a forgotten context is refused before it is opened or stored.
     pub fn receive(
         &mut self,
         context: &Context,
@@ -138,6 +214,10 @@ impl DurableRecipient {
         index: u8,
     ) -> Result<Availability> {
         let id = context.id()?;
+        ensure(
+            !forgotten(&self.connection, id)?,
+            "recipient-context-forgotten",
+        )?;
         let packet = frame.open(&self.encryption, context, c, index)?;
         let previous: Option<Vec<u8>> = database(
             self.connection
@@ -178,16 +258,45 @@ impl DurableRecipient {
         permit: &Permit,
         accepted: &[Contribution],
     ) -> Result<AggregateShare> {
+        ensure(
+            !forgotten(&self.connection, context.id()?)?,
+            "recipient-context-forgotten",
+        )?;
         self.inner.aggregate(context, permit, accepted)
     }
-    /// Delete every stored share for a context after its release or abort.
-    pub fn forget(&mut self, context: Id) -> Result<usize> {
-        let tx = database(self.connection.transaction())?;
-        let removed =
-            database(tx.execute("DELETE FROM packets WHERE context=?1", [context.as_slice()]))?;
-        database(tx.execute("DELETE FROM contexts WHERE id=?1", [context.as_slice()]))?;
-        database(tx.commit())?;
+    /// Delete every stored share for a context after its release or terminal abort and
+    /// purge the freed bytes from the store files; the in-memory recipient is rebuilt
+    /// from the remaining frames. The caller checks the round is terminal (the operator
+    /// command `fzkml-run recipient-forget` checks the authority ledger).
+    pub fn forget(&mut self, context: Id, parameters: &Parameters) -> Result<usize> {
+        let removed = erase(&mut self.connection, context)?;
+        self.replay(parameters)?;
         Ok(removed)
+    }
+    /// Forget a context in a store no process holds open, without the recipient keys or
+    /// a replay. The file checks of `open` apply; a missing file is refused, not created,
+    /// and a store a live recipient holds is refused with `recipient-store-in-use`.
+    pub fn forget_stored(path: &Path, context: Id) -> Result<usize> {
+        check_file(path)?;
+        let mut connection = database(Connection::open_with_flags(
+            path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        ))?;
+        database(connection.busy_timeout(Duration::from_secs(2)))?;
+        database(connection.execute_batch(PRAGMAS))?;
+        let bound: Option<Vec<u8>> = database(
+            connection
+                .query_row("SELECT value FROM meta WHERE name='recipient'", [], |r| {
+                    r.get(0)
+                })
+                .optional(),
+        )?;
+        ensure(bound.is_some(), "recipient-store-operation")?;
+        database(
+            connection
+                .execute_batch("CREATE TABLE IF NOT EXISTS forgotten (context BLOB PRIMARY KEY);"),
+        )?;
+        erase(&mut connection, context)
     }
     pub fn stored(&self, context: Id) -> Result<usize> {
         database(self.connection.query_row(
@@ -203,6 +312,7 @@ mod tests {
     use super::super::tests::{Directory, Fixture};
     use super::*;
     use crate::aggregation::{Ledger, Packet};
+    use std::path::Path;
 
     /// Fixed test-only HPKE secret of recipient 1.
     const ENCRYPTION: [u8; 32] = [0x51; 32];
@@ -349,14 +459,116 @@ mod tests {
         ledger
             .finish(&r.f.context, &permit, &shares, [1; 32])
             .unwrap();
-        assert_eq!(durable.forget(r.f.context.id().unwrap()).unwrap(), 3);
-        drop(durable);
-        let durable = r.recipient();
-        assert_eq!(durable.stored(r.f.context.id().unwrap()).unwrap(), 0);
+        let id = r.f.context.id().unwrap();
+        assert_eq!(durable.forget(id, &r.f.parameters).unwrap(), 3);
+        // Refused in the same process (rebuilt memory, tombstone) and after a restart.
+        let forgotten = Some(ContractError("recipient-context-forgotten"));
         assert_eq!(
             durable.aggregate(&r.f.context, &permit, &accepted).err(),
-            Some(ContractError("committed-payload-unavailable"))
+            forgotten
         );
+        drop(durable);
+        let mut durable = r.recipient();
+        assert_eq!(durable.stored(id).unwrap(), 0);
+        assert_eq!(
+            durable.aggregate(&r.f.context, &permit, &accepted).err(),
+            forgotten
+        );
+        // A redelivered packet for the forgotten round is not stored again.
+        let (c, packets) = r.f.contribution(0);
+        assert_eq!(
+            durable
+                .receive(&r.f.context, &r.f.parameters, &c, &seal1(&packets[0]), 1)
+                .err(),
+            forgotten
+        );
+        assert_eq!(durable.stored(id).unwrap(), 0);
+    }
+
+    /// Raw bytes of the store and its `-wal` and `-shm` files, when present.
+    fn store_files(store: &Path) -> Vec<Vec<u8>> {
+        ["", "-wal", "-shm"]
+            .iter()
+            .filter_map(|suffix| {
+                let mut path = store.as_os_str().to_owned();
+                path.push(suffix);
+                std::fs::read(std::path::PathBuf::from(path)).ok()
+            })
+            .collect()
+    }
+    fn on_disk(files: &[Vec<u8>], needle: &[u8]) -> bool {
+        files
+            .iter()
+            .any(|f| f.windows(needle.len()).any(|w| w == needle))
+    }
+
+    #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
+    fn forget_leaves_no_deleted_scalar_bytes_in_store_files() {
+        let r = Round::new();
+        let mut durable = r.recipient();
+        let id = r.f.context.id().unwrap();
+        // The sealed share and blind (ciphertext offsets of wire.rs) of every frame, and
+        // the plaintext scalars, which are never written at all.
+        let mut sealed: Vec<Vec<u8>> = Vec::new();
+        let mut plain: Vec<Vec<u8>> = Vec::new();
+        for i in 0..3 {
+            let (c, packets) = r.f.contribution(i);
+            let frame = seal1(&packets[0]);
+            durable
+                .receive(&r.f.context, &r.f.parameters, &c, &frame, 1)
+                .unwrap();
+            sealed.push(frame.as_bytes()[35..67].to_vec());
+            sealed.push(frame.as_bytes()[67..99].to_vec());
+            plain.push(crate::aggregation::crypto::scalar_bytes(packets[0].share).unwrap());
+            plain.push(crate::aggregation::crypto::scalar_bytes(packets[0].blind).unwrap());
+        }
+        let before = store_files(&r.store);
+        assert!(sealed.iter().all(|s| on_disk(&before, s)), "not stored");
+        assert!(!plain.iter().any(|s| on_disk(&before, s)));
+        // An unknown context removes nothing and keeps the stored frames.
+        assert_eq!(durable.forget([9; 32], &r.f.parameters).unwrap(), 0);
+        assert_eq!(durable.stored(id).unwrap(), 3);
+        assert_eq!(durable.forget(id, &r.f.parameters).unwrap(), 3);
+        let after = store_files(&r.store);
+        let left = sealed.iter().filter(|s| on_disk(&after, s)).count();
+        assert_eq!(
+            left,
+            0,
+            "{left} of {} deleted scalars on disk",
+            sealed.len()
+        );
+        assert!(!plain.iter().any(|s| on_disk(&after, s)));
+        drop(durable);
+        // Closed store: the same files, and the store still opens with its binding.
+        let closed = store_files(&r.store);
+        assert!(!sealed.iter().any(|s| on_disk(&closed, s)));
+        assert_eq!(r.recipient().stored(id).unwrap(), 0);
+        // Offline forget of the closed store: idempotent, still nothing on disk.
+        assert_eq!(DurableRecipient::forget_stored(&r.store, id).unwrap(), 0);
+        assert!(!sealed.iter().any(|s| on_disk(&store_files(&r.store), s)));
+    }
+
+    #[test]
+    fn store_held_open_refuses_offline_forget() {
+        let r = Round::new();
+        let held = r.recipient();
+        let id = r.f.context.id().unwrap();
+        assert_eq!(
+            DurableRecipient::forget_stored(&r.store, id).err(),
+            Some(ContractError("recipient-store-in-use"))
+        );
+        drop(held);
+        assert_eq!(DurableRecipient::forget_stored(&r.store, id).unwrap(), 0);
+        let missing = r.directory.0.join("absent.sqlite");
+        assert_eq!(
+            DurableRecipient::forget_stored(&missing, id).err(),
+            Some(ContractError("recipient-store-metadata"))
+        );
+        assert!(!missing.exists());
     }
 
     #[derive(serde::Serialize, serde::Deserialize)]

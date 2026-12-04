@@ -14,7 +14,7 @@ exits 3, usage errors exit 2. Codes are defined in the rejection registry
 | `setup/` | `manifest.json` (authority-signed; each recipient's certificate over its HPKE public key, which Context v2 binds), `keys/<role>.key`, `keys/recipient-<i>-encryption.key` (HPKE, OS-28), `parameters.bin`, `verifying-key.bin`, `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | keys and parameters `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
 | `run/` (sockets dir) | `<role>.sock`, recipient stores, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
-| `published/` | `<release_id>.publication.json`, written once by the outbox worker | |
+| `published/` | `<release_id>.publication.json`, written once by the outbox worker: version, `release_id`, `model_id`, `model` and the roots (`context`, `accepted_root`, `parent_state`, `child_state`) only (DEC-9; `specs/run/run-api-v1.json`, `publication`) | |
 
 Only the authority process opens the ledger for writing. Opening it bumps the
 writer epoch; an older writer is fenced (`stale-writer-fenced`).
@@ -72,7 +72,7 @@ phase       released
 terminal    yes   retry_safe: yes
 next action None: released and published.
 disclosure  exposed-clean-sum
-release     599cc2b0…  model 9 = 36/4  (outbox: published)
+release     599cc2b0…  model 9  (outbox: published)
 export      none
 evidence    local synthetic round; one host, one user; no independence claimed (DEC-6)
 submissions
@@ -91,9 +91,10 @@ Without `--human` the same document is JSON (`specs/run/run-api-v1.json`,
 | `terminal` | no further transition is possible for this run |
 | `retry_safe` | repeating the last operation cannot change the outcome |
 | `next_action` | the one action the operator takes next |
-| `disclosure_class` | `none`, `possibly-exposed-clean-sum`, `exposed-clean-sum`; never decreases |
+| `disclosure_class` | `none`, `possibly-exposed-clean-sum`, `exposed-clean-sum`; never decreases (strongest clean-sum row among the per-observer observation rows, OS-06) |
 | `submissions[].code` | refusal code per credential serial, with an explanation |
 | `outbox` | `none`, `pending` (committed, not yet published), `published` |
+| `release` | `release_id` and `model` only; the weighted sum, denominator and certificate id stay in the coordinator view (DEC-9) |
 
 ```bash
 fzkml-run events --setup setup --ledger authority/ledger.sqlite --human
@@ -173,6 +174,28 @@ the inputs of that round as exposed to the coordinator view; start a new run wit
 a new session. A parent state consumed by another run's release makes a run
 terminal (`next_action` says so); start a new run from the current head.
 
+### Forget a round's recipient shares
+
+Once a round is released or aborted, delete its sealed packets from each durable
+recipient store. Stop that recipient first (it holds its store exclusively), then:
+
+```bash
+fzkml-run recipient-forget --setup setup --ledger authority/ledger.sqlite --store run/recipient-1.sqlite
+```
+
+The ledger is opened read-only; the round is the setup's context (or `--round HEX`,
+a context id). It prints `{"round", "phase", "removed"}`. Refusals: the round is not
+`released` or `aborted` (`recipient-forget-not-terminal`), the ledger has no such round
+(`recipient-forget-unknown-round`), a recipient process holds the store
+(`recipient-store-in-use`). The rows are deleted with `secure_delete` on, then
+`VACUUM` and a TRUNCATE WAL checkpoint leave no deleted byte in the store, `-wal` or
+`-shm` file; rerunning on a forgotten round is safe and purges again (also after a
+crash between the delete and the purge, fault point `F1`). The store keeps the round's
+context id as a tombstone: a restarted recipient refuses later packets and share
+requests for it (`recipient-context-forgotten`). The ledger, its exposure rows and
+the receipt are not touched. Copies made elsewhere (file backups, freed filesystem
+blocks, swap) are not reached.
+
 ## 8. Backup, checkpoint, restore
 
 ```bash
@@ -200,8 +223,12 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 
 An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
 a restore, start the authority: an unpublished release in the restored ledger is
-republished with the same release id. Restoring a `fzkml-ledger-v1` file migrates
-it to `fzkml-ledger-v2`; an unknown schema is refused (`unknown-ledger-schema`).
+republished with the same release id. Restoring a `fzkml-ledger-v1` view (no schema
+row, per-observer observation table) migrates it to `fzkml-ledger-v3`. A ledger with
+the single-row observation table (`fzkml-ledger-v2`, or an older v1 file) is not
+migrated in place and is refused (`superseded-ledger-schema`): finish or abandon its
+runs with the binary that wrote it, then start a new ledger. An unknown schema is
+refused (`unknown-ledger-schema`).
 
 ## 9. Keys: revocation and rotation (OS-17)
 

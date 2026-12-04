@@ -799,6 +799,17 @@ pub struct ClientOptions {
     pub index: usize,
     /// Override the enrollment file (tests: expired or out-of-scope enrollment).
     pub enrollment: Option<PathBuf>,
+    /// Prove the per-run canary input (`canary::for_manifest`) instead of `FIXTURE`.
+    /// Honoured only by `fault-injection` builds; the CLI refuses the flag otherwise.
+    pub canary_input: bool,
+}
+
+/// This client's private input: the fixture, or the per-run canary in test builds.
+fn client_input(manifest: &Manifest, index: usize, canary: bool) -> Result<(i64, i64)> {
+    if cfg!(feature = "fault-injection") && canary {
+        return Ok(crate::canary::for_manifest(manifest)?[index - 1]);
+    }
+    Ok(FIXTURE[index - 1])
 }
 
 #[derive(Serialize, Deserialize)]
@@ -822,7 +833,7 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
     };
     let parameters = o.setup.parameters()?;
     let client = Client::new(key.clone(), credential.clone())?;
-    let (x, y) = FIXTURE[o.index - 1];
+    let (x, y) = client_input(&manifest, o.index, o.canary_input)?;
     let start = std::time::Instant::now();
     let (contribution, packets) =
         client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;

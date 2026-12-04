@@ -58,7 +58,7 @@ fn stale_writer_fenced_after_second_open() {
         Err(crate::ContractError("stale-writer-fenced"))
     );
     assert_eq!(
-        first.abort(&f.context, [1; 32]),
+        first.abort(&f.context, [1; 32], "operator-cancel"),
         Err(crate::ContractError("stale-writer-fenced"))
     );
     second.revoke([7; 32]).unwrap();
@@ -176,7 +176,117 @@ fn certificate_covers_every_rule7_field() {
     }
     let publication: Publication =
         serde_json::from_slice(&ledger.outbox().unwrap()[0].payload).unwrap();
-    assert_eq!(publication.certificate, certificate);
+    assert_eq!(publication, Publication::of(&released).unwrap());
+}
+
+/// Public-surface check (DEC-9): the published bytes carry no weighted sum, denominator,
+/// share, envelope or certificate, under any spelling of the key or as a bare value.
+fn assert_public_bytes(bytes: &[u8], released: &Released) {
+    let text = std::str::from_utf8(bytes).unwrap();
+    for word in [
+        "weighted_sum",
+        "denominator",
+        "share",
+        "envelope",
+        "certificate",
+        "signature",
+        "witness",
+    ] {
+        assert!(!text.contains(word), "{word} in {text}");
+    }
+    let value: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+    let keys: std::collections::BTreeSet<_> = value.as_object().unwrap().keys().cloned().collect();
+    assert_eq!(
+        keys,
+        ["model", "model_id", "release_id", "roots", "version"]
+            .map(String::from)
+            .into()
+    );
+    let roots: std::collections::BTreeSet<_> = value["roots"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    assert_eq!(
+        roots,
+        ["accepted_root", "child_state", "context", "parent_state"]
+            .map(String::from)
+            .into()
+    );
+    assert_eq!(value["model"], serde_json::json!(released.model));
+    assert_eq!(
+        value["release_id"],
+        serde_json::json!(hex(&released.release_id))
+    );
+    // No number in the file equals the weighted sum or the denominator (the fixture's 36
+    // and 4 differ from its model 9).
+    let numbers: Vec<i64> = value
+        .as_object()
+        .unwrap()
+        .values()
+        .filter_map(|v| v.as_i64())
+        .collect();
+    assert_eq!(numbers, vec![released.model]);
+    assert_ne!(released.weighted_sum, released.model);
+    assert_ne!(i64::from(released.denominator), released.model);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn outbox_payload_omits_weighted_sum() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let released = ledger
+        .finish(&f.context, &r.permit, &r.shares, [2; 32])
+        .unwrap();
+    let payload = ledger.outbox().unwrap()[0].payload.clone();
+    assert_public_bytes(&payload, &released);
+    assert_eq!(Publication::public_bytes(&payload).unwrap(), payload);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn legacy_outbox_payload_projected_without_weighted_sum() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let released = ledger
+        .finish(&f.context, &r.permit, &r.shares, [2; 32])
+        .unwrap();
+    let certificate = ledger
+        .release_for(released.context)
+        .unwrap()
+        .unwrap()
+        .certificate;
+    // The pre-DEC-9 outbox payload: certificate and released result, both with the sum.
+    let legacy = encoded(&serde_json::json!({
+        "certificate": certificate,
+        "released": released,
+    }))
+    .unwrap();
+    assert!(
+        std::str::from_utf8(&legacy)
+            .unwrap()
+            .contains("weighted_sum")
+    );
+    let projected = Publication::public_bytes(&legacy).unwrap();
+    assert_public_bytes(&projected, &released);
+    assert_eq!(projected, ledger.outbox().unwrap()[0].payload);
+    // Anything else is refused, not passed through.
+    assert_eq!(
+        Publication::public_bytes(br#"{"released":1}"#),
+        Err(crate::ContractError("ledger-record-encoding"))
+    );
 }
 
 #[test]
@@ -340,7 +450,7 @@ fn race_finish_versus_abort() {
     let aborter = std::thread::spawn(move || {
         let mut db = Ledger::open(&path, authority, context.issuer, &context.parent).unwrap();
         barrier.wait();
-        db.abort(&context, [31; 32]).is_ok()
+        db.abort(&context, [31; 32], "operator-cancel").is_ok()
     });
     let (finished, aborted) = (finisher.join().unwrap(), aborter.join().unwrap());
     assert!(finished != aborted, "exactly one decision wins");
@@ -425,4 +535,674 @@ fn migration_from_v1_view_keeps_release_ids_and_certificates() {
     assert_eq!(ledger.schema().unwrap(), LEDGER_SCHEMA);
     assert_eq!(ledger.releases().unwrap(), before);
     assert_eq!(ledger.recovered(&f.context).unwrap(), Some(released));
+}
+
+// OS-06 (#194) release identity: per-observer observation rows
+// (`specs/privacy/release-identity-v1.md`, change request to S03). Codes by value.
+
+fn code<T>(result: Result<T>) -> &'static str {
+    match result {
+        Ok(_) => panic!("expected a refusal"),
+        Err(e) => e.0,
+    }
+}
+fn keys(rows: &[Observation]) -> Vec<(String, String)> {
+    rows.iter()
+        .map(|o| (o.observer.clone(), o.kind.clone()))
+        .collect()
+}
+fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
+    list.iter()
+        .map(|(o, k)| (o.to_string(), k.to_string()))
+        .collect()
+}
+fn raw(directory: &Directory) -> rusqlite::Connection {
+    rusqlite::Connection::open(directory.db()).unwrap()
+}
+/// Stand-in for the accountant bridge: a deterministic digest of the replayed rows
+/// (status excluded, as the replay reads rows before marking them).
+fn replay_root(rows: &[Observation]) -> Id {
+    let replayed: Vec<_> = rows
+        .iter()
+        .map(|o| (&o.observer, &o.kind, o.release_id, o.ordinal, &o.value))
+        .collect();
+    hash("test-accountant-replay", &replayed).unwrap()
+}
+
+#[test]
+fn release_id_known_answer() {
+    let context: Id = std::array::from_fn(|i| i as u8);
+    let release = hash("one-release-v1", &(context, [200u8; 32])).unwrap();
+    assert_eq!(
+        hex(&release),
+        "ac73f53513b39785e5f28a8ec1d3266ad253220539d2dae01da531ac7c7aac26"
+    );
+}
+
+#[test]
+fn every_written_pair_is_classified_and_unlisted_pair_refused() {
+    let mut written = RESERVATION_ROWS.to_vec();
+    written.extend([
+        ("authority", "exposed-clean-sum"),
+        ("coordinator", "exposed-clean-sum"),
+        ("authority", "released-child-state"),
+        ("coordinator", "released-child-state"),
+        ("public", "released-child-state"),
+        ("public", "abort-public-reason"),
+        ("public", "abort-private-reason"),
+    ]);
+    for (observer, kind) in written {
+        assert!(OBSERVERS.contains(&observer));
+        observation_class(observer, kind).unwrap();
+    }
+    assert_eq!(
+        code(observation_class("recipient-1", "exposed-clean-sum")),
+        "unclassified-observation"
+    );
+    assert_eq!(
+        code(observation_class("operator", "status-release-view")),
+        "unclassified-observation"
+    );
+}
+
+#[test]
+fn superseded_single_row_observation_ledger_refused() {
+    let f = Fixture::new();
+    // A v2 ledger: schema row v2 and the single-row observation table.
+    let directory = Directory::new();
+    drop(f.ledger(&directory.db()));
+    let c = raw(&directory);
+    c.execute_batch(
+        "DROP TABLE observations; CREATE TABLE observations (round BLOB PRIMARY KEY, value BLOB NOT NULL);",
+    )
+    .unwrap();
+    c.execute(
+        "UPDATE meta SET value=?1 WHERE name='schema'",
+        [b"fzkml-ledger-v2".as_slice()],
+    )
+    .unwrap();
+    drop(c);
+    let open = || {
+        Ledger::open(
+            &directory.db(),
+            f.authority.clone(),
+            f.context.issuer,
+            &f.context.parent,
+        )
+    };
+    assert_eq!(code(open()), "superseded-ledger-schema");
+    assert_eq!(
+        code(LedgerView::open(&directory.db())),
+        "superseded-ledger-schema"
+    );
+    // A pre-OS-12 v1 file (no schema row) with the single-row table is not migrated.
+    raw(&directory)
+        .execute("DELETE FROM meta WHERE name='schema'", [])
+        .unwrap();
+    assert_eq!(code(open()), "superseded-ledger-schema");
+    assert_eq!(
+        code(LedgerView::open(&directory.db())),
+        "superseded-ledger-schema"
+    );
+    // Nothing was written by the refused opens.
+    assert!(
+        raw(&directory)
+            .query_row("SELECT value FROM meta WHERE name='schema'", [], |r| r
+                .get::<_, Vec<u8>>(0))
+            .is_err()
+    );
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn success_round_records_all_declared_observers() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    assert_eq!(
+        keys(&ledger.observations(id).unwrap()),
+        pairs(&RESERVATION_ROWS)
+    );
+    let released = ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    let rows = ledger.observations(id).unwrap();
+    let mut expected = RESERVATION_ROWS.to_vec();
+    expected.extend([
+        ("authority", "exposed-clean-sum"),
+        ("coordinator", "exposed-clean-sum"),
+        ("authority", "released-child-state"),
+        ("coordinator", "released-child-state"),
+        ("public", "released-child-state"),
+    ]);
+    assert_eq!(keys(&rows), pairs(&expected));
+    assert_eq!(rows.len(), 14);
+    assert_eq!(
+        rows.iter().map(|o| o.ordinal).collect::<Vec<_>>(),
+        (0..14).collect::<Vec<u64>>()
+    );
+    let observers: std::collections::BTreeSet<_> =
+        rows.iter().map(|o| o.observer.as_str()).collect();
+    assert_eq!(observers, OBSERVERS.into_iter().collect());
+    for o in &rows {
+        assert_eq!(o.release_id, released.release_id);
+        assert_eq!(o.status, "recorded");
+        observation_class(&o.observer, &o.kind).unwrap();
+    }
+    assert_eq!(
+        rows[0].value,
+        format!("{{\"accepted_root\":\"{}\"}}", hex(&r.root))
+    );
+    assert_eq!(
+        rows[9].value,
+        format!("{{\"sum\":{}}}", released.weighted_sum)
+    );
+    assert_eq!(
+        rows[13].value,
+        format!("{{\"child\":\"{}\"}}", hex(&released.child.id().unwrap()))
+    );
+    assert_eq!(ledger.disclosure_class(id).unwrap(), "exposed-clean-sum");
+    // Marking stores the root; the receipt and certificate are unchanged (S01 handoff).
+    let certificates = ledger.releases().unwrap();
+    assert_eq!(ledger.accountant_root(id).unwrap(), None);
+    let root = replay_root(&rows);
+    ledger.mark_accounted(id, root, 14).unwrap();
+    assert_eq!(ledger.accountant_root(id).unwrap(), Some(root));
+    assert!(
+        ledger
+            .observations(id)
+            .unwrap()
+            .iter()
+            .all(|o| o.status == "accounted")
+    );
+    assert_eq!(ledger.releases().unwrap(), certificates);
+    let view = LedgerView::open(&directory.db()).unwrap();
+    assert_eq!(view.accountant_root(id).unwrap(), Some(root));
+    assert_eq!(view.observations(id).unwrap().len(), 14);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn redelivery_adds_no_new_accounted_event() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    let released = ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    let replayed = ledger.observations(id).unwrap();
+    let root = replay_root(&replayed);
+    ledger.mark_accounted(id, root, 14).unwrap();
+    let rows = ledger.observations(id).unwrap();
+    let events = ledger.events(None).unwrap();
+    // Redelivery: same permit, same child, other share subset and new attempts.
+    assert_eq!(
+        ledger.reserve(&f.context, r.root, [3; 32]).unwrap(),
+        r.permit
+    );
+    ledger
+        .observe_sum(&f.context, &r.permit, &r.shares[1..], [4; 32])
+        .unwrap();
+    assert_eq!(
+        ledger
+            .finish(&f.context, &r.permit, &r.shares[1..], [4; 32])
+            .unwrap(),
+        released
+    );
+    assert_eq!(ledger.observations(id).unwrap(), rows);
+    assert_eq!(ledger.events(None).unwrap(), events);
+    assert_eq!(ledger.release_count().unwrap(), 1);
+    let redelivered: bool = raw(&directory)
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM attempts WHERE round=?1 AND attempt=?2 AND outcome='redelivered')",
+            rusqlite::params![id.as_slice(), [4u8; 32].as_slice()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(redelivered);
+    // The bridge replaying the same rows marks the same root; nothing changes.
+    ledger.mark_accounted(id, root, 14).unwrap();
+    assert_eq!(ledger.observations(id).unwrap(), rows);
+    assert_eq!(
+        code(ledger.mark_accounted(id, [8; 32], 14)),
+        "accountant-root-conflict"
+    );
+    assert_eq!(ledger.accountant_root(id).unwrap(), Some(root));
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn second_release_id_for_same_parent_rejected() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let first = f.context.id().unwrap();
+    f.context.session = [99; 32];
+    let other = f.context.id().unwrap();
+    ledger.begin(&f.context).unwrap();
+    for i in 0..3 {
+        let (c, packets) = f.contribution(i);
+        let acks = f.deliver(&c, packets);
+        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    }
+    let (other_root, _) = ledger.freeze(&f.context).unwrap();
+    // Ledger side: one disclosure slot per parent; the refused reserve writes no row.
+    assert_eq!(
+        code(ledger.reserve(&f.context, other_root, [5; 32])),
+        "parent-already-authorized-other-disclosure"
+    );
+    assert!(ledger.observations(other).unwrap().is_empty());
+    assert!(
+        ledger
+            .observations(first)
+            .unwrap()
+            .iter()
+            .all(|o| o.release_id == r.permit.release_id)
+    );
+    // Bridge side: a forged row naming a second release ID for the same parent blocks
+    // accounting of the first round.
+    let forged = hash("one-release-v1", &(other, other_root)).unwrap();
+    raw(&directory)
+        .execute(
+            "INSERT INTO observations(round,observer,kind,release,ordinal,value) VALUES (?1,'coordinator','possibly-exposed-clean-sum',?2,99,'{}')",
+            rusqlite::params![other.as_slice(), forged.as_slice()],
+        )
+        .unwrap();
+    assert_eq!(
+        code(ledger.mark_accounted(first, [7; 32], 9)),
+        "release-identity-conflict"
+    );
+    assert_eq!(ledger.accountant_root(first).unwrap(), None);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn explicitly_unprotected_row_blocks_accounted_release() {
+    // The `unprotected-observation` refusal itself is the #57 accountant's (Python
+    // bridge); Rust has no accountant and no DP mechanism for pilot-a1. This test checks
+    // the ledger input that makes the bridge refuse: after a release the authority,
+    // coordinator and public journals each hold an explicitly unprotected row, the
+    // recipients hold none, and no row claiming an accounted release can be written.
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    let unprotected = |rows: &[Observation]| -> std::collections::BTreeSet<String> {
+        rows.iter()
+            .filter(|o| {
+                observation_class(&o.observer, &o.kind).unwrap() == "explicitly-unprotected"
+            })
+            .map(|o| o.observer.clone())
+            .collect()
+    };
+    let reserved_rows = ledger.observations(id).unwrap();
+    assert_eq!(
+        unprotected(&reserved_rows),
+        ["authority", "coordinator"].map(String::from).into()
+    );
+    ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    let rows = ledger.observations(id).unwrap();
+    assert_eq!(
+        unprotected(&rows),
+        ["authority", "coordinator", "public"]
+            .map(String::from)
+            .into()
+    );
+    let c = raw(&directory);
+    assert_eq!(
+        code(durable::record_observation(
+            &c,
+            id,
+            r.permit.release_id,
+            "coordinator",
+            "accounted-release",
+            &serde_json::json!({}),
+        )),
+        "unclassified-observation"
+    );
+    assert_eq!(ledger.observations(id).unwrap(), rows);
+    assert_eq!(
+        ledger.releases().unwrap()[0].certificate.observation,
+        "exposed-clean-sum"
+    );
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn release_id_independent_of_attempt_and_output() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    let expected = hash("one-release-v1", &(id, r.root)).unwrap();
+    assert_eq!(r.permit.release_id, expected);
+    let again = ledger.reserve(&f.context, r.root, [10; 32]).unwrap();
+    assert_eq!(again.release_id, expected);
+    ledger
+        .observe_sum(&f.context, &r.permit, &r.shares[1..], [11; 32])
+        .unwrap();
+    let released = ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [12; 32])
+        .unwrap();
+    assert_eq!(released.release_id, expected);
+    let subset = [r.shares[0].clone(), r.shares[2].clone()];
+    assert_eq!(
+        ledger
+            .finish(&f.context, &r.permit, &subset, [13; 32])
+            .unwrap()
+            .release_id,
+        expected
+    );
+    assert!(
+        ledger
+            .observations(id)
+            .unwrap()
+            .iter()
+            .all(|o| o.release_id == expected)
+    );
+    assert_ne!(
+        expected,
+        hash("one-release-v1", &(id, [201u8; 32])).unwrap()
+    );
+    assert_ne!(
+        expected,
+        hash("one-release-v1", &([2u8; 32], r.root)).unwrap()
+    );
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn crash_after_reserve_keeps_possibly_exposed_for_every_observer() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    ledger.begin(&f.context).unwrap();
+    for i in 0..3 {
+        let (c, packets) = f.contribution(i);
+        let acks = f.deliver(&c, packets);
+        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    }
+    let (root, accepted) = ledger.freeze(&f.context).unwrap();
+    let id = f.context.id().unwrap();
+    // A failure inside the reservation transaction, after the slot and the first rows.
+    raw(&directory)
+        .execute_batch(
+            "CREATE TRIGGER fail_reserve BEFORE INSERT ON observations WHEN NEW.observer='recipient-3' BEGIN SELECT RAISE(ABORT,'injected'); END;",
+        )
+        .unwrap();
+    assert_eq!(
+        code(ledger.reserve(&f.context, root, [1; 32])),
+        "durable-ledger-operation"
+    );
+    drop(ledger);
+    let c = raw(&directory);
+    let count = |sql: &str| -> i64 { c.query_row(sql, [], |row| row.get(0)).unwrap() };
+    assert_eq!(count("SELECT count(*) FROM observations"), 0);
+    assert_eq!(count("SELECT count(*) FROM disclosure_slots"), 0);
+    assert_eq!(count("SELECT count(*) FROM attempts"), 0);
+    c.execute_batch("DROP TRIGGER fail_reserve;").unwrap();
+    drop(c);
+    let mut ledger = f.ledger(&directory.db());
+    assert_eq!(ledger.round(id).unwrap().unwrap().phase, "frozen");
+    assert_eq!(ledger.disclosure_class(id).unwrap(), "none");
+    let permit = ledger.reserve(&f.context, root, [1; 32]).unwrap();
+    // Crash after the reservation committed: every declared observer keeps its row.
+    drop(ledger);
+    let mut ledger = f.ledger(&directory.db());
+    let rows = ledger.observations(id).unwrap();
+    assert_eq!(keys(&rows), pairs(&RESERVATION_ROWS));
+    let observers: std::collections::BTreeSet<_> =
+        rows.iter().map(|o| o.observer.as_str()).collect();
+    assert_eq!(observers, OBSERVERS.into_iter().collect());
+    assert_eq!(
+        ledger.disclosure_class(id).unwrap(),
+        "possibly-exposed-clean-sum"
+    );
+    // Abort with a public reason: rows are kept and one public abort row is added.
+    ledger
+        .abort(&f.context, [2; 32], "recipient-timeout")
+        .unwrap();
+    let events = ledger.events(Some(id)).unwrap();
+    // A repeated abort, even with a private reason, adds an attempt row only: no second
+    // public abort row and no second `round-aborted` event.
+    ledger
+        .abort(&f.context, [3; 32], "released-model-outside-parent-range")
+        .unwrap();
+    assert_eq!(ledger.events(Some(id)).unwrap(), events);
+    assert_eq!(
+        events.iter().filter(|e| e.kind == "round-aborted").count(),
+        1
+    );
+    let outcome: String = raw(&directory)
+        .query_row(
+            "SELECT outcome FROM attempts WHERE round=?1 AND attempt=?2",
+            rusqlite::params![id.as_slice(), [3u8; 32].as_slice()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(outcome, "aborted");
+    drop(ledger);
+    let mut ledger = f.ledger(&directory.db());
+    let after = ledger.observations(id).unwrap();
+    assert_eq!(after[..rows.len()], rows[..]);
+    assert_eq!(
+        keys(&after[rows.len()..]),
+        pairs(&[("public", "abort-public-reason")])
+    );
+    assert_eq!(
+        after[rows.len()].value,
+        "{\"reason\":\"recipient-timeout\"}"
+    );
+    assert!(after.iter().all(|o| o.release_id == permit.release_id));
+    let shares: Vec<_> = f
+        .recipients
+        .iter()
+        .map(|node| node.aggregate(&f.context, &permit, &accepted).unwrap())
+        .collect();
+    assert_eq!(
+        code(ledger.finish(&f.context, &permit, &shares, [4; 32])),
+        "unreserved-or-aborted-observation"
+    );
+    assert_eq!(ledger.observations(id).unwrap(), after);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    let committed = ledger.observations(id).unwrap();
+    let expected = replay_root(&committed);
+    // Crash 1: the release committed, no accountant append yet (a copy of that state).
+    let copy = directory.0.join("crash-1.sqlite");
+    ledger.backup_to(&copy).unwrap();
+    // Crash 2: accountants appended, the ledger mark not yet written.
+    drop(ledger);
+    let mut ledger = f.ledger(&directory.db());
+    let rows = ledger.observations(id).unwrap();
+    assert_eq!(rows, committed);
+    assert!(rows.iter().all(|o| o.status == "recorded"));
+    assert_eq!(replay_root(&rows), expected);
+    ledger.mark_accounted(id, expected, 14).unwrap();
+    // Crash 3: after the mark, the bridge runs again and marks the same root.
+    drop(ledger);
+    let mut ledger = f.ledger(&directory.db());
+    ledger.mark_accounted(id, expected, 14).unwrap();
+    assert_eq!(ledger.accountant_root(id).unwrap(), Some(expected));
+    // Recovery from crash 1 reaches the same root.
+    let mut recovered = f.ledger(&copy);
+    let rows = recovered.observations(id).unwrap();
+    assert_eq!(rows, committed);
+    assert_eq!(replay_root(&rows), expected);
+    recovered.mark_accounted(id, expected, 14).unwrap();
+    assert_eq!(recovered.accountant_root(id).unwrap(), Some(expected));
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn mark_accounted_covers_only_replayed_rows() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    // The bridge reads the 9 reservation rows; the release then commits 5 more rows
+    // before the bridge marks its root.
+    let first = ledger.observations(id).unwrap();
+    assert_eq!(first.len(), 9);
+    let first_root = replay_root(&first);
+    ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    assert_eq!(
+        code(ledger.mark_accounted(id, first_root, 0)),
+        "missing-observation"
+    );
+    assert_eq!(
+        code(ledger.mark_accounted(id, first_root, 15)),
+        "accountant-replay-rows"
+    );
+    ledger.mark_accounted(id, first_root, 9).unwrap();
+    let rows = ledger.observations(id).unwrap();
+    assert_eq!(rows.len(), 14);
+    assert!(rows[..9].iter().all(|o| o.status == "accounted"));
+    assert!(rows[9..].iter().all(|o| o.status == "recorded"));
+    assert_eq!(ledger.accountant_root(id).unwrap(), Some(first_root));
+    // The later replay covers every row and replaces the root.
+    let full_root = replay_root(&rows);
+    ledger.mark_accounted(id, full_root, 14).unwrap();
+    assert!(
+        ledger
+            .observations(id)
+            .unwrap()
+            .iter()
+            .all(|o| o.status == "accounted")
+    );
+    assert_eq!(ledger.accountant_root(id).unwrap(), Some(full_root));
+    // A stale or shorter replay cannot replace it; the same root is idempotent.
+    assert_eq!(
+        code(ledger.mark_accounted(id, first_root, 9)),
+        "accountant-root-conflict"
+    );
+    assert_eq!(
+        code(ledger.mark_accounted(id, [8; 32], 14)),
+        "accountant-root-conflict"
+    );
+    ledger.mark_accounted(id, full_root, 14).unwrap();
+    assert_eq!(ledger.accountant_root(id).unwrap(), Some(full_root));
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn abort_in_observe_sum_gap_adds_no_exposure_row() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    let rows = ledger.observations(id).unwrap();
+    // A second process aborts after observe_sum read `observing` and before it writes.
+    let (path, context, authority) = (directory.db(), f.context.clone(), f.authority.clone());
+    durable::OBSERVE_SUM_GAP.with(|hook| {
+        *hook.borrow_mut() = Some(Box::new(move || {
+            let mut other =
+                Ledger::open(&path, authority, context.issuer, &context.parent).unwrap();
+            other.abort(&context, [31; 32], "operator-cancel").unwrap();
+        }));
+    });
+    assert_eq!(
+        code(ledger.observe_sum(&f.context, &r.permit, &r.shares, [30; 32])),
+        "unreserved-or-aborted-observation"
+    );
+    assert!(durable::OBSERVE_SUM_GAP.with(|hook| hook.borrow().is_none()));
+    let after = ledger.observations(id).unwrap();
+    assert_eq!(after[..rows.len()], rows[..]);
+    assert_eq!(
+        keys(&after[rows.len()..]),
+        pairs(&[("public", "abort-public-reason")])
+    );
+    assert_eq!(
+        ledger.disclosure_class(id).unwrap(),
+        "possibly-exposed-clean-sum"
+    );
+    assert!(
+        ledger
+            .events(Some(id))
+            .unwrap()
+            .iter()
+            .all(|e| e.kind != "clean-sum-observed")
+    );
+    assert_eq!(ledger.round(id).unwrap().unwrap().phase, "aborted");
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn abort_reason_outside_public_list_is_private_reason() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    reserved(&mut f, &mut ledger);
+    let id = f.context.id().unwrap();
+    let rows = ledger.observations(id).unwrap();
+    ledger
+        .abort(&f.context, [2; 32], "aggregate-range-overflow")
+        .unwrap();
+    let after = ledger.observations(id).unwrap();
+    assert_eq!(
+        keys(&after[rows.len()..]),
+        pairs(&[("public", "abort-private-reason")])
+    );
+    assert_eq!(
+        observation_class("public", &after[rows.len()].kind).unwrap(),
+        "explicitly-unprotected"
+    );
+    assert_eq!(
+        after[rows.len()].value,
+        "{\"reason\":\"aggregate-range-overflow\"}"
+    );
 }
