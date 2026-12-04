@@ -5,8 +5,7 @@ separation is not operator independence (DEC-6). Nothing here is a production,
 multi-tenant, hosted or network procedure. Every command below is `fzkml-run`
 (`target/release/fzkml-run`); every refusal prints `{"code", "explanation"}` and
 exits 3, usage errors exit 2. Codes are defined in the rejection registry
-(`specs/rejection-codes-v1.json`, S01; requested entries in
-`specs/run/rejection-codes-request-v1.json`).
+(`specs/rejection-codes-v1.json`, S01).
 
 ## 1. Files and directories
 

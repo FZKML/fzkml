@@ -186,5 +186,5 @@ variant B. `--test roles` covers the per-role socket behaviour (OS-11).
   certified for each session by the recipient's Ed25519 key; the operator generates
   every recipient key. The OS-28 (#216) construction is implemented but unreviewed
   (`confirmed_by_reviewer: false`).
-- Rejection codes are requested in `specs/run/rejection-codes-request-v1.json`
-  until `specs/rejection-codes-v1.json` (S01) lands.
+- Every run-level rejection code is in `specs/rejection-codes-v1.json` (S01's
+  single registry, #243); there is no separate request file.
