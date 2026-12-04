@@ -1,0 +1,274 @@
+{
+  "adequate": {
+    "confidence": 0.95,
+    "distribution_shift_tv": [
+      0,
+      0
+    ],
+    "limitations": [
+      "Conditional confidence statement; no deployment fairness claim.",
+      "Group-specific missingness/shift allowances must be externally justified.",
+      "Finite-arithmetic DP mechanism remains a separate obligation."
+    ],
+    "measured_noisy_gap": 0.04,
+    "metric": "conditional-equal-opportunity-gap",
+    "missing_fractions": [
+      0,
+      0
+    ],
+    "noise_bound": 11.982929094215963,
+    "ratio_error_bounds": [
+      0.024554323626374483,
+      0.3151986412607301
+    ],
+    "sampling_radii": [
+      0.04827537101265646,
+      0.16174258823643883
+    ],
+    "status": "conditional-confidence",
+    "upper_bound": 0.5897709241361999
+  },
+  "assumptions": [
+    "classifier and group/positive-label definitions fixed before evaluation",
+    "IID evaluation units in the relevant conditional groups",
+    "four count coordinates, add/remove-record L1 sensitivity2",
+    "ideal independent Laplace scale2/epsilon and valid released count model",
+    "externally justified missingness and group-conditional TV-shift allowances"
+  ],
+  "b": 11.982929094215963,
+  "budget": "tiny analytic fixture and boundaries; CPU limit10s; no network/backend/GPU",
+  "confidence": {
+    "alpha_sampling": 0.04,
+    "beta_noise": 0.01,
+    "rule": "1-alpha-beta, conditional on the declared assumptions",
+    "value": 0.95
+  },
+  "denominator_rule": "both already-released noisy n_g must be strictly greater than 2*b",
+  "independent_formula_upper_bound": 0.5897709241361999,
+  "insufficient": [
+    {
+      "noisy_denominators": [
+        10,
+        10
+      ],
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "noise_bound": 11.982929094215963,
+        "reason": "Noisy denominator does not exceed twice the noise bound.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    },
+    {
+      "noisy_denominators": [
+        1000,
+        1
+      ],
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "noise_bound": 11.982929094215963,
+        "reason": "Noisy denominator does not exceed twice the noise bound.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    },
+    {
+      "noisy_denominators": [
+        1,
+        100
+      ],
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "noise_bound": 11.982929094215963,
+        "reason": "Noisy denominator does not exceed twice the noise bound.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    },
+    {
+      "noisy_denominators": [
+        1000,
+        23.965858188431927
+      ],
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "noise_bound": 11.982929094215963,
+        "reason": "Noisy denominator does not exceed twice the noise bound.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    }
+  ],
+  "limitations": [
+    "No private manuscript text/export or current-edition reinspection.",
+    "Ordinary floats, not machine-checked numerical enclosures.",
+    "A noisy gap, a conditional bound and deployment fairness are distinct.",
+    "Existing synthetic noise tape is not a DP implementation."
+  ],
+  "missing_assumptions": [
+    {
+      "absent": "fixed_classifier",
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "reason": "Required fixed-classifier, IID or ideal-noise assumption unavailable.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    },
+    {
+      "absent": "iid_units",
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "reason": "Required fixed-classifier, IID or ideal-noise assumption unavailable.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    },
+    {
+      "absent": "ideal_laplace_assumption",
+      "result": {
+        "confidence": 0.95,
+        "limitations": [
+          "Conditional confidence statement; no deployment fairness claim.",
+          "Group-specific missingness/shift allowances must be externally justified.",
+          "Finite-arithmetic DP mechanism remains a separate obligation."
+        ],
+        "measured_noisy_gap": 0.04,
+        "metric": "conditional-equal-opportunity-gap",
+        "reason": "Required fixed-classifier, IID or ideal-noise assumption unavailable.",
+        "status": "inconclusive",
+        "upper_bound": null
+      }
+    }
+  ],
+  "private_implementation_gaps": [
+    "reviewed finite-arithmetic DP sampler and actual hidden entropy",
+    "protected counts, data/group/model binding and exact observer scope",
+    "durable concurrent holdout/query/retry/release ledger",
+    "private denominator handling without additional count disclosure",
+    "adaptive classifier/holdout reuse accounting and generalization",
+    "independent statistics/privacy/security review"
+  ],
+  "publication_approved": false,
+  "reference_sha": "7dc673aa3519bb2b82020fa189e7b85656e54d98",
+  "result_class": "analytic-floating-point-reference-not-measured-deployment-fairness",
+  "runner_commit": "828eec3c488446ff35b87a9fa33d0f68c7b2fdbb",
+  "runner_sha256": "3ef753885858ec55e8231afa4d926e69b63096abf7dd9d85bf281fe331590a0f",
+  "schema_version": "s02-fairness-evidence-1.0.0",
+  "source_fixture": {
+    "chapter": 56,
+    "edition": "MS20261124",
+    "equation_locator": "unnumbered four-coordinate Laplace tail, observable ratio/sampling bounds, and U",
+    "id": "fairness-ch56-4",
+    "section": "56.4",
+    "source_node_ids": [
+      "FZK-MS20261124-SEC-h.neesa92w9nld",
+      "FZK-MS20261124-EQ-0199",
+      "FZK-MS20261124-EQ-0200",
+      "FZK-MS20261124-EQ-0201",
+      "FZK-MS20261124-EQ-0202",
+      "FZK-MS20261124-EQ-0203",
+      "FZK-MS20261124-EQ-0204",
+      "FZK-MS20261124-EQ-0205",
+      "FZK-MS20261124-EQ-0206",
+      "FZK-MS20261124-EQ-0207",
+      "FZK-MS20261124-EQ-0208",
+      "FZK-MS20261124-EQ-0209",
+      "FZK-MS20261124-EQ-0210",
+      "FZK-MS20261124-EQ-0211",
+      "FZK-MS20261124-EQ-0212",
+      "FZK-MS20261124-EQ-0213",
+      "FZK-MS20261124-EQ-0214"
+    ],
+    "source_version": "text-e33a203f59359c1b3ef1dd956e47e4bc38cbab242d479e332f2f86617d9d48b0",
+    "version": "s02-book-1.0.0"
+  },
+  "source_reference_allowances": {
+    "confidence": 0.95,
+    "distribution_shift_tv": [
+      0.03,
+      0.04
+    ],
+    "limitations": [
+      "Conditional confidence statement; no deployment fairness claim.",
+      "Group-specific missingness/shift allowances must be externally justified.",
+      "Finite-arithmetic DP mechanism remains a separate obligation."
+    ],
+    "measured_noisy_gap": 0.04,
+    "metric": "conditional-equal-opportunity-gap",
+    "missing_fractions": [
+      0.01,
+      0.02
+    ],
+    "noise_bound": 11.982929094215963,
+    "ratio_error_bounds": [
+      0.024554323626374483,
+      0.3151986412607301
+    ],
+    "sampling_radii": [
+      0.04827537101265646,
+      0.16174258823643883
+    ],
+    "status": "conditional-confidence",
+    "upper_bound": 0.6897709241362
+  },
+  "source_sha256": {
+    "src/fzkml_research/evaluation.py": "d73c01d3f25eefd9d8de06caf1c7b671d6ca7518c209f1cb40bab46a14ddfd08",
+    "tests/test_s02_math.py": "5b9ea9719f52058980063a510daaf80676966c7e10fb151e6a4a54390b8b3348",
+    "tests/vectors/book/manuscript-v1.json": "c4c5daf7d49ddb496b9b5420c98e7e3ff2b542c512df37aca9259ba4a8777a33"
+  },
+  "strict_noisy_denominator_threshold": 23.965858188431927,
+  "tracked_dirty": false,
+  "verified_inputs": {
+    "alpha": 0.04,
+    "beta": 0.01,
+    "epsilon": 1,
+    "noisy_denominators": [
+      1000,
+      100
+    ],
+    "noisy_gap": 0.04
+  }
+}
