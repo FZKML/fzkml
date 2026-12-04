@@ -14,6 +14,15 @@
     "PSF-2.0"
   ],
   "files": {
+    "scripts/install-rust-toolchain": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     ".gitattributes": {
       "license": "Apache-2.0",
       "origin": "original",
