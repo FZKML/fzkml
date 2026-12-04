@@ -110,6 +110,7 @@ mod tests {
                     &dir.join(format!("recipient-{}.sqlite", i + 1)),
                     i as u8 + 1,
                     SigningKey::from_bytes(k),
+                    crate::testkit::encryption_key(i as u8 + 1),
                     parameters,
                 )
                 .unwrap()
@@ -191,7 +192,11 @@ mod tests {
                             &kit.context,
                             &params,
                             &c,
-                            &SealedPacket::seal(p).unwrap(),
+                            &SealedPacket::seal(
+                                p,
+                                &kit.manifest.encryption_key(j as u8 + 1).unwrap(),
+                            )
+                            .unwrap(),
                             j as u8 + 1,
                         )
                         .unwrap()

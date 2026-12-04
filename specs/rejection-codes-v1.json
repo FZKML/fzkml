@@ -788,7 +788,32 @@
     {
       "code": "packet-frame-encoding",
       "scope": "recipient",
-      "description": "A sealed packet frame has the wrong length or magic (unencrypted OS-28 stand-in frame)."
+      "description": "A sealed packet frame has the wrong length or magic (unencrypted OS-28 stand-in frame). Retired with the stand-in: no longer emitted since OS-28 (#216); sealed frames use the sealed-packet-* codes."
+    },
+    {
+      "code": "sealed-packet-format",
+      "scope": "recipient",
+      "description": "A sealed packet frame is empty or has another format byte, or its authenticated plaintext has another format byte (OS-28, specs/packet-encoding-v1.json)."
+    },
+    {
+      "code": "sealed-packet-size",
+      "scope": "recipient",
+      "description": "A sealed packet frame is longer than the 256-byte limit or not exactly 115 bytes; checked before any decryption (OS-28)."
+    },
+    {
+      "code": "sealed-packet-recipient",
+      "scope": "recipient",
+      "description": "A sealed packet frame names a recipient index outside 1..3 or other than the opener's, or the packet cannot be sealed to the given recipient key (OS-28)."
+    },
+    {
+      "code": "sealed-packet-authentication",
+      "scope": "recipient",
+      "description": "HPKE open failed: wrong recipient key, tampered encapsulated key, ciphertext or tag, or associated data (context id, serial, contribution body, recipient index) other than the sealed one (OS-28)."
+    },
+    {
+      "code": "sealed-packet-scalar-encoding",
+      "scope": "recipient",
+      "description": "An authenticated sealed packet carries a share or blind that is not a canonical BabyJubJub scalar (OS-28)."
     }
   ]
 }

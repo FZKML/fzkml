@@ -65,6 +65,7 @@
         "coordinator",
         "enrollment_validity_seconds",
         "model",
+        "recipient_encryption_keys",
         "signature"
       ],
       "properties": {
@@ -135,6 +136,35 @@
             }
           },
           "description": "OS-33 (#220): a row of specs/models/model-registry-v1.json, matched exactly at start (unregistered-model). Carried in the signed manifest, outside the proved context, until OS-27 (#215): a recorded deviation."
+        },
+        "recipient_encryption_keys": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "public_key",
+              "signature"
+            ],
+            "properties": {
+              "public_key": {
+                "$ref": "#/$defs/id",
+                "description": "X25519 HPKE public key of recipient i+1 (specs/packet-encoding-v1.json)."
+              },
+              "signature": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 64,
+                "maxItems": 64,
+                "description": "Ed25519 by context.recipients[i] over SHA-256('recipient-encryption-key-v1' 0x00 JSON([context.recipients[i], i+1, public_key]))."
+              }
+            }
+          },
+          "description": "OS-28 (#216): recipients' HPKE public keys in index order, each certified by that recipient's Ed25519 key; pairwise distinct (recipient-encryption-key). Carried in the signed manifest, outside the proved context, until OS-27 (#215): a recorded deviation."
         },
         "retired_issuers": {
           "type": "array",
@@ -392,16 +422,21 @@
         "operator-role-key-reuse",
         "oversized-frame",
         "packet-frame-at-coordinator",
-        "packet-frame-encoding",
         "private-payload-routing",
         "profile-mismatch",
         "publication-conflict",
+        "recipient-encryption-key",
         "relation-mismatch",
         "retired-issuer",
         "role-key-reuse",
         "role-unavailable",
         "run-mismatch",
         "run-session-equivocation",
+        "sealed-packet-authentication",
+        "sealed-packet-format",
+        "sealed-packet-recipient",
+        "sealed-packet-scalar-encoding",
+        "sealed-packet-size",
         "stale-ledger",
         "stale-writer-fenced",
         "unauthorized-operator",

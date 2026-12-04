@@ -73,6 +73,40 @@ impl ModelBinding {
     }
 }
 
+/// OS-28 (#216): a recipient's HPKE (X25519) public key, certified by that recipient's
+/// Ed25519 key in `context.recipients` over (Ed25519 key, recipient index, HPKE key).
+/// Carried in the signed manifest until OS-27 (#215) places it in `Context`: a recorded
+/// deviation (`specs/packet-encoding-v1.json#/construction_proposed/recipient_key`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EncryptionKeyBinding {
+    pub public_key: [u8; 32],
+    pub signature: Vec<u8>,
+}
+impl EncryptionKeyBinding {
+    fn body(recipient: [u8; 32], index: u8, public_key: [u8; 32]) -> Result<Id> {
+        hash(
+            "recipient-encryption-key-v1",
+            &(recipient, index, public_key),
+        )
+    }
+    pub fn certify(recipient: &SigningKey, index: u8, public_key: [u8; 32]) -> Result<Self> {
+        ensure((1..=3).contains(&index), "recipient-index")?;
+        let body = Self::body(recipient.verifying_key().to_bytes(), index, public_key)?;
+        Ok(Self {
+            public_key,
+            signature: sign(recipient, body),
+        })
+    }
+    /// Checks the certification by `recipient` (the context's Ed25519 key for `index`).
+    pub fn verify(&self, recipient: [u8; 32], index: u8) -> Result<()> {
+        ensure((1..=3).contains(&index), "recipient-index")?;
+        let body = Self::body(recipient, index, self.public_key)?;
+        verify(recipient, body, &self.signature)
+            .map_err(|_| ContractError("recipient-encryption-key"))
+    }
+}
+
 /// Authority-signed run manifest. Profile, relation, key epoch and the model identifiers
 /// are bound here, not by the proof, until OS-27 (#215) (recorded deviation, DEC-7
 /// default).
@@ -94,6 +128,8 @@ pub struct Manifest {
     pub enrollment_validity_seconds: u64,
     /// Registered model identifiers (OS-33 (#220)); `start` refuses any other.
     pub model: ModelBinding,
+    /// Recipients' certified HPKE public keys, index order (OS-28 (#216)).
+    pub recipient_encryption_keys: [EncryptionKeyBinding; 3],
     #[serde(default)]
     pub retired_issuers: Vec<[u8; 32]>,
     pub signature: Vec<u8>,
@@ -168,7 +204,24 @@ impl Manifest {
                 "operator-role-key-reuse",
             )?;
         }
+        for index in 1..=3u8 {
+            let key = self.encryption_key(index)?;
+            ensure(
+                self.recipient_encryption_keys[..index as usize - 1]
+                    .iter()
+                    .all(|other| other.public_key != key),
+                "recipient-encryption-key",
+            )?;
+        }
         verify(self.context.authority, self.body()?, &self.signature)
+    }
+    /// The certified HPKE public key of recipient `index` (1..=3) a client seals to.
+    pub fn encryption_key(&self, index: u8) -> Result<[u8; 32]> {
+        ensure((1..=3).contains(&index), "recipient-index")?;
+        let i = index as usize - 1;
+        let binding = &self.recipient_encryption_keys[i];
+        binding.verify(self.context.recipients[i], index)?;
+        Ok(binding.public_key)
     }
     /// The fixed key a role must present in `hello`; `None` for clients (enrollment).
     pub fn role_key(&self, role: &str) -> Result<Option<[u8; 32]>> {

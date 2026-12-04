@@ -1,10 +1,17 @@
 {
   "version": "fzkml-packet-encoding-v1",
-  "status": "proposed-pending-review",
+  "status": "implemented",
   "issue": "OS-28 (#216)",
   "decisions": {
-    "DEC-8": "open: new dependency for the encryption construction (maintainer); added only through S03's single workspace PR",
-    "DEC-10": "open: reviewer under #107 confirms the construction; nobody is named"
+    "DEC-8": "recorded 2026-12-04: an HPKE crate may be added as a dependency for client-to-recipient packet encryption (https://github.com/FZKML/fzkml/issues/234#issuecomment-7421353657); hpke =0.13.0 pinned in crates/fzkml-core/Cargo.toml",
+    "DEC-10": "open: reviewer under #107 confirms the construction; nobody is named",
+    "DEC-2": "the maintainer reviews; there is no independent cryptographic reviewer, so the construction stays unreviewed"
+  },
+  "implementation": {
+    "code": "crates/fzkml-core/src/aggregation/wire.rs (SealedPacket, RecipientEncryptionKey); crates/fzkml-run/src/api.rs (EncryptionKeyBinding, Manifest.recipient_encryption_keys); crates/fzkml-run/src/roles.rs (setup, client seal, recipient open)",
+    "crate": "hpke 0.13.0 (MIT OR Apache-2.0, selected MIT), default-features off, features alloc and x25519; suite X25519HkdfSha256 / HkdfSha256 / ChaCha20Poly1305; randomness from rand 0.8 OsRng through an adapter to the rand_core 0.9 traits hpke takes",
+    "reviewed": false,
+    "note": "Implemented as proposed below; confirmed_by_reviewer stays false. Implemented means the code and tests exist, not that the construction is reviewed or that any confidentiality property is established."
   },
   "payload": {
     "source_type": "Packet (crates/fzkml-core/src/aggregation/roles.rs); unchanged, no Serialize or Debug",
@@ -43,8 +50,9 @@
     "kdf": "HKDF-SHA256",
     "aead": "ChaCha20-Poly1305",
     "info": "fzkml-packet-v1",
-    "recipient_key": "per-recipient X25519 public key; until OS-27 (#215) places it in Context it is carried in the signed run manifest (OS-10, #198) and certified by the recipient's Ed25519 key in context.recipients, as a recorded deviation",
-    "confirmed_by_reviewer": false
+    "recipient_key": "per-recipient X25519 public key; until OS-27 (#215) places it in Context it is carried in the signed run manifest (OS-10, #198) as manifest.recipient_encryption_keys[i] = {public_key, signature}, certified by the recipient's Ed25519 key in context.recipients[i] over SHA-256('recipient-encryption-key-v1' 0x00 JSON([ed25519_key, index, public_key])), as a recorded deviation; the manifest is in turn authority-signed",
+    "confirmed_by_reviewer": false,
+    "recipient_key_file": "keys/recipient-<i>-encryption.key, 0600, fzkml-key-v1 header with kind recipient-encryption and algorithm hpke-dhkem-x25519-hkdf-sha256 (crates/fzkml-run/src/keys.rs)"
   },
   "frame": {
     "fields": [
@@ -72,7 +80,8 @@
     ],
     "sealed_bytes": 115,
     "size_limit_bytes": 256,
-    "rule": "A frame longer than the limit, with another format byte, or whose ciphertext length differs from plaintext_bytes + 16 is rejected before any decryption."
+    "rule": "Checked before any decryption, in this order: a frame longer than the limit is sealed-packet-size; an empty frame or another format byte is sealed-packet-format; a length other than sealed_bytes (ciphertext length differs from plaintext_bytes + 16) is sealed-packet-size; a recipient index outside 1..3 or other than the opener's index is sealed-packet-recipient. Then HPKE open with the recomputed associated data; any failure (wrong key, tampered enc, ciphertext or tag, other context, serial, body or index) is sealed-packet-authentication. An authenticated plaintext with another format byte is sealed-packet-format; a non-canonical scalar is sealed-packet-scalar-encoding.",
+    "measured": "115 bytes per sealed frame (230 hex digits inside the JSON Packet message), checked by aggregation::tests::sealed_packet_opens_for_addressed_recipient; seal/open time not yet profiled with scripts/profile_aggregation.py"
   },
   "holder_rule": {
     "client": "holds the plaintext Packet and its sealed frame until the addressed recipient acknowledges it; retries resend the same sealed frame, never a re-encryption of a new proof",
@@ -81,46 +90,50 @@
     "logs_and_receipts": "no role log, receipt or export contains a Packet or a sealed frame (canary absence, S02-E1(b))"
   },
   "rust_api_proposed": {
-    "type": "SealedPacket: opaque bytes, no Serialize of the inner Packet, Debug prints only length and recipient index",
-    "seal": "fn seal(packet: &Packet, recipient_key: &[u8; 32]) -> Result<SealedPacket>",
-    "open": "fn open(sealed: &SealedPacket, secret: &RecipientEncryptionKey, context: &Context, contribution: &Contribution, index: u8) -> Result<Packet>",
+    "type": "SealedPacket: opaque bytes, no Serialize; Debug prints only length and recipient index. RecipientEncryptionKey: no Debug, Serialize or Clone (compile_fail doctests)",
+    "seal": "fn SealedPacket::seal(packet: &Packet, recipient_key: &[u8; 32]) -> Result<SealedPacket>; the associated data comes from the packet's own context, serial, body and recipient index",
+    "open": "fn SealedPacket::open(&self, secret: &RecipientEncryptionKey, context: &Context, contribution: &Contribution, index: u8) -> Result<Packet>",
+    "parse": "fn SealedPacket::from_bytes(bytes: Vec<u8>) -> Result<SealedPacket> (structural checks only)",
     "error_codes": [
       "sealed-packet-format",
       "sealed-packet-size",
       "sealed-packet-recipient",
       "sealed-packet-authentication",
       "sealed-packet-scalar-encoding"
+    ],
+    "run_level_codes": [
+      "recipient-encryption-key"
     ]
   },
   "tests": {
-    "available_now": [
-      "packet_still_has_no_serialize_or_debug (compile_fail doctests on Packet in roles.rs)"
+    "implemented": [
+      "packet_still_has_no_serialize_or_debug (compile_fail doctests on Packet in roles.rs; also on RecipientEncryptionKey in wire.rs)",
+      "aggregation::tests::sealed_packet_opens_for_addressed_recipient",
+      "aggregation::tests::sealed_packet_wrong_recipient_key_fails",
+      "aggregation::tests::sealed_packet_tampered_ciphertext_rejected",
+      "aggregation::tests::sealed_packet_rebound_to_other_context_rejected",
+      "aggregation::tests::sealed_packet_oversized_rejected",
+      "aggregation::tests::redelivered_sealed_packet_acknowledged_once_after_recipient_restart",
+      "fzkml-run tests/roles.rs: coordinator_endpoint_rejects_packet_frame, client_packet_reaches_only_addressed_recipient (frame sealed to another recipient's key refused), recipient_encryption_key_not_in_manifest_refused, canary_smoke_absent_from_role_logs (HPKE secret keys and frames absent from logs and metrics)",
+      "fzkml-run keys::tests::recipient_encryption_key_file_private_and_typed",
+      "scripts/demo-multiprocess --rounds 2: three clients deliver sealed frames to three recipient processes over Unix sockets"
     ],
-    "with_implementation": [
-      "sealed_packet_opens_for_addressed_recipient",
-      "sealed_packet_wrong_recipient_key_fails",
-      "sealed_packet_tampered_ciphertext_rejected",
-      "sealed_packet_rebound_to_other_context_rejected",
-      "sealed_packet_oversized_rejected",
-      "redelivered_sealed_packet_acknowledged_once_after_recipient_restart"
-    ],
-    "with_OS-11": [
-      "coordinator_endpoint_rejects_packet_frame"
-    ],
-    "with_S02-E1(b)": [
-      "canary absence from role logs"
-    ]
+    "reproduce": "cargo test --release --locked -p fzkml-core --lib aggregation::tests::sealed_packet_ -- --nocapture && cargo test --release --locked -p fzkml-core --doc"
   },
   "out_of_scope": [
-    "transport and TLS (OS-11, #199)",
-    "shares at rest (OS-14, #202)",
-    "any relation change"
+    "transport and TLS (OS-11, #199); network (non-Unix-socket) transport",
+    "shares at rest beyond the existing 0600 store (OS-14, #202)",
+    "any relation change",
+    "recipient encryption keys in Context (OS-27, #215)"
   ],
   "limitations": [
     "Relaxes a deliberate safeguard: the private payload gains a wire form.",
     "Static keys, no forward secrecy; sizes and timing stay visible.",
     "A recipient sees its own share; two colluding recipients remain unsupported.",
-    "Tests show absence from the exercised endpoint, logs and receipt only; they are not a confidentiality proof.",
-    "Unreviewed until #107 names a reviewer."
+    "The operator runs setup and generates every recipient's HPKE key (DEC-5 default), so the operator can open every frame; process separation is not operator independence (DEC-6).",
+    "The recipient encryption key is bound by the signed manifest and the recipient's certification, not by Context or the proof, until OS-27 (#215).",
+    "Tests show rejection of the exercised mismatches and absence from the exercised endpoint, logs and receipt only; they are not a confidentiality proof.",
+    "No zeroization of plaintext buffers or keys is claimed.",
+    "Unreviewed until #107 names a reviewer (DEC-10); the maintainer reviews (DEC-2)."
   ]
 }

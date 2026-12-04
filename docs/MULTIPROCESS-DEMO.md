@@ -10,8 +10,11 @@ mutations.
 
 **Scope.** One host, one user, synthetic inputs, operator-run setup. Process
 separation is not operator independence (DEC-6). Sockets are same-host Unix
-sockets in a `0700` directory; the packet frame is the unencrypted OS-28 (#216)
-stand-in, so there is no network confidentiality claim. The verifier shares the
+sockets in a `0700` directory, so there is no network confidentiality claim.
+Each client seals every packet to its recipient's HPKE key (OS-28 (#216),
+`specs/packet-encoding-v1.json`): a construction the maintainer reviews but no
+independent cryptographer has reviewed (#107, DEC-10), and the operator, who runs
+setup, generates every recipient key and can open every frame. The verifier shares the
 Rust core with the prover: a separate process, not a second implementation. One
 run is not a performance study.
 
@@ -56,10 +59,10 @@ is not restarted.
 
 | Step | Processes | Observable result |
 |---|---|---|
-| 1 | operator (`setup`, `start`) | role keys, parameters, credentials, enrollments, signed manifest, `anchors.json`; run registered, round opened |
+| 1 | operator (`setup`, `start`) | role keys, recipient HPKE keys (certified by each recipient's Ed25519 key in the signed manifest), parameters, credentials, enrollments, signed manifest, `anchors.json`; run registered, round opened |
 | 2 | authority (`FZKML_FAULT=K4`), recipients 1–3 (durable stores), coordinator (`--wait-trigger`) | sockets bound; every peer's first frame is a signed hello checked against the manifest |
 | 3 | client 2 with an expired enrollment | refused at hello (`enrollment-expired`, exit 3); `status` shows the serial `rejected` with the explanation; no packet reaches a recipient |
-| 4 | clients 1–3 | each proves, opens the coordinator first, delivers one sealed packet to each addressed recipient, submits with the three acknowledgements; all accepted |
+| 4 | clients 1–3 | each proves, opens the coordinator first, delivers one HPKE-sealed packet (115 bytes) to each addressed recipient, which opens it with its own key and the associated data it recomputes, submits with the three acknowledgements; all accepted |
 | 5 | recipient 3 killed | dropout after acknowledgement, at threshold |
 | 6 | `release.go` | coordinator freezes, reserves, collects shares from recipients 1–2, asks the authority to finish; the authority commits the release and exits 86 at K4 before publication |
 | 7 | authority restarted | publishes the committed release from the outbox (same release id); the coordinator reconnects and records the result |
@@ -179,6 +182,9 @@ variant B. `--test roles` covers the per-role socket behaviour (OS-11).
 
 - Profile check (`crates/fzkml-run/src/profile.rs`) stands in for OS-01.
 - Parameter export and the key-file header stand in for OS-03 (`fzkml-keys`).
-- The sealed packet frame (`FZKPKT01`, unencrypted) stands in for OS-28 (#216).
+- The recipient HPKE keys travel in the signed run manifest, certified by each
+  recipient's Ed25519 key, until OS-27 (#215) places them in `Context` (recorded
+  deviation). The OS-28 (#216) construction is implemented but unreviewed
+  (`confirmed_by_reviewer: false`).
 - Rejection codes are requested in `specs/run/rejection-codes-request-v1.json`
   until `specs/rejection-codes-v1.json` (S01) lands.
