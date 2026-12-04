@@ -21,6 +21,7 @@ use ark_relations::r1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisE
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use rand::rngs::OsRng;
 use sha2::{Digest, Sha256};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Domain-separated try-and-increment map; ROM/unknown-discrete-log assumption.
 /// This is not an RFC 9380 suite and requires independent parameter review.
@@ -210,6 +211,7 @@ pub struct Parameters {
     vk: PreparedVerifyingKey<Bn254>,
     pub key_id: Id,
     pub parameters_id: Id,
+    attempts: AtomicU64,
 }
 impl Parameters {
     pub fn setup() -> Result<Self> {
@@ -225,23 +227,15 @@ impl Parameters {
         };
         let pk = Groth16::<Bn254>::generate_random_parameters_with_reduction(circuit, &mut OsRng)
             .map_err(|_| ContractError("aggregation-research-setup"))?;
-        let mut bytes = Vec::new();
-        pk.vk
-            .serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("key-encoding"))?;
-        let key_id = Sha256::digest(bytes).into();
-        let mut bytes = Vec::new();
-        pk.serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("parameter-encoding"))?;
-        Ok(Self {
-            vk: prepare_verifying_key(&pk.vk),
-            pk,
-            key_id,
-            parameters_id: Sha256::digest(bytes).into(),
-        })
+        Self::from_proving_key(pk)
+    }
+    /// Number of proofs this process started with these parameters (diagnostics/tests).
+    pub fn proofs_attempted(&self) -> u64 {
+        self.attempts.load(Ordering::Relaxed)
     }
     pub(crate) fn prove(&self, context: &Context, witness: &Witness) -> Result<Proved> {
         ensure(context.proof_key == self.key_id, "unregistered-proof-key")?;
+        self.attempts.fetch_add(1, Ordering::Relaxed);
         let value = local_update(context.parent.model, witness.x, witness.y)?;
         let encoded = Scalar::from((value + 80) as u64);
         let output = commit(encoded, witness.blind) + Point::generator() * context_scalar(context)?;
@@ -272,7 +266,28 @@ impl Parameters {
         })
     }
     pub fn verify(&self, context: &Context, contribution: &Contribution) -> Result<bool> {
-        verify_with(&self.vk, self.key_id, context, contribution)
+        verify_proof(&self.vk, self.key_id, context, contribution)
+    }
+    pub(crate) fn proving_key(&self) -> &ProvingKey<Bn254> {
+        &self.pk
+    }
+    /// Rebuilds parameters from a decoded proving key (OS-03 key files).
+    pub(crate) fn from_proving_key(pk: ProvingKey<Bn254>) -> Result<Self> {
+        let mut bytes = Vec::new();
+        pk.vk
+            .serialize_compressed(&mut bytes)
+            .map_err(|_| ContractError("key-encoding"))?;
+        let key_id = Sha256::digest(bytes).into();
+        let mut bytes = Vec::new();
+        pk.serialize_compressed(&mut bytes)
+            .map_err(|_| ContractError("parameter-encoding"))?;
+        Ok(Self {
+            vk: prepare_verifying_key(&pk.vk),
+            pk,
+            key_id,
+            parameters_id: Sha256::digest(bytes).into(),
+            attempts: AtomicU64::new(0),
+        })
     }
     // --- Stand-in for OS-03 (#192) `Parameters::write/load`: raw compressed arkworks
     // bytes without the key-file header. Replace with OS-03's format when it lands.
@@ -286,13 +301,7 @@ impl Parameters {
     pub fn import_proving(bytes: &[u8]) -> Result<Self> {
         let pk = ProvingKey::<Bn254>::deserialize_compressed(bytes)
             .map_err(|_| ContractError("parameter-encoding"))?;
-        let verifying = VerifyingParameters::from_key(pk.vk.clone())?;
-        Ok(Self {
-            vk: verifying.vk,
-            pk,
-            key_id: verifying.key_id,
-            parameters_id: Sha256::digest(bytes).into(),
-        })
+        Self::from_proving_key(pk)
     }
     pub fn verifying(&self) -> Result<VerifyingParameters> {
         VerifyingParameters::from_key(self.pk.vk.clone())
@@ -305,7 +314,7 @@ impl Parameters {
     }
 }
 
-fn verify_with(
+pub(crate) fn verify_proof(
     vk: &PreparedVerifyingKey<Bn254>,
     key_id: Id,
     context: &Context,
@@ -366,7 +375,7 @@ impl VerifyingParameters {
         )
     }
     pub fn verify(&self, context: &Context, contribution: &Contribution) -> Result<bool> {
-        verify_with(&self.vk, self.key_id, context, contribution)
+        verify_proof(&self.vk, self.key_id, context, contribution)
     }
 }
 

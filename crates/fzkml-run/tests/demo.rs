@@ -118,7 +118,7 @@ fn verifier_accepts_receipt_in_clean_environment() {
     let d = demo();
     let (exit, value) = verify(&d.receipt(), &d.dir.join("anchors.json"));
     assert_eq!(exit, Some(0), "{value}");
-    assert_eq!(value["result"], "accepted");
+    assert_eq!(value["accepted"], true);
     assert_eq!(value["release_id"], d.report.release_id.clone().unwrap());
     assert_eq!(value["model"], 9);
 }

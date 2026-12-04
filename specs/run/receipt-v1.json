@@ -8,8 +8,8 @@
   "verifier": {
     "command": "fzkml-verify receipt <receipt.json> --trust <anchors.json>",
     "exit_codes": {
-      "0": "accepted; stdout {result: accepted, release_id, model, weighted_sum, denominator, profile, run_id}",
-      "3": "rejected; stdout {result: rejected, code}",
+      "0": "accepted; stdout {accepted: true, release_id, model, weighted_sum, denominator, profile, run_id}",
+      "3": "rejected; stdout {accepted: false, code}",
       "2": "usage or I/O error"
     },
     "checks": [

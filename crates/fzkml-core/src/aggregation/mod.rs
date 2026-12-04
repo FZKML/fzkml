@@ -3,7 +3,18 @@
 mod crypto;
 mod demo;
 mod durable;
+mod envelope;
+pub use envelope::{
+    Accepted, ENVELOPE_VERSION, Envelope, MAX_ENVELOPE_BYTES, Round, verify_envelope,
+};
+mod keys;
+pub use keys::{
+    GROTH16_BACKEND, KeyFiles, KeyHeader, KeyKind, KeyRecord, KeyRegistry, KeyStatus, SetupRecord,
+    Verifier, setup_epoch,
+};
+mod profile;
 pub use demo::{DemoReport, demo};
+pub use profile::{PILOT_A1, Profile, hex};
 #[cfg(test)]
 mod durable_tests;
 mod receipt;
@@ -19,9 +30,7 @@ pub use durable::{
     RotationRecord, RoundRecord, RunRecord, Submission, fault_point, verify_authority_chain,
     verify_event_chain,
 };
-pub use receipt::{
-    RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, hex, unhex, verify_receipt,
-};
+pub use receipt::{RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, unhex, verify_receipt};
 pub use recipient_store::DurableRecipient;
 pub use roles::{AggregateShare, Availability, Client, Credential, Packet, Permit, Recipient};
 pub use wire::SealedPacket;

@@ -1,73 +1,120 @@
-//! `fzkml-verify`: offline re-check of fzkml artifacts in a separate process.
+//! One verifier binary (OS-02). Subcommands `contribution` (OS-02) and `receipt`
+//! (OS-13 (#201), checking function `verify_receipt` from S03). No second verifier binary
+//! exists. The verifier shares the Rust core with the prover: a separate process, not a
+//! second implementation.
 //!
-//! Only the `receipt` subcommand is implemented here (OS-13 (#201)); other subcommands
-//! belong to OS-02 and are added there. The verifier shares the Rust core with the
-//! prover: a separate process, not a second implementation.
+//! fzkml-verify contribution --profile <pilot-a1.json> --keys <dir> --round <round.json>
+//!                           --envelope <envelope.json>
+//! fzkml-verify receipt <receipt.json> --trust <anchors.json>
 //!
-//! Exit codes: 0 accepted, 3 rejected with a stable code, 2 usage or I/O error.
-use fzkml_core::aggregation::{Receipt, TrustAnchors, hex, verify_receipt};
-use std::process::ExitCode;
+//! Exit convention (also used by OS-13 and OS-24):
+//!   0 accepted, `{"accepted":true,...}` on stdout;
+//!   3 rejected, `{"accepted":false,"code":...}` with a code from specs/rejection-codes-v1.json;
+//!   2 usage or input/output error, no verdict; any other status is a defect.
+use fzkml_core::aggregation::{Receipt, TrustAnchors, hex, verify_envelope, verify_receipt};
+use serde_json::json;
+use std::path::PathBuf;
 
-const USAGE: &str = "usage: fzkml-verify receipt <receipt.json> --trust <anchors.json>";
-const MAX_INPUT: u64 = 16 * 1024 * 1024;
+const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>";
+const LIMIT: u64 = 1 << 20;
 
-fn read(path: &str) -> Result<Vec<u8>, String> {
-    let meta = std::fs::metadata(path).map_err(|_| format!("cannot read {path}"))?;
-    if meta.len() > MAX_INPUT {
-        return Err(format!("{path} exceeds {MAX_INPUT} bytes"));
+fn usage(reason: &str) -> ! {
+    eprintln!("{reason}\n{USAGE}");
+    std::process::exit(2);
+}
+
+fn read(path: &str) -> Vec<u8> {
+    use std::io::Read;
+    let file = std::fs::File::open(path).unwrap_or_else(|_| usage("input-io"));
+    let mut bytes = Vec::new();
+    // Reads at most 1 MiB; anything above the envelope bound is a verdict, not I/O.
+    file.take(LIMIT)
+        .read_to_end(&mut bytes)
+        .unwrap_or_else(|_| usage("input-io"));
+    bytes
+}
+
+fn rejected(code: &str) -> ! {
+    println!("{}", json!({"accepted": false, "code": code}));
+    std::process::exit(3);
+}
+
+/// `receipt <receipt.json> --trust <anchors.json>` (OS-13 (#201), `specs/run/receipt-v1.json`).
+/// A receipt missing any field, certificate fields included, is `receipt-encoding`.
+fn receipt(args: &[String]) {
+    let [receipt, flag, anchors] = args else {
+        usage("unexpected-argument");
+    };
+    if flag != "--trust" {
+        usage("unexpected-argument");
     }
-    std::fs::read(path).map_err(|_| format!("cannot read {path}"))
-}
-
-fn rejected(code: &str) -> ExitCode {
-    println!(
-        "{}",
-        serde_json::json!({"result": "rejected", "code": code})
-    );
-    ExitCode::from(3)
-}
-
-fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let (receipt_path, anchors_path) = match args.as_slice() {
-        [command, receipt, flag, anchors] if command == "receipt" && flag == "--trust" => {
-            (receipt, anchors)
-        }
-        _ => {
-            eprintln!("{USAGE}");
-            return ExitCode::from(2);
-        }
-    };
-    let (receipt, anchors) = match (read(receipt_path), read(anchors_path)) {
-        (Ok(r), Ok(a)) => (r, a),
-        (Err(e), _) | (_, Err(e)) => {
-            eprintln!("{e}");
-            return ExitCode::from(2);
-        }
-    };
+    let (receipt, anchors) = (read(receipt), read(anchors));
     let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
-        return rejected("trust-anchor-encoding");
+        rejected("trust-anchor-encoding");
     };
-    // A receipt missing any field (rule-7 certificate fields included) fails decoding.
     let Ok(receipt) = serde_json::from_slice::<Receipt>(&receipt) else {
-        return rejected("receipt-encoding");
+        rejected("receipt-encoding");
     };
     match verify_receipt(&receipt, &anchors) {
-        Ok(release_id) => {
-            println!(
-                "{}",
-                serde_json::json!({
-                    "result": "accepted",
-                    "release_id": hex(&release_id),
-                    "model": receipt.released.model,
-                    "weighted_sum": receipt.released.weighted_sum,
-                    "denominator": receipt.released.denominator,
-                    "profile": receipt.certificate.profile,
-                    "run_id": hex(&receipt.certificate.run_id),
-                })
-            );
-            ExitCode::SUCCESS
+        Ok(release_id) => println!(
+            "{}",
+            json!({
+                "accepted": true,
+                "release_id": hex(&release_id),
+                "model": receipt.released.model,
+                "weighted_sum": receipt.released.weighted_sum,
+                "denominator": receipt.released.denominator,
+                "profile": receipt.certificate.profile,
+                "run_id": hex(&receipt.certificate.run_id),
+            })
+        ),
+        Err(error) => rejected(error.0),
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("contribution") => {}
+        Some("receipt") => return receipt(&args[1..]),
+        _ => usage("unknown-subcommand"),
+    }
+    let mut options = std::collections::BTreeMap::new();
+    let mut rest = args[1..].iter();
+    while let Some(name) = rest.next() {
+        let key = match name.as_str() {
+            "--profile" | "--keys" | "--round" | "--envelope" => name.clone(),
+            _ => usage("unexpected-argument"),
+        };
+        let value = rest.next().unwrap_or_else(|| usage("missing-value"));
+        if options.insert(key, value.clone()).is_some() {
+            usage("repeated-option");
         }
-        Err(e) => rejected(e.0),
+    }
+    let get = |name: &str| {
+        options
+            .get(name)
+            .cloned()
+            .unwrap_or_else(|| usage("missing-option"))
+    };
+    let keys = PathBuf::from(get("--keys"));
+    if !keys.join("registry.json").is_file() {
+        usage("keys-io");
+    }
+    let (profile, round, envelope) = (
+        read(&get("--profile")),
+        read(&get("--round")),
+        read(&get("--envelope")),
+    );
+    match verify_envelope(&profile, &keys, &round, &envelope) {
+        Ok(accepted) => match serde_json::to_string(&accepted) {
+            Ok(text) => println!("{text}"),
+            Err(_) => std::process::exit(1),
+        },
+        Err(error) if error.0 == "key-file-io" => usage("key-file-io"),
+        Err(error) => {
+            println!("{}", json!({"accepted": false, "code": error.0}));
+            std::process::exit(3);
+        }
     }
 }

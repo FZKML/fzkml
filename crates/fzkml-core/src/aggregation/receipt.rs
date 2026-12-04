@@ -8,7 +8,7 @@ use super::durable::{
     LedgerRead, ReleaseCertificate, Released, RotationRecord, decode_sum, verify_authority_chain,
 };
 use super::roles::{accepted_root, reconstruct, verify_signature};
-use super::{AggregateShare, Context, Contribution, Id, Permit, Result, ensure};
+use super::{AggregateShare, Context, Contribution, Id, Permit, Result, ensure, hex};
 use crate::ContractError;
 use serde::{Deserialize, Serialize};
 
@@ -47,15 +47,6 @@ pub struct TrustAnchors {
     pub retired_issuers: Vec<[u8; 32]>,
 }
 
-pub fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        out.push(DIGITS[usize::from(b >> 4)] as char);
-        out.push(DIGITS[usize::from(b & 15)] as char);
-    }
-    out
-}
 pub fn unhex(text: &str) -> Result<Vec<u8>> {
     ensure(text.len() % 2 == 0 && text.len() <= 131_072, "hex-encoding")?;
     (0..text.len())
