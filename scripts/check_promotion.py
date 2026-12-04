@@ -1,10 +1,12 @@
 """Model registry and promotion-record validator (OS-33, #220).
 
 Usage: check_promotion.py SPECS_DIR PROMOTIONS_DIR
-SPECS_DIR holds `model-registry-v1.json`, `promotion-v1.json` and the declared
-initial states; PROMOTIONS_DIR holds the append-only promotion log, threshold
-declarations, utility results and a release index (a synthetic stand-in for the
-OS-06/OS-12 release table until that table is on main).
+SPECS_DIR holds `model-registry-v1.json`, `promotion-v1.json`, the declared
+initial states and, optionally, `evaluation-models-v1.json` (models evaluated
+outside protocol rounds, not admitted by the run API); PROMOTIONS_DIR holds the
+append-only promotion log, threshold declarations, utility results and a
+release index (a synthetic stand-in for the OS-06/OS-12 release table until
+that table is on main).
 Exit codes: 0 valid, 1 rejected, 2 usage or input/output error.
 
 A promotion records a decision. It does not show the model is good or safe.
@@ -73,9 +75,11 @@ def safe(base: Path, relative: str) -> Path:
     return base / relative
 
 
-def check_registry(registry: dict[str, Any], specs: Path) -> dict[tuple[str, str], dict[str, Any]]:
+def check_registry(
+    registry: dict[str, Any], specs: Path, registry_id: str = "model-registry-v1"
+) -> dict[tuple[str, str], dict[str, Any]]:
     require(
-        registry.get("version") == 1 and registry.get("id") == "model-registry-v1",
+        registry.get("version") == 1 and registry.get("id") == registry_id,
         "registry-version",
     )
     optimizers = {o["id"] for o in registry["optimizers"]}
@@ -178,6 +182,30 @@ def check_entry(
     )
     require(threshold["metric"] == utility["metric"], "utility-metric-differs-from-threshold")
     require(passes(utility, threshold), "utility-below-declared-threshold")
+    check_evidence(utility, promotions)
+
+
+def check_evidence(utility: dict[str, Any], promotions: Path) -> None:
+    """A utility record citing a measured result must match that result's digest and value."""
+    reference = utility.get("evidence")
+    if reference is None:
+        return
+    require(
+        isinstance(reference, dict) and set(reference) == {"path", "result_digest"},
+        "utility-evidence-fields",
+    )
+    path = safe(promotions.resolve().parent, reference["path"])
+    require(path.is_file(), "utility-evidence-missing")
+    evidence = load(path)
+    require(
+        digest(evidence["result"]) == evidence["result_digest"] == reference["result_digest"],
+        "utility-evidence-digest-differs",
+    )
+    measured = evidence["result"]["utility"]
+    require(
+        all(measured[key] == utility[key] for key in ("release_id", "metric", "value")),
+        "utility-differs-from-evidence",
+    )
 
 
 def read_log(path: Path) -> list[dict[str, Any]]:
@@ -191,6 +219,12 @@ def validate(specs: Path, promotions: Path) -> dict[str, Any]:
     require(schema.get("id") == "promotion-v1", "promotion-schema-id")
     require(set(schema["entry_fields"]) == ENTRY_FIELDS, "promotion-schema-fields-differ")
     models = check_registry(registry, specs)
+    evaluation_path = specs / "evaluation-models-v1.json"
+    evaluation: dict[tuple[str, str], dict[str, Any]] = {}
+    if evaluation_path.is_file():
+        evaluation = check_registry(load(evaluation_path), specs, "evaluation-models-v1")
+        require(not set(evaluation) & set(models), "registry-duplicate-model-version")
+    models = {**models, **evaluation}
     index = load(promotions / "releases-v1.json")
     releases = {r["release_id"]: r for r in index["releases"]}
     entries = read_log(promotions / "promotion-log-v1.jsonl")
@@ -201,7 +235,8 @@ def validate(specs: Path, promotions: Path) -> dict[str, Any]:
         promoted.add(entry["release_id"])
         previous = entry
     return {
-        "models": len(models),
+        "evaluation_models": len(evaluation),
+        "models": len(models) - len(evaluation),
         "promotions": len(entries),
         "promoted_release": None if previous is None else previous["release_id"],
         "registry_digest": digest(registry),

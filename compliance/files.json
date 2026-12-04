@@ -3813,6 +3813,33 @@
       ],
       "notice_files": []
     },
+    "experiments/s03_paired_cell/paired_cell.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_paired_cell/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original S03 synthetic research material and engineering code; AI-assisted; contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s03_paired_cell/cell-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Raw original synthetic CPU observation; captured from the declared clean source.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m0/capabilities.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -3826,6 +3853,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original engineering documentation, source metadata or synthetic tooling generated with Codex; contributor history records provenance. The manuscript itself is excluded.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specifications/data_outcomes/factorial-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering specification, mathematical reference, synthetic pilot or source metadata generated with Codex assistance; contributor provenance in Git history. No manuscript or external paper/code/data payload is included.",
       "license_files": [
         "LICENSE"
       ],
@@ -7091,7 +7127,25 @@
       ],
       "notice_files": []
     },
+    "promotions/thresholds/s03-paired-cell-148.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "promotions/utility/synthetic-round-1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "promotions/utility/s03-paired-cell-148.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
@@ -7137,6 +7191,24 @@
       "notice_files": []
     },
     "specs/models/initial-state-pilot-a1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/models/initial-state-s03-paired-cell.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/models/evaluation-models-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
@@ -7218,6 +7290,15 @@
       "notice_files": []
     },
     "tests/test_promotion.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_paired_cell.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
