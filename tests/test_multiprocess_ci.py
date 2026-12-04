@@ -48,7 +48,7 @@ class MultiprocessCiTests(unittest.TestCase):
         # OS-13 (#201) added scripts/demo-multiprocess, but it takes OUTPUT_DIR as its
         # first argument (not --output) and writes the fzkml-run demo-report.json, not
         # this gate's report shape. The profile stays unavailable until an adapter
-        # exists (OS-31 follow-up).
+        # exists (OS-31 follow-up, #235).
         self.assertEqual(config["task"], "unavailable")
         self.assertTrue((ROOT / "scripts/demo-multiprocess").exists())
 
