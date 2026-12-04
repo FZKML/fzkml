@@ -218,3 +218,57 @@ fn variant_b_recipient_lost_before_ack_aborts_without_disclosure() {
     assert!(report.release_id.is_none());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// JSON log lines of `role` in the shared demo run whose event is `event`.
+fn demo_log_events(role: &str, event: &str) -> Vec<serde_json::Value> {
+    std::fs::read_to_string(demo().dir.join("run/logs").join(format!("{role}.log")))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|line| line["event"] == event)
+        .collect()
+}
+
+/// S3: after the K4 authority restart the coordinator's re-sent Finish is served from
+/// the committed release: one release and one publication event in the ledger, one
+/// aggregate share request per serving recipient, and (with the fault) a `redelivered`
+/// attempt under the same coordinator attempt as the release.
+#[test]
+fn k4_restart_served_cached_finish_once() {
+    use fzkml_core::aggregation::{LedgerRead, LedgerView, hex};
+    let d = demo();
+    let ledger = d.dir.join("authority/ledger.sqlite");
+    let events = LedgerView::open(&ledger).unwrap().events(None).unwrap();
+    let release_id = d.report.release_id.clone().unwrap();
+    for kind in ["disclosure-reserved", "round-released", "release-published"] {
+        let matching: Vec<_> = events.iter().filter(|e| e.kind == kind).collect();
+        assert_eq!(matching.len(), 1, "{kind}: {events:?}");
+        assert_eq!(hex(&matching[0].subject), release_id, "{kind}");
+    }
+    for role in ["recipient-1", "recipient-2"] {
+        let aggregate = demo_log_events(role, "aggregate");
+        assert_eq!(aggregate.len(), 1, "{role}: {aggregate:?}");
+        assert!(aggregate[0].get("code").is_none(), "{role}: {aggregate:?}");
+    }
+    assert!(demo_log_events("recipient-3", "aggregate").is_empty());
+    let db =
+        rusqlite::Connection::open_with_flags(&ledger, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let mut query = db
+        .prepare("SELECT attempt,outcome FROM attempts ORDER BY outcome")
+        .unwrap();
+    let attempts: Vec<(Vec<u8>, String)> = query
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    let outcomes: Vec<&str> = attempts.iter().map(|(_, o)| o.as_str()).collect();
+    if cfg!(feature = "fault-injection") {
+        assert_eq!(outcomes, ["redelivered", "released", "reserved"]);
+        assert_eq!(attempts[0].0, attempts[1].0);
+        assert!(!demo_log_events("coordinator", "authority-reconnect").is_empty());
+        assert_eq!(demo_log_events("authority", "release-republished").len(), 1);
+    } else {
+        assert_eq!(outcomes, ["released", "reserved"]);
+    }
+}
