@@ -22,9 +22,23 @@ ARTIFACTS = frozenset(
     {"results.json", "claims.json", "summary.json", "report.md", "report.html", "plots.svg"}
 )
 SECRET = re.compile(
-    r"FZKML_FORBIDDEN_SECRET|-----BEGIN .*PRIVATE KEY-----|"
+    r"(?i:FZKML_FORBIDDEN_(?:SECRET|WITNESS|PARTICIPANT_RECORD|"
+    r"UNRELEASED_TRANSCRIPT|RESTRICTED_DATASET))|-----BEGIN .*PRIVATE KEY-----|"
     r"(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})|"
     r"(?i:password|api[_-]?key|access[_-]?token)\s*[:=]\s*\S+"
+)
+
+
+FORBIDDEN_FIELDS = frozenset(
+    {
+        "raw_witness",
+        "raw_witnesses",
+        "participant_records",
+        "unreleased_transcript",
+        "restricted_dataset",
+        "private_seed",
+        "secret_share",
+    }
 )
 
 
@@ -55,6 +69,11 @@ def public_tree(value: Any) -> None:
         count += 1
         require(count <= 30_000 and depth <= 24, "data-complexity-limit")
         if isinstance(item, dict):
+            require(
+                all(isinstance(key, str) for key in item)
+                and FORBIDDEN_FIELDS.isdisjoint(key.casefold().replace("-", "_") for key in item),
+                "public-field-policy",
+            )
             stack.extend((v, depth + 1) for v in item.values())
             stack.extend((k, depth + 1) for k in item)
         elif isinstance(item, list):

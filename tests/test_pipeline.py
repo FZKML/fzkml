@@ -389,6 +389,34 @@ class ReportTests(unittest.TestCase):
         self.assertIn("prove time mean", rendered["plots.svg"])
         self.assertIn("<circle", rendered["plots.svg"])
 
+    def test_serialized_and_nested_disclosure_canaries_fail_closed(self) -> None:
+        for category in (
+            "WITNESS",
+            "PARTICIPANT_RECORD",
+            "UNRELEASED_TRANSCRIPT",
+            "RESTRICTED_DATASET",
+        ):
+            canary = f"FZKML_FORBIDDEN_{category}-dummy"
+            with self.subTest(category=category), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                bundle = example()
+                bundle["results"][0]["outcome"]["reason"] = canary.lower()
+                encoded = json.dumps(bundle).replace(canary.lower(), "\\u0066" + canary[1:].lower())
+                self.assertNotIn(canary.lower(), encoded)
+                candidate = root / "candidate.json"
+                candidate.write_text(encoded)
+                with self.assertRaisesRegex(Invalid, "public-string-policy") as error:
+                    write_report(load(candidate), registry(), root / "out")
+                self.assertNotIn(canary.lower(), str(error.exception))
+                self.assertFalse((root / "out").exists())
+                write_report(example(), registry(), root / "out")
+                report = root / "out" / "report.md"
+                report.write_text(report.read_text() + canary)
+                with self.assertRaisesRegex(Invalid, "artifact-secret-marker"):
+                    verify_report(root / "out")
+        with self.assertRaisesRegex(Invalid, "public-field-policy"):
+            public_tree({"events": [{"recovery": {"unreleased-transcript": ["dummy"]}}]})
+
     def test_reject_tampering_extra_files_links_and_oversize(self) -> None:
         for attack in ["tamper", "extra", "symlink", "hardlink", "oversize", "nested"]:
             with self.subTest(attack=attack), tempfile.TemporaryDirectory() as tmp:

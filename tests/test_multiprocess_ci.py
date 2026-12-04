@@ -45,9 +45,12 @@ class MultiprocessCiTests(unittest.TestCase):
         self.assertLessEqual(config["threads"], 2)
         self.assertEqual(config["repetitions"], 1)
         self.assertIn("multiprocess", COMMANDS)
-        # Until OS-13 (#201) lands, the profile declares the dependency unavailable.
+        # OS-13 (#201) added scripts/demo-multiprocess, but it takes OUTPUT_DIR as its
+        # first argument (not --output) and writes the fzkml-run demo-report.json, not
+        # this gate's report shape. The profile stays unavailable until an adapter
+        # exists (OS-31 follow-up, #235).
         self.assertEqual(config["task"], "unavailable")
-        self.assertFalse((ROOT / "scripts/demo-multiprocess").exists())
+        self.assertTrue((ROOT / "scripts/demo-multiprocess").exists())
 
     def test_unavailable_profile_fails_and_journal_validates(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
