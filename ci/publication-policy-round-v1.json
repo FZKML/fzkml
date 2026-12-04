@@ -7,7 +7,7 @@
     "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
     "src/fzkml_ci/validate.py": "sha256:d831c6b263cfdc4b695bdae1330a392b8d4c756a15ea20e9c59e8f97d0522ce4",
     "crates/fzkml-core/src/aggregation/durable.rs": "sha256:6b079f565b96deef4715ef2f155e20e2e87c91949f94acc1675733741faa9571",
-    "specifications/protocol-v1.json": "sha256:6ead5e53241a51cb352ab2ec79ccb3b0fa512e6d517c83e300644cd7778b4954",
+    "specifications/protocol-v1.json": "sha256:1be53681f6ff4dd6aaf4e2cebdb13b129963234309ac4d59384876a93202ccac",
     "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d"
   },

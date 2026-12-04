@@ -110,6 +110,14 @@ Command: `cargo test --release --locked -p fzkml-core --lib aggregation::tests::
 DEC-7 recorded; OS-01 (#190) profile file on main (profile digest); OS-02 (#191)
 vectors frozen on v1; OS-03 (#192) key epochs; field lists from OS-05 (#193),
 OS-28 (#216) and OS-33 (#220) received; an independent reviewer named (DEC-10).
+Since this note was written, `specs/profiles/pilot-a1.json` (OS-01), the OS-02 envelope
+and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) have
+reached `main` without changing `Context` or `State`, so the field tables above still
+describe the current types. DEC-7, the remaining field lists and a reviewer are still open.
+Since this note was written, `specs/profiles/pilot-a1.json` (OS-01), the OS-02 envelope
+and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) have
+reached `main` without changing `Context` or `State`, so the field tables above still
+describe the current types. DEC-7, the remaining field lists and a reviewer are still open.
 Fallback while blocked: the signed run-manifest wrapper (OS-10, #198) carries the
 identifiers as a recorded deviation, and no privacy-labelled evidence is produced.
 

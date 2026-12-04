@@ -1,0 +1,172 @@
+# Protected-round release identity, version 1 (OS-06, #194)
+
+Status: research specification, S02 draft. It connects the protected-aggregation
+ledger (`crates/fzkml-core/src/aggregation/durable.rs`), the #57 observer
+accountant (`src/fzkml_transcript/ledger.py`) and the round receipt (OS-12 #200,
+OS-13 #201). It asserts no DP cost, no epsilon value and no deployed privacy
+guarantee. Profile: `pilot-a1` (`specs/profiles/pilot-a1.json`, OS-01 #190),
+registry profile `protected-aggregation-v1-candidate`, whose DP capability is
+`unsupported` in `specifications/protocol-v1.json`.
+
+Reference model: `src/fzkml_transcript/release_identity.py`. Tests:
+`tests/test_release_identity.py`. Rejection codes are taken by value from
+`specs/rejection-codes-v1.json`.
+
+## What main does today
+
+| Fact | Evidence |
+| --- | --- |
+| `release_id = hash("one-release-v1", (context_id, accepted_root))`; SHA-256 over the domain, one zero byte and the compact serde JSON of the pair | `aggregation/roles.rs:226`, `aggregation/mod.rs` `hash` |
+| One disclosure slot per parent state ID, kept across sessions and aborts | `durable.rs:92`, `durable.rs:312-327` |
+| One observation row per round (`round` is the primary key), observer fixed to `coordinator` | `durable.rs:89`, `durable.rs:333-336` |
+| `observe_sum` and `finish` overwrite that single row (`UPDATE … WHERE round=`) | `durable.rs:400-403`, `durable.rs:455-458` |
+| `observe_sum` writes outside an explicit transaction | `durable.rs:400-403` |
+| Attempts are append-only by `(round, attempt, outcome)`, including `redelivered` | `durable.rs:339`, `durable.rs:442`, `durable.rs:469`, `durable.rs:492` |
+| The Rust round never calls the #57 accountant | no caller of `ReferenceAccountant` outside Python |
+
+Consequences: recipients, the authority and the public have no row; the
+`possibly-exposed-clean-sum` row is replaced, not kept beside the later
+`exposed-clean-sum`; and no accountant root reaches any receipt.
+
+## Rules
+
+1. **Identity.** A round's release identity is `release_id` as above. It depends
+   only on the context ID and the frozen accepted root. It does not depend on the
+   attempt ID, the share subset, the reconstructed sum, the child state, timing or
+   the process that computes it. Python recomputes it; the known answer for
+   context `00 01 … 1f` and root `c8…c8` is
+   `ac73f53513b39785e5f28a8ec1d3266ad253220539d2dae01da531ac7c7aac26`
+   (checked against the Rust `hash` function for this draft).
+2. **One per parent.** A ledger holds at most one release identity per parent
+   state ID. A second context for the same parent is refused at reservation with
+   `parent-already-authorized-other-disclosure`. An export in which rows for one
+   parent carry two release IDs is refused by the accountant bridge with
+   `release-identity-conflict`. OS-07 (`aborted-reservation-v1.md`) defines how
+   the ledger continues past a parent whose reservation aborted.
+3. **Rows at reservation.** In the same durable transaction that inserts the
+   disclosure slot and the permit, the ledger writes one row for every declared
+   observer, keyed `(round, observer, kind)` and carrying the release ID. If the
+   transaction fails, neither the slot nor any row exists. Calling `reserve`
+   again for the same round with a new attempt adds an attempt row and no
+   observation row (`INSERT OR IGNORE`).
+4. **Append, never replace.** Later steps add rows under new kinds
+   (`exposed-clean-sum`, `released-child-state`, abort and successor rows). No row
+   is updated or deleted on observation, release, abort, crash or recovery, except
+   its accounting `status` (`recorded` → `accounted`).
+5. **Classification.** Every `(observer, kind)` has exactly one #57 class from the
+   table below. A row with an unlisted pair is refused
+   (`unclassified-observation`, requested code).
+6. **Redelivery.** Returning an already stored release (same permit, same child)
+   is post-processing of a recorded output: it adds an attempt row with outcome
+   `redelivered` and no observation row and no accounted event. A different
+   child for a released round is `release-decision-substitution`. Timing of a
+   redelivery is public metadata that this table does not account.
+7. **Receipt fields.** The OS-12 release certificate carries at least:
+   `release_id`, `context_id`, `parent_state_id`, `accepted_root`,
+   `child_state_id` (null when no child), `phase` (`released`, `aborted`,
+   `skipped`), the sorted list of declared observers with rows, and
+   `accountant_root`, the SHA-256 of the canonical JSON map from observer to that
+   observer's journal root after the round's rows were replayed. The relation,
+   profile and key-epoch identifiers come from OS-01/OS-03 and are added by OS-12.
+
+## Declared observers and row classes
+
+Declared observers for pilot-a1: `authority`, `coordinator`, `public`,
+`recipient-1`, `recipient-2`, `recipient-3`. In the local synthetic round the
+authority and the coordinator run in one process (`Ledger` holds the authority
+key and reconstructs the sum), so both see the clean sum. The S02 observer table
+`specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1) is not on main yet; when
+it lands, this list must equal its observer set.
+
+| Observer | Kind | Written at | #57 class | Justification |
+| --- | --- | --- | --- | --- |
+| authority, coordinator | `possibly-exposed-clean-sum` | reserve | explicitly unprotected | the clean sum may be revealed; no DP mechanism |
+| public | `reservation-metadata` | reserve | post-processing | public context only (phase and timing) |
+| recipient-j | `permit-and-context` | reserve | post-processing | public context only |
+| recipient-j | `held-shares-and-aggregate-share` | reserve | computationally hidden | trivial declared bound kappa = 1: no hiding claim until #107 review |
+| authority, coordinator | `exposed-clean-sum` | observe | explicitly unprotected | clean sum reconstructed; no DP mechanism |
+| authority, coordinator | `released-child-state` | release | post-processing | deterministic rounding of the clean sum |
+| public | `released-child-state` | release | explicitly unprotected | released model; no DP mechanism |
+| public | `abort-public-reason` | abort after reserve | post-processing | reason depends on public events only |
+| public | `abort-private-reason` | abort after reserve | explicitly unprotected | reason may depend on the clean sum |
+| public | `no-release-successor` | skip (OS-07) | post-processing | public context only |
+
+Consequences: after any reservation, the authority and coordinator journals have
+`unprotected_transcript: true`; after a release, so does the public journal. An
+accounted-release claim on such a journal is refused (`unprotected-observation`).
+Recipient journals stay untainted but carry kappa = 1, which is the trivial bound
+and not a hiding claim. All epsilon and delta values stay `0`; the accountant
+policy for every observer has zero limits and no mechanism, because pilot-a1 has
+none.
+
+## Accountant bridge
+
+`ReleaseLedger.account(round, accountants)` replays the round's rows, in insertion
+order, into one `ReferenceAccountant` journal per observer, then marks the rows
+`accounted` and stores the `accountant_root` on the round. The pattern follows
+`python/fzkml_math/streaming_data.py:328-345,353-384` (reserve with a stored
+observation, authorize in the journal, then mark accounted with the root).
+A crash between the ledger commit and the first journal append, or between the
+last append and the mark, recovers to the same root: rows are deterministic, and
+`ReferenceAccountant.authorize` returns the original receipt for a byte-identical
+event. The journals hold synthetic identifiers and payload digests only. A digest
+of a small value (the clean sum) is not hiding, so a journal is as sensitive as
+the values its observer saw.
+
+## Tests
+
+| Test | Covers |
+| --- | --- |
+| `test_success_round_records_all_declared_observers` | rules 3, 5, 7 |
+| `test_redelivery_adds_no_new_accounted_event` | rules 3, 6 |
+| `test_second_release_id_for_same_parent_rejected` | rule 2 (ledger and bridge) |
+| `test_explicitly_unprotected_row_blocks_accounted_release` | class table, `unprotected-observation` |
+| `test_release_id_independent_of_attempt_and_output` | rule 1 |
+| `test_release_id_matches_rust_known_answer` | rule 1 against Rust |
+| `test_crash_after_reserve_keeps_possibly_exposed_for_every_observer` | rules 3, 4 (atomic reservation, retention across abort) |
+| `test_crash_between_ledger_commit_and_accountant_append_recovers_same_root` | bridge recovery |
+| `test_every_code_is_registered_or_requested` | codes by value |
+
+Command: `PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v`.
+Evidence: `PYTHONPATH=src uv run --locked python -m fzkml_transcript.release_identity`
+prints the observation list, the per-observer `summary()` (coordinator, authority
+and public with `unprotected_transcript: true`) and the rule 7 receipt fields.
+
+## Change request to S03 (`durable.rs`, single editor)
+
+1. Replace `observations (round BLOB PRIMARY KEY, value BLOB NOT NULL)` with
+   `observations (round BLOB NOT NULL, observer TEXT NOT NULL, kind TEXT NOT NULL,
+   release BLOB NOT NULL, ordinal INTEGER NOT NULL, value BLOB NOT NULL,
+   status TEXT NOT NULL DEFAULT 'recorded', PRIMARY KEY(round, observer, kind))`.
+   An existing single-row ledger is not migrated in place: it is a new ledger
+   version (open fails on the old schema with `wrong-ledger-authority-or-genesis`
+   or a new code).
+2. In `reserve`, inside the existing immediate transaction and after the
+   disclosure slot insert, `INSERT OR IGNORE` one row per entry of the
+   reservation set above, each with the permit's `release_id`.
+3. In `observe_sum`, open an immediate transaction and `INSERT OR IGNORE` the two
+   `exposed-clean-sum` rows; remove the `UPDATE observations` statements in
+   `observe_sum` and `finish`. In `finish`, insert the three
+   `released-child-state` rows in the release transaction. A redelivery inserts no
+   observation row.
+4. `abort` after a reservation inserts the public abort row whose kind follows
+   the public-reason list (`operator-cancel`, `recipient-timeout`,
+   `credential-revoked`, `authority-shutdown`); `abort` therefore takes a reason.
+5. `observation(context)` becomes `observations(context) -> Vec<Observation>`,
+   and `Observation` gains `ordinal` and `status`; `Released` or the OS-12
+   certificate gains `accountant_root`, written by a separate
+   `mark_accounted(round, root)` call after the Python (or future Rust) bridge
+   replays the rows.
+6. Rust tests with the names in the table above, asserting codes by value, plus a
+   test that `release_id` for context `00…1f` and root `c8…c8` equals the known
+   answer.
+
+## Remaining limitations
+
+Rows record declared views, not what a process actually leaked. No DP cost is
+assigned and no mechanism exists for pilot-a1. Storage and the local hash chain
+are trusted; a journal rewrite is not detected without an external anchor. The
+`accountant_root` covers the observers declared here only. Open decision: DEC-9
+(release audience, system of record). Until S03 applies the change request, the
+Rust ledger keeps one coordinator row per round and this specification is met by
+the Python reference only.

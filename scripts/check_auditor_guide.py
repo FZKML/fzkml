@@ -86,6 +86,26 @@ def executables(command: str) -> list[str]:
     return paths
 
 
+def subcommands(command: str) -> list[tuple[str, str]]:
+    """(binary source, subcommand) pairs: `target/release/fzkml-verify receipt ...`."""
+    return [
+        (f"crates/fzkml-core/src/bin/{binary}.rs", sub)
+        for binary, sub in re.findall(r"target/release/([\w-]+) ([a-z][\w-]*)", command)
+    ]
+
+
+def runnable(step: Step, root: Path) -> bool:
+    """Every executable exists and each named subcommand appears in its binary's source."""
+    paths = [p for c in step.commands for p in executables(c)]
+    if not all((root / p).exists() for p in paths):
+        return False
+    return all(
+        f'"{sub}"' in (root / source).read_text(encoding="utf-8")
+        for c in step.commands
+        for source, sub in subcommands(c)
+    )
+
+
 def check_guide(text: str, root: Path = ROOT) -> list[Step]:
     found = steps(text)
     unverifiable = section(text, "Not established by verification")
@@ -97,12 +117,11 @@ def check_guide(text: str, root: Path = ROOT) -> list[Step]:
     for step in found:
         paths = [p for c in step.commands for p in executables(c)]
         require(bool(paths), "guide-step-without-executable")
-        present = [p for p in paths if (root / p).exists()]
         if step.available:
-            require(present == paths, "available-step-command-missing: " + ", ".join(paths))
+            require(runnable(step, root), "available-step-command-missing: " + ", ".join(paths))
         else:
             require(
-                present != paths,
+                not runnable(step, root),
                 f"pending-step-now-available: {step.plan_id}; switch the marker and re-check",
             )
     return found

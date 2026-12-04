@@ -99,10 +99,18 @@ class AuditorGuideTests(unittest.TestCase):
     def test_pending_step_flips_when_its_command_lands(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for name in ("fzkml-aggregate-demo", "fzkml-verify"):
-                path = root / f"crates/fzkml-core/src/bin/{name}.rs"
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("fn main() {}\n")
+            (root / "scripts").mkdir()
+            (root / "scripts/export-evidence").write_text("#!/bin/sh\n")
+            binaries = root / "crates/fzkml-core/src/bin"
+            binaries.mkdir(parents=True)
+            (binaries / "fzkml-aggregate-demo.rs").write_text("fn main() {}\n")
+            # OS-02 (#191) ships fzkml-verify with `contribution` only: still pending.
+            (binaries / "fzkml-verify.rs").write_text('const SUB: &str = "contribution";\n')
+            check_guide(self.text, root)
+            # OS-13 (#201) adds the `receipt` subcommand: the guide must be switched.
+            (binaries / "fzkml-verify.rs").write_text(
+                'const SUB: [&str; 2] = ["contribution", "receipt"];'
+            )
             with self.assertRaisesRegex(GuideError, "pending-step-now-available: OS-13"):
                 check_guide(self.text, root)
 

@@ -300,6 +300,11 @@ class PilotReadinessTests(unittest.TestCase):
         with self.assertRaisesRegex(ReadinessError, "operator-rule"):
             self.check(record)
 
+    def test_operator_rule_matches_pinned_profile_file(self):
+        # The rule OS-25 (#213) and OS-34 (#221) quote is the one pinned by OS-01 (#190).
+        profile = read_json(ROOT / "specs/profiles/pilot-a1.json")
+        self.assertEqual(OPERATOR_RULE, profile["recipient_operator_rule"])
+
     def test_cli_exit_codes(self):
         script = ROOT / "scripts/check_governance.py"
         template = subprocess.run([sys.executable, str(script), "--pilot-readiness",
