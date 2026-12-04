@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .multiprocess import verify_demo_report
+from .multiprocess import run_multiprocess, verify_demo_report
 from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
 from .validate import ROOT, Invalid, load, require, schema, validate_result
 
@@ -318,6 +318,7 @@ def main() -> int:
             "verify-journal",
             "summary",
             "verify-demo-report",
+            "multiprocess-demo",
             "declared-unavailable",
         ],
     )
@@ -333,6 +334,9 @@ def main() -> int:
             artifact_tree(args.output.parent)
         elif args.operation == "verify-demo-report":
             print(verify_demo_report(ROOT))
+        elif args.operation == "multiprocess-demo":
+            # The profile command (OS-31, #218): run the demo, write the public report.
+            return 1 if run_multiprocess(ROOT) else 0
         elif args.operation == "summary":
             print(summary(args.output))
         elif args.operation == "init":

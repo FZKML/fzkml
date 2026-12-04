@@ -7145,15 +7145,6 @@
       ],
       "notice_files": []
     },
-    "ci/proposed/research-multiprocess-job.yml": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "ci/publication-policy-round-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7578,6 +7569,15 @@
       "notice_files": []
     },
     "crates/fzkml-run/src/transport.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-run/tests/chain.rs": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
