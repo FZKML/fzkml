@@ -1,0 +1,54 @@
+{
+  "format": "fzkml-synthetic-round-stand-in-v1",
+  "synthetic": true,
+  "note": "SYNTHETIC fixture for the OS-24 (#212) round exporter. Made-up values, not produced by a protocol run, not signed and not a receipt-v1 document (specs/run/receipt-v1.json is not on main).",
+  "profile": "protected-aggregation-v1-candidate",
+  "label": "pilot-a1",
+  "model_id": "synthetic:pilot-a1-linear-model",
+  "release_id": "edbcaf520303e4b082d476b25ad46b12202e7adf83fe07ba5f1e57b2e288bc5f",
+  "context": "8a545e307cdceb7c3e4a1f6dd22b31ccd0df704f151c302df0650942b66d7ae2",
+  "accepted_root": "53e7dae4eac7b13aad19af90170e69730f08aabc730ef5139c670e5939dc6c9f",
+  "parent_state": "60ee53d49dd3679fa35924fa7a07c2e1b7372f5a5a605a38d84d57370f417b65",
+  "child_state": "20ef1594ec063c9f93a69027e10fbfe32bb06ef20fd9349fc11a11522ec16000",
+  "threshold": 2,
+  "training_clients": [
+    "client-a",
+    "client-b",
+    "client-c"
+  ],
+  "aggregation_recipients": [
+    "recipient-1",
+    "recipient-2",
+    "recipient-3"
+  ],
+  "weighted_sum": 36,
+  "denominator": 4,
+  "aggregate_shares": [
+    {
+      "recipient": "recipient-1",
+      "value": "synthetic-share-1"
+    },
+    {
+      "recipient": "recipient-2",
+      "value": "synthetic-share-2"
+    },
+    {
+      "recipient": "recipient-3",
+      "value": "synthetic-share-3"
+    }
+  ],
+  "accepted_envelopes": [
+    {
+      "client": "client-a",
+      "envelope": "synthetic-envelope-a"
+    },
+    {
+      "client": "client-b",
+      "envelope": "synthetic-envelope-b"
+    },
+    {
+      "client": "client-c",
+      "envelope": "synthetic-envelope-c"
+    }
+  ]
+}
