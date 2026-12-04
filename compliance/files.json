@@ -6191,6 +6191,42 @@
       ],
       "notice_files": []
     },
+    "scripts/reproduce_s02_fairness.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML reference evidence developed with Codex assistance; provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-fairness-evidence/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML reference evidence developed with Codex assistance; provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-fairness-evidence/EVIDENCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-fairness-evidence/run.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original synthetic FZKML reference evidence and public generated proof outputs; no private manuscript input.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "scripts/reproduce_s02_completion.py": {
       "license": "Apache-2.0",
       "origin": "original",
