@@ -130,20 +130,30 @@ def check_roles(record: dict[str, Any]) -> None:
 
 
 def check_threat_model(record: dict[str, Any], root: Path) -> None:
+    # `source` is "<profile file>#<JSON pointer>", e.g.
+    # specs/profiles/pilot-a1.json#/privacy/aggregate_privacy: the checklist copies the
+    # sentence at that pointer verbatim, so it can state nothing stronger than the
+    # profile. Without a pointer the profile's top-level `threat_model` field is used.
     source = record["threat_model"]["source"]
-    relative = Path(source)
+    file, _, pointer = source.partition("#")
+    relative = Path(file)
     require(not relative.is_absolute() and ".." not in relative.parts, "threat-model-source-path")
     path = root / relative
     require(path.is_file(), "threat-model-source-missing: " + source)
     profile = json.loads(path.read_text(encoding="utf-8"))
-    # OS-01 (#190) profile file, e.g. specs/profiles/pilot-a1.json. Field request to S01:
-    # it carries one `threat_model` sentence that this checklist copies verbatim.
     require(
         profile.get("registry_profile") == record["profile"]["id"],
         "threat-model-source-profile-differs",
     )
+    stated: Any = profile
+    for part in (pointer or "/threat_model").split("/")[1:]:
+        key = part.replace("~1", "/").replace("~0", "~")
+        require(
+            isinstance(stated, dict) and key in stated, "threat-model-source-missing: " + source
+        )
+        stated = stated[key]
     require(
-        record["threat_model"]["statement"] == profile.get("threat_model"),
+        isinstance(stated, str) and record["threat_model"]["statement"] == stated,
         "threat-model-not-copied-from-profile",
     )
 

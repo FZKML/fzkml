@@ -1,5 +1,5 @@
 //! Shared synthetic fixture for fzkml-run unit tests (original public values only).
-use crate::api::{MANIFEST_VERSION, Manifest};
+use crate::api::{MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::keys::Enrollment;
 use crate::profile;
 use ed25519_dalek::SigningKey;
@@ -131,6 +131,7 @@ impl Kit {
             operators: vec![operator.verifying_key().to_bytes()],
             coordinator: coordinator.verifying_key().to_bytes(),
             enrollment_validity_seconds: 3600,
+            model: ModelBinding::pilot().unwrap(),
             retired_issuers: vec![],
             signature: vec![],
         };

@@ -14,8 +14,9 @@ COMMANDS = {
     "oracle": ["./scripts/s04-conformance"],
     "adversarial": ["./scripts/s04-adversarial"],
     "integration": ["./scripts/validate-language"],
-    # OS-31 (#218): enabled by switching the profile task once OS-13 (#201) is on main.
-    "multiprocess": ["./scripts/demo-multiprocess", "--output", "research/demo-a1"],
+    # OS-31 (#218), #235: runs scripts/demo-multiprocess (OS-13, #201) in an ignored work
+    # directory and writes the projected public report research/demo-a1/demo-report.json.
+    "multiprocess": ["./scripts/research", "multiprocess-demo"],
 }
 NEGATIVES = {
     "changed-output",

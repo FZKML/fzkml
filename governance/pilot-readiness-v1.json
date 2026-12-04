@@ -28,7 +28,7 @@
     "label": "pilot-a1"
   },
   "threat_model": {
-    "source": "specs/profiles/pilot-a1.json",
+    "source": "specs/profiles/pilot-a1.json#/privacy/aggregate_privacy",
     "statement": ""
   },
   "incident": {
