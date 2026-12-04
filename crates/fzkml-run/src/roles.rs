@@ -2,7 +2,7 @@
 //! run as separate OS processes with separate 0600 key files and talk over the local
 //! transport. Setup (`setup`) is run by the operator (DEC-5 default); the operator
 //! therefore holds the Groth16 setup trapdoor and every key it generates.
-use crate::api::{self, Hello, MANIFEST_VERSION, Manifest};
+use crate::api::{self, Hello, MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::keys::{Enrollment, RoleKeyFile, now, read_private, write_private};
 use crate::transport::{Connection, Message, bind, serve};
 use crate::{Result, ensure, hex_id, ops, profile};
@@ -157,6 +157,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         operators: vec![key("operator").verifying_key().to_bytes()],
         coordinator: key("coordinator").verifying_key().to_bytes(),
         enrollment_validity_seconds: validity,
+        model: ModelBinding::pilot()?,
         retired_issuers: vec![],
         signature: vec![],
     };

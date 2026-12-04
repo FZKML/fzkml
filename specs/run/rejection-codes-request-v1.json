@@ -258,6 +258,10 @@
     {
       "code": "variant-b-disclosed",
       "meaning": "Demo self-check: variant B disclosed or released."
+    },
+    {
+      "code": "unregistered-model",
+      "meaning": "The run manifest names a model ID, version, optimizer or initialization digest that is not a row of specs/models/model-registry-v1.json (OS-33, #220)."
     }
   ]
 }

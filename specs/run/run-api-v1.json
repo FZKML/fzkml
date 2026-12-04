@@ -64,6 +64,7 @@
         "operators",
         "coordinator",
         "enrollment_validity_seconds",
+        "model",
         "signature"
       ],
       "properties": {
@@ -108,6 +109,32 @@
           "type": "integer",
           "minimum": 0,
           "description": "Manifest value; no default proposed (OS-11)."
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model_id",
+            "version",
+            "optimizer",
+            "initialization_digest"
+          ],
+          "properties": {
+            "model_id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "optimizer": {
+              "type": "string"
+            },
+            "initialization_digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "description": "OS-33 (#220): a row of specs/models/model-registry-v1.json, matched exactly at start (unregistered-model). Carried in the signed manifest, outside the proved context, until OS-27 (#215): a recorded deviation."
         },
         "retired_issuers": {
           "type": "array",
@@ -385,6 +412,7 @@
         "unknown-role-key",
         "unknown-round",
         "unknown-run",
+        "unregistered-model",
         "unsupported-profile",
         "untrusted-issuer"
       ]
