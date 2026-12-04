@@ -3,6 +3,10 @@
 mod crypto;
 mod demo;
 mod durable;
+mod envelope;
+pub use envelope::{
+    Accepted, ENVELOPE_VERSION, Envelope, MAX_ENVELOPE_BYTES, Round, verify_envelope,
+};
 mod keys;
 pub use keys::{
     GROTH16_BACKEND, KeyFiles, KeyHeader, KeyKind, KeyRecord, KeyRegistry, KeyStatus, SetupRecord,

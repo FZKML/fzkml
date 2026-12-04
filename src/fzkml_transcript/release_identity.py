@@ -126,11 +126,6 @@ RESERVATION_ROWS: tuple[tuple[str, str], ...] = (
 )
 
 
-# Codes used here that are requested from the single editor (S01) of
-# specs/rejection-codes-v1.json; tests accept them until they are registered.
-REQUESTED_CODES = frozenset({"no-release-successor-state", "unclassified-observation"})
-
-
 class ReleaseIdentityError(ValueError):
     """Rejection carrying a code from specs/rejection-codes-v1.json."""
 

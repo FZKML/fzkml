@@ -564,6 +564,56 @@
       "code": "unprotected-observation",
       "scope": "release-identity",
       "description": "An explicitly unprotected observation row blocks an accounted release (OS-06)."
+    },
+    {
+      "code": "data-binding-encoding",
+      "scope": "data-binding",
+      "description": "A data binding or its wrapper is malformed or off-schema (OS-05)."
+    },
+    {
+      "code": "consent-policy-schema",
+      "scope": "data-policy",
+      "description": "A consent-policy document does not match schemas/consent-policy-1.0.0.json (OS-08)."
+    },
+    {
+      "code": "consent-policy-duplicate-id",
+      "scope": "data-policy",
+      "description": "A consent-policy document lists one artifact or class ID twice (OS-08)."
+    },
+    {
+      "code": "consent-policy-unknown-retention-class",
+      "scope": "data-policy",
+      "description": "An inventoried artifact names an undefined retention class (OS-08)."
+    },
+    {
+      "code": "unknown-run-artifact",
+      "scope": "data-policy",
+      "description": "A run artifact is not in the policy inventory (OS-08)."
+    },
+    {
+      "code": "deletion-target-changed",
+      "scope": "data-policy",
+      "description": "A deletion target changed between planning and deletion (OS-08)."
+    },
+    {
+      "code": "deletion-incomplete",
+      "scope": "data-policy",
+      "description": "A deletion did not remove every planned target (OS-08)."
+    },
+    {
+      "code": "data-policy-report-schema",
+      "scope": "data-policy",
+      "description": "A data-policy exercise report does not match its schema (OS-08)."
+    },
+    {
+      "code": "no-release-successor-state",
+      "scope": "release-identity",
+      "description": "A no-release successor was requested for a round that is not aborted after reservation, or is already final (OS-07)."
+    },
+    {
+      "code": "unclassified-observation",
+      "scope": "release-identity",
+      "description": "An observation row's (observer, kind) pair has no #57 class (OS-06)."
     }
   ]
 }
