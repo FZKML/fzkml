@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo test --release --locked -p fzkml-core
+cargo test --release --locked -p fzkml-run --features fault-injection
 cargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo
 uv run --locked ruff check scripts/profile_aggregation.py
 uv run --locked ruff format --check scripts/profile_aggregation.py
