@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Paths are resolved from the caller's directory; only the project and module are pinned.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+PYTHONPATH="$root/src" exec uv run --locked --project "$root" python -m fzkml_ci.export "$@"

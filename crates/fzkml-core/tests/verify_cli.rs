@@ -1,0 +1,393 @@
+//! OS-02 cross-process checks of `fzkml-verify contribution` against the checked-in
+//! pilot-a1 vectors (`specs/vectors/pilot-a1`). Proofs are randomized, so vectors are
+//! regenerated only on purpose:
+//! `FZKML_WRITE_VECTORS=1 cargo test --release --locked -p fzkml-core --test verify_cli
+//!  -- --ignored generate_pilot_a1_vectors`.
+use ed25519_dalek::SigningKey;
+use fzkml_core::aggregation::{
+    Client, Context, Credential, Envelope, KeyRegistry, PILOT_A1, Parameters, Profile, State,
+    Witness, hex, setup_epoch,
+};
+use rand::rngs::OsRng;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+fn vectors() -> PathBuf {
+    root().join("specs/vectors/pilot-a1")
+}
+fn manifest() -> Value {
+    serde_json::from_slice(&std::fs::read(vectors().join("manifest.json")).unwrap()).unwrap()
+}
+fn verify(envelope: &Path) -> (Option<i32>, Vec<u8>) {
+    let out = Command::new(env!("CARGO_BIN_EXE_fzkml-verify"))
+        .arg("contribution")
+        .arg("--profile")
+        .arg(root().join("specs/profiles/pilot-a1.json"))
+        .arg("--keys")
+        .arg(vectors().join("keys"))
+        .arg("--round")
+        .arg(vectors().join("round.json"))
+        .arg("--envelope")
+        .arg(envelope)
+        .output()
+        .unwrap();
+    (out.status.code(), out.stdout)
+}
+fn rejected(name: &str) -> String {
+    let (code, stdout) = verify(&vectors().join(name).join("envelope.json"));
+    assert_eq!(
+        code,
+        Some(3),
+        "{name}: {}",
+        String::from_utf8_lossy(&stdout)
+    );
+    let value: Value = serde_json::from_slice(&stdout).unwrap();
+    assert_eq!(value["accepted"], false);
+    value["code"].as_str().unwrap().to_owned()
+}
+fn expected(name: &str) -> String {
+    manifest()["vectors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["name"] == name)
+        .unwrap()["expected_code"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+fn registered(code: &str) -> bool {
+    let registry: Value = serde_json::from_slice(
+        &std::fs::read(root().join("specs/rejection-codes-v1.json")).unwrap(),
+    )
+    .unwrap();
+    registry["codes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["code"] == code)
+}
+fn check_negative(name: &str, code: &str) {
+    assert_eq!(expected(name), code);
+    assert!(registered(code), "{code} is not in the registry");
+    assert_eq!(rejected(name), code);
+}
+
+#[test]
+fn envelope_positive_001_verifies_in_fresh_process() {
+    let path = vectors().join("positive-001/envelope.json");
+    let (code, first) = verify(&path);
+    assert_eq!(code, Some(0), "{}", String::from_utf8_lossy(&first));
+    let value: Value = serde_json::from_slice(&first).unwrap();
+    assert_eq!(value["accepted"], true);
+    // Restart: the verifier holds no state; a second run gives identical bytes.
+    let (code, second) = verify(&path);
+    assert_eq!((code, &second), (Some(0), &first));
+}
+
+#[test]
+fn envelope_wrong_key_returns_wrong_key_code() {
+    check_negative("wrong-key-001", "key-epoch-mismatch");
+    check_negative("wrong-key-002", "unknown-proof-key");
+}
+
+#[test]
+fn envelope_wrong_parent_returns_stale_parent() {
+    check_negative("wrong-parent-001", "stale-parent");
+}
+
+#[test]
+fn envelope_wrong_profile_returns_unsupported_profile() {
+    check_negative("wrong-profile-001", "unsupported-profile");
+}
+
+#[test]
+fn envelope_unknown_version_rejected() {
+    check_negative("unknown-version-001", "envelope-version");
+}
+
+#[test]
+fn envelope_trailing_bytes_rejected() {
+    check_negative("trailing-bytes-001", "envelope-trailing-bytes");
+}
+
+#[test]
+fn envelope_oversized_rejected() {
+    // Synthesized: 65,537 bytes of a valid envelope padded with JSON whitespace.
+    let directory = tempdir();
+    let mut bytes = std::fs::read(vectors().join("positive-001/envelope.json")).unwrap();
+    bytes.resize(65_537, b' ');
+    let path = directory.join("oversized.json");
+    std::fs::write(&path, &bytes).unwrap();
+    let (code, stdout) = verify(&path);
+    assert_eq!(code, Some(3));
+    let value: Value = serde_json::from_slice(&stdout).unwrap();
+    assert_eq!(value["code"], "envelope-oversized");
+    bytes.truncate(65_536);
+    std::fs::write(&path, &bytes).unwrap();
+    assert_eq!(verify(&path).0, Some(0), "65,536 bytes is within the bound");
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn verifier_exit_codes_are_0_3_2() {
+    assert_eq!(
+        verify(&vectors().join("positive-001/envelope.json")).0,
+        Some(0)
+    );
+    assert_eq!(
+        verify(&vectors().join("wrong-parent-001/envelope.json")).0,
+        Some(3)
+    );
+    assert_eq!(verify(&vectors().join("missing/envelope.json")).0, Some(2));
+    let bin = env!("CARGO_BIN_EXE_fzkml-verify");
+    for args in [
+        &[][..],
+        &["receipt"][..],
+        &["contribution", "--profile"][..],
+    ] {
+        let out = Command::new(bin).args(args).output().unwrap();
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(out.stdout.is_empty(), "usage errors give no verdict");
+    }
+}
+
+#[test]
+fn vector_manifest_digests_match_files() {
+    let manifest = manifest();
+    assert_eq!(manifest["profile_sha256"], hex(&Profile::pinned_digest()));
+    for file in manifest["files"].as_array().unwrap() {
+        let bytes = std::fs::read(vectors().join(file["path"].as_str().unwrap())).unwrap();
+        assert_eq!(file["sha256"], hex(&Sha256::digest(&bytes)), "{file}");
+    }
+    let registry = KeyRegistry::load(&vectors().join("keys")).unwrap();
+    assert!(registry.keys.iter().all(|k| k.proving_key.is_none()));
+}
+
+fn tempdir() -> PathBuf {
+    let mut id = [0u8; 16];
+    rand::RngCore::fill_bytes(&mut OsRng, &mut id);
+    let path = std::env::temp_dir().join(format!("fzkml-vectors-{}", hex(&id)));
+    std::fs::create_dir(&path).unwrap();
+    path
+}
+
+struct Roles {
+    issuer: SigningKey,
+    authority: [u8; 32],
+    recipients: [[u8; 32]; 3],
+    clients: Vec<Client>,
+}
+fn roles() -> Roles {
+    let issuer = SigningKey::generate(&mut OsRng);
+    let clients = (1u8..=3)
+        .map(|i| {
+            let key = SigningKey::generate(&mut OsRng);
+            let credential = Credential::issue(
+                &issuer,
+                [i; 32],
+                [i + 10; 32],
+                key.verifying_key().to_bytes(),
+                0,
+                1000,
+            )
+            .unwrap();
+            Client::new(key, credential).unwrap()
+        })
+        .collect();
+    Roles {
+        authority: SigningKey::generate(&mut OsRng).verifying_key().to_bytes(),
+        recipients: std::array::from_fn(|_| {
+            SigningKey::generate(&mut OsRng).verifying_key().to_bytes()
+        }),
+        issuer,
+        clients,
+    }
+}
+fn context(roles: &Roles, parent: i64, proof_key: [u8; 32]) -> Context {
+    Context {
+        version: 1,
+        session: [8; 32],
+        round: 0,
+        parent: State::new(parent),
+        clients: [[1; 32], [2; 32], [3; 32]],
+        weights: [1, 2, 1],
+        recipients: roles.recipients,
+        issuer: roles.issuer.verifying_key().to_bytes(),
+        authority: roles.authority,
+        proof_key,
+        dimensions: 1,
+        encoding: "dense-rne-offset80-v1".into(),
+        max_corrupt_recipients: 1,
+        max_unavailable_recipients: 1,
+        max_contributions_per_entity: 1,
+    }
+}
+fn write_json(path: &Path, value: &impl serde::Serialize) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let mut text = serde_json::to_vec_pretty(value).unwrap();
+    text.push(b'\n');
+    std::fs::write(path, text).unwrap();
+}
+
+/// Writes `specs/vectors/pilot-a1`. Ignored: run only to regenerate on purpose.
+#[test]
+#[ignore]
+fn generate_pilot_a1_vectors() {
+    if std::env::var("FZKML_WRITE_VECTORS").as_deref() != Ok("1") {
+        return;
+    }
+    let out = vectors();
+    let _ = std::fs::remove_dir_all(&out);
+    let keys = out.join("keys");
+    let profile = Profile::pilot_a1().unwrap();
+    let relation = profile.relation_id;
+    // Epoch 1 is the round's key; epoch 2 exists but belongs to a later round.
+    let private = tempdir();
+    let first = setup_epoch(&private, profile.digest, relation, 1).unwrap();
+    let second = setup_epoch(&private, profile.digest, relation, 2).unwrap();
+    let k1 = Parameters::load(&private.join(first.proving_key.as_ref().unwrap()))
+        .unwrap()
+        .0;
+    let k2 = Parameters::load(&private.join(second.proving_key.as_ref().unwrap()))
+        .unwrap()
+        .0;
+    let k3 = Parameters::setup().unwrap(); // never registered
+    // Publish a verifier-only copy: no proving keys leave the private directory.
+    std::fs::create_dir_all(&keys).unwrap();
+    let mut registry = KeyRegistry::load(&private).unwrap();
+    for record in &mut registry.keys {
+        for name in [&record.verifying_key, &record.setup_record] {
+            std::fs::copy(private.join(name), keys.join(name)).unwrap();
+        }
+        record.proving_key = None;
+    }
+    registry.save(&keys).unwrap();
+    std::fs::remove_dir_all(&private).unwrap();
+
+    let roles = roles();
+    let round_context = context(&roles, 8, k1.key_id);
+    write_json(
+        &out.join("round.json"),
+        &serde_json::json!({"round_version": 1, "key_epoch": 1, "context": round_context}),
+    );
+    let envelope = |context: &Context, parameters: &Parameters| {
+        let (c, _) = roles.clients[0]
+            .contribute(context, parameters, Witness::new(16, 16))
+            .unwrap();
+        Envelope::new(&profile, 1, context, c).unwrap()
+    };
+    let positive = envelope(&round_context, &k1);
+    let mut cases: Vec<(&str, Value, &str, &str)> = vec![(
+        "positive-001",
+        serde_json::to_value(&positive).unwrap(),
+        "accepted",
+        "Client 1 of the round, proved with the round's epoch-1 key.",
+    )];
+    let mut wrong_key =
+        serde_json::to_value(envelope(&context(&roles, 8, k2.key_id), &k2)).unwrap();
+    wrong_key["key_epoch"] = 1.into();
+    cases.push((
+        "wrong-key-001",
+        wrong_key,
+        "key-epoch-mismatch",
+        "Proved with the registered epoch-2 key while the round is open under epoch 1.",
+    ));
+    cases.push((
+        "wrong-key-002",
+        serde_json::to_value(envelope(&context(&roles, 8, k3.key_id), &k3)).unwrap(),
+        "unknown-proof-key",
+        "Proved with a key that is not in the registry.",
+    ));
+    cases.push((
+        "wrong-parent-001",
+        serde_json::to_value(envelope(&context(&roles, 9, k1.key_id), &k1)).unwrap(),
+        "stale-parent",
+        "Valid proof under the round's key for parent model 9; the round's parent is model 8.",
+    ));
+    let mut wrong_profile = serde_json::to_value(&positive).unwrap();
+    wrong_profile["profile_id"] = "m0-two-feature-v0.1".into();
+    cases.push((
+        "wrong-profile-001",
+        wrong_profile,
+        "unsupported-profile",
+        "The positive envelope relabelled with the M0 registry profile.",
+    ));
+    let mut version = serde_json::to_value(&positive).unwrap();
+    version["envelope_version"] = 2.into();
+    cases.push((
+        "unknown-version-001",
+        version,
+        "envelope-version",
+        "The positive envelope with envelope_version 2.",
+    ));
+    let mut files = Vec::new();
+    let mut listed = Vec::new();
+    for (name, value, code, note) in &cases {
+        let path = out.join(name).join("envelope.json");
+        write_json(&path, value);
+        listed.push(serde_json::json!({"name": name, "expected_exit": if *code == "accepted" {0} else {3}, "expected_code": code, "note": note}));
+    }
+    let mut trailing = std::fs::read(out.join("positive-001/envelope.json")).unwrap();
+    trailing.extend_from_slice(b"{}\n");
+    std::fs::create_dir_all(out.join("trailing-bytes-001")).unwrap();
+    std::fs::write(out.join("trailing-bytes-001/envelope.json"), trailing).unwrap();
+    listed.push(serde_json::json!({"name": "trailing-bytes-001", "expected_exit": 3, "expected_code": "envelope-trailing-bytes", "note": "The positive envelope followed by a second JSON value."}));
+    listed.push(serde_json::json!({"name": "oversized (synthesized by the test)", "expected_exit": 3, "expected_code": "envelope-oversized", "note": "The positive envelope padded with whitespace to 65,537 bytes; not checked in."}));
+    let mut paths: Vec<String> = Vec::new();
+    for entry in walk(&out) {
+        paths.push(
+            entry
+                .strip_prefix(&out)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned(),
+        );
+    }
+    paths.sort();
+    for path in paths {
+        let bytes = std::fs::read(out.join(&path)).unwrap();
+        files.push(serde_json::json!({"path": path, "sha256": hex(&Sha256::digest(&bytes))}));
+    }
+    write_json(
+        &out.join("manifest.json"),
+        &serde_json::json!({
+            "schema_version": "1.0.0",
+            "vector_set": "pilot-a1-contribution-envelope-v1",
+            "status": "synthetic research vectors; randomized proofs, regenerated only on purpose",
+            "profile_sha256": hex(&Sha256::digest(PILOT_A1.as_bytes())),
+            "relation_id": hex(&relation),
+            "envelope_contract": "specs/contribution-envelope-v1.json",
+            "rejection_codes": "specs/rejection-codes-v1.json",
+            "generator": "FZKML_WRITE_VECTORS=1 cargo test --release --locked -p fzkml-core --test verify_cli -- --ignored generate_pilot_a1_vectors",
+            "check": "cargo test --release --locked -p fzkml-core --test verify_cli",
+            "frozen_on": "Context v1 and State v1; OS-27 (#215) regenerates these vectors once",
+            "inputs": "Original synthetic fixture: client 1 of three, x=16, y=16, parent model 8, weights [1,2,1]; public keys only, no signing or proving key is checked in.",
+            "vectors": listed,
+            "files": files,
+            "limitations": [
+                "Verifying an envelope says nothing about data truth, share delivery, aggregate conservation or release.",
+                "Profile digest, relation ID and key_epoch are compared by the verifier, not bound by the proof, until Context/State v2 (OS-27).",
+                "Local research setup: the party that generated the keys could forge proofs."
+            ]
+        }),
+    );
+}
+
+fn walk(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            out.extend(walk(&path));
+        } else if path.file_name().unwrap() != "manifest.json" {
+            out.push(path);
+        }
+    }
+    out
+}

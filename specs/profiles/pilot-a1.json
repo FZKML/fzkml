@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "profile_label": "pilot-a1",
+  "registry_profile": "protected-aggregation-v1-candidate",
+  "status": "research-configuration; no production security, DP, robustness or role-independence claim",
+  "decision_record": "docs/ADR-002-PILOT-PROFILE.md",
+  "relation": {
+    "relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
+    "relation_id_rule": "SHA-256(\"protected-relation-v1\" || 0x00 || serde_json string encoding of the file text); the identifier used by code (Parameters::relation_id)",
+    "relation_file": "specs/aggregation-v1.json",
+    "relation_file_sha256": "7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
+    "relation_file_sha256_rule": "plain SHA-256 of the file bytes; the registry's file pin, not an identifier"
+  },
+  "roles": {
+    "training_clients": 3,
+    "aggregation_recipients": 3,
+    "release_threshold": 2,
+    "max_colluding_recipients": 1,
+    "max_unavailable_recipients": 1,
+    "max_contributions_per_entity": 1,
+    "coordinator": "honest-but-curious",
+    "issuer": "trusted",
+    "authority": "trusted, non-rollbackable, single writer"
+  },
+  "computation": {
+    "features": 1,
+    "number_format": "fixed16",
+    "rounding": "nearest-ties-to-even",
+    "optimizer": "sgd-rne-v1",
+    "local_steps": 1,
+    "input_range": [-32, 32],
+    "output_range": [-80, 80],
+    "weight_range": [1, 4],
+    "value_kind": "full-state",
+    "encoding": "dense-rne-offset80-v1",
+    "context_version": 1,
+    "state_version": 1
+  },
+  "role_key_rule": "Recipient, issuer and authority Ed25519 keys of one context are pairwise distinct. A client credential key is none of the recipient, issuer or authority keys. Context holds no client keys, so the second rule is checked when a credential is used.",
+  "release_rule": "At most one release per parent state. A permit is reserved durably before any aggregate share is produced; any two valid aggregate shares from distinct recipients reconstruct the weighted sum, which is released as the ties-to-even average.",
+  "recipient_operator_rule": "Local synthetic round: roles may be co-located on one host and no independence is claimed. Any multi-institution run: three distinct operators, none of which operates a training client or the coordinator. A recipient is always a separate role with its own key and is never identified with a training client.",
+  "privacy": {
+    "DP": "unsupported",
+    "aggregate_privacy": "conditional on at most one colluding recipient and on what the clean aggregate itself reveals",
+    "observer_views": {
+      "generic": "specifications/protocol-v1.md",
+      "pilot_table": "specs/privacy/observer-views-pilot-a1-v1.json (S02-E1; owned by S02, not on main when this profile was pinned)"
+    }
+  },
+  "incompatible": [
+    "m0-two-feature-v0.1 (four clients, two features)",
+    "any context or state version other than 1",
+    "any rounding label other than nearest-ties-to-even (e.g. floor or truncation)",
+    "any encoding other than dense-rne-offset80-v1",
+    "momentum, error feedback or more than one local step",
+    "a relation file whose identifier differs from relation.relation_id"
+  ],
+  "contract_locations": "Contracts live in specs/<name>-v<major>.json; JSON Schemas live in schemas/<name>-<semver>.json."
+}

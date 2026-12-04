@@ -30,8 +30,11 @@ The implemented relation is public arithmetic for three clients and one
 feature, with round-to-nearest-even semantics. It is different from the book's
 M0 relation. These checks establish neither private/protected aggregation nor
 cryptographic security, differential privacy or independent review. The
-`protocol-invariants` profile deliberately reports unavailable and fails until
-the corresponding implementation and reviewed interface exist.
+`protocol-invariants` profile deliberately reports unavailable (its inner command
+exits nonzero) until the corresponding implementation and reviewed interface
+exist. It runs in a separate `declared-unavailable` job that succeeds only on
+that exact unavailable outcome and reports `UNAVAILABLE — not run, not passed`
+(OS-18, #206); it never reports a pass.
 
 The PR proof job additionally runs `./scripts/s04-private`: Session 01's actual
 196,118-constraint private transition setup and two genuine proofs, twelve
@@ -47,7 +50,7 @@ interface; the public-arithmetic publication policy does not cover them.
 | Tier | Trigger | Work and bounds |
 | --- | --- | --- |
 | PR CPU | pull request | Formatting, lint, units, schemas, oracle and one genuine proof; 15 minute job limits; no fork uploads |
-| Main integration | main push or manual integration | Existing native Python/ML integration; separate unavailable protocol profile; one job at a time |
+| Main integration | main push or manual integration | Existing native Python/ML integration; separate `declared-unavailable` job for the unavailable protocol profile, reported as not run and not passed |
 | Nightly | 03:17 UTC | Seeded 256-case adversarial conformance and existing mutation/Rust tests; one 600 second attempt |
 | Weekly | Monday 04:43 UTC | Three proof attempts, each at most 240 seconds; two execution threads |
 | Reports | main or manual, protected environment | Candidate generation, policy authorization, exact report regeneration before upload |

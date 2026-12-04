@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "pilot-readiness-v1",
+  "kind": "",
+  "operator_rule": "Local synthetic round: roles may be co-located on one host and no independence is claimed. Any multi-institution run: three distinct operators, none of which operates a training client or the coordinator. A recipient is always a separate role with its own key and is never identified with a training client.",
+  "institutions": [
+    {
+      "name": "",
+      "authorization": {
+        "signed_by": "",
+        "date": "",
+        "record": ""
+      }
+    }
+  ],
+  "data": {
+    "rights": "",
+    "release_audience": "",
+    "policy": ""
+  },
+  "review": {
+    "reviewer": "",
+    "reviewed_commit": "",
+    "record": ""
+  },
+  "profile": {
+    "id": "protected-aggregation-v1-candidate",
+    "label": "pilot-a1"
+  },
+  "threat_model": {
+    "source": "specs/profiles/pilot-a1.json",
+    "statement": ""
+  },
+  "incident": {
+    "owner": "",
+    "contact": "",
+    "route": ""
+  },
+  "resource_baseline": {
+    "client": {
+      "wall_seconds": null,
+      "peak_rss_bytes": null,
+      "repetitions": null,
+      "record": ""
+    },
+    "recipient": {
+      "wall_seconds": null,
+      "peak_rss_bytes": null,
+      "repetitions": null,
+      "record": ""
+    },
+    "verifier": {
+      "wall_seconds": null,
+      "peak_rss_bytes": null,
+      "repetitions": null,
+      "record": ""
+    },
+    "proof_generation": {
+      "wall_seconds": null,
+      "peak_rss_bytes": null,
+      "repetitions": null,
+      "record": ""
+    }
+  },
+  "rollback_plan": "",
+  "operators": [
+    {
+      "id": "",
+      "name": ""
+    }
+  ],
+  "coordinator": {
+    "id": "coordinator",
+    "operator": ""
+  },
+  "training_clients": [
+    {
+      "id": "",
+      "operator": "",
+      "key": ""
+    }
+  ],
+  "recipients": [
+    {
+      "id": "",
+      "operator": "",
+      "key": ""
+    },
+    {
+      "id": "",
+      "operator": "",
+      "key": ""
+    },
+    {
+      "id": "",
+      "operator": "",
+      "key": ""
+    }
+  ],
+  "signature": {
+    "maintainer": "",
+    "date": "",
+    "commit": ""
+  }
+}

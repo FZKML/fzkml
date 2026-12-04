@@ -14,6 +14,8 @@ COMMANDS = {
     "oracle": ["./scripts/s04-conformance"],
     "adversarial": ["./scripts/s04-adversarial"],
     "integration": ["./scripts/validate-language"],
+    # OS-31 (#218): enabled by switching the profile task once OS-13 (#201) is on main.
+    "multiprocess": ["./scripts/demo-multiprocess", "--output", "research/demo-a1"],
 }
 NEGATIVES = {
     "changed-output",
@@ -147,6 +149,7 @@ def journal(value: Any) -> None:
             "weekly-proof",
             "integration",
             "protocol-invariants",
+            "multiprocess-round",
         },
         "journal-profile",
     )
@@ -260,6 +263,7 @@ def artifact_tree(directory: Path = ROOT / "research") -> None:
                     "weekly-proof",
                     "integration",
                     "protocol-invariants",
+                    "multiprocess-round",
                 },
                 "reproducer-profile",
             )
@@ -288,8 +292,14 @@ def summary(path: Path) -> str:
         )
     value = load(path)
     journal(value)
+    # Keep a declared-unavailable profile visibly distinct from any successful outcome.
+    heading = (
+        "UNAVAILABLE \u2014 not run, not passed"
+        if value["status"] == "unavailable"
+        else value["status"]
+    )
     lines = [
-        f"### {value['profile']}: {value['status']}",
+        f"### {value['profile']}: {heading}",
         f"Source: `{value['source_sha']}`",
         "",
         "| Repetition | Outcome | Wall seconds |",

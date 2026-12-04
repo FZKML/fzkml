@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from check_governance import ROOT, digest, read_json, validate
 from check_dco import check_message
 from build_source import build
+from pilot_readiness import OPERATOR_RULE, ReadinessError, validate_pilot_readiness
 
 
 class GovernanceTests(unittest.TestCase):
@@ -107,6 +108,26 @@ class GovernanceTests(unittest.TestCase):
                     validate(self.root, self.paths)
                 path.write_text(original)
 
+    def test_cargo_lock_change_without_inventory_fails(self):
+        # OS-20 (#208): a Cargo bump must regenerate compliance/rust-dependencies.json
+        # in the same change (S03-owned), as #136 and #138 show.
+        path = self.root / "Cargo.lock"
+        original = path.read_text()
+        bumped = original.replace('name = "ark-bn254"\nversion = "0.5.0"', 'name = "ark-bn254"\nversion = "0.6.0"')
+        self.assertNotEqual(bumped, original)
+        path.write_text(bumped)
+        with self.assertRaisesRegex(ValueError, "Rust dependency inventory differs from Cargo.lock"):
+            validate(self.root, self.paths)
+
+    def test_pip_bump_without_lock_and_inventory_fails(self):
+        path = self.root / "pyproject.toml"
+        original = path.read_text()
+        bumped = original.replace("types-PyYAML==6.0.12.20250915", "types-PyYAML==6.0.12.20261122")
+        self.assertNotEqual(bumped, original)
+        path.write_text(bumped)
+        with self.assertRaisesRegex(ValueError, "reviewed exact pin"):
+            validate(self.root, self.paths)
+
     def test_private_or_escaped_paths(self):
         for name in ("../secret", "private/secret", "restricted/data"):
             with self.subTest(name=name):
@@ -152,6 +173,229 @@ class DCOTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing Signed-off-by"):
             check_message(self.author, message)
         check_message(self.author, message + "Signed-off-by: B Contributor <b@example.org>\n")
+
+
+PILOT_THREAT_MODEL = (
+    "At most one colluding recipient of three; honest-but-curious coordinator; "
+    "trusted issuer; single non-rollbackable authority."
+)
+
+
+def complete_checklist(kind="multi-institution"):
+    cost = {"wall_seconds": 1.5, "peak_rss_bytes": 1000, "repetitions": 3,
+            "record": "evidence/synthetic-cost.json"}
+    return {
+        "version": 1, "id": "pilot-readiness-v1", "kind": kind,
+        "operator_rule": OPERATOR_RULE,
+        "institutions": [{"name": "Synthetic Institution A", "authorization": {
+            "signed_by": "Synthetic Signer", "date": "2026-12-04", "record": "synthetic-1"}}],
+        "data": {"rights": "synthetic Apache-2.0 data", "release_audience": "maintainers",
+                 "policy": "specs/data/pilot-data-policy-v0.1.json"},
+        "review": {"reviewer": "Synthetic Reviewer", "reviewed_commit": "0" * 40,
+                   "record": "https://github.com/FZKML/fzkml/issues/107"},
+        "profile": {"id": "protected-aggregation-v1-candidate", "label": "pilot-a1"},
+        "threat_model": {"source": "specs/profiles/pilot-a1.json",
+                         "statement": PILOT_THREAT_MODEL},
+        "incident": {"owner": "Synthetic Owner", "contact": "incident route A",
+                     "route": "OS-36 runbook"},
+        "resource_baseline": {k: dict(cost) for k in
+                              ("client", "recipient", "verifier", "proof_generation")},
+        "rollback_plan": "Stop admission, keep the ledger read-only, restore from backup.",
+        "operators": [{"id": f"op-{i}", "name": f"Operator {i}"} for i in range(5)],
+        "coordinator": {"id": "coordinator", "operator": "op-0"},
+        "training_clients": [{"id": f"client-{i}", "operator": "op-1", "key": f"ck-{i}"}
+                             for i in range(3)],
+        "recipients": [{"id": f"recipient-{i}", "operator": f"op-{i + 2}", "key": f"rk-{i}"}
+                       for i in range(3)],
+        "signature": {"maintainer": "Synthetic Maintainer", "date": "2026-12-04",
+                      "commit": "0" * 40},
+    }
+
+
+class PilotReadinessTests(unittest.TestCase):
+    """OS-25 (#213). Synthetic records only; no participant is named here."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "specifications").mkdir()
+        shutil.copyfile(ROOT / "specifications/protocol-v1.json",
+                        self.root / "specifications/protocol-v1.json")
+        (self.root / "specs/profiles").mkdir(parents=True)
+        (self.root / "specs/profiles/pilot-a1.json").write_text(json.dumps({
+            "registry_profile": "protected-aggregation-v1-candidate",
+            "threat_model": PILOT_THREAT_MODEL}))
+
+    def check(self, record):
+        return validate_pilot_readiness(record, self.root)
+
+    def test_complete_synthetic_checklist_passes(self):
+        for kind in ("local-synthetic", "multi-institution"):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.check(complete_checklist(kind))["pilot_readiness"],
+                                 "complete")
+
+    def test_checked_in_template_fails(self):
+        with self.assertRaisesRegex(ReadinessError, "empty-or-tbd"):
+            validate_pilot_readiness(read_json(ROOT / "governance/pilot-readiness-v1.json"),
+                                     ROOT)
+
+    def test_readiness_with_tbd_reviewer_fails(self):
+        for value in ("TBD", " tbd ", "", "?", None):
+            with self.subTest(value=value):
+                record = complete_checklist()
+                record["review"]["reviewer"] = value
+                with self.assertRaisesRegex(ReadinessError, "empty-or-tbd: \\$.review.reviewer"):
+                    self.check(record)
+
+    def test_scale_claim_without_separate_cost_rows_fails(self):
+        record = complete_checklist()
+        record["resource_baseline"] = {"total": record["resource_baseline"]["client"]}
+        with self.assertRaisesRegex(ReadinessError, "without-separate-cost-rows"):
+            self.check(record)
+        record = complete_checklist()
+        record["resource_baseline"]["verifier"]["repetitions"] = 1
+        with self.assertRaisesRegex(ReadinessError, "three-repetitions"):
+            self.check(record)
+
+    def test_recipient_listed_as_training_client_fails(self):
+        for field in ("id", "key"):
+            with self.subTest(field=field):
+                record = complete_checklist("local-synthetic")
+                record["recipients"][1][field] = record["training_clients"][0][field]
+                with self.assertRaisesRegex(ReadinessError, "recipient-listed-as-training-client"):
+                    self.check(record)
+
+    def test_multi_institution_recipient_operated_by_client_or_coordinator_operator_fails(self):
+        for operator in ("op-0", "op-1", "op-3"):
+            with self.subTest(operator=operator):
+                record = complete_checklist()
+                record["recipients"][0]["operator"] = operator
+                with self.assertRaisesRegex(ReadinessError, "multi-institution-recipient"):
+                    self.check(record)
+        record = complete_checklist("local-synthetic")
+        for recipient in record["recipients"]:
+            recipient["operator"] = "op-0"
+        self.check(record)  # co-location is allowed; no independence is claimed
+
+    def test_unregistered_profile_id_fails(self):
+        record = complete_checklist()
+        record["profile"]["id"] = "pilot-a1"
+        with self.assertRaisesRegex(ReadinessError, "unregistered-profile-id"):
+            self.check(record)
+
+    def test_threat_model_must_be_copied_not_strengthened(self):
+        record = complete_checklist()
+        record["threat_model"]["statement"] = "Up to two colluding recipients."
+        with self.assertRaisesRegex(ReadinessError, "threat-model-not-copied"):
+            self.check(record)
+        (self.root / "specs/profiles/pilot-a1.json").unlink()
+        with self.assertRaisesRegex(ReadinessError, "threat-model-source-missing"):
+            self.check(complete_checklist())
+
+    def test_operator_rule_is_quoted_verbatim(self):
+        record = complete_checklist()
+        record["operator_rule"] = OPERATOR_RULE.replace("three distinct", "two distinct")
+        with self.assertRaisesRegex(ReadinessError, "operator-rule"):
+            self.check(record)
+
+    def test_operator_rule_matches_pinned_profile_file(self):
+        # The rule OS-25 (#213) and OS-34 (#221) quote is the one pinned by OS-01 (#190).
+        profile = read_json(ROOT / "specs/profiles/pilot-a1.json")
+        self.assertEqual(OPERATOR_RULE, profile["recipient_operator_rule"])
+
+    def test_cli_exit_codes(self):
+        script = ROOT / "scripts/check_governance.py"
+        template = subprocess.run([sys.executable, str(script), "--pilot-readiness",
+                                   str(ROOT / "governance/pilot-readiness-v1.json")],
+                                  capture_output=True, text=True)
+        self.assertEqual(template.returncode, 1, template.stderr)
+        path = self.root / "complete.json"
+        path.write_text(json.dumps(complete_checklist()))
+        complete = subprocess.run([sys.executable, str(script), "--root", str(self.root),
+                                   "--pilot-readiness", str(path)], capture_output=True, text=True)
+        self.assertEqual(complete.returncode, 0, complete.stderr)
+        missing = subprocess.run([sys.executable, str(script), "--pilot-readiness",
+                                  str(self.root / "absent.json")], capture_output=True, text=True)
+        self.assertEqual(missing.returncode, 2)
+
+
+class DCOMergeTests(unittest.TestCase):
+    """OS-19 (#207): merge commits in a PR range are checked like any other commit."""
+
+    author = "A Contributor <contributor@example.org>"
+
+    def git(self, *args, env=None):
+        environment = {
+            "GIT_AUTHOR_NAME": "A Contributor",
+            "GIT_AUTHOR_EMAIL": "contributor@example.org",
+            "GIT_COMMITTER_NAME": "A Contributor",
+            "GIT_COMMITTER_EMAIL": "contributor@example.org",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "HOME": self.directory,
+            "PATH": __import__("os").environ["PATH"],
+        }
+        environment.update(env or {})
+        return subprocess.check_output(
+            ["git", *args], cwd=self.directory, env=environment, text=True
+        ).strip()
+
+    def commit(self, name, message):
+        Path(self.directory, name).write_text(name + "\n")
+        self.git("add", name)
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def check(self, base, head):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_dco.py"), base, head],
+            cwd=self.directory, capture_output=True, text=True,
+        )
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.directory = self.temporary.name
+        self.git("init", "-q", "-b", "main")
+        self.base = self.commit("base.txt", "Base\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "-b", "topic")
+        self.commit("topic.txt", "Topic\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "main")
+        self.main = self.commit("main.txt", "Main moves\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "topic")
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_unsigned_web_merge_is_rejected(self):
+        # GitHub's "Update branch" button writes this message, with the clicking
+        # user as author, GitHub as committer and no Signed-off-by trailer.
+        self.git(
+            "merge", "-q", "--no-ff", "-m", "Merge branch 'main' into topic", "main",
+            env={"GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"},
+        )
+        head = self.git("rev-parse", "HEAD")
+        result = self.check(self.main, head)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(head + ": missing Signed-off-by", result.stderr)
+
+    def test_signed_local_merge_is_accepted(self):
+        self.git("merge", "-q", "--no-ff", "--signoff", "-m", "Merge branch 'main' into topic", "main")
+        head = self.git("rev-parse", "HEAD")
+        result = self.check(self.main, head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 commit(s)", result.stdout)
+
+    def test_signed_rebase_is_accepted(self):
+        self.git("rebase", "-q", "--signoff", "main")
+        result = self.check(self.main, self.git("rev-parse", "HEAD"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_bot_identity_is_not_exempt(self):
+        # No bot exemption is configured (the maintainer has not chosen OS-19 option 3).
+        bot = "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+        with self.assertRaisesRegex(ValueError, "missing Signed-off-by"):
+            check_message(bot, "Bump x\n\nSigned-off-by: dependabot[bot] <support@github.com>\n")
 
 
 if __name__ == "__main__":

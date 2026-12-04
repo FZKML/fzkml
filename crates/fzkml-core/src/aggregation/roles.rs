@@ -1,7 +1,9 @@
 use super::crypto::{
     commit, context_scalar, decode_point, encode_point, scalar_bytes, scalar_decode,
 };
-use super::{Context, Contribution, Id, Parameters, Result, Witness, encoded, ensure, hash};
+use super::{
+    Context, Contribution, Id, Parameters, Profile, Result, Witness, encoded, ensure, hash,
+};
 use crate::ContractError;
 use ark_ec::PrimeGroup;
 use ark_ed_on_bn254::{EdwardsProjective as Point, Fr as Scalar};
@@ -80,6 +82,41 @@ impl Credential {
 }
 
 /// Per-recipient private payload. Never Serialize/Debug or send to the coordinator.
+///
+/// OS-28 (#216) keeps this safeguard: a sealed wire form is a separate opaque type
+/// (`specs/packet-encoding-v1.json`), and `Packet` itself never gains `Debug`:
+///
+/// ```compile_fail,E0277
+/// use fzkml_core::aggregation::{Client, Context, Parameters, Witness};
+/// fn needs_debug<T: std::fmt::Debug>(_: &T) {}
+/// fn leak(client: &Client, context: &Context, parameters: &Parameters) {
+///     let (_, packets) = client.contribute(context, parameters, Witness::new(16, 16)).unwrap();
+///     needs_debug(&packets[0]);
+/// }
+/// ```
+///
+/// nor `Serialize`:
+///
+/// ```compile_fail,E0277
+/// use fzkml_core::aggregation::{Client, Context, Parameters, Witness};
+/// fn needs_serialize<T: serde::Serialize>(_: &T) {}
+/// fn leak(client: &Client, context: &Context, parameters: &Parameters) {
+///     let (_, packets) = client.contribute(context, parameters, Witness::new(16, 16)).unwrap();
+///     needs_serialize(&packets[0]);
+/// }
+/// ```
+///
+/// Control: the same call shape compiles for a type that is `Debug`, so the two
+/// failures above come from the missing traits, not from the surrounding code.
+///
+/// ```no_run
+/// use fzkml_core::aggregation::{Client, Context, Parameters, Witness};
+/// fn needs_debug<T: std::fmt::Debug>(_: &T) {}
+/// fn control(client: &Client, context: &Context, parameters: &Parameters) {
+///     let (contribution, _) = client.contribute(context, parameters, Witness::new(16, 16)).unwrap();
+///     needs_debug(&contribution);
+/// }
+/// ```
 #[derive(Clone)]
 pub struct Packet {
     pub(crate) context: Id,
@@ -118,6 +155,7 @@ impl Client {
         parameters: &Parameters,
         witness: Witness,
     ) -> Result<(Contribution, [Packet; 3])> {
+        Profile::pilot_a1()?.check_credential(context, &self.credential)?;
         self.credential.verify(context)?;
         let index = context.index(self.credential.serial)?;
         let proved = parameters.prove(context, &witness)?;
@@ -157,7 +195,17 @@ pub(crate) fn validate_contribution(
     parameters: &Parameters,
     c: &Contribution,
 ) -> Result<()> {
+    validate_contribution_with(context, c, |context, c| parameters.verify(context, c))
+}
+
+/// Shared by in-process parameters and the verifier-only key (OS-03).
+pub(crate) fn validate_contribution_with(
+    context: &Context,
+    c: &Contribution,
+    verify: impl Fn(&Context, &Contribution) -> Result<bool>,
+) -> Result<()> {
     context.validate()?;
+    Profile::pilot_a1()?.check_credential(context, &c.credential)?;
     c.credential.verify(context)?;
     ensure(
         c.context == context.id()?
@@ -174,10 +222,7 @@ pub(crate) fn validate_contribution(
     )?;
     let _ = decode_point(&c.coefficient)?;
     verify_signature(c.credential.public_key, c.body()?, &c.signature)?;
-    ensure(
-        parameters.verify(context, c)?,
-        "invalid-private-transition-proof",
-    )
+    ensure(verify(context, c)?, "invalid-private-transition-proof")
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

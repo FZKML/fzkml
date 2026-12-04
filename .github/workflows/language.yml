@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        profile: [integration, protocol-invariants]
+        profile: [integration]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -81,6 +81,53 @@ jobs:
         with:
           name: evidence-${{ matrix.profile }}-${{ github.run_attempt }}
           path: research/
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+  declared-unavailable:
+    name: declared-unavailable (protocol-invariants, not run, not passed)
+    if: github.repository == 'FZKML/fzkml' && github.ref == 'refs/heads/main' && github.event_name != 'schedule' && inputs.tier != 'weekly'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.14'
+      - name: Install reviewed tools
+        run: |
+          python -m pip install --require-hashes -r tools-requirements.txt
+          source ./scripts/install-rust-toolchain
+          uv sync --locked
+      - name: Record hosted image revision
+        run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
+      - name: Initialize bounded manifest
+        run: ./scripts/research init protocol-invariants
+      - run: ./scripts/research verify-artifacts
+      - name: Execute declared-unavailable profile and require the unavailable outcome
+        run: |
+          set +e
+          ./scripts/research run protocol-invariants
+          code=$?
+          set -e
+          printf 'protocol-invariants inner exit: %s (expected 1)\n' "$code" >> "$GITHUB_STEP_SUMMARY"
+          ./scripts/research declared-unavailable protocol-invariants --run-exit "$code"
+      - name: Retain the unavailable outcome in job summary
+        if: always()
+        run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
+      - name: Validate operational journal separately
+        id: journal
+        if: always()
+        run: ./scripts/research verify-journal
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.journal.outcome == 'success'
+        with:
+          name: journal-${{ github.job }}-0-${{ github.run_attempt }}
+          path: research/journal.json
           retention-days: 7
           if-no-files-found: error
           include-hidden-files: false
