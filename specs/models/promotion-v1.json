@@ -24,6 +24,7 @@
     "A utility record may cite a measured result as evidence {path, result_digest}, the path relative to the repository root. The cited file's `result_digest` must equal the canonical digest of its `result` member and the cited digest, and its result.utility release_id, metric and value must equal the record's.",
     "The threshold is declared before the round starts (declared_at < round_started_at) and its canonical digest is recorded in the entry; editing it afterwards is rejected.",
     "The utility result must satisfy the declared threshold in its declared direction; values are exact fractions.",
+    "A candidate in promotions/candidates/ is an entry not yet appended. It is checked by every rule above as the next log entry: an integrity failure is an error, and only a utility short of its declared threshold is a verdict, reported as rejected; passing it makes the candidate promotable, and appending it still needs a named approver.",
     "Each later promotion supersedes the current promoted release and keeps every earlier entry. A release that was promoted before is never promoted again: an accepted release is never rolled back, only superseded.",
     "The promoted model is the release of the last log entry; re-reading the log yields the same answer."
   ],

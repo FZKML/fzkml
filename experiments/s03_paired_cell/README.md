@@ -73,10 +73,14 @@ Recorded at source `c4cc240` with a clean tree, Python 3.11.14 and Linux x86_64.
   and site `187f95d8…`.
 - `result_digest`: `sha256:74b4df5878253ac400c8d53af2c61b465fad848cc13a4fdffb758bd653bd4521`.
 
-The F arm's mean future-time MSE is the measured utility of the #220 promotion
-record (`promotions/utility/s03-paired-cell-148.json`). That record's threshold
-is a labelled placeholder. Under the preregistration's surrogate useful-quality
-bound (MSE ≤ 0.05) this result does not qualify for promotion.
+The F arm's mean future-time MSE is the measured utility
+(`promotions/utility/s03-paired-cell-148.json`) of a #220 promotion candidate,
+`promotions/candidates/s03-paired-cell-148.json`. The candidate is checked
+against the only preregistered quality bound in the repository, the M0
+preregistration's surrogate MSE ≤ 0.05 (`promotions/thresholds/s03-paired-cell-148.json`),
+and `scripts/check_promotion.py` reports it `rejected`. It is not in the
+promotion log. A different threshold for this model is a maintainer decision,
+and appending any entry needs a named approver.
 
 ## Reproduce
 

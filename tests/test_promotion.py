@@ -16,8 +16,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_promotion import PromotionError, admit_manifest, digest, main, validate  # noqa: E402
 
 OTHER_RELEASE = "b2" * 32
+SYNTHETIC_RELEASE = "a1" * 32
 PILOT_RELEASE = "d5a5325675a0aa60502e020ba06cb4ca3e517eb6cf706b98d046a5ad6e7fd5fe"
 EVIDENCE = "experiments/s03_paired_cell/cell-v1.json"
+CANDIDATE = "s03-paired-cell-148.json"
+REJECTED = "rejected: utility-below-declared-threshold"
 
 
 class PromotionTests(unittest.TestCase):
@@ -71,6 +74,8 @@ class PromotionTests(unittest.TestCase):
             "value": "1/8",
         }
         self.write(self.promotions / "utility/round-2.json", utility)
+        # A candidate is checked as the next entry, so appending another entry retires it.
+        (self.promotions / "candidates" / CANDIDATE).unlink()
         first, last = self.log()[0], self.log()[-1]
         second = dict(
             first,
@@ -84,17 +89,21 @@ class PromotionTests(unittest.TestCase):
         )
         return second
 
-    def redigest_last(self, kind: str, value: dict[str, Any]) -> None:
-        """Rewrite the last entry's utility or threshold file and its recorded digest."""
-        entries = self.log()
-        self.write(self.promotions / entries[-1][kind], value)
-        entries[-1][kind + "_digest"] = digest(value)
-        self.save_log(entries)
+    def candidate(self) -> dict[str, Any]:
+        return dict(self.read(self.promotions / "candidates" / CANDIDATE))
+
+    def redigest_candidate(self, kind: str, value: dict[str, Any]) -> None:
+        """Rewrite the candidate's utility or threshold file and its recorded digest."""
+        entry = self.candidate()
+        self.write(self.promotions / entry[kind], value)
+        entry[kind + "_digest"] = digest(value)
+        self.write(self.promotions / "candidates" / CANDIDATE, entry)
 
     def test_checked_in_synthetic_promotion_validates(self) -> None:
         result = validate(ROOT / "specs/models", ROOT / "promotions")
-        self.assertEqual(result["promotions"], 2)
-        self.assertEqual(result["promoted_release"], PILOT_RELEASE)
+        self.assertEqual(result["promotions"], 1)
+        self.assertEqual(result["promoted_release"], SYNTHETIC_RELEASE)
+        self.assertEqual(result["candidates"], {CANDIDATE: REJECTED})
         self.assertEqual(main([str(ROOT / "specs/models"), str(ROOT / "promotions")]), 0)
 
     def test_registry_rejects_unregistered_optimizer_id(self) -> None:
@@ -163,11 +172,14 @@ class PromotionTests(unittest.TestCase):
         with self.assertRaisesRegex(PromotionError, "manifest-unregistered-model-version"):
             admit_manifest(manifest, registry, self.specs)
 
-    def test_measured_promotion_points_at_the_148_result(self) -> None:
-        first, measured = self.log()
+    def test_measured_candidate_points_at_the_148_result(self) -> None:
+        measured = self.candidate()
+        first = self.log()[-1]
         self.assertEqual(
-            (measured["release_id"], measured["supersedes"]), (PILOT_RELEASE, first["release_id"])
+            (measured["release_id"], measured["supersedes"], measured["sequence"]),
+            (PILOT_RELEASE, first["release_id"], first["sequence"] + 1),
         )
+        self.assertEqual(measured["previous_entry_digest"], digest(first))
         utility = self.read(self.promotions / measured["utility_result"])
         evidence = self.read(self.evidence)
         self.assertEqual(utility["evidence"]["path"], EVIDENCE)
@@ -177,16 +189,24 @@ class PromotionTests(unittest.TestCase):
             float(Fraction(utility["value"])), evidence["result"]["arms"]["F"]["future_mean_mse"]
         )
         threshold = self.read(self.promotions / measured["threshold"])
-        self.assertIs(threshold["placeholder"], True)
+        self.assertIs(threshold["placeholder"], False)
+        self.assertEqual(threshold["bound"], "1/20")  # preregistration-v0.1: MSE <= 0.05
         self.assertLess(threshold["declared_at"], evidence["run"]["started_at"])
 
+    def test_measured_candidate_rejected_under_preregistered_threshold(self) -> None:
+        self.assertEqual(self.check()["candidates"], {CANDIDATE: REJECTED})
+        self.assertEqual(self.check()["promoted_release"], SYNTHETIC_RELEASE)
+        threshold = self.read(self.promotions / self.candidate()["threshold"])
+        self.redigest_candidate("threshold", dict(threshold, bound="1/2"))
+        self.assertEqual(self.check()["candidates"], {CANDIDATE: "promotable"})
+
     def test_measured_utility_must_match_its_evidence(self) -> None:
-        utility_path = self.promotions / self.log()[-1]["utility_result"]
+        utility_path = self.promotions / self.candidate()["utility_result"]
         utility = self.read(utility_path)
-        self.redigest_last("utility_result", dict(utility, value="1/4"))
+        self.redigest_candidate("utility_result", dict(utility, value="1/4"))
         with self.assertRaisesRegex(PromotionError, "utility-differs-from-evidence"):
             self.check()
-        self.redigest_last("utility_result", utility)
+        self.redigest_candidate("utility_result", utility)
         self.check()
         evidence = self.read(self.evidence)
         evidence["result"]["utility"]["value"] = "1/4"
@@ -197,18 +217,16 @@ class PromotionTests(unittest.TestCase):
         with self.assertRaisesRegex(PromotionError, "utility-evidence-missing"):
             self.check()
 
-    def test_measured_promotion_rejected_under_preregistered_surrogate_threshold(self) -> None:
-        # experiments/m0/preregistration-v0.1.md: useful-quality threshold MSE <= 0.05.
-        threshold = self.read(self.promotions / self.log()[-1]["threshold"])
-        self.redigest_last("threshold", dict(threshold, bound="1/20"))
-        with self.assertRaisesRegex(PromotionError, "utility-below-declared-threshold"):
-            self.check()
-
-    def test_measured_threshold_declared_after_the_run_rejected(self) -> None:
-        threshold = self.read(self.promotions / self.log()[-1]["threshold"])
+    def test_candidate_integrity_failure_is_an_error_not_a_verdict(self) -> None:
+        threshold = self.read(self.promotions / self.candidate()["threshold"])
         started = self.read(self.evidence)["run"]["started_at"]
-        self.redigest_last("threshold", dict(threshold, declared_at=started))
+        self.redigest_candidate("threshold", dict(threshold, declared_at=started))
         with self.assertRaisesRegex(PromotionError, "threshold-not-declared-before-run"):
+            self.check()
+        path = self.promotions / "candidates" / CANDIDATE
+        self.write(path, dict(self.read(ROOT / "promotions/candidates" / CANDIDATE), sequence=5))
+        code = f"candidate {CANDIDATE}: promotion-log-sequence"
+        with self.assertRaisesRegex(PromotionError, code):
             self.check()
 
     def test_promotion_without_utility_record_rejected(self) -> None:
@@ -253,30 +271,30 @@ class PromotionTests(unittest.TestCase):
             self.check()
 
     def test_later_promotion_supersedes_and_keeps_earlier_record(self) -> None:
-        first, measured = self.log()
+        first = self.log()[0]
         second = self.add_second_release()
-        self.save_log([first, measured, second])
+        self.save_log([first, second])
         result = self.check()
-        self.assertEqual((result["promotions"], result["promoted_release"]), (3, OTHER_RELEASE))
-        self.save_log([first, second])  # earlier entry dropped: log is not append-only
+        self.assertEqual((result["promotions"], result["promoted_release"]), (2, OTHER_RELEASE))
+        self.save_log([second])  # earlier entry dropped: log is not append-only
         with self.assertRaisesRegex(PromotionError, "promotion-log-sequence"):
             self.check()
         tampered = dict(first, approver="someone else")
-        self.save_log([tampered, measured, second])
+        self.save_log([tampered, second])
         with self.assertRaisesRegex(PromotionError, "not-append-only"):
             self.check()
 
     def test_rollback_to_earlier_release_rejected(self) -> None:
-        first, measured = self.log()
+        first = self.log()[0]
         second = self.add_second_release()
         rollback = dict(
             first,
-            sequence=3,
+            sequence=2,
             previous_entry_digest=digest(second),
             supersedes=OTHER_RELEASE,
             recorded_at="2026-12-06T11:00:00Z",
         )
-        self.save_log([first, measured, second, rollback])
+        self.save_log([first, second, rollback])
         with self.assertRaisesRegex(PromotionError, "promotion-rollback-rejected"):
             self.check()
 

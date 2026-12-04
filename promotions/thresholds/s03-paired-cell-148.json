@@ -1,12 +1,12 @@
 {
   "version": 1,
   "synthetic": false,
-  "placeholder": true,
+  "placeholder": false,
   "metric": "held-out-future-time-mse-mean-over-paired-seeds",
   "direction": "lower-is-better",
-  "bound": "1/2",
-  "declared_at": "2026-12-04T19:20:00Z",
-  "declared_by": "S03 pilot session; no promotion approver is named (maintainer decision pending)",
+  "bound": "1/20",
+  "declared_at": "2026-11-24T00:53:42Z",
+  "declared_by": "experiments/m0/preregistration-v0.1.md, commit a05f5cf (2026-11-24T00:53:42Z)",
   "applies_to": "model s03-paired-cell-linear version 1: ordinary federated (F) arm of the #148 cell (32 records, 4 sources, exact labels), mean over the paired seeds of held-out entity/future-time MSE",
-  "placeholder_note": "PLACEHOLDER, NOT A RECOMMENDATION. The bound 1/2 is copied from thresholds/synthetic-round-1.json so that no new value is invented; promotion-v1 sets no threshold value. It was declared before this run but not blind: the prior branch codex/s03/authoritative-research-registry (#183) had already reported MSE values near 0.3 for this cell. The M0 preregistration (experiments/m0/preregistration-v0.1.md) states an engineering surrogate useful-quality threshold MSE <= 0.05 for its arithmetic profile; the values previously reported for this cell do not meet that bound, and tests/test_paired_cell.py checks that a promotion under it is rejected."
+  "note": "The M0 preregistration's engineering surrogate useful-quality threshold, MSE <= 0.05, the only preregistered quality bound in the repository. It is applied here until the maintainer sets a threshold for this model; it is not an externally validated outcome. declared_at is the commit time of the preregistration, before the #148 run (2026-12-04T19:22:40Z)."
 }

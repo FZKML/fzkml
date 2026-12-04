@@ -6,7 +6,8 @@ initial states and, optionally, `evaluation-models-v1.json` (models evaluated
 outside protocol rounds, not admitted by the run API); PROMOTIONS_DIR holds the
 append-only promotion log, threshold declarations, utility results and a
 release index (a synthetic stand-in for the OS-06/OS-12 release table until
-that table is on main).
+that table is on main) and, optionally, `candidates/`: entries not yet appended,
+each checked as the next log entry and reported `promotable` or `rejected`.
 Exit codes: 0 valid, 1 rejected, 2 usage or input/output error.
 
 A promotion records a decision. It does not show the model is good or safe.
@@ -47,6 +48,9 @@ ENTRY_FIELDS = {
 
 class PromotionError(ValueError):
     pass
+
+
+BELOW_THRESHOLD = "utility-below-declared-threshold"
 
 
 def require(ok: bool, message: str) -> None:
@@ -181,8 +185,8 @@ def check_entry(
         "promotion-threshold-not-declared-before-run",
     )
     require(threshold["metric"] == utility["metric"], "utility-metric-differs-from-threshold")
-    require(passes(utility, threshold), "utility-below-declared-threshold")
     check_evidence(utility, promotions)
+    require(passes(utility, threshold), BELOW_THRESHOLD)
 
 
 def check_evidence(utility: dict[str, Any], promotions: Path) -> None:
@@ -206,6 +210,34 @@ def check_evidence(utility: dict[str, Any], promotions: Path) -> None:
         all(measured[key] == utility[key] for key in ("release_id", "metric", "value")),
         "utility-differs-from-evidence",
     )
+
+
+def check_candidates(
+    promotions: Path,
+    previous: dict[str, Any] | None,
+    promoted: set[str],
+    models: dict[tuple[str, str], dict[str, Any]],
+    releases: dict[str, dict[str, Any]],
+) -> dict[str, str]:
+    """Check each candidate as the next log entry; only a missed threshold is a verdict.
+
+    A candidate is an entry that has not been appended to the log. Every integrity rule
+    applies to it as to a logged entry and a failure is an error; falling short of its
+    declared threshold is reported as `rejected`, and passing it as `promotable`, which
+    still needs a named approver to append it.
+    """
+    verdicts: dict[str, str] = {}
+    folder = promotions / "candidates"
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        try:
+            check_entry(load(path), previous, promoted, models, releases, promotions)
+        except PromotionError as error:
+            if str(error) != BELOW_THRESHOLD:
+                raise PromotionError(f"candidate {path.name}: {error}") from None
+            verdicts[path.name] = "rejected: " + BELOW_THRESHOLD
+        else:
+            verdicts[path.name] = "promotable"
+    return verdicts
 
 
 def read_log(path: Path) -> list[dict[str, Any]]:
@@ -234,7 +266,9 @@ def validate(specs: Path, promotions: Path) -> dict[str, Any]:
         check_entry(entry, previous, promoted, models, releases, promotions)
         promoted.add(entry["release_id"])
         previous = entry
+    candidates = check_candidates(promotions, previous, promoted, models, releases)
     return {
+        "candidates": candidates,
         "evaluation_models": len(evaluation),
         "models": len(models) - len(evaluation),
         "promotions": len(entries),

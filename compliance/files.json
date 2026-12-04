@@ -7100,6 +7100,15 @@
       ],
       "notice_files": []
     },
+    "promotions/candidates/s03-paired-cell-148.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "promotions/promotion-log-v1.jsonl": {
       "license": "Apache-2.0",
       "origin": "original",
