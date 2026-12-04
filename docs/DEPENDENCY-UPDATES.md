@@ -69,3 +69,17 @@ Outcome after #223 merged (2026-12-04):
   `ci/workflow-digests.json` refreshed. v4 is a wrapper over `actions/attest`
   v4.2.1; its `subject-path` input and the `id-token`/`attestations` write
   permissions are unchanged.
+
+## Dispositions of the Dependabot PRs opened on 2026-12-04
+
+Read the same way from the PR head check runs and job logs. Each row is a
+proposal; the maintainer records the final decision on the PR.
+
+| PR | Bump | Failing checks and cause | Proposed disposition |
+| --- | --- | --- | --- |
+| #230 | github/codeql-action `init` and `analyze` 4.39.4 → 4.39.5 (grouped) | validate, required-cpu: `workflow-review-required` (`ci/workflow-digests.json` not refreshed); dco: bot identity. All CodeQL analyses passed, so the grouped update works | Supersede: re-created in the S04 dependency-dispositions PR, both sub-actions pinned to `915412ff23e8b7659517e607487dbeae018f2934` (the `v4.39.5` tag commit, checked with `git ls-remote --tags`) with the `codeql.yml` digest refreshed; close #230 with a link once that merges |
+| #231 | serde 1.0.228 → 1.0.229 (`fzkml-core`, `fzkml-run`) | governance, validate, required-cpu: `Rust dependency inventory differs from Cargo.lock` (`compliance/rust-dependencies.json` and `compliance/dependency-inventory.json` not regenerated); dco. The Rust tests passed (`fzkml-core` 51 tests) | Supersede by a request to the Cargo editor (S03): bump serde to 1.0.229 in `crates/fzkml-core/Cargo.toml`, `crates/fzkml-run/Cargo.toml` and `Cargo.lock`, regenerate both compliance inventories. Sequence it after #244, which also edits `Cargo.lock` and both inventories (hpke 0.13.0), so the lockfile changes once per review |
+| #232 | sha2 0.10.8 → 0.11.3 (four crates) | validate, proof, conformance, required-cpu: `sha2@0.11.3 requires rustc 1.88`, and the workspace pins rustc 1.85.1; governance: inventory differs; dco | Close: not buildable on the pinned toolchain. It would also duplicate sha2, because `ed25519-dalek` 2 and `hpke` 0.13 (#244) depend on sha2 0.10. Proposed `ignore` rule `sha2` `>=0.11.0` until the maintainer schedules a toolchain bump to 1.88 or later and an S01 review of the RustCrypto 0.11 stack (#107) |
+
+The proposed `sha2` rule is in `.github/dependabot.yml` in the same PR; merging
+it is the maintainer's deferral decision, as for `ark-*` and `pyo3`.
