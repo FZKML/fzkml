@@ -296,6 +296,27 @@ class PilotReadinessTests(unittest.TestCase):
         with self.assertRaisesRegex(ReadinessError, "threat-model-source-missing"):
             self.check(complete_checklist())
 
+    def test_threat_model_copied_from_pinned_profile_pointer(self):
+        # The pinned OS-01 profile states the aggregate-privacy condition; the checklist
+        # names it by JSON pointer and must copy it verbatim.
+        shutil.copyfile(ROOT / "specs/profiles/pilot-a1.json",
+                        self.root / "specs/profiles/pilot-a1.json")
+        pinned = json.loads((ROOT / "specs/profiles/pilot-a1.json").read_text())
+        record = complete_checklist()
+        record["threat_model"] = {
+            "source": "specs/profiles/pilot-a1.json#/privacy/aggregate_privacy",
+            "statement": pinned["privacy"]["aggregate_privacy"]}
+        self.check(record)
+        record["threat_model"]["statement"] += " and an honest coordinator"
+        with self.assertRaisesRegex(ReadinessError, "threat-model-not-copied"):
+            self.check(record)
+        record["threat_model"]["source"] = "specs/profiles/pilot-a1.json#/privacy/absent"
+        with self.assertRaisesRegex(ReadinessError, "threat-model-source-missing"):
+            self.check(record)
+        template = json.loads((ROOT / "governance/pilot-readiness-v1.json").read_text())
+        self.assertEqual(template["threat_model"]["source"],
+                         "specs/profiles/pilot-a1.json#/privacy/aggregate_privacy")
+
     def test_operator_rule_is_quoted_verbatim(self):
         record = complete_checklist()
         record["operator_rule"] = OPERATOR_RULE.replace("three distinct", "two distinct")

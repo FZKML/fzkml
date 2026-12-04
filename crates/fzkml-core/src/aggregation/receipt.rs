@@ -178,3 +178,33 @@ pub fn verify_receipt(receipt: &Receipt, anchors: &TrustAnchors) -> Result<Id> {
     )?;
     Ok(certificate.release_id)
 }
+
+/// Two-receipt chain (OS-29 (#217)): `second` is the round released from `first`'s
+/// child on the same authority ledger. The links are checked first, so each broken
+/// variant names its rule; acceptance still requires both receipts to verify in full.
+/// A chain shows order under one trusted, non-rollbackable authority: not global
+/// consistency, not liveness, and nothing beyond these two rounds.
+pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -> Result<[Id; 2]> {
+    ensure(
+        first.context.round.checked_add(1) == Some(second.context.round)
+            && first.released.child.sequence.checked_add(1) == Some(second.released.child.sequence),
+        "receipt-chain-order",
+    )?;
+    ensure(
+        second.context.parent == first.released.child
+            && second.certificate.parent == first.certificate.child
+            && second.released.parent == first.certificate.child,
+        "receipt-chain-parent",
+    )?;
+    // Receipt 1's released child must be a parent the next context accepts (+-32).
+    second.context.validate()?;
+    // The certificate link: the same parent state released on another ledger differs here.
+    ensure(
+        second.certificate.predecessor == Some(first.certificate.id()?),
+        "receipt-chain-predecessor",
+    )?;
+    Ok([
+        verify_receipt(first, anchors)?,
+        verify_receipt(second, anchors)?,
+    ])
+}

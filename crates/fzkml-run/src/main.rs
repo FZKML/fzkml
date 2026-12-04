@@ -41,7 +41,8 @@ operations
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
   check-logs --sockets DIR
-  demo --out DIR [--variant a|b] [--fault K4] [--with-backup-restore] [--verifier PATH]
+  demo --out DIR [--variant a|b] [--rounds 1|2] [--fault K4] [--with-backup-restore]
+       [--verifier PATH]
 ";
 
 struct Args {
@@ -332,6 +333,12 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 Some("b") | Some("B") => Variant::B,
                 Some(other) => return Err(Failure::Usage(format!("unknown variant {other}"))),
             };
+            let rounds: u32 = a.opt("rounds").map_or(Ok(1), |_| a.number("rounds"))?;
+            if !(rounds == 1 || (rounds == 2 && variant == Variant::A)) {
+                return Err(Failure::Usage(
+                    "--rounds is 1, or 2 with variant a (OS-29: no claim beyond two rounds)".into(),
+                ));
+            }
             let report = run_demo(&DemoOptions {
                 bin,
                 verifier,
@@ -339,6 +346,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 variant,
                 with_backup_restore: a.has("with-backup-restore"),
                 authority_fault: a.opt("fault"),
+                rounds,
             })?;
             for step in &report.steps {
                 println!("{step}");

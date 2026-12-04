@@ -145,6 +145,21 @@ class RoundPublicationTests(unittest.TestCase):
         self.assertEqual(set(self.policy["public_fields"]), set(PROJECTION_FIELDS))
         self.assertTrue(set(self.policy["forbidden_fields"]) >= set(FORBIDDEN_FIELDS))
 
+    def test_pending_producers_move_to_digests_once_on_main(self) -> None:
+        # A producer listed as pending must not exist yet; once it lands it is bound by
+        # digest, so the policy never names a file that a reviewer cannot pin.
+        for relative in self.policy["pending_producer_files"]:
+            with self.subTest(pending=relative):
+                self.assertFalse((ROOT / relative).exists())
+        bound = set(self.policy["producer_files"]) | set(self.policy["schemas"])
+        for relative in (
+            "specs/run/receipt-v1.json",
+            "crates/fzkml-core/src/bin/fzkml-verify.rs",
+            "crates/fzkml-core/src/aggregation/receipt.rs",
+        ):
+            with self.subTest(bound=relative):
+                self.assertIn(relative, bound)
+
 
 if __name__ == "__main__":
     unittest.main()
