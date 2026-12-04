@@ -211,6 +211,8 @@ pub struct ReleaseCertificate {
     pub model: i64,
     pub observation: String,
     pub observer_ledger_root: Id,
+    /// Required in the encoding: an absent field is refused, `null` means first release.
+    #[serde(deserialize_with = "Option::deserialize")]
     pub predecessor: Option<Id>,
     pub writer_epoch: u64,
     pub rotations: Vec<Id>,
@@ -598,6 +600,44 @@ pub trait LedgerRead {
         )?;
         let rows = database(query.query_map([], |r| r.get::<_, Vec<u8>>(0)))?;
         rows.map(|row| id_from(database(row)?)).collect()
+    }
+    fn observation_for(&self, context: Id) -> Result<Option<Observation>> {
+        let row: Option<Vec<u8>> = database(
+            self.connection()
+                .query_row(
+                    "SELECT value FROM observations WHERE round=?1",
+                    [context.as_slice()],
+                    |r| r.get(0),
+                )
+                .optional(),
+        )?;
+        row.map(|b| parse(&b)).transpose()
+    }
+    /// Consistent online copy (`VACUUM INTO`) to a new 0600 file (OS-15 backup).
+    fn backup_to(&self, destination: &Path) -> Result<()> {
+        ensure(!destination.exists(), "backup-exists")?;
+        let mut options = OpenOptions::new();
+        options.create_new(true).write(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        drop(
+            options
+                .open(destination)
+                .map_err(|_| ContractError("backup-create"))?,
+        );
+        std::fs::remove_file(destination).map_err(|_| ContractError("backup-create"))?;
+        let target = destination.to_str().ok_or(ContractError("backup-create"))?;
+        database(self.connection().execute("VACUUM INTO ?1", [target]))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(destination, std::fs::Permissions::from_mode(0o600))
+                .map_err(|_| ContractError("backup-create"))?;
+        }
+        Ok(())
     }
     fn released_count(&self) -> Result<u32> {
         database(self.connection().query_row(

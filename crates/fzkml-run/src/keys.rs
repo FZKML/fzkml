@@ -1,0 +1,509 @@
+//! Role signing keys, enrollment records, revocation export and authority rotation
+//! (OS-17 (#205), and the key files and enrollment of OS-11 (#199)).
+//!
+//! Key files use a header with the fields OS-03 (#192) defines for the one key-file
+//! format (format version, key kind, algorithm, relation ID, `key_epoch`, key ID). The
+//! exact OS-03 byte layout is not on main yet; this JSON header is a STAND-IN with the
+//! same fields and is replaced, unchanged in meaning, when OS-03 lands.
+use crate::{Result, ensure, hash, hex_id, sign, verify};
+use ed25519_dalek::SigningKey;
+use fzkml_core::ContractError;
+use fzkml_core::aggregation::{Id, Ledger, LedgerRead, RotationRecord, hex, unhex};
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+
+pub const KEY_FORMAT: &str = "fzkml-key-v1";
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KeyHeader {
+    pub format: String,
+    pub kind: String,
+    pub algorithm: String,
+    pub relation_id: String,
+    pub key_epoch: u32,
+    pub key_id: String,
+}
+/// Role-key file: header, then role and creating run recorded beside it.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RoleKeyFile {
+    pub header: KeyHeader,
+    pub role: String,
+    pub created_run: String,
+    pub public_key: String,
+    secret_key: String,
+}
+pub fn key_id(public: [u8; 32]) -> Result<Id> {
+    hash("role-signing-key-id-v1", &public)
+}
+
+/// Create a 0600 file that must not exist yet (no symlink following).
+pub fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::Write;
+    let mut options = std::fs::OpenOptions::new();
+    options.create_new(true).write(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .map_err(|_| ContractError("private-file-create"))?;
+    file.write_all(bytes)
+        .and_then(|_| file.sync_all())
+        .map_err(|_| ContractError("private-file-write"))
+}
+/// Read a private file with the same checks as the ledger (`durable.rs`).
+pub fn read_private(path: &Path) -> Result<Vec<u8>> {
+    let info =
+        std::fs::symlink_metadata(path).map_err(|_| ContractError("private-file-metadata"))?;
+    ensure(
+        info.is_file() && !info.file_type().is_symlink(),
+        "private-file-path",
+    )?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        ensure(
+            info.mode() & 0o077 == 0 && info.nlink() == 1,
+            "private-file-permissions",
+        )?;
+    }
+    ensure(info.len() <= 4 << 20, "private-file-size")?;
+    std::fs::read(path).map_err(|_| ContractError("private-file-read"))
+}
+
+pub fn generate(
+    role: &str,
+    created_run: Option<Id>,
+    key_epoch: u32,
+) -> Result<(SigningKey, RoleKeyFile)> {
+    let key = SigningKey::generate(&mut rand::rngs::OsRng);
+    let file = RoleKeyFile::new(&key, role, created_run, key_epoch)?;
+    Ok((key, file))
+}
+impl RoleKeyFile {
+    pub fn new(
+        key: &SigningKey,
+        role: &str,
+        created_run: Option<Id>,
+        key_epoch: u32,
+    ) -> Result<Self> {
+        let public = key.verifying_key().to_bytes();
+        Ok(Self {
+            header: KeyHeader {
+                format: KEY_FORMAT.into(),
+                kind: "role-signing".into(),
+                algorithm: "ed25519".into(),
+                relation_id: String::new(),
+                key_epoch,
+                key_id: hex(&key_id(public)?),
+            },
+            role: role.into(),
+            created_run: created_run.map(|r| hex(&r)).unwrap_or_default(),
+            public_key: hex(&public),
+            secret_key: hex(&key.to_bytes()),
+        })
+    }
+    pub fn save(&self, path: &Path) -> Result<()> {
+        write_private(
+            path,
+            &serde_json::to_vec_pretty(self).map_err(|_| ContractError("key-file-encoding"))?,
+        )
+    }
+    pub fn load(path: &Path) -> Result<(SigningKey, Self)> {
+        let file: Self = serde_json::from_slice(&read_private(path)?)
+            .map_err(|_| ContractError("key-file-encoding"))?;
+        ensure(
+            file.header.format == KEY_FORMAT
+                && file.header.kind == "role-signing"
+                && file.header.algorithm == "ed25519"
+                && file.header.relation_id.is_empty(),
+            "key-file-header",
+        )?;
+        let secret: [u8; 32] = hex_id(&file.secret_key)?;
+        let key = SigningKey::from_bytes(&secret);
+        let public = key.verifying_key().to_bytes();
+        ensure(
+            hex(&public) == file.public_key && hex(&key_id(public)?) == file.header.key_id,
+            "key-file-mismatch",
+        )?;
+        Ok((key, file))
+    }
+    pub fn public(&self) -> Result<[u8; 32]> {
+        hex_id(&self.public_key)
+    }
+}
+
+/// Issuer-signed enrollment with wall-clock bounds, scoped to one run `session` and role.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Enrollment {
+    pub version: u32,
+    pub role: String,
+    pub key: [u8; 32],
+    pub session: Id,
+    pub not_before: u64,
+    pub not_after: u64,
+    pub issuer: [u8; 32],
+    pub signature: Vec<u8>,
+}
+impl Enrollment {
+    fn body(&self) -> Result<Id> {
+        hash(
+            "role-enrollment-v1",
+            &(
+                self.version,
+                &self.role,
+                self.key,
+                self.session,
+                self.not_before,
+                self.not_after,
+                self.issuer,
+            ),
+        )
+    }
+    pub fn issue(
+        issuer: &SigningKey,
+        role: &str,
+        key: [u8; 32],
+        session: Id,
+        not_before: u64,
+        validity: u64,
+    ) -> Result<Self> {
+        let mut e = Self {
+            version: 1,
+            role: role.into(),
+            key,
+            session,
+            not_before,
+            not_after: not_before
+                .checked_add(validity)
+                .ok_or(ContractError("enrollment-validity"))?,
+            issuer: issuer.verifying_key().to_bytes(),
+            signature: vec![],
+        };
+        e.signature = sign(issuer, e.body()?);
+        Ok(e)
+    }
+    /// Checked by the authority against its own clock at `hello` and at admission.
+    pub fn check(
+        &self,
+        issuer: [u8; 32],
+        retired: &[[u8; 32]],
+        session: Id,
+        role: &str,
+        key: [u8; 32],
+        now: u64,
+    ) -> Result<()> {
+        ensure(!retired.contains(&self.issuer), "retired-issuer")?;
+        ensure(self.issuer == issuer, "untrusted-issuer")?;
+        verify(self.issuer, self.body()?, &self.signature)?;
+        ensure(
+            self.version == 1 && self.session == session && self.role == role && self.key == key,
+            "enrollment-out-of-scope",
+        )?;
+        ensure(
+            self.not_before <= now && now < self.not_after,
+            "enrollment-expired",
+        )
+    }
+}
+
+pub fn now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// Authority-signed export of the ledger's revoked credential serials.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RevocationList {
+    pub version: u32,
+    pub authority: [u8; 32],
+    pub writer_epoch: u64,
+    pub serials: Vec<Id>,
+    pub signature: Vec<u8>,
+}
+impl RevocationList {
+    fn body(&self) -> Result<Id> {
+        hash(
+            "revocation-list-v1",
+            &(
+                self.version,
+                self.authority,
+                self.writer_epoch,
+                &self.serials,
+            ),
+        )
+    }
+    pub fn export(ledger: &Ledger, authority: &SigningKey) -> Result<Self> {
+        ensure(
+            ledger.authority_key() == authority.verifying_key().to_bytes(),
+            "untrusted-round-authority",
+        )?;
+        let mut list = Self {
+            version: 1,
+            authority: ledger.authority_key(),
+            writer_epoch: ledger.writer_epoch()?,
+            serials: ledger.revoked()?,
+            signature: vec![],
+        };
+        list.signature = sign(authority, list.body()?);
+        Ok(list)
+    }
+    pub fn verify(&self, authority: [u8; 32]) -> Result<()> {
+        ensure(self.authority == authority, "untrusted-round-authority")?;
+        verify(authority, self.body()?, &self.signature)
+    }
+}
+
+/// Rotate the authority key of a ledger; returns the hand-over record.
+pub fn rotate_authority(ledger: &mut Ledger, new: &SigningKey) -> Result<RotationRecord> {
+    ledger.rotate_authority(new)
+}
+
+pub fn unhex_vec(text: &str) -> Result<Vec<u8>> {
+    unhex(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::Kit;
+    use fzkml_core::aggregation::{
+        Credential, LedgerView, Permit, TrustAnchors, export_receipt, verify_receipt,
+    };
+
+    #[test]
+    fn authority_rotation_chain_verifies_in_receipt() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let first = kit.release(&mut ledger);
+        let new = SigningKey::generate(&mut rand::rngs::OsRng);
+        let record = rotate_authority(&mut ledger, &new).unwrap();
+        record.verify().unwrap();
+        drop(ledger);
+        // Second run under the new authority, from the released head.
+        kit.next_round(&first.child, new.clone(), [42; 32]);
+        let mut ledger = kit.writer();
+        let second = kit.release(&mut ledger);
+        let view = LedgerView::open(&kit.ledger_path()).unwrap();
+        let receipt = export_receipt(&view, second.context, &kit.verifying()).unwrap();
+        assert_eq!(receipt.authority_chain, vec![record.clone()]);
+        assert_eq!(receipt.certificate.rotations, vec![record.id().unwrap()]);
+        let anchors = kit.anchors(kit.first_authority());
+        assert_eq!(
+            verify_receipt(&receipt, &anchors).unwrap(),
+            second.release_id
+        );
+        // Without the hand-over record the new key is not trusted.
+        let mut broken = receipt.clone();
+        broken.authority_chain.clear();
+        assert!(verify_receipt(&broken, &anchors).is_err());
+        let rotation_bytes = serde_json::to_vec(&record).unwrap().len();
+        eprintln!("rotation record bytes {rotation_bytes}");
+    }
+
+    #[test]
+    fn old_authority_key_permit_refused_after_rotation() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let first = kit.release(&mut ledger);
+        let old = kit.authority.clone();
+        let new = SigningKey::generate(&mut rand::rngs::OsRng);
+        rotate_authority(&mut ledger, &new).unwrap();
+        // A round naming the old authority is refused by the rotated ledger.
+        let mut stale = kit.context.clone();
+        stale.session = [43; 32];
+        stale.round = 1;
+        stale.parent = first.child.clone();
+        assert_eq!(
+            ledger.begin(&stale).err(),
+            Some(ContractError("untrusted-round-authority"))
+        );
+        drop(ledger);
+        kit.next_round(&first.child, new, [44; 32]);
+        let mut ledger = kit.writer();
+        ledger.begin(&kit.context).unwrap();
+        kit.admit_all(&mut ledger);
+        let (root, _) = ledger.freeze(&kit.context).unwrap();
+        // A permit forged with the retired key for the new context does not verify.
+        let id = kit.context.id().unwrap();
+        let release_id = fzkml_core::aggregation::hash("one-release-v1", &(id, root)).unwrap();
+        let body =
+            fzkml_core::aggregation::hash("release-permit-v1", &(id, root, release_id)).unwrap();
+        let forged = Permit {
+            context: id,
+            accepted_root: root,
+            release_id,
+            signature: sign(&old, body),
+        };
+        let accepted = ledger.accepted_contributions(id).unwrap();
+        assert_eq!(
+            kit.recipients[0]
+                .aggregate(&kit.context, &forged, &accepted)
+                .err(),
+            Some(ContractError("authentication-failed"))
+        );
+    }
+
+    #[test]
+    fn credential_from_retired_issuer_refused() {
+        let kit = Kit::new();
+        let retired = kit.issuer.clone();
+        let replacement = SigningKey::generate(&mut rand::rngs::OsRng);
+        let client = SigningKey::generate(&mut rand::rngs::OsRng);
+        let enrollment = Enrollment::issue(
+            &retired,
+            "client",
+            client.verifying_key().to_bytes(),
+            kit.context.session,
+            100,
+            60,
+        )
+        .unwrap();
+        let retired_list = [retired.verifying_key().to_bytes()];
+        assert_eq!(
+            enrollment
+                .check(
+                    replacement.verifying_key().to_bytes(),
+                    &retired_list,
+                    kit.context.session,
+                    "client",
+                    client.verifying_key().to_bytes(),
+                    120
+                )
+                .err(),
+            Some(ContractError("retired-issuer"))
+        );
+        // Issuer rotation by manifest: a credential signed by the retired issuer fails
+        // against a context naming the replacement issuer.
+        let credential = Credential::issue(
+            &retired,
+            [1; 32],
+            [11; 32],
+            client.verifying_key().to_bytes(),
+            0,
+            1000,
+        )
+        .unwrap();
+        let mut context = kit.context.clone();
+        context.issuer = replacement.verifying_key().to_bytes();
+        assert!(credential.verify(&context).is_err());
+        let mut manifest = kit.manifest.clone();
+        manifest.retired_issuers = vec![context.issuer];
+        manifest.context = context;
+        assert_eq!(
+            manifest.check().err(),
+            Some(ContractError("retired-issuer"))
+        );
+    }
+
+    #[test]
+    fn ledger_opened_with_wrong_authority_key_refused() {
+        let kit = Kit::new();
+        drop(kit.writer());
+        let other = SigningKey::generate(&mut rand::rngs::OsRng);
+        assert_eq!(
+            Ledger::open_writer(
+                &kit.ledger_path(),
+                other,
+                kit.context.issuer,
+                &kit.context.parent
+            )
+            .err(),
+            Some(ContractError("wrong-ledger-authority-or-genesis"))
+        );
+    }
+
+    // Subprocess entry: rotate with fault point R1 armed (exit inside the transaction).
+    #[test]
+    fn rotation_worker() {
+        let Ok(dir) = std::env::var("FZKML_ROTATION_WORKER") else {
+            return;
+        };
+        let dir = std::path::PathBuf::from(dir);
+        let (old, _) = RoleKeyFile::load(&dir.join("authority.key")).unwrap();
+        let (new, _) = RoleKeyFile::load(&dir.join("new-authority.key")).unwrap();
+        let kit: crate::testkit::Saved =
+            serde_json::from_slice(&std::fs::read(dir.join("kit.json")).unwrap()).unwrap();
+        let mut ledger =
+            Ledger::open_writer(&dir.join("ledger.sqlite"), old, kit.issuer, &kit.genesis).unwrap();
+        let _ = ledger.rotate_authority(&new);
+        std::process::exit(1); // only reached if the fault point did not fire
+    }
+
+    #[test]
+    fn rotation_interrupted_before_commit_leaves_old_key_active() {
+        let kit = Kit::new();
+        drop(kit.writer());
+        let dir = kit.dir();
+        RoleKeyFile::new(&kit.authority, "authority", None, 0)
+            .unwrap()
+            .save(&dir.join("authority.key"))
+            .unwrap();
+        let new = SigningKey::generate(&mut rand::rngs::OsRng);
+        RoleKeyFile::new(&new, "authority", None, 1)
+            .unwrap()
+            .save(&dir.join("new-authority.key"))
+            .unwrap();
+        std::fs::write(
+            dir.join("kit.json"),
+            serde_json::to_vec(&kit.saved()).unwrap(),
+        )
+        .unwrap();
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "keys::tests::rotation_worker", "--nocapture"])
+            .env("FZKML_ROTATION_WORKER", &dir)
+            .env("FZKML_FAULT", "R1")
+            .status()
+            .unwrap();
+        assert_eq!(status.code(), Some(86));
+        let ledger = kit.writer();
+        assert!(ledger.rotations().unwrap().is_empty());
+        assert_eq!(ledger.authority_key(), kit.first_authority());
+        drop(ledger);
+        assert_eq!(
+            Ledger::open(
+                &kit.ledger_path(),
+                new,
+                kit.context.issuer,
+                &kit.context.parent
+            )
+            .err(),
+            Some(ContractError("wrong-ledger-authority-or-genesis"))
+        );
+    }
+
+    #[test]
+    fn revocation_list_export_signed_and_role_key_file_private() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        ledger.revoke([9; 32]).unwrap();
+        let list = RevocationList::export(&ledger, &kit.authority).unwrap();
+        list.verify(kit.first_authority()).unwrap();
+        assert_eq!(list.serials, vec![[9; 32]]);
+        let path = kit.dir().join("recipient-1.key");
+        let (key, file) = generate("recipient-1", None, 0).unwrap();
+        file.save(&path).unwrap();
+        let (loaded, header) = RoleKeyFile::load(&path).unwrap();
+        assert_eq!(loaded.to_bytes(), key.to_bytes());
+        assert_eq!(header.header.kind, "role-signing");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+            assert_eq!(
+                RoleKeyFile::load(&path).err().map(|e| e.0),
+                Some("private-file-permissions")
+            );
+        }
+        let anchors: TrustAnchors = kit.anchors(kit.first_authority());
+        assert_eq!(anchors.version, "fzkml-anchors-v1");
+    }
+}
