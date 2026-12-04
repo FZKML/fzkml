@@ -6667,6 +6667,60 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "python/fzkml_math/join_exhaustive.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference. Ported unchanged to main for issue #197; see docs/S02-REFERENCE-PORT.md.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/join_reference.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original reference software, synthetic data and mathematical serialization developed with Codex assistance; source locators identify mathematical facts, no private prose or external implementation copied. Contributor certification and independent review tracked separately. Ported unchanged to main for issue #197; see docs/S02-REFERENCE-PORT.md.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_join.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_join_exhaustive.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference. Ported unchanged to main for issue #197; see docs/S02-REFERENCE-PORT.md.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_join_golden.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/synthetic/join-exhaustive-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original ideal plaintext synthetic join experiment, finite counts and mathematical metadata; unchanged PR132 reference. Ported unchanged to main for issue #197; see docs/S02-REFERENCE-PORT.md.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
