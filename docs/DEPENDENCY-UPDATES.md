@@ -55,4 +55,17 @@ maintainer records the final decision on the PR.
 | #138 | ark-bn254 0.5.0 → 0.6.0 | validate/proof/conformance: arkworks 0.6 trait changes (E0277; 530 errors in `fzkml-core`, 172 in `fzkml-models` per #208); governance: Rust inventory differs; dco | Close: deferred major (ignore rule added); port is S01 work with cryptographic review (#107) |
 | #157 | github/codeql-action/analyze 4.39.4 → 4.39.5 | analyze (all languages): version mismatch with `init`; validate: `workflow-review-required`; dco | Close: superseded by the grouped `codeql-action` update that moves `init` and `analyze` together |
 
-None of these PRs was merged, closed or edited by this change.
+Outcome after #223 merged (2026-12-04):
+
+- #136 and #138 were closed by Dependabot at 09:33 UTC once the `ignore` rules
+  for `pyo3` and `ark-*` reached `main`.
+- #157 was closed by Dependabot as superseded by #230, the grouped
+  `codeql-action` update that moves `init` and `analyze` together.
+- #134, #135 and #137 are re-created as one signed-off change: both type stubs
+  bumped in `pyproject.toml`, `uv.lock`, `compliance/ci-dependencies.json`,
+  `compliance/dependency-inventory.json` and `compliance/files.json` (licence
+  texts unchanged, byte-identical); `actions/attest-build-provenance` pinned to
+  the v4.2.2 commit `4d101475d8b20a2381f78447822ac1eab6504dd8` with
+  `ci/workflow-digests.json` refreshed. v4 is a wrapper over `actions/attest`
+  v4.2.1; its `subject-path` input and the `id-token`/`attestations` write
+  permissions are unchanged.
