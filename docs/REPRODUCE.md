@@ -68,3 +68,56 @@ location/digests in the release and never silently replace a version. Retention 
 a maintainer obligation, not a GitHub availability guarantee. Short-lived research
 diagnostics use 7 days, reconciliation 14 days. No tagged release or independent
 external attestation verification has occurred as part of this implementation.
+
+## Round export bundle (OS-24, synthetic only)
+
+`./scripts/export-evidence` exports the public projection of an accepted pilot-a1
+round (profile `protected-aggregation-v1-candidate`: three training clients, three
+aggregation recipients, threshold 2) and verifies a retrieved bundle. Until the
+accepted-round receipt exists it only reads the SYNTHETIC stand-in round directory
+`ci/fixtures/export-round-pilot-a1-synthetic-v1`; any other input format fails closed.
+Relative paths are taken from the caller's directory.
+
+```sh
+./scripts/export-evidence build ci/fixtures/export-round-pilot-a1-synthetic-v1 --output out
+./scripts/export-evidence verify out          # exit 0, verdict=accepted approved=false
+./scripts/export-evidence verify out --expected-manifest-sha256 "sha256:$(cut -d' ' -f1 out/manifest.sha256)"
+./scripts/export-evidence verify out --for-publication   # exit 3: no approval
+./scripts/export-evidence withdraw out receipt-projection.json --reason "retention exercise" --date 2026-12-04
+./scripts/export-evidence verify out          # exit 3, verdict=withdrawn naming the path
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_export.py -v
+```
+
+`verify` re-derives every digest from the bytes on disk and follows the OS-02
+convention: 0 accepted, 3 rejected with a named code and the bundle path (a
+substituted file, a forbidden or unlisted field, a missing evidence row, a
+withdrawn payload), 2 usage or input/output error such as a missing bundle, with
+no verdict. The bundle holds `receipt-projection.json` (closed allowlist, marked
+`provisional-until-observer-table`), `evidence.json` (passed, failed, missing and
+unsupported rows; none is dropped), `limitations.txt`, an optional `policy.json`,
+`manifest.json` (SHA-256 per file, `approval_state` `none` or `approved` with the
+policy digest) and `manifest.sha256`, written last. Re-running an interrupted
+build into the same directory resumes it with identical bytes; different content
+is refused. `withdraw` deletes one payload and keeps a digest tombstone and a dated
+correction record. Receipt verification is delegated to `fzkml-verify receipt`;
+while it does not exist the bundle records that check as `unsupported`. The bundle
+makes no privacy, differential-privacy or security statement, and provenance is
+not security evidence. Without a separately published `manifest.sha256`, a
+consistently rewritten bundle is not detected.
+
+Measured on the synthetic fixture with `/usr/bin/time -v ./scripts/export-evidence
+build ci/fixtures/export-round-pilot-a1-synthetic-v1 --output out` (4-CPU x86_64
+container, three runs, warm uv cache): 0.14-0.19 s wall, 0.10-0.12 s user, maximum
+resident set 44.9-46.6 MB, bundle 7,135 bytes in 5 files. `verify` took 0.19 s and
+45.0 MB.
+
+Blocked on, so no real round can be exported or published yet:
+
+- accepted-round receipt and its schema `specs/run/receipt-v1.json` (OS-13, #201; S03);
+- the S02 observer table `specs/privacy/observer-views-pilot-a1-v1.json`, whose
+  "Public / verifier" column replaces the provisional allowlist;
+- the `fzkml-verify receipt` subcommand (S01; OS-02, #191 and OS-13, #201);
+- the publication policy for this producer, `ci/publication-policy-round-v1.json`
+  (OS-32, #219), so `approval_state` stays `none` and publication is refused;
+- maintainer decisions DEC-9 (what leaves the coordinator) and DEC-10 (publication
+  approver), plus the release certificate (OS-12, #200).

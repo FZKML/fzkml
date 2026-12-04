@@ -1,0 +1,17 @@
+{
+  "template_only": true,
+  "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+  "finding_id": null,
+  "reviewer": null,
+  "statement_or_checklist_ids": [],
+  "affected_source_locations": [],
+  "severity": null,
+  "disposition": "open",
+  "rationale": null,
+  "reproduction_commands": [],
+  "unresolved_obligations": [],
+  "remediation_commit": null,
+  "targeted_regression_artifacts": [],
+  "independent_reverification": null,
+  "limitations": []
+}
