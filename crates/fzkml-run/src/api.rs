@@ -963,24 +963,27 @@ mod tests {
             .map(|c| c.as_str().unwrap().to_string())
             .collect();
         assert!(!codes.is_empty());
-        // The registry is S01's (OS-02 (#191)); run-level codes are requested from S01 in
-        // `specs/run/rejection-codes-request-v1.json` until they appear in the registry.
-        let mut known = std::collections::BTreeSet::new();
-        for file in [
-            "specs/rejection-codes-v1.json",
-            "specs/run/rejection-codes-request-v1.json",
-        ] {
-            if let Ok(bytes) = std::fs::read(root.join(file)) {
-                let doc: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-                for entry in doc["codes"].as_array().unwrap() {
-                    known.insert(entry["code"].as_str().unwrap().to_string());
-                }
-            }
-        }
+        // The registry is S01's (OS-02 (#191)) and the only list of codes (#243): the
+        // run-level request file was folded into it and must not come back.
+        assert!(
+            !root
+                .join("specs/run/rejection-codes-request-v1.json")
+                .exists()
+        );
+        let registry: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("specs/rejection-codes-v1.json")).unwrap(),
+        )
+        .unwrap();
+        let known: std::collections::BTreeSet<String> = registry["codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["code"].as_str().unwrap().to_string())
+            .collect();
         let missing: Vec<_> = codes.iter().filter(|c| !known.contains(*c)).collect();
         assert!(
             missing.is_empty(),
-            "codes missing from registry and request: {missing:?}"
+            "codes missing from registry: {missing:?}"
         );
         // Every code is one the Rust source can actually emit.
         let mut source = String::new();
