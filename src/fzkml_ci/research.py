@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .multiprocess import verify_demo_report
 from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
 from .validate import ROOT, Invalid, load, require, schema, validate_result
 
@@ -26,6 +27,7 @@ PROFILES = {
     "weekly-proof",
     "integration",
     "protocol-invariants",
+    "multiprocess-round",
 }
 
 
@@ -280,6 +282,7 @@ def main() -> int:
             "verify-artifacts",
             "verify-journal",
             "summary",
+            "verify-demo-report",
         ],
     )
     parser.add_argument("profile", nargs="?", default="contract")
@@ -291,6 +294,8 @@ def main() -> int:
             journal(load(args.output))
         elif args.operation == "verify-artifacts":
             artifact_tree(args.output.parent)
+        elif args.operation == "verify-demo-report":
+            print(verify_demo_report(ROOT))
         elif args.operation == "summary":
             print(summary(args.output))
         elif args.operation == "init":
