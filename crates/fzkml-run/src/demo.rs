@@ -135,15 +135,28 @@ impl Cluster {
         self.children.insert(name.into(), child);
         Ok(pid)
     }
-    pub fn wait_socket(&self, role: &str) -> Result<()> {
+    /// Wait until `role` has bound its socket. Startup loads the Groth16 parameters,
+    /// which takes far longer in a debug build on a loaded host, so the bound is
+    /// generous (10 minutes); a role process that has already exited fails at once.
+    pub fn wait_socket(&mut self, role: &str) -> Result<()> {
         let path = crate::transport::socket_path(&self.sockets, role);
-        for _ in 0..600 {
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(600) {
             if path.exists() {
                 return Ok(());
             }
+            let mut running = false;
+            for (name, child) in self.children.iter_mut() {
+                if name.split('#').next() == Some(role) {
+                    running |= matches!(child.try_wait(), Ok(None));
+                }
+            }
+            if !running {
+                return Err(ContractError("role-unavailable"));
+            }
             std::thread::sleep(Duration::from_millis(50));
         }
-        Err(ContractError("role-unavailable"))
+        Err(ContractError("role-timeout"))
     }
     /// Wait for a child to exit (bounded) and return (exit code, stdout).
     pub fn wait(&mut self, name: &str, limit: Duration) -> Result<(Option<i32>, String)> {
