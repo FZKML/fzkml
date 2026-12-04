@@ -1,0 +1,350 @@
+{
+  "version": "s02-ideal-join-exhaustive-1.0.0",
+  "classification": "ideal-plaintext-reference",
+  "profile": {
+    "organizations": 3,
+    "value_choices": [
+      -1,
+      1
+    ],
+    "rows_per_organization": [
+      0,
+      1,
+      2
+    ],
+    "canonical_entity": "synthetic:p0",
+    "fixed_contexts": [
+      "empty-background",
+      "fixed-other-person"
+    ],
+    "K": 2,
+    "C": 3,
+    "W": 8
+  },
+  "reference_files": {
+    "python/fzkml_math/join_reference.py": "234cc8d1cf28d28d9dd28b5c92974b27337004616a94074ef97a89b380b21dae",
+    "python/fzkml_math/data_lineage.py": "3871d0c1fb77fd42249f13e396bcf88e3ddf7deef779882e420b928a1db2e0ea"
+  },
+  "expected": {
+    "version": "s02-ideal-join-exhaustive-1.0.0",
+    "classification": "ideal-plaintext-reference",
+    "provenance": "original public synthetic rows; not manuscript numerical examples",
+    "policy": {
+      "cohort": [
+        "synthetic:p0",
+        "synthetic:p1",
+        "synthetic:p2",
+        "synthetic:p3"
+      ],
+      "cap": 2,
+      "clip": 3,
+      "denominator": 8,
+      "purpose": "synthetic:clipped-joined-sum",
+      "recipient": "synthetic:analyst",
+      "entity_map": [
+        [
+          "synthetic:person-at-0",
+          "synthetic:p0"
+        ],
+        [
+          "synthetic:person-at-1",
+          "synthetic:p0"
+        ],
+        [
+          "synthetic:person-at-2",
+          "synthetic:p0"
+        ]
+      ],
+      "unit": "cm"
+    },
+    "universe": {
+      "per_organization_sequences": [
+        [],
+        [
+          -1
+        ],
+        [
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "states_per_context": 343,
+      "contexts": 2,
+      "missing_organization_states_per_context": 127,
+      "add_remove_pairs_total": 686,
+      "replacement_ordered_pairs_total": 235298
+    },
+    "checks": [
+      {
+        "context": "empty-background",
+        "baseline_output": "0",
+        "add_remove_pairs": 343,
+        "replacement_ordered_pairs_including_identity": 117649,
+        "maximum_add_remove_difference": "3/4",
+        "add_remove_bound": "3/4",
+        "maximum_replacement_difference": "3/2",
+        "replacement_bound": "3/2",
+        "add_remove_witness": {
+          "state": 59,
+          "organization_values": [
+            [
+              -1
+            ],
+            [
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "output": "-3/4",
+          "focus_matches_before_cap": 2
+        },
+        "replacement_witness": [
+          {
+            "state": 59,
+            "organization_values": [
+              [
+                -1
+              ],
+              [
+                -1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ],
+            "output": "-3/4",
+            "focus_matches_before_cap": 2
+          },
+          {
+            "state": 118,
+            "organization_values": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "output": "3/4",
+            "focus_matches_before_cap": 2
+          }
+        ],
+        "replacement_absolute_difference_histogram": {
+          "0": 36793,
+          "1": 3380,
+          "1/2": 23698,
+          "1/4": 33362,
+          "1/8": 2876,
+          "3/2": 338,
+          "3/4": 13366,
+          "3/8": 1548,
+          "5/4": 1352,
+          "5/8": 624,
+          "7/8": 260,
+          "9/8": 52
+        },
+        "every_pair_within_bound": true
+      },
+      {
+        "context": "fixed-other-person",
+        "baseline_output": "3/4",
+        "add_remove_pairs": 343,
+        "replacement_ordered_pairs_including_identity": 117649,
+        "maximum_add_remove_difference": "3/4",
+        "add_remove_bound": "3/4",
+        "maximum_replacement_difference": "3/2",
+        "replacement_bound": "3/2",
+        "add_remove_witness": {
+          "state": 59,
+          "organization_values": [
+            [
+              -1
+            ],
+            [
+              -1
+            ],
+            [
+              -1,
+              -1
+            ]
+          ],
+          "output": "0",
+          "focus_matches_before_cap": 2
+        },
+        "replacement_witness": [
+          {
+            "state": 59,
+            "organization_values": [
+              [
+                -1
+              ],
+              [
+                -1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ],
+            "output": "0",
+            "focus_matches_before_cap": 2
+          },
+          {
+            "state": 118,
+            "organization_values": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "output": "3/2",
+            "focus_matches_before_cap": 2
+          }
+        ],
+        "replacement_absolute_difference_histogram": {
+          "0": 36793,
+          "1": 3380,
+          "1/2": 23698,
+          "1/4": 33362,
+          "1/8": 2876,
+          "3/2": 338,
+          "3/4": 13366,
+          "3/8": 1548,
+          "5/4": 1352,
+          "5/8": 624,
+          "7/8": 260,
+          "9/8": 52
+        },
+        "every_pair_within_bound": true
+      }
+    ],
+    "multiplicity": [
+      {
+        "rows_per_organization": [
+          1,
+          1,
+          1
+        ],
+        "raw_join_multiplicity": 1,
+        "cap": 2,
+        "denominator": 8,
+        "discarded_join_combinations": 0,
+        "output": "3/8"
+      },
+      {
+        "rows_per_organization": [
+          2,
+          1,
+          1
+        ],
+        "raw_join_multiplicity": 2,
+        "cap": 2,
+        "denominator": 8,
+        "discarded_join_combinations": 0,
+        "output": "3/4"
+      },
+      {
+        "rows_per_organization": [
+          2,
+          3,
+          1
+        ],
+        "raw_join_multiplicity": 6,
+        "cap": 2,
+        "denominator": 8,
+        "discarded_join_combinations": 4,
+        "output": "3/4"
+      },
+      {
+        "rows_per_organization": [
+          2,
+          3,
+          0
+        ],
+        "raw_join_multiplicity": 0,
+        "cap": 2,
+        "denominator": 8,
+        "discarded_join_combinations": 0,
+        "output": "0"
+      }
+    ],
+    "cap_sweep": [
+      {
+        "cap": 1,
+        "denominator": 4,
+        "output": "3/4",
+        "discarded_join_combinations": 5
+      },
+      {
+        "cap": 2,
+        "denominator": 8,
+        "output": "3/4",
+        "discarded_join_combinations": 4
+      },
+      {
+        "cap": 4,
+        "denominator": 16,
+        "output": "3/4",
+        "discarded_join_combinations": 2
+      }
+    ],
+    "alias_failure": {
+      "split_privacy_unit_output": "3/2",
+      "single_canonical_unit_output": "3/4",
+      "scope": "different mappings/functions; not neighbors under the fixed-map theorem"
+    },
+    "rejections": {
+      "same-source-row-id": "duplicate-source-row-identity",
+      "unauthorized-recipient": "unauthorized-join-output",
+      "unavailable-private-PSI": "cryptographic-PSI-backend-unavailable"
+    },
+    "missing_correspondence": {
+      "same_marginals": true,
+      "equal_predictor": [
+        0,
+        1
+      ],
+      "opposite_predictor": [
+        1,
+        0
+      ],
+      "cross_world_prediction_error": "1"
+    },
+    "derived": {
+      "add_remove": "K*C/W=2*3/8=3/4",
+      "replacement": "2*K*C/W=3/2",
+      "argument": "Only one canonical entity changes, with at most K clipped slots. Other entities and fixed W stay unchanged. Apply the triangle inequality; finite enumeration is a separate check."
+    },
+    "PSI_status": "not-implemented",
+    "DP_guarantee": false
+  }
+}
