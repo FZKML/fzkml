@@ -1,0 +1,18 @@
+[
+  {
+    "id": "CI-14",
+    "implementation": "src/fzkml_assurance/golden.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "conformance",
+    "step": "Require CI-14 independent numerical goldens and mutation rejection",
+    "command": "./scripts/assurance golden"
+  },
+  {
+    "id": "CI-15",
+    "implementation": "src/fzkml_assurance/authenticity.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require CI-15 genuine proof and zero-exit invalid-receipt rejection",
+    "command": "./scripts/assurance proof"
+  }
+]
