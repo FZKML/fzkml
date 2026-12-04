@@ -38,6 +38,9 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
+        Self::with(Arc::new(Parameters::setup().unwrap()))
+    }
+    fn with(parameters: Arc<Parameters>) -> Self {
         let authority = SigningKey::generate(&mut OsRng);
         let issuer = SigningKey::generate(&mut OsRng);
         let recipient_keys: Vec<_> = (0..3).map(|_| SigningKey::generate(&mut OsRng)).collect();
@@ -61,7 +64,6 @@ impl Fixture {
                 Client::new(key, credential).unwrap()
             })
             .collect();
-        let parameters = Arc::new(Parameters::setup().unwrap());
         let context = Context {
             version: 1,
             session: [8; 32],
@@ -724,4 +726,250 @@ fn profile_rejects_unknown_profile_digest() {
     changed = format!("{PILOT_A1} ");
     profile_error(Profile::load(changed.as_bytes()));
     Profile::load(PILOT_A1.as_bytes()).unwrap();
+}
+
+// OS-03 persisted parameters and key registry.
+fn relation() -> Id {
+    Parameters::relation_id().unwrap()
+}
+fn key_error<T>(result: Result<T>, code: &'static str) {
+    match result {
+        Ok(_) => panic!("expected {code}"),
+        Err(error) => assert_eq!(error, ContractError(code)),
+    }
+}
+fn keys_worker(step: &str, dir: &std::path::Path) -> Option<i32> {
+    std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "aggregation::tests::keys_worker_entry",
+            "--nocapture",
+        ])
+        .env("FZKML_KEYS_WORKER", step)
+        .env("FZKML_KEYS_DIR", dir)
+        .status()
+        .unwrap()
+        .code()
+}
+
+// Subprocess entry point: ordinary test discovery performs no key operation.
+#[test]
+fn keys_worker_entry() {
+    let (Ok(step), Ok(dir)) = (
+        std::env::var("FZKML_KEYS_WORKER"),
+        std::env::var("FZKML_KEYS_DIR"),
+    ) else {
+        return;
+    };
+    let dir = PathBuf::from(dir);
+    if step == "setup" {
+        setup_epoch(&dir, Profile::pinned_digest(), relation(), 1).unwrap();
+        std::process::exit(80);
+    }
+    let registry = KeyRegistry::load(&dir).unwrap();
+    let record = &registry.keys[0];
+    let (parameters, header) =
+        Parameters::load(&dir.join(record.proving_key.as_ref().unwrap())).unwrap();
+    assert_eq!(hex(&header.key_id), record.key_id);
+    let f = Fixture::with(Arc::new(parameters));
+    let (c, _) = f.contribution(0);
+    std::fs::write(dir.join("context.json"), encoded(&f.context).unwrap()).unwrap();
+    std::fs::write(dir.join("contribution.json"), encoded(&c).unwrap()).unwrap();
+    std::process::exit(81);
+}
+
+#[test]
+fn parameters_roundtrip_same_key_id() {
+    let directory = Directory::new();
+    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let (loaded, header) =
+        Parameters::load(&directory.0.join(record.proving_key.as_ref().unwrap())).unwrap();
+    assert_eq!(hex(&loaded.key_id), record.key_id);
+    assert_eq!(hex(&loaded.parameters_id), record.parameters_id);
+    assert_eq!(
+        (header.kind, header.key_epoch, header.relation_id.as_slice()),
+        (KeyKind::Proving, 1, relation().as_slice())
+    );
+    let verifier = Verifier::load(&directory.0.join(&record.verifying_key)).unwrap();
+    assert_eq!(verifier.key_id(), loaded.key_id);
+    // The same key ID survives a second write/load cycle.
+    let again = Directory::new();
+    let files = loaded.write(&again.0, relation(), 1).unwrap();
+    let (reloaded, _) = Parameters::load(&again.0.join(files.proving)).unwrap();
+    assert_eq!(reloaded.key_id, loaded.key_id);
+    assert_eq!(reloaded.parameters_id, loaded.parameters_id);
+}
+
+#[test]
+fn second_process_verifies_first_process_proof() {
+    let directory = Directory::new();
+    // Process 1 generates and exits; process 2 reloads, proves and exits.
+    assert_eq!(keys_worker("setup", &directory.0), Some(80));
+    assert_eq!(keys_worker("prove", &directory.0), Some(81));
+    let registry = KeyRegistry::load(&directory.0).unwrap();
+    let context: Context =
+        serde_json::from_slice(&std::fs::read(directory.0.join("context.json")).unwrap()).unwrap();
+    let c: Contribution =
+        serde_json::from_slice(&std::fs::read(directory.0.join("contribution.json")).unwrap())
+            .unwrap();
+    let verifier = registry
+        .resolve(&directory.0, context.proof_key, relation(), 1)
+        .unwrap();
+    verifier.validate_contribution(&context, &c).unwrap();
+    let mut forged = c.clone();
+    forged.output = c.data.clone();
+    assert!(verifier.validate_contribution(&context, &forged).is_err());
+    // Rotation: a round opened under epoch 2 rejects the epoch-1 key.
+    let second = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 2).unwrap();
+    let registry = KeyRegistry::load(&directory.0).unwrap();
+    key_error(
+        registry.resolve(&directory.0, context.proof_key, relation(), 2),
+        "key-epoch-mismatch",
+    );
+    registry
+        .resolve(
+            &directory.0,
+            profile::hex_id(&second.key_id).unwrap(),
+            relation(),
+            2,
+        )
+        .unwrap();
+}
+
+#[test]
+fn registry_rejects_unknown_key() {
+    let directory = Directory::new();
+    setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let registry = KeyRegistry::load(&directory.0).unwrap();
+    key_error(
+        registry.resolve(&directory.0, [7; 32], relation(), 1),
+        "unknown-proof-key",
+    );
+    // A second active key for the same relation and epoch is refused.
+    key_error(
+        setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1),
+        "key-registry-duplicate",
+    );
+}
+
+#[test]
+fn registry_rejects_revoked_key() {
+    let directory = Directory::new();
+    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let key = profile::hex_id(&record.key_id).unwrap();
+    let mut registry = KeyRegistry::load(&directory.0).unwrap();
+    registry.resolve(&directory.0, key, relation(), 1).unwrap();
+    registry.revoke(key).unwrap();
+    registry.save(&directory.0).unwrap();
+    let registry = KeyRegistry::load(&directory.0).unwrap();
+    key_error(
+        registry.resolve(&directory.0, key, relation(), 1),
+        "revoked-proof-key",
+    );
+}
+
+#[test]
+fn registry_rejects_epoch_relation_mismatch() {
+    let directory = Directory::new();
+    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 3).unwrap();
+    let key = profile::hex_id(&record.key_id).unwrap();
+    let registry = KeyRegistry::load(&directory.0).unwrap();
+    key_error(
+        registry.resolve(&directory.0, key, relation(), 2),
+        "key-epoch-mismatch",
+    );
+    key_error(
+        registry.resolve(&directory.0, key, [9; 32], 3),
+        "key-epoch-mismatch",
+    );
+    // A registry entry that disagrees with the file header is also a mismatch.
+    let mut edited = registry.clone();
+    edited.keys[0].key_epoch = 4;
+    key_error(
+        edited.resolve(&directory.0, key, relation(), 4),
+        "key-epoch-mismatch",
+    );
+}
+
+#[test]
+fn load_rejects_truncated_or_noncanonical_file() {
+    let directory = Directory::new();
+    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let path = directory.0.join(&record.verifying_key);
+    let good = std::fs::read(&path).unwrap();
+    let (header, body) = KeyHeader::decode(&good).unwrap();
+    let body = body.to_vec();
+    let cases: Vec<(Vec<u8>, &str)> = vec![
+        (good[..good.len() - 1].to_vec(), "key-file-encoding"),
+        (good[..20].to_vec(), "key-file-encoding"),
+        ([good.as_slice(), &[0]].concat(), "key-file-encoding"),
+        (
+            [b"XZKMLKEY".as_slice(), &good[8..]].concat(),
+            "key-file-header",
+        ),
+        (
+            KeyHeader {
+                backend: "groth16-bn254-arkworks-0.6".into(),
+                ..header.clone()
+            }
+            .encode(&body)
+            .unwrap(),
+            "key-file-header",
+        ),
+        (
+            KeyHeader {
+                key_id: [5; 32],
+                ..header.clone()
+            }
+            .encode(&body)
+            .unwrap(),
+            "key-file-digest",
+        ),
+        // Infinity and negative flags together on the first point: not an encoding.
+        (
+            {
+                let mut changed = body.clone();
+                changed[31] |= 0xc0;
+                header.encode(&changed).unwrap()
+            },
+            "key-file-encoding",
+        ),
+        // Flipping the sign flag yields another valid key: caught by the key ID.
+        (
+            {
+                let mut changed = body.clone();
+                changed[31] ^= 0x80;
+                header.encode(&changed).unwrap()
+            },
+            "key-file-digest",
+        ),
+    ];
+    for (bytes, code) in cases {
+        std::fs::write(&path, &bytes).unwrap();
+        key_error(Verifier::load(&path), code);
+    }
+    std::fs::write(&path, &good).unwrap();
+    Verifier::load(&path).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn load_rejects_world_readable_proving_key() {
+    use std::os::unix::fs::PermissionsExt;
+    let directory = Directory::new();
+    let record = setup_epoch(&directory.0, Profile::pinned_digest(), relation(), 1).unwrap();
+    let path = directory.0.join(record.proving_key.as_ref().unwrap());
+    assert_eq!(
+        std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    Parameters::load(&path).unwrap();
+    for mode in [0o644, 0o640, 0o604] {
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)).unwrap();
+        key_error(Parameters::load(&path), "key-file-permissions");
+    }
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let link = directory.0.join("link.key");
+    std::os::unix::fs::symlink(&path, &link).unwrap();
+    key_error(Parameters::load(&link), "key-file-permissions");
 }

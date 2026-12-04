@@ -225,21 +225,7 @@ impl Parameters {
         };
         let pk = Groth16::<Bn254>::generate_random_parameters_with_reduction(circuit, &mut OsRng)
             .map_err(|_| ContractError("aggregation-research-setup"))?;
-        let mut bytes = Vec::new();
-        pk.vk
-            .serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("key-encoding"))?;
-        let key_id = Sha256::digest(bytes).into();
-        let mut bytes = Vec::new();
-        pk.serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("parameter-encoding"))?;
-        Ok(Self {
-            vk: prepare_verifying_key(&pk.vk),
-            pk,
-            key_id,
-            parameters_id: Sha256::digest(bytes).into(),
-            attempts: AtomicU64::new(0),
-        })
+        Self::from_proving_key(pk)
     }
     /// Number of proofs this process started with these parameters (diagnostics/tests).
     pub fn proofs_attempted(&self) -> u64 {
@@ -278,26 +264,28 @@ impl Parameters {
         })
     }
     pub fn verify(&self, context: &Context, contribution: &Contribution) -> Result<bool> {
-        context.validate()?;
-        ensure(
-            context.proof_key == self.key_id && contribution.context == context.id()?,
-            "proof-context",
-        )?;
-        ensure(contribution.proof.len() == 128, "proof-length")?;
-        let output = decode_point(&contribution.output)?.into_affine();
-        let data = decode_point(&contribution.data)?.into_affine();
-        let proof = Proof::<Bn254>::deserialize_compressed(contribution.proof.as_slice())
-            .map_err(|_| ContractError("proof-canonical-encoding"))?;
-        let public = vec![
-            context_field(context)?,
-            field(context.parent.model.into()),
-            output.x,
-            output.y,
-            data.x,
-            data.y,
-        ];
-        Groth16::<Bn254>::verify_proof(&self.vk, &proof, &public)
-            .map_err(|_| ContractError("private-transition-verification"))
+        verify_proof(&self.vk, self.key_id, context, contribution)
+    }
+    pub(crate) fn proving_key(&self) -> &ProvingKey<Bn254> {
+        &self.pk
+    }
+    /// Rebuilds parameters from a decoded proving key (OS-03 key files).
+    pub(crate) fn from_proving_key(pk: ProvingKey<Bn254>) -> Result<Self> {
+        let mut bytes = Vec::new();
+        pk.vk
+            .serialize_compressed(&mut bytes)
+            .map_err(|_| ContractError("key-encoding"))?;
+        let key_id = Sha256::digest(bytes).into();
+        let mut bytes = Vec::new();
+        pk.serialize_compressed(&mut bytes)
+            .map_err(|_| ContractError("parameter-encoding"))?;
+        Ok(Self {
+            vk: prepare_verifying_key(&pk.vk),
+            pk,
+            key_id,
+            parameters_id: Sha256::digest(bytes).into(),
+            attempts: AtomicU64::new(0),
+        })
     }
     pub fn relation_id() -> Result<Id> {
         hash(
@@ -305,6 +293,34 @@ impl Parameters {
             &include_str!("../../../../specs/aggregation-v1.json"),
         )
     }
+}
+
+pub(crate) fn verify_proof(
+    vk: &PreparedVerifyingKey<Bn254>,
+    key_id: Id,
+    context: &Context,
+    contribution: &Contribution,
+) -> Result<bool> {
+    context.validate()?;
+    ensure(
+        context.proof_key == key_id && contribution.context == context.id()?,
+        "proof-context",
+    )?;
+    ensure(contribution.proof.len() == 128, "proof-length")?;
+    let output = decode_point(&contribution.output)?.into_affine();
+    let data = decode_point(&contribution.data)?.into_affine();
+    let proof = Proof::<Bn254>::deserialize_compressed(contribution.proof.as_slice())
+        .map_err(|_| ContractError("proof-canonical-encoding"))?;
+    let public = vec![
+        context_field(context)?,
+        field(context.parent.model.into()),
+        output.x,
+        output.y,
+        data.x,
+        data.y,
+    ];
+    Groth16::<Bn254>::verify_proof(vk, &proof, &public)
+        .map_err(|_| ContractError("private-transition-verification"))
 }
 
 #[cfg(test)]
