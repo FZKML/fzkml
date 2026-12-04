@@ -491,6 +491,43 @@
         "date": "2026-11-29",
         "decision": "Apache-2.0 original software/math serialization, no external weights/data or manuscript prose. Only previously authorized contributor sign-off is used for this continuation; independent mathematical/security review remains open."
       }
+    },
+    {
+      "id": "s02-ideal-join-exhaustive-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic ideal plaintext join enumeration",
+      "version": "s02-ideal-join-exhaustive-1.0.0",
+      "path": "tests/vectors/synthetic/join-exhaustive-v1.json",
+      "sha256": "7cc1f8feb3d036800c1bfddcef16339fe7acc06ffa29245f68e1d32a301dd133",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original finite table universe, exact mathematical outputs and ideal plaintext join reference checks.",
+      "intended_use": "Bounded numerical reference tests, not production/security/scientific assurance.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Exact finite ideal plaintext enumeration",
+        "configuration": {
+          "organization_states": 7,
+          "complete_states": 343,
+          "contexts": 2,
+          "seed": "none"
+        }
+      },
+      "source_inputs": "PR132 unchanged join and row reference; original fixed-mapping synthetic tables and background.",
+      "review": {
+        "status": "approved",
+        "reviewer": "Codex Session02 (original synthetic terms/integrity only)",
+        "date": "2026-12-01",
+        "decision": "Original Apache-2.0 numerical/software fixture; no manuscript numbers or private data. Contributor DCO and independent mathematical/security review tracked separately."
+      }
     }
   ]
 }
