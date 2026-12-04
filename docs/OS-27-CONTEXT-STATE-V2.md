@@ -1,0 +1,127 @@
+# Design note: Context and State v2 for the pilot relation (OS-27, #215)
+
+Status: design note (OS stage 1). Proposed; not implemented.
+Decision owner: maintainer with S01 (DEC-7). Independent review: none appointed
+(DEC-10, `GOVERNANCE.md:10-15`); the versioned change waits for one.
+Single editor of the change: S01. S02 and S03 send field requests, listed below.
+
+The change itself (OS stage 3) is one pull request that carries the v2 spec, the
+Rust types, a new relation ID, a new key epoch, regenerated vectors and the updated
+registry pin together. Nothing in this note changes v1: `specs/aggregation-v1.json`
+stays byte-identical and v1 evidence stays valid for v1 only.
+
+## Facts on main (written against `3ee01dd`)
+
+| Fact | Location |
+| --- | --- |
+| `State` holds constants for `preprocessing` (`[1; 32]`), `initialization` (`[2; 32]`) and `policy` (`[3; 32]`) | `crates/fzkml-core/src/aggregation/mod.rs:58-61` |
+| `State.version` is the state-schema version; no model version exists; the optimizer is the one string `sgd-rne-v1` | `mod.rs:52,55,70` |
+| `State::validate` allows a model in ±80 | `mod.rs:69` |
+| `Context` carries `proof_key` but no profile, relation or key-epoch field | `mod.rs:86-102` |
+| `Context::validate` requires the parent model in ±32 | `mod.rs:110` |
+| The circuit takes the parent model as `w`, checked in ±32 | `crypto.rs:75-78` (`local_update`), `crypto.rs:250` |
+| `finish` builds the child at `sequence + 1` and validates it at ±80 only | `durable.rs:415-418` |
+| `begin` rejects a parent that is not the ledger head with `stale-parent` | `durable.rs:150-154` |
+| `relation_id` hashes the bytes of `specs/aggregation-v1.json` under `protected-relation-v1` | `crypto.rs:294-299` |
+| The registry pins the plain SHA-256 of that file | `specifications/protocol-v1.json:80-81` |
+| The specification already says the context binds profile, relation, model version, initialization, data policy and key epoch | `specifications/protocol-v1.md:37-40` |
+
+Consequence of the last three rows of the first block: a released model in
+33…80 or −80…−33 is a valid v1 child state but can never be the parent of the
+next round, because the next `Context::validate` rejects it. v1 chains can dead-end.
+
+## Field changes
+
+### `State` (version 1 → 2; hash domain `complete-state-v1` → `complete-state-v2`)
+
+| Field | v1 | v2 | Requested by |
+| --- | --- | --- | --- |
+| `version` | `1` | `2` | — |
+| `model_id` | absent | `String`, a `model_id` of `specs/models/model-registry-v1.json` | OS-33 (#220) |
+| `model_version` | absent | `String`, the registry `version` of that model | OS-33 (#220) |
+| `initialization` | constant `[2; 32]` | the registry `initialization_digest` (SHA-256 of the canonical declared initial state) | OS-33 (#220) |
+| `preprocessing` | constant `[1; 32]` | preprocessing digest | OS-05 (#193) |
+| `policy` | constant `[3; 32]` | consent-policy digest | OS-05 (#193), OS-08 (#196) |
+| `snapshot` | absent | data snapshot digest | OS-05 (#193) |
+| `optimizer` | `sgd-rne-v1` | unchanged value, now checked against the registry | OS-33 (#220) |
+| `model` | ±80 | ±32 for every state that can be released (see parent range) | this note |
+
+`sequence`, `momentum` (`None`), `error_feedback` (`None`), `local_steps` (`1`) and
+`value_kind` (`full-state`) are unchanged.
+
+### `Context` (version 1 → 2; hash domain `aggregation-context-v1` → `aggregation-context-v2`)
+
+| Field | v1 | v2 | Requested by |
+| --- | --- | --- | --- |
+| `version` | `1` | `2` | — |
+| `profile_digest` | absent | `Id`: SHA-256 of `specs/profiles/pilot-a1.json` | OS-01 (#190) |
+| `relation_id` | absent (computed, not bound) | `Id`: `hash("protected-relation-v2", spec bytes)` of `specs/aggregation-v2.json` | this note, DEC-7 |
+| `key_epoch` | absent | `u32`, resolved together with `proof_key` | OS-03 (#192) |
+| `recipient_encryption_keys` | absent | `[[u8; 32]; 3]`, one per recipient, certified by that recipient's Ed25519 key | OS-28 (#216) |
+| `supersedes` | absent | `Option<Id>`: release ID of an aborted disclosure reservation this round continues from | S02-E5 via OS-07 (#195) |
+| `expires_at` | absent | `u64` UNIX seconds; admission refused after it | "extend #47" |
+| `parent_release` | absent | `Option<Id>`: release ID that produced `parent` (`None` only for genesis) | OS-29 (#217), OS-12 (#200) |
+
+`proof_key`, `session`, `round`, `parent`, `clients`, `weights`, `recipients`,
+`issuer`, `authority`, `dimensions`, `encoding` and the three budgets
+(`max_corrupt_recipients`, `max_unavailable_recipients`,
+`max_contributions_per_entity`) are unchanged.
+OS-33 (#220) identifiers not supplied before this note freezes wait for a v3.
+
+### Proved statement
+
+The circuit already absorbs the context into its public input through
+`context_field` (`crypto.rs:71-73`, the first 31 bytes of `Context::id`), so every
+new `Context` and `State` field is bound to the proof once the hash domain and
+struct change. No new public input is needed. The circuit's input ranges are
+unchanged, so the parent range rule below needs no constraint change.
+
+## Parent range (settled here, DEC-7 confirms)
+
+| Option | Effect | Cost |
+| --- | --- | --- |
+| A. Release only children in ±32 (recommended) | `finish` refuses to release a child outside the next parent range with a registry code; the reservation is aborted and recorded as such. Every released state is a valid parent. | No circuit change; a round can abort on an out-of-range aggregate. |
+| B. Widen the parent input to ±80 | Every released state is a valid parent. | Circuit range checks and `local_update` bounds change; products grow; new setup and vectors. |
+| C. Keep v1 behaviour | Chains can dead-end. | None now; OS-29 (#217) must treat a dead-end as a rejected chain. |
+
+## Identifiers and pins
+
+- New relation ID: `hash("protected-relation-v2", bytes of specs/aggregation-v2.json)`.
+  The registry entry keeps the plain file SHA-256 as a file pin and records the
+  relation ID too, so `specifications/validate.py` checks both describe one file
+  (`registry_rejects_relation_digest_drift`).
+- New key epoch: v2 proofs verify only under the v2 epoch; the OS-03 (#192) key
+  resolver refuses a v1 key for a v2 context and the reverse.
+- Durable ledger: a v1 ledger refuses a v2 context, also after reopen. Any
+  `durable.rs` change is a request to S03; `compliance/files.json` entries go to S04.
+
+## Tests the change must carry
+
+Success: `context_v2_id_roundtrip`, `v2_round_proves_and_verifies_under_new_key_epoch`.
+Negative: `v1_context_rejected_by_v2_verifier`, `v1_proof_rejected_under_v2_key_epoch`,
+`changed_profile_digest_changes_context_id`, `changed_data_binding_rejects_old_proof`,
+`supersedes_unknown_release_rejected`, `released_model_outside_next_parent_range_follows_v2_rule`,
+`registry_rejects_relation_digest_drift` (Python).
+Restart: `v1_ledger_refuses_v2_context_after_reopen`.
+Command: `cargo test --release --locked -p fzkml-core --lib aggregation::tests:: -- --nocapture && PYTHONPATH=src uv run --locked python specifications/validate.py`.
+
+## Entry conditions for the change
+
+DEC-7 recorded; OS-01 (#190) profile file on main (profile digest); OS-02 (#191)
+vectors frozen on v1; OS-03 (#192) key epochs; field lists from OS-05 (#193),
+OS-28 (#216) and OS-33 (#220) received; an independent reviewer named (DEC-10).
+Since this note was written, `specs/profiles/pilot-a1.json` (OS-01), the OS-02 envelope
+and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) have
+reached `main` without changing `Context` or `State`, so the field tables above still
+describe the current types. DEC-7, the remaining field lists and a reviewer are still open.
+Since this note was written, `specs/profiles/pilot-a1.json` (OS-01), the OS-02 envelope
+and `fzkml-verify contribution`, and the OS-03 key registry (`aggregation/keys.rs`) have
+reached `main` without changing `Context` or `State`, so the field tables above still
+describe the current types. DEC-7, the remaining field lists and a reviewer are still open.
+Fallback while blocked: the signed run-manifest wrapper (OS-10, #198) carries the
+identifiers as a recorded deviation, and no privacy-labelled evidence is produced.
+
+## Limitations
+
+v1 evidence stays valid for v1 only. Digests bind representations, not truth: a
+bound consent-policy digest does not show that consent was obtained.

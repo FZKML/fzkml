@@ -1,0 +1,203 @@
+"""OS-33 (#220): model registry identifiers and promotion records, offline."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from check_promotion import PromotionError, admit_manifest, digest, main, validate  # noqa: E402
+
+OTHER_RELEASE = "b2" * 32
+
+
+class PromotionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.specs = Path(temp.name) / "specs"
+        self.promotions = Path(temp.name) / "promotions"
+        shutil.copytree(ROOT / "specs/models", self.specs)
+        shutil.copytree(ROOT / "promotions", self.promotions)
+
+    def read(self, path: Path) -> Any:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def write(self, path: Path, value: Any) -> None:
+        path.write_text(json.dumps(value), encoding="utf-8")
+
+    def log(self) -> list[dict[str, Any]]:
+        text = (self.promotions / "promotion-log-v1.jsonl").read_text(encoding="utf-8")
+        return [json.loads(line) for line in text.splitlines() if line]
+
+    def save_log(self, entries: list[dict[str, Any]]) -> None:
+        (self.promotions / "promotion-log-v1.jsonl").write_text(
+            "".join(json.dumps(e, sort_keys=True) + "\n" for e in entries), encoding="utf-8"
+        )
+
+    def check(self) -> dict[str, Any]:
+        return validate(self.specs, self.promotions)
+
+    def add_second_release(self, status: str = "released") -> dict[str, Any]:
+        index = self.read(self.promotions / "releases-v1.json")
+        index["releases"].append(
+            {
+                "release_id": OTHER_RELEASE,
+                "model_id": "pilot-a1-scalar",
+                "model_version": "1",
+                "status": status,
+                "round_started_at": "2026-12-05T10:00:00Z",
+                "model": 10,
+            }
+        )
+        self.write(self.promotions / "releases-v1.json", index)
+        utility = {
+            "version": 1,
+            "synthetic": True,
+            "release_id": OTHER_RELEASE,
+            "metric": "held-out-squared-error",
+            "value": "1/8",
+        }
+        self.write(self.promotions / "utility/round-2.json", utility)
+        first = self.log()[0]
+        second = dict(
+            first,
+            sequence=1,
+            previous_entry_digest=digest(first),
+            release_id=OTHER_RELEASE,
+            utility_result="utility/round-2.json",
+            utility_result_digest=digest(utility),
+            supersedes=first["release_id"],
+            recorded_at="2026-12-05T11:00:00Z",
+        )
+        return second
+
+    def test_checked_in_synthetic_promotion_validates(self) -> None:
+        result = validate(ROOT / "specs/models", ROOT / "promotions")
+        self.assertEqual(result["promotions"], 1)
+        self.assertEqual(main([str(ROOT / "specs/models"), str(ROOT / "promotions")]), 0)
+
+    def test_registry_rejects_unregistered_optimizer_id(self) -> None:
+        registry = self.read(self.specs / "model-registry-v1.json")
+        registry["models"][0]["optimizer"] = "adam-v1"
+        self.write(self.specs / "model-registry-v1.json", registry)
+        with self.assertRaisesRegex(PromotionError, "unregistered-optimizer-id: adam-v1"):
+            self.check()
+
+    def test_initialization_digest_matches_declared_initial_state(self) -> None:
+        state = self.read(self.specs / "initial-state-pilot-a1.json")
+        state["model"] = 9
+        self.write(self.specs / "initial-state-pilot-a1.json", state)
+        with self.assertRaisesRegex(PromotionError, "initialization-digest-differs"):
+            self.check()
+
+    def test_manifest_with_unregistered_model_version_refused_at_start(self) -> None:
+        registry = self.read(self.specs / "model-registry-v1.json")
+        model = registry["models"][0]
+        manifest = {
+            "model_id": model["model_id"],
+            "model_version": model["version"],
+            "optimizer": model["optimizer"],
+            "initialization_digest": model["initialization_digest"],
+        }
+        admit_manifest(manifest, registry, self.specs)
+        for field, value, code in [
+            ("model_version", "2", "manifest-unregistered-model-version"),
+            ("optimizer", "adam-v1", "manifest-optimizer-differs"),
+            ("initialization_digest", "sha256:" + "0" * 64, "manifest-initialization-digest"),
+        ]:
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(PromotionError, code):
+                    admit_manifest(dict(manifest, **{field: value}), registry, self.specs)
+
+    def test_promotion_without_utility_record_rejected(self) -> None:
+        (self.promotions / "utility/synthetic-round-1.json").unlink()
+        with self.assertRaisesRegex(PromotionError, "without-utility-record"):
+            self.check()
+
+    def test_promotion_threshold_edited_after_run_rejected(self) -> None:
+        path = self.promotions / "thresholds/synthetic-round-1.json"
+        threshold = self.read(path)
+        threshold["bound"] = "1/3"
+        self.write(path, threshold)
+        with self.assertRaisesRegex(PromotionError, "threshold-edited-after-run"):
+            self.check()
+
+    def test_threshold_declared_after_round_start_rejected(self) -> None:
+        path = self.promotions / "thresholds/synthetic-round-1.json"
+        threshold = self.read(path)
+        threshold["declared_at"] = "2026-12-04T10:30:00Z"
+        self.write(path, threshold)
+        entries = self.log()
+        entries[0]["threshold_digest"] = digest(threshold)
+        self.save_log(entries)
+        with self.assertRaisesRegex(PromotionError, "threshold-not-declared-before-run"):
+            self.check()
+
+    def test_utility_below_threshold_rejected(self) -> None:
+        path = self.promotions / "utility/synthetic-round-1.json"
+        utility = self.read(path)
+        utility["value"] = "3/4"
+        self.write(path, utility)
+        entries = self.log()
+        entries[0]["utility_result_digest"] = digest(utility)
+        self.save_log(entries)
+        with self.assertRaisesRegex(PromotionError, "utility-below-declared-threshold"):
+            self.check()
+
+    def test_promotion_of_aborted_round_rejected(self) -> None:
+        second = self.add_second_release(status="aborted")
+        self.save_log([*self.log(), second])
+        with self.assertRaisesRegex(PromotionError, "promotion-of-aborted-round-rejected"):
+            self.check()
+
+    def test_later_promotion_supersedes_and_keeps_earlier_record(self) -> None:
+        first = self.log()[0]
+        second = self.add_second_release()
+        self.save_log([first, second])
+        result = self.check()
+        self.assertEqual((result["promotions"], result["promoted_release"]), (2, OTHER_RELEASE))
+        self.save_log([second])  # earlier entry dropped: log is not append-only
+        with self.assertRaisesRegex(PromotionError, "promotion-log-sequence"):
+            self.check()
+        tampered = dict(first, approver="someone else")
+        self.save_log([tampered, second])
+        with self.assertRaisesRegex(PromotionError, "not-append-only"):
+            self.check()
+
+    def test_rollback_to_earlier_release_rejected(self) -> None:
+        first = self.log()[0]
+        second = self.add_second_release()
+        rollback = dict(
+            first,
+            sequence=2,
+            previous_entry_digest=digest(second),
+            supersedes=OTHER_RELEASE,
+            recorded_at="2026-12-06T11:00:00Z",
+        )
+        self.save_log([first, second, rollback])
+        with self.assertRaisesRegex(PromotionError, "promotion-rollback-rejected"):
+            self.check()
+
+    def test_promotion_log_reread_after_restart_yields_same_promoted_release(self) -> None:
+        second = self.add_second_release()
+        self.save_log([*self.log(), second])
+        first_read = self.check()
+        second_read = validate(Path(str(self.specs)), Path(str(self.promotions)))
+        self.assertEqual(first_read, second_read)
+        self.assertEqual(second_read["promoted_release"], OTHER_RELEASE)
+
+    def test_cli_exit_codes(self) -> None:
+        (self.promotions / "utility/synthetic-round-1.json").unlink()
+        self.assertEqual(main([str(self.specs), str(self.promotions)]), 1)
+        self.assertEqual(main([str(self.specs), str(self.promotions / "absent")]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

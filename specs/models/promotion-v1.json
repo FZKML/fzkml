@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "promotion-v1",
+  "status": "proposed",
+  "entry_fields": [
+    "sequence",
+    "previous_entry_digest",
+    "release_id",
+    "model_id",
+    "model_version",
+    "utility_result",
+    "utility_result_digest",
+    "threshold",
+    "threshold_digest",
+    "approver",
+    "supersedes",
+    "recorded_at"
+  ],
+  "log": "promotions/promotion-log-v1.jsonl: one JSON object per line, append-only; previous_entry_digest is the canonical digest of the previous entry (null for sequence 0).",
+  "rules": [
+    "A promotion names a released round (release index status 'released'); an aborted round is never promoted.",
+    "The utility result is a file whose canonical digest is recorded in the entry; a promotion without it is rejected.",
+    "The threshold is declared before the round starts (declared_at < round_started_at) and its canonical digest is recorded in the entry; editing it afterwards is rejected.",
+    "The utility result must satisfy the declared threshold in its declared direction; values are exact fractions.",
+    "Each later promotion supersedes the current promoted release and keeps every earlier entry. A release that was promoted before is never promoted again: an accepted release is never rolled back, only superseded.",
+    "The promoted model is the release of the last log entry; re-reading the log yields the same answer."
+  ],
+  "approver": "a named promotion approver (maintainer decision); synthetic records name a synthetic approver",
+  "kept_outside": "The promotion log is not part of the aggregation ledger and changes no ledger state.",
+  "limitations": [
+    "Promotion records a decision; it does not show the model is good or safe.",
+    "No utility threshold value is set by this specification."
+  ]
+}

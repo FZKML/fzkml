@@ -1,0 +1,79 @@
+"""OS-27 (#215) design note and OS-28 (#216) packet encoding: consistency checks."""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = ROOT / "specs/packet-encoding-v1.json"
+NOTE = ROOT / "docs/OS-27-CONTEXT-STATE-V2.md"
+MOD = ROOT / "crates/fzkml-core/src/aggregation/mod.rs"
+
+
+def spec() -> dict[str, Any]:
+    value: dict[str, Any] = json.loads(SPEC.read_text(encoding="utf-8"))
+    return value
+
+
+def struct_fields(name: str) -> list[str]:
+    text = MOD.read_text(encoding="utf-8")
+    body = re.search(r"pub struct " + name + r" \{(.*?)\n\}", text, re.S)
+    assert body is not None
+    return re.findall(r"pub (\w+):", body.group(1))
+
+
+class PacketEncodingSpecTests(unittest.TestCase):
+    def test_frame_sizes_add_up_and_stay_under_the_limit(self) -> None:
+        value = spec()
+        plaintext = sum(f["bytes"] for f in value["payload"]["plaintext"])
+        self.assertEqual(plaintext, value["payload"]["plaintext_bytes"])
+        frame = {f["field"]: f["bytes"] for f in value["frame"]["fields"]}
+        self.assertEqual(frame["ciphertext"], plaintext + 16)  # AEAD tag
+        self.assertEqual(sum(frame.values()), value["frame"]["sealed_bytes"])
+        self.assertLess(value["frame"]["sealed_bytes"], value["frame"]["size_limit_bytes"])
+
+    def test_associated_data_binds_context_serial_body_and_recipient(self) -> None:
+        self.assertEqual(
+            spec()["associated_data"]["fields"],
+            ["context_id", "serial", "contribution_body", "recipient_index"],
+        )
+
+    def test_holder_rule_excludes_coordinator_logs_and_receipts(self) -> None:
+        holder = spec()["holder_rule"]
+        self.assertEqual(
+            set(holder), {"client", "addressed_recipient", "coordinator", "logs_and_receipts"}
+        )
+        self.assertIn("never holds", holder["coordinator"])
+
+    def test_construction_is_proposed_not_confirmed(self) -> None:
+        value = spec()
+        self.assertEqual(value["status"], "proposed-pending-review")
+        self.assertIs(value["construction_proposed"]["confirmed_by_reviewer"], False)
+
+    def test_packet_safeguard_doctests_present(self) -> None:
+        roles = (ROOT / "crates/fzkml-core/src/aggregation/roles.rs").read_text(encoding="utf-8")
+        head = roles.split("pub struct Packet {")[0]
+        self.assertEqual(head.count("```compile_fail,E0277"), 2)
+        self.assertNotRegex(head.split("/// Per-recipient private payload.")[1], r"derive\(.*Debug")
+
+
+class ContextStateV2NoteTests(unittest.TestCase):
+    def test_note_lists_every_current_field_or_marks_it_unchanged(self) -> None:
+        note = NOTE.read_text(encoding="utf-8")
+        for name in ("State", "Context"):
+            with self.subTest(struct=name):
+                missing = [f for f in struct_fields(name) if f"`{f}`" not in note]
+                self.assertEqual(missing, [])
+
+    def test_v1_specification_left_untouched(self) -> None:
+        note = NOTE.read_text(encoding="utf-8")
+        self.assertIn("byte-identical", note)
+        self.assertFalse((ROOT / "specs/aggregation-v2.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

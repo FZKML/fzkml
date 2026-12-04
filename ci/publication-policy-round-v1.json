@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "accepted-round-v1",
+  "status": "proposed",
+  "scope": "Accepted-round evidence of the synthetic pilot-a1 profile (protected-aggregation-v1-candidate): only the fields in the Public / verifier column of the pilot observer table. No private, manuscript or participant inputs.",
+  "producer_files": {
+    "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
+    "src/fzkml_ci/validate.py": "sha256:d831c6b263cfdc4b695bdae1330a392b8d4c756a15ea20e9c59e8f97d0522ce4",
+    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:6b079f565b96deef4715ef2f155e20e2e87c91949f94acc1675733741faa9571",
+    "specifications/protocol-v1.json": "sha256:1be53681f6ff4dd6aaf4e2cebdb13b129963234309ac4d59384876a93202ccac",
+    "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
+    "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d"
+  },
+  "schemas": {
+    "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107"
+  },
+  "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
+  "public_fields": [
+    "aggregation_recipients",
+    "format",
+    "label",
+    "model_id",
+    "profile",
+    "release_id",
+    "roots",
+    "synthetic",
+    "threshold",
+    "training_clients"
+  ],
+  "forbidden_fields": [
+    "accepted_envelope",
+    "accepted_envelopes",
+    "aggregate_share",
+    "aggregate_shares",
+    "envelope",
+    "envelopes",
+    "share",
+    "shares",
+    "weighted_sum",
+    "witness",
+    "witnesses"
+  ],
+  "pending_producer_files": [
+    "specs/privacy/observer-views-pilot-a1-v1.json",
+    "specs/run/receipt-v1.json",
+    "crates/fzkml-core/src/bin/fzkml-verify.rs"
+  ],
+  "allowed_outcomes": [
+    "accepted",
+    "failed",
+    "unsupported"
+  ],
+  "limitations": [
+    "No human approval exists for this proposal; DEC-9 (release audience and receipt contents) and DEC-10 (an approver who is not the producer's author) are open.",
+    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots under the DEC-9 default, plus role identifiers) and is only as correct as the observer table, which is not on main yet.",
+    "A publication policy is a publication control. It is not a privacy analysis.",
+    "Approval of the fixture policy s04-public-synthetic-v1 does not carry over: each approval signs one policy digest."
+  ],
+  "human_approval": null
+}
