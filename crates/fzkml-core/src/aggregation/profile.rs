@@ -130,6 +130,9 @@ impl Profile {
     }
 
     /// Checks everything `Context` holds against the profile. Pure; touches no key or proof.
+    /// It also binds the v2 identifiers: the context must name this profile's digest and
+    /// relation, and pass `Context::validate` (key epoch, expiry, parent range and parent
+    /// release), so this one call is the complete OS-01 gate for a v2 context.
     pub fn check(&self, context: &Context) -> Result<()> {
         let parent = &context.parent;
         ensure(
@@ -161,7 +164,9 @@ impl Profile {
         for (i, key) in keys.iter().enumerate() {
             ensure(!keys[..i].contains(key), "unsupported-profile")?;
         }
-        Ok(())
+        ensure(context.profile_digest == self.digest, "unsupported-profile")?;
+        ensure(context.relation_id == self.relation_id, "relation-mismatch")?;
+        context.validate()
     }
 
     /// Credential-time role-key check: a client key is no recipient, issuer or authority key.
