@@ -627,7 +627,7 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "764db47dd9bc78ac3d5fe41c9a9bf9406d12ba7446dfd9bbe5052a799e1aada5",
+    "Cargo.lock": "b8f9d8f52435089de4de7301bb002e805fa992cd75fa68dabd0ca44600c9e287",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
     "uv.lock": "430a20df79b8fdd69a2eab08b08f35b4123fffd388131043552edd046bc600a5"
   },
@@ -640,7 +640,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/3f782762adf672751ec9325807f8e6d9b77074bbacb1c49fd04c4162c9470459",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/78ba4a1393e6ddbf220b96fb206c33f7b7fa83c3c8490f249e856628d0948753",
     "name": "fzkml-locked-dependencies",
     "packages": [
       {
@@ -2673,7 +2673,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde@1.0.228",
+            "referenceLocator": "pkg:cargo/serde@1.0.229",
             "referenceType": "purl"
           }
         ],
@@ -2681,7 +2681,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde",
-        "versionInfo": "1.0.228"
+        "versionInfo": "1.0.229"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_core",
@@ -2690,7 +2690,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_core@1.0.228",
+            "referenceLocator": "pkg:cargo/serde_core@1.0.229",
             "referenceType": "purl"
           }
         ],
@@ -2698,7 +2698,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_core",
-        "versionInfo": "1.0.228"
+        "versionInfo": "1.0.229"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_derive",
@@ -2707,7 +2707,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_derive@1.0.228",
+            "referenceLocator": "pkg:cargo/serde_derive@1.0.229",
             "referenceType": "purl"
           }
         ],
@@ -2715,7 +2715,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_derive",
-        "versionInfo": "1.0.228"
+        "versionInfo": "1.0.229"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_json",
