@@ -36,3 +36,36 @@ its metrics write. The probe counts unreadable records and retains readable
 application counters. Missing or incomplete counters remain diagnostic. The records omit raw ledgers,
 proofs, private role material and individual client inputs. Network transfer,
 energy, spend and hardware-isolated tail distributions are unavailable.
+
+## Retained process evidence
+
+[Raw observations](measurement.json) were executed at `889bb19` on a shared
+Apple M3 Pro host with one repetition per case. Three releasing cases verified
+their receipts. The unavailable-recipient case aborted before disclosure. An
+earlier attempt stopped when the probe treated a partial metrics file as fatal.
+The corrected run retained an unreadable-file count of one in each case.
+
+| Case | Whole observed wall (s) | Accepted / releases | Authority fault exit | Readable role send bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Burst | 10.751 | 3 / 1 | unavailable | 116,779 |
+| Delayed client | 11.784 | 3 / 1 | unavailable | 115,665 |
+| Unavailable recipient | 8.492 | 0 / 0 | unavailable | 34,103 |
+| K4 restart | 14.219 | 3 / 1 | 86 | 120,480 |
+
+Send-byte observations are a lower bound when a role stops before recording
+its final counters. Role counters measure application sockets on the local
+host. The wall figures describe individual runs and are not an estimate of a
+delay effect or a service-level limit.
+
+## Complete recovery cost comparison (#65)
+
+Run the second ignored probe with the same environment and verifier, using
+`--ignored --nocapture pre_send_cache_comparison`. Each arm starts from
+a fresh local synthetic setup. Client one stops at C0 after proving and before
+sending its contribution. The retained-cache arm reuses the exact stored
+bytes. The control renames its private cache within the disposable directory
+before retry. This forces another proof under the same relation and does not
+delete a real cache. Client one logs its actual proof-call count. Both arms
+must end with one verified release. Two pairs alternate arm order. Whole-run
+timing includes setup, the interrupted attempt, retry, all three client
+submissions, release and receipt verification.
