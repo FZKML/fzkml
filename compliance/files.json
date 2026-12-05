@@ -8431,6 +8431,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "docs/ACCOUNTANT-RECEIPT-ATTESTATION.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

@@ -341,6 +341,8 @@ mod tests {
         fn new() -> Self {
             let directory = Directory::new();
             let store = directory.0.join("recipient-1.sqlite");
+            // The roster names the encryption key the durable recipient 1 store uses, so
+            // `forget_stored` can check the store's binding against the round.
             let mut f = Fixture::new();
             f.context.recipient_encryption_keys[0] = encryption().public_key();
             Self {
