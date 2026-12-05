@@ -839,6 +839,67 @@ fn reserved_without_threshold(c: &mut Cluster) -> [u8; 32] {
     release_id
 }
 
+#[test]
+fn consumed_parent_refuses_start_and_unregistered_authority_never_listens() {
+    let (root, mut c) = cluster("unregistered-authority");
+    let reserved = reserved_without_threshold(&mut c);
+    let result = c.operator("cancel").unwrap();
+    assert_eq!(result["phase"], "aborted");
+    c.kill_all();
+
+    let context = c.setup.manifest().unwrap().context;
+    let replacement = fzkml_run::roles::next_round_setup(
+        &c.setup,
+        &root.0.join("second"),
+        &context.parent,
+        context.parent_release,
+    )
+    .unwrap();
+    let ledger = c.ledger.as_os_str();
+    let setup = replacement.0.as_os_str();
+    let (code, out) = cli(&[
+        "start".as_ref(),
+        "--setup".as_ref(),
+        setup,
+        "--ledger".as_ref(),
+        ledger,
+    ]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(
+        client_code(&out).as_deref(),
+        Some("parent-already-authorized-other-disclosure")
+    );
+
+    let before = LedgerView::open(&c.ledger).unwrap();
+    let epoch = before.writer_epoch().unwrap();
+    let rows = before.observations(context.id().unwrap()).unwrap();
+    assert!(rows.iter().all(|row| row.release_id == reserved));
+    drop(before);
+    let sockets = root.0.join("other-sockets");
+    std::fs::create_dir(&sockets).unwrap();
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&sockets, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let (code, out) = cli(&[
+        "authority".as_ref(),
+        "--setup".as_ref(),
+        setup,
+        "--ledger".as_ref(),
+        ledger,
+        "--sockets".as_ref(),
+        sockets.as_os_str(),
+        "--publish".as_ref(),
+        c.publish.as_os_str(),
+    ]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("unknown-run"));
+    assert!(!socket_path(&sockets, "authority").exists());
+    let after = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(after.writer_epoch().unwrap(), epoch);
+    assert_eq!(after.observations(context.id().unwrap()).unwrap(), rows);
+}
+
 /// Kill the authority (SIGKILL) and start a second authority process on its ledger.
 fn restart_authority(c: &mut Cluster) {
     c.kill("authority");
