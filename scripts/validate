@@ -40,12 +40,13 @@ uv run --locked ruff format --check $OS_TESTS
 MYPYPATH=src:bindings/python uv run --locked mypy $OS_TESTS
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rejection_codes.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
-OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py scripts/exercise_data_policy.py tests/test_data_binding.py tests/test_data_policy.py"
+OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/state_v2.py scripts/exercise_data_policy.py tests/test_data_binding.py tests/test_data_policy.py tests/test_state_v2.py"
 uv run --locked ruff check $OS_PY
 uv run --locked ruff format --check $OS_PY
 MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $OS_PY
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v2.py -v
 PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory validate --inventory ci/branch-inventory-v1.json

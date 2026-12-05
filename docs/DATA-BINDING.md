@@ -67,6 +67,61 @@ is deferred into Context/State v2 (OS-27 #215, DEC-7 default). Until then:
 
 The right-hand column stays open; OS-05 does not close before it passes.
 
+## Check against Context/State v2 (PR #244)
+
+`python/fzkml_math/state_v2.py` is an independent Python model of the v2 identities,
+written from `docs/OS-27-CONTEXT-STATE-V2.md` and the JSON registries: `State::id()` =
+`hash("complete-state-v2", State)` and `Context::id()` = `hash("aggregation-context-v2",
+Context)`, with `hash` = SHA-256(domain ‖ 0x00 ‖ serde_json compact bytes).
+`tests/test_state_v2.py` pins it against values printed by the Rust code of PR #244 (head
+`83deb2a`): the preprocessing, snapshot and policy digests, `State::new(m).id()` for
+m = 0, 8, 9, −32, the serde bytes of `State::new(0)`, and the `context_id` of that PR's frozen
+vector (`specs/vectors/pilot-a1/round.json`, `positive-001/envelope.json`: `664f5906…`).
+Changing the domain, a field or the field order fails the test. This is a reference
+calculation that agrees with Rust; it is not review and not runtime enforcement.
+
+`state_v2.binding_report(binding, parent)` compares a `data-binding-1.0.0` binding with
+what a v2 `State` actually puts in the proved context (and therefore in the receipt, which
+carries the context):
+
+| OS-05 item | v2 field | Result for `State::new` | Why |
+| --- | --- | --- | --- |
+| per-client hiding snapshot commitment | `snapshot` | synthetic declaration | one public SHA-256 of the fixture plaintext `[(16,16),(-8,-16),(24,8)]` under `pilot-a1-synthetic-snapshot-v1`; not per client and not hiding |
+| `schema_digest` | none | not in proved state | no State or Context field |
+| `preprocessing_digest` | `preprocessing` | synthetic declaration | fixed string under `pilot-a1-synthetic-preprocessing-v1`; `data_lineage` DAG digest (`FZK-S02-DATA-01`) is a different construction |
+| `consent_policy_digest` | `policy` | bound | policy document 0.2.0 → `policy_digest` → `consent-policy-history.json` 0.2.0 → `State.policy`, all `89fb6e18…` |
+| `model_state_id` | whole State | different | `data_binding.make_binding` still computes the v1 state ID |
+
+So with #244, one of the five items is bound to a real source, two are labelled synthetic
+stand-ins, one is absent and one needs this repository's Python to move to v2. The table is
+a fact about the code, not a decision.
+
+### Requests to S01 (Context/State owner)
+
+1. **Schema digest.** v2 has no field for it, so `changed_schema_changes_context_id` cannot
+   pass against Rust. Either add `State.schema` (a new relation and key epoch, v3) or record
+   that the schema is folded into `preprocessing` and state how. Decision needed; S02 does
+   not choose.
+2. **Per-client snapshot commitments.** `State.snapshot` is one public digest. For real data a
+   public digest of the snapshot is not hiding (a guessable snapshot can be confirmed). The
+   OS-05 outcome asks for three salted commitments (`data_binding.snapshot_commitment`);
+   they need a Context field (for example `snapshot_commitments: [Id; 3]`) in a later
+   relation, and the salts must stay with the clients.
+3. **Source of `preprocessing`, `policy`, `snapshot` per run.** `State::new` hard-codes the
+   fixture digests and picks the highest policy version at build time. Request: take all
+   three from the signed run manifest (as `State::registered` already allows) so that a
+   policy update is a visible, manifest-level change and
+   `changed_consent_policy_rejects_old_proof` can be shown on a real run.
+4. **Known-answer test in Rust.** Pin the ids in `tests/test_state_v2.py` (`3727786b…`,
+   `949a80f4…`, `c65fb74d…`, `59301f86…`) in a Rust test, so the two implementations are
+   held together from both sides.
+
+S02 follow-up, after #244 merges: move `data_binding.make_binding` and the wrapper to the v2
+state ID (`state_v2.state_id`) and retire `V1_CONSTANTS`; this is not done here to avoid
+conflicting with #244's edit of `tests/test_data_binding.py`.
+
+`PYTHONPATH=.:src uv run --locked python -m unittest tests.test_state_v2 -v`
+
 ## Limitations
 
 No snapshot membership is proved in-circuit; no real data; no PSI. The wrapper and the
