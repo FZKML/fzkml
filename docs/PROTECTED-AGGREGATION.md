@@ -46,15 +46,19 @@ s_j = u + j*a; t_j = r0 + j*b      private payload to recipient j in {1,2,3}
 G*s_j + H*t_j = C0 - ctx*G + j*C1  recipient acceptance equation
 ```
 
-The circuit makes `x,y,r0,rd` private; public inputs are `w,ctx,C0.x,C0.y,D.x,D.y`.
+The circuit makes `x,y,r0,rd` private. The public input order used by
+`aggregation::crypto::verify_proof` is `ctx,w,C0.x,C0.y,D.x,D.y`.
 `ctx` is the little-endian first 31 bytes of the domain-separated SHA-256 context
-ID and is range constrained to 248 bits. The context includes version, session,
-sequence/round, complete parent state, exact ordered roster and weights, recipient
-keys, issuer, authority, proof key, dimensions, encoding and budgets. Client
-signatures bind the full context ID, credential, both commitments, data commitment,
-proof and child state ID. Canonical JSON is serde's fixed struct/tuple field order,
-integer-only encoding without whitespace; cryptographic points/scalars use exact
-32-byte validated compressed arkworks encodings and proof length is exactly 128.
+ID and is range constrained to 248 bits. Context v2 includes version, profile
+digest, relation, key epoch, session, sequence/round, complete parent state,
+exact ordered roster and weights, recipient signing and encryption keys,
+issuer, authority, proof key, dimensions, encoding, budgets, expiry,
+supersession and parent release. Client signatures bind the full context ID,
+credential, output and coefficient commitments, data commitment, proof and
+child state ID. Canonical JSON uses serde's fixed struct/tuple field order and
+integer-only encoding without whitespace. Cryptographic points and scalars
+use exact 32-byte validated compressed arkworks encodings. A proof is
+exactly 128 bytes.
 No cross-language alternate canonicalization is implicitly accepted.
 
 A valid proof accompanying a different delivered share fails the recipient's
@@ -75,6 +79,36 @@ blindings. Computational binding and Groth16 soundness need their usual group,
 setup and knowledge assumptions. BN254 does not carry a 128-bit claim here. The
 local random Groth16 setup is not a multiparty ceremony. Secret erasure,
 constant-time execution and side-channel protection are unverified.
+
+### Proof review checks (#32, #33, #36)
+
+Review `specs/aggregation-v2.json` alongside the circuit and the native
+verifier in `crates/fzkml-core/src/aggregation/crypto.rs`. The exact reference
+computes the integer step above. Synthesis also bounds prediction to
+`[-64,64]`, residual to `[-96,96]`, gradient to `[-192,192]`, the encoded
+output to `[0,160]` and the encoded data pair to `[0,4224]`. The verifier
+validates the full Context and selects the trusted key before checking its
+248-bit projection and both point commitments in the circuit. Review the
+domain hash, projection, point decoding, signed contribution and recipient
+opening check as separate parts of the binding argument.
+
+Use `cargo test --release --locked -p fzkml-core --lib` to run
+`private_relation_rejects_forged_output_and_data`,
+`actual_proof_bound_three_client_aggregate_and_adversaries` and the v2
+known-answer, old-proof and key-epoch tests. For CLI framing and the frozen
+positive and wrong-key/profile/parent cases, run
+`cargo test --release --locked -p fzkml-core --test verify_cli`.
+The distinct joint-prover candidate in [PRIVATE-TRANSITION.md](PRIVATE-TRANSITION.md)
+has the independent arithmetic comparison, unique-but-wrong and omitted-range
+mutations, and low-entropy fixture evidence. Its commitments and public-input
+layout differ from aggregation v2. Reuse its numerical evidence only for the
+shared arithmetic relation.
+
+The bounded cases exercise selected integration and constraint failures.
+Remaining review includes the complete relation-by-relation negative matrix,
+generator derivation, parameter custody and composition of signatures, proof
+and recipient openings. Fixture tests establish neither a proof of soundness
+nor distributional or deployment guarantees.
 
 ## State, admission and observer views
 
@@ -207,13 +241,21 @@ records; schema changes do not manufacture approval.
 
 | Issues | Executable evidence | Pending review/limit |
 | --- | --- | --- |
-| #44 | Real private proof, substituted payload/output/data rejection, wrong context/key/encoding tests, R1CS mutation checks | Hiding/binding/composition argument and parameter selection need independent review; scalar only |
-| #45 | Complete-state IDs, stale/replayed parent checks, optimizer/residual and delta rejection | Momentum/error-feedback algorithms unsupported |
-| #46 | Three real client proofs/shares, exact 36/4->9, API observer separation, phase/size/RSS records | Transport/process isolation and independent security/publication review |
-| #47 | Four concurrent SQLite admissions yield one acceptance; expired/bad credentials, entity quota and revocation reject | Trusted issuer/entity definition; no personhood or unlinkability |
-| #48 | Canonical fixed roster, signed availability, sum opening checks, omitted/duplicate/wrong-weight/role rejection, lost storage failure | No fairness/timely-submission completeness guarantee |
+| #44 | Real private proof, substituted payload/output/data rejection, wrong context/key/encoding tests, R1CS checks, and addressed HPKE packets in v2 | Independent hiding/binding/composition and parameter review; dense scalar only |
+| #45 | Complete-state IDs, stale/replayed parent checks, optimizer/residual and delta rejection, and registered model/initialization in v2 | Reviewed v2 integration; momentum and error-feedback remain unsupported |
+| #46 | Three proofs and shares, exact 36/4 → 9, tested one-host observer boundaries, and existing phase/size/RSS records | Final runtime composition, review of observer boundaries, and evidence publication approval |
+| #47 | Four concurrent SQLite admissions yield one acceptance; expired/bad credentials, entity quota and revocation reject | Trusted issuer and entity definition; review credential linkage and role views against the composed runtime |
+| #48 | Fixed roster, signed availability, sum opening checks, omitted/duplicate/wrong-weight/role rejection and lost storage failure | Independently review declared-set conservation. Fair inclusion and timely service require separate evidence. |
 | #49 | Actual subprocess exits after reservation and after outbox commit; reopen/redelivery, clean-sum versus no-sum abort, cross-session disclosure-slot rejection | No power-loss/rollback proof; observation is conservative, not DP |
 | #50 | Substituted/malformed shares, unauthorized permit, missing/duplicate roles, threshold failure, equivocation and range checks | Privacy and availability bounds above; no detection of hidden excess collusion |
+| #51 | Two connected v2 receipts and rejection of withheld or foreign-ledger predecessors; the fixture includes an independently valid alternative certificate | Qualified review of the one-authority, non-rollbackable history assumption. Global consistency and liveness remain outside this test. |
+
+The cross-process v1 envelope and persisted verifying-key resolution are
+already on the default branch. The v2 candidate adds Context-bound
+profile/relation/epoch selection, addressed HPKE, and the model registry
+fields in the proof context (#190–#192, #215, #216, #220). The standalone
+promotion checker requires utility evidence against a predeclared threshold.
+The current measured candidate does not satisfy the threshold.
 
 Source manuscript inspected for task scope: canonical Google Doc
 `14tD223seyGYrtYZJOuPKtH0lwlKo4To4p4aRHhKI9RY`, tab t.0, snapshot MS20261124
