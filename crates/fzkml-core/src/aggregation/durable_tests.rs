@@ -1245,7 +1245,7 @@ fn reserve_after_parent_consumed_is_stale_disclosure_parent() {
     );
     let other = other_context.id().unwrap();
     assert_eq!(ledger.round(other).unwrap().unwrap().phase, "frozen");
-    assert_eq!(ledger.observation_for(other).unwrap(), None);
+    assert!(ledger.observations(other).unwrap().is_empty());
     assert_eq!(ledger.events(None).unwrap(), events);
     assert_eq!(ledger.release_count().unwrap(), 1);
     let _ = first.accepted;
