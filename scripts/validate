@@ -73,8 +73,22 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_cl
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_review_packet.py -v
 
 # S02 reference port (#197).
-S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py python/fzkml_math/distributions.py tests/test_s02_folded_mechanism.py python/fzkml_math/privacy_reference.py tests/test_s02_privacy_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/join_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py python/fzkml_math/summary_cache.py tests/test_s02_summaries.py"
+S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py python/fzkml_math/distributions.py tests/test_s02_folded_mechanism.py python/fzkml_math/privacy_reference.py tests/test_s02_privacy_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/join_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py python/fzkml_math/summary_cache.py tests/test_s02_summaries.py python/fzkml_math/pilot_sensitivity.py tests/test_pilot_sensitivity.py"
 uv run --locked ruff check $S02_PORT
 uv run --locked ruff format --check $S02_PORT
 MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $S02_PORT
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s02_*.py' -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_sensitivity.py -v
+
+# OS-30 (#236): round-cost harness and the committed record.
+ROUND_COST="scripts/measure_round_cost.py tests/test_round_cost.py"
+uv run --locked ruff check $ROUND_COST
+uv run --locked ruff format --check $ROUND_COST
+MYPYPATH=bindings/python uv run --locked mypy $ROUND_COST
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_cost.py -v
+# OS-25 (#213): readiness status report; the checklist holds measured entries only.
+READINESS="scripts/pilot_readiness.py tests/test_pilot_readiness_status.py"
+uv run --locked ruff check $READINESS
+uv run --locked ruff format --check $READINESS
+MYPYPATH=bindings/python uv run --locked mypy $READINESS
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_readiness_status.py -v
