@@ -35,10 +35,19 @@ release="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["roun
 python3 scripts/replay_native_round.py --runtime target/release/fzkml-run \
   --setup "$demo/setup" --ledger "$demo/authority/ledger.sqlite" \
   --reference "$refdir/rounds.py" --verifier target/release/fzkml-verify \
-  --receipt "$demo/$release.json" --anchors "$demo/anchors.json"
+  --receipt "$demo/$release.json" --anchors "$demo/anchors.json" \
+  --role-logs "$demo/run/logs"
 ```
 
-For round two, select `rounds[1]` and `setup-round-2`. For the abort case, use
+The optional role-log input checks that the coordinator reports the verified
+release ID and each receipt share has a successful aggregate event at the
+corresponding recipient. The report retains per-role input order and refusal
+codes and omits timestamps and process IDs. It rejects a substituted release
+ID in the coordinator trace. These logs provide process-level conformance
+evidence. The hash-checked ledger and verified receipt supply the durable
+identities.
+
+For round two, select `rounds[1]`, `setup-round-2`, and `run-2/logs`. For the abort case, use
 `fzkml-run demo --out DIR --variant b --verifier target/release/fzkml-verify`
 and omit the receipt options from the replay. The two released rounds should
 each show one published release and 14 observer rows. The pre-disclosure
