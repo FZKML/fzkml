@@ -4,8 +4,9 @@ use crate::keys::Enrollment;
 use crate::profile;
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{
-    AggregateShare, Client, Context, Credential, Id, Ledger, LedgerRead, Parameters, Permit,
-    Recipient, Released, State, TrustAnchors, VerifyingParameters, Witness,
+    AggregateShare, CONTEXT_VERSION, Client, Context, Credential, FIRST_V2_KEY_EPOCH, Id, Ledger,
+    LedgerRead, Parameters, Permit, Profile, Recipient, RecipientEncryptionKey, Released, State,
+    TrustAnchors, VerifyingParameters, Witness, certify_encryption_key,
 };
 use rand::{RngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
@@ -62,6 +63,10 @@ struct FinishInput {
 fn key() -> SigningKey {
     SigningKey::generate(&mut OsRng)
 }
+/// Fixed test-only HPKE key of recipient `index` (1..=3), certified in the kit manifest.
+pub fn encryption_key(index: u8) -> RecipientEncryptionKey {
+    RecipientEncryptionKey::from_bytes(&[0x40 + index; 32]).unwrap()
+}
 
 impl Kit {
     pub fn new() -> Self {
@@ -103,13 +108,19 @@ impl Kit {
         let mut session = [0u8; 32];
         OsRng.fill_bytes(&mut session);
         let context = Context {
-            version: 1,
+            version: CONTEXT_VERSION,
+            profile_digest: Profile::pinned_digest(),
+            relation_id: Parameters::relation_id().unwrap(),
+            key_epoch: FIRST_V2_KEY_EPOCH,
             session,
             round: 0,
             parent: State::new(8),
             clients: [[1; 32], [2; 32], [3; 32]],
             weights: [1, 2, 1],
             recipients: std::array::from_fn(|i| recipient_keys[i].verifying_key().to_bytes()),
+            recipient_encryption_keys: std::array::from_fn(|i| {
+                encryption_key(i as u8 + 1).public_key()
+            }),
             issuer: issuer.verifying_key().to_bytes(),
             authority: authority.verifying_key().to_bytes(),
             proof_key: parameters.key_id,
@@ -118,20 +129,33 @@ impl Kit {
             max_corrupt_recipients: 1,
             max_unavailable_recipients: 1,
             max_contributions_per_entity: 1,
+            supersedes: None,
+            expires_at: u64::from(u32::MAX),
+            parent_release: None,
         };
+        let recipient_encryption_certificates = std::array::from_fn(|i| {
+            certify_encryption_key(
+                &recipient_keys[i],
+                session,
+                i as u8 + 1,
+                context.recipient_encryption_keys[i],
+            )
+            .unwrap()
+        });
         let mut manifest = Manifest {
             version: MANIFEST_VERSION.into(),
             profile: profile::PROFILE.into(),
             registry_profile: profile::REGISTRY_PROFILE.into(),
             relation_id: Parameters::relation_id().unwrap(),
             proof_key: parameters.key_id,
-            key_epoch: 1,
+            key_epoch: FIRST_V2_KEY_EPOCH,
             session,
             context: context.clone(),
             operators: vec![operator.verifying_key().to_bytes()],
             coordinator: coordinator.verifying_key().to_bytes(),
             enrollment_validity_seconds: 3600,
             model: ModelBinding::pilot().unwrap(),
+            recipient_encryption_certificates,
             retired_issuers: vec![],
             signature: vec![],
         };
@@ -285,16 +309,37 @@ impl Kit {
             .unwrap();
         self.finish_registered(ledger)
     }
-    /// Next round from `parent` under `authority` in a new session.
-    pub fn next_round(&mut self, parent: &State, authority: SigningKey, session: Id) {
+    /// Next round from `released` (its child is the parent, its release ID the v2
+    /// `parent_release`) under `authority` in a new session.
+    pub fn next_round(&mut self, released: &Released, authority: SigningKey, session: Id) {
         self.context.authority = authority.verifying_key().to_bytes();
-        self.context.parent = parent.clone();
-        self.context.round = parent.sequence;
+        self.context.parent = released.child.clone();
+        self.context.round = released.child.sequence;
+        self.context.parent_release = Some(released.release_id);
         self.context.session = session;
         self.manifest.context = self.context.clone();
         self.manifest.session = session;
+        self.recertify_encryption_keys_into_manifest();
         self.manifest.sign(&authority).unwrap();
         self.authority = authority;
+    }
+    /// Re-sign the recipient encryption-key certificates for `self.manifest`'s session.
+    pub fn recertify_encryption_keys_into_manifest(&mut self) {
+        let mut manifest = self.manifest.clone();
+        self.recertify(&mut manifest);
+        self.manifest = manifest;
+    }
+    /// Recipients certify `manifest.context`'s encryption keys for its session (v2).
+    pub fn recertify(&self, manifest: &mut Manifest) {
+        manifest.recipient_encryption_certificates = std::array::from_fn(|i| {
+            certify_encryption_key(
+                &self.recipient_keys[i],
+                manifest.context.session,
+                i as u8 + 1,
+                manifest.context.recipient_encryption_keys[i],
+            )
+            .unwrap()
+        });
     }
     pub fn save_finish_input(&self, permit: &Permit, shares: &[AggregateShare]) {
         let input = FinishInput {

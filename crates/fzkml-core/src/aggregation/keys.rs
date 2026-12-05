@@ -258,7 +258,14 @@ impl Verifier {
     pub fn key_id(&self) -> Id {
         self.header.key_id
     }
+    /// A v2 context binds its relation and key epoch; a key file of another relation or
+    /// epoch (a v1 key for a v2 context, or the reverse) is `key-epoch-mismatch`.
     pub fn verify(&self, context: &Context, contribution: &Contribution) -> Result<bool> {
+        ensure(
+            self.header.relation_id == context.relation_id
+                && self.header.key_epoch == context.key_epoch,
+            "key-epoch-mismatch",
+        )?;
         verify_proof(&self.vk, self.header.key_id, context, contribution)
     }
     /// Full contribution check (profile, credential, lineage, sizes, signature, proof).

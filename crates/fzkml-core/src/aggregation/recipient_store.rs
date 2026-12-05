@@ -3,8 +3,10 @@
 //! open, so a recipient that restarts after acknowledging still produces its aggregate
 //! share. First-body pinning is kept: a second body for a serial is refused after
 //! restart. `Recipient` itself (S01's `roles.rs`) is not changed; this wraps it.
-//! Shares at rest are protected by file permissions only (S03 local decision 8).
-use super::wire::SealedPacket;
+//! Shares at rest are protected by file permissions only (S03 local decision 8); the
+//! stored frames are the sealed OS-28 (#216) frames, opened again on replay with the
+//! recipient's HPKE key, which sits beside the store under the same file permissions.
+use super::wire::{RecipientEncryptionKey, SealedPacket};
 use super::{
     AggregateShare, Availability, Context, Contribution, Id, Parameters, Permit, Recipient, Result,
     encoded, ensure,
@@ -20,12 +22,20 @@ fn database<T>(result: rusqlite::Result<T>) -> Result<T> {
 
 pub struct DurableRecipient {
     inner: Recipient,
+    encryption: RecipientEncryptionKey,
     connection: Connection,
 }
 impl DurableRecipient {
     /// Open (or create, mode 0600) the store and replay every stored packet. Each replay
-    /// re-validates the contribution proof, so a tampered store is refused.
-    pub fn open(path: &Path, index: u8, key: SigningKey, parameters: &Parameters) -> Result<Self> {
+    /// re-validates the contribution proof, so a tampered store is refused. The store is
+    /// bound to the recipient's Ed25519 key, index and HPKE public key.
+    pub fn open(
+        path: &Path,
+        index: u8,
+        key: SigningKey,
+        encryption: RecipientEncryptionKey,
+        parameters: &Parameters,
+    ) -> Result<Self> {
         if !path.exists() {
             let mut options = OpenOptions::new();
             options.create_new(true).write(true);
@@ -61,7 +71,12 @@ impl DurableRecipient {
             CREATE TABLE IF NOT EXISTS packets (context BLOB NOT NULL, serial BLOB NOT NULL, body BLOB NOT NULL, contribution BLOB NOT NULL, frame BLOB NOT NULL, PRIMARY KEY(context,serial));",
         ))?;
         let mut inner = Recipient::new(index, key)?;
-        let binding = [inner.public_key().as_slice(), &[index]].concat();
+        let binding = [
+            inner.public_key().as_slice(),
+            &[index],
+            &encryption.public_key(),
+        ]
+        .concat();
         let stored: Option<Vec<u8>> = database(
             connection
                 .query_row("SELECT value FROM meta WHERE name='recipient'", [], |r| {
@@ -91,14 +106,26 @@ impl DurableRecipient {
         for (context, contribution, frame) in rows {
             let context: Context = super::durable::parse(&context)?;
             let contribution: Contribution = super::durable::parse(&contribution)?;
-            let packet =
-                SealedPacket::from_bytes(frame)?.open(context.id()?, index, &contribution)?;
+            let packet = SealedPacket::from_bytes(frame)?.open(
+                &encryption,
+                &context,
+                &contribution,
+                index,
+            )?;
             inner.receive(&context, parameters, &contribution, packet)?;
         }
-        Ok(Self { inner, connection })
+        Ok(Self {
+            inner,
+            encryption,
+            connection,
+        })
     }
     pub fn public_key(&self) -> [u8; 32] {
         self.inner.public_key()
+    }
+    /// The HPKE public key clients seal this recipient's packets to.
+    pub fn encryption_public_key(&self) -> [u8; 32] {
+        self.encryption.public_key()
     }
     /// Store first (durably), then acknowledge. A crash between the two leaves the
     /// packet stored; redelivery returns the identical deterministic Ed25519 ack.
@@ -111,7 +138,7 @@ impl DurableRecipient {
         index: u8,
     ) -> Result<Availability> {
         let id = context.id()?;
-        let packet = frame.open(id, index, c)?;
+        let packet = frame.open(&self.encryption, context, c, index)?;
         let previous: Option<Vec<u8>> = database(
             self.connection
                 .query_row(
@@ -177,8 +204,13 @@ mod tests {
     use super::*;
     use crate::aggregation::{Ledger, Packet};
 
-    fn sealed(packets: [Packet; 3]) -> [SealedPacket; 3] {
-        packets.map(|p| SealedPacket::seal(&p).unwrap())
+    /// Fixed test-only HPKE secret of recipient 1.
+    const ENCRYPTION: [u8; 32] = [0x51; 32];
+    fn encryption() -> RecipientEncryptionKey {
+        RecipientEncryptionKey::from_bytes(&ENCRYPTION).unwrap()
+    }
+    fn seal1(packet: &Packet) -> SealedPacket {
+        SealedPacket::seal(packet, &encryption().public_key()).unwrap()
     }
     struct Round {
         directory: Directory,
@@ -200,6 +232,7 @@ mod tests {
                 &self.store,
                 1,
                 self.f.recipient_keys[0].clone(),
+                encryption(),
                 &self.f.parameters,
             )
             .unwrap()
@@ -210,13 +243,7 @@ mod tests {
                 let (c, packets) = self.f.contribution(i);
                 let [p1, p2, p3] = packets;
                 let a1 = durable
-                    .receive(
-                        &self.f.context,
-                        &self.f.parameters,
-                        &c,
-                        &SealedPacket::seal(&p1).unwrap(),
-                        1,
-                    )
+                    .receive(&self.f.context, &self.f.parameters, &c, &seal1(&p1), 1)
                     .unwrap();
                 let a2 = self.f.recipients[1]
                     .receive(&self.f.context, &self.f.parameters, &c, p2)
@@ -271,7 +298,7 @@ mod tests {
         drop(durable);
         let mut durable = r.recipient();
         let (other, packets) = r.f.contribution(0);
-        let [p1, _, _] = sealed(packets);
+        let p1 = seal1(&packets[0]);
         assert_eq!(
             durable
                 .receive(&r.f.context, &r.f.parameters, &other, &p1, 1)
@@ -284,16 +311,20 @@ mod tests {
     fn store_with_wrong_recipient_key_refused() {
         let r = Round::new();
         drop(r.recipient());
-        assert_eq!(
-            DurableRecipient::open(&r.store, 1, r.f.recipient_keys[1].clone(), &r.f.parameters)
-                .err(),
-            Some(ContractError("recipient-store-key"))
-        );
-        assert_eq!(
-            DurableRecipient::open(&r.store, 2, r.f.recipient_keys[0].clone(), &r.f.parameters)
-                .err(),
-            Some(ContractError("recipient-store-key"))
-        );
+        let open = |index: u8, key: usize, encryption: RecipientEncryptionKey| {
+            DurableRecipient::open(
+                &r.store,
+                index,
+                r.f.recipient_keys[key].clone(),
+                encryption,
+                &r.f.parameters,
+            )
+            .err()
+        };
+        let expected = Some(ContractError("recipient-store-key"));
+        assert_eq!(open(1, 1, encryption()), expected);
+        assert_eq!(open(2, 0, encryption()), expected);
+        assert_eq!(open(1, 0, RecipientEncryptionKey::generate()), expected);
     }
 
     #[test]
@@ -352,6 +383,7 @@ mod tests {
             &dir.join("recipient-1.sqlite"),
             1,
             SigningKey::from_bytes(&input.key),
+            encryption(),
             &parameters,
         )
         .unwrap();
@@ -370,7 +402,7 @@ mod tests {
     fn recipient_killed_between_store_and_ack_resends_same_ack() {
         let r = Round::new();
         let (c, packets) = r.f.contribution(0);
-        let [p1, _, _] = sealed(packets);
+        let p1 = seal1(&packets[0]);
         std::fs::write(
             r.directory.0.join("parameters.bin"),
             r.f.parameters.export_proving().unwrap(),
@@ -409,7 +441,7 @@ mod tests {
                 &r.f.context,
                 &r.f.parameters,
                 &c,
-                p1.open(r.f.context.id().unwrap(), 1, &c).unwrap(),
+                p1.open(&encryption(), &r.f.context, &c, 1).unwrap(),
             )
             .unwrap();
         assert_eq!(resent, fresh);
