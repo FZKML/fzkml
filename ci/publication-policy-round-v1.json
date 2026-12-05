@@ -12,7 +12,7 @@
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
     "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:0dece0370b0f10a2a8c13b55f196e67e780c4a25d0b746caa30079027a72ee52",
     "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8",
-    "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:a9669f8c9d0950a93be5acf4513899cfbe672ddd5f0670f3bdec67c1654a694d"
+    "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
   },
   "schemas": {
     "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
