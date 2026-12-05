@@ -240,9 +240,14 @@ fzkml-run cancel --setup setup --sockets run
 after release). If the round had reserved a disclosure, the class
 (`possibly-exposed-clean-sum` or `exposed-clean-sum`) is retained in status and
 events: the clean sum may have been observed although no release exists. Treat
-the inputs of that round as exposed to the coordinator view; start a new run with
-a new session. A parent state consumed by another run's release makes a run
-terminal (`next_action` says so); start a new run from the current head.
+the inputs of that round as exposed to the coordinator view. A reservation
+consumes its parent even when the round aborts. If that parent is still the
+head, stop and escalate the continuation decision. A new context using it
+fails at `start` with `parent-already-authorized-other-disclosure`, including
+one with `supersedes` set. Reopening the already registered context keeps its
+events and observations. This check does not create a successor or choose
+rule D. The remaining decision must name the authority, permitted roster and
+data-binding changes, and the reservation limit before enabling a successor.
 
 ### Forget a round's recipient shares
 

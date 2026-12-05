@@ -1209,6 +1209,14 @@ impl Ledger {
             ensure(existing == encoded(context)?, "round-equivocation")?;
             Ok(false)
         } else {
+            // A reservation survives abort. Refuse a new context before it can
+            // admit packets to a round that can never reserve this parent.
+            let reserved: bool = database(tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM disclosure_slots WHERE parent=?1)",
+                [context.parent.id()?.as_slice()],
+                |row| row.get(0),
+            ))?;
+            ensure(!reserved, "parent-already-authorized-other-disclosure")?;
             database(tx.execute(
                 "INSERT INTO rounds(id,context,phase) VALUES (?1,?2,'open')",
                 params![id.as_slice(), encoded(context)?],
