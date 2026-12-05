@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 from check_ci_inventory import validate_ci_inventory
-from pilot_readiness import ReadinessError, validate_pilot_readiness
+from pilot_readiness import ReadinessError, readiness_status, validate_pilot_readiness
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -148,7 +148,19 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--pilot-readiness", type=Path,
                         help="validate a pilot-readiness checklist (OS-25) instead")
+    parser.add_argument("--pilot-readiness-status", type=Path,
+                        help="report every missing checklist entry and who supplies it; "
+                             "exit 0 only when the checklist is complete")
     args = parser.parse_args()
+    if args.pilot_readiness_status is not None:
+        try:
+            record = read_json(args.pilot_readiness_status)
+            status = readiness_status(record, args.root)
+        except (OSError, ValueError) as error:
+            print("pilot-readiness input error: " + str(error), file=sys.stderr)
+            return 2
+        print(json.dumps(status, indent=2, sort_keys=True))
+        return 0 if status["pilot_readiness"] == "complete" else 1
     if args.pilot_readiness is not None:
         try:
             record = read_json(args.pilot_readiness)
