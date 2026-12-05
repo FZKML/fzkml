@@ -15,7 +15,9 @@
     "checks": [
       "anchors decode (trust-anchor-encoding)",
       "receipt decodes with every field present (receipt-encoding)",
-      "verifying key equals anchors.proof_key (wrong-verifying-key)",
+      "verifying key decodes as an OS-03 verifying-key file (key-file-header, key-file-encoding, key-file-digest)",
+      "verifying key ID equals anchors.proof_key (wrong-verifying-key)",
+      "verifying-key file header names anchors.relation_id and anchors.key_epoch (key-epoch-mismatch)",
       "context issuer and authority trusted, authority chain from anchors.authority (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
       "certificate signature and binding to profile, relation, key epoch, context (release-certificate-binding)",
       "every accepted contribution: credential, signature, Groth16 proof (invalid-private-transition-proof)",
@@ -140,7 +142,7 @@
     "verifying_key": {
       "type": "string",
       "pattern": "^[0-9a-f]+$",
-      "description": "Hex of the compressed Groth16 verifying key (stand-in export until OS-03)."
+      "description": "Hex of the OS-03 (#192) verifying-key file (`Parameters::write`, `crates/fzkml-core/src/aggregation/keys.rs`): magic FZKMLKEY, format version, kind verifying, backend, relation ID, key_epoch, key ID, then the compressed Groth16 verifying key."
     },
     "authority_chain": {
       "type": "array",

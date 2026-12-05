@@ -418,3 +418,70 @@ fn recipient_restart_reports_committed_payload_unavailable() {
     let status = c.operator("status").unwrap();
     assert_ne!(status["phase"], "released");
 }
+
+/// OS-03 (#192): setup writes Groth16 key files, a key registry and a setup record, and
+/// every role resolves its key by the manifest's (proof_key, relation_id, key_epoch).
+/// Registry edits that unbind the key are refused at role start with the registry codes.
+#[test]
+fn proof_key_resolved_through_key_registry() {
+    use fzkml_core::aggregation::KeyRegistry;
+    let root = Root::new("keyreg");
+    fzkml_run::roles::setup(&root.0, 3600, now() - 60).unwrap();
+    let setup = fzkml_run::roles::Setup(root.0.clone());
+    let manifest = setup.manifest().unwrap();
+    assert_eq!(setup.parameters().unwrap().key_id, manifest.proof_key);
+    let verifier = setup.verifier().unwrap();
+    assert_eq!(verifier.key_id(), manifest.proof_key);
+    assert_eq!(verifier.header.relation_id, manifest.relation_id.to_vec());
+    assert_eq!(verifier.header.key_epoch, manifest.key_epoch);
+    for former in ["parameters.bin", "verifying-key.bin"] {
+        assert!(!root.0.join(former).exists(), "{former}");
+    }
+    let dir = setup.proof_keys();
+    let original = KeyRegistry::load(&dir).unwrap();
+    let codes = |setup: &fzkml_run::roles::Setup| {
+        (
+            setup.parameters().err().map(|e| e.0),
+            setup.verifier().err().map(|e| e.0),
+        )
+    };
+    let mut other_epoch = original.clone();
+    other_epoch.keys[0].key_epoch += 1;
+    let mut revoked = original.clone();
+    revoked.revoke(manifest.proof_key).unwrap();
+    for (registry, code) in [
+        (other_epoch, "key-epoch-mismatch"),
+        (revoked, "revoked-proof-key"),
+        (KeyRegistry::empty(), "unknown-proof-key"),
+    ] {
+        registry.save(&dir).unwrap();
+        assert_eq!(codes(&setup), (Some(code), Some(code)));
+        // The role process refuses to start with the same code.
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+            .args(["client", "--index", "1", "--sockets"])
+            .arg(root.0.join("no-sockets"))
+            .arg("--setup")
+            .arg(&root.0)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(3));
+        assert_eq!(
+            client_code(&String::from_utf8_lossy(&out.stdout)).as_deref(),
+            Some(code)
+        );
+    }
+    original.save(&dir).unwrap();
+    assert_eq!(codes(&setup), (None, None));
+    // The proving key stays private: a group-readable copy is refused.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let record = &original.keys[0];
+        let proving = dir.join(record.proving_key.as_ref().unwrap());
+        std::fs::set_permissions(&proving, std::fs::Permissions::from_mode(0o640)).unwrap();
+        assert_eq!(
+            setup.parameters().err().map(|e| e.0),
+            Some("key-file-permissions")
+        );
+    }
+}
