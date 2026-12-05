@@ -5,10 +5,14 @@
 //!  -- --ignored generate_pilot_a1_vectors`.
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{
-    CONTEXT_VERSION, Client, Context, Credential, Envelope, FIRST_V2_KEY_EPOCH, KeyRegistry,
-    PILOT_A1, Parameters, Profile, RecipientEncryptionKey, State, Witness, hex, setup_epoch,
+    CONTEXT_VERSION, Client, Context, Credential, Envelope, FIRST_V2_KEY_EPOCH, KeyHeader,
+    KeyRegistry, PACKET_FORMAT, PACKET_FRAME_BYTES, PACKET_FRAME_LIMIT, PILOT_A1, Parameters,
+    Profile, RecipientEncryptionKey, SealedPacket, State, Verifier, Witness, hex, setup_epoch,
 };
-use rand::rngs::OsRng;
+use rand::{
+    Rng, SeedableRng,
+    rngs::{OsRng, StdRng},
+};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -112,6 +116,125 @@ fn envelope_wrong_profile_returns_unsupported_profile() {
 #[test]
 fn envelope_unknown_version_rejected() {
     check_negative("unknown-version-001", "envelope-version");
+}
+
+fn negative_parser_corpus(cases: usize) {
+    let bytes = std::fs::read(vectors().join("positive-001/envelope.json")).unwrap();
+    let bytes = bytes.trim_ascii_end();
+    let envelope = Envelope::decode(bytes).unwrap();
+    let key_directory = vectors().join("keys");
+    let registry = KeyRegistry::load(&key_directory).unwrap();
+    let key_record = registry
+        .keys
+        .iter()
+        .find(|record| record.key_id == envelope.proof_key)
+        .unwrap();
+    let key = std::fs::read(key_directory.join(&key_record.verifying_key)).unwrap();
+    let (header, key_body) = KeyHeader::decode(&key).unwrap();
+    assert!(Verifier::from_bytes(&key).is_ok());
+
+    let mut rng = StdRng::seed_from_u64(0xf2_0035);
+    let mut frame = vec![0; PACKET_FRAME_BYTES];
+    frame[..2].copy_from_slice(&[PACKET_FORMAT, 1]);
+    // Only structural acceptance at this stage. Other tests exercise HPKE open.
+    assert!(SealedPacket::from_bytes(frame.clone()).is_ok());
+    for _ in 0..cases {
+        let end = rng.gen_range(0..bytes.len());
+        assert_eq!(
+            Envelope::decode(&bytes[..end]).unwrap_err().0,
+            "envelope-encoding"
+        );
+        let end = rng.gen_range(0..key.len());
+        assert_eq!(
+            KeyHeader::decode(&key[..end]).unwrap_err().0,
+            "key-file-encoding"
+        );
+        let len = rng.gen_range(1..=PACKET_FRAME_LIMIT + 1);
+        if len != PACKET_FRAME_BYTES {
+            let mut malformed = frame.clone();
+            malformed.resize(len, 0);
+            assert_eq!(
+                SealedPacket::from_bytes(malformed).err().unwrap().0,
+                "sealed-packet-size"
+            );
+        }
+    }
+
+    let mut wrong_key_id = header;
+    wrong_key_id.key_id[0] ^= 1;
+    assert_eq!(
+        Verifier::from_bytes(&wrong_key_id.encode(key_body).unwrap())
+            .err()
+            .unwrap()
+            .0,
+        "key-file-digest"
+    );
+    frame[0] = PACKET_FORMAT + 1;
+    assert_eq!(
+        SealedPacket::from_bytes(frame.clone()).err().unwrap().0,
+        "sealed-packet-format"
+    );
+    frame[..2].copy_from_slice(&[PACKET_FORMAT, 0]);
+    assert_eq!(
+        SealedPacket::from_bytes(frame).err().unwrap().0,
+        "sealed-packet-recipient"
+    );
+
+    let mut object = serde_json::to_value(&envelope).unwrap();
+    let mut extra = object.clone();
+    extra["contribution"]["extra_field"] = Value::Null;
+    assert_eq!(
+        Envelope::decode(&serde_json::to_vec(&extra).unwrap())
+            .unwrap_err()
+            .0,
+        "envelope-encoding"
+    );
+    let mut omitted = object.clone();
+    omitted["contribution"]
+        .as_object_mut()
+        .unwrap()
+        .remove("output");
+    assert_eq!(
+        Envelope::decode(&serde_json::to_vec(&omitted).unwrap())
+            .unwrap_err()
+            .0,
+        "envelope-encoding"
+    );
+    let duplicate = format!(
+        "{{\"key_epoch\":{},{}",
+        envelope.key_epoch,
+        &object.to_string()[1..]
+    );
+    assert_eq!(
+        Envelope::decode(duplicate.as_bytes()).unwrap_err().0,
+        "envelope-encoding"
+    );
+    let redundant_context = format!(
+        "{{\"context\":{},{}",
+        object["contribution"]["context"],
+        &object["contribution"].to_string()[1..]
+    );
+    object["contribution"] = Value::Null;
+    let nested_duplicate = object.to_string().replacen(
+        "\"contribution\":null",
+        &format!("\"contribution\":{redundant_context}"),
+        1,
+    );
+    assert_eq!(
+        Envelope::decode(nested_duplicate.as_bytes()).unwrap_err().0,
+        "envelope-encoding"
+    );
+}
+
+#[test]
+fn bounded_parser_corpus() {
+    negative_parser_corpus(24);
+}
+
+#[test]
+#[ignore = "larger separately invoked CPU parser corpus"]
+fn expanded_parser_corpus() {
+    negative_parser_corpus(2048);
 }
 
 #[test]
