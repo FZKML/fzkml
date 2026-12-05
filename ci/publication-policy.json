@@ -13,7 +13,7 @@
     "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
     "src/fzkml_ci/validate.py": "sha256:3f8df51792becf9c336e8f8e37a9a99941bf4dcc3ea91e38e9671bc7f333dfba",
     "src/fzkml_ci/research.py": "sha256:6591f10d334eadd6ac66a0db19f0a6e0ed547dbb82326d1cb985b2153f30cb4e",
-    "src/fzkml_ci/multiprocess.py": "sha256:f2f30c4de300ab03c87b22b821d0b3e8e6354d631d4f578c0329e64ef476f2af",
+    "src/fzkml_ci/multiprocess.py": "sha256:e677116d645cc73ad437e44bf9939318012ef9da3c1700b88a551d4d6cf22c1c",
     "src/fzkml_ci/s04.py": "sha256:48f21e0c9020c0cfaf36416101c0238c7e4609a3a80dbdeb162055412b1de35f",
     "src/fzkml_ci/report.py": "sha256:d782c07f226447d10d6daa5c6c1de38b873d174d3dc93b5a5550c3e08167a68e",
     "src/fzkml_ci/benchmark.py": "sha256:cec28480d19ee066b26c4731ba7d23405f6d7d9c0ad2fb079bb38e47b6a28c26",

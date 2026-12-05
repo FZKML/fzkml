@@ -31,6 +31,17 @@ WORK = Path(".tools/multiprocess-ci")
 REFERENCES = [(36, 4), (40, 4)]
 # The CI round runs the two-round chain (OS-29, #217): both releases and the chain check.
 ROUNDS = 2
+# The five OS-29 chain mutations produced by fzkml-run demo. A missing or duplicated
+# result must not stand in for another seeded check in the retained report.
+CHAIN_MUTATIONS = frozenset(
+    {
+        "chain:round2_with_stale_parent",
+        "chain:reordered_receipts",
+        "chain:receipt2_without_certificate1",
+        "chain:receipt2_linking_other_ledger_certificate",
+        "chain:released_model_outside_next_context_range",
+    }
+)
 FIELDS = {
     "version",
     "profile",
@@ -114,8 +125,11 @@ def verify_demo_report(root: Path, expected_sha: str | None = None) -> str:
     value = load(path)
     status = check_demo_report(value)
     require(len(value["rounds"]) == ROUNDS, "demo-report-round-count")
-    chain = [m for m in value["mutations"] if str(m["name"]).startswith("chain:")]
-    require(ROUNDS == 1 or bool(chain), "chain-mutations-missing")
+    chain = [m["name"] for m in value["mutations"] if str(m["name"]).startswith("chain:")]
+    require(
+        ROUNDS == 1 or (len(chain) == len(CHAIN_MUTATIONS) and set(chain) == CHAIN_MUTATIONS),
+        "chain-mutations-missing",
+    )
     expected = expected_sha if expected_sha is not None else checked_out_sha(root)
     require(value["source_sha"] == expected, "demo-report-source-sha-differs")
     models = ",".join(str(r["model"]) for r in value["rounds"])
