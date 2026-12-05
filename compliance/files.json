@@ -4056,6 +4056,15 @@
       ],
       "notice_files": []
     },
+    "scripts/replay_native_round.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original engineering documentation, source metadata or synthetic tooling generated with Codex; contributor history records provenance. The manuscript itself is excluded.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "scripts/check_research.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8343,6 +8352,24 @@
       "notice_files": []
     },
     "scripts/measure_round_cost.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/NATIVE-REPLAY-PILOT-A1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/replay_native_round.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
