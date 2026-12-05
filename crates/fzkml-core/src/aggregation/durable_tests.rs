@@ -3,6 +3,7 @@
 //! `fzkml-run` (`commit::`), where the release worker lives.
 use super::tests::{Directory, Fixture};
 use super::*;
+use ed25519_dalek::SigningKey;
 use std::sync::{Arc, Barrier};
 
 struct Reserved {
@@ -1048,6 +1049,11 @@ fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
         .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
         .unwrap();
     let committed = ledger.observations(id).unwrap();
+    let verifier = f.parameters.verifying().unwrap();
+    let receipt_bytes =
+        |ledger: &Ledger| encoded(&export_receipt(ledger, id, &verifier).unwrap()).unwrap();
+    let original_receipt = receipt_bytes(&ledger);
+    assert_eq!(ledger.accountant_root(id).unwrap(), None);
     let expected = replay_root(&committed);
     // Crash 1: the release committed, no accountant append yet (a copy of that state).
     let copy = directory.0.join("crash-1.sqlite");
@@ -1065,6 +1071,37 @@ fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
     let mut ledger = f.ledger(&directory.db());
     ledger.mark_accounted(id, expected, 14).unwrap();
     assert_eq!(ledger.accountant_root(id).unwrap(), Some(expected));
+    assert_eq!(receipt_bytes(&ledger), original_receipt);
+    ledger
+        .finish(&f.context, &r.permit, &r.shares[..2], [3; 32])
+        .unwrap();
+    assert_eq!(receipt_bytes(&ledger), original_receipt);
+    assert_eq!(ledger.observations(id).unwrap().len(), 14);
+
+    // Proposed detached attestation, with a test-only accountant key and policy.
+    // The existing replay_root helper supplies a test root, not the S02 root codec.
+    let digest = |bytes: &[u8]| hex(&sha2::Sha256::digest(bytes));
+    let mut attestation = serde_json::json!({
+        "accountant_root": hex(&expected),
+        "context_id": hex(&id),
+        "observer_policy_sha256": digest(b"synthetic observer policy"),
+        "receipt_sha256": digest(&original_receipt),
+        "release_id": hex(&r.permit.release_id),
+        "row_count": 14,
+        "version": "fzkml-release-accounting-attestation-v1",
+    });
+    let accountant = SigningKey::from_bytes(&[17; 32]);
+    let public_key = accountant.verifying_key().to_bytes();
+    let body =
+        |manifest: &serde_json::Value| hash("release-accounting-attestation-v1", manifest).unwrap();
+    let signature = roles::sign(&accountant, body(&attestation));
+    roles::verify_signature(public_key, body(&attestation), &signature).unwrap();
+    for field in ["accountant_root", "receipt_sha256", "release_id"] {
+        let previous =
+            std::mem::replace(&mut attestation[field], serde_json::json!("00".repeat(32)));
+        assert!(roles::verify_signature(public_key, body(&attestation), &signature).is_err());
+        attestation[field] = previous;
+    }
     // Recovery from crash 1 reaches the same root.
     let mut recovered = f.ledger(&copy);
     let rows = recovered.observations(id).unwrap();
@@ -1072,6 +1109,7 @@ fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
     assert_eq!(replay_root(&rows), expected);
     recovered.mark_accounted(id, expected, 14).unwrap();
     assert_eq!(recovered.accountant_root(id).unwrap(), Some(expected));
+    assert_eq!(receipt_bytes(&recovered), original_receipt);
 }
 
 #[test]
