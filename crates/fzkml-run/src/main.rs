@@ -42,7 +42,8 @@ operations
   export-receipt --setup DIR --ledger FILE --out FILE
   recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
   accounting-rows --setup DIR --ledger FILE
-  accounting-ack --setup DIR --ledger FILE --root HEX --replayed COUNT
+  accounting-ack --setup DIR --ledger FILE --policy FILE --policy-sha256 HEX
+                 --replay FILE --replay-sha256 HEX
   accounting-attest --ledger FILE --receipt FILE --anchors FILE --policy FILE
                     --policy-sha256 HEX --replay FILE --replay-sha256 HEX
                     --accountant-key FILE --accountant-public-key HEX
@@ -151,6 +152,15 @@ fn canary_flag(a: &Args, name: &str) -> std::result::Result<(), Failure> {
         )));
     }
     Ok(())
+}
+
+fn trusted_replay(a: &Args) -> std::result::Result<fzkml_run::accounting::TrustedReplay, Failure> {
+    Ok(fzkml_run::accounting::ReplayArtifact::checked(
+        &keys::read_private(&a.path("replay")?)?,
+        fzkml_run::hex_id(&a.get("replay-sha256")?)?,
+        &roles::read_file(&a.path("policy")?)?,
+        fzkml_run::hex_id(&a.get("policy-sha256")?)?,
+    )?)
 }
 
 fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
@@ -276,28 +286,26 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "accounting-rows" | "accounting-ack" => {
             let setup = setup()?;
             let path = a.path("ledger")?;
-            let context = {
-                let view = LedgerView::open(&path)?;
-                let context = fzkml_run::accounting::context_for_operator(
-                    &view,
-                    setup.manifest()?.run_id()?,
-                    &setup.key("operator")?,
-                )?;
-                if command == "accounting-rows" {
-                    print_json(&fzkml_run::accounting::state(&view, context)?)?;
-                    return Ok(());
-                }
-                context
-            };
-            let root = fzkml_run::hex_id(&a.get("root")?)?;
-            let replayed = a.number("replayed")?;
-            let mut ledger = writer(&setup, &path)?;
-            print_json(&fzkml_run::accounting::acknowledge(
-                &mut ledger,
-                context,
-                root,
-                replayed,
-            )?)?;
+            let view = LedgerView::open(&path)?;
+            let context = fzkml_run::accounting::context_for_operator(
+                &view,
+                setup.manifest()?.run_id()?,
+                &setup.key("operator")?,
+            )?;
+            let snapshot = fzkml_run::accounting::state(&view, context)?;
+            if command == "accounting-rows" {
+                print_json(&snapshot)?;
+            } else {
+                let replay = trusted_replay(a)?;
+                replay.check_coverage(&snapshot, context)?;
+                drop(view);
+                let mut ledger = writer(&setup, &path)?;
+                print_json(&fzkml_run::accounting::acknowledge(
+                    &mut ledger,
+                    context,
+                    &replay,
+                )?)?;
+            }
         }
         "accounting-attest" => {
             let path = a.path("ledger")?;
@@ -306,12 +314,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 .parent()
                 .filter(|p| !p.as_os_str().is_empty())
                 .unwrap_or(std::path::Path::new("."));
-            let replay = fzkml_run::accounting::ReplayArtifact::checked(
-                &keys::read_private(&a.path("replay")?)?,
-                fzkml_run::hex_id(&a.get("replay-sha256")?)?,
-                &roles::read_file(&a.path("policy")?)?,
-                fzkml_run::hex_id(&a.get("policy-sha256")?)?,
-            )?;
+            let replay = trusted_replay(a)?;
             let key = fzkml_run::accounting::signer(
                 &a.path("accountant-key")?,
                 fzkml_run::hex_id(&a.get("accountant-public-key")?)?,
@@ -322,7 +325,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 &view,
                 &keys::read_private(&a.path("receipt")?)?,
                 &anchors,
-                &replay,
+                replay.terminal()?,
                 &key,
                 directory,
             )?;

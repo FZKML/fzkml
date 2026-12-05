@@ -102,10 +102,15 @@ pub fn state(ledger: &impl LedgerRead, context: Id) -> Result<AccountingState> {
 pub fn acknowledge(
     ledger: &mut Ledger,
     context: Id,
-    root: Id,
-    replayed: u64,
+    trusted: &TrustedReplay,
 ) -> Result<AccountingState> {
-    ledger.mark_accounted(context, root, replayed)?;
+    let current = state(ledger, context)?;
+    trusted.check_coverage(&current, context)?;
+    ledger.mark_accounted(
+        context,
+        trusted.replay.accountant_root,
+        u64::from(trusted.replay.row_count),
+    )?;
     state(ledger, context)
 }
 
@@ -124,13 +129,59 @@ fn digest(bytes: &[u8]) -> Id {
     Sha256::digest(bytes).into()
 }
 
+pub struct TrustedReplay {
+    replay: FinalAccountingReplay,
+    final_release: bool,
+}
+
+impl TrustedReplay {
+    pub fn check_coverage(&self, state: &AccountingState, context: Id) -> Result<()> {
+        ensure(
+            self.replay.context_id == context,
+            "manifest-context-mismatch",
+        )?;
+        let count = self.replay.row_count as usize;
+        ensure(
+            count > 0 && count <= state.row_count,
+            "accountant-replay-rows",
+        )?;
+        if self.final_release {
+            ensure(
+                state.phase == "released"
+                    && count == state.row_count
+                    && self.replay.row_count == 14,
+                "accounting-attestation-final-replay",
+            )?;
+        }
+        let release = hex(&self.replay.release_id);
+        ensure(
+            state.rows[..count]
+                .iter()
+                .all(|row| row.release_id == release),
+            "release-identity-conflict",
+        )?;
+        let root = hex(&self.replay.accountant_root);
+        ensure(
+            count > state.accounted_count
+                || (count == state.accounted_count
+                    && state.accountant_root.as_deref() == Some(&root)),
+            "accountant-root-conflict",
+        )
+    }
+
+    pub fn terminal(&self) -> Result<&FinalAccountingReplay> {
+        ensure(self.final_release, "accounting-attestation-final-replay")?;
+        Ok(&self.replay)
+    }
+}
+
 impl ReplayArtifact {
     pub fn checked(
         bytes: &[u8],
         trusted_digest: Id,
         policy: &[u8],
         policy_pin: Id,
-    ) -> Result<FinalAccountingReplay> {
+    ) -> Result<TrustedReplay> {
         ensure(
             digest(policy) == policy_pin,
             "accounting-attestation-policy",
@@ -138,17 +189,19 @@ impl ReplayArtifact {
         ensure(digest(bytes) == trusted_digest, "authentication-failed")?;
         let input: Self = serde_json::from_slice(bytes)
             .map_err(|_| ContractError("accounting-attestation-encoding"))?;
-        ensure(input.final_release, "accounting-attestation-final-replay")?;
         ensure(
             input.observer_policy_sha256 == hex(&policy_pin),
             "accounting-attestation-policy",
         )?;
-        Ok(FinalAccountingReplay {
-            context_id: hex_id(&input.context_id)?,
-            release_id: hex_id(&input.release_id)?,
-            observer_policy_sha256: policy_pin,
-            row_count: input.row_count,
-            accountant_root: hex_id(&input.accountant_root)?,
+        Ok(TrustedReplay {
+            replay: FinalAccountingReplay {
+                context_id: hex_id(&input.context_id)?,
+                release_id: hex_id(&input.release_id)?,
+                observer_policy_sha256: policy_pin,
+                row_count: input.row_count,
+                accountant_root: hex_id(&input.accountant_root)?,
+            },
+            final_release: input.final_release,
         })
     }
 }
@@ -263,24 +316,32 @@ mod tests {
         let root = [41; 32];
         let policy = b"local synthetic policy fixture";
         let policy_pin = digest(policy);
-        let claim = serde_json::to_vec(&serde_json::json!({
-            "context_id": hex(&context),
-            "release_id": hex(&released.release_id),
-            "observer_policy_sha256": hex(&policy_pin),
-            "row_count": 14,
-            "accountant_root": hex(&root),
-            "final_release": true
-        }))
-        .unwrap();
+        let claim = |round: Id, release: Id, root: Id, row_count: u32, final_release: bool| {
+            serde_json::to_vec(&serde_json::json!({
+                "context_id": hex(&round),
+                "release_id": hex(&release),
+                "observer_policy_sha256": hex(&policy_pin),
+                "row_count": row_count,
+                "accountant_root": hex(&root),
+                "final_release": final_release
+            }))
+            .unwrap()
+        };
+        let checked = |bytes: &[u8]| {
+            ReplayArtifact::checked(bytes, digest(bytes), policy, policy_pin).unwrap()
+        };
+        let release = released.release_id;
+        let claim_bytes = claim(context, release, root, 14, true);
         assert_eq!(
-            ReplayArtifact::checked(&claim, [0; 32], policy, policy_pin).err(),
+            ReplayArtifact::checked(&claim_bytes, [0; 32], policy, policy_pin).err(),
             Some(ContractError("authentication-failed"))
         );
         assert_eq!(
-            ReplayArtifact::checked(&claim, digest(&claim), b"other", policy_pin).err(),
+            ReplayArtifact::checked(&claim_bytes, digest(&claim_bytes), b"other", policy_pin).err(),
             Some(ContractError("accounting-attestation-policy"))
         );
-        let replay = ReplayArtifact::checked(&claim, digest(&claim), policy, policy_pin).unwrap();
+        let trusted_final = checked(&claim_bytes);
+        let replay = trusted_final.terminal().unwrap();
         let before = state(&ledger, context).unwrap();
         assert_eq!((before.row_count, before.accounted_count), (14, 0));
         assert!(
@@ -298,31 +359,52 @@ mod tests {
                 .all(|r| r.get("value").is_none())
         );
 
-        let prefix = acknowledge(&mut ledger, context, [40; 32], 9).unwrap();
+        let wrong_release = checked(&claim(context, [8; 32], root, 9, false));
+        assert_eq!(
+            acknowledge(&mut ledger, context, &wrong_release).err(),
+            Some(ContractError("release-identity-conflict"))
+        );
+        let forged_final = checked(&claim(context, release, root, 9, true));
+        assert_eq!(
+            acknowledge(&mut ledger, context, &forged_final).err(),
+            Some(ContractError("accounting-attestation-final-replay"))
+        );
+        assert_eq!(state(&ledger, context).unwrap().accounted_count, 0);
+        let trusted_prefix = checked(&claim(context, release, [40; 32], 9, false));
+        assert_eq!(
+            trusted_prefix.terminal().err(),
+            Some(ContractError("accounting-attestation-final-replay"))
+        );
+        let prefix = acknowledge(&mut ledger, context, &trusted_prefix).unwrap();
         assert_eq!(prefix.accounted_count, 9);
         assert_eq!(
-            attest(&ledger, &issued, &anchors, &replay, &key, &kit.dir()).err(),
+            attest(&ledger, &issued, &anchors, replay, &key, &kit.dir()).err(),
             Some(ContractError("accounting-attestation-final-replay"))
         );
         assert!(!kit.dir().join("accounting-attestations").exists());
         assert_eq!(
-            acknowledge(&mut ledger, context, [39; 32], 9).err(),
+            acknowledge(
+                &mut ledger,
+                context,
+                &checked(&claim(context, release, [39; 32], 9, false)),
+            )
+            .err(),
             Some(ContractError("accountant-root-conflict"))
         );
-        let final_state = acknowledge(&mut ledger, context, root, 14).unwrap();
+        let final_state = acknowledge(&mut ledger, context, &trusted_final).unwrap();
         assert_eq!(final_state.accounted_count, 14);
         assert_eq!(
-            acknowledge(&mut ledger, context, root, 14)
+            acknowledge(&mut ledger, context, &trusted_final)
                 .unwrap()
                 .accountant_root,
             Some(hex(&root))
         );
 
-        let output = attest(&ledger, &issued, &anchors, &replay, &key, &kit.dir()).unwrap();
+        let output = attest(&ledger, &issued, &anchors, replay, &key, &kit.dir()).unwrap();
         let saved = read_private(&output).unwrap();
         drop(ledger);
         let reopened = fzkml_core::aggregation::LedgerView::open(&kit.ledger_path()).unwrap();
-        let retry = attest(&reopened, &issued, &anchors, &replay, &key, &kit.dir()).unwrap();
+        let retry = attest(&reopened, &issued, &anchors, replay, &key, &kit.dir()).unwrap();
         assert_eq!(output, retry);
         assert!(
             saved == read_private(&retry).unwrap(),
@@ -333,7 +415,7 @@ mod tests {
                 &reopened,
                 &issued,
                 &anchors,
-                &replay,
+                replay,
                 &SigningKey::from_bytes(&[10; 32]),
                 &kit.dir(),
             )
