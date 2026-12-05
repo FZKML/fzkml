@@ -126,7 +126,13 @@ def two_rounds() -> dict[str, Any]:
         "verifier_exit": 0,
         "mutations": [
             {"name": n, "exit": 3, "code": "receipt-chain-" + n}
-            for n in ("reordered", "stale_parent", "no_predecessor", "other_ledger", "range")
+            for n in (
+                "reordered_receipts",
+                "round2_with_stale_parent",
+                "receipt2_without_certificate1",
+                "receipt2_linking_other_ledger_certificate",
+                "released_model_outside_next_context_range",
+            )
         ],
     }
     return value
@@ -219,6 +225,16 @@ class MultiprocessCiTests(unittest.TestCase):
             write(root / REPORT, value)
             with self.assertRaisesRegex(Invalid, "chain-mutations-missing"):
                 verify_demo_report(root, "1" * 40)
+            for substitute_duplicate in (False, True):
+                with self.subTest(substitute_duplicate=substitute_duplicate):
+                    source = two_rounds()
+                    mutations = source["chain"]["mutations"]
+                    mutations.pop()
+                    if substitute_duplicate:
+                        mutations.append(mutations[0])
+                    write(root / REPORT, project(source, "1" * 40))
+                    with self.assertRaisesRegex(Invalid, "chain-mutations-missing"):
+                        verify_demo_report(root, "1" * 40)
             write(root / REPORT, project(two_rounds(), "2" * 40))
             with self.assertRaisesRegex(Invalid, "demo-report-source-sha-differs"):
                 verify_demo_report(root, "1" * 40)
@@ -298,10 +314,13 @@ class MultiprocessCiTests(unittest.TestCase):
         self.assertEqual(check_demo_report(value), "completed")
         self.assertEqual([r["model"] for r in value["rounds"]], [9, 10])
         self.assertEqual(len([m for m in value["mutations"] if m["name"].startswith("chain:")]), 5)
-        self.assertNotIn("certificate", json.dumps(value))
+        self.assertTrue({"certificate", "certificate_id"}.isdisjoint(keys(value)))
+        self.assertNotIn("ef" * 32, json.dumps(value))
         accepted = two_rounds()
         accepted["chain"]["mutations"][0]["exit"] = 0
-        with self.assertRaisesRegex(Invalid, "verifier-mutation-accepted: chain:reordered"):
+        with self.assertRaisesRegex(
+            Invalid, "verifier-mutation-accepted: chain:reordered_receipts"
+        ):
             check_demo_report(project(accepted, "1" * 40))
         rejected = two_rounds()
         rejected["chain"]["verifier_exit"] = 3
