@@ -31,6 +31,28 @@ RELEVANT = {
 }
 
 
+PROCESS_ROLES = ("authority", "coordinator") + tuple(
+    f"{kind}-{index}" for kind in ("recipient", "client") for index in range(1, 4)
+)
+PROCESS_EVENTS = {
+    "listening",
+    "check-hello",
+    "hello-refused",
+    "submit",
+    "admit",
+    "packet",
+    "aggregate",
+    "finish",
+    "released",
+    "publish",
+    "release-republished",
+    "authority-reconnect",
+    "share-unavailable-recipient-1",
+    "share-unavailable-recipient-2",
+    "share-unavailable-recipient-3",
+}
+
+
 def require(condition: object, reason: str) -> None:
     if not condition:
         raise ValueError(reason)
@@ -138,11 +160,53 @@ def project(
     }
 
 
+def process_trace(directory: Path) -> list[dict[str, str | int]]:
+    events = []
+    for role in PROCESS_ROLES:
+        path = directory / f"{role}.log"
+        if not path.is_file():
+            continue
+        for position, line in enumerate(path.read_text().splitlines(), 1):
+            entry = json.loads(line)
+            require(entry["role"] == role, "native-process-role")
+            if entry["event"] in PROCESS_EVENTS:
+                event = {"role": role, "position": position, "event": entry["event"]}
+                for name in ("code", "release_id"):
+                    if name in entry:
+                        event[name] = entry[name]
+                events.append(event)
+    require(any(event["role"] == "authority" for event in events), "native-process-authority")
+    return events
+
+
+def verify_process(
+    events: list[dict[str, str | int]], release: str | None, share_recipients: set[int]
+) -> None:
+    coordinator = [
+        event.get("release_id")
+        for event in events
+        if event["role"] == "coordinator" and event["event"] == "released"
+    ]
+    require(
+        set(coordinator) == ({release} if release is not None else set()),
+        "native-process-release-identity",
+    )
+    aggregators = {
+        event["role"]
+        for event in events
+        if event["event"] == "aggregate" and event.get("code") is None
+    }
+    require(
+        {f"recipient-{slot}" for slot in share_recipients} <= aggregators,
+        "native-recipient-aggregate-missing",
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("runtime", "ledger", "setup", "reference"):
         parser.add_argument(f"--{name}", required=True, type=Path)
-    for name in ("verifier", "receipt", "anchors"):
+    for name in ("verifier", "receipt", "anchors", "role-logs"):
         parser.add_argument(f"--{name}", type=Path)
     args = parser.parse_args()
     model = reference(args.reference)
@@ -192,6 +256,7 @@ def main() -> None:
         "native-outbox-state",
     )
     release = stored[0][0].hex() if stored else None
+    share_recipients: set[int] = set()
     if release is not None:
         require(args.verifier and args.receipt and args.anchors, "native-receipt-required")
         verified = invoke(
@@ -200,6 +265,9 @@ def main() -> None:
         require(
             verified["accepted"] is True and verified["release_id"] == release, "native-receipt"
         )
+        share_recipients = {
+            share["recipient"] for share in json.loads(args.receipt.read_bytes())["shares"]
+        }
     outcome = project(model, events, status, release, status["outbox"])
     require(
         sorted(outcome["native_accepted_order"]) == [row[0].hex() for row in accepted],
@@ -236,6 +304,22 @@ def main() -> None:
                 mutants.append({"name": name, "reason": str(error)})
             else:
                 raise ValueError("native-mutant-survived")
+    processes = process_trace(args.role_logs) if args.role_logs else None
+    if processes is not None:
+        verify_process(processes, release, share_recipients)
+        if release is not None:
+            mutant = [
+                {**event, "release_id": "0" * 64}
+                if event["role"] == "coordinator" and event["event"] == "released"
+                else event
+                for event in processes
+            ]
+            try:
+                verify_process(mutant, release, share_recipients)
+            except ValueError as error:
+                mutants.append({"name": "substituted-process-release", "reason": str(error)})
+            else:
+                raise ValueError("native-process-mutant-survived")
     print(
         json.dumps(
             {
@@ -246,6 +330,7 @@ def main() -> None:
                 "outcome": outcome,
                 "rejected_mutants": mutants,
                 "observer_rows": observer_rows,
+                "role_process_trace": processes,
                 "privacy_scope": "identity-only rows. Clean sums remain unprotected.",
                 "scope": "three native admissions projected into two reference slots",
             },
