@@ -7765,6 +7765,78 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "python/fzkml_math/pilot_sensitivity.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_pilot_sensitivity.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/privacy/sensitivity-pilot-a1-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/privacy/sensitivity-pilot-a1-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/m0/scoped-capabilities-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/capability_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_capability_report.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/ASSURANCE-READINESS.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
