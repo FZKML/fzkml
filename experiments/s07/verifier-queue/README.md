@@ -65,3 +65,35 @@ The latter uses the exact fixture's prepared inputs. The small fixture provides
 diagnostic tail observations. It does not establish sustained traffic capacity,
 fairness, a network SLO, or a hosted timing gate. Full live authority routing,
 queue recovery under load and independent review remain open.
+
+## Retained diagnostic run
+
+[Raw observations](measurement.json) use clean source
+`51757c470e837ff796d1b4b134b65d33a0c4933b` on one Apple M3 Pro, 12 logical
+CPUs, 18 GiB, macOS 26.5.2, Rust 1.85.1 and locked release dependencies. Three
+bursts returned six valid verdicts and three rejected proofs. The maximum
+reservation was three items, 18,695 encoded bytes and two worker slots.
+Across the three bursts, 384 oversize requests and 384 backpressure offers did
+not start verification. Ninety-six exact retries of the pending bad proof
+coalesced into the three real invalid verifier runs.
+
+| Outcome | Queue delay p50 / p95 / p99 (µs) | Completion p50 / p95 / p99 (µs) |
+| --- | ---: | ---: |
+| Valid, 6 | 160 / 2,437 / 2,437 | 3,823 / 5,784 / 5,784 |
+| Invalid proof, 3 | 4,189 / 6,024 / 6,024 | 7,303 / 9,889 / 9,889 |
+
+Completion is elapsed from burst start through worker completion. Quantiles
+use nearest rank. The two tail quantiles often resolve to the same sample.
+Burst wall times were 5.085, 10.845 and 7.940 ms. The full measurement process
+included all three fresh setups, role-key loads, preparation, proofs and warm
+bursts. It took 12.13 s wall, 7.15 s user plus system CPU and 27,475,968 bytes
+maximum process RSS. These are inclusive process totals. Per-worker elapsed
+values can overlap and should not be added to burst wall time.
+
+The measured fixture used 128-byte proofs and 115-byte HPKE frames. The client
+contribution call includes local witness preparation, Groth16 proving and
+contribution construction. Its median was 396.866 ms over nine calls. Cold
+runtime setup, including the local key and role files, ranged from 842.998 to
+926.797 ms. Neither this measurement nor the separate #216 packet reference
+ranks another backend. The diagnostic recorded no failed measured trials and
+retains the three pre-measurement harness failures in the raw report.
