@@ -10,9 +10,7 @@ use ark_ed_on_bn254::{
     EdwardsAffine, EdwardsProjective as Point, Fr as Scalar, constraints::EdwardsVar,
 };
 use ark_ff::{AdditiveGroup, BigInteger, PrimeField, UniformRand};
-use ark_groth16::{
-    Groth16, PreparedVerifyingKey, Proof, ProvingKey, VerifyingKey, prepare_verifying_key,
-};
+use ark_groth16::{Groth16, PreparedVerifyingKey, Proof, ProvingKey, prepare_verifying_key};
 use ark_r1cs_std::{
     alloc::AllocVar, boolean::Boolean, eq::EqGadget, fields::fp::FpVar, groups::CurveVar,
     prelude::ToBitsGadget,
@@ -289,23 +287,6 @@ impl Parameters {
             attempts: AtomicU64::new(0),
         })
     }
-    // --- Stand-in for OS-03 (#192) `Parameters::write/load`: raw compressed arkworks
-    // bytes without the key-file header. Replace with OS-03's format when it lands.
-    pub fn export_proving(&self) -> Result<Vec<u8>> {
-        let mut bytes = Vec::new();
-        self.pk
-            .serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("parameter-encoding"))?;
-        Ok(bytes)
-    }
-    pub fn import_proving(bytes: &[u8]) -> Result<Self> {
-        let pk = ProvingKey::<Bn254>::deserialize_compressed(bytes)
-            .map_err(|_| ContractError("parameter-encoding"))?;
-        Self::from_proving_key(pk)
-    }
-    pub fn verifying(&self) -> Result<VerifyingParameters> {
-        VerifyingParameters::from_key(self.pk.vk.clone())
-    }
     pub fn relation_id() -> Result<Id> {
         hash(
             "protected-relation-v1",
@@ -340,43 +321,6 @@ pub(crate) fn verify_proof(
     ];
     Groth16::<Bn254>::verify_proof(vk, &proof, &public)
         .map_err(|_| ContractError("private-transition-verification"))
-}
-
-/// Verifying key only (no proving key), for a separate verifier process.
-/// Part of the OS-03 (#192) stand-in above.
-pub struct VerifyingParameters {
-    vk: PreparedVerifyingKey<Bn254>,
-    raw: VerifyingKey<Bn254>,
-    pub key_id: Id,
-}
-impl VerifyingParameters {
-    fn from_key(raw: VerifyingKey<Bn254>) -> Result<Self> {
-        let mut bytes = Vec::new();
-        raw.serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("key-encoding"))?;
-        Ok(Self {
-            vk: prepare_verifying_key(&raw),
-            key_id: Sha256::digest(bytes).into(),
-            raw,
-        })
-    }
-    pub fn to_bytes(&self) -> Result<Vec<u8>> {
-        let mut bytes = Vec::new();
-        self.raw
-            .serialize_compressed(&mut bytes)
-            .map_err(|_| ContractError("key-encoding"))?;
-        Ok(bytes)
-    }
-    pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
-        ensure(bytes.len() <= 65_536, "key-encoding")?;
-        Self::from_key(
-            VerifyingKey::<Bn254>::deserialize_compressed(bytes)
-                .map_err(|_| ContractError("key-encoding"))?,
-        )
-    }
-    pub fn verify(&self, context: &Context, contribution: &Contribution) -> Result<bool> {
-        verify_proof(&self.vk, self.key_id, context, contribution)
-    }
 }
 
 #[cfg(test)]
