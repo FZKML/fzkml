@@ -575,12 +575,9 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
         (Some(removed), &serde_json::json!("released"))
     );
     let after = store_bytes(&store);
-    let left = secrets.iter().filter(|s| on_disk(&after, s)).count();
-    assert_eq!(
-        left,
-        0,
-        "{left} of {} deleted scalars on disk",
-        secrets.len()
+    assert!(
+        !secrets.iter().any(|s| on_disk(&after, s)),
+        "forgotten sealed material remains on disk"
     );
     // The restarted recipient refuses a share request and a packet for the round.
     let _ = std::fs::remove_file(socket_path(&c.sockets, "recipient-1"));
