@@ -171,8 +171,14 @@ impl Profile {
 
     /// Credential-time role-key check: a client key is no recipient, issuer or authority key.
     pub fn check_credential(&self, context: &Context, credential: &Credential) -> Result<()> {
+        self.check_client_key(context, credential.public_key)
+    }
+
+    /// The same rule for a bare client key (a run's `hello`, before any credential is
+    /// shown): the context passes `check` and the key is no recipient, issuer or
+    /// authority key.
+    pub fn check_client_key(&self, context: &Context, key: [u8; 32]) -> Result<()> {
         self.check(context)?;
-        let key = credential.public_key;
         ensure(
             !context.recipients.contains(&key) && key != context.issuer && key != context.authority,
             "unsupported-profile",

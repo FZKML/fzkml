@@ -31,7 +31,7 @@ mod roles;
 #[cfg(test)]
 mod tests;
 mod wire;
-pub use crypto::{Parameters, VerifyingParameters, Witness, local_update};
+pub use crypto::{Parameters, Witness, local_update};
 pub use durable::{
     CERTIFICATE_VERSION, Event, LEDGER_SCHEMA, Ledger, LedgerRead, LedgerView, Observation,
     OutboxRecord, Publication, ReleaseBinding, ReleaseCertificate, ReleaseRecord, Released,

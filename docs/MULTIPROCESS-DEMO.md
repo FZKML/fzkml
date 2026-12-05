@@ -178,10 +178,14 @@ once and checks each row above, the verifier on all five mutations, untrusted
 anchors, a receipt missing each certificate field (`receipt-encoding`) and
 variant B. `--test roles` covers the per-role socket behaviour (OS-11).
 
-## Stand-ins
+## Profiles, keys, and rejection codes
 
-- Profile check (`crates/fzkml-run/src/profile.rs`) stands in for OS-01.
-- Parameter export and the key-file header stand in for OS-03 (`fzkml-keys`).
+- The run checks contexts with the OS-01 `Profile`. The run profile adapter
+  maps role reuse to `role-key-reuse`.
+- Groth16 keys use OS-03 key files under `setup/proof-keys/`. The registry resolves
+  them by proof key, relation, and key epoch. Receipts carry the verifying-key file.
+- Role signing keys and recipient HPKE keys use the JSON key-file header in
+  `crates/fzkml-run/src/keys.rs`.
 - The recipient HPKE public keys are bound in Context v2 (OS-27 (#215)) and
   certified for each session by the recipient's Ed25519 key; the operator generates
   every recipient key. The OS-28 (#216) construction is implemented but unreviewed
