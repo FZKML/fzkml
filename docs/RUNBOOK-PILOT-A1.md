@@ -17,6 +17,15 @@ rejection registry (`specs/rejection-codes-v1.json`, S01).
 | `run/` (sockets dir) | `<role>.sock`, recipient stores `recipient-N.sqlite` (with `--durable`, plus SQLite `-wal`/`-shm`), `release.go` (trigger, `--wait-trigger`), `coordinator-result.json`, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
 | `published/` | `<release_id>.publication.json`, written once by the outbox worker: version, `release_id`, `model_id`, `model` and the roots (`context`, `accepted_root`, `parent_state`, `child_state`) only (DEC-9; `specs/run/run-api-v1.json`, `publication`) | |
 
+New Ed25519 role files use the OS-03 binary key header with kind 3, backend
+`ed25519`, an empty relation ID, and a role-key epoch of at least one. The key ID
+keeps the existing domain-separated derivation from the public key. The body is
+a compact JSON array of the role, creating run ID (or an empty string), and
+lowercase hex seed. Continue a recovered setup with the same keys. The loader
+also reads existing private JSON signing files without rewriting them. The
+recipient HPKE encryption files keep the OS-28 representation and are loaded by
+a separate command path.
+
 The ledger is written by the authority process and by the operator commands that
 take `--ledger` without `--sockets`: `start`, `cancel`, `resume`, `revoke`,
 `export-revocations`, `rotate-authority`, `checkpoint` and `restore`. Each opens

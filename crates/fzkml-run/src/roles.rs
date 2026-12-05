@@ -50,17 +50,18 @@ impl Setup {
         Manifest::decode(&read_file(&self.0.join("manifest.json"))?)
     }
     pub fn key(&self, role: &str) -> Result<SigningKey> {
-        Ok(RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?.0)
+        let (key, file) = RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?;
+        ensure(file.role == role, "key-file-mismatch")?;
+        Ok(key)
     }
     /// Recipient `index`'s HPKE key (OS-28 (#216)), `keys/recipient-<index>-encryption.key`.
     pub fn encryption_key(&self, index: u8) -> Result<RecipientEncryptionKey> {
-        Ok(RoleKeyFile::load_encryption(
-            &self
-                .0
-                .join("keys")
-                .join(format!("recipient-{index}-encryption.key")),
-        )?
-        .0)
+        let role = format!("recipient-{index}");
+        let (key, file) = RoleKeyFile::load_encryption(
+            &self.0.join("keys").join(format!("{role}-encryption.key")),
+        )?;
+        ensure(file.role == role, "key-file-mismatch")?;
+        Ok(key)
     }
     /// OS-03 (#192) key directory: key files, `registry.json` and setup records.
     pub fn proof_keys(&self) -> PathBuf {
