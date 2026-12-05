@@ -409,7 +409,9 @@ fn supersedes_unknown_release_rejected() {
         code(ledger.begin(&continuing)),
         "supersedes-unknown-release"
     );
-    ledger.abort(&f.context, [2; 32]).unwrap();
+    ledger
+        .abort(&f.context, [2; 32], "operator-cancel")
+        .unwrap();
     ledger.begin(&continuing).unwrap();
     // Continuing does not reopen the parent's disclosure slot (OS-07 rule D is pending).
     assert_eq!(
@@ -433,7 +435,7 @@ fn supersedes_unknown_release_rejected() {
         "parent-already-authorized-other-disclosure"
     );
     assert_eq!(
-        ledger.observation(&original).unwrap().unwrap().kind,
+        ledger.disclosure_class(original.id().unwrap()).unwrap(),
         "possibly-exposed-clean-sum"
     );
 }
@@ -483,9 +485,27 @@ fn released_model_outside_next_parent_range_follows_v2_rule() {
     assert!(ledger.releases().unwrap().is_empty());
     // The reconstruction was observed: the exposure stays recorded after the abort.
     assert_eq!(
-        ledger.observation(&f.context).unwrap().unwrap().kind,
+        ledger.disclosure_class(f.context.id().unwrap()).unwrap(),
         "exposed-clean-sum"
     );
+    // The reason depends on the clean sum: the one public abort row is private-reason,
+    // explicitly unprotected, never post-processing.
+    let rows = ledger.observations(id).unwrap();
+    let public: Vec<_> = rows
+        .iter()
+        .filter(|o| o.observer == "public" && o.kind.starts_with("abort-"))
+        .collect();
+    assert_eq!(public.len(), 1);
+    assert_eq!(public[0].kind, "abort-private-reason");
+    assert_eq!(
+        public[0].value,
+        "{\"reason\":\"released-model-outside-parent-range\"}"
+    );
+    assert_eq!(
+        observation_class(&public[0].observer, &public[0].kind).unwrap(),
+        "explicitly-unprotected"
+    );
+    assert_eq!(rows.last().unwrap(), public[0]);
     // The decision is final, also after reopen.
     assert_eq!(
         code(ledger.finish(&f.context, &permit, &shares, [2; 32])),

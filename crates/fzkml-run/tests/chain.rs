@@ -55,6 +55,7 @@ fn demo() -> &'static Demo {
             with_backup_restore: true,
             authority_fault: cfg!(feature = "fault-injection").then(|| "K4".to_string()),
             rounds: 2,
+            canary_inputs: false,
         })
         .unwrap();
         Demo { report, dir }

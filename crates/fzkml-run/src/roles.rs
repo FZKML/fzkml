@@ -7,6 +7,7 @@
 //! with a key registry and setup record. Every role resolves its key through the
 //! registry by the manifest's `(proof_key, relation_id, key_epoch)`.
 use crate::api::{self, Hello, MANIFEST_VERSION, Manifest, ModelBinding};
+use crate::client_retry::{Material, RetryCache};
 use crate::keys::{Enrollment, RoleKeyFile, now};
 use crate::transport::{Connection, Message, bind, serve};
 use crate::{Result, ensure, hex_id, ops, profile};
@@ -847,6 +848,17 @@ pub struct ClientOptions {
     pub index: usize,
     /// Override the enrollment file (tests: expired or out-of-scope enrollment).
     pub enrollment: Option<PathBuf>,
+    /// Prove the per-run canary input (`canary::for_manifest`) instead of `FIXTURE`.
+    /// Honoured only by `fault-injection` builds; the CLI refuses the flag otherwise.
+    pub canary_input: bool,
+}
+
+/// This client's private input: the fixture, or the per-run canary in test builds.
+fn client_input(manifest: &Manifest, index: usize, canary: bool) -> Result<(i64, i64)> {
+    if cfg!(feature = "fault-injection") && canary {
+        return Ok(crate::canary::for_manifest(manifest)?[index - 1]);
+    }
+    Ok(FIXTURE[index - 1])
 }
 
 #[derive(Serialize, Deserialize)]
@@ -856,7 +868,7 @@ pub struct ClientOutcome {
     pub serial: String,
 }
 
-/// One-shot client: prove, deliver one packet to each addressed recipient, submit.
+/// Prove once for this run, persist the delivery material, and resume incomplete sends.
 pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
     ensure((1..=3).contains(&o.index), "client-index")?;
     let role = role_name(&format!("client-{}", o.index));
@@ -868,13 +880,40 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         Some(path) => from_json(&read_file(path)?)?,
         None => o.setup.enrollment(o.index)?,
     };
-    let parameters = o.setup.parameters()?;
-    let client = Client::new(key.clone(), credential.clone())?;
-    let (x, y) = FIXTURE[o.index - 1];
-    let start = std::time::Instant::now();
-    let (contribution, packets) =
-        client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;
-    ops::phase("prove", start.elapsed().as_secs_f64());
+    // Cached proofs avoid loading the proving key, but still need an active key epoch.
+    o.setup.verifier()?;
+    let retry = RetryCache::open(
+        &o.sockets,
+        &manifest,
+        o.index,
+        &credential,
+        &key,
+        o.canary_input,
+    )?;
+    let material = retry.material(|| {
+        let parameters = o.setup.parameters()?;
+        let client = Client::new(key.clone(), credential.clone())?;
+        let (x, y) = client_input(&manifest, o.index, o.canary_input)?;
+        let start = std::time::Instant::now();
+        let (contribution, packets) =
+            client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;
+        ops::phase("prove", start.elapsed().as_secs_f64());
+        let mut frames = [Vec::new(), Vec::new(), Vec::new()];
+        for (index, packet) in packets.iter().enumerate() {
+            frames[index] = SealedPacket::seal(packet, &manifest.encryption_key(index as u8 + 1)?)?
+                .as_bytes()
+                .to_vec();
+        }
+        Ok(Material {
+            contribution,
+            frames,
+        })
+    })?;
+    let contribution = material.contribution;
+    let cached_acks = (0..material.frames.len())
+        .map(|index| retry.acknowledgement(index))
+        .collect::<Result<Vec<_>>>()?;
+    fzkml_core::aggregation::fault_point("C0");
     let hello = Hello::new(&manifest, "client", "hello", &key)?;
     let outcome = (|| {
         // Hello to the coordinator first: a refused client is recorded by the authority
@@ -887,21 +926,28 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
             Some(&credential),
         )?;
         let mut acks = Vec::new();
-        for (i, packet) in packets.iter().enumerate() {
-            // Sealed to the recipient's HPKE key as certified in the signed manifest.
-            let frame = SealedPacket::seal(packet, &manifest.encryption_key(i as u8 + 1)?)?;
+        for (i, (frame, prior)) in material.frames.iter().zip(cached_acks).enumerate() {
+            if let Some(ack) = prior {
+                acks.push(ack);
+                continue;
+            }
             let mut connection = Connection::open(
                 &o.sockets,
                 &format!("recipient-{}", i + 1),
                 &hello,
                 Some(&enrollment),
             )?;
-            acks.push(take::<Availability>(connection.call(
-                &Message::Packet {
-                    contribution: contribution.clone(),
-                    frame: hex(frame.as_bytes()),
-                },
-            )?)?);
+            let ack = take::<Availability>(connection.call(&Message::Packet {
+                contribution: contribution.clone(),
+                frame: hex(frame),
+            })?)?;
+            ensure(ack.recipient as usize == i + 1, "availability-scope")?;
+            ack.verify(&manifest.context, &contribution)?;
+            retry.record_acknowledgement(i, &ack)?;
+            if i == 0 {
+                fzkml_core::aggregation::fault_point("C1");
+            }
+            acks.push(ack);
         }
         coordinator.call(&Message::Submit {
             contribution: contribution.clone(),

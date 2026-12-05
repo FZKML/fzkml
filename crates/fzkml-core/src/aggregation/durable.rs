@@ -1,7 +1,7 @@
 use super::roles::{accepted_root, reconstruct, sign, validate_contribution, verify_signature};
 use super::{
     AggregateShare, Availability, Context, Contribution, Id, PARENT_RANGE, Parameters, Permit,
-    Result, State, encoded, ensure, hash,
+    Result, State, encoded, ensure, hash, hex,
 };
 use crate::{ContractError, round_even};
 use ark_ed_on_bn254::Fr as Scalar;
@@ -15,8 +15,14 @@ use std::{fs::OpenOptions, path::Path, time::Duration};
 
 /// Ledger schema written by this code. A ledger without a schema row is v1 (pre-OS-12)
 /// and is migrated on writable open; any other value fails closed.
-pub const LEDGER_SCHEMA: &str = "fzkml-ledger-v2";
+///
+/// v3 (OS-06, #194) keys observation rows by `(round, observer, kind)`. A ledger written
+/// with the single-row `observations` table (v2, or a pre-OS-12 v1 file) is not migrated
+/// in place: it is refused at open with `superseded-ledger-schema`.
+pub const LEDGER_SCHEMA: &str = "fzkml-ledger-v3";
 const LEGACY_SCHEMA: &str = "fzkml-ledger-v1";
+/// Schemas this code recognizes but refuses (one observation row per round).
+const SUPERSEDED_SCHEMAS: [&str; 1] = ["fzkml-ledger-v2"];
 /// Release certificate format (OS-12). The field list is provisional until S02's rule 7.
 pub const CERTIFICATE_VERSION: &str = "fzkml-release-certificate-v1";
 const ZERO: Id = [0; 32];
@@ -57,13 +63,142 @@ pub struct Released {
     pub parent: Id,
     pub child: State,
 }
+/// One observation row (`specs/privacy/release-identity-v1.md`, OS-06): what one declared
+/// observer may have seen of one release. Rows are append-only; only `status` changes
+/// (`recorded` -> `accounted`, by [`Ledger::mark_accounted`]).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Observation {
     pub observer: String,
     pub kind: String,
     pub release_id: Id,
-    pub details: String,
+    /// Insertion order across the whole ledger (the accountant replay order).
+    pub ordinal: u64,
+    /// Compact JSON payload, as in the Python reference model (`release_identity.py`).
+    pub value: String,
+    pub status: String,
+}
+
+/// Declared observers with ledger rows (pilot-a1 trust model).
+pub const OBSERVERS: [&str; 6] = [
+    "authority",
+    "coordinator",
+    "public",
+    "recipient-1",
+    "recipient-2",
+    "recipient-3",
+];
+/// Rows written in the reservation transaction, one per (observer, kind).
+pub const RESERVATION_ROWS: [(&str, &str); 9] = [
+    ("authority", "possibly-exposed-clean-sum"),
+    ("coordinator", "possibly-exposed-clean-sum"),
+    ("public", "reservation-metadata"),
+    ("recipient-1", "permit-and-context"),
+    ("recipient-1", "held-shares-and-aggregate-share"),
+    ("recipient-2", "permit-and-context"),
+    ("recipient-2", "held-shares-and-aggregate-share"),
+    ("recipient-3", "permit-and-context"),
+    ("recipient-3", "held-shares-and-aggregate-share"),
+];
+const CLEAN_SUM_OBSERVERS: [&str; 2] = ["authority", "coordinator"];
+/// Abort reasons that depend on public events only (`abort-public-reason`). Any other
+/// reason may depend on the clean sum and is recorded as `abort-private-reason`.
+pub const PUBLIC_ABORT_REASONS: [&str; 4] = [
+    "operator-cancel",
+    "recipient-timeout",
+    "credential-revoked",
+    "authority-shutdown",
+];
+/// #57 class of every (observer, kind) pair the ledger may write. A pair not listed is
+/// refused with `unclassified-observation`.
+pub const OBSERVATION_CLASSES: [(&str, &str, &str); 17] = [
+    (
+        "authority",
+        "possibly-exposed-clean-sum",
+        "explicitly-unprotected",
+    ),
+    (
+        "coordinator",
+        "possibly-exposed-clean-sum",
+        "explicitly-unprotected",
+    ),
+    ("public", "reservation-metadata", "post-processing"),
+    ("recipient-1", "permit-and-context", "post-processing"),
+    ("recipient-2", "permit-and-context", "post-processing"),
+    ("recipient-3", "permit-and-context", "post-processing"),
+    (
+        "recipient-1",
+        "held-shares-and-aggregate-share",
+        "computationally-hidden",
+    ),
+    (
+        "recipient-2",
+        "held-shares-and-aggregate-share",
+        "computationally-hidden",
+    ),
+    (
+        "recipient-3",
+        "held-shares-and-aggregate-share",
+        "computationally-hidden",
+    ),
+    ("authority", "exposed-clean-sum", "explicitly-unprotected"),
+    ("coordinator", "exposed-clean-sum", "explicitly-unprotected"),
+    ("authority", "released-child-state", "post-processing"),
+    ("coordinator", "released-child-state", "post-processing"),
+    ("public", "released-child-state", "explicitly-unprotected"),
+    ("public", "abort-public-reason", "post-processing"),
+    ("public", "abort-private-reason", "explicitly-unprotected"),
+    ("public", "no-release-successor", "post-processing"),
+];
+/// The #57 class of one (observer, kind) pair, or `unclassified-observation`.
+pub fn observation_class(observer: &str, kind: &str) -> Result<&'static str> {
+    OBSERVATION_CLASSES
+        .iter()
+        .find(|(o, k, _)| *o == observer && *k == kind)
+        .map(|(_, _, class)| *class)
+        .ok_or(ContractError("unclassified-observation"))
+}
+/// Insert one observation row inside the caller's transaction (`INSERT OR IGNORE`:
+/// an existing `(round, observer, kind)` row is kept unchanged). Returns whether a
+/// row was added.
+pub(crate) fn record_observation(
+    c: &Connection,
+    round: Id,
+    release: Id,
+    observer: &str,
+    kind: &str,
+    value: &serde_json::Value,
+) -> Result<bool> {
+    observation_class(observer, kind)?;
+    let ordinal: i64 =
+        database(c.query_row("SELECT count(*) FROM observations", [], |r| r.get(0)))?;
+    let value =
+        serde_json::to_string(value).map_err(|_| ContractError("ledger-record-encoding"))?;
+    Ok(database(c.execute(
+        "INSERT OR IGNORE INTO observations(round,observer,kind,release,ordinal,value) VALUES (?1,?2,?3,?4,?5,?6)",
+        params![
+            round.as_slice(),
+            observer,
+            kind,
+            release.as_slice(),
+            ordinal,
+            value.as_bytes()
+        ],
+    ))? == 1)
+}
+/// Refuse a ledger whose `observations` table has the pre-OS-06 single-row shape.
+/// Reads only; run before any table is created.
+fn check_observation_table(c: &Connection) -> Result<()> {
+    let mut query = database(c.prepare("SELECT name FROM pragma_table_info('observations')"))?;
+    let columns: Vec<String> = database(
+        query
+            .query_map([], |r| r.get(0))
+            .and_then(|rows| rows.collect()),
+    )?;
+    ensure(
+        columns.is_empty() || columns.iter().any(|c| c == "observer"),
+        "superseded-ledger-schema",
+    )
 }
 
 /// One hash-chained state-change event (`specs/run/run-event-v1.json`).
@@ -262,12 +397,70 @@ impl ReleaseCertificate {
     }
 }
 
-/// What the outbox publishes for one release.
+/// Publication file format (DEC-9, #234).
+pub const PUBLICATION_VERSION: &str = "fzkml-release-publication-v2";
+/// Public roots of one release, hex encoded: the ids of the round context, the accepted
+/// set, the parent state and the child state. None of them depends on the clean sum.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PublicationRoots {
+    pub context: String,
+    pub accepted_root: String,
+    pub parent_state: String,
+    pub child_state: String,
+}
+/// What the outbox publishes for one release (DEC-9, recorded on #234): the model, the
+/// release id and the roots only. The weighted sum, the denominator, the aggregate shares
+/// and the release certificate stay in the coordinator view (ledger and receipt). The
+/// certificate is left out as a whole: its id hashes the weighted sum, a value small
+/// enough to recover by enumeration from the id and the other public fields.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Publication {
-    pub certificate: ReleaseCertificate,
-    pub released: Released,
+    pub version: String,
+    pub release_id: String,
+    pub model_id: String,
+    pub model: i64,
+    pub roots: PublicationRoots,
+}
+/// Outbox payload written before DEC-9: certificate and released result, both of which
+/// carry the weighted sum. Read only to project it; never published as is.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyPublication {
+    #[serde(rename = "certificate")]
+    _certificate: serde::de::IgnoredAny,
+    released: Released,
+}
+impl Publication {
+    pub fn of(released: &Released) -> Result<Self> {
+        Ok(Self {
+            version: PUBLICATION_VERSION.into(),
+            release_id: hex(&released.release_id),
+            model_id: released.child.model_id.clone(),
+            model: released.model,
+            roots: PublicationRoots {
+                context: hex(&released.context),
+                accepted_root: hex(&released.accepted_root),
+                parent_state: hex(&released.parent),
+                child_state: hex(&released.child.id()?),
+            },
+        })
+    }
+    /// The bytes to publish for an outbox payload. A payload in this format is checked and
+    /// re-encoded; a pre-DEC-9 payload (`{certificate, released}`) is projected to this
+    /// format, so a ledger with a pending legacy row never publishes the weighted sum.
+    pub fn public_bytes(payload: &[u8]) -> Result<Vec<u8>> {
+        let publication = match parse::<Self>(payload) {
+            Ok(p) => p,
+            Err(_) => Self::of(&parse::<LegacyPublication>(payload)?.released)?,
+        };
+        ensure(
+            publication.version == PUBLICATION_VERSION,
+            "ledger-record-encoding",
+        )?;
+        encoded(&publication)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -603,17 +796,62 @@ pub trait LedgerRead {
         let rows = database(query.query_map([], |r| r.get::<_, Vec<u8>>(0)))?;
         rows.map(|row| id_from(database(row)?)).collect()
     }
-    fn observation_for(&self, context: Id) -> Result<Option<Observation>> {
-        let row: Option<Vec<u8>> = database(
+    /// Every observation row of one round, in insertion order (OS-06).
+    fn observations(&self, context: Id) -> Result<Vec<Observation>> {
+        let mut query = database(self.connection().prepare(
+            "SELECT observer,kind,release,ordinal,value,status FROM observations WHERE round=?1 ORDER BY ordinal,rowid",
+        ))?;
+        let rows = database(query.query_map([context.as_slice()], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Vec<u8>>(2)?,
+                r.get::<_, u64>(3)?,
+                r.get::<_, Vec<u8>>(4)?,
+                r.get::<_, String>(5)?,
+            ))
+        }))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (observer, kind, release, ordinal, value, status) = database(row)?;
+            out.push(Observation {
+                observer,
+                kind,
+                release_id: id_from(release)?,
+                ordinal,
+                value: String::from_utf8(value)
+                    .map_err(|_| ContractError("ledger-record-encoding"))?,
+                status,
+            });
+        }
+        Ok(out)
+    }
+    /// Strongest clean-sum disclosure recorded for the round: `exposed-clean-sum`,
+    /// `possibly-exposed-clean-sum` or `none`. Never decreases (rows are append-only).
+    fn disclosure_class(&self, context: Id) -> Result<String> {
+        let kinds: Vec<String> = self
+            .observations(context)?
+            .into_iter()
+            .map(|o| o.kind)
+            .collect();
+        Ok(["exposed-clean-sum", "possibly-exposed-clean-sum"]
+            .into_iter()
+            .find(|k| kinds.iter().any(|x| x == k))
+            .unwrap_or("none")
+            .into())
+    }
+    /// Accountant root stored by [`Ledger::mark_accounted`], if any.
+    fn accountant_root(&self, context: Id) -> Result<Option<Id>> {
+        let row: Option<Option<Vec<u8>>> = database(
             self.connection()
                 .query_row(
-                    "SELECT value FROM observations WHERE round=?1",
+                    "SELECT accountant_root FROM rounds WHERE id=?1",
                     [context.as_slice()],
                     |r| r.get(0),
                 )
                 .optional(),
         )?;
-        row.map(|b| parse(&b)).transpose()
+        row.flatten().map(id_from).transpose()
     }
     /// Consistent online copy (`VACUUM INTO`) to a new 0600 file (OS-15 backup).
     fn backup_to(&self, destination: &Path) -> Result<()> {
@@ -670,9 +908,14 @@ impl LedgerView {
         let view = Self { connection };
         let schema = view.schema()?;
         ensure(
+            !SUPERSEDED_SCHEMAS.contains(&schema.as_str()),
+            "superseded-ledger-schema",
+        )?;
+        ensure(
             schema == LEDGER_SCHEMA || schema == LEGACY_SCHEMA,
             "unknown-ledger-schema",
         )?;
+        check_observation_table(&view.connection)?;
         ensure(
             meta(&view.connection, "relation")? == Some(Parameters::relation_id()?.to_vec()),
             "ledger-relation-mismatch",
@@ -755,12 +998,13 @@ impl Ledger {
         }
         let connection = database(Connection::open(path))?;
         database(connection.busy_timeout(Duration::from_secs(10)))?;
+        check_observation_table(&connection)?;
         database(connection.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
             CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value BLOB NOT NULL);
             CREATE TABLE IF NOT EXISTS rounds (id BLOB PRIMARY KEY, context BLOB NOT NULL, phase TEXT NOT NULL, root BLOB, permit BLOB, result BLOB);
             CREATE TABLE IF NOT EXISTS accepted (round BLOB NOT NULL, serial BLOB NOT NULL, entity BLOB NOT NULL, nullifier BLOB NOT NULL, contribution BLOB NOT NULL, availability BLOB NOT NULL, PRIMARY KEY(round,serial), UNIQUE(round,entity), UNIQUE(round,nullifier));
             CREATE TABLE IF NOT EXISTS revoked (serial BLOB PRIMARY KEY);
-            CREATE TABLE IF NOT EXISTS observations (round BLOB PRIMARY KEY, value BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS observations (round BLOB NOT NULL, observer TEXT NOT NULL, kind TEXT NOT NULL, release BLOB NOT NULL, ordinal INTEGER NOT NULL, value BLOB NOT NULL, status TEXT NOT NULL DEFAULT 'recorded' CHECK(status IN ('recorded','accounted')), PRIMARY KEY(round,observer,kind));
             CREATE TABLE IF NOT EXISTS attempts (round BLOB NOT NULL, attempt BLOB NOT NULL, outcome TEXT NOT NULL, PRIMARY KEY(round,attempt,outcome));"))?;
         database(connection.execute_batch("CREATE TABLE IF NOT EXISTS session_slots (session BLOB NOT NULL, sequence INTEGER NOT NULL, round BLOB NOT NULL, PRIMARY KEY(session,sequence));
             CREATE TABLE IF NOT EXISTS disclosure_slots (parent BLOB PRIMARY KEY, round BLOB NOT NULL UNIQUE);"))?;
@@ -777,6 +1021,12 @@ impl Ledger {
         ))?;
         let schema = meta(&tx, "schema")?;
         if let Some(schema) = &schema {
+            ensure(
+                !SUPERSEDED_SCHEMAS
+                    .iter()
+                    .any(|s| s.as_bytes() == schema.as_slice()),
+                "superseded-ledger-schema",
+            )?;
             ensure(
                 schema.as_slice() == LEDGER_SCHEMA.as_bytes(),
                 "unknown-ledger-schema",
@@ -804,8 +1054,19 @@ impl Ledger {
             database(tx.execute("INSERT INTO meta VALUES ('head',?1)", [encoded(genesis)?]))?;
         }
         database(tx.execute_batch(V2_TABLES))?;
+        // OS-06: the accountant root is a column of `rounds` (as in the Python reference
+        // model), added to the existing table so its definition stays unchanged.
+        let accounted: bool = database(tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('rounds') WHERE name='accountant_root')",
+            [],
+            |r| r.get(0),
+        ))?;
+        if !accounted {
+            database(tx.execute_batch("ALTER TABLE rounds ADD COLUMN accountant_root BLOB;"))?;
+        }
         if schema.is_none() {
-            // v1 -> v2 migration: tables added above; backfill release rows.
+            // v1 -> v3 migration (a v1 view whose observation table already has the
+            // per-observer shape, checked above): tables added above; backfill releases.
             Self::backfill_releases(&tx, &ledger.authority, epoch_of(&tx)?)?;
             set_meta(&tx, "schema", LEDGER_SCHEMA.as_bytes())?;
         }
@@ -1234,11 +1495,12 @@ impl Ledger {
         } else {
             Permit::issue(&self.authority, id, root)?
         };
-        let observation=Observation{observer:"coordinator".into(),kind:"possibly-exposed-clean-sum".into(),release_id:permit.release_id,details:"Reserved before aggregate-share delivery; retain across abort/crash; no DP epsilon bound asserted.".into()};
-        database(tx.execute(
-            "INSERT OR IGNORE INTO observations VALUES (?1,?2)",
-            params![id.as_slice(), encoded(&observation)?],
-        ))?;
+        // OS-06: one row per declared observer, in the transaction that holds the slot
+        // and the permit. A later reserve for this round (new attempt) adds no row.
+        let value = serde_json::json!({ "accepted_root": hex(&root) });
+        for (observer, kind) in RESERVATION_ROWS {
+            record_observation(&tx, id, permit.release_id, observer, kind, &value)?;
+        }
         database(tx.execute(
             "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'reserved')",
             params![id.as_slice(), attempt.as_slice()],
@@ -1249,6 +1511,7 @@ impl Ledger {
                 params![encoded(&permit)?, id.as_slice()],
             ))?;
             append_event(&tx, id, "disclosure-reserved", permit.release_id)?;
+            fault_point("K0");
         }
         database(tx.commit())?;
         Ok(permit)
@@ -1283,29 +1546,39 @@ impl Ledger {
             share.verify(context, permit, &accepted)?;
         }
         let (sum, denominator, model) = decode_sum(context, reconstruct(shares)?)?;
-        let observation=Observation{observer:"coordinator".into(),kind:"exposed-clean-sum".into(),release_id:permit.release_id,details:"Verified threshold aggregate received; retain even if the user-facing round aborts; no DP epsilon bound asserted.".into()};
+        #[cfg(test)]
+        if let Some(hook) = OBSERVE_SUM_GAP.with(|h| h.borrow_mut().take()) {
+            hook();
+        }
         let tx = database(Transaction::new_unchecked(
             &self.connection,
             TransactionBehavior::Immediate,
         ))?;
         self.fence(&tx)?;
-        let old: Option<Vec<u8>> = database(
-            tx.query_row(
-                "SELECT value FROM observations WHERE round=?1",
-                [context.id()?.as_slice()],
-                |r| r.get(0),
-            )
-            .optional(),
+        // Re-check inside the transaction: an abort between the read above and here
+        // must not be followed by new exposure rows.
+        let (phase, stored): (String, Option<Vec<u8>>) = database(tx.query_row(
+            "SELECT phase,permit FROM rounds WHERE id=?1",
+            [context.id()?.as_slice()],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        ))?;
+        ensure(
+            (phase == "observing" || phase == "released") && stored == Some(encoded(permit)?),
+            "unreserved-or-aborted-observation",
         )?;
-        let changed = old
-            .map(|o| parse::<Observation>(&o).map(|o| o.kind != observation.kind))
-            .transpose()?
-            .unwrap_or(false);
-        if changed {
-            database(tx.execute(
-                "UPDATE observations SET value=?1 WHERE round=?2",
-                params![encoded(&observation)?, context.id()?.as_slice()],
-            ))?;
+        let value = serde_json::json!({ "sum": sum });
+        let mut added = false;
+        for observer in CLEAN_SUM_OBSERVERS {
+            added |= record_observation(
+                &tx,
+                context.id()?,
+                permit.release_id,
+                observer,
+                "exposed-clean-sum",
+                &value,
+            )?;
+        }
+        if added {
             append_event(&tx, context.id()?, "clean-sum-observed", permit.release_id)?;
         }
         database(tx.commit())?;
@@ -1386,10 +1659,7 @@ impl Ledger {
             ],
         ))
         .map_err(|_| ContractError("parent-already-released"))?;
-        let publication = Publication {
-            certificate: certificate.clone(),
-            released: released.clone(),
-        };
+        let publication = Publication::of(released)?;
         database(c.execute(
             "INSERT INTO outbox VALUES (?1,'pending',?2)",
             params![released.release_id.as_slice(), encoded(&publication)?],
@@ -1458,11 +1728,17 @@ impl Ledger {
             Some(b) => parse(&b)?,
             None => ReleaseBinding::unregistered(context),
         };
-        let observation=Observation{observer:"coordinator".into(),kind:"exposed-clean-sum".into(),release_id:permit.release_id,details:"Clean aggregate visible, even if delivery or later user-facing operation fails; DP accounting unresolved.".into()};
-        database(tx.execute(
-            "UPDATE observations SET value=?1 WHERE round=?2",
-            params![encoded(&observation)?, result.context.as_slice()],
-        ))?;
+        let child = serde_json::json!({ "child": hex(&result.child.id()?) });
+        for observer in ["authority", "coordinator", "public"] {
+            record_observation(
+                &tx,
+                result.context,
+                permit.release_id,
+                observer,
+                "released-child-state",
+                &child,
+            )?;
+        }
         let certificate = Self::certify(
             &tx,
             &self.authority,
@@ -1470,7 +1746,7 @@ impl Ledger {
             context,
             &result,
             &binding,
-            &observation.kind,
+            "exposed-clean-sum",
         )?;
         Self::insert_release(&tx, context, &result, &certificate, shares)?;
         database(tx.execute(
@@ -1491,8 +1767,9 @@ impl Ledger {
         Ok(result)
     }
     /// Parent-range option A (OS-27, #215): a child outside the next round's parent range
-    /// is never released. The reserved round is aborted; its observation row (the clean
-    /// sum was reconstructed) is kept, and the head does not move.
+    /// is never released. The reserved round is aborted; its observation rows (the clean
+    /// sum was reconstructed) are kept, and the head does not move. The reason depends on
+    /// the clean sum, so the public abort row is `abort-private-reason`.
     fn abort_out_of_range<T>(&mut self, context: &Context, attempt: Id) -> Result<T> {
         let id = context.id()?;
         let tx = database(Transaction::new_unchecked(
@@ -1500,12 +1777,47 @@ impl Ledger {
             TransactionBehavior::Immediate,
         ))?;
         self.fence(&tx)?;
-        let phase: String = database(tx.query_row(
-            "SELECT phase FROM rounds WHERE id=?1",
+        let (phase, permit): (String, Option<Vec<u8>>) = database(tx.query_row(
+            "SELECT phase,permit FROM rounds WHERE id=?1",
             [id.as_slice()],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         ))?;
         ensure(phase == "observing", "immutable-abort-decision")?;
+        Self::abort_in(
+            &tx,
+            id,
+            permit,
+            attempt,
+            "released-model-outside-parent-range",
+        )?;
+        database(tx.commit())?;
+        Err(ContractError("released-model-outside-parent-range"))
+    }
+    /// Move a round to `aborted` inside `tx`. After a reservation (a permit exists) the
+    /// public abort row is added; reservation and exposure rows are never removed.
+    fn abort_in(
+        tx: &Connection,
+        id: Id,
+        permit: Option<Vec<u8>>,
+        attempt: Id,
+        reason: &str,
+    ) -> Result<()> {
+        if let Some(permit) = permit {
+            let permit: Permit = parse(&permit)?;
+            let kind = if PUBLIC_ABORT_REASONS.contains(&reason) {
+                "abort-public-reason"
+            } else {
+                "abort-private-reason"
+            };
+            record_observation(
+                tx,
+                id,
+                permit.release_id,
+                "public",
+                kind,
+                &serde_json::json!({ "reason": reason }),
+            )?;
+        }
         database(tx.execute(
             "UPDATE rounds SET phase='aborted' WHERE id=?1",
             [id.as_slice()],
@@ -1514,9 +1826,8 @@ impl Ledger {
             "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'aborted')",
             params![id.as_slice(), attempt.as_slice()],
         ))?;
-        append_event(&tx, id, "round-aborted", attempt)?;
-        database(tx.commit())?;
-        Err(ContractError("released-model-outside-parent-range"))
+        append_event(tx, id, "round-aborted", attempt)?;
+        Ok(())
     }
     /// Mark one outbox entry published (idempotent). Called after the worker wrote it.
     pub fn mark_published(&mut self, release_id: Id) -> Result<bool> {
@@ -1543,30 +1854,105 @@ impl Ledger {
         database(tx.commit())?;
         Ok(changed)
     }
-    pub fn abort(&mut self, context: &Context, attempt: Id) -> Result<()> {
+    /// Abort a round that is not released. `reason` names why: one of
+    /// [`PUBLIC_ABORT_REASONS`] when it depends on public events only (for example
+    /// `operator-cancel`), otherwise a reason that may depend on the clean sum. After a
+    /// reservation the first abort adds one public abort row (OS-06); a repeated abort
+    /// adds an attempt row only.
+    pub fn abort(&mut self, context: &Context, attempt: Id, reason: &str) -> Result<()> {
         let id = context.id()?;
         let tx = database(Transaction::new_unchecked(
             &self.connection,
             TransactionBehavior::Immediate,
         ))?;
         self.fence(&tx)?;
-        let phase: String = database(tx.query_row(
-            "SELECT phase FROM rounds WHERE id=?1",
+        let (phase, permit): (String, Option<Vec<u8>>) = database(tx.query_row(
+            "SELECT phase,permit FROM rounds WHERE id=?1",
             [id.as_slice()],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         ))?;
         ensure(phase != "released", "immutable-release-decision")?;
-        database(tx.execute(
-            "UPDATE rounds SET phase='aborted' WHERE id=?1",
-            [id.as_slice()],
-        ))?;
-        database(tx.execute(
-            "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'aborted')",
-            params![id.as_slice(), attempt.as_slice()],
-        ))?;
-        if phase != "aborted" {
-            append_event(&tx, id, "round-aborted", attempt)?;
+        if phase == "aborted" {
+            database(tx.execute(
+                "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'aborted')",
+                params![id.as_slice(), attempt.as_slice()],
+            ))?;
+        } else {
+            Self::abort_in(&tx, id, permit, attempt, reason)?;
         }
+        database(tx.commit())
+    }
+    /// Store the accountant root for one round after the observer accountants replayed
+    /// its first `replayed` rows in ordinal order (OS-06 accountant bridge), and mark
+    /// exactly those rows `accounted`. Rows committed after the bridge read them stay
+    /// `recorded`, so a later replay that covers them is still accepted. Idempotent for
+    /// the same root over the same rows. A different root is accepted only when the
+    /// replay covers more rows than are already accounted; otherwise it is refused with
+    /// `accountant-root-conflict`. A replay claiming more rows than the round holds is
+    /// refused with `accountant-replay-rows`. Refused with `release-identity-conflict`
+    /// when rows of rounds on the same parent carry more than one release ID. The
+    /// receipt and the release certificate do not carry the root (S01 handoff).
+    pub fn mark_accounted(&mut self, context: Id, root: Id, replayed: u64) -> Result<()> {
+        let tx = database(Transaction::new_unchecked(
+            &self.connection,
+            TransactionBehavior::Immediate,
+        ))?;
+        self.fence(&tx)?;
+        let encoded_context: Option<Vec<u8>> = database(
+            tx.query_row(
+                "SELECT context FROM rounds WHERE id=?1",
+                [context.as_slice()],
+                |r| r.get(0),
+            )
+            .optional(),
+        )?;
+        let parent = parse::<Context>(&encoded_context.ok_or(ContractError("unknown-round"))?)?
+            .parent
+            .id()?;
+        let (rows, accounted): (u64, u64) = database(tx.query_row(
+            "SELECT count(*), COALESCE(SUM(status='accounted'),0) FROM observations WHERE round=?1",
+            [context.as_slice()],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        ))?;
+        ensure(rows > 0 && replayed > 0, "missing-observation")?;
+        ensure(replayed <= rows, "accountant-replay-rows")?;
+        // Rule 2 (bridge side): every row of every round on this parent names one release.
+        let mut query = database(tx.prepare(
+            "SELECT r.context, o.release FROM observations o JOIN rounds r ON o.round=r.id",
+        ))?;
+        let all: Vec<(Vec<u8>, Vec<u8>)> = database(
+            query
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+                .and_then(|rows| rows.collect()),
+        )?;
+        drop(query);
+        let mut releases = std::collections::BTreeSet::new();
+        for (c, release) in all {
+            if parse::<Context>(&c)?.parent.id()? == parent {
+                releases.insert(release);
+            }
+        }
+        ensure(releases.len() == 1, "release-identity-conflict")?;
+        let old: Option<Vec<u8>> = database(tx.query_row(
+            "SELECT accountant_root FROM rounds WHERE id=?1",
+            [context.as_slice()],
+            |r| r.get(0),
+        ))?;
+        // Accounted rows are always an ordinal prefix, so `accounted` rows are the rows
+        // the stored root covers.
+        ensure(
+            replayed > accounted || (replayed == accounted && old.as_deref() == Some(&root[..])),
+            "accountant-root-conflict",
+        )?;
+        database(tx.execute(
+            "UPDATE rounds SET accountant_root=?1 WHERE id=?2",
+            params![root.as_slice(), context.as_slice()],
+        ))?;
+        database(tx.execute(
+            "UPDATE observations SET status='accounted' WHERE rowid IN \
+             (SELECT rowid FROM observations WHERE round=?1 ORDER BY ordinal,rowid LIMIT ?2)",
+            params![context.as_slice(), replayed],
+        ))?;
         database(tx.commit())
     }
     /// Hand the authority role to `new` (OS-17). Both keys sign the record; the ledger
@@ -1624,24 +2010,20 @@ impl Ledger {
         self.authority = new.clone();
         Ok(record)
     }
-    pub fn observation(&self, context: &Context) -> Result<Option<Observation>> {
-        let row: Option<Vec<u8>> = database(
-            self.connection
-                .query_row(
-                    "SELECT value FROM observations WHERE round=?1",
-                    [context.id()?.as_slice()],
-                    |r| r.get(0),
-                )
-                .optional(),
-        )?;
-        row.map(|b| parse(&b)).transpose()
-    }
     pub fn release_count(&self) -> Result<u32> {
         self.released_count()
     }
     pub fn recovered(&self, context: &Context) -> Result<Option<Released>> {
         Ok(self.round(context.id()?)?.and_then(|r| r.result))
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test hook run once by [`Ledger::observe_sum`] between its first phase read and
+    /// its write transaction, so a test can commit a concurrent abort in that gap.
+    pub(crate) static OBSERVE_SUM_GAP: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 /// Decode a reconstructed offset aggregate into (weighted sum, denominator, model).
