@@ -1,8 +1,9 @@
 //! Release worker (OS-12 (#200)): drive one reserved round to a committed release and
-//! publish the outbox. Fault points K1–K6 (`fault-injection` feature, `FZKML_FAULT`):
+//! publish the outbox. Fault points K0–K6 (`fault-injection` feature, `FZKML_FAULT`):
 //!
 //! | point | where the process exits |
 //! |-------|-------------------------|
+//! | K0 | inside the disclosure reservation, immediately before commit |
 //! | K1 | after the disclosure reservation commits, before shares are requested |
 //! | K2 | after the verified clean sum is observed, before the finish transaction |
 //! | K3 | inside the finish transaction, before commit (in `fzkml-core`) |
@@ -243,9 +244,10 @@ mod tests {
             after.releases,
             "{point} releases"
         );
-        let outbox = view.outbox().unwrap().first().map(|o| o.state.clone());
+        let outbox = view.outbox().unwrap();
+        assert_eq!(outbox.len(), after.releases, "{point} outbox count");
         assert_eq!(
-            outbox.as_deref().unwrap_or("none"),
+            outbox.first().map_or("none", |entry| entry.state.as_str()),
             after.outbox,
             "{point} outbox"
         );
@@ -261,13 +263,34 @@ mod tests {
         );
         let rows = view.observations(context_id).unwrap();
         assert_eq!(rows.len(), after.rows, "{point} rows");
+        let reserved = after.rows > 0;
+        assert_eq!(
+            round.permit.as_ref().map(|permit| permit.release_id),
+            reserved.then_some(release_id),
+            "{point} permit"
+        );
+        let db = rusqlite::Connection::open_with_flags(
+            kit.ledger_path(),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let slots: i64 = db
+            .query_row(
+                "SELECT count(*) FROM disclosure_slots WHERE round=?1",
+                [context_id.as_slice()],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(slots, i64::from(reserved), "{point} disclosure slot");
+        drop(db);
         let observers: std::collections::BTreeSet<_> =
             rows.iter().map(|o| o.observer.as_str()).collect();
-        assert_eq!(
-            observers,
-            fzkml_core::aggregation::OBSERVERS.into_iter().collect(),
-            "{point} every declared observer has a row after the crash"
-        );
+        let expected_observers = if reserved {
+            fzkml_core::aggregation::OBSERVERS.into_iter().collect()
+        } else {
+            std::collections::BTreeSet::new()
+        };
+        assert_eq!(observers, expected_observers, "{point} observer scope");
         assert!(rows.iter().all(|o| o.release_id == release_id));
         let expected_head = if after.releases == 1 {
             round.result.clone().unwrap().child
@@ -327,6 +350,10 @@ mod tests {
             .into_iter()
             .map(|e| e.kind)
             .collect();
+        assert_eq!(
+            kinds.iter().filter(|k| *k == "disclosure-reserved").count(),
+            1
+        );
         assert_eq!(kinds.iter().filter(|k| *k == "round-released").count(), 1);
         assert_eq!(
             kinds.iter().filter(|k| *k == "release-published").count(),
@@ -339,6 +366,20 @@ mod tests {
         );
     }
 
+    #[test]
+    fn restart_k0_inside_reserve_before_commit() {
+        restart(
+            "K0",
+            After {
+                phase: "frozen",
+                releases: 0,
+                outbox: "none",
+                file: false,
+                observation: "none",
+                rows: 0,
+            },
+        );
+    }
     #[test]
     fn restart_k1_after_reservation() {
         restart(

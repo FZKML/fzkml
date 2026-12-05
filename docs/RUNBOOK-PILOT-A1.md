@@ -150,6 +150,7 @@ finds depends on where it stopped:
 
 | Stopped at | Ledger after restart | Operator action |
 |---|---|---|
+| K0, inside reservation before commit | `frozen`, no permit, disclosure slot, observation or publication | resume the frozen round against the same accepted root; the interrupted reservation rolled back |
 | K1, after the disclosure reservation | `observing`, class `possibly-exposed-clean-sum` | let the coordinator retry finish (idempotent) |
 | K2, after the clean sum was observed | `observing`, class `exposed-clean-sum` | same |
 | K3, inside the finish transaction | `observing`, no release row | same; nothing half-written |

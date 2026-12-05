@@ -1511,6 +1511,7 @@ impl Ledger {
                 params![encoded(&permit)?, id.as_slice()],
             ))?;
             append_event(&tx, id, "disclosure-reserved", permit.release_id)?;
+            fault_point("K0");
         }
         database(tx.commit())?;
         Ok(permit)
