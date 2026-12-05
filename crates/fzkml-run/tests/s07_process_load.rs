@@ -16,6 +16,7 @@ struct Case {
     slow_ms: u64,
     unavailable: bool,
     restart: bool,
+    cache_probe: Option<bool>,
 }
 
 struct Scratch(PathBuf);
@@ -76,6 +77,24 @@ fn probe(case: Case, verifier: &Path) -> Value {
     cluster.start_roles(recipients, fault).unwrap();
     let role_startup_us = elapsed_us(t);
     let client_start = Instant::now();
+    let interrupted_client_us = case.cache_probe.map(|retain| {
+        let t = Instant::now();
+        cluster
+            .spawn("client-1#c0", &["--index", "1"], &[("FZKML_FAULT", "C0")])
+            .unwrap();
+        let (exit, _) = cluster.wait("client-1#c0", LIMIT).unwrap();
+        assert_eq!(exit, Some(86));
+        if !retain {
+            // This deliberately removes the cached input from the retry's view
+            // inside the scratch fixture, before any contribution was sent.
+            std::fs::rename(
+                cluster.sockets.join("client-retry/client-1"),
+                scratch.0.join("withheld-fixture-cache"),
+            )
+            .unwrap();
+        }
+        elapsed_us(t)
+    });
     let mut launches = Vec::new();
     for index in 1..=3 {
         if index == 3 && case.slow_ms != 0 {
@@ -178,10 +197,25 @@ fn probe(case: Case, verifier: &Path) -> Value {
         result.status.code()
     };
     let (metrics, interrupted_metrics) = process_metrics(&cluster.sockets.join("metrics"));
+    let client_1_proof_calls = case.cache_probe.map(|retain| {
+        let logs = std::fs::read_to_string(cluster.sockets.join("logs/client-1.log")).unwrap();
+        let count = logs
+            .lines()
+            .filter(|line| {
+                serde_json::from_str::<Value>(line)
+                    .is_ok_and(|event| event["event"] == "phase-prove")
+            })
+            .count();
+        assert_eq!(count, if retain { 1 } else { 2 });
+        count
+    });
     json!({
         "case": case.name, "status": status["phase"], "disclosure": status["disclosure_class"],
         "configured_slow_client_ms": case.slow_ms, "client_spawn_offsets_us": launches,
-        "client_exit_codes": client_exits, "client_processes": 3,
+        "client_exit_codes": client_exits,
+        "client_processes": 3 + usize::from(case.cache_probe.is_some()),
+        "retained_cache": case.cache_probe,
+        "interrupted_client_us": interrupted_client_us, "client_1_proof_calls": client_1_proof_calls,
         "recipient_processes": recipients.len(), "physical_hosts": 1, "virtual_clients": 0,
         "setup_and_register_us": setup_and_register_us, "role_startup_us": role_startup_us,
         "client_completion_us": client_completion_us, "finish_or_abort_us": finish_or_abort_us,
@@ -204,26 +238,55 @@ fn bounded_process_cases() {
             slow_ms: 0,
             unavailable: false,
             restart: false,
+            cache_probe: None,
         },
         Case {
             name: "delayed-client",
             slow_ms: 200,
             unavailable: false,
             restart: false,
+            cache_probe: None,
         },
         Case {
             name: "unavailable-recipient",
             slow_ms: 0,
             unavailable: true,
             restart: false,
+            cache_probe: None,
         },
         Case {
             name: "k4-restart",
             slow_ms: 0,
             unavailable: false,
             restart: true,
+            cache_probe: None,
         },
     ] {
         println!("S07_PROCESS {}", probe(case, &verifier));
+    }
+}
+
+/// Compare the measured proof-generation hotspot at whole-run scope.
+#[test]
+#[ignore = "local diagnostic; comparing matched synthetic pre-send recoveries"]
+fn pre_send_cache_comparison() {
+    let verifier = PathBuf::from(std::env::var_os("S07_VERIFY_BIN").expect("set S07_VERIFY_BIN"));
+    for (pair, arms) in [[true, false], [false, true]].into_iter().enumerate() {
+        for retain in arms {
+            let case = Case {
+                name: if retain {
+                    "c0-cache-retained"
+                } else {
+                    "c0-cache-withheld"
+                },
+                slow_ms: 0,
+                unavailable: false,
+                restart: false,
+                cache_probe: Some(retain),
+            };
+            let mut result = probe(case, &verifier);
+            result["pair"] = json!(pair + 1);
+            println!("S07_CACHE {result}");
+        }
     }
 }
