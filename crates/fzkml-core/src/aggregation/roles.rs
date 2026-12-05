@@ -305,7 +305,7 @@ pub struct AggregateShare {
     pub signature: Vec<u8>,
 }
 impl AggregateShare {
-    fn body(&self) -> Result<Id> {
+    pub(super) fn body(&self) -> Result<Id> {
         hash(
             "aggregate-share-v1",
             &(
