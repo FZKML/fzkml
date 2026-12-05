@@ -332,7 +332,7 @@ pub fn explain(code: &str) -> &'static str {
         "entity-contribution-quota" => "This entity already contributed in this round.",
         "role-key-reuse" => "The client key equals a recipient, issuer or authority key.",
         "role-unavailable" => {
-            "A role process did not answer on its socket; check that it runs (runbook: role stopped)."
+            "A role process did not answer on its socket; check that it runs (runbook: recipient stopped, authority stopped). With the authority stopped, read status with --ledger."
         }
         "stale-ledger" => {
             "The ledger is older than the signed checkpoint; restore a newer backup (runbook: ledger restore refused)."
@@ -345,6 +345,12 @@ pub fn explain(code: &str) -> &'static str {
         }
         "unknown-role-key" => "The signing key is not the manifest's key for this role.",
         "unauthorized-operator" => "The operator key is not listed in the run manifest.",
+        "socket-directory" => {
+            "The sockets directory must exist as a real directory with mode 0700; create it with `install -d -m 0700 run`."
+        }
+        "private-file-permissions" => {
+            "A role key file is readable by group or others; it must be mode 0600 (chmod 600)."
+        }
         "parent-already-released" => {
             "Another run already released from this parent; this run cannot release."
         }
@@ -863,6 +869,90 @@ mod tests {
         assert!(ledger.runs().unwrap().is_empty());
     }
 
+    /// Every literal code the run crate can return (`ContractError("…")` or the last
+    /// argument of `ensure(…, "…")`, outside test modules) is in the registry or the
+    /// request file, so an operator can always look a refusal up.
+    #[test]
+    fn every_code_emitted_by_run_source_is_registered_or_requested() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut known = std::collections::BTreeSet::new();
+        for file in [
+            "specs/rejection-codes-v1.json",
+            "specs/run/rejection-codes-request-v1.json",
+        ] {
+            let doc: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(root.join(file)).unwrap()).unwrap();
+            for entry in doc["codes"].as_array().unwrap() {
+                known.insert(entry["code"].as_str().unwrap().to_string());
+            }
+        }
+        let is_code = |c: &str| {
+            !c.is_empty()
+                && c.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        };
+        let mut emitted = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(root.join("crates/fzkml-run/src")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") || path.ends_with("testkit.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            let text = text.split("#[cfg(test)]").next().unwrap();
+            for part in text.split("ContractError(\"").skip(1) {
+                let code = part.split('"').next().unwrap();
+                if is_code(code) {
+                    emitted.insert(code.to_string());
+                }
+            }
+            // `ensure(cond, "code")`: the last argument, found by matching brackets and
+            // skipping string contents, when it is a string literal.
+            for part in text.split("ensure(").skip(1) {
+                let (mut depth, mut in_string, mut last_arg) = (0i32, false, String::new());
+                let mut current = String::new();
+                for ch in part.chars() {
+                    if in_string {
+                        current.push(ch);
+                        in_string = ch != '"';
+                        continue;
+                    }
+                    match ch {
+                        '"' => {
+                            in_string = true;
+                            current.push(ch);
+                        }
+                        '(' | '[' | '{' => {
+                            depth += 1;
+                            current.push(ch);
+                        }
+                        ')' | ']' | '}' if depth == 0 => {
+                            last_arg = current.clone();
+                            break;
+                        }
+                        ')' | ']' | '}' => {
+                            depth -= 1;
+                            current.push(ch);
+                        }
+                        ',' if depth == 0 => current.clear(),
+                        _ => current.push(ch),
+                    }
+                }
+                let arg = last_arg.trim();
+                if let Some(code) = arg.strip_prefix('"').and_then(|a| a.strip_suffix('"')) {
+                    if is_code(code) {
+                        emitted.insert(code.to_string());
+                    }
+                }
+            }
+        }
+        assert!(emitted.len() > 50, "scan found too few codes: {emitted:?}");
+        let missing: Vec<_> = emitted.iter().filter(|c| !known.contains(*c)).collect();
+        assert!(
+            missing.is_empty(),
+            "codes emitted by fzkml-run but neither registered nor requested: {missing:?}"
+        );
+    }
+
     #[test]
     fn every_code_in_run_schema_is_in_rejection_registry() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -977,5 +1067,79 @@ mod tests {
             "observing"
         );
         assert!(ledger.releases().unwrap().is_empty());
+    }
+
+    /// S2-G2 (a): cancelling a reserved round does not erase the exposure record; the
+    /// class is still reported after the writer is reopened.
+    #[test]
+    fn cancel_after_reservation_keeps_disclosure_class() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let _ = kit.reserved(&mut ledger);
+        let reserved = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        assert_eq!(
+            (reserved.phase.as_str(), reserved.disclosure_class.as_str()),
+            ("observing", "possibly-exposed-clean-sum")
+        );
+        let cancelled = cancel(&mut ledger, &operator(&kit, "cancel")).unwrap();
+        assert_eq!(cancelled.phase, "aborted");
+        assert_eq!(cancelled.disclosure_class, "possibly-exposed-clean-sum");
+        assert_eq!((cancelled.terminal, cancelled.retry_safe), (true, false));
+        assert_eq!(
+            (&cancelled.release, cancelled.outbox.as_str()),
+            (&None, "none")
+        );
+        drop(ledger);
+        let ledger = kit.writer();
+        assert_eq!(
+            status(&ledger, &operator(&kit, "status"), None).unwrap(),
+            cancelled
+        );
+        drop(ledger);
+        let view = LedgerView::open(&kit.ledger_path()).unwrap();
+        assert_eq!(
+            status(&view, &operator(&kit, "status"), None)
+                .unwrap()
+                .disclosure_class,
+            "possibly-exposed-clean-sum"
+        );
+    }
+
+    /// S4-G2: a fenced writer's submit fails with `stale-writer-fenced` and records
+    /// nothing, also when the submission itself would have been rejected; the current
+    /// writer reports both submissions as pending.
+    #[test]
+    fn fenced_writer_submit_not_recorded_as_rejection() {
+        let mut kit = Kit::new();
+        let mut fenced = kit.writer();
+        start(&mut fenced, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let mut current = kit.writer();
+        let head = current.event_head().unwrap();
+        assert_eq!(
+            kit.submit(&mut fenced, 0).err(),
+            Some(ContractError("stale-writer-fenced"))
+        );
+        let expired = kit.enrollment(1, 0, 10);
+        assert_eq!(
+            kit.submit_with(&mut fenced, 1, &expired).err(),
+            Some(ContractError("stale-writer-fenced"))
+        );
+        assert_eq!(current.event_head().unwrap(), head);
+        let view = status(&current, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = view
+            .submissions
+            .iter()
+            .map(|s| (s.state.as_str(), s.code.as_deref()))
+            .collect();
+        assert_eq!(
+            states,
+            [("pending", None), ("pending", None), ("pending", None)]
+        );
+        // The current writer still admits.
+        kit.submit(&mut current, 2).unwrap();
+        let view = status(&current, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = view.submissions.iter().map(|s| s.state.as_str()).collect();
+        assert_eq!(states, ["pending", "pending", "accepted"]);
     }
 }

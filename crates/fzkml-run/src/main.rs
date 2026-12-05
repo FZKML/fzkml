@@ -296,12 +296,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "restore" => {
             let s = setup()?;
             let checkpoint = ops::Checkpoint::load(&a.path("checkpoint")?)?;
-            let authority = s.key("authority")?.verifying_key().to_bytes();
-            print_json(&ops::restore(
+            print_json(&ops::restore_fencing(
                 &a.path("backup")?,
                 &a.path("ledger")?,
                 &checkpoint,
-                authority,
+                &s.key("authority")?,
+                s.manifest()?.context.issuer,
+                &s.genesis()?,
             )?)?;
         }
         "export-receipt" => {

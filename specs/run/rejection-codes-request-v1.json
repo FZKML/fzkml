@@ -262,6 +262,82 @@
     {
       "code": "unregistered-model",
       "meaning": "The run manifest names a model ID, version, optimizer or initialization digest that is not a row of specs/models/model-registry-v1.json (OS-33, #220)."
+    },
+    {
+      "code": "setup-read",
+      "meaning": "An operator setup file or directory (manifest, keys, credentials, enrollments, genesis, logs) cannot be read."
+    },
+    {
+      "code": "setup-write",
+      "meaning": "An operator setup, demo or receipt output file or directory cannot be written."
+    },
+    {
+      "code": "checkpoint-read",
+      "meaning": "The checkpoint file cannot be read (OS-15)."
+    },
+    {
+      "code": "checkpoint-encoding",
+      "meaning": "The checkpoint file is not a valid checkpoint document, or cannot be encoded (OS-15)."
+    },
+    {
+      "code": "restore-write",
+      "meaning": "Restore could not move the current ledger aside or put the backup in place (OS-15)."
+    },
+    {
+      "code": "log-read",
+      "meaning": "A role log file cannot be read by check-logs (OS-15)."
+    },
+    {
+      "code": "private-file-create",
+      "meaning": "A 0600 private file (role key, proving material) cannot be created because it exists or the path is not writable."
+    },
+    {
+      "code": "private-file-write",
+      "meaning": "Writing or syncing a 0600 private file failed."
+    },
+    {
+      "code": "private-file-metadata",
+      "meaning": "The metadata of a private file cannot be read."
+    },
+    {
+      "code": "private-file-path",
+      "meaning": "A private file is not a regular file, is a symlink or has more than one link."
+    },
+    {
+      "code": "private-file-permissions",
+      "meaning": "A private file (role key) is readable or writable by group or others; it must be mode 0600."
+    },
+    {
+      "code": "private-file-size",
+      "meaning": "A private file exceeds the size limit (4 MiB)."
+    },
+    {
+      "code": "private-file-read",
+      "meaning": "A private file cannot be read."
+    },
+    {
+      "code": "key-file-mismatch",
+      "meaning": "A role key file's secret does not match its recorded public key or key ID (OS-17)."
+    },
+    {
+      "code": "enrollment-validity",
+      "meaning": "An enrollment's validity window overflows (not_before plus validity seconds)."
+    },
+    {
+      "code": "publication-write",
+      "meaning": "The outbox worker could not write the publication file or its directory (OS-12)."
+    },
+    {
+      "code": "client-index",
+      "meaning": "A client index outside 1..3 was given."
+    },
+    {
+      "code": "socket-directory",
+      "meaning": "The sockets directory is missing, not a real directory, or not mode 0700 (create it with install -d -m 0700)."
+    },
+    {
+      "code": "socket-bind",
+      "meaning": "A role could not bind its Unix socket in the sockets directory."
     }
   ]
 }
