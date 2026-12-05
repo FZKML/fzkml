@@ -276,7 +276,7 @@ impl DurableRecipient {
     /// Forget a context in a store no process holds open, without the recipient keys or
     /// a replay. The file checks of `open` apply; a missing file is refused, not created,
     /// and a store a live recipient holds is refused with `recipient-store-in-use`.
-    pub fn forget_stored(path: &Path, context: Id) -> Result<usize> {
+    pub fn forget_stored(path: &Path, context: &Context) -> Result<usize> {
         check_file(path)?;
         let mut connection = database(Connection::open_with_flags(
             path,
@@ -292,13 +292,21 @@ impl DurableRecipient {
                 })
                 .optional(),
         )?;
-        ensure(bound.is_some(), "recipient-store-operation")?;
+        let bound = bound.ok_or(ContractError("recipient-store-operation"))?;
+        ensure(bound.len() == 65, "recipient-store-key")?;
+        let index = usize::from(bound[32]);
+        ensure((1..=3).contains(&index), "recipient-store-key")?;
+        ensure(
+            bound[..32] == context.recipients[index - 1]
+                && bound[33..] == context.recipient_encryption_keys[index - 1],
+            "recipient-store-key",
+        )?;
         database(connection.execute_batch(PRAGMAS))?;
         database(
             connection
                 .execute_batch("CREATE TABLE IF NOT EXISTS forgotten (context BLOB PRIMARY KEY);"),
         )?;
-        erase(&mut connection, context)
+        erase(&mut connection, context.id()?)
     }
     pub fn stored(&self, context: Id) -> Result<usize> {
         database(self.connection.query_row(
@@ -550,7 +558,10 @@ mod tests {
         assert!(!sealed.iter().any(|s| on_disk(&closed, s)));
         assert_eq!(r.recipient().stored(id).unwrap(), 0);
         // Offline forget of the closed store: idempotent, still nothing on disk.
-        assert_eq!(DurableRecipient::forget_stored(&r.store, id).unwrap(), 0);
+        assert_eq!(
+            DurableRecipient::forget_stored(&r.store, &r.f.context).unwrap(),
+            0
+        );
         assert!(!sealed.iter().any(|s| on_disk(&store_files(&r.store), s)));
     }
 
@@ -558,16 +569,18 @@ mod tests {
     fn store_held_open_refuses_offline_forget() {
         let r = Round::new();
         let held = r.recipient();
-        let id = r.f.context.id().unwrap();
         assert_eq!(
-            DurableRecipient::forget_stored(&r.store, id).err(),
+            DurableRecipient::forget_stored(&r.store, &r.f.context).err(),
             Some(ContractError("recipient-store-in-use"))
         );
         drop(held);
-        assert_eq!(DurableRecipient::forget_stored(&r.store, id).unwrap(), 0);
+        assert_eq!(
+            DurableRecipient::forget_stored(&r.store, &r.f.context).unwrap(),
+            0
+        );
         let missing = r.directory.0.join("absent.sqlite");
         assert_eq!(
-            DurableRecipient::forget_stored(&missing, id).err(),
+            DurableRecipient::forget_stored(&missing, &r.f.context).err(),
             Some(ContractError("recipient-store-metadata"))
         );
         assert!(!missing.exists());
@@ -576,7 +589,6 @@ mod tests {
     #[test]
     fn offline_forget_leaves_a_file_that_is_not_a_store_unchanged() {
         let r = Round::new();
-        let id = r.f.context.id().unwrap();
         let private = |name: &str| {
             let path = r.directory.0.join(name);
             std::fs::File::create(&path).unwrap();
@@ -599,7 +611,7 @@ mod tests {
         for path in [&empty, &other] {
             let before = std::fs::read(path).unwrap();
             assert_eq!(
-                DurableRecipient::forget_stored(path, id).err(),
+                DurableRecipient::forget_stored(path, &r.f.context).err(),
                 Some(ContractError("recipient-store-operation"))
             );
             assert_eq!(std::fs::read(path).unwrap(), before, "{path:?} changed");

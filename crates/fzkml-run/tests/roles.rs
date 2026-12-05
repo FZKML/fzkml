@@ -661,7 +661,55 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
     std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
     let (code, _) = c.wait("coordinator", LIMIT).unwrap();
     assert_eq!(code, Some(0), "{}", log(&c, "coordinator"));
-    assert_eq!(c.operator("status").unwrap()["phase"], "released");
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["version"], "fzkml-run-status-v2");
+    assert_eq!(status["phase"], "released");
+    let result = status["release"].as_object().unwrap();
+    assert_eq!(
+        result.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["model", "release_id"]
+    );
+    let manifest = c.setup.manifest().unwrap();
+    let round = manifest.context.id().unwrap();
+    let ledger = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v3");
+    let original = ledger.observations(round).unwrap();
+    let release = ledger.release_for(round).unwrap().unwrap();
+    assert_eq!(original.len(), 14);
+    assert!(
+        original
+            .iter()
+            .all(|row| row.release_id == release.release_id && row.status == "recorded")
+    );
+    assert_eq!(
+        original
+            .iter()
+            .filter(|row| row.kind == "exposed-clean-sum")
+            .count(),
+        2
+    );
+    assert_eq!(result["release_id"], hex(&release.release_id));
+    let path = fzkml_run::commit::publication_path(&c.publish, release.release_id);
+    let publication: fzkml_core::aggregation::Publication =
+        serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert_eq!(publication.version, "fzkml-release-publication-v2");
+    assert_eq!(publication.release_id, hex(&release.release_id));
+    let wrong = root.0.join("foreign.sqlite");
+    drop(
+        fzkml_core::aggregation::DurableRecipient::open(
+            &wrong,
+            1,
+            SigningKey::generate(&mut rand::rngs::OsRng),
+            fzkml_core::aggregation::RecipientEncryptionKey::generate(),
+            &c.setup.parameters().unwrap(),
+        )
+        .unwrap(),
+    );
+    let before = store_bytes(&wrong);
+    let (code, out) = forget(&c, &wrong, &[]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(out["code"], "recipient-store-key");
+    assert!(before == store_bytes(&wrong), "foreign store was changed");
     // A live recipient holds its store: refused.
     let (code, out) = forget(&c, &store, &[]);
     assert_eq!(code, Some(3), "{out}");
@@ -705,6 +753,17 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
     assert_eq!(
         (out["removed"].as_u64(), &out["phase"]),
         (Some(removed), &serde_json::json!("released"))
+    );
+    let (code, output) = forget(&c, &store, &[]);
+    assert_eq!(code, Some(0));
+    assert_eq!(output["removed"], 0);
+    assert!(
+        ledger.observations(round).unwrap() == original,
+        "forget changed observer history"
+    );
+    assert_eq!(
+        ledger.release_for(round).unwrap().unwrap().release_id,
+        release.release_id
     );
     let after = store_bytes(&store);
     assert!(

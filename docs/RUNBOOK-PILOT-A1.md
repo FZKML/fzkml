@@ -205,14 +205,17 @@ The ledger is opened read-only; the round is the setup's context (or `--round HE
 a context id). It prints `{"round", "phase", "removed"}`. Refusals: the round is not
 `released` or `aborted` (`recipient-forget-not-terminal`), the ledger has no such round
 (`recipient-forget-unknown-round`), a recipient process holds the store
-(`recipient-store-in-use`). The rows are deleted with `secure_delete` on, then
+(`recipient-store-in-use`), or the file belongs to a different set of recipient
+keys (`recipient-store-key`). A non-recipient database is refused before changing
+its journal mode. The rows are deleted with `secure_delete` on, then
 `VACUUM` and a TRUNCATE WAL checkpoint leave no deleted byte in the store, `-wal` or
 `-shm` file; rerunning on a forgotten round is safe and purges again (also after a
 crash between the delete and the purge, fault point `F1`). The store keeps the round's
 context id as a tombstone: a restarted recipient refuses later packets and share
 requests for it (`recipient-context-forgotten`). The ledger, its exposure rows and
 the receipt are not touched. Copies made elsewhere (file backups, freed filesystem
-blocks, swap) are not reached.
+blocks, swap) are not reached. This command is operator-triggered. Automatic
+expiry and retention periods require a separate DEC-9 decision.
 
 ## 8. Backup, checkpoint, restore
 

@@ -176,15 +176,15 @@ pub struct ForgetReport {
 /// touched. The store is purged of the deleted bytes (`DurableRecipient::forget_stored`);
 /// a store a live recipient holds is refused. Rerunning on a forgotten round is safe.
 pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<ForgetReport> {
-    let phase = LedgerView::open(ledger)?
+    let record = LedgerView::open(ledger)?
         .round(round)?
-        .ok_or(ContractError("recipient-forget-unknown-round"))?
-        .phase;
+        .ok_or(ContractError("recipient-forget-unknown-round"))?;
+    let phase = record.phase;
     ensure(
         phase == "released" || phase == "aborted",
         "recipient-forget-not-terminal",
     )?;
-    let removed = DurableRecipient::forget_stored(store, round)?;
+    let removed = DurableRecipient::forget_stored(store, &record.context)?;
     Ok(ForgetReport {
         round: hex(&round),
         phase,
