@@ -1,8 +1,8 @@
 {
   "schema": "fzkml-branch-inventory-v1",
-  "main_revision": "ffebb22ae0a69234b146324c8c61b5311553e716",
-  "recorded_on": "2026-12-04",
-  "recorded_from": "Re-pinned for #240 on 2026-12-04: codex/* heads from git ls-remote origin, PR number, base and state from the GitHub pulls API (state=all, head=FZKML:<branch>); branches deleted on origin keep their earlier pinned head, fetched by SHA, with remote=deleted. Issue numbers are carried over from the first recording (#209). First recorded against d0d970b9973b52236965438ec5127a79a7c5b46c.",
+  "main_revision": "301d56cbc97da6090a3755f90a954dce71c9e184",
+  "recorded_on": "2026-12-05",
+  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-05. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
   "branches": [
     {
       "branch": "codex/s02/exact-math-references",
@@ -33,7 +33,7 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S02 mathematics base: 138 absent and 13 differing paths not on main. Port through OS-09 (#197) by S02 in owned slices; #225 already ports the sensitivity reference."
+        "reason": "Five reference topics landed via #225 and the pinned pilot slice via #261. S02 should identify any residual reference paths that still require a main-target port under #197; retirement requires the maintainer disposition."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -172,8 +172,8 @@
         117
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "Four differing paths only (scripts/ci-evidence, specs/ci/evidence-gates-v1.md, src/fzkml_ci/evidence_gates.py, tests/test_ci_evidence_gates.py): the S02 lineage negatives. OS-09 (#197) slice by S02, S04 applies the scripts/validate and compliance/files.json lines."
+        "value": "maintainer-decides",
+        "reason": "The named #117 lineage landed through #143. Decide whether to port the remaining #118/#119 provenance and outcomes at 6c69b99 before retiring this branch."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1367,7 +1367,7 @@
     },
     {
       "branch": "codex/s03/m5-language-transfer",
-      "head_sha": "53fb5fc38e8ebeed273804160461c7d2535f3b75",
+      "head_sha": "cdef70605f1f0ffc2e2213694ea8dc406981e5f7",
       "remote": "present",
       "prs": [
         {
@@ -1470,7 +1470,7 @@
     },
     {
       "branch": "codex/s04/assurance-readiness",
-      "head_sha": "3b5f474bdc07978db3794b837bb114def8239a62",
+      "head_sha": "a728fd6eb9178753323a8c212ef34b6656a40f08",
       "remote": "present",
       "prs": [
         {
@@ -1827,6 +1827,69 @@
       "lands_by": null,
       "suggested_owner": null,
       "note": "Branch head moved after PR #73 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s01/accountant-receipt-attestation",
+      "head_sha": "a02f059f295eb605a7ab10b38e4170d3bbec1fbc",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 265,
+          "base": "claude/s03-s02-requests",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "Session 01",
+      "note": "Added from the current origin codex/* snapshot."
+    },
+    {
+      "branch": "codex/s01/ci22-import-inventory",
+      "head_sha": "1dd8dbec28f254d20cd70f711ef94630f0d9ab9d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 266,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "Session 01",
+      "note": "Added from the current origin codex/* snapshot."
+    },
+    {
+      "branch": "codex/s01/state-v2-rust-conformance",
+      "head_sha": "8a1ce05131584aa11a7efaa4aa900ce369d8a591",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 264,
+          "base": "claude/quirky-maxwell-ozkdap",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "Session 01",
+      "note": "Added from the current origin codex/* snapshot."
     }
   ]
 }
