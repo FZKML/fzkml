@@ -101,16 +101,50 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output
 PYTHONPATH=.:src uv run --locked python -m unittest tests.test_data_policy -v
 ```
 
+## Exercise on a real run (`--run`)
+
+`python/fzkml_math/run_data_policy.py` applies this policy to the files a multi-process
+run leaves (`scripts/demo-multiprocess OUT`), on a copy; the original is not modified.
+
+```bash
+PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --run OUT --verifier target/release/fzkml-verify --output report.json
+```
+
+```bash
+FZKML_RUN_DIR=OUT FZKML_VERIFY=target/release/fzkml-verify PYTHONPATH=.:src uv run --locked python -m unittest tests.test_data_policy_run -v
+```
+
+It inventories every ledger row, every recipient-store packet row and every file, deletes
+the packets of terminal rounds with the SQL of `DurableRecipient::forget`
+(`crates/fzkml-core/src/aggregation/recipient_store.rs`), logged and resumable, then
+re-verifies the receipt with `fzkml-verify receipt`. Result on a demo run from main
+`ffebb22` (one released round, K4 restart, durable recipients):
+
+| Check | Result |
+| --- | --- |
+| terminal-round packets deleted | 9 of 9 (3 per recipient store); no packet of a non-terminal round is touched (synthetic test) |
+| deleted share and blind scalars still on disk after the `forget()` SQL | **6 of 18** (WAL and freed pages); 0 after `secure_delete`, `VACUUM` and a WAL checkpoint |
+| retained artifacts (`receipt-evidence`, `observation-permanent`) | byte-identical before and after; every deletion request refused with `retained-artifact-deletion` |
+| `deleted_run_still_verifies_receipt` | `fzkml-verify receipt` exit 0, `"accepted":true` after the deletion |
+| files the inventory does not name | 54 (logs, metrics, publication, receipt, coordinator result, setup files and keys, checkpoint, backup); reported with a proposed class and `decision: open`, never deleted |
+
+So deleting rows is not deleting data: `forget()` (called by no `fzkml-run` command on
+main) leaves deleted share bytes in the store files until the freed pages are
+overwritten. Request to S03: `forget` sets `PRAGMA secure_delete=ON`, then runs `VACUUM`
+and `PRAGMA wal_checkpoint(TRUNCATE)` (or deletes the store file once no context
+remains), with a Rust test that searches the store files for a deleted frame's scalars.
+
 ## Open items
 
-* DEC-9: policy text, retention periods, data-rights owner (maintainer).
-* `deleted_run_still_verifies_receipt` needs `fzkml-verify receipt` (OS-13 #201). Until
-  then the exercise only checks that every retained artifact is byte-identical after
-  deletion, which is necessary but not sufficient for receipt re-verification.
-* The synthetic ledger mirrors the `durable.rs` tables with synthetic rows; the exercise
-  is not run against a ledger written by the Rust demo.
-* Recipient payloads are in memory unless the durable recipient store (OS-14, #202) is
-  enabled; the synthetic exercise uses files, not that store.
+* DEC-9: policy text, retention periods, data-rights owner (maintainer). The real-run
+  exercise reports both as unresolved and does not decide them.
+* The policy inventory names 20 artifacts; a real run has 54 further files (above). Only
+  a new policy version can classify them; the proposed classes are S02's and need the
+  maintainer's decision. A new version changes `consent_policy_digest`, which Context/State
+  v2 (OS-27 #215, PR #244) binds into the proved state, so S01 must be told first.
+* The synthetic exercise (`--output` without `--run`) still mirrors the `durable.rs`
+  tables with synthetic rows; the real-run exercise reads a ledger written by the Rust
+  demo.
 * Published exports and their tombstones are OS-24 (#212).
 
 ## Limitations
