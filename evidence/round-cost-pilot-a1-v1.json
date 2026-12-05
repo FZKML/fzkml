@@ -1,0 +1,869 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "command": "target/release/fzkml-run demo --out <work>/run-N --verifier target/release/fzkml-verify",
+      "demo_process": {
+        "peak_rss_bytes": 22663168,
+        "system_seconds": 0.187181,
+        "user_seconds": 12.807511,
+        "wall_seconds": 8.918431146000103
+      },
+      "exit_code": 0,
+      "harness_wall_seconds": 8.918447793000041,
+      "model": 9,
+      "processes": [
+        {
+          "peak_rss_bytes": 11698176,
+          "pid": 13801,
+          "role": "authority",
+          "socket_bytes": 36240,
+          "wall_seconds": 7.594043834
+        },
+        {
+          "peak_rss_bytes": 22384640,
+          "pid": 13810,
+          "role": "client-1",
+          "socket_bytes": 19244,
+          "wall_seconds": 1.906090455
+        },
+        {
+          "peak_rss_bytes": 22663168,
+          "pid": 13807,
+          "role": "client-2",
+          "socket_bytes": 2226,
+          "wall_seconds": 1.7048797420000001
+        },
+        {
+          "peak_rss_bytes": 22597632,
+          "pid": 13811,
+          "role": "client-2",
+          "socket_bytes": 19361,
+          "wall_seconds": 1.905720144
+        },
+        {
+          "peak_rss_bytes": 22446080,
+          "pid": 13812,
+          "role": "client-3",
+          "socket_bytes": 19332,
+          "wall_seconds": 1.905456035
+        },
+        {
+          "peak_rss_bytes": 5660672,
+          "pid": 13805,
+          "role": "coordinator",
+          "socket_bytes": 69826,
+          "wall_seconds": 3.822415569
+        },
+        {
+          "peak_rss_bytes": 9990144,
+          "pid": 13802,
+          "role": "recipient-1",
+          "socket_bytes": 21862,
+          "wall_seconds": 7.5441346639999995
+        },
+        {
+          "peak_rss_bytes": 10428416,
+          "pid": 13803,
+          "role": "recipient-2",
+          "socket_bytes": 21889,
+          "wall_seconds": 6.23941697
+        },
+        {
+          "peak_rss_bytes": 10440704,
+          "pid": 13804,
+          "role": "recipient-3",
+          "socket_bytes": 13472,
+          "wall_seconds": 4.826515864
+        }
+      ],
+      "proofs": [
+        {
+          "pid": 13810,
+          "role": "client-1",
+          "seconds": 0.469472451
+        },
+        {
+          "pid": 13807,
+          "role": "client-2",
+          "seconds": 0.518604911
+        },
+        {
+          "pid": 13811,
+          "role": "client-2",
+          "seconds": 0.510813769
+        },
+        {
+          "pid": 13812,
+          "role": "client-3",
+          "seconds": 0.547487126
+        }
+      ],
+      "receipt_bytes": 43630,
+      "retained_locally": {
+        "ledger": {
+          "bytes": 143360,
+          "path": "<work>/run-N/authority/ledger.sqlite",
+          "sha256": "sha256:28e0f09929396724eafc5cae41c01fce80d48dce997aeeec0ca11fa649b999ea"
+        },
+        "receipt": {
+          "bytes": 43630,
+          "path": "<work>/run-N/8f64a12a49367fb2f7e9e2bae522a40af381806ac5a638bcd744c1f6d54bc5ad.json",
+          "sha256": "sha256:70fd6c6007ee2648c6fea6f7d5b972645aa3e28e85863bc024e26fb4519e84cf"
+        }
+      },
+      "roles": {
+        "authority": {
+          "finish_to_publish_seconds": 0.002380223,
+          "peak_rss_bytes": 11698176,
+          "processes": 1,
+          "reserve_to_finish_seconds": 0.02571665,
+          "socket_bytes": 36240,
+          "wall_seconds": 7.594043834
+        },
+        "client-1": {
+          "peak_rss_bytes": 22384640,
+          "processes": 1,
+          "prove_seconds": 0.469472451,
+          "socket_bytes": 19244,
+          "wall_seconds": 1.906090455
+        },
+        "client-2": {
+          "peak_rss_bytes": 22663168,
+          "processes": 2,
+          "prove_seconds": 1.02941868,
+          "socket_bytes": 21587,
+          "wall_seconds": 3.610599886
+        },
+        "client-3": {
+          "peak_rss_bytes": 22446080,
+          "processes": 1,
+          "prove_seconds": 0.547487126,
+          "socket_bytes": 19332,
+          "wall_seconds": 1.905456035
+        },
+        "coordinator": {
+          "peak_rss_bytes": 5660672,
+          "processes": 1,
+          "socket_bytes": 69826,
+          "wall_seconds": 3.822415569
+        },
+        "recipient-1": {
+          "peak_rss_bytes": 9990144,
+          "processes": 1,
+          "socket_bytes": 21862,
+          "wall_seconds": 7.5441346639999995
+        },
+        "recipient-2": {
+          "peak_rss_bytes": 10428416,
+          "processes": 1,
+          "socket_bytes": 21889,
+          "wall_seconds": 6.23941697
+        },
+        "recipient-3": {
+          "peak_rss_bytes": 10440704,
+          "processes": 1,
+          "socket_bytes": 13472,
+          "wall_seconds": 4.826515864
+        }
+      },
+      "round_wall_seconds": 8.914355285,
+      "socket_bytes_total": 111371,
+      "status": "completed",
+      "verifier": {
+        "command": "target/release/fzkml-verify receipt <receipt> --trust <anchors>",
+        "samples": [
+          {
+            "peak_rss_bytes": 18386944,
+            "system_seconds": 0.003766,
+            "user_seconds": 0.015064,
+            "wall_seconds": 0.019045611999899847
+          },
+          {
+            "peak_rss_bytes": 18386944,
+            "system_seconds": 0.0,
+            "user_seconds": 0.017395,
+            "wall_seconds": 0.017668987999968522
+          },
+          {
+            "peak_rss_bytes": 18386944,
+            "system_seconds": 0.004562,
+            "user_seconds": 0.009124,
+            "wall_seconds": 0.014016366000078051
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 2,
+      "command": "target/release/fzkml-run demo --out <work>/run-N --verifier target/release/fzkml-verify",
+      "demo_process": {
+        "peak_rss_bytes": 22593536,
+        "system_seconds": 0.17327499999999998,
+        "user_seconds": 12.881887,
+        "wall_seconds": 9.104324666000139
+      },
+      "exit_code": 0,
+      "harness_wall_seconds": 9.104342907000046,
+      "model": 9,
+      "processes": [
+        {
+          "peak_rss_bytes": 12001280,
+          "pid": 13844,
+          "role": "authority",
+          "socket_bytes": 36404,
+          "wall_seconds": 7.650543568
+        },
+        {
+          "peak_rss_bytes": 22487040,
+          "pid": 13911,
+          "role": "client-1",
+          "socket_bytes": 19422,
+          "wall_seconds": 1.706573327
+        },
+        {
+          "peak_rss_bytes": 22368256,
+          "pid": 13902,
+          "role": "client-2",
+          "socket_bytes": 2229,
+          "wall_seconds": 1.654868612
+        },
+        {
+          "peak_rss_bytes": 22593536,
+          "pid": 13912,
+          "role": "client-2",
+          "socket_bytes": 19502,
+          "wall_seconds": 1.706075492
+        },
+        {
+          "peak_rss_bytes": 22364160,
+          "pid": 13913,
+          "role": "client-3",
+          "socket_bytes": 19343,
+          "wall_seconds": 1.705721926
+        },
+        {
+          "peak_rss_bytes": 5599232,
+          "pid": 13900,
+          "role": "coordinator",
+          "socket_bytes": 70203,
+          "wall_seconds": 3.567422893
+        },
+        {
+          "peak_rss_bytes": 10207232,
+          "pid": 13845,
+          "role": "recipient-1",
+          "socket_bytes": 21994,
+          "wall_seconds": 7.6004898910000005
+        },
+        {
+          "peak_rss_bytes": 9973760,
+          "pid": 13846,
+          "role": "recipient-2",
+          "socket_bytes": 21987,
+          "wall_seconds": 6.091629478
+        },
+        {
+          "peak_rss_bytes": 10133504,
+          "pid": 13896,
+          "role": "recipient-3",
+          "socket_bytes": 13552,
+          "wall_seconds": 4.62269223
+        }
+      ],
+      "proofs": [
+        {
+          "pid": 13911,
+          "role": "client-1",
+          "seconds": 0.465686619
+        },
+        {
+          "pid": 13902,
+          "role": "client-2",
+          "seconds": 0.44662457
+        },
+        {
+          "pid": 13912,
+          "role": "client-2",
+          "seconds": 0.450753378
+        },
+        {
+          "pid": 13913,
+          "role": "client-3",
+          "seconds": 0.449634837
+        }
+      ],
+      "receipt_bytes": 43671,
+      "retained_locally": {
+        "ledger": {
+          "bytes": 143360,
+          "path": "<work>/run-N/authority/ledger.sqlite",
+          "sha256": "sha256:6f57441683d870de6893b26a12a9b73ba2138ff8e23a3447eb3e61941d72ed01"
+        },
+        "receipt": {
+          "bytes": 43671,
+          "path": "<work>/run-N/2d1fe46a4160797142bf2032fbb6631b4158132e49b3ec4a6f2b962ec147955a.json",
+          "sha256": "sha256:78466af8d6ea6e851184a416cbe3bf27faadeb5bfc7f2cb318f873150ee0d213"
+        }
+      },
+      "roles": {
+        "authority": {
+          "finish_to_publish_seconds": 0.002056316,
+          "peak_rss_bytes": 12001280,
+          "processes": 1,
+          "reserve_to_finish_seconds": 0.025711197,
+          "socket_bytes": 36404,
+          "wall_seconds": 7.650543568
+        },
+        "client-1": {
+          "peak_rss_bytes": 22487040,
+          "processes": 1,
+          "prove_seconds": 0.465686619,
+          "socket_bytes": 19422,
+          "wall_seconds": 1.706573327
+        },
+        "client-2": {
+          "peak_rss_bytes": 22593536,
+          "processes": 2,
+          "prove_seconds": 0.8973779479999999,
+          "socket_bytes": 21731,
+          "wall_seconds": 3.360944104
+        },
+        "client-3": {
+          "peak_rss_bytes": 22364160,
+          "processes": 1,
+          "prove_seconds": 0.449634837,
+          "socket_bytes": 19343,
+          "wall_seconds": 1.705721926
+        },
+        "coordinator": {
+          "peak_rss_bytes": 5599232,
+          "processes": 1,
+          "socket_bytes": 70203,
+          "wall_seconds": 3.567422893
+        },
+        "recipient-1": {
+          "peak_rss_bytes": 10207232,
+          "processes": 1,
+          "socket_bytes": 21994,
+          "wall_seconds": 7.6004898910000005
+        },
+        "recipient-2": {
+          "peak_rss_bytes": 9973760,
+          "processes": 1,
+          "socket_bytes": 21987,
+          "wall_seconds": 6.091629478
+        },
+        "recipient-3": {
+          "peak_rss_bytes": 10133504,
+          "processes": 1,
+          "socket_bytes": 13552,
+          "wall_seconds": 4.62269223
+        }
+      },
+      "round_wall_seconds": 9.100135765,
+      "socket_bytes_total": 111965,
+      "status": "completed",
+      "verifier": {
+        "command": "target/release/fzkml-verify receipt <receipt> --trust <anchors>",
+        "samples": [
+          {
+            "peak_rss_bytes": 18649088,
+            "system_seconds": 0.0,
+            "user_seconds": 0.013949,
+            "wall_seconds": 0.014910668000084115
+          },
+          {
+            "peak_rss_bytes": 18649088,
+            "system_seconds": 0.0,
+            "user_seconds": 0.018102999999999998,
+            "wall_seconds": 0.018361484000024575
+          },
+          {
+            "peak_rss_bytes": 18649088,
+            "system_seconds": 0.003441,
+            "user_seconds": 0.010236,
+            "wall_seconds": 0.01401906399996733
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 3,
+      "command": "target/release/fzkml-run demo --out <work>/run-N --verifier target/release/fzkml-verify",
+      "demo_process": {
+        "peak_rss_bytes": 22409216,
+        "system_seconds": 0.18181899999999998,
+        "user_seconds": 13.435031,
+        "wall_seconds": 9.653584945000148
+      },
+      "exit_code": 0,
+      "harness_wall_seconds": 9.653606151000076,
+      "model": 9,
+      "processes": [
+        {
+          "peak_rss_bytes": 11702272,
+          "pid": 13955,
+          "role": "authority",
+          "socket_bytes": 36243,
+          "wall_seconds": 7.913828317
+        },
+        {
+          "peak_rss_bytes": 22331392,
+          "pid": 13996,
+          "role": "client-1",
+          "socket_bytes": 19370,
+          "wall_seconds": 1.860662263
+        },
+        {
+          "peak_rss_bytes": 22409216,
+          "pid": 13993,
+          "role": "client-2",
+          "socket_bytes": 2227,
+          "wall_seconds": 2.006279983
+        },
+        {
+          "peak_rss_bytes": 22347776,
+          "pid": 13997,
+          "role": "client-2",
+          "socket_bytes": 19300,
+          "wall_seconds": 1.860127094
+        },
+        {
+          "peak_rss_bytes": 22335488,
+          "pid": 13998,
+          "role": "client-3",
+          "socket_bytes": 19397,
+          "wall_seconds": 1.859632167
+        },
+        {
+          "peak_rss_bytes": 5705728,
+          "pid": 13991,
+          "role": "coordinator",
+          "socket_bytes": 69863,
+          "wall_seconds": 4.077974458
+        },
+        {
+          "peak_rss_bytes": 9965568,
+          "pid": 13956,
+          "role": "recipient-1",
+          "socket_bytes": 21893,
+          "wall_seconds": 7.864048961
+        },
+        {
+          "peak_rss_bytes": 10117120,
+          "pid": 13989,
+          "role": "recipient-2",
+          "socket_bytes": 21927,
+          "wall_seconds": 6.652217283
+        },
+        {
+          "peak_rss_bytes": 9932800,
+          "pid": 13990,
+          "role": "recipient-3",
+          "socket_bytes": 13524,
+          "wall_seconds": 5.183659132
+        }
+      ],
+      "proofs": [
+        {
+          "pid": 13996,
+          "role": "client-1",
+          "seconds": 0.480338403
+        },
+        {
+          "pid": 13993,
+          "role": "client-2",
+          "seconds": 0.520554941
+        },
+        {
+          "pid": 13997,
+          "role": "client-2",
+          "seconds": 0.459496168
+        },
+        {
+          "pid": 13998,
+          "role": "client-3",
+          "seconds": 0.481152915
+        }
+      ],
+      "receipt_bytes": 43643,
+      "retained_locally": {
+        "ledger": {
+          "bytes": 143360,
+          "path": "<work>/run-N/authority/ledger.sqlite",
+          "sha256": "sha256:7b1f459e9830a8f7af0d81addf9d209f43072f0612b0a8ac4f33372da4d432d2"
+        },
+        "receipt": {
+          "bytes": 43643,
+          "path": "<work>/run-N/d9336e649e840ce80166d6152927a946af99c6d587c7d2a975f0ebe18ef603bc.json",
+          "sha256": "sha256:d879e8c8736a5859e74e97470a91307a428ac93240a2ec61070de0899755671f"
+        }
+      },
+      "roles": {
+        "authority": {
+          "finish_to_publish_seconds": 0.001245421,
+          "peak_rss_bytes": 11702272,
+          "processes": 1,
+          "reserve_to_finish_seconds": 0.018844512,
+          "socket_bytes": 36243,
+          "wall_seconds": 7.913828317
+        },
+        "client-1": {
+          "peak_rss_bytes": 22331392,
+          "processes": 1,
+          "prove_seconds": 0.480338403,
+          "socket_bytes": 19370,
+          "wall_seconds": 1.860662263
+        },
+        "client-2": {
+          "peak_rss_bytes": 22409216,
+          "processes": 2,
+          "prove_seconds": 0.9800511089999999,
+          "socket_bytes": 21527,
+          "wall_seconds": 3.8664070770000003
+        },
+        "client-3": {
+          "peak_rss_bytes": 22335488,
+          "processes": 1,
+          "prove_seconds": 0.481152915,
+          "socket_bytes": 19397,
+          "wall_seconds": 1.859632167
+        },
+        "coordinator": {
+          "peak_rss_bytes": 5705728,
+          "processes": 1,
+          "socket_bytes": 69863,
+          "wall_seconds": 4.077974458
+        },
+        "recipient-1": {
+          "peak_rss_bytes": 9965568,
+          "processes": 1,
+          "socket_bytes": 21893,
+          "wall_seconds": 7.864048961
+        },
+        "recipient-2": {
+          "peak_rss_bytes": 10117120,
+          "processes": 1,
+          "socket_bytes": 21927,
+          "wall_seconds": 6.652217283
+        },
+        "recipient-3": {
+          "peak_rss_bytes": 9932800,
+          "processes": 1,
+          "socket_bytes": 13524,
+          "wall_seconds": 5.183659132
+        }
+      },
+      "round_wall_seconds": 9.649947233,
+      "socket_bytes_total": 111520,
+      "status": "completed",
+      "verifier": {
+        "command": "target/release/fzkml-verify receipt <receipt> --trust <anchors>",
+        "samples": [
+          {
+            "peak_rss_bytes": 18649088,
+            "system_seconds": 0.0,
+            "user_seconds": 0.015746,
+            "wall_seconds": 0.016007642999966265
+          },
+          {
+            "peak_rss_bytes": 18649088,
+            "system_seconds": 0.004595999999999999,
+            "user_seconds": 0.013789,
+            "wall_seconds": 0.018692097000212016
+          },
+          {
+            "peak_rss_bytes": 18649088,
+            "system_seconds": 0.0038529999999999997,
+            "user_seconds": 0.011382999999999999,
+            "wall_seconds": 0.015722083999889946
+          }
+        ]
+      }
+    }
+  ],
+  "binaries": {
+    "fzkml-run": "sha256:7b90460b6821c8ceef9d9e4b0fdd980f1fa9d86157a9dbd7233f7b3d58eeee72",
+    "fzkml-verify": "sha256:9fc63e99b0f1ed8026b8314c96a235d6f898bf1f361cb1805c14bf0b37c4e924"
+  },
+  "build_seconds": 0.23307069899988164,
+  "harness": "sha256:9f5de41eeeb4320080cd605595028157878e6e3b1d8bfdfcaca57f862bc5310f",
+  "host": {
+    "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "kernel": "6.18.44-fc-v1252",
+    "logical_cpus": 4,
+    "machine": "x86_64",
+    "memory_bytes": 16868786176,
+    "os": "Ubuntu 24.04.5 LTS",
+    "python": "3.13.18",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  },
+  "id": "round-cost-pilot-a1-v1",
+  "issue": "#236",
+  "limitations": [
+    "One host, synthetic inputs, one configuration (three clients, three recipients, threshold 2); nothing here predicts other hosts, sizes or a network deployment.",
+    "Role wall_seconds is process lifetime, including waits on other roles.",
+    "peak_rss_bytes per role is the largest process of that role.",
+    "The verifier is timed as a separate process per sample with wait4 rusage.",
+    "Proving is the only client phase timed separately; see unavailable_phases.",
+    "The round includes a refused client-2 attempt (expired enrollment) that proves before it is rejected, so client-2 has two processes and two proofs; proof_generation is reported per proof.",
+    "recipient-3 is killed after acknowledging its packets (dropout at threshold), so its lifetime is shorter than the other recipients'.",
+    "demo_process is fzkml-run demo with every role process it reaped: CPU is summed over the round (and the demo's six internal verifier calls), peak RSS is the largest single process."
+  ],
+  "profile": "pilot-a1",
+  "round": "fzkml-run demo variant A, one round, no fault injection, no backup/restore; synthetic inputs, one host, every role a separate process over Unix sockets",
+  "runs_requested": 3,
+  "source_dirty": false,
+  "source_sha": "e4f5c4973ba02ba42d73db5fdc10ff7c68184a29",
+  "summary": {
+    "completed_runs": 3,
+    "demo_process": {
+      "peak_rss_bytes": {
+        "max": 22663168.0,
+        "median": 22593536.0,
+        "min": 22409216.0
+      },
+      "system_seconds": {
+        "max": 0.187181,
+        "median": 0.18181899999999998,
+        "min": 0.17327499999999998
+      },
+      "user_seconds": {
+        "max": 13.435031,
+        "median": 12.881887,
+        "min": 12.807511
+      },
+      "wall_seconds": {
+        "max": 9.653584945000148,
+        "median": 9.104324666000139,
+        "min": 8.918431146000103
+      }
+    },
+    "readiness_rows": {
+      "client": {
+        "basis": "client process lifetime (includes proving and waits)",
+        "peak_rss_bytes": 22663168,
+        "samples": 12,
+        "wall_seconds": 1.8598796305
+      },
+      "proof_generation": {
+        "basis": "prove phase per proof; peak RSS is the client process peak (upper bound)",
+        "peak_rss_bytes": 22663168,
+        "samples": 12,
+        "wall_seconds": 0.47490542700000005
+      },
+      "recipient": {
+        "basis": "recipient process lifetime (mostly waiting; compute not separable)",
+        "peak_rss_bytes": 10440704,
+        "samples": 9,
+        "wall_seconds": 6.23941697
+      },
+      "verifier": {
+        "basis": "fzkml-verify receipt as its own process",
+        "peak_rss_bytes": 18649088,
+        "samples": 9,
+        "wall_seconds": 0.016007642999966265
+      }
+    },
+    "roles": {
+      "authority": {
+        "finish_to_publish_seconds": {
+          "max": 0.002380223,
+          "median": 0.002056316,
+          "min": 0.001245421
+        },
+        "peak_rss_bytes": {
+          "max": 12001280.0,
+          "median": 11702272.0,
+          "min": 11698176.0
+        },
+        "reserve_to_finish_seconds": {
+          "max": 0.02571665,
+          "median": 0.025711197,
+          "min": 0.018844512
+        },
+        "socket_bytes": {
+          "max": 36404.0,
+          "median": 36243.0,
+          "min": 36240.0
+        },
+        "wall_seconds": {
+          "max": 7.913828317,
+          "median": 7.650543568,
+          "min": 7.594043834
+        }
+      },
+      "client-1": {
+        "peak_rss_bytes": {
+          "max": 22487040.0,
+          "median": 22384640.0,
+          "min": 22331392.0
+        },
+        "prove_seconds": {
+          "max": 0.480338403,
+          "median": 0.469472451,
+          "min": 0.465686619
+        },
+        "socket_bytes": {
+          "max": 19422.0,
+          "median": 19370.0,
+          "min": 19244.0
+        },
+        "wall_seconds": {
+          "max": 1.906090455,
+          "median": 1.860662263,
+          "min": 1.706573327
+        }
+      },
+      "client-2": {
+        "peak_rss_bytes": {
+          "max": 22663168.0,
+          "median": 22593536.0,
+          "min": 22409216.0
+        },
+        "prove_seconds": {
+          "max": 1.02941868,
+          "median": 0.9800511089999999,
+          "min": 0.8973779479999999
+        },
+        "socket_bytes": {
+          "max": 21731.0,
+          "median": 21587.0,
+          "min": 21527.0
+        },
+        "wall_seconds": {
+          "max": 3.8664070770000003,
+          "median": 3.610599886,
+          "min": 3.360944104
+        }
+      },
+      "client-3": {
+        "peak_rss_bytes": {
+          "max": 22446080.0,
+          "median": 22364160.0,
+          "min": 22335488.0
+        },
+        "prove_seconds": {
+          "max": 0.547487126,
+          "median": 0.481152915,
+          "min": 0.449634837
+        },
+        "socket_bytes": {
+          "max": 19397.0,
+          "median": 19343.0,
+          "min": 19332.0
+        },
+        "wall_seconds": {
+          "max": 1.905456035,
+          "median": 1.859632167,
+          "min": 1.705721926
+        }
+      },
+      "coordinator": {
+        "peak_rss_bytes": {
+          "max": 5705728.0,
+          "median": 5660672.0,
+          "min": 5599232.0
+        },
+        "socket_bytes": {
+          "max": 70203.0,
+          "median": 69863.0,
+          "min": 69826.0
+        },
+        "wall_seconds": {
+          "max": 4.077974458,
+          "median": 3.822415569,
+          "min": 3.567422893
+        }
+      },
+      "recipient-1": {
+        "peak_rss_bytes": {
+          "max": 10207232.0,
+          "median": 9990144.0,
+          "min": 9965568.0
+        },
+        "socket_bytes": {
+          "max": 21994.0,
+          "median": 21893.0,
+          "min": 21862.0
+        },
+        "wall_seconds": {
+          "max": 7.864048961,
+          "median": 7.6004898910000005,
+          "min": 7.5441346639999995
+        }
+      },
+      "recipient-2": {
+        "peak_rss_bytes": {
+          "max": 10428416.0,
+          "median": 10117120.0,
+          "min": 9973760.0
+        },
+        "socket_bytes": {
+          "max": 21987.0,
+          "median": 21927.0,
+          "min": 21889.0
+        },
+        "wall_seconds": {
+          "max": 6.652217283,
+          "median": 6.23941697,
+          "min": 6.091629478
+        }
+      },
+      "recipient-3": {
+        "peak_rss_bytes": {
+          "max": 10440704.0,
+          "median": 10133504.0,
+          "min": 9932800.0
+        },
+        "socket_bytes": {
+          "max": 13552.0,
+          "median": 13524.0,
+          "min": 13472.0
+        },
+        "wall_seconds": {
+          "max": 5.183659132,
+          "median": 4.826515864,
+          "min": 4.62269223
+        }
+      },
+      "verifier": {
+        "peak_rss_bytes": {
+          "max": 18649088.0,
+          "median": 18649088.0,
+          "min": 18386944.0
+        },
+        "system_seconds": {
+          "max": 0.004595999999999999,
+          "median": 0.003441,
+          "min": 0.0
+        },
+        "user_seconds": {
+          "max": 0.018102999999999998,
+          "median": 0.013949,
+          "min": 0.009124
+        },
+        "wall_seconds": {
+          "max": 0.019045611999899847,
+          "median": 0.016007642999966265,
+          "min": 0.014016366000078051
+        }
+      }
+    },
+    "round_wall_seconds": {
+      "max": 9.649947233,
+      "median": 9.100135765,
+      "min": 8.914355285
+    }
+  },
+  "unavailable_phases": {
+    "client:local-update": "the demo times proving only; the local update and packet framing are inside the client's lifetime.",
+    "client:packet-seal": "HPKE sealing is not on main (OS-28, #216, in PR #244); packets on main are framed, not encrypted.",
+    "coordinator:compute": "as recipient:compute.",
+    "recipient:compute": "the demo reports a recipient's process lifetime, RSS and socket bytes, not its CPU time or share-combination time.",
+    "recipient:packet-open": "as client:packet-seal."
+  },
+  "version": 1
+}
