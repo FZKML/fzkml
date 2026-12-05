@@ -561,7 +561,7 @@ fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
 fn raw(directory: &Directory) -> rusqlite::Connection {
     rusqlite::Connection::open(directory.db()).unwrap()
 }
-/// Stand-in for the accountant bridge: a deterministic digest of the replayed rows
+/// A deterministic fixture digest of the replayed rows
 /// (status excluded, as the replay reads rows before marking them).
 fn replay_root(rows: &[Observation]) -> Id {
     let replayed: Vec<_> = rows

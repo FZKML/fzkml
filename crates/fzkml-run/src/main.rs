@@ -170,7 +170,9 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "keygen" => {
             let (_, file) = keys::generate(&a.get("role")?, None, 1)?;
             file.save(&a.path("out")?)?;
-            print_json(&serde_json::json!({"role": file.role, "key_id": file.header.key_id}))?;
+            print_json(&serde_json::json!({
+                "role": file.role, "key_id": file.header.key_id, "public_key": file.public_key,
+            }))?;
         }
         "enroll" => {
             let s = setup()?;

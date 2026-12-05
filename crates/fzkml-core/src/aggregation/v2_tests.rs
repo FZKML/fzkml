@@ -260,7 +260,7 @@ fn changed_profile_digest_changes_context_id() {
 
 /// OS-01 (#190) with OS-27 (#215): `Profile::check` alone refuses a context bound to
 /// another profile, relation or key epoch, or one `Context::validate` refuses, so callers
-/// that switch from a stand-in to it (#243) keep every v2 binding.
+/// verify through the production profile gate (#243) keep every v2 binding.
 #[test]
 fn profile_check_binds_v2_profile_relation_and_key_epoch() {
     let f = Fixture::new();
