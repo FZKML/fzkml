@@ -108,6 +108,138 @@ impl Peer {
     }
 }
 
+#[cfg(feature = "fault-injection")]
+#[test]
+fn client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache() {
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+
+    let (_root, mut c) = cluster("client-retry");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let cache = c.setup.0.join("client-retry");
+    let client = cache.join("client-1");
+    let material = client.join("material.json");
+    let first_ack = client.join("ack-1.json");
+
+    c.spawn("client-1#c0", &["--index", "1"], &[("FZKML_FAULT", "C0")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c0", LIMIT).unwrap().0, Some(86));
+    let prepared = fs::read(&material).unwrap();
+    assert_eq!(
+        fs::metadata(&cache).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(&client).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(&material).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert!(!first_ack.exists());
+    for recipient in 1..=3 {
+        assert!(!log(&c, &format!("recipient-{recipient}")).contains(r#""event":"packet""#));
+    }
+
+    c.spawn("client-1#c1", &["--index", "1"], &[("FZKML_FAULT", "C1")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c1", LIMIT).unwrap().0, Some(86));
+    let acknowledged = fs::read(&first_ack).unwrap();
+    assert_eq!(
+        fs::metadata(&first_ack).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "prepared material changed"
+    );
+    assert!(!client.join("ack-2.json").exists());
+    assert!(!client.join("ack-3.json").exists());
+    let round = c.setup.manifest().unwrap().context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert!(view.accepted_contributions(round).unwrap().is_empty());
+    drop(view);
+
+    // The first acknowledgment alone is sufficient: retry never contacts recipient 1.
+    c.kill("recipient-1");
+    c.client("client-1#resume", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#resume", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    assert!(!output.contains("material") && !output.contains("frames"));
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "recovery regenerated material"
+    );
+    assert!(
+        fs::read(&first_ack).unwrap() == acknowledged,
+        "recovery replaced the acknowledgment"
+    );
+    assert!(client.join("ack-2.json").exists() && client.join("ack-3.json").exists());
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let accepted = view.accepted_contributions(round).unwrap();
+    assert_eq!(accepted.len(), 1);
+    let stored: serde_json::Value = serde_json::from_slice(&prepared).unwrap();
+    assert!(serde_json::to_value(&accepted[0]).unwrap() == stored["value"]["contribution"]);
+    drop(view);
+    for index in 1..=3 {
+        let role = format!("recipient-{index}");
+        if index > 1 {
+            c.kill(&role);
+        }
+        let store = rusqlite::Connection::open_with_flags(
+            c.sockets.join(format!("{role}.sqlite")),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let delivered: Vec<u8> = store
+            .query_row("SELECT frame FROM packets", [], |row| row.get(0))
+            .unwrap();
+        assert!(
+            serde_json::to_value(delivered).unwrap() == stored["value"]["frames"][index - 1],
+            "recipient persisted different bytes"
+        );
+    }
+
+    // A different client cannot use the cached valid bytes. Both tampering and a
+    // world-readable cache fail closed before the client can open a socket.
+    let foreign = cache.join("client-2");
+    fs::create_dir(&foreign).unwrap();
+    fs::set_permissions(&foreign, fs::Permissions::from_mode(0o700)).unwrap();
+    let foreign_material = foreign.join("material.json");
+    fs::copy(&material, &foreign_material).unwrap();
+    let mut altered = stored;
+    altered["value"]["frames"][0][2] =
+        serde_json::json!(altered["value"]["frames"][0][2].as_u64().unwrap() ^ 1);
+    fs::write(&material, serde_json::to_vec(&altered).unwrap()).unwrap();
+    for (name, index, expected) in [
+        ("client-1#corrupt", 1, "private-file-read"),
+        ("client-2#foreign", 2, "private-file-read"),
+    ] {
+        c.client(name, index, &[]).unwrap();
+        let (exit, output) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(exit, Some(3), "{output}");
+        assert_eq!(client_code(&output).as_deref(), Some(expected));
+    }
+    fs::write(&material, prepared).unwrap();
+    fs::set_permissions(&material, fs::Permissions::from_mode(0o644)).unwrap();
+    c.client("client-1#mode", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#mode", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("private-file-permissions")
+    );
+    assert_eq!(
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .accepted_contributions(round)
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
 #[test]
 fn eight_role_processes_distinct_pids_complete_handshake() {
     let (_root, mut c) = cluster("eight");

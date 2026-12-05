@@ -7424,6 +7424,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-run/src/client_retry.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-run/src/commit.rs": {
       "license": "Apache-2.0",
       "origin": "original",

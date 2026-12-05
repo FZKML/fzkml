@@ -142,6 +142,23 @@ the code and exits 3 without submitting:
 - **Two recipients lost after acknowledgement**: the coordinator cannot reach
   threshold (`threshold-unavailable`). The disclosure is reserved; see section 7.
 
+### Interrupted client delivery
+
+Rerun the same `fzkml-run client --setup SETUP --sockets RUN --index N`
+command for the same run and credential. The client reloads the signed
+contribution and its sealed frames from `SETUP/client-retry/client-N/`.
+It reuses durable acknowledgments and sends the original frame only to each
+recipient still awaiting acknowledgment. In fault builds, C0 stops after the
+cache commits but before the first send. C1 stops after the first acknowledgment
+is durable. Both restart with the same contribution.
+
+Cache directories use mode 0700 and files use mode 0600. Keep the cache and any
+incomplete staging files private. An unreadable, changed or foreign entry is
+refused before any packet is sent. Preserve it for local diagnosis instead of
+deleting it and retrying with a fresh proof. Cached frames and acknowledgments
+are outside operator status, logs and publication reports. DEC-9 still needs to
+define retention, including for cached sealed frames after acknowledgment.
+
 ## 6. Authority stopped
 
 Restart the authority with the same command. On start it publishes any committed

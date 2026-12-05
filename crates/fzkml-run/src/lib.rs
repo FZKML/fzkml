@@ -7,6 +7,7 @@
 //! `canary` derives test-only per-run client inputs (`fault-injection` builds).
 pub mod api;
 pub mod canary;
+mod client_retry;
 pub mod commit;
 pub mod demo;
 pub mod inspect;
