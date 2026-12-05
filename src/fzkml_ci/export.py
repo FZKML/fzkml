@@ -1,13 +1,20 @@
 """Public projection export of an accepted pilot-a1 round (OS-24, provisional).
 
 `build` turns a round directory into a digest-listed bundle; `verify` re-derives every
-digest from the retrieved bytes. Until the accepted-round receipt exists (OS-13,
-`specs/run/receipt-v1.json`), the only accepted input is the SYNTHETIC stand-in format
-of `ci/fixtures/export-round-pilot-a1-synthetic-v1`; anything else fails closed. This
-module does not define, sign or verify a receipt: receipt verification belongs to
-`fzkml-verify receipt` and is recorded as unsupported while that subcommand is absent.
-The field allowlist is provisional until the S02 observer table exists. Provenance is
-not security evidence.
+digest from the retrieved bytes. Two input formats are accepted; anything else fails
+closed:
+
+- a protocol run (#241): a directory with a receipt-v1 `receipt.json`
+  (`specs/run/receipt-v1.json`) and its `anchors.json`, as written by
+  `scripts/demo-multiprocess`. Its client inputs are synthetic, so the projection is
+  marked as a protocol run with synthetic inputs, never as participant data;
+- the SYNTHETIC stand-in format of `ci/fixtures/export-round-pilot-a1-synthetic-v1`.
+
+This module does not define, sign or verify a receipt: receipt verification is
+delegated to the `fzkml-verify receipt` binary, and a protocol-run round is exported
+only when that binary accepts the receipt. The field allowlist is provisional until the
+S02 observer table exists; when the table exists, its "Public / verifier" column must
+equal the allowlist. Provenance is not security evidence.
 
 `verify` exit convention (OS-02): 0 accepted, 3 rejected (named code and path, or a
 withdrawn payload), 2 usage or input/output error with no verdict.
@@ -20,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
@@ -28,7 +36,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from .publication import policy_digest
+from .publication import canonical_digest, observer_public_column, policy_digest
 from .validate import MAX_TOTAL, ROOT, Invalid, bounded_file, load, public_tree
 
 SCHEMA_VERSION = "export-1.0.0"
@@ -41,11 +49,21 @@ RECIPIENTS = 3
 THRESHOLD = 2
 INPUT_FORMAT = "fzkml-synthetic-round-stand-in-v1"
 PROJECTION_FORMAT = "fzkml-round-projection-provisional-v1"
+PROTOCOL_PROJECTION_FORMAT = "fzkml-round-projection-protocol-run-synthetic-inputs-v1"
+PROJECTION_FORMATS = frozenset({PROJECTION_FORMAT, PROTOCOL_PROJECTION_FORMAT})
+RECEIPT_VERSION = "fzkml-receipt-v1"
 OBSERVER_TABLE = "specs/privacy/observer-views-pilot-a1-v1.json"
+OBSERVER_TABLE_PATH = ROOT / OBSERVER_TABLE
 RECEIPT_SCHEMA = "specs/run/receipt-v1.json"
 ROUND_POLICY = "ci/publication-policy-round-v1.json"
 FIXTURE_POLICY_ID = "s04-public-synthetic-v1"
 RECEIPT_VERIFIER = "fzkml-verify receipt"
+# Built with `cargo build --release --locked -p fzkml-core --bin fzkml-verify`.
+DEFAULT_VERIFIER = ROOT / "target" / "release" / "fzkml-verify"
+VERIFIER_TIMEOUT = 300
+VERIFIER_FIELDS = frozenset(
+    {"sha256", "source_commit", "source_tree", "exit_code", "code", "anchors_sha256"}
+)
 
 MANIFEST = "manifest.json"
 ANCHOR = "manifest.sha256"
@@ -114,6 +132,9 @@ FIXED_ROWS = (
 )
 IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 HEX64 = re.compile(r"[0-9a-f]{64}")
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+COMMIT = re.compile(r"[0-9a-f]{40}")
+CODE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 OPERATOR_WORDING = (
     "Local synthetic round: roles may be co-located on one host and no independence is "
@@ -140,6 +161,16 @@ SYNTHETIC_NOTICE = (
     "SYNTHETIC: exported from a synthetic round-directory fixture, not from a protocol run; "
     "identifiers and digests are made up."
 )
+# A protocol run of the pilot (scripts/demo-multiprocess) with synthetic client inputs.
+PROTOCOL_NOTICES = (
+    "SYNTHETIC INPUTS: exported from a receipt-v1 of a pilot-a1 protocol run whose client "
+    "inputs are synthetic fixture values; it contains no participant data. Process separation "
+    "on one host is not operator independence.",
+    "The receipt was accepted by `fzkml-verify receipt` against the operator's anchors.json; "
+    "that shows consistency with those anchors, not that the anchors are the right ones.",
+    "Role identifiers are positional labels derived from the receipt's client and recipient "
+    "counts, not identities. model_id is null: receipt-v1 carries no model identifier.",
+)
 
 
 class Rejected(Invalid):
@@ -152,6 +183,14 @@ class Rejected(Invalid):
 
     def __str__(self) -> str:
         return f"{self.code} path={self.path}"
+
+
+class ReceiptRejected(Rejected):
+    """`fzkml-verify receipt` rejected the round's receipt: the round is not exported."""
+
+    def __init__(self, evidence_row: dict[str, Any]) -> None:
+        super().__init__("export-receipt-rejected", "round:receipt.json")
+        self.row = evidence_row
 
 
 class UsageError(Exception):
@@ -256,13 +295,19 @@ def check_projection(projection: Any, path: str = PROJECTION) -> None:
         "export-projection-digest-format",
         path,
     )
+    model_id = projection["model_id"]
+    protocol = projection["format"] == PROTOCOL_PROJECTION_FORMAT
     reject(
-        projection["format"] == PROJECTION_FORMAT
+        projection["format"] in PROJECTION_FORMATS
         and projection["profile"] == PROFILE
         and projection["label"] == LABEL
         and isinstance(projection["synthetic"], bool)
-        and isinstance(projection["model_id"], str)
-        and 0 < len(projection["model_id"]) <= 128,
+        # A protocol run is exported only with synthetic inputs: no participant data.
+        and (projection["synthetic"] is True or not protocol)
+        and (
+            (isinstance(model_id, str) and 0 < len(model_id) <= 128)
+            or (model_id is None and protocol)
+        ),
         "export-projection-scope",
         path,
     )
@@ -349,45 +394,336 @@ def row(
 
 
 def receipt_check() -> dict[str, Any]:
-    # Delegated, not reimplemented. The S01 binary and its `receipt` subcommand (OS-02,
-    # OS-13) are not on main and their interface is not frozen, so nothing is executed.
+    # The stand-in format is not a receipt-v1 document, so `fzkml-verify receipt` cannot
+    # check it; nothing is executed and the row is never `passed`.
     return row(
         "receipt-verification",
         "unsupported",
-        f"`{RECEIPT_VERIFIER}` is not available on main (S01, OS-13 #201); not checked",
+        f"the synthetic stand-in is not a receipt-v1 document; `{RECEIPT_VERIFIER}` "
+        "cannot check it",
         RECEIPT_VERIFIER,
         "internal:receipt",
     )
 
 
-def presence_row(identifier: str, relative: str, owner: str) -> dict[str, Any]:
-    if (ROOT / relative).exists():
-        return row(
-            identifier,
-            "unsupported",
-            f"{relative} exists but this exporter does not consume it yet ({owner})",
-            "fzkml_ci.export",
-            f"repository:{relative}",
+def _file_digest(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return "sha256:" + digest.hexdigest()
+
+
+def _git(*args: str) -> str | None:
+    try:
+        process = subprocess.run(
+            ["git", "-C", str(ROOT), *args],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
         )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return process.stdout if process.returncode == 0 else None
+
+
+def source_identity() -> tuple[str | None, str | None]:
+    """Commit and tracked-file state of the checkout the exporter runs in.
+
+    The verifier binary is expected to be built from this checkout; that is recorded,
+    not proven.
+    """
+    head = (_git("rev-parse", "HEAD") or "").strip()
+    status = _git("status", "--porcelain", "--untracked-files=no")
+    tree = None if status is None else ("clean" if not status.strip() else "modified")
+    return (head if COMMIT.fullmatch(head) else None), tree
+
+
+def _verdict(stdout: bytes) -> dict[str, Any]:
+    lines = [line for line in stdout[:65536].splitlines() if line.strip()]
+    try:
+        value = json.loads(lines[0]) if len(lines) == 1 else None
+    except (ValueError, UnicodeError):
+        value = None
+    return value if isinstance(value, dict) else {}
+
+
+def receipt_verification(
+    receipt: Path, anchors: Path, binary: Path
+) -> tuple[dict[str, Any], str | None]:
+    """Delegate to `fzkml-verify receipt <receipt> --trust <anchors>` (OS-02 convention).
+
+    Exit 0 gives `passed`, exit 3 `failed` with the verifier's code, and anything else
+    (exit 2, a missing binary, unexpected output) `unsupported`, never `passed`. Only the
+    verdict, the code and the printed release_id are read from the output; nothing else
+    the verifier prints is copied. Returns the evidence row and that release_id.
+    """
+    commit, tree = source_identity()
+    record: dict[str, Any] = {
+        "sha256": None,
+        "source_commit": commit,
+        "source_tree": tree,
+        "exit_code": None,
+        "code": None,
+        "anchors_sha256": sha256(read(anchors, "round:anchors.json")),
+    }
+    status, release_id = "unsupported", None
+    if not binary.is_file() or not os.access(binary, os.X_OK):
+        reason = f"`{RECEIPT_VERIFIER}` binary not found; not checked"
+    else:
+        record["sha256"] = _file_digest(binary)
+        try:
+            process = subprocess.run(
+                [str(binary), "receipt", str(receipt), "--trust", str(anchors)],
+                capture_output=True,
+                env={"LC_ALL": "C"},
+                timeout=VERIFIER_TIMEOUT,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            reason = f"`{RECEIPT_VERIFIER}` could not be run; not checked"
+        else:
+            record["exit_code"] = process.returncode
+            verdict = _verdict(process.stdout)
+            printed, code = verdict.get("release_id"), verdict.get("code")
+            if (
+                process.returncode == 0
+                and verdict.get("accepted") is True
+                and isinstance(printed, str)
+                and HEX64.fullmatch(printed)
+            ):
+                status, release_id = "passed", printed
+                reason = "exit 0: receipt accepted against the round's anchors.json"
+            elif (
+                process.returncode == 3
+                and verdict.get("accepted") is False
+                and isinstance(code, str)
+                and CODE.fullmatch(code)
+            ):
+                status, record["code"] = "failed", code
+                reason = f"exit 3: receipt rejected with {code}"
+            else:
+                reason = (
+                    f"exit {process.returncode}: usage or input/output error, or unexpected "
+                    "output; no verdict"
+                )
+    entry = row(
+        "receipt-verification",
+        status,
+        reason,
+        RECEIPT_VERIFIER,
+        "round:receipt.json",
+        sha256(read(receipt, "round:receipt.json")),
+    )
+    entry["verifier"] = record
+    return entry, release_id
+
+
+def observer_check(data: bytes, path: str) -> set[str]:
+    """As publication.round_candidate: the "Public / verifier" column of the observer table
+    must equal the closed projection allowlist. Returns the unresolved cells."""
+    table = parse(data, path)
+    rows = table.get("fields") if isinstance(table, dict) else None
+    reject(
+        isinstance(rows, list) and all(isinstance(r, dict) for r in rows),
+        "export-observer-table-fields",
+        path,
+    )
+    try:
+        public, unresolved = observer_public_column(table)
+    except Invalid as error:
+        raise Rejected(f"export-{error}", path) from error
+    reject(
+        public == PROJECTION_FIELDS, "export-allowlist-differs-from-observer-public-column", path
+    )
+    return unresolved
+
+
+def observer_row() -> dict[str, Any]:
+    subject = f"repository:{OBSERVER_TABLE}"
+    if not OBSERVER_TABLE_PATH.exists():
+        return row(
+            "observer-table",
+            "missing",
+            f"{OBSERVER_TABLE} is not on main (S02)",
+            "fzkml_ci.export",
+            subject,
+        )
+    data = read(OBSERVER_TABLE_PATH, subject)
+    unresolved = observer_check(data, subject)
     return row(
-        identifier,
-        "missing",
-        f"{relative} is not on main ({owner})",
+        "observer-table",
+        "unsupported" if unresolved else "passed",
+        f"Public / verifier column equals the allowlist; {len(unresolved)} cells unresolved"
+        if unresolved
+        else "Public / verifier column equals the allowlist",
         "fzkml_ci.export",
-        f"repository:{relative}",
+        subject,
+        sha256(data),
     )
 
 
-def assemble(round_dir: Path, policy_path: Path | None = None) -> dict[str, bytes]:
+def _hex(value: Any) -> str:
+    return bytes(value).hex()
+
+
+def _protocol_round(
+    round_dir: Path, receipt: dict[str, Any], binary: Path
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """A receipt-v1 of a protocol run with synthetic inputs (scripts/demo-multiprocess)."""
+    where, anchors_where = "round:receipt.json", "round:anchors.json"
+    anchors = _input(round_dir, "anchors.json")
+    schema_bytes = bounded_file(ROOT / RECEIPT_SCHEMA)
+    schema = parse(schema_bytes, f"repository:{RECEIPT_SCHEMA}")
+    reject(Draft202012Validator(schema).is_valid(receipt), "export-receipt-schema", where)
+    anchors_schema = {"$defs": schema["$defs"], "$ref": "#/$defs/anchors"}
+    reject(
+        Draft202012Validator(anchors_schema).is_valid(anchors),
+        "export-anchors-schema",
+        anchors_where,
+    )
+    verification, printed = receipt_verification(
+        round_dir / "receipt.json", round_dir / "anchors.json", binary
+    )
+    if verification["status"] == "failed":
+        raise ReceiptRejected(verification)
+    if verification["status"] != "passed":
+        raise UsageError("receipt-verification-unsupported: " + verification["reason"])
+    certificate, released, permit = receipt["certificate"], receipt["released"], receipt["permit"]
+    context = receipt["context"]
+    release_id = _hex(certificate["release_id"])
+    # The release certificate binds the release_id the projection carries.
+    reject(
+        certificate["profile"] == LABEL
+        and anchors["profile"] == LABEL
+        and printed == release_id
+        and all(
+            certificate[name] == released[name] == permit[name]
+            for name in ["release_id", "context", "accepted_root"]
+        )
+        and certificate["parent"] == released["parent"],
+        "export-release-certificate-binding",
+        where,
+    )
+    clients, recipients = context.get("clients"), context.get("recipients")
+    unavailable = context.get("max_unavailable_recipients")
+    reject(
+        isinstance(clients, list)
+        and isinstance(recipients, list)
+        and type(unavailable) is int
+        and 0 <= unavailable < len(recipients),
+        "export-role-identifiers",
+        where,
+    )
+    # Positional labels from the counts: the receipt's role keys are not projected.
+    training_clients = [f"client-{i}" for i in range(1, len(clients) + 1)]
+    aggregation_recipients = [f"recipient-{i}" for i in range(1, len(recipients) + 1)]
+    # Shares needed at release: the recipients minus the tolerated unavailable ones.
+    threshold = len(recipients) - unavailable
+    check_roles(training_clients, aggregation_recipients, threshold, where)
+    projection = {
+        "format": PROTOCOL_PROJECTION_FORMAT,
+        "synthetic": True,
+        "profile": PROFILE,
+        "label": LABEL,
+        "model_id": None,
+        "release_id": release_id,
+        "roots": {
+            "context": _hex(certificate["context"]),
+            "accepted_root": _hex(certificate["accepted_root"]),
+            "parent_state": _hex(certificate["parent"]),
+            "child_state": _hex(certificate["child"]),
+        },
+        "training_clients": training_clients,
+        "aggregation_recipients": aggregation_recipients,
+        "threshold": threshold,
+    }
+    check_projection(projection)
+    every_proof = len(receipt["accepted"]) == len(clients)
+    rows = [
+        row(
+            "round-journal",
+            "missing",
+            "a receipt-v1 round directory has no round journal; acceptance rests on the "
+            "authority-signed release certificate checked by fzkml-verify receipt",
+            "fzkml_ci.export",
+            "internal:journal",
+        ),
+        row(
+            "receipt-release-binding",
+            "passed",
+            "release certificate, released result and permit agree on release_id, context, "
+            "accepted root and parent; release_id equals the verifier's output",
+            "fzkml_ci.export",
+            where,
+        ),
+        row(
+            "projection-derivation",
+            "passed",
+            f"projected under the provisional allowlist {ALLOWLIST['id']}",
+            "fzkml_ci.export",
+            PROJECTION,
+            sha256(canonical(projection)),
+        ),
+        verification,
+        row(
+            "receipt-schema",
+            "passed",
+            f"receipt.json and anchors.json validate against {RECEIPT_SCHEMA}",
+            "fzkml_ci.export",
+            f"repository:{RECEIPT_SCHEMA}",
+            sha256(schema_bytes),
+        ),
+        observer_row(),
+        row(
+            "release-certificate",
+            "passed",
+            "certificate member of the receipt binds this release_id (digest: SHA-256 of its "
+            "sorted-key compact JSON); its signature is checked by fzkml-verify receipt",
+            "fzkml_ci.export",
+            f"{where}#certificate",
+            canonical_digest(certificate),
+        ),
+    ]
+    for client in training_clients:
+        rows.append(
+            row(
+                f"proof-verification:{client}",
+                "passed" if every_proof else "missing",
+                "Groth16 proof of this accepted contribution checked by fzkml-verify receipt"
+                if every_proof
+                else "the receipt does not hold one accepted contribution per training client",
+                RECEIPT_VERIFIER if every_proof else "fzkml_ci.export",
+                f"internal:proof:{client}",
+            )
+        )
+    return projection, rows
+
+
+def assemble(
+    round_dir: Path, policy_path: Path | None = None, verifier: Path | None = None
+) -> dict[str, bytes]:
     """Return every bundle file (including manifest and anchor) as deterministic bytes."""
     if not round_dir.is_dir():
         raise UsageError("round-directory-not-found")
     receipt = _input(round_dir, "receipt.json")
+    reject(isinstance(receipt, dict), "export-input-shape", "round:receipt.json")
+    if receipt.get("version") == RECEIPT_VERSION:
+        projection, rows = _protocol_round(round_dir, receipt, verifier or DEFAULT_VERIFIER)
+        return _package(projection, rows, PROTOCOL_NOTICES, policy_path)
+    projection, rows = _stand_in_round(round_dir, receipt)
+    return _package(projection, rows, (SYNTHETIC_NOTICE,), policy_path)
+
+
+def _stand_in_round(
+    round_dir: Path, receipt: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """The SYNTHETIC stand-in round directory (made-up values, not a protocol run)."""
     release = _input(round_dir, "release-record.json")
     journal = _input(round_dir, "journal.json")
     proofs = _input(round_dir, "proof-verification.json", required=False)
     where = "round:receipt.json"
-    reject(isinstance(receipt, dict), "export-input-shape", where)
     reject(receipt.get("format") == INPUT_FORMAT, "export-receipt-format-unsupported", where)
     reject(receipt.get("synthetic") is True, "export-synthetic-marker-required", where)
     reject(
@@ -464,8 +800,14 @@ def assemble(round_dir: Path, policy_path: Path | None = None) -> dict[str, byte
             sha256(projection_bytes),
         ),
         receipt_check(),
-        presence_row("receipt-schema", RECEIPT_SCHEMA, "S03, OS-13 #201"),
-        presence_row("observer-table", OBSERVER_TABLE, "S02"),
+        row(
+            "receipt-schema",
+            "unsupported",
+            f"the synthetic stand-in is not a receipt-v1 document ({RECEIPT_SCHEMA})",
+            "fzkml_ci.export",
+            f"repository:{RECEIPT_SCHEMA}",
+        ),
+        observer_row(),
         row(
             "release-certificate",
             "missing",
@@ -504,6 +846,17 @@ def assemble(round_dir: Path, policy_path: Path | None = None) -> dict[str, byte
             )
         )
 
+    return projection, rows
+
+
+def _package(
+    projection: dict[str, Any],
+    rows: list[dict[str, Any]],
+    notices: Sequence[str],
+    policy_path: Path | None,
+) -> dict[str, bytes]:
+    projection_bytes = canonical(projection)
+    release_id = projection["release_id"]
     files: dict[str, bytes] = {PROJECTION: projection_bytes}
     policy_entry: dict[str, Any] | None = None
     approval: dict[str, Any] | None = None
@@ -546,7 +899,7 @@ def assemble(round_dir: Path, policy_path: Path | None = None) -> dict[str, byte
     reject({r["id"] for r in rows} >= set(FIXED_ROWS), "export-evidence-row-missing", EVIDENCE)
     files[EVIDENCE] = canonical({"rows": rows})
     lines = ["FZKML round export: limitations", ""]
-    lines += [SYNTHETIC_NOTICE, ""] if projection["synthetic"] else []
+    lines += [*notices, ""] if projection["synthetic"] else []
     files[LIMITATIONS_FILE] = ("\n".join(lines + list(LIMITATIONS)) + "\n").encode()
     manifest = {
         "schema_version": SCHEMA_VERSION,
@@ -637,9 +990,14 @@ def _finish(output: Path, files: dict[str, bytes]) -> None:
     write_atomic(output / ANCHOR, files[ANCHOR])
 
 
-def build(round_dir: Path, output: Path, policy_path: Path | None = None) -> dict[str, Any]:
+def build(
+    round_dir: Path,
+    output: Path,
+    policy_path: Path | None = None,
+    verifier: Path | None = None,
+) -> dict[str, Any]:
     """Export a bundle. Re-running into a partial export of the same round resumes it."""
-    files = assemble(round_dir, policy_path)
+    files = assemble(round_dir, policy_path, verifier)
     _guard(output)
     if output.exists() and not output.is_dir():
         raise UsageError("output-not-a-directory")
@@ -729,6 +1087,8 @@ def verify(
     for required in [EVIDENCE, LIMITATIONS_FILE, PROJECTION]:
         reject(required in entries, "export-file-missing", required)
 
+    # None when the projection was withdrawn and its input format can't be re-derived.
+    protocol: bool | None = None
     if PROJECTION in documents:
         projection = documents[PROJECTION]
         check_projection(projection)
@@ -738,8 +1098,12 @@ def verify(
             "export-receipt-binding-mismatch",
             PROJECTION,
         )
+        protocol = projection["format"] == PROTOCOL_PROJECTION_FORMAT
+    if OBSERVER_TABLE_PATH.exists():
+        subject = f"repository:{OBSERVER_TABLE}"
+        observer_check(read(OBSERVER_TABLE_PATH, subject), subject)
     if EVIDENCE in documents:
-        ids = _check_evidence(documents[EVIDENCE], entries)
+        ids = _check_evidence(documents[EVIDENCE], entries, protocol)
         if PROJECTION in documents:
             clients = documents[PROJECTION]["training_clients"]
             reject(
@@ -749,9 +1113,15 @@ def verify(
             )
     if LIMITATIONS_FILE in content:
         lines = content[LIMITATIONS_FILE].decode("utf-8", "replace").splitlines()
+        notices = [(SYNTHETIC_NOTICE,), PROTOCOL_NOTICES]
+        if protocol is not None:
+            notices = [PROTOCOL_NOTICES if protocol else (SYNTHETIC_NOTICE,)]
         reject(
             all(sentence in lines for sentence in LIMITATIONS)
-            and (SYNTHETIC_NOTICE in lines or not manifest["synthetic"]),
+            and (
+                not manifest["synthetic"]
+                or any(all(n in lines for n in notice) for notice in notices)
+            ),
             "export-limitations-text",
             LIMITATIONS_FILE,
         )
@@ -768,14 +1138,44 @@ def verify(
     }
 
 
-def _check_evidence(evidence: Any, entries: dict[str, dict[str, Any]]) -> set[str]:
+def _verifier_record(status: str, record: Any) -> bool:
+    """A recorded `fzkml-verify receipt` run must agree with the row status."""
+    if record is None:
+        return status != "passed"
+    if not (isinstance(record, dict) and set(record) == VERIFIER_FIELDS):
+        return False
+    binary, exit_code, code = record["sha256"], record["exit_code"], record["code"]
+    commit = record["source_commit"]
+    well_formed = (
+        (binary is None or (isinstance(binary, str) and DIGEST.fullmatch(binary) is not None))
+        and (commit is None or (isinstance(commit, str) and COMMIT.fullmatch(commit) is not None))
+        and record["source_tree"] in {None, "clean", "modified"}
+        and isinstance(record["anchors_sha256"], str)
+        and DIGEST.fullmatch(record["anchors_sha256"]) is not None
+        and (exit_code is None or type(exit_code) is int)
+        and (code is None or (isinstance(code, str) and CODE.fullmatch(code) is not None))
+    )
+    if status == "passed":
+        return well_formed and binary is not None and exit_code == 0 and code is None
+    if status == "failed":
+        return well_formed and exit_code == 3 and code is not None
+    return well_formed and status == "unsupported" and exit_code not in {0, 3} and code is None
+
+
+def _check_evidence(
+    evidence: Any, entries: dict[str, dict[str, Any]], protocol: bool | None = None
+) -> set[str]:
+    fields = {"id", "status", "reason", "tool", "subject", "subject_sha256"}
     rows: Any = evidence.get("rows") if isinstance(evidence, dict) else None
     reject(
         isinstance(rows, list)
         and set(evidence) == {"rows"}
         and all(
             isinstance(r, dict)
-            and set(r) == {"id", "status", "reason", "tool", "subject", "subject_sha256"}
+            and (
+                set(r) == fields
+                or (r.get("id") == "receipt-verification" and set(r) == fields | {"verifier"})
+            )
             and r["status"] in ROW_STATUSES
             for r in rows
         ),
@@ -787,11 +1187,22 @@ def _check_evidence(evidence: Any, entries: dict[str, dict[str, Any]]) -> set[st
     # Rows are retained, never dropped: every fixed row must still be present.
     reject(set(FIXED_ROWS) <= set(ids), "export-evidence-row-missing", EVIDENCE)
     by_id = {r["id"]: r for r in rows}
-    # The exporter never claims a receipt check it could not run.
+    # The exporter never claims a receipt check it could not run: `passed` needs a recorded
+    # fzkml-verify run with exit 0, and the stand-in format never has one.
+    receipt = by_id["receipt-verification"]
+    record = receipt.get("verifier")
     reject(
-        by_id["receipt-verification"]["tool"] == RECEIPT_VERIFIER
-        and by_id["receipt-verification"]["status"] != "passed",
+        receipt["tool"] == RECEIPT_VERIFIER
+        and _verifier_record(receipt["status"], record)
+        and (protocol is not False or record is None),
         "export-receipt-check-claimed",
+        EVIDENCE,
+    )
+    # A protocol-run bundle exists only for a receipt the verifier accepted.
+    reject(
+        protocol is not True
+        or (receipt["status"] == "passed" and by_id["release-certificate"]["status"] == "passed"),
+        "export-receipt-verification-required",
         EVIDENCE,
     )
     for r in rows:
@@ -803,6 +1214,15 @@ def _check_evidence(evidence: Any, entries: dict[str, dict[str, Any]]) -> set[st
                 r["subject_sha256"] == entries[subject]["sha256"],
                 "export-receipt-binding-mismatch" if subject == PROJECTION else "export-binding",
                 subject,
+            )
+        elif subject.startswith(("round:", "repository:")):
+            # Digest of an input outside the bundle, for a holder of that input to compare.
+            digest = r["subject_sha256"]
+            reject(
+                digest is None
+                or (isinstance(digest, str) and DIGEST.fullmatch(digest) is not None),
+                "export-binding",
+                EVIDENCE,
             )
         else:
             reject(r["subject_sha256"] is None, "export-binding", EVIDENCE)
@@ -962,6 +1382,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     build_parser.add_argument("round_dir", type=Path)
     build_parser.add_argument("--output", type=Path, required=True)
     build_parser.add_argument("--policy", type=Path, help=f"default: {ROUND_POLICY} if present")
+    build_parser.add_argument(
+        "--verifier",
+        type=Path,
+        help="fzkml-verify binary for a receipt-v1 round (default: target/release/fzkml-verify)",
+    )
     verify_parser = commands.add_parser("verify", help="verify a retrieved bundle")
     verify_parser.add_argument("bundle", type=Path)
     verify_parser.add_argument("--expected-manifest-sha256")
@@ -979,7 +1404,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2 if stop.code else 0
     try:
         if args.command == "build":
-            _emit(build(args.round_dir, args.output, args.policy))
+            _emit(build(args.round_dir, args.output, args.policy, args.verifier))
         elif args.command == "withdraw":
             _emit(withdraw(args.bundle, args.path, args.reason, args.date))
         else:
@@ -989,6 +1414,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _emit({"verdict": "withdrawn", "code": "export-payload-withdrawn", "path": first})
                 return 3
             _emit({k: v for k, v in report.items() if k != "withdrawn"})
+    except ReceiptRejected as error:
+        _emit(
+            {
+                "verdict": "rejected",
+                "code": error.code,
+                "path": error.path,
+                "verifier_code": error.row["verifier"]["code"],
+            }
+        )
+        return 3
     except Rejected as error:
         _emit({"verdict": "rejected", "code": error.code, "path": error.path})
         return 3
