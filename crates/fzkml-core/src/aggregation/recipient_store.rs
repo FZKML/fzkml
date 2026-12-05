@@ -341,9 +341,11 @@ mod tests {
         fn new() -> Self {
             let directory = Directory::new();
             let store = directory.0.join("recipient-1.sqlite");
+            let mut f = Fixture::new();
+            f.context.recipient_encryption_keys[0] = encryption().public_key();
             Self {
                 directory,
-                f: Fixture::new(),
+                f,
                 store,
             }
         }
