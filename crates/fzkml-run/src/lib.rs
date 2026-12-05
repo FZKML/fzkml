@@ -5,7 +5,11 @@
 //! `transport` (OS-11 (#199)), `keys` (OS-17 (#205)), `ops` (OS-15 (#203)),
 //! `demo` (OS-13 (#201)), `inspect` (OS-16 (#204)). `profile` adapts the ratified OS-01
 //! (#190) profile to run-level codes.
+//! `canary` derives test-only per-run client inputs (`fault-injection` builds).
+pub mod accounting;
 pub mod api;
+pub mod canary;
+mod client_retry;
 pub mod commit;
 pub mod demo;
 pub mod inspect;
