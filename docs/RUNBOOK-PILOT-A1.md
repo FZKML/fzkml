@@ -12,7 +12,7 @@ exits 3, usage errors exit 2. Codes are defined in the rejection registry
 
 | Path | Contents | Mode |
 |---|---|---|
-| `setup/` | `manifest.json` (authority-signed), `keys/<role>.key`, `parameters.bin`, `verifying-key.bin`, `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | keys and parameters `0600` |
+| `setup/` | `manifest.json` (authority-signed), `keys/<role>.key`, `proof-keys/` (OS-03 Groth16 key files, `registry.json`, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys and the proving key `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
 | `run/` (sockets dir) | `<role>.sock`, recipient stores, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
 | `published/` | `<release_id>.publication.json`, written once by the outbox worker | |

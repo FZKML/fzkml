@@ -3,10 +3,10 @@
 //! (accepted contributions, permit and the aggregate shares used at release). It never
 //! carries a private packet, witness or recipient-held share opening beyond what the
 //! coordinator already received.
-use super::crypto::VerifyingParameters;
 use super::durable::{
     LedgerRead, ReleaseCertificate, Released, RotationRecord, decode_sum, verify_authority_chain,
 };
+use super::keys::Verifier;
 use super::roles::{accepted_root, reconstruct, verify_signature};
 use super::{AggregateShare, Context, Contribution, Id, Permit, Result, ensure, hex};
 use crate::ContractError;
@@ -24,7 +24,8 @@ pub struct Receipt {
     pub accepted: Vec<Contribution>,
     pub permit: Permit,
     pub shares: Vec<AggregateShare>,
-    /// Hex of the compressed Groth16 verifying key.
+    /// Hex of the OS-03 (#192) verifying-key file: key-file header (kind, backend,
+    /// relation ID, `key_epoch`, key ID) followed by the compressed Groth16 key.
     pub verifying_key: String,
     /// Every authority hand-over from the ledger's first key (OS-17).
     pub authority_chain: Vec<RotationRecord>,
@@ -62,7 +63,7 @@ pub fn unhex(text: &str) -> Result<Vec<u8>> {
 pub fn export_receipt(
     ledger: &impl LedgerRead,
     context: Id,
-    verifying: &VerifyingParameters,
+    verifier: &Verifier,
 ) -> Result<Receipt> {
     let round = ledger
         .round(context)?
@@ -81,7 +82,7 @@ pub fn export_receipt(
             .permit
             .ok_or(ContractError("release-permit-missing"))?,
         shares: release.shares,
-        verifying_key: hex(&verifying.to_bytes()?),
+        verifying_key: hex(verifier.encoded()),
         authority_chain: ledger.rotations()?,
     })
 }
@@ -92,10 +93,16 @@ pub fn verify_receipt(receipt: &Receipt, anchors: &TrustAnchors) -> Result<Id> {
         receipt.version == super::receipt::RECEIPT_VERSION && anchors.version == "fzkml-anchors-v1",
         "receipt-version",
     )?;
-    let verifying = VerifyingParameters::from_bytes(&unhex(&receipt.verifying_key)?)?;
+    let verifying = Verifier::from_bytes(&unhex(&receipt.verifying_key)?)?;
     ensure(
-        verifying.key_id == anchors.proof_key && receipt.context.proof_key == anchors.proof_key,
+        verifying.key_id() == anchors.proof_key && receipt.context.proof_key == anchors.proof_key,
         "wrong-verifying-key",
+    )?;
+    // OS-03 (#192): the key file names its relation and epoch; both must be the anchors'.
+    ensure(
+        verifying.header.relation_id == anchors.relation_id
+            && verifying.header.key_epoch == anchors.key_epoch,
+        "key-epoch-mismatch",
     )?;
     let context = &receipt.context;
     context.validate()?;
