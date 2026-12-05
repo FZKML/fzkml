@@ -7,10 +7,9 @@ module applies the same policy to the files a multi-process pilot-a1 run actuall
 * inventory every file and every ledger and recipient-store row, mapped to a policy
   artifact; files the policy does not name are reported as ``uninventoried`` and are never
   deleted (only a new policy version can classify them);
-* delete the per-client packets of terminal rounds from each recipient store with the SQL
-  of ``DurableRecipient::forget`` (``crates/fzkml-core/src/aggregation/recipient_store.rs``),
-  logged and resumable, then measure whether the deleted share and blind bytes are still
-  on disk; then purge (``secure_delete``, ``VACUUM``, WAL checkpoint) and measure again;
+* call the runtime's terminal ``recipient-forget`` command on the copied store, inventory
+  the tombstone, and repeat in a fresh process; scan the copied SQLite files for the
+  sealed byte segments present before deletion;
 * refuse to delete a retained artifact (a released observation, receipt evidence);
 * re-verify the receipt with ``fzkml-verify receipt`` after the deletion, when a verifier
   binary is given.
@@ -24,11 +23,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shutil
 import sqlite3
 import subprocess
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -42,18 +39,19 @@ from python.fzkml_math.data_policy import (
 
 LEDGER = "authority/ledger.sqlite"
 # Packet frame layout (crates/fzkml-core/src/aggregation/wire.rs).
-FRAME_SHARE = slice(105, 137)
-FRAME_BLIND = slice(137, 169)
+SEALED_FRAME_BYTES = 115
+SEALED_MARKERS = (slice(35, 67), slice(67, 99))
 # Files a real run leaves that policy 0.2.0 does not name. The class is S02's proposal for
 # the next policy version; the decision (and every retention period) stays open.
 UNINVENTORIED_PROPOSALS: dict[str, tuple[str, str]] = {
-    "published/": ("receipt-evidence", "outbox publication; carries weighted_sum (S02-E1 F1)"),
+    "published/": ("receipt-evidence", "outbox publication; public model, identifier and roots"),
     "receipt": ("receipt-evidence", "exported receipt; coordinator view held by an auditor"),
     "run/coordinator-result.json": ("operational-deletable", "coordinator copy of Released"),
     "run/logs/": ("operational-deletable", "allowlisted role logs"),
     "run/metrics/": ("operational-deletable", "per-process counters and timings"),
     "run/recipient-store-meta": ("terminal-deletable", "recipient identity row"),
-    "run/recipient-store-contexts": ("terminal-deletable", "context rows forget() removes"),
+    "run/recipient-store-contexts": ("terminal-deletable", "context rows forget removes"),
+    "run/recipient-store-forgotten": ("observation-permanent", "local terminal deletion tombstone"),
     "setup/keys/": ("key-custody (DEC-5 open)", "role signing keys"),
     "setup/credentials/": ("receipt-evidence", "client credentials named by accepted rows"),
     "setup/enrollments/": ("operational-deletable", "time-bounded enrollments"),
@@ -79,7 +77,8 @@ def _proposal(out: Path, rel: str) -> tuple[str, str]:
     if rel.startswith("authority/") and rel != LEDGER and not rel.startswith(LEDGER):
         return UNINVENTORIED_PROPOSALS["authority/backup"]
     if rel.startswith("run/recipient-") and ".sqlite" in rel:
-        return UNINVENTORIED_PROPOSALS["run/recipient-store-contexts"]
+        kind = "forgotten" if "#forgotten/" in rel else "contexts"
+        return UNINVENTORIED_PROPOSALS[f"run/recipient-store-{kind}"]
     for prefix, proposal in UNINVENTORIED_PROPOSALS.items():
         if rel.startswith(prefix) or rel == prefix:
             return proposal
@@ -120,6 +119,16 @@ def run_inventory(document: dict[str, Any], out: Path) -> list[dict[str, str]]:
                         "sha256": sha256(bytes(frame)),
                     }
                 )
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='forgotten'").fetchone():
+                for (context,) in db.execute("SELECT context FROM forgotten ORDER BY context"):
+                    items.append(
+                        {
+                            "artifact": "uninventoried",
+                            "class": "none",
+                            "location": f"{rel}#forgotten/{bytes(context).hex()}",
+                            "sha256": sha256(bytes(context)),
+                        }
+                    )
         finally:
             db.close()
     for path in sorted(p for p in out.rglob("*") if p.is_file() or p.is_socket()):
@@ -164,94 +173,93 @@ def terminal_contexts(out: Path) -> set[bytes]:
         db.close()
 
 
-def packet_secrets(out: Path, contexts: set[bytes]) -> list[bytes]:
-    secrets: list[bytes] = []
+def packet_markers(out: Path, contexts: set[bytes]) -> list[bytes]:
+    markers: list[bytes] = []
     for store in sorted((out / "run").glob("recipient-*.sqlite")):
         db = _readonly(store)
         try:
             for context, frame in db.execute("SELECT context, frame FROM packets"):
                 if bytes(context) in contexts:
-                    frame = bytes(frame)
-                    secrets += [frame[FRAME_SHARE], frame[FRAME_BLIND]]
+                    if len(frame) != SEALED_FRAME_BYTES or frame[0] != 1:
+                        raise ValueError("unsupported-recipient-packet-format")
+                    markers.extend(bytes(frame[span]) for span in SEALED_MARKERS)
         finally:
             db.close()
-    return secrets
+    return markers
 
 
-def residue(out: Path, secrets: list[bytes]) -> int:
-    """Number of distinct deleted secrets whose bytes remain in any recipient-store file."""
-    data = [p.read_bytes() for p in sorted((out / "run").glob("recipient-*.sqlite*"))]
-    return sum(1 for s in set(secrets) if any(s in d for d in data))
+def residue(out: Path, markers: list[bytes]) -> int:
+    """Count distinct matches in copied recipient SQLite databases and sidecars."""
+    files = sorted((out / "run").glob("recipient-*.sqlite*"))
+    data = [p.read_bytes() for p in files if p.is_file()]
+    return sum(any(marker in contents for contents in data) for marker in set(markers))
 
 
-def _append(log: Path, row: dict[str, Any]) -> None:
-    fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    try:
-        os.write(fd, json.dumps(row, sort_keys=True).encode() + b"\n")
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+def _forget(runtime: Path, out: Path, store: Path, context: bytes) -> dict[str, Any]:
+    completed = subprocess.run(
+        [
+            str(runtime),
+            "recipient-forget",
+            "--ledger",
+            str(out / LEDGER),
+            "--store",
+            str(store),
+            "--round",
+            context.hex(),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    if completed.returncode != 0:
+        # The exercise never includes the subprocess output or database bytes in evidence.
+        raise ValueError(f"recipient-forget-exit-{completed.returncode}")
+    report: dict[str, Any] = json.loads(completed.stdout)
+    if (
+        report["round"] != context.hex()
+        or report["phase"] not in TERMINAL_PHASES
+        or type(report["removed"]) is not int
+        or report["removed"] < 0
+    ):
+        raise ValueError("invalid-recipient-forget-report")
+    return report
 
 
-def read_log(log: Path) -> list[dict[str, Any]]:
-    if not log.exists():
-        return []
-    return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line]
-
-
-def forget_terminal(
-    out: Path, log: Path, fault: Callable[[str], None] | None = None
-) -> list[dict[str, Any]]:
-    """Delete terminal-round packets with the SQL of ``DurableRecipient::forget``; resumable."""
-    entries = read_log(log)
-    if entries:
-        plan = entries[0]["plan"]
-        _append(log, {"event": "resumed"})
-    else:
-        contexts = terminal_contexts(out)
-        plan = []
-        for store in sorted((out / "run").glob("recipient-*.sqlite")):
+def forget_terminal(out: Path, runtime: Path, contexts: set[bytes]) -> list[dict[str, Any]]:
+    results = []
+    for store in sorted((out / "run").glob("recipient-*.sqlite")):
+        db = _readonly(store)
+        try:
+            held = {bytes(r[0]) for r in db.execute("SELECT DISTINCT context FROM packets")}
+        finally:
+            db.close()
+        for context in sorted(held & contexts):
+            first = _forget(runtime, out, store, context)
+            second = _forget(runtime, out, store, context)
             db = _readonly(store)
             try:
-                held = {bytes(r[0]) for r in db.execute("SELECT DISTINCT context FROM packets")}
+                tombstone = db.execute(
+                    "SELECT 1 FROM forgotten WHERE context=?", (context,)
+                ).fetchone()
+                packets = db.execute(
+                    "SELECT count(*) FROM packets WHERE context=?", (context,)
+                ).fetchone()
             finally:
                 db.close()
-            plan += [
-                {"store": store.relative_to(out).as_posix(), "context": c.hex()}
-                for c in sorted(held & contexts)
-            ]
-        _append(log, {"event": "planned", "plan": plan})
-    done = {(e["store"], e["context"]) for e in read_log(log) if e.get("event") == "done"}
-    for step in plan:
-        key = (step["store"], step["context"])
-        if key in done:
-            continue
-        _append(log, {"event": "start", **step})
-        db = sqlite3.connect(out / step["store"])
-        try:
-            db.execute("PRAGMA secure_delete=OFF")  # rusqlite bundled default, as forget() runs
-            context = bytes.fromhex(step["context"])
-            with db:
-                removed = db.execute("DELETE FROM packets WHERE context=?", (context,)).rowcount
-                db.execute("DELETE FROM contexts WHERE id=?", (context,))
-        finally:
-            db.close()
-        if fault is not None:
-            fault(step["store"])
-        _append(log, {"event": "done", "rows": removed, **step})
-    return [e for e in read_log(log) if e.get("event") == "done"]
-
-
-def purge(out: Path) -> None:
-    """Overwrite freed pages and drop the WAL: what forget() would also need to do."""
-    for store in sorted((out / "run").glob("recipient-*.sqlite")):
-        db = sqlite3.connect(store)
-        try:
-            db.execute("PRAGMA secure_delete=ON")
-            db.execute("VACUUM")
-            db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        finally:
-            db.close()
+            if not tombstone or packets != (0,) or second["removed"] != 0:
+                raise ValueError("recipient-forget-postcondition")
+            results.append(
+                {
+                    "store": store.relative_to(out).as_posix(),
+                    "context": context.hex(),
+                    "phase": first["phase"],
+                    "rows": first["removed"],
+                    "tombstone": True,
+                    "reopened_command_rows": second["removed"],
+                }
+            )
+    return results
 
 
 def verify_receipt(out: Path, verifier: Path) -> dict[str, Any]:
@@ -286,26 +294,34 @@ def retained_digest(items: list[dict[str, str]]) -> str:
     kept = sorted(
         (i["location"], i["sha256"])
         for i in items
-        if i["class"] in ("receipt-evidence", "observation-permanent")
+        if (
+            i["class"] in ("receipt-evidence", "observation-permanent")
+            or i["location"].startswith("published/")
+            or i["location"]
+            in ("receipt.json", "anchors.json", "setup/anchors.json", "checkpoint.json")
+        )
     )
     return sha256(json.dumps(kept).encode())
 
 
 def exercise_run(
-    document: dict[str, Any], source: Path, workdir: Path, verifier: Path | None = None
+    document: dict[str, Any],
+    source: Path,
+    workdir: Path,
+    *,
+    runtime: Path,
+    verifier: Path | None = None,
 ) -> dict[str, Any]:
     """Copy ``source`` into ``workdir`` and run the deletion exercise on the copy."""
     out = workdir / "run-copy"
     shutil.copytree(source, out, ignore=shutil.ignore_patterns("*.sock"), symlinks=False)
     before = run_inventory(document, out)
     contexts = terminal_contexts(out)
-    secrets = packet_secrets(out, contexts)
-    present = residue(out, secrets)
-    deleted = forget_terminal(out, workdir / "deletion-log.jsonl")
-    after_forget = run_inventory(document, out)
-    residue_forget = residue(out, secrets)
-    purge(out)
-    residue_purge = residue(out, secrets)
+    markers = packet_markers(out, contexts)
+    present = residue(out, markers)
+    if not markers or present != len(set(markers)):
+        raise ValueError("sealed-marker-baseline-missing")
+    deleted = forget_terminal(out, runtime, contexts)
     after = run_inventory(document, out)
     refused = set()
     for item in after:
@@ -316,7 +332,7 @@ def exercise_run(
                 if str(error) == "retained-artifact-deletion":
                     refused.add(item["artifact"])
     return {
-        "schema_version": "data-policy-run-exercise-1.0.0",
+        "schema_version": "data-policy-run-exercise-2.0.0",
         "policy_id": document["policy_id"],
         "policy_version": document["version"],
         "policy_digest": policy_digest(document),
@@ -325,26 +341,23 @@ def exercise_run(
             "data_rights_owner": document["data_rights_owner"],
         },
         "terminal_rounds": sorted(c.hex() for c in contexts),
-        "deleted": [
-            {"store": d["store"], "context": d["context"], "rows": d["rows"]} for d in deleted
-        ],
+        "deleted": deleted,
         "packets_before": sum(1 for i in before if i["artifact"] == "recipient-private-packet"),
         "packets_after": sum(1 for i in after if i["artifact"] == "recipient-private-packet"),
-        "deleted_secret_bytes": {
-            "secrets": len(secrets),
+        "sealed_packet_byte_scan": {
+            "distinct_markers": len(set(markers)),
             "present_before": present,
-            "present_after_forget_sql": residue_forget,
-            "present_after_purge": residue_purge,
+            "present_after": residue(out, markers),
+            "scope": "copied-recipient-sqlite-files-and-sidecars",
         },
-        "retained_unchanged": retained_digest(before)
-        == retained_digest(after_forget)
-        == retained_digest(after),
+        "retained_unchanged": retained_digest(before) == retained_digest(after),
         "retained_refused": sorted(refused),
         "uninventoried": uninventoried(out, after),
         "receipt": verify_receipt(out, verifier) if verifier is not None else "not-run",
         "limitations": [
-            "Synthetic run; the deletion mirrors the SQL of DurableRecipient::forget, which no "
-            "fzkml-run command calls on main.",
+            "Synthetic run, using fzkml-run recipient-forget on disposable copied stores.",
+            "Byte search covers two 32-byte ciphertext slices per packet, only in copied "
+            "recipient databases and sidecars. It does not establish physical erasure.",
             "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 (not decided).",
             "Deletion does not reach copies held by other parties, backups, or released "
             "aggregates and models.",

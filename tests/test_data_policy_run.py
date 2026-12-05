@@ -3,13 +3,12 @@
 The synthetic tree below uses the exact recipient-store DDL and WAL mode of
 ``crates/fzkml-core/src/aggregation/recipient_store.rs`` and the ledger DDL mirrored in
 ``data_policy.py``. Set ``FZKML_RUN_DIR`` (a ``scripts/demo-multiprocess`` output) and
-``FZKML_VERIFY`` (a ``fzkml-verify`` binary) to run the exercise on a real run, including
+``FZKML_RUNTIME`` and ``FZKML_VERIFY`` to run the exercise on a real run, including
 ``deleted_run_still_verifies_receipt``.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import sqlite3
@@ -20,13 +19,7 @@ from pathlib import Path
 from python.fzkml_math.data_policy import LEDGER_DDL, load_policy, request_deletion
 from python.fzkml_math.run_data_policy import (
     exercise_run,
-    forget_terminal,
-    packet_secrets,
-    purge,
-    read_log,
-    residue,
     run_inventory,
-    terminal_contexts,
     uninventoried,
 )
 
@@ -38,12 +31,6 @@ CREATE TABLE IF NOT EXISTS contexts (id BLOB PRIMARY KEY, context BLOB NOT NULL)
 CREATE TABLE IF NOT EXISTS packets (context BLOB NOT NULL, serial BLOB NOT NULL,
   body BLOB NOT NULL, contribution BLOB NOT NULL, frame BLOB NOT NULL,
   PRIMARY KEY(context,serial));"""
-
-
-def frame(seed: int) -> bytes:
-    share = hashlib.sha256(b"share" + bytes([seed % 256, seed // 256])).digest()
-    blind = hashlib.sha256(b"blind" + bytes([seed % 256, seed // 256])).digest()
-    return b"FZKPKT01" + bytes(96) + b"\x01" + share + blind
 
 
 def make_run(out: Path) -> None:
@@ -71,10 +58,9 @@ def make_run(out: Path) -> None:
         for context in (RELEASED, OPEN):
             store.execute("INSERT INTO contexts VALUES (?,?)", (context, b"{}" * 40))
             for serial in (1, 2, 3):
-                seed = r * 100 + serial + (50 if context == OPEN else 0)
                 store.execute(
                     "INSERT INTO packets VALUES (?,?,?,?,?)",
-                    (context, bytes([serial]) * 32, bytes(32), b"{}" * 200, frame(seed)),
+                    (context, bytes([serial]) * 32, bytes(32), b"{}" * 200, bytes(115)),
                 )
         store.commit()
         store.close()
@@ -93,41 +79,6 @@ class RunDataPolicyTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def test_forget_sql_leaves_deleted_share_bytes_until_purge(self) -> None:
-        secrets = packet_secrets(self.out, terminal_contexts(self.out))
-        self.assertEqual(len(secrets), 18)
-        self.assertEqual(residue(self.out, secrets), 18)
-        forget_terminal(self.out, Path(self.tmp.name) / "log.jsonl")
-        self.assertGreater(residue(self.out, secrets), 0)
-        purge(self.out)
-        self.assertEqual(residue(self.out, secrets), 0)
-
-    def test_deletion_removes_only_terminal_round_packets(self) -> None:
-        done = forget_terminal(self.out, Path(self.tmp.name) / "log.jsonl")
-        self.assertEqual([d["rows"] for d in done], [3, 3, 3])
-        kept = {
-            i["location"].split("#packets/")[1].split("/")[0]
-            for i in run_inventory(self.document, self.out)
-            if i["artifact"] == "recipient-private-packet"
-        }
-        self.assertEqual(kept, {OPEN.hex()})
-
-    def test_interrupted_deletion_is_resumable_and_logged(self) -> None:
-        log = Path(self.tmp.name) / "log.jsonl"
-
-        def crash(store: str) -> None:
-            if store.endswith("recipient-2.sqlite"):
-                raise RuntimeError("interrupted")
-
-        with self.assertRaises(RuntimeError):
-            forget_terminal(self.out, log, crash)
-        done = forget_terminal(self.out, log)
-        events = [e["event"] for e in read_log(log)]
-        self.assertEqual(events[0], "planned")
-        self.assertIn("resumed", events)
-        self.assertEqual(sorted(d["store"] for d in done)[-1], "run/recipient-3.sqlite")
-        self.assertEqual(len(done), 3)
-
     def test_deletion_cannot_remove_released_observation(self) -> None:
         items = run_inventory(self.document, self.out)
         observation = next(i for i in items if i["artifact"] == "ledger-observations")
@@ -142,40 +93,37 @@ class RunDataPolicyTests(unittest.TestCase):
         self.assertNotIn("setup/verifying-key.bin", locations)
         self.assertTrue(all(r["decision"] == "open" for r in rows))
 
-    def test_exercise_reports_unresolved_policy_decisions_and_keeps_original(self) -> None:
-        before = (self.out / "run/recipient-1.sqlite").read_bytes()
-        work = Path(self.tmp.name) / "work"
-        work.mkdir()
-        report = exercise_run(self.document, self.out, work)
-        self.assertEqual((self.out / "run/recipient-1.sqlite").read_bytes(), before)
-        self.assertEqual(report["unresolved"]["data_rights_owner"], "PLACEHOLDER-DEC-9")
-        self.assertTrue(
-            all("PLACEHOLDER-DEC-9" in p for p in report["unresolved"]["retention_periods"])
-        )
-        self.assertEqual(report["packets_before"] - report["packets_after"], 9)
-        self.assertEqual(report["deleted_secret_bytes"]["present_after_purge"], 0)
-        self.assertTrue(report["retained_unchanged"])
-        self.assertIn("ledger-observations", report["retained_refused"])
-        self.assertEqual(report["receipt"], "not-run")
-
 
 @unittest.skipUnless(
-    os.environ.get("FZKML_RUN_DIR") and os.environ.get("FZKML_VERIFY"),
-    "set FZKML_RUN_DIR and FZKML_VERIFY",
+    all(os.environ.get(name) for name in ("FZKML_RUN_DIR", "FZKML_RUNTIME", "FZKML_VERIFY")),
+    "set FZKML_RUN_DIR, FZKML_RUNTIME and FZKML_VERIFY",
 )
 class RealRunDataPolicyTests(unittest.TestCase):
     def test_deleted_run_still_verifies_receipt(self) -> None:
+        original = Path(os.environ["FZKML_RUN_DIR"])
+        store = original / "run/recipient-1.sqlite"
+        before = store.read_bytes()
         with tempfile.TemporaryDirectory() as work:
             report = exercise_run(
                 load_policy(),
-                Path(os.environ["FZKML_RUN_DIR"]),
+                original,
                 Path(work),
-                Path(os.environ["FZKML_VERIFY"]),
+                runtime=Path(os.environ["FZKML_RUNTIME"]),
+                verifier=Path(os.environ["FZKML_VERIFY"]),
             )
+        self.assertEqual(store.read_bytes(), before)
+        self.assertEqual(report["unresolved"]["data_rights_owner"], "PLACEHOLDER-DEC-9")
         json.dumps(report)
-        self.assertGreater(len(report["deleted"]), 0)
+        self.assertEqual(len(report["deleted"]), 3)
+        self.assertEqual([row["rows"] for row in report["deleted"]], [3, 3, 3])
+        self.assertTrue(all(row["tombstone"] for row in report["deleted"]))
+        self.assertTrue(all(row["reopened_command_rows"] == 0 for row in report["deleted"]))
+        self.assertEqual(
+            sum("#forgotten/" in row["location"] for row in report["uninventoried"]), 3
+        )
         self.assertEqual(report["packets_after"], 0)
-        self.assertEqual(report["deleted_secret_bytes"]["present_after_purge"], 0)
+        self.assertEqual(report["sealed_packet_byte_scan"]["present_before"], 18)
+        self.assertEqual(report["sealed_packet_byte_scan"]["present_after"], 0)
         self.assertTrue(report["retained_unchanged"])
         results = report["receipt"]["results"]
         self.assertTrue(results)
