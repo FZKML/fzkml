@@ -378,3 +378,36 @@ fzkml-verify receipt receipt.json --trust setup/anchors.json
 Exit 0 accepted, 3 rejected with a code, 2 usage or I/O. See
 [MULTIPROCESS-DEMO.md](MULTIPROCESS-DEMO.md) and
 [`specs/run/receipt-v1.json`](../specs/run/receipt-v1.json).
+
+## 12. Second-operator rehearsal (#204)
+
+Use a fresh checkout of the reviewed candidate on one host with the pinned
+toolchain. Record the source commit, command exits, and any step that required
+help. Run the linked two-round exercise in a new scratch directory.
+
+```sh
+git rev-parse HEAD
+out="$(mktemp -d)"
+scripts/demo-multiprocess "$out" --rounds 2
+runner=target/release/fzkml-run
+"$runner" status --setup "$out/setup" --ledger "$out/authority/ledger.sqlite" --human
+"$runner" events --setup "$out/setup" --ledger "$out/authority/ledger.sqlite" --human
+"$runner" status --setup "$out/setup-round-2" --ledger "$out/authority/ledger.sqlite" --human
+
+cargo test --release --locked -p fzkml-run --features fault-injection \
+  --test roles resumes_pending_legacy_k5_publication_without_recomputing
+cargo test --release --locked -p fzkml-run --features fault-injection \
+  --test roles restore_fences_a_running_authority
+```
+
+Expect authority exit 86 at K4, a recovered first release of model 9, and a
+second release of model 10. A fresh verifier accepts both receipts as one chain
+and refuses the five broken chains. The K5 test checks for one original release,
+preserved observation history, and a published outbox. The restore test checks
+that subsequent writes by the old authority are fenced.
+
+Report source commit, exit statuses, phase, outbox state, disclosure class, and
+required help. Keep private material in the scratch directory and follow the
+reporting fields in [the incident draft](INCIDENT-ROUTING-PILOT-A1.md). The
+maintainer still names a second operator and records the incident owner,
+approved contact, and route before an outside rehearsal.
