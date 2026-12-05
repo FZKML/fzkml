@@ -1318,6 +1318,67 @@ fn abort_in_observe_sum_gap_adds_no_exposure_row() {
     debug_assertions,
     ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
 )]
+fn observed_sum_stays_accounted_when_aborted_and_reopened() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let context = f.context.id().unwrap();
+
+    ledger
+        .observe_sum(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    let exposed = ledger.observations(context).unwrap();
+    assert_eq!(exposed.len(), 11);
+    assert_eq!(
+        keys(&exposed[9..]),
+        pairs(&[
+            ("authority", "exposed-clean-sum"),
+            ("coordinator", "exposed-clean-sum"),
+        ])
+    );
+    let prefix_root = replay_root(&exposed);
+    ledger.mark_accounted(context, prefix_root, 11).unwrap();
+    let accounted = ledger.observations(context).unwrap();
+    ledger
+        .abort(&f.context, [3; 32], "operator-cancel")
+        .unwrap();
+    drop(ledger);
+
+    let mut reopened = f.ledger(&directory.db());
+    assert_eq!(reopened.round(context).unwrap().unwrap().phase, "aborted");
+    assert_eq!(
+        reopened.disclosure_class(context).unwrap(),
+        "exposed-clean-sum"
+    );
+    assert_eq!(
+        reopened.accountant_root(context).unwrap(),
+        Some(prefix_root)
+    );
+    let observations = reopened.observations(context).unwrap();
+    assert_eq!(&observations[..accounted.len()], accounted.as_slice());
+    assert!(accounted.iter().all(|row| row.status == "accounted"));
+    assert_eq!(
+        keys(&observations[accounted.len()..]),
+        pairs(&[("public", "abort-public-reason")])
+    );
+    assert_eq!(observations[11].status, "recorded");
+    assert_eq!(
+        code(reopened.finish(&f.context, &r.permit, &r.shares[..2], [4; 32])),
+        "unreserved-or-aborted-observation"
+    );
+    assert_eq!(reopened.observations(context).unwrap(), observations);
+    assert!(reopened.release_for(context).unwrap().is_none());
+    assert!(reopened.outbox().unwrap().is_empty());
+    assert_eq!(reopened.current_head().unwrap(), f.context.parent);
+    reopened.verify_events().unwrap();
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn abort_reason_outside_public_list_is_private_reason() {
     let mut f = Fixture::new();
     let directory = Directory::new();
