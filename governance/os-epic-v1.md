@@ -1,7 +1,7 @@
 # Operating-system coordination epic (OS-26)
 
 Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.
-Charter decision DEC-4: **undecided** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: 3, 4, 5.
+Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: .
 
 ## Stages
 
@@ -34,24 +34,24 @@ Charter decision DEC-4: **undecided** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked
 | 2 | OS-13 | #201 | S03; S01 owns fzkml-verify | OS-02 (#191), OS-10 (#198), OS-11 (#199), OS-12 (#200) | multi-process synthetic round with genuine proofs and receipt verified by fzkml-verify receipt | no |
 | 2 | OS-28 | #216 | S01 with S03; reviewer under #107 | DEC-8; OS-01 (#190) merged | sealed-packet tests pass and an OS-11 (#199) round delivers packets across processes | no |
 | 2 | OS-31 | #218 | S04 | OS-13 (#201) script on main; workflow reviewer named (DEC-2) | one run on refs/heads/main retains demo-report.json and a seeded verifier mutation fails the job | no |
-| 3 | OS-05 | #193 | S02 (schema, digests); S01 (Rust field change inside OS-27) | snapshot/preprocessing/consent schema on main (stage 2 part) | digests bound in the round state through OS-27 (#215) | yes |
-| 3 | OS-06 | #194 | S02 (specification, accountant, replay export); S03 (durable.rs table) | specification on main (stage 1-2 part, input to OS-12) | one release identity across ledger, observer and export | yes |
-| 3 | OS-09 | #197 | S02 | pinned S02 revisions identified | S02 privacy and data references on main | yes |
-| 3 | OS-24 | #212 | S04 | OS-32 (#219) policy as proposed; OS-13 (#201) receipt | accepted-round evidence bundle exported with digest-bound approval | yes |
-| 3 | OS-27 | #215 | S01 (single editor); S02 and S03 send field requests | DEC-7; OS-02 (#191) vectors frozen on v1; design note (stage 1) | one PR holds v2 spec, code, vectors and registry pin | yes |
-| 3 | OS-32 | #219 | S04 with S02 | observer table and receipt schema on main; DEC-9 recorded | policy on main as proposed; publish refused; local export passes | yes |
-| 4 | OS-08 | #196 | maintainer (policy text); S02 (schema, exercise) | stage 3 exit | pilot data policy v0.1 on main with retention and deletion exercise | yes |
-| 4 | OS-14 | #202 | S03 | stage 3 exit | durable recipient share storage and recipient restart | yes |
-| 4 | OS-15 | #203 | S03 | stage 3 exit | backup and restore with release reconciliation and rollback detection | yes |
-| 4 | OS-16 | #204 | S03; second operator named by maintainer | stage 3 exit | operator runbook validated by a second operator | yes |
-| 4 | OS-17 | #205 | S03; decision owner maintainer | stage 3 exit | role signing-key custody, rotation and revocation | yes |
-| 4 | OS-29 | #217 | S03 (script, receipt chain); S01 tests on its files | OS-13 (#201) passes on main; OS-27 (#215) merged | two-round chain verifies and all five mutations are rejected | yes |
-| 4 | OS-30 | not filed | S04 | OS-13 (#201) on main | client, recipient, verifier and proof-generation costs measured separately over three repetitions | yes |
-| 4 | OS-33 | #220 | S01 with S02 | OS-27 (#215) design note; #148 cell on main | registry on main (stage 3); one synthetic promotion record validates and its negatives fail | yes |
-| 4 | OS-34 | #221 | S04 (guide); S03 reviews the receipt section; auditor named by maintainer | one receipt and one bundle produced on main at a recorded revision | signed walkthrough record exists and the guide test passes | yes |
-| 4 | OS-35 | not filed | S04 | OS-13 (#201) on main | packaging and upgrade checklist on #41 and #25 | yes |
-| 4 | OS-36 | not filed | S03 with maintainer | DEC-5 incident owner | incident route: contact, severity classes and runbook sections | yes |
-| 5 | OS-25 | #213 | maintainer (S04/S05 drafts) | stage 4 exit (checklist and validator prepared in stage 4) | pilot-readiness checklist signed by the maintainer | yes |
+| 3 | OS-05 | #193 | S02 (schema, digests); S01 (Rust field change inside OS-27) | snapshot/preprocessing/consent schema on main (stage 2 part) | digests bound in the round state through OS-27 (#215) | no |
+| 3 | OS-06 | #194 | S02 (specification, accountant, replay export); S03 (durable.rs table) | specification on main (stage 1-2 part, input to OS-12) | one release identity across ledger, observer and export | no |
+| 3 | OS-09 | #197 | S02 | pinned S02 revisions identified | S02 privacy and data references on main | no |
+| 3 | OS-24 | #212 | S04 | OS-32 (#219) policy as proposed; OS-13 (#201) receipt | accepted-round evidence bundle exported with digest-bound approval | no |
+| 3 | OS-27 | #215 | S01 (single editor); S02 and S03 send field requests | DEC-7; OS-02 (#191) vectors frozen on v1; design note (stage 1) | one PR holds v2 spec, code, vectors and registry pin | no |
+| 3 | OS-32 | #219 | S04 with S02 | observer table and receipt schema on main; DEC-9 recorded | policy on main as proposed; publish refused; local export passes | no |
+| 4 | OS-08 | #196 | maintainer (policy text); S02 (schema, exercise) | stage 3 exit | pilot data policy v0.1 on main with retention and deletion exercise | no |
+| 4 | OS-14 | #202 | S03 | stage 3 exit | durable recipient share storage and recipient restart | no |
+| 4 | OS-15 | #203 | S03 | stage 3 exit | backup and restore with release reconciliation and rollback detection | no |
+| 4 | OS-16 | #204 | S03; second operator named by maintainer | stage 3 exit | operator runbook validated by a second operator | no |
+| 4 | OS-17 | #205 | S03; decision owner maintainer | stage 3 exit | role signing-key custody, rotation and revocation | no |
+| 4 | OS-29 | #217 | S03 (script, receipt chain); S01 tests on its files | OS-13 (#201) passes on main; OS-27 (#215) merged | two-round chain verifies and all five mutations are rejected | no |
+| 4 | OS-30 | not filed | S04 | OS-13 (#201) on main | client, recipient, verifier and proof-generation costs measured separately over three repetitions | no |
+| 4 | OS-33 | #220 | S01 with S02 | OS-27 (#215) design note; #148 cell on main | registry on main (stage 3); one synthetic promotion record validates and its negatives fail | no |
+| 4 | OS-34 | #221 | S04 (guide); S03 reviews the receipt section; auditor named by maintainer | one receipt and one bundle produced on main at a recorded revision | signed walkthrough record exists and the guide test passes | no |
+| 4 | OS-35 | not filed | S04 | OS-13 (#201) on main | packaging and upgrade checklist on #41 and #25 | no |
+| 4 | OS-36 | not filed | S03 with maintainer | DEC-5 incident owner | incident route: contact, severity classes and runbook sections | no |
+| 5 | OS-25 | #213 | maintainer (S04/S05 drafts) | stage 4 exit (checklist and validator prepared in stage 4) | pilot-readiness checklist signed by the maintainer | no |
 
 ## Extensions
 
@@ -69,14 +69,14 @@ Charter decision DEC-4: **undecided** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked
 | ID | Subject | Owner | Status |
 | --- | --- | --- | --- |
 | DEC-1 | pilot profile and its privacy label | repository maintainer | open |
-| DEC-2 | reviewer for workflow changes (GOVERNANCE.md:40-41) | repository maintainer | open |
-| DEC-3 | DCO sign-off and landing of session-branch content (#148 cell, local commit c5b4fff8) | repository maintainer | open |
-| DEC-4 | charter: is a federated-run runtime repository scope (ADR-003) | repository maintainer | open |
+| DEC-2 | reviewer for workflow changes (GOVERNANCE.md:40-41) | repository maintainer | decided 2026-12-04: the maintainer reviews (not independent review) |
+| DEC-3 | DCO sign-off and landing of session-branch content (#148 cell, local commit c5b4fff8) | repository maintainer | decided 2026-12-04: land the #148 cell; c5b4fff8 unused |
+| DEC-4 | charter: is a federated-run runtime repository scope (ADR-003) | repository maintainer | decided 2026-12-04: in-scope (ADR-003 option A) |
 | DEC-5 | key custody, checkpoint holder and incident owner | repository maintainer | open |
 | DEC-6 | recipient operators | repository maintainer | open |
-| DEC-7 | Context/State v2 and which relation digest is the identifier | repository maintainer | open |
-| DEC-8 | new dependency for client-to-recipient packet encryption | repository maintainer | open |
-| DEC-9 | release audience and receipt contents | repository maintainer | open |
+| DEC-7 | Context/State v2 and which relation digest is the identifier | repository maintainer | decided 2026-12-04: v2 as in docs/OS-27-CONTEXT-STATE-V2.md |
+| DEC-8 | new dependency for client-to-recipient packet encryption | repository maintainer | decided 2026-12-04: an HPKE crate may be added |
+| DEC-9 | release audience and receipt contents | repository maintainer | decided 2026-12-04 for release audience and receipt contents (default); data-policy retention and rights owner open |
 | DEC-10 | independent reviewer, approver and outside auditor | repository maintainer | open |
 
 ## Limitations
