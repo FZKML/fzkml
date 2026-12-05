@@ -15,9 +15,9 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
-    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, Parameters, Profile,
-    Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors, Verifier, Witness,
-    certify_encryption_key, hex, setup_epoch, unhex,
+    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, LedgerView,
+    Parameters, Profile, Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors,
+    Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -405,6 +405,15 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
     ops::init("authority", &o.sockets);
     let manifest = o.setup.manifest()?;
     manifest.check()?;
+    // An operator start must have admitted this exact run before a client can deliver.
+    // Check before acquiring the writer epoch or listening for any role.
+    let run = LedgerView::open(&o.ledger)?
+        .run(manifest.run_id()?)?
+        .ok_or(ContractError("unknown-run"))?;
+    ensure(
+        run.context == manifest.context.id()? && run.manifest == manifest.encode()?,
+        "manifest-context-mismatch",
+    )?;
     let key = o.setup.key("authority")?;
     let checkpoint = o
         .checkpoint
