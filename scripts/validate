@@ -64,6 +64,8 @@ if ! git cat-file -e 8eeb3ed371f7dd34df1fb02731c74c741cf3a393^{commit} 2>/dev/nu
   git fetch --no-tags --depth=2 origin 8eeb3ed371f7dd34df1fb02731c74c741cf3a393
 fi
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_queue_recovery.py -v
+PYTHONPATH=src uv run --locked python -m fzkml_ci.capability_report >/dev/null
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_capability_report.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_gate_reachability.py -v
 
 ./scripts/claim-evidence-report --check
