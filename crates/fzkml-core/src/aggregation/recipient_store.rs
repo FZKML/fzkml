@@ -232,6 +232,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn recipient_restart_after_ack_still_aggregates() {
         let mut r = Round::new();
         let mut ledger = r.f.ledger(&r.directory.db());
@@ -254,6 +258,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn second_body_for_same_serial_rejected_after_restart() {
         let mut r = Round::new();
         let mut ledger = r.f.ledger(&r.directory.db());
@@ -289,6 +297,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn shares_deleted_after_release() {
         let mut r = Round::new();
         let mut ledger = r.f.ledger(&r.directory.db());
@@ -322,6 +334,7 @@ mod tests {
         context: Context,
         contribution: Contribution,
         frame: Vec<u8>,
+        proving_key: String,
     }
 
     // Subprocess entry point: stores the packet, then exits before the ack leaves.
@@ -333,9 +346,8 @@ mod tests {
         let dir = std::path::PathBuf::from(dir);
         let input: WorkerInput =
             serde_json::from_slice(&std::fs::read(dir.join("input.json")).unwrap()).unwrap();
-        let parameters =
-            Parameters::import_proving(&std::fs::read(dir.join("parameters.bin")).unwrap())
-                .unwrap();
+        // OS-03 (#192) proving-key file written by the parent test.
+        let (parameters, _) = Parameters::load(&dir.join(&input.proving_key)).unwrap();
         let mut durable = DurableRecipient::open(
             &dir.join("recipient-1.sqlite"),
             1,
@@ -351,15 +363,18 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
     fn recipient_killed_between_store_and_ack_resends_same_ack() {
         let r = Round::new();
         let (c, packets) = r.f.contribution(0);
         let [p1, _, _] = sealed(packets);
-        std::fs::write(
-            r.directory.0.join("parameters.bin"),
-            r.f.parameters.export_proving().unwrap(),
-        )
-        .unwrap();
+        let files =
+            r.f.parameters
+                .write(&r.directory.0, Parameters::relation_id().unwrap(), 1)
+                .unwrap();
         std::fs::write(
             r.directory.0.join("input.json"),
             serde_json::to_vec(&WorkerInput {
@@ -367,6 +382,7 @@ mod tests {
                 context: r.f.context.clone(),
                 contribution: c.clone(),
                 frame: p1.as_bytes().to_vec(),
+                proving_key: files.proving.clone(),
             })
             .unwrap(),
         )

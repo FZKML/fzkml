@@ -100,6 +100,10 @@ fn unknown_ledger_schema_fails_closed() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn finish_with_substituted_result_rejected() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -129,6 +133,10 @@ fn finish_with_substituted_result_rejected() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn certificate_covers_every_rule7_field() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -172,6 +180,10 @@ fn certificate_covers_every_rule7_field() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn race_same_permit_two_finishers() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -201,6 +213,10 @@ fn race_same_permit_two_finishers() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn race_two_coordinators_one_fenced() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -264,6 +280,10 @@ fn race_two_coordinators_one_fenced() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn race_two_contexts_same_parent_one_release() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -299,6 +319,10 @@ fn race_two_contexts_same_parent_one_release() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn race_finish_versus_abort() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -331,6 +355,10 @@ fn race_finish_versus_abort() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn events_chain_every_state_change_once() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -374,6 +402,10 @@ fn events_chain_every_state_change_once() {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn migration_from_v1_view_keeps_release_ids_and_certificates() {
     let mut f = Fixture::new();
     let directory = Directory::new();

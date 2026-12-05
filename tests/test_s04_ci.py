@@ -6,6 +6,8 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -285,13 +287,22 @@ class WorkflowTierTests(unittest.TestCase):
             (ROOT / ".github/workflows/language.yml").read_text(), Loader=yaml.BaseLoader
         )
         self.assertEqual(len(weekly["on"]["schedule"]), 1)
-        self.assertEqual(set(workflow["jobs"]), {"nightly"})
+        self.assertEqual(set(workflow["jobs"]), {"nightly", "multiprocess-round"})
         for job in [workflow["jobs"]["nightly"], weekly["jobs"]["weekly"]]:
             self.assertIn("refs/heads/main", job["if"])
             self.assertIn("FZKML/fzkml", job["if"])
             upload = job["steps"][-1]
             self.assertEqual(upload["if"], "always() && steps.public.outcome == 'success'")
             self.assertEqual(job["steps"][-2]["run"], "./scripts/research verify-artifacts")
+        # OS-31 (#218): uploads only the public demo report, after its own gate passes.
+        multiprocess = workflow["jobs"]["multiprocess-round"]
+        self.assertIn("refs/heads/main", multiprocess["if"])
+        self.assertIn("FZKML/fzkml", multiprocess["if"])
+        upload = multiprocess["steps"][-1]
+        self.assertEqual(upload["if"], "always() && steps.public.outcome == 'success'")
+        self.assertEqual(upload["with"]["path"], "research/demo-a1/demo-report.json")
+        self.assertEqual(multiprocess["steps"][-2]["id"], "public")
+        self.assertEqual(multiprocess["steps"][-2]["run"], "./scripts/research verify-demo-report")
 
 
 def synthetic_policy(root: Path) -> dict[str, Any]:
@@ -416,6 +427,20 @@ class PreflightTests(unittest.TestCase):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_report_wrapper_forwards_verify_mode(self) -> None:
+        # Capture argv only. This does not exercise or authorize hosted publication.
+        with tempfile.TemporaryDirectory() as tmp:
+            uv = Path(tmp) / "uv"
+            uv.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
+            uv.chmod(0o755)
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"])
+            argv = subprocess.check_output(
+                [ROOT / "scripts/s04-report", "--verify"], env=env, text=True
+            ).splitlines()
+            self.assertEqual(
+                argv, ["run", "--locked", "python", "scripts/s04_report.py", "--verify"]
+            )
+
     def test_publication_requires_actual_policy_approval(self) -> None:
         policy = {
             "version": 1,

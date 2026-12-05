@@ -130,22 +130,110 @@ def check_roles(record: dict[str, Any]) -> None:
 
 
 def check_threat_model(record: dict[str, Any], root: Path) -> None:
+    # `source` is "<profile file>#<JSON pointer>", e.g.
+    # specs/profiles/pilot-a1.json#/privacy/aggregate_privacy: the checklist copies the
+    # sentence at that pointer verbatim, so it can state nothing stronger than the
+    # profile. Without a pointer the profile's top-level `threat_model` field is used.
     source = record["threat_model"]["source"]
-    relative = Path(source)
+    file, _, pointer = source.partition("#")
+    relative = Path(file)
     require(not relative.is_absolute() and ".." not in relative.parts, "threat-model-source-path")
     path = root / relative
     require(path.is_file(), "threat-model-source-missing: " + source)
     profile = json.loads(path.read_text(encoding="utf-8"))
-    # OS-01 (#190) profile file, e.g. specs/profiles/pilot-a1.json. Field request to S01:
-    # it carries one `threat_model` sentence that this checklist copies verbatim.
     require(
         profile.get("registry_profile") == record["profile"]["id"],
         "threat-model-source-profile-differs",
     )
+    stated: Any = profile
+    for part in (pointer or "/threat_model").split("/")[1:]:
+        key = part.replace("~1", "/").replace("~0", "~")
+        require(
+            isinstance(stated, dict) and key in stated, "threat-model-source-missing: " + source
+        )
+        stated = stated[key]
     require(
-        record["threat_model"]["statement"] == profile.get("threat_model"),
+        isinstance(stated, str) and record["threat_model"]["statement"] == stated,
         "threat-model-not-copied-from-profile",
     )
+
+
+# Who supplies each top-level entry, and which recorded decision it waits for. Only the
+# maintainer can fill these; the status report names them, it never fills them.
+BLOCKED_BY = {
+    "kind": "maintainer: local-synthetic or multi-institution run (#213)",
+    "institutions": "maintainer: named institutions and signed authorization (#213)",
+    "data": "maintainer: data rights and release audience; retention and rights owner (DEC-9 "
+    "remainder, OS-08 #196)",
+    "review": "maintainer: independent reviewer and reviewed commit (DEC-10, #107)",
+    "incident": "maintainer: incident owner and contact (DEC-5); route (OS-36 #237)",
+    "resource_baseline": "S04: measured cost rows (OS-30 #236)",
+    "threat_model": "S04: copied verbatim from the profile file",
+    "rollback_plan": "maintainer with S03: rollback plan (#213)",
+    "operators": "maintainer: operator roster (DEC-6)",
+    "coordinator": "maintainer: coordinator operator (DEC-6)",
+    "training_clients": "maintainer: training-client roster (#213)",
+    "recipients": "maintainer: recipient operators and keys (DEC-6)",
+    "signature": "maintainer: signs last, after every other entry (#213)",
+}
+
+
+def missing_entries(value: Any, path: str = "$") -> list[str]:
+    """Every empty or placeholder leaf, by JSON path: what `walk` would reject, all at once."""
+    if isinstance(value, dict):
+        if not value:
+            return [path]
+        return [m for key, item in value.items() for m in missing_entries(item, f"{path}.{key}")]
+    if isinstance(value, list):
+        if not value:
+            return [path]
+        return [m for i, item in enumerate(value) for m in missing_entries(item, f"{path}[{i}]")]
+    try:
+        walk(value, path)
+    except ReadinessError:
+        return [path]
+    return []
+
+
+def readiness_status(record: Any, root: Path) -> dict[str, Any]:
+    """A truthful progress report on the checklist: never says ready unless it validates.
+
+    `filled` and `missing` are top-level entries; each missing entry names who supplies it.
+    `errors` lists rule failures among filled entries (cost rows, threat-model copy).
+    """
+    require(isinstance(record, dict) and set(record) == FIELDS, "pilot-readiness-fields")
+    gaps = missing_entries(record)
+    missing: dict[str, Any] = {}
+    for gap in gaps:
+        top = gap[2:].split(".", 1)[0].split("[", 1)[0]
+        entry = missing.setdefault(
+            top, {"blocked_by": BLOCKED_BY.get(top, "maintainer"), "paths": []}
+        )
+        entry["paths"].append(gap)
+    errors: list[str] = []
+    if "resource_baseline" not in missing:
+        try:
+            check_costs(record["resource_baseline"])
+        except ReadinessError as error:
+            errors.append(str(error))
+    if "threat_model" not in missing and "profile" not in missing:
+        try:
+            check_threat_model(record, root)
+        except ReadinessError as error:
+            errors.append(str(error))
+    complete = not gaps and not errors
+    if complete:
+        try:
+            validate_pilot_readiness(record, root)
+        except ReadinessError as error:
+            errors.append(str(error))
+            complete = False
+    return {
+        "pilot_readiness": "complete" if complete else "incomplete",
+        "filled": sorted(k for k in record if k not in missing and k not in {"version", "id"}),
+        "missing": missing,
+        "errors": errors,
+    }
 
 
 def validate_pilot_readiness(record: Any, root: Path) -> dict[str, Any]:

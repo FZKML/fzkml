@@ -6,16 +6,19 @@
 //! fzkml-verify contribution --profile <pilot-a1.json> --keys <dir> --round <round.json>
 //!                           --envelope <envelope.json>
 //! fzkml-verify receipt <receipt.json> --trust <anchors.json>
+//! fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>
 //!
 //! Exit convention (also used by OS-13 and OS-24):
 //!   0 accepted, `{"accepted":true,...}` on stdout;
 //!   3 rejected, `{"accepted":false,"code":...}` with a code from specs/rejection-codes-v1.json;
 //!   2 usage or input/output error, no verdict; any other status is a defect.
-use fzkml_core::aggregation::{Receipt, TrustAnchors, hex, verify_envelope, verify_receipt};
+use fzkml_core::aggregation::{
+    Receipt, TrustAnchors, hex, verify_chain, verify_envelope, verify_receipt,
+};
 use serde_json::json;
 use std::path::PathBuf;
 
-const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>";
+const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>";
 const LIMIT: u64 = 1 << 20;
 
 fn usage(reason: &str) -> ! {
@@ -42,6 +45,9 @@ fn rejected(code: &str) -> ! {
 /// `receipt <receipt.json> --trust <anchors.json>` (OS-13 (#201), `specs/run/receipt-v1.json`).
 /// A receipt missing any field, certificate fields included, is `receipt-encoding`.
 fn receipt(args: &[String]) {
+    if args.first().map(String::as_str) == Some("--chain") {
+        return chain(&args[1..]);
+    }
     let [receipt, flag, anchors] = args else {
         usage("unexpected-argument");
     };
@@ -68,6 +74,54 @@ fn receipt(args: &[String]) {
                 "run_id": hex(&receipt.certificate.run_id),
             })
         ),
+        Err(error) => rejected(error.0),
+    }
+}
+
+/// `receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>` (OS-29
+/// (#217)): receipt 2's round follows receipt 1's, its parent is receipt 1's released
+/// child, that child is in the next context's range, its certificate names release
+/// certificate 1 as predecessor, and both receipts verify in full.
+fn chain(args: &[String]) {
+    let [first, second, flag, anchors] = args else {
+        usage("unexpected-argument");
+    };
+    if flag != "--trust" {
+        usage("unexpected-argument");
+    }
+    let (first, second, anchors) = (read(first), read(second), read(anchors));
+    let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
+        rejected("trust-anchor-encoding");
+    };
+    let (Ok(first), Ok(second)) = (
+        serde_json::from_slice::<Receipt>(&first),
+        serde_json::from_slice::<Receipt>(&second),
+    ) else {
+        rejected("receipt-encoding");
+    };
+    match verify_chain(&first, &second, &anchors) {
+        Ok(_) => {
+            let link = |r: &Receipt| {
+                json!({
+                    "release_id": hex(&r.certificate.release_id),
+                    "certificate_id": r.certificate.id().map(|id| hex(&id)).unwrap_or_default(),
+                    "round": r.context.round,
+                    "parent_model": r.context.parent.model,
+                    "model": r.released.model,
+                    "weighted_sum": r.released.weighted_sum,
+                    "denominator": r.released.denominator,
+                    "run_id": hex(&r.certificate.run_id),
+                })
+            };
+            println!(
+                "{}",
+                json!({
+                    "accepted": true,
+                    "profile": second.certificate.profile,
+                    "chain": [link(&first), link(&second)],
+                })
+            );
+        }
         Err(error) => rejected(error.0),
     }
 }

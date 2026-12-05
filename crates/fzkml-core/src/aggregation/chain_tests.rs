@@ -1,6 +1,6 @@
 //! OS-29 (#217), in-process half: two connected rounds on one durable authority.
-//! The multi-process demo, receipt chain and `fzkml-verify receipt --chain` wait on
-//! OS-13 (#201); these tests pin the ledger rules that chain will rely on.
+//! These tests pin the ledger rules the receipt chain relies on; the multi-process
+//! demo and `fzkml-verify receipt --chain` are tested in `crates/fzkml-run/tests/chain.rs`.
 use super::*;
 use ed25519_dalek::SigningKey;
 use rand::{RngCore, rngs::OsRng};

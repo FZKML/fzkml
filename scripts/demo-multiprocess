@@ -2,6 +2,8 @@
 # Multi-process pilot-a1 demo (OS-13, #201). One host, one user, synthetic inputs.
 # Usage: scripts/demo-multiprocess [OUTPUT_DIR] [extra fzkml-run demo flags]
 # Default: variant A with an authority restart at K4 and backup/restore.
+# `--rounds 2` (OS-29, #217) adds a second round on the same authority ledger and
+# re-checks the two receipts as a chain with `fzkml-verify receipt --chain`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="${1:-.tools/multiprocess-demo}"
@@ -11,10 +13,20 @@ cargo build --release --locked -p fzkml-core --bin fzkml-verify
 rm -rf "$out"
 target/release/fzkml-run demo --out "$out" --fault K4 --with-backup-restore \
   --verifier target/release/fzkml-verify "$@"
-target/release/fzkml-run check-logs --sockets "$out/run"
+for sockets in "$out/run" "$out/run-2" "$out/other-ledger/run"; do
+  if [ -d "$sockets" ]; then
+    target/release/fzkml-run check-logs --sockets "$sockets"
+  fi
+done
 release_id="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release_id"])' "$out/demo-report.json")"
 receipt="$out/$release_id.json"
 cp "$receipt" "$out/receipt.json"
 echo "receipt: $receipt"
 echo "re-check: target/release/fzkml-verify receipt $receipt --trust $out/anchors.json"
 target/release/fzkml-verify receipt "$receipt" --trust "$out/anchors.json"
+rounds="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["rounds"]))' "$out/demo-report.json")"
+if [ "$rounds" = "2" ]; then
+  second="$out/$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["rounds"][1]["release_id"])' "$out/demo-report.json").json"
+  echo "chain: target/release/fzkml-verify receipt --chain $receipt $second --trust $out/anchors.json"
+  target/release/fzkml-verify receipt --chain "$receipt" "$second" --trust "$out/anchors.json"
+fi

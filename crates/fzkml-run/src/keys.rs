@@ -309,6 +309,46 @@ mod tests {
         eprintln!("rotation record bytes {rotation_bytes}");
     }
 
+    /// OS-03 (#192): the receipt carries the verifying-key file, and the verifier binds
+    /// its header to the anchors' relation and key epoch.
+    #[test]
+    fn receipt_verifying_key_file_bound_to_relation_and_epoch() {
+        use fzkml_core::aggregation::{KeyHeader, Parameters};
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let released = kit.release(&mut ledger);
+        drop(ledger);
+        let view = LedgerView::open(&kit.ledger_path()).unwrap();
+        let receipt = export_receipt(&view, released.context, &kit.verifying()).unwrap();
+        let anchors = kit.anchors(kit.first_authority());
+        assert_eq!(
+            verify_receipt(&receipt, &anchors).unwrap(),
+            released.release_id
+        );
+        let file = unhex(&receipt.verifying_key).unwrap();
+        assert!(file.starts_with(b"FZKMLKEY"));
+        let relation = Parameters::relation_id().unwrap();
+        for (relation_id, key_epoch) in [(relation, 2), ([7; 32], 1)] {
+            let mut other = receipt.clone();
+            other.verifying_key = hex(&kit
+                .parameters
+                .verifying_key_file(relation_id, key_epoch)
+                .unwrap());
+            assert_eq!(
+                verify_receipt(&other, &anchors).err(),
+                Some(ContractError("key-epoch-mismatch"))
+            );
+        }
+        // The bare compressed key (the earlier receipt form) has no header: refused.
+        let (_, body) = KeyHeader::decode(&file).unwrap();
+        let mut bare = receipt.clone();
+        bare.verifying_key = hex(body);
+        assert_eq!(
+            verify_receipt(&bare, &anchors).err(),
+            Some(ContractError("key-file-header"))
+        );
+    }
+
     #[test]
     fn old_authority_key_permit_refused_after_rotation() {
         let mut kit = Kit::new();
