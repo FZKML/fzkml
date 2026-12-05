@@ -3,10 +3,10 @@
 //! Exit codes: 0 success, 3 refused with a stable code (JSON `{"code": ...}` on stdout),
 //! 2 usage error.
 use fzkml_core::ContractError;
-use fzkml_core::aggregation::{Ledger, LedgerView, VerifyingParameters, export_receipt, hex};
+use fzkml_core::aggregation::{Ledger, LedgerView, export_receipt, hex};
 use fzkml_run::api::{self, Hello};
 use fzkml_run::demo::{DemoOptions, Variant, run_demo};
-use fzkml_run::roles::{self, Setup, read_file};
+use fzkml_run::roles::{self, Setup};
 use fzkml_run::{Result, inspect, keys, ops};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -308,9 +308,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "export-receipt" => {
             let s = setup()?;
             let view = LedgerView::open(&a.path("ledger")?)?;
-            let verifying =
-                VerifyingParameters::from_bytes(&read_file(&s.0.join("verifying-key.bin"))?)?;
-            let receipt = export_receipt(&view, s.manifest()?.context.id()?, &verifying)?;
+            let receipt = export_receipt(&view, s.manifest()?.context.id()?, &s.verifier()?)?;
             write_json(&a.path("out")?, &receipt)?;
             print_json(&serde_json::json!({"release_id": hex(&receipt.released.release_id)}))?;
         }

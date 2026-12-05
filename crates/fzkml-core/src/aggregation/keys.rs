@@ -197,7 +197,6 @@ impl Parameters {
             key_id: self.key_id,
         };
         let pk = compressed(self.proving_key(), "parameter-encoding")?;
-        let vk = compressed(&self.proving_key().vk, "key-encoding")?;
         write_new(
             &dir.join(&files.proving),
             &header(KeyKind::Proving).encode(&pk)?,
@@ -205,10 +204,23 @@ impl Parameters {
         )?;
         write_new(
             &dir.join(&files.verifying),
-            &header(KeyKind::Verifying).encode(&vk)?,
+            &self.verifying_key_file(relation_id, key_epoch)?,
             false,
         )?;
         Ok(files)
+    }
+    /// Bytes of the verifying-key file `write` produces (header and compressed key),
+    /// for carrying the key inside a receipt without touching the file system.
+    pub fn verifying_key_file(&self, relation_id: Id, key_epoch: u32) -> Result<Vec<u8>> {
+        let vk = compressed(&self.proving_key().vk, "key-encoding")?;
+        KeyHeader {
+            kind: KeyKind::Verifying,
+            backend: GROTH16_BACKEND.into(),
+            relation_id: relation_id.to_vec(),
+            key_epoch,
+            key_id: self.key_id,
+        }
+        .encode(&vk)
     }
     /// Loads a proving-key file; group/other-accessible files are refused.
     pub fn load(path: &Path) -> Result<(Self, KeyHeader)> {
@@ -236,11 +248,16 @@ pub struct KeyFiles {
 pub struct Verifier {
     vk: PreparedVerifyingKey<Bn254>,
     pub header: KeyHeader,
+    encoded: Vec<u8>,
 }
 impl Verifier {
     pub fn load(path: &Path) -> Result<Self> {
-        let bytes = io(std::fs::read(path))?;
-        let (header, body) = KeyHeader::decode(&bytes)?;
+        Self::from_bytes(&io(std::fs::read(path))?)
+    }
+    /// Decodes a verifying-key file held in memory (for example inside a receipt), with
+    /// the same header, backend, canonical-encoding and key-ID checks as `load`.
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        let (header, body) = KeyHeader::decode(bytes)?;
         ensure(
             header.kind == KeyKind::Verifying
                 && header.backend == GROTH16_BACKEND
@@ -253,7 +270,12 @@ impl Verifier {
         Ok(Self {
             vk: prepare_verifying_key(&vk),
             header,
+            encoded: bytes.to_vec(),
         })
+    }
+    /// The exact key-file bytes this verifier was decoded from.
+    pub fn encoded(&self) -> &[u8] {
+        &self.encoded
     }
     pub fn key_id(&self) -> Id {
         self.header.key_id
