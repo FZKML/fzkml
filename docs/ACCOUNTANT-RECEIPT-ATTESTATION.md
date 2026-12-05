@@ -1,0 +1,71 @@
+# Detached accounting attestation for pilot-a1
+
+Proposal for #194 on top of #263. The receipt and certificate formats retain
+their current bytes. This proposal needs agreement on the accountant key,
+observer policy and audit audience under DEC-9 and DEC-10.
+
+The writer reserves the disclosure and records nine observer rows in one
+transaction. Successful reconstruction records two clean-sum rows.
+`finish` appends three child-state rows, signs the release certificate and
+commits the child, cached result, certificate and aggregate shares in one
+transaction. The signed `observer_ledger_root` is an event-chain head.
+The accountant root becomes available after those observation rows are replayed
+by the accountant. `mark_accounted` can save a prefix root and update it when
+later rows are replayed. It accepts a supplied root and cannot verify the
+accountant's calculation. Redelivery returns the cached result and retains the
+original certificate and share set. Adding the final root to that certificate
+would change its signed bytes and certificate ID.
+
+## Proposed contract
+
+Publish one detached attestation per released receipt after the complete final
+observation set has been replayed. Keep it within the authorized audit audience.
+The signer checks that the phase is `released`, all expected rows are present
+and accounted for, their release and context match the receipt, and their
+recomputed root matches the stored root. A provisional prefix root cannot
+authorize an attestation. The tuple of receipt digest and policy digest must
+resolve to identical attestation bytes on retry. A conflicting tuple value
+requires investigation.
+
+The signed body contains exactly these fields.
+
+| Field | Encoding and source |
+| --- | --- |
+| `version` | `fzkml-release-accounting-attestation-v1` |
+| `receipt_sha256` | SHA-256 of the exact issued receipt file bytes |
+| `release_id` | Verified receipt release identifier |
+| `context_id` | Verified receipt context identifier |
+| `observer_policy_sha256` | SHA-256 of the approved observer policy bytes |
+| `row_count` | Number of terminal observation rows replayed for this release |
+| `accountant_root` | S02 root from rule 7 of the release-identity contract (#249) |
+
+Encode digests and identifiers as 64 lowercase hex characters. Encode
+`row_count` as a positive JSON integer. Use compact UTF-8 JSON with keys in
+lexicographic order. Sign the 32-byte SHA-256 of the ASCII domain
+`release-accounting-attestation-v1`, one zero byte, and the encoded body.
+Carry the body and 64-byte Ed25519 signature as a separate file. Supply the
+accountant public key and expected observer policy out of band.
+
+The auditor first verifies the unchanged receipt against its trust anchors.
+They hash its exact bytes and compare both identifiers and the digest with the
+attestation, verify the accountant signature and policy pin, then replay the
+authorized rows in ordinal order against the trusted prior journal state using
+the S02 policy. They compare the final row count and recomputed root. Rows that
+carry a clean sum stay in the authorized view. Without the rows or trusted
+journal prefix, the auditor can check the signed claim about the root only.
+The root does not establish a privacy guarantee for unprotected observations.
+
+## Conformance example
+
+```sh
+cargo test --release --locked -p fzkml-core --lib \
+  crash_between_ledger_commit_and_accountant_append_recovers_same_root
+```
+
+The ledger test uses a synthetic release. It checks that accounting, restart
+and repeated finish keep the receipt bytes identical, then checks an example
+body signature and rejects changes to the root, receipt digest and release ID.
+The Rust test root comes from its replay fixture. The production root format is
+the independent S02 observer journal map, exercised by
+`tests.test_release_identity` on #249. Wiring that replay to #263's row export,
+appointing the signer, and the production attestation verifier remain open.
