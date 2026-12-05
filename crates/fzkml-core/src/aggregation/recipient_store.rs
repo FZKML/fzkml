@@ -714,4 +714,177 @@ mod tests {
         assert_eq!(resent, fresh);
         assert_eq!(durable.stored(r.f.context.id().unwrap()).unwrap(), 1);
     }
+
+    /// S1-G3: after a durable ack and a restart, redelivery of the same frame returns the
+    /// ack that was actually sent before the restart, and the packet is stored once.
+    #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
+    fn redelivery_after_ack_and_restart_returns_identical_ack() {
+        let r = Round::new();
+        let id = r.f.context.id().unwrap();
+        let (c, packets) = r.f.contribution(0);
+        let [p1, _, _] = sealed(packets);
+        let mut durable = r.recipient();
+        let sent = durable
+            .receive(&r.f.context, &r.f.parameters, &c, &p1, 1)
+            .unwrap();
+        assert_eq!(durable.stored(id).unwrap(), 1);
+        drop(durable); // host reboot after the ack left
+        let mut durable = r.recipient();
+        assert_eq!(durable.stored(id).unwrap(), 1);
+        let resent = durable
+            .receive(&r.f.context, &r.f.parameters, &c, &p1, 1)
+            .unwrap();
+        assert_eq!(resent, sent);
+        assert_eq!(durable.stored(id).unwrap(), 1);
+    }
+
+    /// S6-G2 (a): an older copy of the store, missing packets acknowledged after it was
+    /// taken, cannot produce the aggregate share: `committed-payload-unavailable`.
+    #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
+    fn older_store_copy_missing_acked_packets_cannot_aggregate() {
+        let mut r = Round::new();
+        let id = r.f.context.id().unwrap();
+        let old = r.directory.0.join("recipient-1-old.sqlite");
+        let mut ledger = r.f.ledger(&r.directory.db());
+        ledger.begin(&r.f.context).unwrap();
+        let mut durable = r.recipient();
+        for i in 0..3 {
+            let (c, packets) = r.f.contribution(i);
+            let [p1, p2, p3] = packets;
+            let a1 = durable
+                .receive(
+                    &r.f.context,
+                    &r.f.parameters,
+                    &c,
+                    &SealedPacket::seal(&p1).unwrap(),
+                    1,
+                )
+                .unwrap();
+            let a2 = r.f.recipients[1]
+                .receive(&r.f.context, &r.f.parameters, &c, p2)
+                .unwrap();
+            let a3 = r.f.recipients[2]
+                .receive(&r.f.context, &r.f.parameters, &c, p3)
+                .unwrap();
+            ledger
+                .admit(&r.f.context, &r.f.parameters, &c, &[a1, a2, a3])
+                .unwrap();
+            if i == 0 {
+                // Close (checkpoints the WAL into the file), copy, reopen.
+                drop(durable);
+                std::fs::copy(&r.store, &old).unwrap();
+                durable = r.recipient();
+            }
+        }
+        assert_eq!(durable.stored(id).unwrap(), 3);
+        let (root, accepted) = ledger.freeze(&r.f.context).unwrap();
+        let permit = ledger.reserve(&r.f.context, root, [1; 32]).unwrap();
+        // The current store aggregates; the older copy put in its place does not.
+        durable.aggregate(&r.f.context, &permit, &accepted).unwrap();
+        drop(durable);
+        for suffix in ["-wal", "-shm"] {
+            let mut side = r.store.as_os_str().to_owned();
+            side.push(suffix);
+            let _ = std::fs::remove_file(std::path::PathBuf::from(side));
+        }
+        std::fs::rename(&old, &r.store).unwrap();
+        let durable = r.recipient();
+        assert_eq!(durable.stored(id).unwrap(), 1);
+        assert_eq!(
+            durable.aggregate(&r.f.context, &permit, &accepted).err(),
+            Some(ContractError("committed-payload-unavailable"))
+        );
+    }
+
+    /// S6-G2 (b): a stored frame with one flipped share bit is refused when the store is
+    /// opened (the replay re-checks the payload commitment).
+    #[test]
+    #[cfg_attr(
+        debug_assertions,
+        ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+    )]
+    fn tampered_stored_frame_refused_at_open() {
+        let r = Round::new();
+        let (c, packets) = r.f.contribution(0);
+        let [p1, _, _] = sealed(packets);
+        let mut durable = r.recipient();
+        durable
+            .receive(&r.f.context, &r.f.parameters, &c, &p1, 1)
+            .unwrap();
+        drop(durable);
+        let tamper = |at: usize| {
+            let mut frame = p1.as_bytes().to_vec();
+            frame[at] ^= 1;
+            let connection = Connection::open(&r.store).unwrap();
+            assert_eq!(
+                connection
+                    .execute("UPDATE packets SET frame=?1", [frame.as_slice()])
+                    .unwrap(),
+                1
+            );
+        };
+        // Lowest bit of the share's least significant byte: still a canonical scalar.
+        tamper(105);
+        assert_eq!(
+            DurableRecipient::open(&r.store, 1, r.f.recipient_keys[0].clone(), &r.f.parameters)
+                .err(),
+            Some(ContractError("proved-payload-substitution"))
+        );
+        // A frame re-routed to another contribution body is refused as well.
+        tamper(72);
+        assert_eq!(
+            DurableRecipient::open(&r.store, 1, r.f.recipient_keys[0].clone(), &r.f.parameters)
+                .err(),
+            Some(ContractError("private-payload-routing"))
+        );
+    }
+
+    /// S6-G2 (c): a group/other-readable, hard-linked, symlinked or non-file store is
+    /// refused with the exact path/permission codes.
+    #[cfg(unix)]
+    #[test]
+    fn store_permissions_and_path_checks() {
+        use std::os::unix::fs::PermissionsExt;
+        let r = Round::new();
+        let open = |path: &Path| {
+            DurableRecipient::open(path, 1, r.f.recipient_keys[0].clone(), &r.f.parameters).err()
+        };
+        drop(r.recipient());
+        assert_eq!(
+            std::fs::metadata(&r.store).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+        std::fs::set_permissions(&r.store, std::fs::Permissions::from_mode(0o644)).unwrap();
+        assert_eq!(
+            open(&r.store),
+            Some(ContractError("recipient-store-permissions"))
+        );
+        std::fs::set_permissions(&r.store, std::fs::Permissions::from_mode(0o600)).unwrap();
+        drop(r.recipient());
+        let link = r.directory.0.join("hard-link.sqlite");
+        std::fs::hard_link(&r.store, &link).unwrap();
+        assert_eq!(
+            open(&r.store),
+            Some(ContractError("recipient-store-permissions"))
+        );
+        std::fs::remove_file(&link).unwrap();
+        drop(r.recipient());
+        let symlink = r.directory.0.join("symlink.sqlite");
+        std::os::unix::fs::symlink(&r.store, &symlink).unwrap();
+        assert_eq!(open(&symlink), Some(ContractError("recipient-store-path")));
+        let directory = r.directory.0.join("directory.sqlite");
+        std::fs::create_dir(&directory).unwrap();
+        assert_eq!(
+            open(&directory),
+            Some(ContractError("recipient-store-path"))
+        );
+    }
 }

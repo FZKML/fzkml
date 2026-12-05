@@ -192,6 +192,52 @@ pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<Forget
     })
 }
 
+/// What `restore_fencing` did to the ledger it replaced.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FencedRestore {
+    #[serde(flatten)]
+    pub reconciliation: Reconciliation,
+    /// The replaced ledger was opened once as the exclusive writer before it was moved
+    /// aside, so an authority still running on it is refused (`stale-writer-fenced`) on
+    /// its next write instead of writing, unseen, to the moved-aside file.
+    pub previous_writer_fenced: bool,
+    /// Why fencing was not possible (the replaced ledger could not be opened as this
+    /// authority's writer, e.g. corrupt); `None` when fenced or when there was no ledger.
+    pub fence_refused: Option<String>,
+}
+
+/// Operator restore (`fzkml-run restore`): verify and reconcile first (a refused restore
+/// leaves a running authority untouched), then fence any writer of the current ledger by
+/// opening it as the exclusive writer, then `restore`. Fencing needs the current
+/// authority's signing key, issuer and genesis, as `fzkml-run authority` does.
+pub fn restore_fencing(
+    backup: &Path,
+    ledger: &Path,
+    checkpoint: &Checkpoint,
+    authority: &SigningKey,
+    issuer: [u8; 32],
+    genesis: &fzkml_core::aggregation::State,
+) -> Result<FencedRestore> {
+    let public = authority.verifying_key().to_bytes();
+    checkpoint.verify(public)?;
+    reconcile(&LedgerView::open(backup)?, checkpoint)?;
+    let (mut fenced, mut refused) = (false, None);
+    if ledger.exists() {
+        match Ledger::open_writer(ledger, authority.clone(), issuer, genesis) {
+            Ok(writer) => {
+                drop(writer);
+                fenced = true;
+            }
+            Err(ContractError(code)) => refused = Some(code.to_string()),
+        }
+    }
+    Ok(FencedRestore {
+        reconciliation: restore(backup, ledger, checkpoint, public)?,
+        previous_writer_fenced: fenced,
+        fence_refused: refused,
+    })
+}
+
 /// Open the writer only if the ledger is not older than the checkpoint.
 pub fn open_checked(
     path: &Path,
@@ -578,5 +624,165 @@ mod tests {
             ))
             .unwrap()
         );
+    }
+
+    fn sequence(view: &impl LedgerRead) -> u64 {
+        view.events(None).unwrap().last().unwrap().sequence
+    }
+    fn open_writer(kit: &Kit, path: &Path) -> Ledger {
+        Ledger::open_writer(
+            path,
+            kit.authority.clone(),
+            kit.context.issuer,
+            &kit.context.parent,
+        )
+        .unwrap()
+    }
+    fn checked(kit: &Kit, path: &Path, checkpoint: &Checkpoint) -> Option<ContractError> {
+        open_checked(
+            path,
+            kit.authority.clone(),
+            kit.context.issuer,
+            &kit.context.parent,
+            Some(checkpoint),
+        )
+        .err()
+    }
+
+    /// S5-G2 (a): a copy that forked from the checkpointed history is refused even when
+    /// its event sequence equals or exceeds the checkpoint's (same epoch or higher, no
+    /// releases named, so only the history check can refuse it).
+    #[test]
+    fn restore_divergent_history_at_same_or_higher_sequence_refused() {
+        let kit = Kit::new();
+        let mut ledger = started(&kit);
+        let fork = kit.dir().join("fork.sqlite");
+        backup(&kit.ledger_path(), &fork).unwrap();
+        ledger.revoke([40; 32]).unwrap();
+        ledger.revoke([41; 32]).unwrap();
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        assert!(checkpoint.release_ids.is_empty());
+        drop(ledger);
+        reconcile(&LedgerView::open(&kit.ledger_path()).unwrap(), &checkpoint).unwrap();
+        let mut other = open_writer(&kit, &fork);
+        other.revoke([50; 32]).unwrap();
+        other.revoke([51; 32]).unwrap();
+        assert_eq!(sequence(&other), checkpoint.event_sequence);
+        assert!(other.writer_epoch().unwrap() >= checkpoint.writer_epoch);
+        assert_ne!(other.verify_events().unwrap(), checkpoint.event_head);
+        drop(other);
+        let target = kit.dir().join("restored.sqlite");
+        assert_eq!(
+            restore(&fork, &target, &checkpoint, kit.first_authority()).err(),
+            Some(ContractError("stale-ledger"))
+        );
+        assert!(!target.exists());
+        let mut other = open_writer(&kit, &fork);
+        other.revoke([52; 32]).unwrap();
+        assert_eq!(sequence(&other), checkpoint.event_sequence + 1);
+        drop(other);
+        assert_eq!(
+            restore(&fork, &target, &checkpoint, kit.first_authority()).err(),
+            Some(ContractError("stale-ledger"))
+        );
+        assert!(!target.exists());
+        assert_eq!(
+            checked(&kit, &fork, &checkpoint),
+            Some(ContractError("stale-ledger"))
+        );
+    }
+
+    /// S5-G2 (b): a backup with the checkpoint's exact events but an older writer epoch
+    /// (writers opened since the backup) is refused: `stale-ledger`.
+    #[test]
+    fn restore_writer_epoch_rollback_refused() {
+        let kit = Kit::new();
+        let ledger = started(&kit);
+        let old = kit.dir().join("old.sqlite");
+        backup(&kit.ledger_path(), &old).unwrap();
+        drop(ledger);
+        drop(kit.writer());
+        let ledger = kit.writer();
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        drop(ledger);
+        let view = LedgerView::open(&old).unwrap();
+        assert_eq!(sequence(&view), checkpoint.event_sequence);
+        assert_eq!(view.verify_events().unwrap(), checkpoint.event_head);
+        assert_eq!(view.writer_epoch().unwrap() + 2, checkpoint.writer_epoch);
+        drop(view);
+        let target = kit.dir().join("restored.sqlite");
+        assert_eq!(
+            restore(&old, &target, &checkpoint, kit.first_authority()).err(),
+            Some(ContractError("stale-ledger"))
+        );
+        assert!(!target.exists());
+        assert_eq!(
+            checked(&kit, &old, &checkpoint),
+            Some(ContractError("stale-ledger"))
+        );
+        // A backup of the current epoch restores.
+        let current = kit.dir().join("current.sqlite");
+        backup(&kit.ledger_path(), &current).unwrap();
+        restore(&current, &target, &checkpoint, kit.first_authority()).unwrap();
+    }
+
+    /// S5-G2 (c): a checkpoint with a flipped signature byte, an altered field, a foreign
+    /// authority or a foreign signer is refused with `checkpoint-signature`, and nothing
+    /// is restored.
+    #[test]
+    fn restore_tampered_or_foreign_checkpoint_refused() {
+        let mut kit = Kit::new();
+        let mut ledger = started(&kit);
+        let old = kit.dir().join("old.sqlite");
+        backup(&kit.ledger_path(), &old).unwrap();
+        kit.finish_registered(&mut ledger);
+        let checkpoint = Checkpoint::create(&ledger, &kit.authority).unwrap();
+        let foreign = SigningKey::generate(&mut rand::rngs::OsRng);
+        assert_eq!(
+            Checkpoint::create(&ledger, &foreign).err(),
+            Some(ContractError("checkpoint-signature"))
+        );
+        drop(ledger);
+        let current = kit.dir().join("current.sqlite");
+        backup(&kit.ledger_path(), &current).unwrap();
+        let target = kit.dir().join("restored.sqlite");
+        let refused = |c: &Checkpoint, backup: &Path| {
+            let result = restore(backup, &target, c, kit.first_authority()).err();
+            assert!(!target.exists());
+            assert_eq!(checked(&kit, &kit.ledger_path(), c), result);
+            result
+        };
+        let mut flipped = checkpoint.clone();
+        flipped.signature[0] ^= 1;
+        assert_eq!(
+            refused(&flipped, &current),
+            Some(ContractError("checkpoint-signature"))
+        );
+        // Lowering the sequence so an old backup would pass breaks the signature.
+        let mut lowered = checkpoint.clone();
+        lowered.event_sequence = 1;
+        lowered.release_ids.clear();
+        assert_eq!(
+            refused(&lowered, &old),
+            Some(ContractError("checkpoint-signature"))
+        );
+        // Signed by another key while naming this authority.
+        let mut resigned = checkpoint.clone();
+        resigned.signature = sign(&foreign, resigned.body().unwrap());
+        assert_eq!(
+            refused(&resigned, &current),
+            Some(ContractError("checkpoint-signature"))
+        );
+        // A valid checkpoint of another authority's ledger.
+        let other = Kit::new();
+        let other_ledger = started(&other);
+        let theirs = Checkpoint::create(&other_ledger, &other.authority).unwrap();
+        theirs.verify(other.first_authority()).unwrap();
+        assert_eq!(
+            refused(&theirs, &current),
+            Some(ContractError("checkpoint-signature"))
+        );
+        // The genuine checkpoint restores the current backup.
+        restore(&current, &target, &checkpoint, kit.first_authority()).unwrap();
     }
 }
