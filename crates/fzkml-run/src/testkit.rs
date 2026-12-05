@@ -1,11 +1,11 @@
 //! Shared synthetic fixture for fzkml-run unit tests (original public values only).
-use crate::api::{MANIFEST_VERSION, Manifest};
+use crate::api::{MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::keys::Enrollment;
 use crate::profile;
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{
     AggregateShare, Client, Context, Credential, Id, Ledger, LedgerRead, Parameters, Permit,
-    Recipient, Released, State, TrustAnchors, VerifyingParameters, Witness,
+    Recipient, Released, State, TrustAnchors, Verifier, Witness,
 };
 use rand::{RngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
@@ -131,6 +131,7 @@ impl Kit {
             operators: vec![operator.verifying_key().to_bytes()],
             coordinator: coordinator.verifying_key().to_bytes(),
             enrollment_validity_seconds: 3600,
+            model: ModelBinding::pilot().unwrap(),
             retired_issuers: vec![],
             signature: vec![],
         };
@@ -176,8 +177,15 @@ impl Kit {
             genesis: self.genesis.clone(),
         }
     }
-    pub fn verifying(&self) -> VerifyingParameters {
-        self.parameters.verifying().unwrap()
+    /// The OS-03 (#192) verifying key of the kit's parameters, as a receipt carries it.
+    pub fn verifying(&self) -> Verifier {
+        Verifier::from_bytes(
+            &self
+                .parameters
+                .verifying_key_file(Parameters::relation_id().unwrap(), 1)
+                .unwrap(),
+        )
+        .unwrap()
     }
     pub fn anchors(&self, authority: [u8; 32]) -> TrustAnchors {
         TrustAnchors {

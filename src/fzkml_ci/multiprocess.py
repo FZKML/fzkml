@@ -4,19 +4,33 @@ The scheduled job fails when the round fails or times out, when the report is
 missing, or when any seeded verifier mutation is accepted. A green job shows the
 round ran on one runner; it is not a security or privacy finding.
 
-The report shape below is the contract this gate checks; `scripts/demo-multiprocess`
-(OS-13, #201, S03) produces it. The internal receipt is never part of the report.
+The report shape below is the contract this gate checks. `scripts/demo-multiprocess`
+(OS-13, #201) writes its own internal report, which carries the weighted sum, receipt
+size and coordinator view. `run_multiprocess` (#235) runs the demo in an ignored work
+directory and projects that internal report into this public shape. Nothing private
+is copied, and neither the internal report nor the receipt is ever uploaded.
 """
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from .validate import load, public_tree, require
+from .validate import ROOT, Invalid, load, public_tree, require
 
 REPORT = Path("research/demo-a1/demo-report.json")
+# The demo's own output (receipts, keys, ledger, internal report). Ignored by git and
+# never uploaded.
+WORK = Path(".tools/multiprocess-ci")
+# In-process references for each synthetic round (weighted sum, denominator), the
+# values `fzkml-aggregate-demo` and `aggregation/chain_tests.rs` use.
+REFERENCES = [(36, 4), (40, 4)]
+# The CI round runs the two-round chain (OS-29, #217): both releases and the chain check.
+ROUNDS = 2
 FIELDS = {
     "version",
     "profile",
@@ -54,7 +68,7 @@ def check_demo_report(value: Any) -> str:
     rounds = value["rounds"]
     require(isinstance(rounds, list) and bool(rounds), "demo-report-rounds-missing")
     statuses = {r["status"] for r in rounds}
-    require(statuses <= {"released", "aborted", "timed-out"}, "demo-report-round-status")
+    require(statuses <= {"released", "aborted", "failed", "timed-out"}, "demo-report-round-status")
     if "timed-out" in statuses:
         require(value["status"] == "timed-out", "timed-out-round-not-recorded-as-timed-out")
     require(value["status"] in {"completed", "failed", "timed-out"}, "demo-report-status")
@@ -83,3 +97,118 @@ def verify_demo_report(root: Path) -> str:
     # A missing report fails the job; it is never treated as skipped.
     require(path.is_file() and not path.is_symlink(), "demo-report-missing")
     return check_demo_report(load(path))
+
+
+def oracle(weighted_sum: int, denominator: int, index: int) -> int | None:
+    """Exact model for one round: round half to even, as `round_even` in the core.
+
+    Returns None when the round's inputs are not the declared synthetic reference.
+    """
+    if index >= len(REFERENCES) or (weighted_sum, denominator) != REFERENCES[index]:
+        return None
+    return round(Fraction(weighted_sum, denominator))
+
+
+def project(internal: Any, source_sha: str) -> dict[str, Any]:
+    """Project the internal `fzkml-run demo` report into the public gate report.
+
+    Each round's model is checked against this module's own exact oracle, not the
+    demo's self-reported `oracle_match`. With two rounds, the chain verification and its
+    broken-chain mutations (OS-29, #217) are gated as well.
+    """
+    require(isinstance(internal, dict), "internal-report-shape")
+    released_all = internal.get("outcome") == "released"
+    rounds_in = internal.get("rounds") or [internal]
+    rounds = []
+    for index, item in enumerate(rounds_in):
+        released = released_all and item.get("model") is not None
+        expected = (
+            oracle(int(item["weighted_sum"]), int(item["denominator"]), index) if released else None
+        )
+        rounds.append(
+            {
+                "round": index,
+                "status": "released" if released else "failed",
+                "model": item.get("model"),
+                "oracle_match": released and expected is not None and expected == item["model"],
+            }
+        )
+
+    def verdict(m: Any, prefix: str = "") -> dict[str, Any]:
+        return {
+            "name": prefix + str(m["name"]),
+            "exit_code": m.get("exit"),
+            "verdict": "rejected" if m.get("exit") == 3 else "accepted",
+            "code": m.get("code"),
+        }
+
+    mutations = [verdict(m) for m in internal.get("mutations", [])]
+    chain = internal.get("chain")
+    chain_ok = True
+    if len(rounds_in) > 1:
+        chain_ok = isinstance(chain, dict) and chain.get("verifier_exit") == 0
+        mutations += [verdict(m, "chain:") for m in (chain or {}).get("mutations", [])]
+    processes = [
+        {
+            "role": str(p["role"]),
+            "wall_seconds": p.get("wall_seconds"),
+            "peak_rss_bytes": int(p.get("peak_rss_kb") or 0) * 1024,
+            "socket_bytes": int(p.get("socket_bytes_sent") or 0)
+            + int(p.get("socket_bytes_received") or 0),
+        }
+        for p in internal.get("per_process", [])
+    ]
+    completed = released_all and chain_ok and all(r["status"] == "released" for r in rounds)
+    return {
+        "version": 1,
+        "profile": "pilot-a1",
+        "source_sha": source_sha,
+        "status": "completed" if completed else "failed",
+        "rounds": rounds,
+        "mutations": mutations,
+        "processes": processes,
+        "limitations": [str(x) for x in internal.get("limitations", [])]
+        + [
+            "Projected from the internal demo report; weighted sums, receipts and the "
+            "coordinator view are not uploaded.",
+        ],
+    }
+
+
+def failed_report(source_sha: str) -> dict[str, Any]:
+    """Public report for a demo that exited without writing its internal report."""
+    return {
+        "version": 1,
+        "profile": "pilot-a1",
+        "source_sha": source_sha,
+        "status": "failed",
+        "rounds": [{"round": 0, "status": "failed", "model": None, "oracle_match": False}],
+        "mutations": [],
+        "processes": [],
+        "limitations": ["The demo exited before writing its report; see the job log."],
+    }
+
+
+def run_multiprocess(root: Path = ROOT) -> int:
+    """Run the demo, write the public report and return the demo's exit code."""
+    from .research import write  # research imports this module at load time
+
+    source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    work = root / WORK
+    internal_path = work / "demo-report.json"
+    internal_path.unlink(missing_ok=True)
+    code = subprocess.call(
+        ["./scripts/demo-multiprocess", str(work), "--rounds", str(ROUNDS)],
+        cwd=root,
+        env=dict(os.environ),
+    )
+    try:
+        value = project(load(internal_path), source_sha) if internal_path.is_file() else None
+    except (Invalid, KeyError, TypeError, ValueError):
+        value = None
+    if value is None or code != 0:
+        value = value if value is not None else failed_report(source_sha)
+        value["status"] = "failed"
+    write(root / REPORT, value)
+    check_demo_report(value)
+    return code

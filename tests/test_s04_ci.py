@@ -287,13 +287,22 @@ class WorkflowTierTests(unittest.TestCase):
             (ROOT / ".github/workflows/language.yml").read_text(), Loader=yaml.BaseLoader
         )
         self.assertEqual(len(weekly["on"]["schedule"]), 1)
-        self.assertEqual(set(workflow["jobs"]), {"nightly"})
+        self.assertEqual(set(workflow["jobs"]), {"nightly", "multiprocess-round"})
         for job in [workflow["jobs"]["nightly"], weekly["jobs"]["weekly"]]:
             self.assertIn("refs/heads/main", job["if"])
             self.assertIn("FZKML/fzkml", job["if"])
             upload = job["steps"][-1]
             self.assertEqual(upload["if"], "always() && steps.public.outcome == 'success'")
             self.assertEqual(job["steps"][-2]["run"], "./scripts/research verify-artifacts")
+        # OS-31 (#218): uploads only the public demo report, after its own gate passes.
+        multiprocess = workflow["jobs"]["multiprocess-round"]
+        self.assertIn("refs/heads/main", multiprocess["if"])
+        self.assertIn("FZKML/fzkml", multiprocess["if"])
+        upload = multiprocess["steps"][-1]
+        self.assertEqual(upload["if"], "always() && steps.public.outcome == 'success'")
+        self.assertEqual(upload["with"]["path"], "research/demo-a1/demo-report.json")
+        self.assertEqual(multiprocess["steps"][-2]["id"], "public")
+        self.assertEqual(multiprocess["steps"][-2]["run"], "./scripts/research verify-demo-report")
 
 
 def synthetic_policy(root: Path) -> dict[str, Any]:

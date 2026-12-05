@@ -77,3 +77,52 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           include-hidden-files: false
+  multiprocess-round:
+    # OS-31 (#218), #235: one pilot-a1 multi-process round (OS-13, #201). Only the
+    # projected demo-report.json is uploaded; the receipt, ledger and internal demo
+    # report stay in the ignored .tools/ work directory and are never uploaded.
+    if: github.repository == 'FZKML/fzkml' && github.ref == 'refs/heads/main' && (github.event.schedule == '17 3 * * *' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    concurrency:
+      group: research-multiprocess-round
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.14'
+      - name: Install reviewed tools
+        run: |
+          python -m pip install --require-hashes -r tools-requirements.txt
+          source ./scripts/install-rust-toolchain
+          uv sync --locked
+      - name: Record hosted image revision
+        run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
+      - name: Initialize bounded manifest
+        env:
+          PROFILE: multiprocess-round
+        run: ./scripts/research init "$PROFILE"
+      - name: Execute reviewed profile
+        env:
+          PROFILE: multiprocess-round
+        run: ./scripts/research run "$PROFILE"
+      - name: Retain every attempt outcome in job summary
+        if: always()
+        run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
+      - name: Gate on the public demo report; a missing report fails
+        id: public
+        if: always()
+        run: ./scripts/research verify-demo-report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.public.outcome == 'success'
+        with:
+          name: demo-report-${{ github.run_attempt }}
+          path: research/demo-a1/demo-report.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
