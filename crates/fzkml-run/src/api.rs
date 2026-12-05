@@ -8,7 +8,7 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     Availability, Context, Contribution, Credential, Event, Id, Ledger, LedgerRead, Parameters,
-    ReleaseBinding, State, hex, verify_encryption_keys,
+    ReleaseBinding, State, VerifiedAdmission, Verifier, hex, verify_encryption_keys,
 };
 use serde::{Deserialize, Serialize};
 
@@ -573,7 +573,7 @@ pub fn events(ledger: &impl LedgerRead, run_id: Id) -> Result<Vec<Event>> {
 #[allow(clippy::too_many_arguments)]
 pub fn submit(
     ledger: &mut Ledger,
-    parameters: &Parameters,
+    verifier: &Verifier,
     manifest: &Manifest,
     contribution: &Contribution,
     acks: &[Availability],
@@ -591,7 +591,13 @@ pub fn submit(
             contribution.credential.public_key,
             now,
         )?;
-        ledger.admit(context, parameters, contribution, acks)
+        let verified = VerifiedAdmission::verify(
+            verifier,
+            context.clone(),
+            contribution.clone(),
+            acks.to_vec(),
+        )?;
+        ledger.commit_verified_admission(&verified)
     })();
     match checked {
         Ok(()) => Ok(()),

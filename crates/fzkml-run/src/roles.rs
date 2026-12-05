@@ -396,7 +396,7 @@ pub struct AuthorityOptions {
 struct AuthorityState {
     ledger: Ledger,
     manifest: Manifest,
-    parameters: Parameters,
+    verifier: Verifier,
     publish: PathBuf,
     reserved_at: Option<std::time::Instant>,
 }
@@ -427,7 +427,7 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
     ops::record_metrics();
     let mut state = AuthorityState {
         ledger,
-        parameters: o.setup.parameters()?,
+        verifier: o.setup.verifier()?,
         manifest: manifest.clone(),
         publish: o.publish,
         reserved_at: None,
@@ -492,7 +492,7 @@ fn authority_handle(
             let serial = contribution.credential.serial;
             api::submit(
                 &mut s.ledger,
-                &s.parameters,
+                &s.verifier,
                 &s.manifest,
                 &contribution,
                 &acks,

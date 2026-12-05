@@ -35,6 +35,61 @@ fn reserved(f: &mut Fixture, ledger: &mut Ledger) -> Reserved {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn verified_admission_rechecks_durable_state_after_worker_returns() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut old_writer = f.ledger(&directory.db());
+    old_writer.begin(&f.context).unwrap();
+    let verifier = Verifier::from_bytes(
+        &f.parameters
+            .verifying_key_file(f.context.relation_id, f.context.key_epoch)
+            .unwrap(),
+    )
+    .unwrap();
+    let mut jobs = Vec::new();
+    for i in 0..2 {
+        let (contribution, packets) = f.contribution(i);
+        let acks = f.deliver(&contribution, packets);
+        jobs.push(
+            VerifiedAdmission::verify(&verifier, f.context.clone(), contribution, acks).unwrap(),
+        );
+    }
+    let mut ledger = Ledger::open_writer(
+        &directory.db(),
+        f.authority.clone(),
+        f.context.issuer,
+        &f.context.parent,
+    )
+    .unwrap();
+    assert_eq!(
+        code(old_writer.commit_verified_admission(&jobs[0])),
+        "stale-writer-fenced"
+    );
+    ledger.commit_verified_admission(&jobs[0]).unwrap();
+    ledger.commit_verified_admission(&jobs[0]).unwrap();
+    ledger
+        .abort(&f.context, [1; 32], "operator-cancel")
+        .unwrap();
+    assert_eq!(
+        code(ledger.commit_verified_admission(&jobs[1])),
+        "closed-or-stale-admission"
+    );
+    assert_eq!(ledger.accepted_count(&f.context).unwrap(), 1);
+    let events = ledger.events(Some(f.context.id().unwrap())).unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .filter(|row| row.kind == "submission-accepted")
+            .count(),
+        1
+    );
+}
+
+#[test]
 fn stale_writer_fenced_after_second_open() {
     let f = Fixture::new();
     let directory = Directory::new();

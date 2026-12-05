@@ -41,7 +41,8 @@ pub use durable::{
     OBSERVERS, Observation, ObservationMetadata, OutboxRecord, PUBLIC_ABORT_REASONS,
     PUBLICATION_VERSION, Publication, PublicationRoots, RESERVATION_ROWS, ReleaseBinding,
     ReleaseCertificate, ReleaseRecord, Released, RotationRecord, RoundRecord, RunRecord,
-    Submission, fault_point, observation_class, verify_authority_chain, verify_event_chain,
+    Submission, VerifiedAdmission, fault_point, observation_class, verify_authority_chain,
+    verify_event_chain,
 };
 pub use receipt::{
     RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, unhex, verify_chain, verify_receipt,
