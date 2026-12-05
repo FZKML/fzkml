@@ -805,6 +805,145 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
     );
 }
 
+#[cfg(feature = "fault-injection")]
+#[test]
+fn legacy_k5_publication_writer() {
+    let Ok(root) = std::env::var("FZKML_K5_FIXTURE") else {
+        return;
+    };
+    let root = PathBuf::from(root);
+    let ledger = LedgerView::open(Path::new(&std::env::var("FZKML_K5_LEDGER").unwrap())).unwrap();
+    let row = ledger.outbox().unwrap().pop().unwrap();
+    assert_eq!(row.state, "pending");
+    std::fs::create_dir_all(&root).unwrap();
+    fzkml_run::commit::write_atomic(
+        &fzkml_run::commit::publication_path(&root, row.release_id),
+        &row.payload,
+    )
+    .unwrap();
+    fzkml_core::aggregation::fault_point("K5");
+    panic!("legacy publication writer did not stop before marking the outbox");
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn resumes_pending_legacy_k5_publication_without_recomputing() {
+    use std::ffi::OsStr;
+    use std::fs;
+
+    let (_root, mut c) = cluster("legacy-k5");
+    c.start_roles(&[1, 2, 3], &[("FZKML_FAULT", "K4")]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    assert_eq!(c.wait("authority", LIMIT).unwrap().0, Some(86));
+    c.kill("coordinator");
+
+    let context = c.setup.manifest().unwrap().context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let round = view.round(context).unwrap().unwrap();
+    assert_eq!(round.phase, "released");
+    let released = round.result.unwrap();
+    let original_records = view.releases().unwrap();
+    let original_observations = view.observations(context).unwrap();
+    let event_count = view.events(Some(context)).unwrap().len();
+    assert_eq!(original_observations.len(), 14);
+    assert_eq!(view.outbox().unwrap()[0].state, "pending");
+    drop(view);
+
+    // Reproduce the exact pre-DEC-9 format on the compatible ledger. The v2
+    // single-observation database itself remains unsupported by the new writer.
+    #[derive(serde::Serialize)]
+    struct Legacy<'a> {
+        certificate: &'a fzkml_core::aggregation::ReleaseCertificate,
+        released: &'a fzkml_core::aggregation::Released,
+    }
+    let old_payload = serde_json::to_vec(&Legacy {
+        certificate: &original_records[0].certificate,
+        released: &released,
+    })
+    .unwrap();
+    let db = rusqlite::Connection::open(&c.ledger).unwrap();
+    db.execute(
+        "UPDATE outbox SET payload=?1 WHERE release_id=?2 AND state='pending'",
+        rusqlite::params![old_payload, released.release_id.as_slice()],
+    )
+    .unwrap();
+    let attempt_count = || {
+        db.query_row("SELECT count(*) FROM attempts", [], |row| {
+            row.get::<_, u64>(0)
+        })
+        .unwrap()
+    };
+    let original_attempts = attempt_count();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "legacy_k5_publication_writer"])
+        .env("FZKML_K5_FIXTURE", &c.publish)
+        .env("FZKML_K5_LEDGER", &c.ledger)
+        .env("FZKML_FAULT", "K5")
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(86));
+    let path = fzkml_run::commit::publication_path(&c.publish, released.release_id);
+    assert!(
+        fs::read(&path).unwrap() == old_payload,
+        "legacy K5 file differs"
+    );
+    let resume = || {
+        run_cli(&[
+            OsStr::new("resume"),
+            OsStr::new("--setup"),
+            c.setup.0.as_os_str(),
+            OsStr::new("--ledger"),
+            c.ledger.as_os_str(),
+            OsStr::new("--publish"),
+            c.publish.as_os_str(),
+        ])
+    };
+    fs::write(&path, b"unexpected").unwrap();
+    let (exit, output) = resume();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("publication-conflict")
+    );
+    assert!(fs::read(&path).unwrap() == b"unexpected");
+    fs::write(&path, &old_payload).unwrap();
+
+    for _ in 0..2 {
+        let (exit, output) = resume();
+        assert_eq!(exit, Some(0), "{output}");
+        let status: serde_json::Value = serde_json::from_str(&output).unwrap();
+        assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+        assert_eq!(status["outbox"], "published");
+    }
+    let public: fzkml_core::aggregation::Publication =
+        serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(
+        public,
+        fzkml_core::aggregation::Publication::of(&released).unwrap()
+    );
+    assert_eq!(fs::read_dir(&c.publish).unwrap().count(), 1);
+    assert_eq!(attempt_count(), original_attempts);
+    let reopened = LedgerView::open(&c.ledger).unwrap();
+    assert!(
+        reopened.releases().unwrap() == original_records,
+        "recovery changed release"
+    );
+    assert!(
+        reopened.observations(context).unwrap() == original_observations,
+        "recovery changed observations"
+    );
+    let events = reopened.events(Some(context)).unwrap();
+    assert_eq!(events.len(), event_count + 1);
+    assert_eq!(events.last().unwrap().kind, "release-published");
+    reopened.verify_events().unwrap();
+}
+
 /// Every regular file under `dir`, recursively (sockets and other special files skipped).
 fn files_under(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();

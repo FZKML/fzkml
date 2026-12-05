@@ -172,8 +172,25 @@ finds depends on where it stopped:
 | K2, after the clean sum was observed | `observing`, class `exposed-clean-sum` | same |
 | K3, inside the finish transaction | `observing`, no release row | same; nothing half-written |
 | K4, after the release committed | `released`, outbox `pending` | none; restart publishes (or `fzkml-run resume`) |
-| K5, after the publication file | `released`, outbox `pending`, file present | none; the identical file is accepted, a different one is refused (`publication-conflict`) |
+| K5, after the publication file | `released`, outbox `pending`, file present | resume publication; matching legacy bytes are replaced in place with the public projection; other bytes are refused |
 | K6, after marking published | `released`, outbox `published` | none |
+
+For an offline K5 restart, stop the previous writer and run:
+
+```bash
+fzkml-run resume --setup setup --ledger authority/ledger.sqlite --publish published
+fzkml-run status --setup setup --ledger authority/ledger.sqlite --human
+```
+
+The same release id must appear with outbox `published`. Repeating `resume`
+does not rerun aggregation. On a compatible ledger, a pending pre-DEC-9 file
+is replaced only if it matches the committed legacy outbox bytes and the
+release certificate and result already in the ledger. An unexpected file
+returns `publication-conflict`. Preserve the file for local reconciliation.
+This replacement cannot withdraw copies readers already obtained. Handle any
+prior exposure through the incident process. A single-row observation ledger
+returns `superseded-ledger-schema` before modification and requires a separate
+history-preserving migration.
 
 If two authority processes run, the later one fences the earlier: the earlier
 one's next write is refused with `stale-writer-fenced`. Stop it.

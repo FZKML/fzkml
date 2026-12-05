@@ -20,8 +20,8 @@
 use crate::{Result, ensure};
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
-    AggregateShare, Context, Contribution, Id, Ledger, LedgerRead, Permit, Publication, Released,
-    fault_point, hex,
+    AggregateShare, Context, Contribution, Id, Ledger, LedgerRead, Permit, Publication,
+    ReleaseCertificate, Released, fault_point, hex,
 };
 use std::path::{Path, PathBuf};
 
@@ -31,9 +31,27 @@ pub fn publication_path(dir: &Path, release_id: Id) -> PathBuf {
 
 /// Write `bytes` at `path` atomically; an existing file must hold identical bytes.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
-    use std::io::Write;
-    if let Ok(existing) = std::fs::read(path) {
-        return ensure(existing == bytes, "publication-conflict");
+    install_publication(path, bytes, None)
+}
+
+fn install_publication(path: &Path, bytes: &[u8], legacy: Option<&[u8]>) -> Result<()> {
+    use std::io::{ErrorKind, Write};
+    match std::fs::symlink_metadata(path) {
+        Ok(info) => {
+            ensure(
+                info.is_file()
+                    && (info.len() == bytes.len() as u64
+                        || legacy.is_some_and(|old| info.len() == old.len() as u64)),
+                "publication-conflict",
+            )?;
+            let existing = std::fs::read(path).map_err(|_| ContractError("publication-write"))?;
+            if existing == bytes {
+                return Ok(());
+            }
+            ensure(legacy == Some(existing.as_slice()), "publication-conflict")?;
+        }
+        Err(error) if error.kind() == ErrorKind::NotFound => {}
+        Err(_) => return Err(ContractError("publication-write")),
     }
     let tmp = path.with_extension("tmp");
     let _ = std::fs::remove_file(&tmp);
@@ -45,7 +63,36 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     file.write_all(bytes)
         .and_then(|_| file.sync_all())
         .map_err(|_| ContractError("publication-write"))?;
-    std::fs::rename(&tmp, path).map_err(|_| ContractError("publication-write"))
+    std::fs::rename(&tmp, path).map_err(|_| ContractError("publication-write"))?;
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    std::fs::File::open(parent)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|_| ContractError("publication-write"))
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyPublication {
+    certificate: ReleaseCertificate,
+    released: Released,
+}
+
+fn check_legacy(ledger: &Ledger, payload: &[u8], release: Id) -> Result<()> {
+    let legacy: LegacyPublication =
+        serde_json::from_slice(payload).map_err(|_| ContractError("publication-conflict"))?;
+    let round = ledger.round(legacy.released.context)?;
+    let record = ledger.release_for(legacy.released.context)?;
+    ensure(
+        legacy.released.release_id == release
+            && round.is_some_and(|round| round.result.as_ref() == Some(&legacy.released))
+            && record.is_some_and(|record| {
+                record.release_id == release && record.certificate == legacy.certificate
+            }),
+        "publication-conflict",
+    )
 }
 
 /// Publish every pending outbox entry to `dir`; returns the release ids published now.
@@ -57,9 +104,16 @@ pub fn publish_pending(ledger: &mut Ledger, dir: &Path) -> Result<Vec<Id>> {
         }
         fault_point("K4");
         std::fs::create_dir_all(dir).map_err(|_| ContractError("publication-write"))?;
-        // A pre-DEC-9 payload is projected; its weighted sum is never written here.
+        // K5 may have installed a legacy file at this path. Replace it only if
+        // its exact bytes match the committed legacy payload for this release.
         let bytes = Publication::public_bytes(&entry.payload)?;
-        write_atomic(&publication_path(dir, entry.release_id), &bytes)?;
+        let legacy = if serde_json::from_slice::<Publication>(&entry.payload).is_err() {
+            check_legacy(ledger, &entry.payload, entry.release_id)?;
+            Some(entry.payload.as_slice())
+        } else {
+            None
+        };
+        install_publication(&publication_path(dir, entry.release_id), &bytes, legacy)?;
         fault_point("K5");
         if ledger.mark_published(entry.release_id)? {
             published.push(entry.release_id);
