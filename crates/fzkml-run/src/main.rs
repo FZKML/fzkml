@@ -41,6 +41,11 @@ operations
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
   recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
+  accounting-rows --setup DIR --ledger FILE
+  accounting-ack --setup DIR --ledger FILE --root HEX --replayed COUNT
+  accounting-attest --ledger FILE --receipt FILE --anchors FILE --policy FILE
+                    --policy-sha256 HEX --replay FILE --replay-sha256 HEX
+                    --accountant-key FILE --accountant-public-key HEX
   check-logs --sockets DIR
   demo --out DIR [--variant a|b] [--rounds 1|2] [--fault K4] [--with-backup-restore]
        [--verifier PATH] [--canary-inputs]
@@ -265,6 +270,61 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             } else {
                 print_json(&events)?;
             }
+        }
+        "accounting-rows" | "accounting-ack" => {
+            let setup = setup()?;
+            let path = a.path("ledger")?;
+            let context = {
+                let view = LedgerView::open(&path)?;
+                let context = fzkml_run::accounting::context_for_operator(
+                    &view,
+                    setup.manifest()?.run_id()?,
+                    &setup.key("operator")?,
+                )?;
+                if command == "accounting-rows" {
+                    print_json(&fzkml_run::accounting::state(&view, context)?)?;
+                    return Ok(());
+                }
+                context
+            };
+            let root = fzkml_run::hex_id(&a.get("root")?)?;
+            let replayed = a.number("replayed")?;
+            let mut ledger = writer(&setup, &path)?;
+            print_json(&fzkml_run::accounting::acknowledge(
+                &mut ledger,
+                context,
+                root,
+                replayed,
+            )?)?;
+        }
+        "accounting-attest" => {
+            let path = a.path("ledger")?;
+            let view = LedgerView::open(&path)?;
+            let directory = path
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or(std::path::Path::new("."));
+            let replay = fzkml_run::accounting::ReplayArtifact::checked(
+                &keys::read_private(&a.path("replay")?)?,
+                fzkml_run::hex_id(&a.get("replay-sha256")?)?,
+                &roles::read_file(&a.path("policy")?)?,
+                fzkml_run::hex_id(&a.get("policy-sha256")?)?,
+            )?;
+            let key = fzkml_run::accounting::signer(
+                &a.path("accountant-key")?,
+                fzkml_run::hex_id(&a.get("accountant-public-key")?)?,
+            )?;
+            let anchors = serde_json::from_slice(&roles::read_file(&a.path("anchors")?)?)
+                .map_err(|_| ContractError("receipt-encoding"))?;
+            let file = fzkml_run::accounting::attest(
+                &view,
+                &keys::read_private(&a.path("receipt")?)?,
+                &anchors,
+                &replay,
+                &key,
+                directory,
+            )?;
+            print_json(&serde_json::json!({"attestation": file}))?;
         }
         "authority" => roles::run_authority(roles::AuthorityOptions {
             sockets: a.path("sockets")?,

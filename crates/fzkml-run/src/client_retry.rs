@@ -2,14 +2,13 @@
 //! payload before transport starts. The receiver's signed acknowledgments are
 //! journaled individually so recovery can skip recipients that already acknowledged.
 use crate::api::Manifest;
-use crate::keys::{read_private, write_private};
+use crate::keys::{path_exists, private_directory, read_private, sync_directory, write_private};
 use crate::{ContractError, Result, ensure, hash, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{Availability, Contribution, Credential, Id, SealedPacket, hex};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     fs,
-    io::ErrorKind,
     path::{Path, PathBuf},
 };
 
@@ -34,48 +33,6 @@ pub(crate) struct RetryCache<'a> {
     directory: PathBuf,
     binding: Id,
     key: &'a SigningKey,
-}
-
-fn exists(path: &Path) -> Result<bool> {
-    match fs::symlink_metadata(path) {
-        Ok(_) => Ok(true),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
-        Err(_) => Err(ContractError("private-file-metadata")),
-    }
-}
-
-fn private_directory(path: &Path, create: bool) -> Result<()> {
-    if create {
-        let mut builder = fs::DirBuilder::new();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::DirBuilderExt;
-            builder.mode(0o700);
-        }
-        match builder.create(path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
-            Err(_) => return Err(ContractError("private-file-create")),
-        }
-    }
-    let metadata =
-        fs::symlink_metadata(path).map_err(|_| ContractError("private-file-metadata"))?;
-    ensure(metadata.is_dir(), "private-file-path")?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        ensure(
-            metadata.permissions().mode() & 0o077 == 0,
-            "private-file-permissions",
-        )?;
-    }
-    Ok(())
-}
-
-fn sync_directory(path: &Path) -> Result<()> {
-    fs::File::open(path)
-        .and_then(|file| file.sync_all())
-        .map_err(|_| ContractError("private-file-write"))
 }
 
 fn stage_path(dir: &Path) -> PathBuf {
@@ -145,7 +102,7 @@ impl<'a> RetryCache<'a> {
             .directory
             .parent()
             .ok_or(ContractError("private-file-path"))?;
-        if !exists(&self.directory)? {
+        if !path_exists(&self.directory)? {
             let bytes = self.encode(SLOT, generate()?)?;
             let stage = stage_path(parent);
             private_directory(&stage, true)?;
@@ -154,11 +111,11 @@ impl<'a> RetryCache<'a> {
                 sync_directory(&stage)?;
                 match fs::rename(&stage, &self.directory) {
                     Ok(()) => Ok(()),
-                    Err(_) if exists(&self.directory)? => Ok(()),
+                    Err(_) if path_exists(&self.directory)? => Ok(()),
                     Err(_) => Err(ContractError("private-file-write")),
                 }
             })();
-            if exists(&stage)? {
+            if path_exists(&stage)? {
                 let _ = fs::remove_dir_all(&stage);
             }
             install?;
@@ -181,7 +138,7 @@ impl<'a> RetryCache<'a> {
 
     pub(crate) fn acknowledgement(&self, index: usize) -> Result<Option<Availability>> {
         let slot = Self::ack_slot(index);
-        exists(&self.directory.join(&slot))?
+        path_exists(&self.directory.join(&slot))?
             .then(|| self.read(&slot))
             .transpose()
     }

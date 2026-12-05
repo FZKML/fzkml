@@ -79,6 +79,15 @@ pub struct Observation {
     pub status: String,
 }
 
+/// Identity-only replay export. No observation value is read by this projection.
+pub struct ObservationMetadata {
+    pub observer: String,
+    pub kind: String,
+    pub release_id: Id,
+    pub ordinal: u64,
+    pub status: String,
+}
+
 /// Declared observers with ledger rows (pilot-a1 trust model).
 pub const OBSERVERS: [&str; 6] = [
     "authority",
@@ -795,6 +804,32 @@ pub trait LedgerRead {
         )?;
         let rows = database(query.query_map([], |r| r.get::<_, Vec<u8>>(0)))?;
         rows.map(|row| id_from(database(row)?)).collect()
+    }
+    /// Identity and ordering metadata for the local accountant.
+    fn observation_metadata(&self, context: Id) -> Result<Vec<ObservationMetadata>> {
+        let mut query = database(self.connection().prepare(
+            "SELECT observer,kind,release,ordinal,status FROM observations WHERE round=?1 ORDER BY ordinal,rowid",
+        ))?;
+        let rows = database(query.query_map([context.as_slice()], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get::<_, Vec<u8>>(2)?,
+                r.get(3)?,
+                r.get(4)?,
+            ))
+        }))?;
+        rows.map(|row| {
+            let (observer, kind, release, ordinal, status) = database(row)?;
+            Ok(ObservationMetadata {
+                observer,
+                kind,
+                release_id: id_from(release)?,
+                ordinal,
+                status,
+            })
+        })
+        .collect()
     }
     /// Every observation row of one round, in insertion order (OS-06).
     fn observations(&self, context: Id) -> Result<Vec<Observation>> {

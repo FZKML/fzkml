@@ -15,7 +15,7 @@ use fzkml_core::aggregation::{
     Id, Ledger, LedgerRead, RecipientEncryptionKey, RotationRecord, hex, unhex,
 };
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::{fs, path::Path};
 
 pub const KEY_FORMAT: &str = "fzkml-key-v1";
 /// Key-file kind and algorithm of a recipient's OS-28 (#216) HPKE key.
@@ -42,6 +42,48 @@ pub struct RoleKeyFile {
     pub public_key: String,
     secret_key: String,
 }
+pub(crate) fn path_exists(path: &Path) -> Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(_) => Ok(true),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(ContractError("private-file-metadata")),
+    }
+}
+
+pub(crate) fn private_directory(path: &Path, create: bool) -> Result<()> {
+    if create {
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(path) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(_) => return Err(ContractError("private-file-create")),
+        }
+    }
+    let metadata =
+        fs::symlink_metadata(path).map_err(|_| ContractError("private-file-metadata"))?;
+    ensure(metadata.is_dir(), "private-file-path")?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        ensure(
+            metadata.permissions().mode() & 0o077 == 0,
+            "private-file-permissions",
+        )?;
+    }
+    Ok(())
+}
+
+pub(crate) fn sync_directory(path: &Path) -> Result<()> {
+    fs::File::open(path)
+        .and_then(|file| file.sync_all())
+        .map_err(|_| ContractError("private-file-write"))
+}
+
 pub fn key_id(public: [u8; 32]) -> Result<Id> {
     hash("role-signing-key-id-v1", &public)
 }
