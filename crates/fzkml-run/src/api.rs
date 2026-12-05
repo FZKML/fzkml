@@ -14,7 +14,10 @@ use serde::{Deserialize, Serialize};
 
 pub const MANIFEST_VERSION: &str = "fzkml-run-manifest-v1";
 pub const HELLO_VERSION: &str = "fzkml-hello-v1";
-pub const STATUS_VERSION: &str = "fzkml-run-status-v1";
+/// v2 since DEC-9 (#234): `release` carries the release id and model only and refuses
+/// unknown fields; a v1 status also carried `certificate_id`, `weighted_sum` and
+/// `denominator`.
+pub const STATUS_VERSION: &str = "fzkml-run-status-v2";
 pub const OPERATIONS: [&str; 5] = ["hello", "start", "status", "cancel", "resume"];
 
 /// Model identifiers of a run (OS-33 (#220)): model ID, model version, optimizer ID and
@@ -310,13 +313,15 @@ pub struct SubmissionStatus {
     pub code: Option<String>,
     pub explanation: Option<String>,
 }
+/// Release as operator and client keys see it (DEC-9, #234): release id and model only.
+/// The weighted sum and denominator stay in the coordinator view (ledger, receipt). The
+/// certificate id is left out too: it hashes the weighted sum, a value small enough to
+/// recover by enumeration from the id and fields these keys can read (events, manifest).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ReleaseStatus {
     pub release_id: String,
-    pub certificate_id: String,
     pub model: i64,
-    pub weighted_sum: i64,
-    pub denominator: u32,
 }
 /// Status document (`run-api-v1.json#/$defs/status`). `release` and `outbox` are `none`
 /// until OS-12's release table and outbox hold a row for this run.
@@ -379,6 +384,12 @@ pub fn explain(code: &str) -> &'static str {
         "unauthorized-operator" => "The operator key is not listed in the run manifest.",
         "parent-already-released" => {
             "Another run already released from this parent; this run cannot release."
+        }
+        "recipient-forget-not-terminal" => {
+            "The round is not released or aborted; a recipient forgets a round only after it ends (runbook: forget a round's recipient shares)."
+        }
+        "recipient-store-in-use" => {
+            "A recipient process holds this store open; stop it, then forget again (runbook: forget a round's recipient shares)."
         }
         _ => "See specs/rejection-codes-v1.json and the runbook.",
     }
@@ -463,8 +474,7 @@ pub(crate) fn build_status(
             .map(|o| o.state)
             .unwrap_or_else(|| "none".into()),
     };
-    let observation = ledger.observation_for(context_id)?;
-    let disclosure_class = observation.map(|o| o.kind).unwrap_or_else(|| "none".into());
+    let disclosure_class = ledger.disclosure_class(context_id)?;
     let accepted = recorded.iter().filter(|s| s.state == "accepted").count();
     let consumed = round.phase != "released"
         && round.phase != "aborted"
@@ -507,17 +517,10 @@ pub(crate) fn build_status(
         view: if own.is_some() { "client" } else { "operator" }.into(),
         phase: round.phase,
         submissions,
-        release: release
-            .map(|r| {
-                Ok::<_, ContractError>(ReleaseStatus {
-                    release_id: hex(&r.release_id),
-                    certificate_id: hex(&r.certificate.id()?),
-                    model: r.certificate.model,
-                    weighted_sum: r.certificate.weighted_sum,
-                    denominator: r.certificate.denominator,
-                })
-            })
-            .transpose()?,
+        release: release.map(|r| ReleaseStatus {
+            release_id: hex(&r.release_id),
+            model: r.certificate.model,
+        }),
         outbox,
         disclosure_class,
         retry_safe,
@@ -531,12 +534,14 @@ pub(crate) fn build_status(
 }
 
 /// `cancel`: abort the round; refused with `immutable-release-decision` after release.
+/// The reason is public (`operator-cancel`): it does not depend on the clean sum.
 pub fn cancel(ledger: &mut Ledger, hello: &Hello) -> Result<Status> {
     let (manifest, context_id) = run_and_manifest(ledger, hello.run_id)?;
     hello.operator(&manifest, "cancel")?;
     ledger.abort(
         &manifest.context,
         hash("cancel-attempt-v1", &hello.signature)?,
+        "operator-cancel",
     )?;
     build_status(ledger, &manifest, context_id, None)
 }
@@ -829,6 +834,123 @@ mod tests {
         assert!(status.release.is_some());
     }
 
+    /// DEC-9 (#234): bytes an operator or client key can read carry no weighted sum, no
+    /// denominator and no certificate id (which hashes the sum), under any key or value.
+    fn assert_no_clean_sum(bytes: &[u8], ledger: &Ledger) {
+        let record = ledger.releases().unwrap().pop().unwrap();
+        let c = &record.certificate;
+        let text = std::str::from_utf8(bytes).unwrap();
+        for word in [
+            "weighted_sum",
+            "denominator",
+            "certificate",
+            "share",
+            "envelope",
+        ] {
+            assert!(!text.contains(word), "{word} in {text}");
+        }
+        assert!(
+            !text.contains(&hex(&c.id().unwrap())),
+            "certificate id in {text}"
+        );
+        fn numbers(v: &serde_json::Value, out: &mut Vec<i64>) {
+            match v {
+                serde_json::Value::Number(n) => out.extend(n.as_i64()),
+                // Byte arrays (32-byte ids in events) are identifiers, not values.
+                serde_json::Value::Array(a) => a
+                    .iter()
+                    .filter(|x| !x.is_number())
+                    .for_each(|x| numbers(x, out)),
+                serde_json::Value::Object(o) => o.values().for_each(|x| numbers(x, out)),
+                _ => {}
+            }
+        }
+        let mut found = vec![];
+        numbers(&serde_json::from_slice(bytes).unwrap(), &mut found);
+        assert_ne!(c.weighted_sum, c.model);
+        assert!(
+            !found.contains(&c.weighted_sum),
+            "weighted sum value in {text}"
+        );
+    }
+
+    #[test]
+    fn operator_status_omits_weighted_sum() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let (run_id, _) = start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let released = kit.finish_registered(&mut ledger);
+        let status = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        assert_eq!(status.view, "operator");
+        assert_eq!(
+            status.release,
+            Some(ReleaseStatus {
+                release_id: hex(&released.release_id),
+                model: released.model,
+            })
+        );
+        assert_no_clean_sum(&serde_json::to_vec(&status).unwrap(), &ledger);
+        // Operator events (JSON) and the human renderings of both.
+        let events = events(&ledger, run_id).unwrap();
+        assert_no_clean_sum(&serde_json::to_vec(&events).unwrap(), &ledger);
+        for text in [
+            crate::inspect::human_status(&status),
+            crate::inspect::human_events(&events),
+        ] {
+            assert!(
+                !text.contains(&format!("{}/", released.weighted_sum)),
+                "{text}"
+            );
+            assert!(!text.contains("weighted"), "{text}");
+        }
+        assert_eq!(status.version, STATUS_VERSION);
+        // A status read back with the removed fields is refused, not silently accepted.
+        let mut value = serde_json::to_value(&status).unwrap();
+        value["release"]["weighted_sum"] = serde_json::json!(released.weighted_sum);
+        assert!(serde_json::from_value::<Status>(value).is_err());
+    }
+
+    #[test]
+    fn client_status_omits_weighted_sum() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let released = kit.finish_registered(&mut ledger);
+        for i in 0..3 {
+            let hello = Hello::new(&kit.manifest, "client", "status", &kit.client_keys[i]).unwrap();
+            let own = status(&ledger, &hello, Some(&kit.clients[i].credential)).unwrap();
+            assert_eq!(
+                (own.view.as_str(), own.phase.as_str()),
+                ("client", "released")
+            );
+            assert_eq!(own.release.as_ref().map(|r| r.model), Some(released.model));
+            assert_no_clean_sum(&serde_json::to_vec(&own).unwrap(), &ledger);
+            assert!(!crate::inspect::human_status(&own).contains("weighted"));
+        }
+    }
+
+    #[test]
+    fn cancel_after_reservation_records_operator_cancel_and_keeps_rows() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        kit.reserved(&mut ledger);
+        let id = kit.context.id().unwrap();
+        let reserved = ledger.observations(id).unwrap();
+        assert_eq!(reserved.len(), 9);
+        let status = cancel(&mut ledger, &operator(&kit, "cancel")).unwrap();
+        assert_eq!(status.phase, "aborted");
+        assert_eq!(status.disclosure_class, "possibly-exposed-clean-sum");
+        let rows = ledger.observations(id).unwrap();
+        assert_eq!(rows[..9], reserved[..]);
+        assert_eq!(rows.len(), 10);
+        assert_eq!(
+            (rows[9].observer.as_str(), rows[9].kind.as_str()),
+            ("public", "abort-public-reason")
+        );
+        assert_eq!(rows[9].value, "{\"reason\":\"operator-cancel\"}");
+    }
+
     #[test]
     fn start_manifest_failing_profile_check_unsupported_profile() {
         let kit = Kit::new();
@@ -944,6 +1066,24 @@ mod tests {
             Some(ContractError("operator-role-key-reuse"))
         );
         assert!(ledger.runs().unwrap().is_empty());
+    }
+
+    #[test]
+    fn status_version_matches_run_schema() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let schema: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join("specs/run/run-api-v1.json")).unwrap())
+                .unwrap();
+        // The status shape changed incompatibly under DEC-9, so both versions moved.
+        assert_eq!(schema["version"], "2.0.0");
+        assert_eq!(
+            schema["$defs"]["status"]["properties"]["version"]["const"],
+            STATUS_VERSION
+        );
+        assert_eq!(
+            schema["$defs"]["status"]["properties"]["release"]["anyOf"][1]["required"],
+            serde_json::json!(["release_id", "model"])
+        );
     }
 
     #[test]

@@ -7,7 +7,7 @@
 use crate::{Result, ensure, hash, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
-use fzkml_core::aggregation::{Id, Ledger, LedgerRead, LedgerView, hex};
+use fzkml_core::aggregation::{DurableRecipient, Id, Ledger, LedgerRead, LedgerView, hex};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -162,6 +162,34 @@ pub fn restore(
     let view = LedgerView::open(backup)?;
     view.backup_to(ledger)?;
     Ok(report)
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ForgetReport {
+    pub round: String,
+    pub phase: String,
+    pub removed: usize,
+}
+/// Forget one round in one durable recipient store (#196, #259): only once the authority
+/// ledger, opened read-only, shows the round `released` or `aborted` (both terminal; no
+/// later share request is legitimate). The ledger and its exposure history are not
+/// touched. The store is purged of the deleted bytes (`DurableRecipient::forget_stored`);
+/// a store a live recipient holds is refused. Rerunning on a forgotten round is safe.
+pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<ForgetReport> {
+    let record = LedgerView::open(ledger)?
+        .round(round)?
+        .ok_or(ContractError("recipient-forget-unknown-round"))?;
+    let phase = record.phase;
+    ensure(
+        phase == "released" || phase == "aborted",
+        "recipient-forget-not-terminal",
+    )?;
+    let removed = DurableRecipient::forget_stored(store, &record.context)?;
+    Ok(ForgetReport {
+        round: hex(&round),
+        phase,
+        removed,
+    })
 }
 
 /// Open the writer only if the ledger is not older than the checkpoint.
@@ -329,6 +357,40 @@ mod tests {
             crate::api::Hello::new(&kit.manifest, "operator", "start", &kit.operator).unwrap();
         crate::api::start(&mut ledger, &kit.manifest, &hello).unwrap();
         ledger
+    }
+
+    #[test]
+    fn recipient_forget_only_for_terminal_round() {
+        let kit = Kit::new();
+        let mut ledger = started(&kit);
+        let id = kit.context.id().unwrap();
+        let store = kit.dir().join("recipient-1.sqlite");
+        drop(
+            DurableRecipient::open(
+                &store,
+                1,
+                kit.recipient_keys[0].clone(),
+                crate::testkit::encryption_key(1),
+                &kit.parameters,
+            )
+            .unwrap(),
+        );
+        let code = |round: Id| forget_recipient(&kit.ledger_path(), &store, round).err();
+        assert_eq!(
+            code([7; 32]),
+            Some(ContractError("recipient-forget-unknown-round"))
+        );
+        assert_eq!(
+            code(id),
+            Some(ContractError("recipient-forget-not-terminal"))
+        );
+        let hello =
+            crate::api::Hello::new(&kit.manifest, "operator", "cancel", &kit.operator).unwrap();
+        crate::api::cancel(&mut ledger, &hello).unwrap();
+        let report = forget_recipient(&kit.ledger_path(), &store, id).unwrap();
+        assert_eq!((report.phase.as_str(), report.removed), ("aborted", 0));
+        // The ledger keeps the aborted round and its events.
+        assert_eq!(ledger.round(id).unwrap().unwrap().phase, "aborted");
     }
 
     #[test]
