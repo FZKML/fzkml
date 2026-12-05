@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -195,9 +196,34 @@ class MultiprocessCiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             with self.assertRaisesRegex(Invalid, "demo-report-missing"):
-                verify_demo_report(root)
-            write(root / REPORT, report())
-            self.assertEqual(verify_demo_report(root), "completed")
+                verify_demo_report(root, "1" * 40)
+            write(root / REPORT, project(two_rounds(), "1" * 40))
+            self.assertEqual(
+                verify_demo_report(root, "1" * 40),
+                "completed source_sha=" + "1" * 40 + " rounds=2 models=9,10 "
+                "mutations_rejected=10/10 chain_mutations=5",
+            )
+
+    def test_lane_report_needs_both_rounds_chain_and_checked_out_sha(self) -> None:
+        # #218: a one-round report, a two-round report without chain mutations, or a
+        # report naming another commit passes check_demo_report but fails the lane.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write(root / REPORT, project(internal(), "1" * 40))
+            with self.assertRaisesRegex(Invalid, "demo-report-round-count"):
+                verify_demo_report(root, "1" * 40)
+            no_chain = two_rounds()
+            no_chain["chain"]["mutations"] = []
+            value = project(no_chain, "1" * 40)
+            value["mutations"] = [m for m in value["mutations"] if m["verdict"] == "rejected"]
+            write(root / REPORT, value)
+            with self.assertRaisesRegex(Invalid, "chain-mutations-missing"):
+                verify_demo_report(root, "1" * 40)
+            write(root / REPORT, project(two_rounds(), "2" * 40))
+            with self.assertRaisesRegex(Invalid, "demo-report-source-sha-differs"):
+                verify_demo_report(root, "1" * 40)
+            with patch.dict(os.environ, {"GITHUB_SHA": "2" * 40}):
+                self.assertTrue(verify_demo_report(root).startswith("completed "))
 
     def test_timed_out_round_recorded_as_timed_out(self) -> None:
         value = report()
@@ -344,7 +370,7 @@ class MultiprocessCiTests(unittest.TestCase):
 
             def demo(command: list[str], **_: Any) -> int:
                 Path(command[1]).mkdir(parents=True, exist_ok=True)
-                (Path(command[1]) / "demo-report.json").write_text(json.dumps(internal()))
+                (Path(command[1]) / "demo-report.json").write_text(json.dumps(two_rounds()))
                 return 0
 
             with (
@@ -354,7 +380,8 @@ class MultiprocessCiTests(unittest.TestCase):
                 from fzkml_ci.multiprocess import run_multiprocess
 
                 self.assertEqual(run_multiprocess(root), 0)
-            self.assertEqual(verify_demo_report(root), "completed")
+            line = verify_demo_report(root, "3" * 40)
+            self.assertTrue(line.startswith("completed source_sha=" + "3" * 40 + " rounds=2 "))
             self.assertIsNone(re.search(r"weighted_sum", (root / REPORT).read_text()))
 
     def test_runner_lost_job_reconciled_as_incomplete(self) -> None:
