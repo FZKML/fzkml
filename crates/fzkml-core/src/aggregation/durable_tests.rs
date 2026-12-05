@@ -1078,30 +1078,120 @@ fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
     assert_eq!(receipt_bytes(&ledger), original_receipt);
     assert_eq!(ledger.observations(id).unwrap().len(), 14);
 
-    // Proposed detached attestation, with a test-only accountant key and policy.
+    // Detached attestation, with a test-only accountant key and policy.
     // The existing replay_root helper supplies a test root, not the S02 root codec.
-    let digest = |bytes: &[u8]| hex(&sha2::Sha256::digest(bytes));
-    let mut attestation = serde_json::json!({
-        "accountant_root": hex(&expected),
-        "context_id": hex(&id),
-        "observer_policy_sha256": digest(b"synthetic observer policy"),
-        "receipt_sha256": digest(&original_receipt),
-        "release_id": hex(&r.permit.release_id),
-        "row_count": 14,
-        "version": "fzkml-release-accounting-attestation-v1",
-    });
+    let replay = FinalAccountingReplay {
+        context_id: id,
+        release_id: r.permit.release_id,
+        observer_policy_sha256: Sha256::digest(b"synthetic observer policy").into(),
+        row_count: committed.len().try_into().unwrap(),
+        accountant_root: expected,
+    };
+    let body = AccountingAttestationBody {
+        accountant_root: hex(&expected),
+        context_id: hex(&id),
+        observer_policy_sha256: hex(&replay.observer_policy_sha256),
+        receipt_sha256: hex(&Sha256::digest(&original_receipt)),
+        release_id: hex(&r.permit.release_id),
+        row_count: replay.row_count,
+        version: ACCOUNTING_ATTESTATION_VERSION.into(),
+    };
+    // S02's independent synthetic six-journal signing vector. Its receipt bytes
+    // are only a digest input here; the signed ledger receipt is verified below.
+    let s02_body = AccountingAttestationBody {
+        accountant_root: "340314a40e210f927a78e4e9dee6e25fb2a7860eb3485b68a6609d3ffb44ebea".into(),
+        context_id: hex(&[1; 32]),
+        observer_policy_sha256: "a1bc5a401dd46f4d2bd4b42523945c36cd0a40bc68a231f49efd04ffdd01fc44"
+            .into(),
+        receipt_sha256: "52b6f09905c604e19f96c5dc1cfe8b348ecdcec7982f01ac38ddc0d57cbcacaa".into(),
+        release_id: "3a02b1eac2d08dad423219f9ac4c15e79bc362ff14084eb50c6963b31ddbee55".into(),
+        row_count: 14,
+        version: ACCOUNTING_ATTESTATION_VERSION.into(),
+    };
+    assert_eq!(
+        hex(&s02_body.signing_digest().unwrap()),
+        "bdc64b998aa94f41fefb8e26c188865cfe94d83cce6df4686c25b441e83d380d"
+    );
     let accountant = SigningKey::from_bytes(&[17; 32]);
     let public_key = accountant.verifying_key().to_bytes();
-    let body =
-        |manifest: &serde_json::Value| hash("release-accounting-attestation-v1", manifest).unwrap();
-    let signature = roles::sign(&accountant, body(&attestation));
-    roles::verify_signature(public_key, body(&attestation), &signature).unwrap();
-    for field in ["accountant_root", "receipt_sha256", "release_id"] {
-        let previous =
-            std::mem::replace(&mut attestation[field], serde_json::json!("00".repeat(32)));
-        assert!(roles::verify_signature(public_key, body(&attestation), &signature).is_err());
-        attestation[field] = previous;
-    }
+    let anchors = TrustAnchors {
+        version: "fzkml-anchors-v1".into(),
+        authority: f.context.authority,
+        issuer: f.context.issuer,
+        proof_key: f.context.proof_key,
+        relation_id: f.context.relation_id,
+        profile: "unregistered".into(),
+        key_epoch: f.context.key_epoch,
+        retired_issuers: Vec::new(),
+    };
+    let sign_body = |body: AccountingAttestationBody, key: &SigningKey| {
+        let signature = hex(&roles::sign(key, body.signing_digest().unwrap()));
+        encoded(&AccountingAttestation { body, signature }).unwrap()
+    };
+    let attestation = sign_body(body.clone(), &accountant);
+    let verify = |receipt: &[u8], sidecar: &[u8], replay: &FinalAccountingReplay| {
+        verify_accounting_attestation(receipt, &anchors, sidecar, public_key, replay)
+    };
+    assert_eq!(
+        verify(&original_receipt, &attestation, &replay).unwrap(),
+        r.permit.release_id
+    );
+    assert_eq!(receipt_bytes(&ledger), original_receipt);
+
+    let mut other_bytes = original_receipt.clone();
+    other_bytes.push(b'\n');
+    assert_eq!(
+        code(verify(&other_bytes, &attestation, &replay)),
+        "accounting-attestation-receipt"
+    );
+
+    let mut other_policy = body.clone();
+    other_policy.observer_policy_sha256 = hex(&[1; 32]);
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &sign_body(other_policy, &accountant),
+            &replay
+        )),
+        "accounting-attestation-policy"
+    );
+
+    let mut prefix = body.clone();
+    prefix.row_count = 9;
+    let prefix_attestation = sign_body(prefix, &accountant);
+    assert_eq!(
+        code(verify(&original_receipt, &prefix_attestation, &replay)),
+        "accounting-attestation-final-replay"
+    );
+    let mut provisional_replay = replay.clone();
+    provisional_replay.row_count = 9;
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &prefix_attestation,
+            &provisional_replay
+        )),
+        "accounting-attestation-final-replay"
+    );
+    let mut wrong_root = body.clone();
+    wrong_root.accountant_root = hex(&[1; 32]);
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &sign_body(wrong_root, &accountant),
+            &replay
+        )),
+        "accounting-attestation-final-replay"
+    );
+    let wrong_signer = SigningKey::from_bytes(&[18; 32]);
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &sign_body(body, &wrong_signer),
+            &replay
+        )),
+        "authentication-failed"
+    );
     // Recovery from crash 1 reaches the same root.
     let mut recovered = f.ledger(&copy);
     let rows = recovered.observations(id).unwrap();

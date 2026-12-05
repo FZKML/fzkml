@@ -666,6 +666,31 @@
       "description": "mark_accounted named more replayed rows than the round's observation table holds; no row is marked and no root is stored (OS-06)."
     },
     {
+      "code": "accounting-attestation-encoding",
+      "scope": "release-identity",
+      "description": "A detached accounting attestation is oversized or has invalid JSON, fields, or lowercase hexadecimal encodings."
+    },
+    {
+      "code": "accounting-attestation-version",
+      "scope": "release-identity",
+      "description": "The detached accounting attestation does not use the supported body version."
+    },
+    {
+      "code": "accounting-attestation-receipt",
+      "scope": "release-identity",
+      "description": "The detached attestation does not bind the exact independently verified receipt bytes, release, or context."
+    },
+    {
+      "code": "accounting-attestation-policy",
+      "scope": "release-identity",
+      "description": "The detached attestation uses a different observer policy from the independent replay."
+    },
+    {
+      "code": "accounting-attestation-final-replay",
+      "scope": "release-identity",
+      "description": "The replay targets a different release or context, is missing terminal coverage, or disagrees with the attested row count or accountant root."
+    },
+    {
       "code": "authority-rotation-chain",
       "scope": "ledger",
       "description": "An authority rotation record does not continue the chain from the trusted anchor (sequence, old key or previous record), in the ledger or in a receipt (OS-17)."
