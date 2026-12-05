@@ -556,6 +556,7 @@ class ProtocolRoundExportTests(BundleTestCase):
         self.assertEqual(code, 0, stdout)
         self.assertIn("verdict=accepted approved=false", stdout)
         receipt = self.receipt()
+        self.assertGreater(len(receipt["verifying_key"]), 1000)
         release_id = bytes(receipt["certificate"]["release_id"]).hex()
         projection = json.loads((self.out / export.PROJECTION).read_text())
         self.assertEqual(projection["format"], export.PROTOCOL_PROJECTION_FORMAT)
@@ -623,6 +624,32 @@ class ProtocolRoundExportTests(BundleTestCase):
         code, stdout, _ = self.cli("verify", "out", "--for-publication")
         self.assertEqual(code, 3)
         self.assertIn("code=export-publication-human-review-pending", stdout)
+
+    def test_receipt_rejects_malformed_or_oversized_verifying_key(self) -> None:
+        receipt = self.receipt()
+        key = receipt["verifying_key"]
+        wrong_kind = key[:20] + "01" + key[22:]
+        for invalid in (123, "g" + key[1:], key[:-1], wrong_kind, key + "00", "ab" * 32769):
+            with self.subTest(invalid_type=type(invalid).__name__):
+                receipt["verifying_key"] = invalid
+                (self.round / "receipt.json").write_text(json.dumps(receipt))
+                code, stdout, stderr = self.cli("build", str(self.round), "--output", "out")
+                self.assertEqual(code, 3, stdout + stderr)
+                self.assertIn("export-input-receipt-verifying-key-encoding", stdout)
+                self.assertFalse(self.out.exists())
+
+    def test_receipt_rejects_long_hex_outside_verifying_key(self) -> None:
+        receipt = self.receipt()
+        key = receipt["verifying_key"]
+        for field in ("profile", "verifying_key"):
+            with self.subTest(nested_field=field):
+                receipt["certificate"][field] = key
+                (self.round / "receipt.json").write_text(json.dumps(receipt))
+                code, stdout, stderr = self.cli("build", str(self.round), "--output", "out")
+                self.assertEqual(code, 3, stdout + stderr)
+                self.assertIn("export-input-public-string-policy", stdout)
+                self.assertFalse(self.out.exists())
+                del receipt["certificate"][field]
 
     def test_receipt_with_released_model_changed_is_not_exported(self) -> None:
         receipt = self.receipt()

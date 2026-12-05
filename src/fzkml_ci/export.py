@@ -61,6 +61,15 @@ RECEIPT_VERIFIER = "fzkml-verify receipt"
 # Built with `cargo build --release --locked -p fzkml-core --bin fzkml-verify`.
 DEFAULT_VERIFIER = ROOT / "target" / "release" / "fzkml-verify"
 VERIFIER_TIMEOUT = 300
+# The OS-03 header identifies the receipt input as a Groth16 verifying-key file.
+# The Rust verifier owns canonical decoding and its binding to the trusted anchors.
+VERIFYING_KEY_BACKEND = b"groth16-bn254-arkworks-0.5"
+VERIFYING_KEY_PREFIX = (
+    b"FZKMLKEY\x01\x00\x02" + bytes((len(VERIFYING_KEY_BACKEND),)) + VERIFYING_KEY_BACKEND + b"\x20"
+)
+VERIFYING_KEY_HEADER_SIZE = len(VERIFYING_KEY_PREFIX) + 32 + 4 + 32 + 4
+MAX_VERIFYING_KEY_BYTES = 32 * 1024
+LOWER_HEX = re.compile(r"[0-9a-f]+")
 VERIFIER_FIELDS = frozenset(
     {"sha256", "source_commit", "source_tree", "exit_code", "code", "anchors_sha256"}
 )
@@ -363,6 +372,40 @@ def check_approval(policy: dict[str, Any], path: str) -> dict[str, Any] | None:
     return dict(approval)
 
 
+def _receipt_input(data: bytes) -> Any:
+    try:
+        value = json.loads(data, object_pairs_hook=_pairs)
+    except (ValueError, RecursionError, UnicodeError) as error:
+        raise Invalid("invalid-json") from error
+    if (
+        isinstance(value, dict)
+        and value.get("version") == RECEIPT_VERSION
+        and "verifying_key" in value
+    ):
+        key = value["verifying_key"]
+        if (
+            not isinstance(key, str)
+            or not 2 * VERIFYING_KEY_HEADER_SIZE < len(key) <= 2 * MAX_VERIFYING_KEY_BYTES
+            or len(key) % 2
+            or not LOWER_HEX.fullmatch(key)
+        ):
+            raise Invalid("receipt-verifying-key-encoding")
+        encoded = bytes.fromhex(key)
+        body_size = int.from_bytes(
+            encoded[VERIFYING_KEY_HEADER_SIZE - 4 : VERIFYING_KEY_HEADER_SIZE], "little"
+        )
+        if not encoded.startswith(VERIFYING_KEY_PREFIX) or body_size != (
+            len(encoded) - VERIFYING_KEY_HEADER_SIZE
+        ):
+            raise Invalid("receipt-verifying-key-encoding")
+        # Exempt precisely this value from the generic string cap for internal receipt
+        # input. The original key is passed to Rust and never included in the projection.
+        public_tree({**value, "verifying_key": ""})
+    else:
+        public_tree(value)
+    return value
+
+
 def _input(round_dir: Path, name: str, required: bool = True) -> Any:
     path = round_dir / name
     if not path.exists():
@@ -370,7 +413,7 @@ def _input(round_dir: Path, name: str, required: bool = True) -> Any:
             raise UsageError(f"round-input-missing:{name}")
         return None
     try:
-        return load(path)
+        return _receipt_input(bounded_file(path)) if name == "receipt.json" else load(path)
     except Invalid as error:
         raise Rejected(f"export-input-{error}", f"round:{name}") from error
 
