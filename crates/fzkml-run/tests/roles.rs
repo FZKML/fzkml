@@ -613,7 +613,7 @@ fn store(cluster: &Cluster, index: u8) -> PathBuf {
     cluster.sockets.join(format!("recipient-{index}.sqlite"))
 }
 
-/// Rows in a durable recipient store, read-only (the recipient may be running).
+/// Rows in a stopped durable recipient store, opened read-only.
 fn stored_packets(path: &Path) -> i64 {
     let db =
         rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
@@ -636,7 +636,12 @@ fn expected_ack(cluster: &Cluster, peer: &Peer, index: u8) -> serde_json::Value 
     let manifest = cluster.setup.manifest().unwrap();
     let context = &manifest.context;
     let packet = peer.frames[usize::from(index) - 1]
-        .open(context.id().unwrap(), index, &peer.contribution)
+        .open(
+            &cluster.setup.encryption_key(index).unwrap(),
+            context,
+            &peer.contribution,
+            index,
+        )
         .unwrap();
     let key = cluster.setup.key(&format!("recipient-{index}")).unwrap();
     let mut recipient = Recipient::new(index, key).unwrap();
@@ -688,10 +693,9 @@ fn durable_recipient_restart_after_ack_resends_same_ack() {
         .unwrap();
     assert_eq!(first, expected_ack(&c, &peer, 1));
     assert_eq!(first["recipient"], 1);
-    assert_eq!(stored_packets(&store(&c, 1)), 1);
     c.kill("recipient-1");
-    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
     assert_eq!(stored_packets(&store(&c, 1)), 1);
+    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
     // First a different body for the same serial: only a process that reloaded the
     // stored packet can refuse it (an empty store would accept and ack it).
     let other = Peer::new(&c, 1);
@@ -708,7 +712,6 @@ fn durable_recipient_restart_after_ack_resends_same_ack() {
             .0,
         "recipient-equivocation"
     );
-    assert_eq!(stored_packets(&store(&c, 1)), 1);
     // Then the original packet: served from the store with the identical ack, no new row.
     let again = peer
         .open(&c, "recipient-1")
@@ -716,6 +719,7 @@ fn durable_recipient_restart_after_ack_resends_same_ack() {
         .call(&peer.packet(0))
         .unwrap();
     assert_eq!(again, first);
+    c.kill("recipient-1#restarted");
     assert_eq!(stored_packets(&store(&c, 1)), 1);
 }
 
@@ -748,6 +752,7 @@ fn durable_recipient_crash_after_store_before_ack_s1() {
         .call(&peer.packet(0))
         .unwrap();
     assert_eq!(ack, expected_ack(&c, &peer, 1));
+    c.kill("recipient-1#restarted");
     assert_eq!(stored_packets(&store(&c, 1)), 1);
 }
 
@@ -1106,6 +1111,7 @@ fn durable_recipient_on_older_store_refuses_share_and_nothing_releases() {
     c.client("client-1", 1, &[]).unwrap();
     assert_eq!(c.wait("client-1", LIMIT).unwrap().0, Some(0));
     // A consistent copy of recipient 1's store holding client 1's packet only.
+    c.kill("recipient-1");
     let old = root.0.join("recipient-1.old.sqlite");
     {
         let db = rusqlite::Connection::open_with_flags(
@@ -1119,14 +1125,15 @@ fn durable_recipient_on_older_store_refuses_share_and_nothing_releases() {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(&old, std::fs::Permissions::from_mode(0o600)).unwrap();
     assert_eq!(stored_packets(&old), 1);
+    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
     for i in 2..=3 {
         c.client(&format!("client-{i}"), i, &[]).unwrap();
     }
     for i in 2..=3 {
         assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
     }
+    c.kill("recipient-1#restarted");
     assert_eq!(stored_packets(&store(&c, 1)), 3);
-    c.kill("recipient-1");
     c.kill("recipient-3");
     for suffix in ["", "-wal", "-shm"] {
         let mut path = store(&c, 1).into_os_string();
@@ -1135,7 +1142,6 @@ fn durable_recipient_on_older_store_refuses_share_and_nothing_releases() {
     }
     std::fs::copy(&old, store(&c, 1)).unwrap();
     respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
-    assert_eq!(stored_packets(&store(&c, 1)), 1);
     std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
     let (code, out) = c.wait("coordinator", LIMIT).unwrap();
     assert_eq!(code, Some(3), "{out}");

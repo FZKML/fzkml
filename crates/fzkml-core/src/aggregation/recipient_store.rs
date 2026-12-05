@@ -726,7 +726,7 @@ mod tests {
         let r = Round::new();
         let id = r.f.context.id().unwrap();
         let (c, packets) = r.f.contribution(0);
-        let [p1, _, _] = sealed(packets);
+        let p1 = seal1(&packets[0]);
         let mut durable = r.recipient();
         let sent = durable
             .receive(&r.f.context, &r.f.parameters, &c, &p1, 1)
@@ -760,13 +760,7 @@ mod tests {
             let (c, packets) = r.f.contribution(i);
             let [p1, p2, p3] = packets;
             let a1 = durable
-                .receive(
-                    &r.f.context,
-                    &r.f.parameters,
-                    &c,
-                    &SealedPacket::seal(&p1).unwrap(),
-                    1,
-                )
+                .receive(&r.f.context, &r.f.parameters, &c, &seal1(&p1), 1)
                 .unwrap();
             let a2 = r.f.recipients[1]
                 .receive(&r.f.context, &r.f.parameters, &c, p2)
@@ -814,15 +808,15 @@ mod tests {
     fn tampered_stored_frame_refused_at_open() {
         let r = Round::new();
         let (c, packets) = r.f.contribution(0);
-        let [p1, _, _] = sealed(packets);
+        let p1 = seal1(&packets[0]);
         let mut durable = r.recipient();
         durable
             .receive(&r.f.context, &r.f.parameters, &c, &p1, 1)
             .unwrap();
         drop(durable);
-        let tamper = |at: usize| {
+        let tamper = |at: usize, byte: u8| {
             let mut frame = p1.as_bytes().to_vec();
-            frame[at] ^= 1;
+            frame[at] = byte;
             let connection = Connection::open(&r.store).unwrap();
             assert_eq!(
                 connection
@@ -831,19 +825,31 @@ mod tests {
                 1
             );
         };
-        // Lowest bit of the share's least significant byte: still a canonical scalar.
-        tamper(105);
+        // An altered ciphertext fails HPKE authentication on replay.
+        tamper(35, p1.as_bytes()[35] ^ 1);
         assert_eq!(
-            DurableRecipient::open(&r.store, 1, r.f.recipient_keys[0].clone(), &r.f.parameters)
-                .err(),
-            Some(ContractError("proved-payload-substitution"))
+            DurableRecipient::open(
+                &r.store,
+                1,
+                r.f.recipient_keys[0].clone(),
+                encryption(),
+                &r.f.parameters
+            )
+            .err(),
+            Some(ContractError("sealed-packet-authentication"))
         );
-        // A frame re-routed to another contribution body is refused as well.
-        tamper(72);
+        // The header cannot route recipient 1’s frame to another recipient.
+        tamper(1, 2);
         assert_eq!(
-            DurableRecipient::open(&r.store, 1, r.f.recipient_keys[0].clone(), &r.f.parameters)
-                .err(),
-            Some(ContractError("private-payload-routing"))
+            DurableRecipient::open(
+                &r.store,
+                1,
+                r.f.recipient_keys[0].clone(),
+                encryption(),
+                &r.f.parameters
+            )
+            .err(),
+            Some(ContractError("sealed-packet-recipient"))
         );
     }
 
@@ -855,7 +861,14 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let r = Round::new();
         let open = |path: &Path| {
-            DurableRecipient::open(path, 1, r.f.recipient_keys[0].clone(), &r.f.parameters).err()
+            DurableRecipient::open(
+                path,
+                1,
+                r.f.recipient_keys[0].clone(),
+                encryption(),
+                &r.f.parameters,
+            )
+            .err()
         };
         drop(r.recipient());
         assert_eq!(
