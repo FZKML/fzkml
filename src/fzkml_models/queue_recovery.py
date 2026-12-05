@@ -353,10 +353,12 @@ def validate(result: dict[str, Any], payload: bytes) -> None:
             ["git", "show", result["source"]["sha"] + ":" + path], cwd=ROOT
         )
         require(sha(original) == digest, "queue-tested-revision-drift")
-        # The workspace may add unrelated crates and the archival validator can evolve.
-        # Both historical files are still bound to their exact measured commit above.
+        # The workspace may add unrelated crates, dependency locks move with reviewed
+        # updates (OS-20, #208) and the archival validator can evolve. These files
+        # are still bound to their exact measured commit above.
         if path not in {
             "Cargo.lock",
+            "uv.lock",
             "src/fzkml_models/experiment.py",
             "src/fzkml_models/queue_recovery.py",
         }:
