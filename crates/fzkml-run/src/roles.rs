@@ -833,7 +833,7 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         None => o.setup.enrollment(o.index)?,
     };
     let retry = RetryCache::open(
-        &o.setup.0,
+        &o.sockets,
         &manifest,
         o.index,
         &credential,

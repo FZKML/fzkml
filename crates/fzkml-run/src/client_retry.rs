@@ -84,16 +84,16 @@ fn stage_path(dir: &Path) -> PathBuf {
 
 impl<'a> RetryCache<'a> {
     pub(crate) fn open(
-        setup: &Path,
+        runtime: &Path,
         manifest: &Manifest,
         index: usize,
         credential: &Credential,
         key: &'a SigningKey,
         input_profile: bool,
     ) -> Result<Self> {
-        let root = setup.join("client-retry");
+        let root = runtime.join("client-retry");
         private_directory(&root, true)?;
-        sync_directory(setup)?;
+        sync_directory(runtime)?;
         let binding = hash(
             DOMAIN,
             &(

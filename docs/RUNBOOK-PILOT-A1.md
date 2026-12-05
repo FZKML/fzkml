@@ -146,7 +146,8 @@ the code and exits 3 without submitting:
 
 Rerun the same `fzkml-run client --setup SETUP --sockets RUN --index N`
 command for the same run and credential. The client reloads the signed
-contribution and its sealed frames from `SETUP/client-retry/client-N/`.
+contribution and its sealed frames from `RUN/client-retry/client-N/`. The run directory also holds the recipient
+stores; independent stores that reuse a setup do not inherit its acknowledgments.
 It reuses durable acknowledgments and sends the original frame only to each
 recipient still awaiting acknowledgment. In fault builds, C0 stops after the
 cache commits but before the first send. C1 stops after the first acknowledgment

@@ -116,7 +116,7 @@ fn client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache() {
 
     let (_root, mut c) = cluster("client-retry");
     c.start_roles(&[1, 2, 3], &[]).unwrap();
-    let cache = c.setup.0.join("client-retry");
+    let cache = c.sockets.join("client-retry");
     let client = cache.join("client-1");
     let material = client.join("material.json");
     let first_ack = client.join("ack-1.json");
