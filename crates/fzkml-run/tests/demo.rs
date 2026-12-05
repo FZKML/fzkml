@@ -49,6 +49,7 @@ fn demo() -> &'static Demo {
             with_backup_restore: true,
             authority_fault: cfg!(feature = "fault-injection").then(|| "K4".to_string()),
             rounds: 1,
+            canary_inputs: false,
         })
         .unwrap();
         Demo { report, dir }
@@ -100,6 +101,11 @@ fn demo_completes_with_recipient3_killed_and_authority_restart_k4() {
     }
     assert!(r.steps.iter().any(|s| s.contains("recipient-3 killed")));
     assert_eq!(r.final_status["outbox"], "published");
+    // The operator status is not the coordinator view (DEC-9): model and release id only.
+    assert_eq!(
+        r.final_status["release"],
+        serde_json::json!({"release_id": r.release_id, "model": 9})
+    );
     assert!(r.socket_bytes > 0 && r.receipt_bytes.unwrap() > 0);
     assert!(
         r.per_process
@@ -210,6 +216,7 @@ fn variant_b_recipient_lost_before_ack_aborts_without_disclosure() {
         with_backup_restore: false,
         authority_fault: None,
         rounds: 1,
+        canary_inputs: false,
     })
     .unwrap();
     assert_eq!(report.outcome, "aborted-without-disclosure");

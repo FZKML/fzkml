@@ -243,7 +243,8 @@ impl Availability {
             &(self.context, self.contribution, self.recipient),
         )
     }
-    pub(crate) fn verify(&self, context: &Context, contribution: &Contribution) -> Result<()> {
+    /// Verify the recipient signature and bind the acknowledgment to the contribution.
+    pub fn verify(&self, context: &Context, contribution: &Contribution) -> Result<()> {
         ensure(
             (1..=3).contains(&self.recipient)
                 && self.context == context.id()?
