@@ -30,11 +30,16 @@ fn elapsed_us(t: Instant) -> u64 {
     u64::try_from(t.elapsed().as_micros()).unwrap()
 }
 
-fn process_metrics(directory: &Path) -> Vec<Value> {
+fn process_metrics(directory: &Path) -> (Vec<Value>, usize) {
     let mut rows = Vec::new();
+    let mut interrupted = 0;
     for file in std::fs::read_dir(directory).unwrap() {
         let file = file.unwrap();
-        let data: Value = serde_json::from_slice(&std::fs::read(file.path()).unwrap()).unwrap();
+        let bytes = std::fs::read(file.path()).unwrap();
+        let Ok(data) = serde_json::from_slice::<Value>(&bytes) else {
+            interrupted += 1;
+            continue;
+        };
         rows.push(json!({
             "role": data["role"],
             "sent_socket_bytes": data["socket_bytes_sent"],
@@ -43,7 +48,7 @@ fn process_metrics(directory: &Path) -> Vec<Value> {
         }));
     }
     rows.sort_by_key(Value::to_string);
-    rows
+    (rows, interrupted)
 }
 
 fn probe(case: Case, verifier: &Path) -> Value {
@@ -172,6 +177,7 @@ fn probe(case: Case, verifier: &Path) -> Value {
         assert!(result.status.success());
         result.status.code()
     };
+    let (metrics, interrupted_metrics) = process_metrics(&cluster.sockets.join("metrics"));
     json!({
         "case": case.name, "status": status["phase"], "disclosure": status["disclosure_class"],
         "configured_slow_client_ms": case.slow_ms, "client_spawn_offsets_us": launches,
@@ -182,7 +188,9 @@ fn probe(case: Case, verifier: &Path) -> Value {
         "authority_fault_exit": fault_exit, "restart_to_listening_us": restart_to_listening_us,
         "accepted": accepted, "releases": releases, "publications": publications,
         "receipt_verifier_exit": receipt_exit, "wall_us": elapsed_us(t),
-        "process_metrics": process_metrics(&cluster.sockets.join("metrics"))
+        "spawned_role_processes": cluster.pids.values().map(Vec::len).sum::<usize>(),
+        "process_metrics": metrics,
+        "unreadable_metrics_files": interrupted_metrics
     })
 }
 

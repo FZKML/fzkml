@@ -16,7 +16,8 @@ component and use the existing authority admission path.
 | K4 restart | The authority exits 86 after the durable release commit. Restart on the same ledger publishes its pending outbox once and returns the original release. |
 
 Build and run with Rust 1.85.1. The harness uses a 120-second wait ceiling for
-an individual subprocess, one fresh synthetic setup per case, and two requested
+a client or coordinator exit and the inherited 600-second role-start ceiling.
+It uses one fresh synthetic setup per case and two requested
 Rayon threads per process.
 
 ```sh
@@ -30,6 +31,8 @@ Phase wall intervals include process launch and observation overhead. The
 delay applies to client launch and is separate from measured computation.
 Receipt verification runs in a separate process; its output is not retained
 by the probe. The probe emits outcome fields and role counters. Counters from
-processes cut off by a fault can be incomplete. The records omit raw ledgers,
+processes cut off by a fault can be incomplete. A killed role can interrupt
+its metrics write. The probe counts unreadable records and retains readable
+application counters. Missing or incomplete counters remain diagnostic. The records omit raw ledgers,
 proofs, private role material and individual client inputs. Network transfer,
 energy, spend and hardware-isolated tail distributions are unavailable.
