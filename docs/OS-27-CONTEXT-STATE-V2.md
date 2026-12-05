@@ -155,3 +155,56 @@ identifiers as a recorded deviation, and no privacy-labelled evidence is produce
 
 v1 evidence stays valid for v1 only. Digests bind representations, not truth: a
 bound consent-policy digest does not show that consent was obtained.
+## Proposed v3 data-binding follow-up
+
+The #193 candidate in `aggregation::binding_v3` validates the ordered roster
+against already authenticated declarations. It hashes the exact admitted schema
+bytes and the existing S02 canonical DAG bytes. It compares those digests and
+the consent-policy digest against one fixed genesis binding. The receipt and
+proof path still use v2. S02's independent source is
+`1f05a0812da317ec74ec2f80a9d24059a62512bb`.
+
+The snapshot roster root is SHA-256 of ASCII
+`FZKML/roster-snapshot-root/v1`, one zero byte and 275 payload bytes. The
+payload starts with issuer and session IDs (32 bytes each), followed by the
+round as u32 little-endian. It then carries three ordered entries. Each is a
+one-based slot byte, a 32-byte serial, the admitted weight as u32
+little-endian, and a 32-byte hiding commitment. Order and weights come from
+the trusted frozen roster. The authenticated declaration scope includes
+issuer, session and round. Known unsalted identities can be denied. Salts and
+openings remain with the clients.
+
+### Prepared activation decision
+
+- Use `complete-state-v3` and `aggregation-context-v3` as the new hash domains.
+  Use the v2 field layout with version 3, add `schema` before
+  `preprocessing` in State, and add `client_snapshot_root` after
+  `weights` in Context. Encode with the existing compact typed JSON rules.
+  Keep the v2 field encodings and state-ID rules intact.
+- Use `protected-relation-v3` with the existing domain-NUL-JSON-string
+  hashing convention and a separately reviewed `specs/aggregation-v3.json`.
+  The candidate relation would bind the v3 Context ID to the existing
+  arithmetic public input construction. Its review must cover which Context
+  ID bits reach the circuit, the proof statement, and the existing Pedersen
+  input/output checks. The arithmetic parameters and data-membership scope
+  remain the same. The registry, profile and verifier must explicitly admit
+  the new relation before any key setup.
+- Epochs 3 and 4 are used by the pinned v2 registry. Reserve 5 only if it is
+  still unused in the reviewed registry. A new relation-specific key record
+  must accompany the new verifier dispatch. A v3 context with any v2 key,
+  and a v2 context with any v3 key, must fail at key resolution. No key has
+  been generated or registered by this candidate.
+- Genesis uses an all-zero snapshot lineage. A released v3 child records the
+  current roster root, so a later snapshot can change the next Context without
+  rewriting its parent. Schema, DAG and policy remain fixed. A different
+  fixed binding or a v2 ledger requires a separately authorized genesis.
+  Preserve the v2 receipt verifier and define a separate v3 receipt
+  interpretation with the exact authenticated Context and release.
+
+Activation needs approval of these domains, relation and epoch, and an
+S03-owned decision on authenticated declarations, ledger admission and receipt
+composition. Reuse the canonical negative cases for stale parent, changed
+genesis, missing or reordered declarations, substituted credentials and
+weights, and cross-relation verification. The current preflight tests cover
+the encoding and binding checks. They do not establish snapshot truth,
+membership or v3 proof verification.
