@@ -75,8 +75,47 @@ even when the supplied replay itself covers the same prefix. The conformance
 test also rejects modified receipt bytes, a correctly signed wrong policy, a
 wrong root, and a signature by a different key.
 
-The Rust test supplies a synthetic root. The S02 observer journal map and its
-independent replay remain the production root definition. Wiring the auditor's
-replay to #263's row export, runtime persistence, and approval of the accountant
-key, policy and audience remain open. This library entry point receives the
-replayed result and cannot establish the provenance of that input by itself.
+The Rust conformance test supplies a fixture root. The S02 observer
+journal map defines the root for the separate synthetic runtime rehearsal.
+
+## Local runtime rehearsal
+
+Use a stopped pilot-a1 authority and the operator key from the signed run
+manifest. Inspect the ordered identity rows with the read-only command.
+
+```sh
+fzkml-run accounting-rows --setup "$SETUP" --ledger "$LEDGER"
+fzkml-run accounting-ack --setup "$SETUP" --ledger "$LEDGER" \
+  --root "$REPLAY_ROOT" --replayed "$REPLAY_COUNT"
+```
+
+The commands expose the context and phase, total and covered row counts,
+committed accountant root, and the observer, kind, release ID, ordinal and
+status of each row. The replay count denotes a prefix length. Use the S02
+journal's independently recomputed root and prefix length, then re-read the
+ledger and compare the committed coverage. An exact acknowledgment retry
+returns the same root and coverage. The acknowledgment opens a writer,
+which fences a live authority. Leave the authority stopped during replay
+and acknowledgment.
+
+At the terminal release, S02's pinned replay artifact must contain
+`context_id`, `release_id`, `observer_policy_sha256`, `row_count`,
+`accountant_root` and `final_release`. Use an authorized audit directory
+and set the receipt and replay files to mode `0600` without changing their
+contents. Obtain the expected policy digest, replay digest and accountant
+public key from the trusted audit input.
+
+```sh
+fzkml-run accounting-attest --ledger "$LEDGER" --receipt "$RECEIPT" \
+  --anchors "$ANCHORS" --policy "$POLICY" --policy-sha256 "$POLICY_SHA256" \
+  --replay "$REPLAY" --replay-sha256 "$REPLAY_SHA256" \
+  --accountant-key "$ACCOUNTANT_KEY" --accountant-public-key "$ACCOUNTANT_PUBLIC_KEY"
+```
+
+The command verifies the receipt and the final acknowledged replay, then
+atomically persists the sidecar under `accounting-attestations/` next to the
+ledger. A matching retry returns the same path and bytes. The sidecar remains
+in the local audit directory. Audit participants must independently verify the
+receipt and replay the same rows. Production key custody, policy approval and
+audit audience remain pending under DEC-9 and DEC-10. The rehearsal uses an
+identity-only synthetic policy and leaves unprotected observations explicit.

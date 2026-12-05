@@ -1049,7 +1049,12 @@ fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
         .finish(&f.context, &r.permit, &r.shares[..2], [2; 32])
         .unwrap();
     let committed = ledger.observations(id).unwrap();
-    let verifier = f.parameters.verifying().unwrap();
+    let verifier = Verifier::from_bytes(
+        &f.parameters
+            .verifying_key_file(f.context.relation_id, f.context.key_epoch)
+            .unwrap(),
+    )
+    .unwrap();
     let receipt_bytes =
         |ledger: &Ledger| encoded(&export_receipt(ledger, id, &verifier).unwrap()).unwrap();
     let original_receipt = receipt_bytes(&ledger);
