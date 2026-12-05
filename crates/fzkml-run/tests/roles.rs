@@ -585,16 +585,21 @@ fn canary_smoke_absent_from_role_logs() {
     let mut canaries = Vec::new();
     let mut encryption = 0;
     for entry in std::fs::read_dir(c.setup.0.join("keys")).unwrap().flatten() {
-        let text = std::fs::read_to_string(entry.path()).unwrap();
-        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
-        canaries.push(value["secret_key"].as_str().unwrap().to_string());
-        if value["header"]["kind"] == "recipient-encryption" {
-            let _ = RoleKeyFile::load_encryption(&entry.path()).unwrap();
+        let path = entry.path();
+        if entry
+            .file_name()
+            .to_string_lossy()
+            .ends_with("-encryption.key")
+        {
+            let (key, _) = RoleKeyFile::load_encryption(&path).unwrap();
+            canaries.push(hex(&key.to_bytes()));
             encryption += 1;
         } else {
-            let _ = RoleKeyFile::load(&entry.path()).unwrap();
+            let (key, _) = RoleKeyFile::load(&path).unwrap();
+            canaries.push(hex(&key.to_bytes()));
         }
     }
+    assert_eq!(canaries.len(), 13);
     assert_eq!(encryption, 3);
     let mut checked = 0;
     for dir in ["logs", "metrics"] {
