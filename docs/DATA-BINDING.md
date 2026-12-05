@@ -90,35 +90,11 @@ carries the context):
 | `schema_digest` | none | not in proved state | no State or Context field |
 | `preprocessing_digest` | `preprocessing` | synthetic declaration | fixed string under `pilot-a1-synthetic-preprocessing-v1`; `data_lineage` DAG digest (`FZK-S02-DATA-01`) is a different construction |
 | `consent_policy_digest` | `policy` | bound | policy document 0.2.0 → `policy_digest` → `consent-policy-history.json` 0.2.0 → `State.policy`, all `89fb6e18…` |
-| `model_state_id` | whole State | different | `data_binding.make_binding` still computes the v1 state ID |
+| `model_state_id` | whole State | bound by version | `make_binding` computes the v2 ID for v2 input. The v1 wrapper still uses the v1 ID. |
 
-So with #244, one of the five items is bound to a real source, two are labelled synthetic
-stand-ins, one is absent and one needs this repository's Python to move to v2. The table is
-a fact about the code, not a decision.
-
-### Requests to S01 (Context/State owner)
-
-1. **Schema digest.** v2 has no field for it, so `changed_schema_changes_context_id` cannot
-   pass against Rust. Either add `State.schema` (a new relation and key epoch, v3) or record
-   that the schema is folded into `preprocessing` and state how. Decision needed; S02 does
-   not choose.
-2. **Per-client snapshot commitments.** `State.snapshot` is one public digest. For real data a
-   public digest of the snapshot is not hiding (a guessable snapshot can be confirmed). The
-   OS-05 outcome asks for three salted commitments (`data_binding.snapshot_commitment`);
-   they need a Context field (for example `snapshot_commitments: [Id; 3]`) in a later
-   relation, and the salts must stay with the clients.
-3. **Source of `preprocessing`, `policy`, `snapshot` per run.** `State::new` hard-codes the
-   fixture digests and picks the highest policy version at build time. Request: take all
-   three from the signed run manifest (as `State::registered` already allows) so that a
-   policy update is a visible, manifest-level change and
-   `changed_consent_policy_rejects_old_proof` can be shown on a real run.
-4. **Known-answer test in Rust.** Pin the ids in `tests/test_state_v2.py` (`3727786b…`,
-   `949a80f4…`, `c65fb74d…`, `59301f86…`) in a Rust test, so the two implementations are
-   held together from both sides.
-
-S02 follow-up, after #244 merges: move `data_binding.make_binding` and the wrapper to the v2
-state ID (`state_v2.state_id`) and retire `V1_CONSTANTS`; this is not done here to avoid
-conflicting with #244's edit of `tests/test_data_binding.py`.
+Two items now match real declared inputs. The preprocessing and snapshot
+values in the runtime fixture are synthetic stand-ins. The schema field is
+absent. See the real receipt cross-check below for the remaining field requests.
 
 `PYTHONPATH=.:src uv run --locked python -m unittest tests.test_state_v2 -v`
 
@@ -126,3 +102,37 @@ conflicting with #244's edit of `tests/test_data_binding.py`.
 
 No snapshot membership is proved in-circuit; no real data; no PSI. The wrapper and the
 Python ledger stand-in are not signed and are trusted local files.
+
+### Live v2 receipt cross-check
+
+Against PR #263 runtime `2da0d65f14b8fad31ce12dbd0824dc15bdadf53f`, the
+independent Python reference recomputed the exact Context and parent State
+identifiers from an actual synthetic receipt. `make_binding` now uses that
+State version's identity and requires the matching, version-pinned policy
+document for v2. Existing v1 inputs and the v1 wrapper keep their historical
+behavior. A historical v2 policy digest is supported with its own pinned
+document.
+
+The original receipt verified with exit 0. A disposable copy with a single
+bit changed in `Context.parent.policy` and all authenticated bytes preserved
+failed with exit 3 and `release-certificate-mismatch`. This test covers
+receipt rejection. It does not exercise a changed-binding begin or restart.
+
+```sh
+FZKML_RUN_DIR="$OUT" FZKML_VERIFY="$RUNTIME/target/release/fzkml-verify" \\
+  PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v2.py
+```
+
+Remaining proof fields for S01:
+
+- Add the declared schema digest to the proved context.
+- Bind the three ordered hiding snapshot commitments, or a roster-bound root
+  of them, to the proof context and the receipt. The current synthetic
+  snapshot digest is a single public fixture digest.
+- Specify and bind the canonical data-lineage preprocessing DAG digest for
+  an admitted binding. The current runtime fixture uses a separate synthetic
+  preprocessing declaration.
+
+The v2 consent-policy digest and complete State identifier already have
+defined inputs. A verified State identifier alone does not attest the missing
+fields in the separate Python binding.

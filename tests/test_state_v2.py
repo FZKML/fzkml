@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
@@ -172,13 +175,16 @@ class BindingAgainstV2(unittest.TestCase):
     """What a v2 State proves of the data-binding-1.0.0 binding (#193)."""
 
     def setUp(self) -> None:
-        policy = Policy()
-        snaps = [snapshot((part,), policy) for part in synthetic_parts()]
-        salts = [db.new_salt() for _ in range(3)]
-        self.binding = db.make_binding(snaps, salts, policy, load_policy(), db.rust_state(8))
+        self.policy = Policy()
+        self.snapshots = [snapshot((part,), self.policy) for part in synthetic_parts()]
+        self.salts = [bytes([index]) * 32 for index in (1, 2, 3)]
+        self.binding = self.make_binding(db.rust_state(8), load_policy())
         self.rows = {
             r["item"].split(" ")[0]: r for r in v2.binding_report(self.binding, v2.state(8))
         }
+
+    def make_binding(self, state: dict[str, Any], consent: dict[str, Any]) -> dict[str, Any]:
+        return db.make_binding(self.snapshots, self.salts, self.policy, consent, state)
 
     def test_report_separates_verified_from_synthetic_and_absent(self) -> None:
         status = {k: r["status"] for k, r in self.rows.items()}
@@ -189,15 +195,26 @@ class BindingAgainstV2(unittest.TestCase):
                 "schema_digest": v2.ABSENT,
                 "preprocessing_digest": v2.SYNTHETIC,
                 "consent_policy_digest": v2.VERIFIED,
-                # data_binding.make_binding still computes the v1 State ID.
+                # A binding built from a v1 input must retain the v1 state ID.
                 "model_state_id": v2.DIFFERENT,
             },
         )
 
     def test_binding_with_v2_state_id_is_verified(self) -> None:
-        binding = dict(self.binding, model_state_id=v2.state_id(v2.state(8)))
-        rows = {r["item"]: r["status"] for r in v2.binding_report(binding, v2.state(8))}
+        state = v2.state(8)
+        binding = self.make_binding(state, load_policy())
+        self.assertEqual(binding["model_state_id"], v2.state_id(state))
+        rows = {r["item"]: r["status"] for r in v2.binding_report(binding, state)}
         self.assertEqual(rows["model_state_id"], v2.VERIFIED)
+        self.assertNotEqual(binding["model_state_id"], self.binding["model_state_id"])
+
+    def test_historical_policy_is_supported_and_substitution_is_refused(self) -> None:
+        old = load_policy(v2.ROOT / "specs/policy/consent-policy-pilot-a1-0.1.0.json")
+        state = v2.state(8, policy=bytes.fromhex(policy_digest(old)))
+        bound = self.make_binding(state, old)
+        self.assertEqual(bound["model_state_id"], v2.state_id(state))
+        with self.assertRaisesRegex(ValueError, "^data-binding-mismatch$"):
+            self.make_binding(state, load_policy())
 
     def test_real_preprocessing_digest_would_be_reported_bound(self) -> None:
         digest = bytes.fromhex(self.binding["preprocessing_digest"])
@@ -213,6 +230,44 @@ class BindingAgainstV2(unittest.TestCase):
             for r in v2.binding_report(self.binding, v2.state(8, policy=bytes(32)))
         }
         self.assertEqual(rows["consent_policy_digest"], v2.DIFFERENT)
+
+
+@unittest.skipUnless(
+    os.environ.get("FZKML_RUN_DIR") and os.environ.get("FZKML_VERIFY"),
+    "set FZKML_RUN_DIR and FZKML_VERIFY for the real synthetic v2 receipt",
+)
+class RuntimeBindingTests(unittest.TestCase):
+    def test_real_receipt_ids_and_policy_substitution(self) -> None:
+        out = Path(os.environ["FZKML_RUN_DIR"])
+        verify = os.environ["FZKML_VERIFY"]
+        receipt_path = out / "receipt.json"
+        receipt = json.loads(receipt_path.read_text())
+        context, cert = receipt["context"], receipt["certificate"]
+        parent = context["parent"]
+        self.assertEqual(v2.state_id(parent), bytes(cert["parent"]).hex())
+        self.assertEqual(v2.context_id(context), bytes(cert["context"]).hex())
+        policy = Policy()
+        binding = db.make_binding(
+            [snapshot((part,), policy) for part in synthetic_parts()],
+            [bytes([index]) * 32 for index in (1, 2, 3)],
+            policy,
+            load_policy(),
+            parent,
+        )
+        self.assertEqual(binding["model_state_id"], bytes(cert["parent"]).hex())
+        command = [verify, "receipt"]
+        anchors = ["--trust", str(out / "anchors.json")]
+        original = subprocess.run([*command, str(receipt_path), *anchors], capture_output=True)
+        self.assertEqual(original.returncode, 0)
+        parent["policy"][0] ^= 1
+        self.assertNotEqual(v2.context_id(context), bytes(cert["context"]).hex())
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "policy-substitution.json"
+            path.write_text(json.dumps(receipt))
+            changed = subprocess.run([*command, str(path), *anchors], capture_output=True)
+        self.assertEqual(changed.returncode, 3)
+        result = json.loads((changed.stdout or changed.stderr).splitlines()[-1])
+        self.assertEqual(result.get("code"), "release-certificate-mismatch")
 
 
 if __name__ == "__main__":
