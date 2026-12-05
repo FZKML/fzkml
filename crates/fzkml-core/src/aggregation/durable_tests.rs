@@ -399,14 +399,15 @@ fn race_two_contexts_same_parent_one_release() {
     let mut f = Fixture::new();
     let directory = Directory::new();
     let mut ledger = f.ledger(&directory.db());
-    let first = reserved(&mut f, &mut ledger);
     let other_context = {
         let mut c = f.context.clone();
         c.session = [77; 32];
         c
     };
+    // These rounds were already registered before either reserved the shared parent.
+    ledger.begin(&other_context).unwrap();
+    let first = reserved(&mut f, &mut ledger);
     let original = std::mem::replace(&mut f.context, other_context.clone());
-    ledger.begin(&f.context).unwrap();
     for i in 0..3 {
         let (c, packets) = f.contribution(i);
         let acks = f.deliver(&c, packets);
@@ -790,11 +791,13 @@ fn second_release_id_for_same_parent_rejected() {
     let mut f = Fixture::new();
     let directory = Directory::new();
     let mut ledger = f.ledger(&directory.db());
+    let mut other_context = f.context.clone();
+    other_context.session = [99; 32];
+    ledger.begin(&other_context).unwrap();
     let r = reserved(&mut f, &mut ledger);
     let first = f.context.id().unwrap();
-    f.context.session = [99; 32];
+    f.context = other_context;
     let other = f.context.id().unwrap();
-    ledger.begin(&f.context).unwrap();
     for i in 0..3 {
         let (c, packets) = f.contribution(i);
         let acks = f.deliver(&c, packets);
@@ -1351,14 +1354,14 @@ fn reserve_after_parent_consumed_is_stale_disclosure_parent() {
     let mut f = Fixture::new();
     let directory = Directory::new();
     let mut ledger = f.ledger(&directory.db());
-    let first = reserved(&mut f, &mut ledger);
     let other_context = {
         let mut c = f.context.clone();
         c.session = [78; 32];
         c
     };
+    ledger.begin(&other_context).unwrap();
+    let first = reserved(&mut f, &mut ledger);
     let original = std::mem::replace(&mut f.context, other_context.clone());
-    ledger.begin(&f.context).unwrap();
     for i in 0..3 {
         let (c, packets) = f.contribution(i);
         let acks = f.deliver(&c, packets);
