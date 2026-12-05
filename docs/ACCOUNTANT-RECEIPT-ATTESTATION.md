@@ -86,24 +86,29 @@ manifest. Inspect the ordered identity rows with the read-only command.
 ```sh
 fzkml-run accounting-rows --setup "$SETUP" --ledger "$LEDGER"
 fzkml-run accounting-ack --setup "$SETUP" --ledger "$LEDGER" \
-  --root "$REPLAY_ROOT" --replayed "$REPLAY_COUNT"
+  --policy "$POLICY" --policy-sha256 "$POLICY_SHA256" \
+  --replay "$REPLAY" --replay-sha256 "$REPLAY_SHA256"
 ```
 
 The commands expose the context and phase, total and covered row counts,
 committed accountant root, and the observer, kind, release ID, ordinal and
-status of each row. The replay count denotes a prefix length. Use the S02
-journal's independently recomputed root and prefix length, then re-read the
-ledger and compare the committed coverage. An exact acknowledgment retry
-returns the same root and coverage. The acknowledgment opens a writer,
+status of each row. The replay count denotes a prefix length. Obtain a trusted
+digest of the S02 journal's replay artifact and the approved policy digest
+through the authorized audit channel. The runtime checks both digests along
+with the artifact's context, release, and prefix coverage before recording it.
+Re-read the ledger and compare the committed prefix. An exact acknowledgment
+retry returns the same root and coverage. The acknowledgment opens a writer,
 which fences a live authority. Leave the authority stopped during replay
 and acknowledgment.
 
-At the terminal release, S02's pinned replay artifact must contain
+For prefix and terminal replay, S02's pinned artifact must contain
 `context_id`, `release_id`, `observer_policy_sha256`, `row_count`,
 `accountant_root` and `final_release`. Use an authorized audit directory
 and set the receipt and replay files to mode `0600` without changing their
 contents. Obtain the expected policy digest, replay digest and accountant
-public key from the trusted audit input.
+public key from the trusted audit input. A prefix can record the observed rows.
+Terminal signing requires `final_release=true`, a released round, and all 14
+rows acknowledged under the replay root.
 
 ```sh
 fzkml-run accounting-attest --ledger "$LEDGER" --receipt "$RECEIPT" \
