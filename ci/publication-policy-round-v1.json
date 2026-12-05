@@ -11,7 +11,8 @@
     "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
     "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:db82dec55226165ce78b429287aee819843a4649e56d26e17082ba2873f5a6aa",
-    "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8"
+    "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8",
+    "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:a9669f8c9d0950a93be5acf4513899cfbe672ddd5f0670f3bdec67c1654a694d"
   },
   "schemas": {
     "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
@@ -43,9 +44,7 @@
     "witness",
     "witnesses"
   ],
-  "pending_producer_files": [
-    "specs/privacy/observer-views-pilot-a1-v1.json"
-  ],
+  "pending_producer_files": [],
   "allowed_outcomes": [
     "accepted",
     "failed",
@@ -53,7 +52,7 @@
   ],
   "limitations": [
     "No human approval exists for this proposal; DEC-9 (release audience and receipt contents) and DEC-10 (an approver who is not the producer's author) are open.",
-    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots under the DEC-9 default, plus role identifiers) and is only as correct as the observer table, which is not on main yet.",
+    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots under the DEC-9 default, plus role identifiers) and is only as correct as the observer table.",
     "A publication policy is a publication control. It is not a privacy analysis.",
     "Approval of the fixture policy s04-public-synthetic-v1 does not carry over: each approval signs one policy digest."
   ],
