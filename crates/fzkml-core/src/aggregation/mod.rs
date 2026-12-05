@@ -31,6 +31,10 @@ mod roles;
 #[cfg(test)]
 mod tests;
 mod wire;
+pub use accounting_attestation::{
+    ACCOUNTING_ATTESTATION_VERSION, AccountingAttestation, AccountingAttestationBody,
+    FinalAccountingReplay, verify_accounting_attestation,
+};
 pub use crypto::{Parameters, VerifyingParameters, Witness, local_update};
 pub use durable::{
     CERTIFICATE_VERSION, Event, LEDGER_SCHEMA, Ledger, LedgerRead, LedgerView, OBSERVATION_CLASSES,
@@ -457,5 +461,127 @@ impl Contribution {
                 "full-state",
             ),
         )
+    }
+}
+
+// Detached audit evidence is separate from the publication-pinned receipt codec.
+mod accounting_attestation {
+
+    use super::roles::verify_signature;
+    use super::{Id, Receipt, Result, TrustAnchors, ensure, hash, hex, unhex, verify_receipt};
+    use crate::ContractError;
+    use serde::{Deserialize, Serialize};
+    use sha2::{Digest, Sha256};
+    pub const ACCOUNTING_ATTESTATION_VERSION: &str = "fzkml-release-accounting-attestation-v1";
+    const MAX_ACCOUNTING_ATTESTATION_BYTES: usize = 2048;
+    const PILOT_A1_FINAL_ACCOUNTING_ROWS: u32 = 14;
+
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct AccountingAttestationBody {
+        // Declaration order is the lexicographic signing order.
+        pub accountant_root: String,
+        pub context_id: String,
+        pub observer_policy_sha256: String,
+        pub receipt_sha256: String,
+        pub release_id: String,
+        pub row_count: u32,
+        pub version: String,
+    }
+
+    impl AccountingAttestationBody {
+        pub fn signing_digest(&self) -> Result<Id> {
+            hash("release-accounting-attestation-v1", self)
+        }
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct AccountingAttestation {
+        pub body: AccountingAttestationBody,
+        /// Lowercase hex of the 64-byte Ed25519 signature.
+        pub signature: String,
+    }
+
+    /// The auditor's independently replayed terminal result. Supply this from the
+    /// authorized rows and trusted starting journal, never from the attestation.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct FinalAccountingReplay {
+        pub context_id: Id,
+        pub release_id: Id,
+        pub observer_policy_sha256: Id,
+        pub row_count: u32,
+        pub accountant_root: Id,
+    }
+
+    fn lowercase_hex(text: &str, bytes: usize) -> bool {
+        text.len() == bytes * 2
+            && text
+                .bytes()
+                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+    }
+
+    /// Verify the original receipt and detached accountant attestation. The replay
+    /// and accountant key are trusted independently of both supplied documents.
+    /// This checks a completed accounting claim, without granting any DP property.
+    pub fn verify_accounting_attestation(
+        receipt_bytes: &[u8],
+        anchors: &TrustAnchors,
+        attestation_bytes: &[u8],
+        accountant_key: [u8; 32],
+        replay: &FinalAccountingReplay,
+    ) -> Result<Id> {
+        ensure(
+            attestation_bytes.len() <= MAX_ACCOUNTING_ATTESTATION_BYTES,
+            "accounting-attestation-encoding",
+        )?;
+        let attestation: AccountingAttestation = serde_json::from_slice(attestation_bytes)
+            .map_err(|_| ContractError("accounting-attestation-encoding"))?;
+        let body = &attestation.body;
+        ensure(
+            body.version == ACCOUNTING_ATTESTATION_VERSION,
+            "accounting-attestation-version",
+        )?;
+        ensure(
+            [
+                &body.accountant_root,
+                &body.context_id,
+                &body.observer_policy_sha256,
+                &body.receipt_sha256,
+                &body.release_id,
+            ]
+            .iter()
+            .all(|value| lowercase_hex(value, 32))
+                && lowercase_hex(&attestation.signature, 64),
+            "accounting-attestation-encoding",
+        )?;
+        verify_signature(
+            accountant_key,
+            body.signing_digest()?,
+            &unhex(&attestation.signature)?,
+        )?;
+        let receipt: Receipt =
+            serde_json::from_slice(receipt_bytes).map_err(|_| ContractError("receipt-encoding"))?;
+        let release_id = verify_receipt(&receipt, anchors)?;
+        let context_id = receipt.context.id()?;
+        ensure(
+            body.receipt_sha256 == hex(&Sha256::digest(receipt_bytes))
+                && body.release_id == hex(&release_id)
+                && body.context_id == hex(&context_id),
+            "accounting-attestation-receipt",
+        )?;
+        ensure(
+            body.observer_policy_sha256 == hex(&replay.observer_policy_sha256),
+            "accounting-attestation-policy",
+        )?;
+        ensure(
+            replay.release_id == release_id
+                && replay.context_id == context_id
+                && replay.row_count == PILOT_A1_FINAL_ACCOUNTING_ROWS
+                && body.row_count == replay.row_count
+                && body.accountant_root == hex(&replay.accountant_root),
+            "accounting-attestation-final-replay",
+        )?;
+        Ok(release_id)
     }
 }
