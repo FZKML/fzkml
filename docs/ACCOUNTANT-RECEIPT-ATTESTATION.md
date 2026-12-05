@@ -43,8 +43,10 @@ Encode digests and identifiers as 64 lowercase hex characters. Encode
 `row_count` as a positive JSON integer. Use compact UTF-8 JSON with keys in
 lexicographic order. Sign the 32-byte SHA-256 of the ASCII domain
 `release-accounting-attestation-v1`, one zero byte, and the encoded body.
-Carry the body and 64-byte Ed25519 signature as a separate file. Supply the
-accountant public key and expected observer policy out of band.
+Carry the body as `body` and the lowercase hex of the 64-byte Ed25519 signature
+as `signature` in a separate JSON file of at most 2048 bytes. Unknown or duplicate
+fields are invalid. Supply the accountant key and expected observer policy out
+of band.
 
 The auditor first verifies the unchanged receipt against its trust anchors.
 They hash its exact bytes and compare both identifiers and the digest with the
@@ -65,7 +67,16 @@ cargo test --release --locked -p fzkml-core --lib \
 The ledger test uses a synthetic release. It checks that accounting, restart
 and repeated finish keep the receipt bytes identical, then checks an example
 body signature and rejects changes to the root, receipt digest and release ID.
-The Rust test root comes from its replay fixture. The production root format is
-the independent S02 observer journal map, exercised by
-`tests.test_release_identity` on #249. Wiring that replay to #263's row export,
-appointing the signer, and the production attestation verifier remain open.
+The Rust entry point `aggregation::verify_accounting_attestation` verifies the
+original receipt before comparing its exact byte digest, release ID and context
+ID. It requires an independent `FinalAccountingReplay` from the auditor and
+admits only the complete pilot-a1 count of 14 rows. It rejects a signed prefix
+even when the supplied replay itself covers the same prefix. The conformance
+test also rejects modified receipt bytes, a correctly signed wrong policy, a
+wrong root, and a signature by a different key.
+
+The Rust test supplies a synthetic root. The S02 observer journal map and its
+independent replay remain the production root definition. Wiring the auditor's
+replay to #263's row export, runtime persistence, and approval of the accountant
+key, policy and audience remain open. This library entry point receives the
+replayed result and cannot establish the provenance of that input by itself.
