@@ -155,3 +155,61 @@ impl<'a> RetryCache<'a> {
         sync_directory(&self.directory)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::{INPUTS, Kit};
+    use fzkml_core::aggregation::Witness;
+
+    #[test]
+    fn a_valid_cache_refuses_new_context_key_and_proof_epoch() {
+        let kit = Kit::new();
+        let role = &kit.client_keys[0];
+        let credential = &kit.clients[0].credential;
+        let cache =
+            RetryCache::open(&kit.dir(), &kit.manifest, 1, credential, role, false).unwrap();
+        cache
+            .material(|| {
+                let (x, y) = INPUTS[0];
+                let (contribution, packets) =
+                    kit.clients[0].contribute(&kit.context, &kit.parameters, Witness::new(x, y))?;
+                let frames =
+                    packets
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, packet)| {
+                            Ok(SealedPacket::seal(
+                                &packet,
+                                &kit.manifest.encryption_key(i as u8 + 1)?,
+                            )?
+                            .as_bytes()
+                            .to_vec())
+                        })
+                        .collect::<Result<Vec<_>>>()?;
+                Ok(Material {
+                    contribution,
+                    frames: frames.try_into().map_err(|_| ContractError(CORRUPT))?,
+                })
+            })
+            .unwrap();
+        let mut other_context = kit.manifest.clone();
+        other_context.context.session[0] ^= 1;
+        other_context.session = other_context.context.session;
+        let mut other_epoch = kit.manifest.clone();
+        other_epoch.key_epoch += 1;
+        other_epoch.context.key_epoch += 1;
+        let other_key = SigningKey::from_bytes(&[88; 32]);
+        for (manifest, key) in [
+            (&other_context, role),
+            (&other_epoch, role),
+            (&kit.manifest, &other_key),
+        ] {
+            let cache = RetryCache::open(&kit.dir(), manifest, 1, credential, key, false).unwrap();
+            assert_eq!(
+                cache.material(|| panic!("foreign cache regenerated")).err(),
+                Some(ContractError(CORRUPT)),
+            );
+        }
+    }
+}

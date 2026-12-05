@@ -242,6 +242,58 @@ fn client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache() {
 }
 
 #[test]
+fn concurrent_retry_commits_one_exact_body_and_truncation_fails_closed() {
+    use std::fs;
+
+    let (_root, mut c) = cluster("retry-race");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    c.client("client-1#first", 1, &[]).unwrap();
+    c.client("client-1#second", 1, &[]).unwrap();
+    for name in ["client-1#first", "client-1#second"] {
+        let (code, output) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(code, Some(0), "{output}");
+    }
+    let path = c.sockets.join("client-retry/client-1/material.json");
+    let original = fs::read(&path).unwrap();
+    let cached: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    let round = c.setup.manifest().unwrap().context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let accepted = view.accepted_contributions(round).unwrap();
+    assert_eq!(accepted.len(), 1);
+    assert!(serde_json::to_value(&accepted[0]).unwrap() == cached["value"]["contribution"]);
+    assert_eq!(
+        view.events(Some(round))
+            .unwrap()
+            .iter()
+            .filter(|event| event.kind == "submission-accepted")
+            .count(),
+        1,
+    );
+    for index in 1..=3 {
+        c.kill(&format!("recipient-{index}"));
+        let store = rusqlite::Connection::open_with_flags(
+            c.sockets.join(format!("recipient-{index}.sqlite")),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let (count, frame): (usize, Vec<u8>) = store
+            .query_row("SELECT count(*), frame FROM packets", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(count, 1);
+        assert!(serde_json::to_value(frame).unwrap() == cached["value"]["frames"][index - 1]);
+    }
+    fs::write(&path, &original[..original.len() / 2]).unwrap();
+    c.client("client-1#truncated", 1, &[]).unwrap();
+    let (code, output) = c.wait("client-1#truncated", LIMIT).unwrap();
+    assert_eq!(code, Some(3), "{output}");
+    assert_eq!(client_code(&output).as_deref(), Some("private-file-read"));
+    assert!(fs::read(&path).unwrap() == original[..original.len() / 2]);
+    assert_eq!(view.accepted_contributions(round).unwrap().len(), 1);
+}
+
+#[test]
 fn eight_role_processes_distinct_pids_complete_handshake() {
     let (_root, mut c) = cluster("eight");
     c.start_roles(&[1, 2, 3], &[]).unwrap();
