@@ -26,7 +26,7 @@
     "specs/numeric-contract-v1.json": "sha256:87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
     "assets/public/numeric-v1.json": "sha256:454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8",
     "Cargo.toml": "sha256:e93d0811c15de67057263b6af4a1e6411f51a0d357c76fa9a084460bd3346bde",
-    "Cargo.lock": "sha256:764db47dd9bc78ac3d5fe41c9a9bf9406d12ba7446dfd9bbe5052a799e1aada5",
+    "Cargo.lock": "sha256:b8f9d8f52435089de4de7301bb002e805fa992cd75fa68dabd0ca44600c9e287",
     "uv.lock": "sha256:430a20df79b8fdd69a2eab08b08f35b4123fffd388131043552edd046bc600a5",
     "pyproject.toml": "sha256:3108c38d3133f1894999fc2aab0120a2374ea4ba627366d6e88824bf8ebe0daa",
     "bindings/pyproject.toml": "sha256:2b389b938d3bc690f88731165d9b68f2459f0412c949ace616181f18427732d8",
