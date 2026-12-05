@@ -107,6 +107,17 @@
     {"field": "accountant_root", "public": "?", "note": "release-identity rule 7 puts it in the certificate; not yet produced by the runtime"},
     {"field": "timing", "public": "?", "note": "publication time is public metadata that no row accounts"}
   ],
+  "runtime_v2": {
+    "runtime_revision": "2da0d65f14b8fad31ce12dbd0824dc15bdadf53f",
+    "ledger_schema": "fzkml-ledger-v3",
+    "publication_version": "fzkml-release-publication-v2",
+    "publication_fields": ["version", "release_id", "model_id", "model", "roots"],
+    "publication_roots": ["context", "accepted_root", "parent_state", "child_state"],
+    "operator_client_release_fields": ["release_id", "model"],
+    "successful_ledger_rows": 14,
+    "accountant_root_in_receipt": false,
+    "scope": "Single synthetic round. Findings F1, F2 and F4 below describe the historical runtime. The OS-24 public projection field list above remains a separate interface."
+  },
   "findings": [
     {"id": "F1", "summary": "The outbox publication carries weighted_sum (released.weighted_sum and certificate.weighted_sum) and the full certificate.", "decided": "DEC-9: the weighted sum never leaves the coordinator view", "evidence": "published/<release_id>.publication.json of a real run; crates/fzkml-run/src/commit.rs:47-55", "owner": "S03 (outbox payload) and S04 (publication allowlist)", "request": "Either state in the runbook that published/ is a coordinator-view outbox that is never public, or drop weighted_sum from the payload. Until one is done, published/ is not public evidence."},
     {"id": "F2", "summary": "Operator and client status views carry the weighted sum.", "decided": "DEC-9", "evidence": "crates/fzkml-run/src/api.rs:372-395,478-486", "owner": "S03 (api.rs)", "request": "Drop weighted_sum from the client view at least. The operator view may keep it only if the operator is in the coordinator view; record that decision. Until then the bridge records status-release-view rows for operator, client-1, client-2 and client-3."},

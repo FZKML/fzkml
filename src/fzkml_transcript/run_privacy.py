@@ -36,6 +36,8 @@ from .release_identity import (
     CLIENTS,
     COHORT_DEFAULT,
     OBSERVERS,
+    RESERVATION_ROWS,
+    ROW_CLASSES,
     RUNTIME_OBSERVERS,
     AccountantSet,
     ReleaseIdentityError,
@@ -49,12 +51,26 @@ Id = bytes
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "specs/privacy/observer-views-pilot-a1-v1.json"
 EXPORT_VERSION = "run-privacy-export-v1"
+RUNTIME_EXPORT_VERSION = "run-privacy-export-v2"
+PUBLICATION_VERSION = "fzkml-release-publication-v2"
+PUBLIC_FIELDS = frozenset({"version", "release_id", "model_id", "model", "roots"})
+ROOT_FIELDS = frozenset({"context", "accepted_root", "parent_state", "child_state"})
+CERTIFICATE_ID_FIELDS = (
+    "context",
+    "accepted_root",
+    "release_id",
+    "parent",
+    "child",
+    "session",
+    "round",
+)
 LEDGER = "authority/ledger.sqlite"
 # Packet frame layout (crates/fzkml-core/src/aggregation/wire.rs): magic(8), context,
 # serial, body (3 x 32), recipient (1), share (32), blind (32).
 FRAME_SHARE = slice(105, 137)
 FRAME_BLIND = slice(137, 169)
 FRAME_BYTES = 169
+SEALED_FRAME_BYTES = 115
 ZERO = bytes(32)
 
 
@@ -99,6 +115,69 @@ def _json_files(directory: Path) -> Iterator[tuple[Path, dict[str, Any]]]:
 # --------------------------------------------------------------------------- export
 
 
+def _observations(db: sqlite3.Connection) -> tuple[bool, list[dict[str, Any]]]:
+    columns = {row[1] for row in db.execute("PRAGMA table_info(observations)")}
+    if columns == {"round", "value"}:
+        rows = []
+        for context, raw in db.execute("SELECT round, value FROM observations ORDER BY round"):
+            value = json.loads(raw)
+            rows.append(
+                {
+                    "round": bytes(context).hex(),
+                    "observer": value["observer"],
+                    "kind": value["kind"],
+                    "release_id": as_id(value["release_id"]).hex(),
+                }
+            )
+        return False, rows
+    ensure(
+        columns == {"round", "observer", "kind", "release", "ordinal", "value", "status"},
+        "unknown-run-artifact",
+    )
+    # The value column is coordinator-only. An exposed-clean-sum row can hold the
+    # weighted sum. Never select it in the v3 reader, including for digesting.
+    rows = [
+        {
+            "round": as_id(list(context)).hex(),
+            "observer": observer,
+            "kind": kind,
+            "release_id": as_id(list(release)).hex(),
+            "ordinal": ordinal,
+            "status": status,
+        }
+        for context, observer, kind, release, ordinal, status in db.execute(
+            "SELECT round, observer, kind, release, ordinal, status "
+            "FROM observations ORDER BY ordinal"
+        )
+    ]
+    return True, rows
+
+
+def _publication(value: dict[str, Any], *, runtime: bool) -> dict[str, Any]:
+    if runtime:
+        ensure(value.get("version") == PUBLICATION_VERSION, "unknown-run-artifact")
+        ensure(
+            set(value) == PUBLIC_FIELDS
+            and isinstance(value["roots"], dict)
+            and set(value["roots"]) == ROOT_FIELDS
+            and type(value["model"]) is int
+            and isinstance(value["model_id"], str),
+            "unknown-run-artifact",
+        )
+        return {
+            "release_id": as_id(value["release_id"]).hex(),
+            "fields": sorted(value),
+            "roots": {key: as_id(raw).hex() for key, raw in value["roots"].items()},
+            "model": value["model"],
+            "model_id": value["model_id"],
+        }
+    return {
+        "release_id": as_id(value["certificate"]["release_id"]).hex(),
+        "fields": sorted(value),
+        "released_fields": sorted(value.get("released", {})),
+    }
+
+
 def export_run(out: Path) -> dict[str, Any]:
     """Extract the public identifiers and identity-bearing records of one run directory.
 
@@ -108,6 +187,7 @@ def export_run(out: Path) -> dict[str, Any]:
     """
     db = _readonly(out / LEDGER)
     try:
+        db.execute("BEGIN")
         rounds = [
             {
                 "id": bytes(r[0]).hex(),
@@ -132,10 +212,13 @@ def export_run(out: Path) -> dict[str, Any]:
             (bytes(r[0]).hex(), bytes(r[1]).hex(), str(r[2]))
             for r in db.execute("SELECT round, attempt, outcome FROM attempts")
         )
-        observations = [
-            {"round": bytes(r[0]).hex(), **json.loads(r[1])}
-            for r in db.execute("SELECT round, value FROM observations ORDER BY round")
-        ]
+        runtime, observations = _observations(db)
+        if runtime:
+            roots = dict(db.execute("SELECT id, accountant_root FROM rounds"))
+            for row in rounds:
+                stored = roots[bytes.fromhex(row["id"])]
+                row["accountant_root"] = bytes(stored).hex() if stored is not None else None
+                del row["context"]
         releases = [
             {
                 "parent": bytes(r[0]).hex(),
@@ -145,15 +228,28 @@ def export_run(out: Path) -> dict[str, Any]:
             }
             for r in db.execute("SELECT parent, release_id, round, certificate FROM releases")
         ]
-        outbox = [
-            {
-                "release_id": bytes(r[0]).hex(),
-                "state": r[1],
-                "payload_sha256": hashlib.sha256(bytes(r[2])).hexdigest(),
-                "payload_fields": sorted(json.loads(r[2])),
-            }
-            for r in db.execute("SELECT release_id, state, payload FROM outbox")
-        ]
+        if runtime:
+            for row in releases:
+                certificate = row["certificate"]
+                row["model"] = certificate["model"]
+                row["certificate"] = {key: certificate[key] for key in CERTIFICATE_ID_FIELDS}
+        outbox = []
+        for rid, state, payload in db.execute(
+            "SELECT release_id, state, payload FROM outbox ORDER BY release_id"
+        ):
+            payload_object = json.loads(payload)
+            rid = bytes(rid).hex()
+            if runtime:
+                projection = _publication(payload_object, runtime=True)
+                ensure(projection["release_id"] == rid, "release-identity-conflict")
+            outbox.append(
+                {
+                    "release_id": rid,
+                    "state": state,
+                    "payload_sha256": hashlib.sha256(bytes(payload)).hexdigest(),
+                    "payload_fields": sorted(payload_object),
+                }
+            )
         slots = [
             {"parent": bytes(r[0]).hex(), "round": bytes(r[1]).hex()}
             for r in db.execute("SELECT parent, round FROM disclosure_slots")
@@ -163,9 +259,7 @@ def export_run(out: Path) -> dict[str, Any]:
     publications = {
         p.name: {
             "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-            "release_id": as_id(v["certificate"]["release_id"]).hex(),
-            "fields": sorted(v),
-            "released_fields": sorted(v.get("released", {})),
+            **_publication(v, runtime=runtime),
         }
         for p, v in _json_files(out / "published")
     }
@@ -173,7 +267,11 @@ def export_run(out: Path) -> dict[str, Any]:
         p.name: {
             "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
             "fields": sorted(v),
-            "released": v["released"],
+            "released": (
+                {key: v["released"][key] for key in ("release_id", "model")}
+                if runtime
+                else v["released"]
+            ),
             "certificate_release_id": as_id(v["certificate"]["release_id"]).hex(),
             "permit_release_id": as_id(v["permit"]["release_id"]).hex(),
             "share_release_ids": sorted({as_id(s["release_id"]).hex() for s in v["shares"]}),
@@ -193,11 +291,11 @@ def export_run(out: Path) -> dict[str, Any]:
             if "release_id" in row:
                 log_ids.setdefault(log.stem, []).append(row["release_id"])
     return {
-        "version": EXPORT_VERSION,
+        "version": RUNTIME_EXPORT_VERSION if runtime else EXPORT_VERSION,
         "rounds": rounds,
         "events": events,
         "attempts": [list(a) for a in attempts],
-        "observations": [{**o, "release_id": as_id(o["release_id"]).hex()} for o in observations],
+        "observations": observations,
         "releases": releases,
         "outbox": outbox,
         "disclosure_slots": slots,
@@ -223,6 +321,7 @@ class BridgeReport:
     accountant_root: str
     accountants: dict[str, dict[str, Any]]
     redeliveries: int
+    stored_runtime_roots: dict[str, str | None] | None = None
 
     def record(self) -> dict[str, Any]:
         return {
@@ -236,6 +335,12 @@ class BridgeReport:
             "accountant_root": self.accountant_root,
             "accountants": self.accountants,
             "redeliveries": self.redeliveries,
+            "root_scope": (
+                "redacted-reference-including-classified-receipt-view"
+                if self.stored_runtime_roots is not None
+                else "historical-reference"
+            ),
+            "stored_runtime_roots": self.stored_runtime_roots,
         }
 
 
@@ -257,6 +362,8 @@ def bridge(
     export: dict[str, Any], *, extra_observers: Iterable[str] = RUNTIME_OBSERVERS
 ) -> BridgeReport:
     """Check one release identity across every artifact and replay the round in Python."""
+    if export.get("version") == RUNTIME_EXPORT_VERSION:
+        return _bridge_runtime(export, tuple(extra_observers))
     ensure(export.get("version") == EXPORT_VERSION, "unknown-run-artifact")
     events = export["events"]
     verify_events(events)
@@ -388,6 +495,250 @@ def bridge(
         )
 
 
+def _one(items: Iterable[dict[str, Any]], code: str) -> dict[str, Any]:
+    found = list(items)
+    ensure(len(found) == 1, code)
+    return found[0]
+
+
+def _runtime_release(
+    export: dict[str, Any], round_id: str, rid: str, root: str, parent: str
+) -> dict[str, Any]:
+    release = _one(
+        (r for r in export["releases"] if r["round"] == round_id), "release-identity-conflict"
+    )
+    cert = release["certificate"]
+    ensure(
+        release["release_id"] == rid
+        and release["parent"] == parent
+        and as_id(cert["release_id"]).hex() == rid
+        and as_id(cert["context"]).hex() == round_id
+        and as_id(cert["accepted_root"]).hex() == root
+        and as_id(cert["parent"]).hex() == parent,
+        "release-identity-conflict",
+    )
+    outbox = _one(
+        (r for r in export["outbox"] if r["release_id"] == rid), "release-identity-conflict"
+    )
+    ensure(set(outbox["payload_fields"]) == PUBLIC_FIELDS, "unknown-run-artifact")
+    if outbox["state"] == "published":
+        pub = export["publications"].get(f"{rid}.publication.json")
+        ensure(pub is not None, "committed-payload-unavailable")
+        assert pub is not None
+        ensure(pub["sha256"] == outbox["payload_sha256"], "release-certificate-mismatch")
+        ensure(
+            pub["release_id"] == rid
+            and pub["roots"]
+            == {
+                "context": round_id,
+                "accepted_root": root,
+                "parent_state": parent,
+                "child_state": as_id(cert["child"]).hex(),
+            }
+            and pub["model"] == release["model"],
+            "release-identity-conflict",
+        )
+    return release
+
+
+def _runtime_rows(
+    round_row: dict[str, Any], rows: list[dict[str, Any]], kinds: dict[str, list[dict[str, Any]]]
+) -> list[tuple[str, str]]:
+    phase = round_row["phase"]
+    ensure(phase in {"open", "frozen", "observing", "released", "aborted"}, "unknown-run-artifact")
+    ensure(
+        all(
+            len(kinds.get(kind, [])) <= 1
+            for kind in (
+                "disclosure-reserved",
+                "clean-sum-observed",
+                "round-released",
+                "round-aborted",
+            )
+        ),
+        "release-identity-conflict",
+    )
+    identity_order = [
+        kinds[kind][0]["sequence"]
+        for kind in ("disclosure-reserved", "clean-sum-observed", "round-released", "round-aborted")
+        if kind in kinds
+    ]
+    ensure(identity_order == sorted(identity_order), "release-identity-conflict")
+    reserved = bool(kinds.get("disclosure-reserved"))
+    exposed = bool(kinds.get("clean-sum-observed"))
+    ensure(not exposed or reserved, "release-identity-conflict")
+    ensure(exposed or phase != "released", "release-identity-conflict")
+    ensure(reserved or phase != "observing", "release-identity-conflict")
+    ensure(bool(kinds.get("round-released")) == (phase == "released"), "release-identity-conflict")
+    ensure(bool(kinds.get("round-aborted")) == (phase == "aborted"), "release-identity-conflict")
+    expected = list(RESERVATION_ROWS) if reserved else []
+    if exposed:
+        expected.extend(
+            (observer, "exposed-clean-sum") for observer in ("authority", "coordinator")
+        )
+    if phase == "released":
+        expected.extend(
+            (observer, "released-child-state")
+            for observer in ("authority", "coordinator", "public")
+        )
+    elif phase == "aborted" and reserved:
+        abort = _one((r for r in rows if r["kind"].startswith("abort-")), "missing-observation")
+        ensure(
+            abort["kind"] in ("abort-public-reason", "abort-private-reason"),
+            "unclassified-observation",
+        )
+        expected.append(("public", abort["kind"]))
+    ensure([(r["observer"], r["kind"]) for r in rows] == expected, "missing-observation")
+    return expected
+
+
+def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) -> BridgeReport:
+    """Replay ledger-v3 observation identities and classifications, without raw values."""
+    events = export["events"]
+    verify_events(events)
+    rows = export["observations"]
+    ensure([r["ordinal"] for r in rows] == list(range(len(rows))), "missing-observation")
+    contexts = {r["id"] for r in export["rounds"]}
+    ensure(len(contexts) == len(export["rounds"]) == 1, "unknown-run-artifact")
+    ensure(all(r["round"] in contexts for r in rows), "missing-observation")
+    attempts = sorted(export["attempts"])
+    released_ids: set[str] = set()
+    released_by_id: dict[str, dict[str, Any]] = {}
+    all_rows: list[dict[str, str]] = []
+    observation_ids: set[str] = set()
+    runtime_rows: list[dict[str, str]] = []
+    checked = {"event-chain", "observation-order"}
+    observers = tuple(dict.fromkeys((*OBSERVERS, *extra_observers)))
+    with tempfile.TemporaryDirectory() as scratch:
+        accountants = AccountantSet(Path(scratch), COHORT_DEFAULT, create=True, observers=observers)
+        for round_row in export["rounds"]:
+            context = round_row["id"]
+            mine = [r for r in rows if r["round"] == context]
+            kinds: dict[str, list[dict[str, Any]]] = {}
+            for event in events:
+                if event["context"] == context:
+                    kinds.setdefault(event["kind"], []).append(event)
+            expected = _runtime_rows(round_row, mine, kinds)
+            if not expected:
+                continue
+            root = round_row["root"]
+            ensure(root is not None, "missing-observation")
+            rid = release_id(bytes.fromhex(context), bytes.fromhex(root)).hex()
+            ensure(rid not in observation_ids, "release-identity-conflict")
+            observation_ids.add(rid)
+            slot = _one(
+                (s for s in export["disclosure_slots"] if s["round"] == context),
+                "release-identity-conflict",
+            )
+            ensure(
+                sum(s["parent"] == slot["parent"] for s in export["disclosure_slots"]) == 1,
+                "release-identity-conflict",
+            )
+            for kind in ("disclosure-reserved", "clean-sum-observed", "round-released"):
+                ensure(
+                    all(e["subject"] == rid for e in kinds.get(kind, [])),
+                    "release-identity-conflict",
+                )
+            ensure(all(r["release_id"] == rid for r in mine), "release-identity-conflict")
+            status = [r["status"] for r in mine]
+            ensure(
+                set(status) <= {"accounted", "recorded"}
+                and status == sorted(status)
+                and ("accounted" in status) == (round_row["accountant_root"] is not None),
+                "missing-observation",
+            )
+            if round_row["phase"] == "released":
+                released_by_id[rid] = _runtime_release(export, context, rid, root, slot["parent"])
+                released_ids.add(rid)
+                checked.update(("certificate", "ledger-release", "public-projection"))
+            else:
+                ensure(
+                    not any(r["round"] == context for r in export["releases"]),
+                    "release-identity-conflict",
+                )
+            for row in mine:
+                entry = {key: row[key] for key in ("observer", "kind", "release_id", "round")}
+                spec = ROW_CLASSES[(row["observer"], row["kind"])]
+                entry["classification"] = spec.classification
+                all_rows.append(entry)
+                # This is the redacted reference's root. It is offered for read-only
+                # inspection and does not stand in for the runtime's stored root.
+                accountants.authorize(
+                    row["observer"],
+                    observation(
+                        {
+                            **row,
+                            "release": bytes.fromhex(rid),
+                            "payload": {"identity_only": True, "ordinal": row["ordinal"]},
+                        }
+                    ),
+                )
+            checked.update(("python-release-id", "disclosure-slot", "exact-declared-observer-rows"))
+            published_events = kinds.get("release-published", [])
+            published_entries = [
+                o for o in export["outbox"] if o["release_id"] == rid and o["state"] == "published"
+            ]
+            ensure(
+                len(published_events) == len(published_entries)
+                and all(e["subject"] == rid for e in published_events),
+                "release-identity-conflict",
+            )
+        ensure(
+            {r["release_id"] for r in export["releases"]} == released_ids
+            and {o["release_id"] for o in export["outbox"]} == released_ids
+            and len(export["outbox"]) == len(export["releases"]) == len(released_ids),
+            "release-identity-conflict",
+        )
+        for publication in export["publications"].values():
+            ensure(publication["release_id"] in released_ids, "release-identity-conflict")
+        for receipt in export["receipts"].values():
+            rid = receipt["certificate_release_id"]
+            ensure(
+                rid in released_ids
+                and as_id(receipt["released"]["release_id"]).hex() == rid
+                and receipt["permit_release_id"] == rid
+                and receipt["share_release_ids"] == [rid]
+                and receipt["released"]["model"] == released_by_id[rid]["model"],
+                "release-identity-conflict",
+            )
+            checked.add("receipt")
+            if "auditor" in observers:
+                runtime_rows.append(
+                    {"observer": "auditor", "kind": "receipt-coordinator-view", "release_id": rid}
+                )
+                accountants.authorize(
+                    "auditor",
+                    observation(
+                        {
+                            "observer": "auditor",
+                            "kind": "receipt-coordinator-view",
+                            "release": bytes.fromhex(rid),
+                            "payload": {"identity_only": True},
+                        }
+                    ),
+                )
+        coordinator = export.get("coordinator_result")
+        if coordinator is not None:
+            ensure(coordinator["release_id"] in released_ids, "release-identity-conflict")
+            checked.add("coordinator-result")
+        for role, ids in export["log_release_ids"].items():
+            ensure(set(ids) <= observation_ids, "release-identity-conflict")
+            checked.add(f"log:{role}")
+        return BridgeReport(
+            sorted(released_ids),
+            sorted(checked),
+            attempts,
+            all_rows,
+            runtime_rows,
+            all_rows,
+            [],
+            accountants.root(),
+            accountants.summaries(),
+            sum(a[2] == "redelivered" for a in attempts),
+            stored_runtime_roots={r["id"]: r["accountant_root"] for r in export["rounds"]},
+        )
+
+
 def _replay(path: Path, release: dict[str, Any], attempts: list[list[str]]) -> ReleaseLedger:
     certificate = release["certificate"]
     context = as_id(certificate["context"])
@@ -445,8 +796,14 @@ def packet_canaries(out: Path) -> list[Canary]:
         try:
             for serial, frame in db.execute("SELECT serial, frame FROM packets ORDER BY serial"):
                 frame = bytes(frame)
-                ensure(len(frame) == FRAME_BYTES, "packet-frame-encoding")
                 tag = f"{recipient}:{bytes(serial).hex()[:8]}"
+                if len(frame) == SEALED_FRAME_BYTES and frame[0] == 1:
+                    canaries.append(Canary(f"sealed-packet:{tag}", frame, frozenset({recipient})))
+                    continue
+                ensure(
+                    len(frame) == FRAME_BYTES and frame.startswith(b"FZKPKT01"),
+                    "packet-frame-encoding",
+                )
                 for part, cut in (("share", FRAME_SHARE), ("blind", FRAME_BLIND)):
                     canaries.append(
                         Canary(f"packet-{part}:{tag}", frame[cut], frozenset({recipient}))
@@ -499,6 +856,10 @@ def scan_canaries(out: Path, canaries: list[Canary]) -> list[dict[str, str]]:
         for canary, forms in patterns:
             if holder in canary.holders:
                 continue
+            # Accepted packet ciphertext is intentionally shared with the authority;
+            # plaintext shares are not. Check sealed-frame bytes in outward views.
+            if canary.name.startswith("sealed-packet:") and holder not in ("public", "log-reader"):
+                continue
             if canary.holders == {"coordinator-view"} and holder not in ("public", "log-reader"):
                 continue
             if any(f in data or f in flat for f in forms):
@@ -548,6 +909,41 @@ def field_findings(out: Path, table: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def checked_operator_view(out: Path, export: dict[str, Any]) -> bool:
+    """The demo report's final status comes from the live operator API."""
+    report = out / "demo-report.json"
+    if not report.is_file():
+        return False
+    status = json.loads(report.read_text(encoding="utf-8"))["final_status"]
+    forbidden = {
+        "certificate",
+        "certificate_id",
+        "weighted_sum",
+        "denominator",
+        "shares",
+        "aggregate_shares",
+        "accepted_envelopes",
+        "frame",
+        "witness",
+    }
+    ensure(
+        status["view"] == "operator"
+        and not any(key.rsplit(".", 1)[-1] in forbidden for key in key_paths(status)),
+        "unknown-run-artifact",
+    )
+    if status["release"] is not None:
+        release = status["release"]
+        ensure(set(release) == {"model", "release_id"}, "unknown-run-artifact")
+        ensure(
+            any(
+                (row["release_id"], row["model"]) == (release["release_id"], release["model"])
+                for row in export["releases"]
+            ),
+            "release-identity-conflict",
+        )
+    return True
+
+
 def check_run(out: Path, table: dict[str, Any] | None = None) -> dict[str, Any]:
     """Full check of one run directory; raises on an identity conflict."""
     table = table or load_table()
@@ -561,6 +957,11 @@ def check_run(out: Path, table: dict[str, Any] | None = None) -> dict[str, Any]:
         "canaries_checked": len(canaries),
         "canary_findings": scan_canaries(out, canaries),
         "field_findings": field_findings(out, table),
+        "operator_view_checked": (
+            checked_operator_view(out, export)
+            if export["version"] == RUNTIME_EXPORT_VERSION
+            else False
+        ),
     }
 
 

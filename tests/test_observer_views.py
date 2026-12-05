@@ -18,6 +18,7 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from fzkml_ci.publication import ROUND_POLICY_ID, check_round_policy, load_policy
 from fzkml_transcript.release_identity import (
@@ -28,10 +29,13 @@ from fzkml_transcript.release_identity import (
 )
 from fzkml_transcript.run_privacy import (
     FRAME_BYTES,
+    RUNTIME_EXPORT_VERSION,
     Canary,
+    _observations,
     bridge,
     check_run,
     encodings,
+    export_run,
     load_table,
     packet_canaries,
     scan_canaries,
@@ -230,6 +234,38 @@ class BridgeTests(unittest.TestCase):
         self.assertLessEqual(used, registry_codes())
 
 
+class RuntimeColumnsTests(unittest.TestCase):
+    def test_runtime_export_does_not_read_the_observation_value(self) -> None:
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute(
+            "CREATE TABLE observations (round, observer, kind, release, ordinal, value, status)"
+        )
+        db.execute(
+            "INSERT INTO observations VALUES (?,?,?,?,?,?,?)",
+            (bytes(32), "coordinator", "exposed-clean-sum", bytes(32), 0, b"not JSON", "recorded"),
+        )
+
+        def authorize(
+            code: int,
+            table: str | None,
+            column: str | None,
+            _database: str | None,
+            _context: str | None,
+        ) -> int:
+            if code == sqlite3.SQLITE_READ and (table, column) == ("observations", "value"):
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        db.set_authorizer(authorize)
+        runtime, rows = _observations(db)
+        self.assertTrue(runtime)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(
+            set(rows[0]), {"round", "observer", "kind", "release_id", "ordinal", "status"}
+        )
+
+
 class CanaryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -256,10 +292,18 @@ class CanaryTests(unittest.TestCase):
 
     def test_share_in_a_log_is_found_in_every_encoding(self) -> None:
         canaries = packet_canaries(self.out)
+        original_read = Path.read_bytes
+        log = self.out / "run/logs/coordinator.log"
         for form in encodings(self.share):
-            (self.out / "run/logs/coordinator.log").write_bytes(b'{"x":"' + form + b'"}\n')
-            findings = scan_canaries(self.out, canaries)
-            self.assertEqual([f["file"] for f in findings], ["run/logs/coordinator.log"], form)
+            # Inject a synthetic marker into the read path without writing it to the log.
+            log_bytes = b'{"x":"' + form + b'"}\n'
+
+            def read(path: Path, payload: bytes = log_bytes) -> bytes:
+                return payload if path == log else original_read(path)
+
+            with patch.object(Path, "read_bytes", read):
+                findings = scan_canaries(self.out, canaries)
+            self.assertEqual([f["file"] for f in findings], ["run/logs/coordinator.log"])
 
     def test_pretty_printed_array_in_publication_is_found(self) -> None:
         canaries = packet_canaries(self.out)
@@ -285,9 +329,43 @@ class CanaryTests(unittest.TestCase):
 class RealRunTests(unittest.TestCase):
     def test_real_run_directory(self) -> None:
         result = check_run(Path(os.environ["FZKML_RUN_DIR"]))
-        self.assertGreaterEqual(result["canaries_checked"], 18)
         self.assertEqual(result["canary_findings"], [])
         self.assertEqual(len(result["bridge"]["release_ids"]), 1)
+        export = export_run(Path(os.environ["FZKML_RUN_DIR"]))
+        if export["version"] != RUNTIME_EXPORT_VERSION:
+            self.assertGreaterEqual(result["canaries_checked"], 18)
+            return
+        self.assertEqual(len(export["observations"]), 14)
+        self.assertEqual(
+            result["bridge"]["stored_runtime_roots"],
+            {row["id"]: row["accountant_root"] for row in export["rounds"]},
+        )
+        self.assertTrue(result["bridge"]["root_scope"].startswith("redacted-reference"))
+        self.assertTrue(
+            all("value" not in row and "sum" not in row for row in export["observations"])
+        )
+        self.assertTrue(result["operator_view_checked"])
+        self.assertGreaterEqual(result["canaries_checked"], 13)
+        self.assertGreaterEqual(result["bridge"]["redeliveries"], 1)
+        with_redelivery = bridge(export)
+        export["attempts"] = [row for row in export["attempts"] if row[2] != "redelivered"]
+        without_redelivery = bridge(export)
+        self.assertEqual(with_redelivery.accountant_root, without_redelivery.accountant_root)
+        self.assertEqual(with_redelivery.rust_rows, without_redelivery.rust_rows)
+        export["observations"][-1]["release_id"] = "ff" * 32
+        with self.assertRaises(ReleaseIdentityError) as error:
+            bridge(export)
+        self.assertEqual(error.exception.code, "release-identity-conflict")
+
+
+@unittest.skipUnless(os.environ.get("FZKML_ABORT_DIR"), "set FZKML_ABORT_DIR to the abort probe")
+class RealAbortTests(unittest.TestCase):
+    def test_abort_retains_prior_exposure_in_the_real_ledger(self) -> None:
+        report = check_run(Path(os.environ["FZKML_ABORT_DIR"]))["bridge"]
+        self.assertEqual(report["release_ids"], [])
+        self.assertEqual(len(report["rust_rows"]), 12)
+        self.assertEqual(sum(r["kind"] == "exposed-clean-sum" for r in report["rust_rows"]), 2)
+        self.assertEqual(report["rust_rows"][-1]["kind"], "abort-public-reason")
 
 
 if __name__ == "__main__":

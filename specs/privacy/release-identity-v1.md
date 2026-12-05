@@ -194,3 +194,57 @@ are trusted; a journal rewrite is not detected without an external anchor. The
 (release audience, system of record). Until S03 applies the change request, the
 Rust ledger keeps one coordinator row per round and this specification is met by
 the Python reference only.
+
+### Runtime reader compatibility
+
+The Python reader accepts a single synthetic round in either of these tested
+layouts. Use the same reader command for each checkout.
+
+| Runtime revision | Ledger and publication | Observed result |
+| --- | --- | --- |
+| `20b2da2d545e71a706021da5506130dcaa20b01f` | Historical single-row ledger and publication with a certificate | One recorded coordinator row and 22 checked canaries. The historical publication included coordinator-only fields. |
+| `2da0d65f14b8fad31ce12dbd0824dc15bdadf53f` (PR #263) | Ledger v3 and `fzkml-release-publication-v2` | All 14 expected rows, one cached redelivery and 13 checked ciphertext or aggregate-share canaries with zero findings. |
+
+```sh
+# In the pinned runtime checkout, with a fresh private output directory.
+./scripts/demo-multiprocess "$OUT"
+# In the reader checkout.
+PYTHONPATH=.:src uv run --locked python -m fzkml_transcript.run_privacy check --run "$OUT"
+```
+
+The v3 reader selects round, observer, kind, release, ordinal and status from
+the declared columns. It never selects or exports the observation value.
+It recomputes the release ID from the round identifier and accepted root,
+cross-checks the coordinator-only ledger certificate and receipt, and matches
+the published bytes to the committed outbox. The runtime v2 public object
+has exactly `version`, `release_id`, `model_id`, `model` and `roots`.
+The root keys are `context`, `accepted_root`, `parent_state` and `child_state`.
+The runtime operator and client status release block has only `release_id`
+and `model`. The pinned runtime test
+`canary_client_inputs_release_computed_model_and_never_leak` exercised the
+actual live views for all three clients and the operator.
+
+On the successful run there were 9 reservation rows, 2 exposed-sum rows
+and 3 released-state rows. The redacted reference root was unchanged when
+the cached attempt was removed from the replay. A separate private runtime
+test driver reserved disclosure, observed the sum and called operator abort.
+The bridge recovered the 9 reservation rows, both existing exposure rows
+and the public abort-reason row, with no release. Reserved abort history
+stays visible. The exact runtime test for a private reason also passed.
+No raw observations, share values or abort reasons are emitted by the bridge.
+
+The Python root in this check is a reference commitment to the redacted
+observation identifiers and classifications, including the separately
+classified auditor receipt view. It is not compared to the runtime root.
+The live success ledger had all 14 rows in `recorded` status and no stored
+accountant root. The runtime's `mark_accounted` operation records an exact
+ordinal prefix on the round after replay. The existing signed certificate
+field `observer_ledger_root` commits to the event chain and has a different
+scope. Binding an accountant root and its covered row count into receipt
+evidence is pending #194. That field would require full replay before receipt
+issuance or a separately authenticated later attestation.
+
+These observations cover one fixed-cohort, synthetic, single-host runtime
+configuration. The released model, exposed clean sum and data-dependent
+private abort remain explicitly unprotected in their respective views.
+No timing, subsampling amplification or deployment privacy claim follows.
