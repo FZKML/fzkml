@@ -98,3 +98,39 @@ No accelerator is proposed. This profile cannot establish scalability, privacy,
 learning utility, constant-time execution, cryptographic strength, or production
 setup quality. Independent review of relation constraints, no-wrap reasoning,
 backend/setup assumptions, dependencies, and API boundaries remains necessary.
+
+## S05 conformance review on main
+
+The [hosted integration job][main-language] executed `./scripts/validate-language`
+through `./scripts/research run integration` on
+`d09f9d54cf502c07e517cec61a3e43f4c216cf69`. The retained integration journal
+reports one completed repetition in 494.598 seconds and has SHA-256
+`3cdd03148cd6575ea6e1037bde6189e3fd31c4bb7b7efb84d83032f729aaa5dc`.
+That entry point requires the build, clean installed wheel smoke, CLI and
+constrained-witness comparisons, mutation detection, and adapter tests. The
+weekly 2,048-case language lane was skipped in this run. That lane is distinct
+from the separately executed native parser campaign in [#271][parser].
+
+The scalar contract is `fzknum-1.0.0`, SHA-256
+`87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0`.
+The `numeric-v1` fixture SHA-256 is
+`454af1102b6eff77c878b9012600320bdb25c797447ff067c716ea9242d693b8`.
+
+| Issue | Verified evidence | Remaining review or integration |
+| --- | --- | --- |
+| #26 | The [M0 arithmetic ledger](../specs/m0/relation-v0.1.md) reproduces the pinned worked example and checks alternative remainders, signed ties, input bounds and an illustrative field alias. The no-wrap bound covers the proposed layout's delta, norm and bit checks. | Review the arithmetic layout and source interpretation. Complete the canonical M0 field/serialization and constraint review with #13/#21. |
+| #27 | The [scalar contract](../specs/NUMERIC-CONTRACT.md) gives the signed encodings, rounding, rejection rules and field bounds. The independent Python vectors and public conformance gate execute on main. | Review the scalar field argument and versioned interface against #26 and the exact computation being claimed. |
+| #28 | `reference.numeric.evaluate` on `w=8`, `x=(16,-8,24)`, `y=(16,-16,8)` and counts `(1,2,1)` independently returns predictions `(8,-4,12)`, gradients `(-8,-6,6)` and updated states `(10,10,6)`. Their weighted sum is 36, denominator 4, and output 9, equal to the centralized count-expanded mean. The contract rejects empty, disallowed and zero-count inputs. | Review the scoped scalar fixture and the #14/#20/#26 prerequisites. See [#124][s02-vectors] for the separate S02 fixture lineage. |
+| #29 | The pinned debug and release CLIs check 261 accepted, 11 rejected and 1,040 rounding cases. The rounding, byte-order and range mutants must each be detected. The conformance scripts report contract and fixture identity and retain mismatch reduction. | Review the conformance and version pins with the numerical prerequisites. The selected run supplies no weekly language receipt. |
+| #30 | The hosted entry point builds the wheel, checks its dependency notices, installs it without dependencies in a clean environment, and executes the zero-output smoke. Typed API and CLI checks cover semantic agreement and malformed input boundaries. | Maintainer review of the FFI boundary and intended wheel support. |
+| #31 | The CPU adapter tests check exact canonical bytes for the supported shape and reject unsupported operators, dtype and nonfinite or out-of-range values. The prior pinned profile records aggregate 9, float aggregate 0.5546875 and absolute difference 0.0078125 separately from proof validity and phase times. [Original language receipt][language-origin] | Review the supported adapter and phase profile under the declared configuration. |
+| #34 | The [private circuit](PRIVATE-TRANSITION.md) is synthesized against 261 shared and 32 seeded Python-oracle cases. The Rust host and circuit use the declared scalar contract, including its signed rounding and integer-only boundary. | Review actual constraint coverage and the #26/#28/#29/#33 prerequisites. The M0 arithmetic example has no corresponding proof in this evidence. |
+| #109 | `./scripts/assurance golden` passed on the main [conformance job][golden-run] and detected all three native-disagreement mutations. | Obtain a deliberate failing hosted-gate receipt or review disposition for that criterion, and review #10/#26/#27/#28. |
+| #110 | `./scripts/assurance proof` passed on the main [proof job][proof-run]. The controller independently verified a genuine proof and refused ten invalid selections with producer exit zero. | Obtain a deliberate failing hosted-gate receipt or review disposition for that criterion, and review #33/#35/#37. |
+
+[main-language]: https://github.com/FZKML/fzkml/actions/runs/47576711482/job/145851576919
+[language-origin]: https://github.com/FZKML/fzkml/actions/runs/45305210993
+[golden-run]: https://github.com/FZKML/fzkml/actions/runs/47576711536/job/145851576555
+[proof-run]: https://github.com/FZKML/fzkml/actions/runs/47576711536/job/145851576880
+[parser]: https://github.com/FZKML/fzkml/pull/271
+[s02-vectors]: https://github.com/FZKML/fzkml/pull/124
