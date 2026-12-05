@@ -1,7 +1,7 @@
 use super::roles::{accepted_root, reconstruct, sign, validate_contribution, verify_signature};
 use super::{
     AggregateShare, Availability, Context, Contribution, Id, PARENT_RANGE, Parameters, Permit,
-    Result, State, encoded, ensure, hash, hex,
+    Result, State, Verifier, encoded, ensure, hash, hex,
 };
 use crate::{ContractError, round_even};
 use ark_ed_on_bn254::Fr as Scalar;
@@ -964,6 +964,52 @@ impl LedgerRead for LedgerView {
     }
 }
 
+/// Owned proof and availability verification result for one exact admission.
+/// Private fields bind the worker result to the inputs that passed verification.
+pub struct VerifiedAdmission {
+    context: Context,
+    contribution: Contribution,
+    acks: Vec<Availability>,
+}
+
+impl VerifiedAdmission {
+    pub fn verify(
+        verifier: &Verifier,
+        context: Context,
+        contribution: Contribution,
+        acks: Vec<Availability>,
+    ) -> Result<Self> {
+        check_admission_deadline(&context)?;
+        verifier.validate_contribution(&context, &contribution)?;
+        check_availability(&context, &contribution, &acks)?;
+        Ok(Self {
+            context,
+            contribution,
+            acks,
+        })
+    }
+}
+
+fn check_admission_deadline(context: &Context) -> Result<()> {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| ContractError("round-expired"))?
+        .as_secs();
+    ensure(now <= context.expires_at, "round-expired")
+}
+
+fn check_availability(context: &Context, c: &Contribution, acks: &[Availability]) -> Result<()> {
+    ensure(acks.len() == 3, "payload-availability-incomplete")?;
+    for (i, ack) in acks.iter().enumerate() {
+        ensure(
+            ack.recipient as usize == i + 1,
+            "availability-duplicate-order",
+        )?;
+        ack.verify(context, c)?;
+    }
+    Ok(())
+}
+
 /// Single trusted, non-rollbackable SQLite authority. Not distributed consensus.
 pub struct Ledger {
     connection: Connection,
@@ -1376,26 +1422,31 @@ impl Ledger {
         c: &Contribution,
         acks: &[Availability],
     ) -> Result<()> {
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_err(|_| ContractError("round-expired"))?
-            .as_secs();
-        ensure(now <= context.expires_at, "round-expired")?;
+        check_admission_deadline(context)?;
         validate_contribution(context, parameters, c)?;
-        ensure(acks.len() == 3, "payload-availability-incomplete")?;
-        for (i, ack) in acks.iter().enumerate() {
-            ensure(
-                ack.recipient as usize == i + 1,
-                "availability-duplicate-order",
-            )?;
-            ack.verify(context, c)?;
-        }
+        check_availability(context, c, acks)?;
+        self.commit_admission(context, c, acks)
+    }
+
+    /// Only a validated job can reach the durable commit path. The transaction
+    /// rechecks writer epoch, expiry, phase, parent, revocation and uniqueness.
+    pub fn commit_verified_admission(&mut self, verified: &VerifiedAdmission) -> Result<()> {
+        self.commit_admission(&verified.context, &verified.contribution, &verified.acks)
+    }
+
+    fn commit_admission(
+        &mut self,
+        context: &Context,
+        c: &Contribution,
+        acks: &[Availability],
+    ) -> Result<()> {
         let id = context.id()?;
         let tx = database(Transaction::new_unchecked(
             &self.connection,
             TransactionBehavior::Immediate,
         ))?;
         self.fence(&tx)?;
+        check_admission_deadline(context)?;
         let existing: Option<Vec<u8>> = database(
             tx.query_row(
                 "SELECT contribution FROM accepted WHERE round=?1 AND serial=?2",
