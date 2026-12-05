@@ -177,8 +177,14 @@ variant B. `--test roles` covers the per-role socket behaviour (OS-11).
 
 ## Stand-ins
 
-- Profile check (`crates/fzkml-run/src/profile.rs`) stands in for OS-01.
-- Parameter export and the key-file header stand in for OS-03 (`fzkml-keys`).
+- The run checks contexts with the ratified OS-01 `Profile` (`crates/fzkml-run/src/profile.rs`
+  adapts it to the run code `role-key-reuse`).
+- Groth16 keys are OS-03 key files under `setup/proof-keys/`, written by `setup_epoch` and
+  resolved through the key registry by proof key, relation and key epoch. Receipts carry
+  the verifying-key file.
+- Role signing keys still use the JSON key-file header in `crates/fzkml-run/src/keys.rs`,
+  a stand-in for OS-03's binary header (kind `role-signing`); it is replaced after #244,
+  which adds recipient HPKE key files in the same format.
 - The sealed packet frame (`FZKPKT01`, unencrypted) stands in for OS-28 (#216).
 - Rejection codes are requested in `specs/run/rejection-codes-request-v1.json`
   until `specs/rejection-codes-v1.json` (S01) lands.

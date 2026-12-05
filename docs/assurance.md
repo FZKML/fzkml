@@ -38,3 +38,7 @@ audit in the current catalog. Such records must include exact date, version,
 scope, reviewer/checker, immutable artifacts and remaining assumptions before
 their evidence category can be reported. Required independent review is governed
 by `GOVERNANCE.md`; no merge or audit approval follows from this statement.
+
+The [capability and release readiness inventory](ASSURANCE-READINESS.md)
+records scoped implementation, main inclusion, CI execution and review
+status separately.
