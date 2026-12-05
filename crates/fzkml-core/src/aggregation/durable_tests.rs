@@ -426,3 +426,92 @@ fn migration_from_v1_view_keeps_release_ids_and_certificates() {
     assert_eq!(ledger.releases().unwrap(), before);
     assert_eq!(ledger.recovered(&f.context).unwrap(), Some(released));
 }
+
+/// S6-G1: a round frozen on parent P cannot reserve disclosure once another round has
+/// released from P (the head moved): `stale-disclosure-parent`, nothing recorded.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn reserve_after_parent_consumed_is_stale_disclosure_parent() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let first = reserved(&mut f, &mut ledger);
+    let other_context = {
+        let mut c = f.context.clone();
+        c.session = [78; 32];
+        c
+    };
+    let original = std::mem::replace(&mut f.context, other_context.clone());
+    ledger.begin(&f.context).unwrap();
+    for i in 0..3 {
+        let (c, packets) = f.contribution(i);
+        let acks = f.deliver(&c, packets);
+        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    }
+    // Frozen while the head is still the shared parent.
+    let (root, _) = ledger.freeze(&f.context).unwrap();
+    f.context = original;
+    let released = ledger
+        .finish(&f.context, &first.permit, &first.shares, [4; 32])
+        .unwrap();
+    assert_eq!(ledger.head().unwrap(), released.child);
+    let events = ledger.events(None).unwrap();
+    assert_eq!(
+        ledger.reserve(&other_context, root, [5; 32]),
+        Err(crate::ContractError("stale-disclosure-parent"))
+    );
+    let other = other_context.id().unwrap();
+    assert_eq!(ledger.round(other).unwrap().unwrap().phase, "frozen");
+    assert_eq!(ledger.observation_for(other).unwrap(), None);
+    assert_eq!(ledger.events(None).unwrap(), events);
+    assert_eq!(ledger.release_count().unwrap(), 1);
+    let _ = first.accepted;
+}
+
+/// S6-G1: a reserved round whose parent is no longer the ledger head when it finishes is
+/// refused with `stale-release-parent`. The disclosure slot prevents this in normal
+/// operation, so the head is moved directly in the file.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn finish_after_head_moved_is_stale_release_parent() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let mut moved = f.context.parent.clone();
+    moved.sequence += 1;
+    moved.model += 5;
+    let connection = rusqlite::Connection::open(directory.db()).unwrap();
+    assert_eq!(
+        connection
+            .execute(
+                "UPDATE meta SET value=?1 WHERE name='head'",
+                [encoded(&moved).unwrap()],
+            )
+            .unwrap(),
+        1
+    );
+    drop(connection);
+    assert_eq!(
+        ledger.finish(&f.context, &r.permit, &r.shares, [6; 32]),
+        Err(crate::ContractError("stale-release-parent"))
+    );
+    assert_eq!(
+        ledger
+            .round(f.context.id().unwrap())
+            .unwrap()
+            .unwrap()
+            .phase,
+        "observing"
+    );
+    assert_eq!(ledger.release_count().unwrap(), 0);
+    assert!(ledger.outbox().unwrap().is_empty());
+    assert_eq!(ledger.head().unwrap(), moved);
+    let _ = (r.root, r.accepted);
+}
