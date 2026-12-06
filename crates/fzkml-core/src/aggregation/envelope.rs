@@ -92,7 +92,9 @@ impl Envelope {
             value.get("envelope_version").and_then(Value::as_u64) == Some(ENVELOPE_VERSION),
             "envelope-version",
         )?;
-        serde_json::from_value(value).map_err(|_| ContractError("envelope-encoding"))
+        // Decode the original bytes to preserve duplicate-field detection at
+        // every typed object boundary. A JSON Value has already collapsed keys.
+        serde_json::from_slice(bytes).map_err(|_| ContractError("envelope-encoding"))
     }
 }
 
