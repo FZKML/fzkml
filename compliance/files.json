@@ -8404,6 +8404,24 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "crates/fzkml-core/tests/state_v2_conformance.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Known answers from FZKML Session 02 PR #256, commit 9c590977ed77e7cacb7e1cee034ff40ca6a0ff93, tests/test_state_v2.py (Apache-2.0).",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/STATE-V2-CONFORMANCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }

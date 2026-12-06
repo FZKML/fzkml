@@ -932,6 +932,51 @@ mod tests {
     }
 
     #[test]
+    fn resigning_changed_data_binding_does_not_replace_the_ledger_parent() {
+        let kit = Kit::new();
+        let mut ledger = kit.writer();
+        let original = &kit.manifest;
+        let changes: [fn(&mut State); 3] = [
+            |state| state.preprocessing[0] ^= 1,
+            |state| state.policy[0] ^= 1,
+            |state| state.snapshot[0] ^= 1,
+        ];
+        for change in changes {
+            let mut changed = original.clone();
+            change(&mut changed.context.parent);
+            assert_ne!(
+                changed.context.parent.id().unwrap(),
+                original.context.parent.id().unwrap()
+            );
+            assert_ne!(
+                changed.context.id().unwrap(),
+                original.context.id().unwrap()
+            );
+            assert_eq!(
+                Ledger::open_writer(
+                    &kit.ledger_path(),
+                    kit.authority.clone(),
+                    original.context.issuer,
+                    &changed.context.parent,
+                )
+                .err(),
+                Some(ContractError("wrong-ledger-authority-or-genesis"))
+            );
+            assert!(changed.check().is_err());
+            changed.sign(&kit.authority).unwrap();
+            changed.check().unwrap();
+            let hello = Hello::new(&changed, "operator", "start", &kit.operator).unwrap();
+            assert_eq!(
+                start(&mut ledger, &changed, &hello).err(),
+                Some(ContractError("stale-parent"))
+            );
+            assert!(ledger.runs().unwrap().is_empty());
+        }
+        let hello = Hello::new(original, "operator", "start", &kit.operator).unwrap();
+        start(&mut ledger, original, &hello).unwrap();
+    }
+
+    #[test]
     fn operator_key_equal_to_role_key_refused_at_start() {
         let kit = Kit::new();
         let mut ledger = kit.writer();
