@@ -16,7 +16,7 @@ All integers little-endian. No trailing bytes are accepted.
 | key kind | 1 | `1` Groth16 proving, `2` Groth16 verifying, `3` role-signing (reserved for OS-17, #205) |
 | backend ID | 1 + n | length, then ASCII; `groth16-bn254-arkworks-0.5` for this branch |
 | relation ID | 1 + 0/32 | length 32 for proof keys (`relation_id` of `specs/profiles/pilot-a1.json`); length 0 for role keys |
-| `key_epoch` | 4 | ≥ 1 |
+| `key_epoch` | 4 | ≥ 1 in the format; relation v2 keys use ≥ 3 (epochs 1 and 2 were relation v1) |
 | key ID | 32 | SHA-256 of the compressed verifying key (same value in the proving and the verifying file) |
 | body length | 4 | bytes that follow |
 | body | n | arkworks compressed canonical encoding (`ProvingKey` or `VerifyingKey`) |
@@ -32,7 +32,7 @@ files with one link and no group or other permission bits (the rule of
 
 ## Field names
 
-`proof_key` (the key ID, as already carried by `Context`) and `key_epoch` are the
+`proof_key` (the key ID) and `key_epoch`, both carried by Context v2, are the
 only names used for these values in the envelope (OS-02), the run manifest and
 `hello`.
 
@@ -41,7 +41,7 @@ only names used for these values in the envelope (OS-02), the run manifest and
 ```json
 {"schema_version": "1.0.0", "keys": [{
   "key_id": "<hex>", "parameters_id": "<hex SHA-256 of compressed proving key>",
-  "relation_id": "<hex>", "key_epoch": 1, "status": "active | revoked",
+  "relation_id": "<hex>", "key_epoch": 3, "status": "active | revoked",
   "backend": "groth16-bn254-arkworks-0.5",
   "verifying_key": "<file name>", "proving_key": "<file name> | null",
   "setup_record": "<file name>", "setup_record_sha256": "<hex>"}]}
@@ -61,13 +61,16 @@ Resolution by `(proof_key, relation_id, key_epoch)`:
 | prover key differs from `Context.proof_key` (prover side, kept) | `unregistered-proof-key` |
 
 Rotation means a new epoch between runs, never inside a round
-(`deployment-v0.1.md:68`, `protocol-v1.md`). A contribution proved under epoch 1
-fails `key-epoch-mismatch` for a round opened under epoch 2.
+(`deployment-v0.1.md:68`, `protocol-v1.md`). A contribution proved under epoch 3
+fails `key-epoch-mismatch` for a round opened under epoch 4. Since Context/State v2
+(OS-27 (#215), DEC-7) the context itself binds relation ID and key epoch; v2 epochs
+start at 3, and `fzkml-keys setup` refuses epochs 1 and 2, which belonged to relation
+v1 (`key-epoch-mismatch`).
 
 ## Commands
 
 ```sh
-fzkml-keys setup --profile specs/profiles/pilot-a1.json --epoch 1 --out "$D"
+fzkml-keys setup --profile specs/profiles/pilot-a1.json --epoch 3 --out "$D"
 fzkml-keys show "$D"
 fzkml-keys revoke "$D" --key-id <hex>
 ```

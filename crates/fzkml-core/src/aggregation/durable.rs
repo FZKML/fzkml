@@ -1,7 +1,7 @@
 use super::roles::{accepted_root, reconstruct, sign, validate_contribution, verify_signature};
 use super::{
-    AggregateShare, Availability, Context, Contribution, Id, Parameters, Permit, Result, State,
-    encoded, ensure, hash,
+    AggregateShare, Availability, Context, Contribution, Id, PARENT_RANGE, Parameters, Permit,
+    Result, State, encoded, ensure, hash,
 };
 use crate::{ContractError, round_even};
 use ark_ed_on_bn254::Fr as Scalar;
@@ -122,13 +122,14 @@ pub struct ReleaseBinding {
     pub run_id: Id,
 }
 impl ReleaseBinding {
-    fn unregistered() -> Result<Self> {
-        Ok(Self {
+    /// A round opened without a run manifest: relation and epoch are the context's own.
+    fn unregistered(context: &Context) -> Self {
+        Self {
             profile: "unregistered".into(),
-            relation_id: Parameters::relation_id()?,
-            key_epoch: 0,
+            relation_id: context.relation_id,
+            key_epoch: context.key_epoch,
             run_id: ZERO,
-        })
+        }
     }
 }
 
@@ -245,7 +246,8 @@ impl ReleaseCertificate {
                 && self.session == context.session
                 && self.round == context.round
                 && self.proof_key == context.proof_key
-                && self.relation_id == Parameters::relation_id()?
+                && self.relation_id == context.relation_id
+                && self.key_epoch == context.key_epoch
                 && self.parent == context.parent.id()?
                 && released.context == self.context
                 && released.parent == self.parent
@@ -671,6 +673,10 @@ impl LedgerView {
             schema == LEDGER_SCHEMA || schema == LEGACY_SCHEMA,
             "unknown-ledger-schema",
         )?;
+        ensure(
+            meta(&view.connection, "relation")? == Some(Parameters::relation_id()?.to_vec()),
+            "ledger-relation-mismatch",
+        )?;
         Ok(view)
     }
 }
@@ -776,6 +782,16 @@ impl Ledger {
                 "unknown-ledger-schema",
             )?;
         }
+        // OS-27 (#215): a ledger serves one relation. A ledger written by v1 code has no
+        // relation row and refuses every v2 context, also after reopen; nothing is written.
+        let relation = Parameters::relation_id()?;
+        match meta(&tx, "relation")? {
+            Some(stored) => ensure(stored == relation, "ledger-relation-mismatch")?,
+            None => {
+                ensure(meta(&tx, "binding")?.is_none(), "ledger-relation-mismatch")?;
+                set_meta(&tx, "relation", &relation)?;
+            }
+        }
         let binding = Self::binding(&ledger.authority, issuer, ledger.genesis)?;
         let existing = meta(&tx, "binding")?;
         if let Some(old) = existing {
@@ -828,7 +844,7 @@ impl Ledger {
                 epoch,
                 &context,
                 &released,
-                &ReleaseBinding::unregistered()?,
+                &ReleaseBinding::unregistered(&context),
                 "exposed-clean-sum",
             )?;
             Self::insert_release(c, &context, &released, &certificate, &[])?;
@@ -868,6 +884,7 @@ impl Ledger {
         )?;
         let id = context.id()?;
         ensure(head_of(tx)?.id()? == context.parent.id()?, "stale-parent")?;
+        Self::check_lineage(tx, context)?;
         let slot: Option<Vec<u8>> = database(
             tx.query_row(
                 "SELECT round FROM session_slots WHERE session=?1 AND sequence=?2",
@@ -903,6 +920,43 @@ impl Ledger {
             append_event(tx, id, "round-opened", context.session)?;
             Ok(true)
         }
+    }
+    /// v2 lineage fields: `parent_release` names the release of this ledger whose child
+    /// is the parent; `supersedes`, when set, names an aborted reservation of this ledger.
+    fn check_lineage(tx: &Connection, context: &Context) -> Result<()> {
+        if let Some(release) = context.parent_release {
+            let certificate: Option<Vec<u8>> = database(
+                tx.query_row(
+                    "SELECT certificate FROM releases WHERE release_id=?1",
+                    [release.as_slice()],
+                    |r| r.get(0),
+                )
+                .optional(),
+            )?;
+            let child = certificate
+                .map(|c| parse::<ReleaseCertificate>(&c).map(|c| c.child))
+                .transpose()?;
+            ensure(
+                child == Some(context.parent.id()?),
+                "parent-release-mismatch",
+            )?;
+        }
+        if let Some(superseded) = context.supersedes {
+            let mut query = database(tx.prepare(
+                "SELECT permit FROM rounds WHERE phase='aborted' AND permit IS NOT NULL",
+            ))?;
+            let permits: Vec<Vec<u8>> = database(
+                query
+                    .query_map([], |r| r.get(0))
+                    .and_then(|rows| rows.collect()),
+            )?;
+            let mut known = false;
+            for permit in permits {
+                known |= parse::<Permit>(&permit)?.release_id == superseded;
+            }
+            ensure(known, "supersedes-unknown-release")?;
+        }
+        Ok(())
     }
     pub fn begin(&mut self, context: &Context) -> Result<()> {
         let tx = database(Transaction::new_unchecked(
@@ -1018,6 +1072,11 @@ impl Ledger {
         c: &Contribution,
         acks: &[Availability],
     ) -> Result<()> {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|_| ContractError("round-expired"))?
+            .as_secs();
+        ensure(now <= context.expires_at, "round-expired")?;
         validate_contribution(context, parameters, c)?;
         ensure(acks.len() == 3, "payload-availability-incomplete")?;
         for (i, ack) in acks.iter().enumerate() {
@@ -1345,6 +1404,9 @@ impl Ledger {
         attempt: Id,
     ) -> Result<Released> {
         let (sum, denominator, model) = self.observe_sum(context, permit, shares, attempt)?;
+        if !(PARENT_RANGE.0..=PARENT_RANGE.1).contains(&model) {
+            return self.abort_out_of_range(context, attempt);
+        }
         let mut child = context.parent.clone();
         child.model = model;
         child.sequence += 1;
@@ -1394,7 +1456,7 @@ impl Ledger {
         )?;
         let binding = match binding {
             Some(b) => parse(&b)?,
-            None => ReleaseBinding::unregistered()?,
+            None => ReleaseBinding::unregistered(context),
         };
         let observation=Observation{observer:"coordinator".into(),kind:"exposed-clean-sum".into(),release_id:permit.release_id,details:"Clean aggregate visible, even if delivery or later user-facing operation fails; DP accounting unresolved.".into()};
         database(tx.execute(
@@ -1427,6 +1489,34 @@ impl Ledger {
         fault_point("K3");
         database(tx.commit())?;
         Ok(result)
+    }
+    /// Parent-range option A (OS-27, #215): a child outside the next round's parent range
+    /// is never released. The reserved round is aborted; its observation row (the clean
+    /// sum was reconstructed) is kept, and the head does not move.
+    fn abort_out_of_range<T>(&mut self, context: &Context, attempt: Id) -> Result<T> {
+        let id = context.id()?;
+        let tx = database(Transaction::new_unchecked(
+            &self.connection,
+            TransactionBehavior::Immediate,
+        ))?;
+        self.fence(&tx)?;
+        let phase: String = database(tx.query_row(
+            "SELECT phase FROM rounds WHERE id=?1",
+            [id.as_slice()],
+            |r| r.get(0),
+        ))?;
+        ensure(phase == "observing", "immutable-abort-decision")?;
+        database(tx.execute(
+            "UPDATE rounds SET phase='aborted' WHERE id=?1",
+            [id.as_slice()],
+        ))?;
+        database(tx.execute(
+            "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'aborted')",
+            params![id.as_slice(), attempt.as_slice()],
+        ))?;
+        append_event(&tx, id, "round-aborted", attempt)?;
+        database(tx.commit())?;
+        Err(ContractError("released-model-outside-parent-range"))
     }
     /// Mark one outbox entry published (idempotent). Called after the worker wrote it.
     pub fn mark_published(&mut self, release_id: Id) -> Result<bool> {

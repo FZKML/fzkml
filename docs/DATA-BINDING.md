@@ -23,13 +23,28 @@ any field named `*partition*` and any commitment equal to a known unsalted diges
 `unsalted-partition-digest`. A single-record Pedersen commitment is the only in-circuit
 snapshot commitment; the salted hash here is outside the circuit.
 
-## Recorded deviation from `specifications/protocol-v1.md`
+## Binding in the proved state (Context/State v2) and what is still a stand-in
 
-The protocol requires the proof statement to bind the complete state. Rust `State` v1
-still holds the constants `preprocessing = [1;32]`, `initialization = [2;32]` and
-`policy = [3;32]` (`crates/fzkml-core/src/aggregation/mod.rs`). Replacing them changes
-every `context_id` and would force OS-02 (#191)'s vectors to be regenerated, so the change
-is deferred into Context/State v2 (OS-27 #215, DEC-7 default). Until then:
+The protocol requires the proof statement to bind the complete state. Since
+Context/State v2 (OS-27 #215, DEC-7 decided 2026-12-04) Rust `State` carries
+`preprocessing`, `policy` and `snapshot` digests and the registered `initialization`
+digest, all inside the proved context (`crates/fzkml-core/src/aggregation/mod.rs`;
+domain `complete-state-v2`). A changed digest changes the context ID, so an old proof
+does not verify (`changed_data_binding_rejects_old_proof`), and a ledger reopened with
+another genesis binding fails `wrong-ledger-authority-or-genesis`
+(`reopen_with_different_data_binding_fails_wrong_ledger_authority_or_genesis`).
+
+The values the pilot state carries are still synthetic declarations, not measurements:
+
+| State field | pilot-a1 value |
+| --- | --- |
+| `policy` | digest of the highest version in `specs/policy/consent-policy-history.json` (`pilot_consent_policy_digest`) |
+| `preprocessing`, `snapshot` | fixed digests of the synthetic fixture under the domains `pilot-a1-synthetic-preprocessing-v1` and `pilot-a1-synthetic-snapshot-v1` (`synthetic_fixture_digests`) |
+| `initialization` | `initialization_digest` of `pilot-a1-scalar` version 1 in `specs/models/model-registry-v1.json` |
+
+The Python module below is the v1 stand-in and is unchanged: it still models the v1 Rust
+state with its constants and pins v1 `State::id()` values. It no longer describes the
+Rust proved state. Its wrapper is what v1 rounds used:
 
 * the binding travels in a wrapper (`$defs/wrapper`) beside the proved context, carrying
   `context_id`, the Rust `state_id`, the proved state constants, the binding, its digest
@@ -56,16 +71,17 @@ is deferred into Context/State v2 (OS-27 #215, DEC-7 default). Until then:
 
 `PYTHONPATH=.:src uv run --locked python -m unittest tests.test_data_binding -v`
 
-| Acceptance test | Stage 2 (wrapper, this change) | Needs OS-27 |
+| Acceptance test | Stage 2 (Python wrapper, v1 stand-in) | Rust v2 (OS-27) |
 | --- | --- | --- |
-| `binding_roundtrip_matches_rust_state_id` | passes; Python state IDs equal values pinned from Rust `State::id()` | Rust round-trip of the v2 state |
-| `changed_schema_changes_context_id` | passes for `bound_context_id`; asserts the Rust state ID is unchanged (the deviation) | Rust `context_id` must change |
-| `changed_consent_policy_rejects_old_proof` | passes: old wrapper rejected with `data-binding-mismatch` | rejection by the proof itself |
+| `binding_roundtrip_matches_rust_state_id` | passes against pinned v1 `State::id()` values | `context_v2_id_roundtrip` |
+| `changed_schema_changes_context_id` | passes for `bound_context_id`; the v1 Rust state ID is unchanged | not covered: `schema_digest` is not a State v2 field; preprocessing, policy and snapshot changes change the context ID (`changed_data_binding_rejects_old_proof`) |
+| `changed_consent_policy_rejects_old_proof` | passes: old wrapper rejected with `data-binding-mismatch` | `changed_data_binding_rejects_old_proof` (the proof does not verify) |
 | `unsalted_partition_digest_rejected_in_public_binding` | passes | — |
-| `missing_binding_rejected_at_begin` | passes against `BindingLedger.begin` | Rust `Ledger::begin` |
-| `reopen_with_different_binding_fails_wrong_ledger_authority_or_genesis` | passes against `BindingLedger` (restart over the same file) | Rust `Ledger::open` genesis |
+| `missing_binding_rejected_at_begin` | passes against `BindingLedger.begin` | State v2 has no default for the digests; a state without them does not decode |
+| `reopen_with_different_binding_fails_wrong_ledger_authority_or_genesis` | passes against `BindingLedger` (restart over the same file) | `reopen_with_different_data_binding_fails_wrong_ledger_authority_or_genesis` |
 
-The right-hand column stays open; OS-05 does not close before it passes.
+The Rust tests are in `crates/fzkml-core/src/aggregation/v2_tests.rs`. OS-05 still lacks
+digests computed from real snapshots and a Python model of the v2 state.
 
 ## Check against Context/State v2 (PR #244)
 

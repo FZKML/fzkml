@@ -39,6 +39,9 @@ require PRs, one approving review, code-owner review, stale approval dismissal,
 resolved conversations, and `governance` plus `dco` status checks. Restrict bypass
 and direct pushes, including administrators where available. Changes to CODEOWNERS,
 workflow files, governance policy, and validators require independent review.
+DEC-2 (2026-12-04): no reviewer independent of the authors is appointed. The
+maintainer reviews workflow changes and the OS-27/OS-28 protocol designs; this is
+recorded as maintainer review, and the independent-review requirement stays unmet.
 Do not mark the control active merely because the files exist.
 
 `docs/FOUNDATION-EVIDENCE.md` records actual configuration verification and gaps.
