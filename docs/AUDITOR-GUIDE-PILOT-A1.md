@@ -7,10 +7,10 @@ this guide is a security review (#107).
 
 Status: the round receipt and `fzkml-verify receipt` (OS-13, #201) are on `main`;
 steps 2 and 3 run the multi-process demo to produce a receipt when the operator has
-not handed one over. The export bundle command (OS-24, #212) is on `main`, but no
-protocol run produces its input yet, so step 4 builds the bundle from the synthetic
-stand-in round `ci/fixtures/export-round-pilot-a1-synthetic-v1` (made-up values, not
-a receipt-v1 document). Steps marked `pending` below name the issue that adds their command;
+not handed one over. The export bundle command (OS-24, #212; real rounds since #241)
+builds step 4's bundle from that same receipt and its `anchors.json`, and checks the
+receipt with `fzkml-verify` before it writes anything. The round's inputs are
+synthetic fixture values, and the bundle says so (`synthetic: true`). Steps marked `pending` below name the issue that adds their command;
 `tests/test_auditor_guide.py` fails as soon as a pending command appears on `main`
 so that this guide is switched to `available` and re-checked, never left stale.
 Steps marked `available` run on `main` today and are executed verbatim by that test.
@@ -22,7 +22,7 @@ Steps marked `available` run on `main` today and are executed verbatim by that t
 | Source revision | a commit of `FZKML/fzkml` recorded in the walkthrough record | the operator |
 | Round receipt `<release_id>.json` (also copied to `receipt.json`) | `scripts/demo-multiprocess` output (OS-13) | the operator (DEC-9 decides whether the auditor may receive it); step 2 can produce one locally |
 | Trust anchors `anchors.json` | authority, issuer and recipient verifying keys of the run | the operator |
-| Export bundle directory `out/` | `scripts/export-evidence` output (OS-24); until the exporter reads a protocol run's receipt, built in step 4 from the synthetic stand-in round | the operator, handed over; there is no approved retrieval location |
+| Export bundle directory `out/` | `scripts/export-evidence` output (OS-24); built in step 4 from the receipt and anchors of step 2 (#241) | the operator, handed over; there is no approved retrieval location |
 
 Trust anchors come from the operator. A verifier that accepts a receipt shows that
 the receipt is consistent with those anchors, not that the anchors are the right ones.
@@ -83,13 +83,20 @@ exit code into exit 0.
 
 <!-- auditor-step: available -->
 ```bash
-./scripts/export-evidence build ci/fixtures/export-round-pilot-a1-synthetic-v1 --output "$AUDIT_DIR/out"
+mkdir -p "$AUDIT_DIR/round" && cp "$AUDIT_DIR/receipt.json" "$AUDIT_DIR/anchors.json" "$AUDIT_DIR/round/"
+./scripts/export-evidence build "$AUDIT_DIR/round" --output "$AUDIT_DIR/out"
 ./scripts/export-evidence verify "$AUDIT_DIR/out"
 cp -R "$AUDIT_DIR/out" "$AUDIT_DIR/out-substituted"
 printf '{}\n' > "$AUDIT_DIR/out-substituted/receipt-projection.json"
 ./scripts/export-evidence verify "$AUDIT_DIR/out-substituted"; test $? -eq 3
 ```
 
+The first line puts step 2's receipt and trust anchors (or the ones the operator
+handed over) into a round directory. `build` re-runs `fzkml-verify receipt` on them and
+refuses with exit 3 (`code=export-receipt-rejected`) if the receipt does not verify;
+it copies only the allowlisted public fields into `receipt-projection.json`
+(format `fzkml-round-projection-protocol-run-synthetic-inputs-v1`), never the shares,
+weighted sum, proofs or signatures.
 Expected output: `build` prints `status=exported` with `approval_state=none` and
 `approved=false`, because the round publication policy has no human approval. The
 bundle verifies with exit 0 (`verdict=accepted approved=false`). The copy with one
