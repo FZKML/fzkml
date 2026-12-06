@@ -511,8 +511,11 @@ class PolicyTests(unittest.TestCase):
     def test_action_bump_without_digest_update_fails(self) -> None:
         # OS-20 (#208): an action pin change is a reviewed workflow change; the
         # digest registry must move in the same PR, as #137 and #157 show.
+        codeql = (ROOT / ".github/workflows/codeql.yml").read_bytes()
+        current = re.search(rb"github/codeql-action/init@([0-9a-f]{40})", codeql)
+        assert current is not None
         pins = {
-            "codeql.yml": (b"1bd86f2fdb4b86187fa4059f16f31a3202acc9ea", b"f" * 40),
+            "codeql.yml": (current.group(1), b"f" * 40),
             "release.yml": (
                 b"actions/attest-build-provenance@",
                 b"actions/attest-build-provenance@0",
@@ -539,7 +542,9 @@ class PolicyTests(unittest.TestCase):
         config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
         cargo = [u for u in config["updates"] if u["package-ecosystem"] == "cargo"][0]
         ignored = {rule["dependency-name"]: rule["versions"] for rule in cargo["ignore"]}
-        self.assertEqual(ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"]})
+        self.assertEqual(
+            ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"], "sha2": [">=0.11.0"]}
+        )
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:
         document = generate()
