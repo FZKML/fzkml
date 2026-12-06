@@ -69,3 +69,19 @@ delete a real cache. Client one logs its actual proof-call count. Both arms
 must end with one verified release. Two pairs alternate arm order. Whole-run
 timing includes setup, the interrupted attempt, retry, all three client
 submissions, release and receipt verification.
+
+[Raw observations](cache-comparison.json) were executed from clean source
+`27a9a4b6347d246ec5d4798014bf638f3ab07be4` on the same class of shared
+Apple M3 Pro host. All four runs released once and passed native receipt
+verification.
+
+| Pair | Retained cache wall (s) | Withheld cache wall (s) | Client one proof calls, retained / withheld |
+| --- | ---: | ---: | ---: |
+| 1 | 24.310 | 24.588 | 1 / 2 |
+| 2 | 26.476 | 24.174 | 1 / 2 |
+
+The cached retry avoided one proof in both pairs. Whole-run wall time was
+0.277 seconds lower in the first pair and 2.301 seconds higher in the
+second. Setup and role startup varied across arms. These two observations
+establish the work reduction for this test and leave the end-to-end
+latency effect inconclusive.
