@@ -80,7 +80,7 @@ class DataBindingTests(unittest.TestCase):
             db.bound_context_id(CONTEXT_ID, changed),
             db.bound_context_id(CONTEXT_ID, self.binding),
         )
-        # Recorded deviation: the Rust proved state ID does not change until OS-27.
+        # v1 stand-in: the v1 Rust state ID does not change (v2 binds it; OS-27).
         self.assertEqual(changed["model_state_id"], self.binding["model_state_id"])
         self.assertCode(
             "data-binding-mismatch",

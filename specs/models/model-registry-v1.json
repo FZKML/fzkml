@@ -20,9 +20,9 @@
     }
   ],
   "binding": {
-    "status": "signed-manifest-deviation",
-    "deviation": "Until Context/State v2 (OS-27, #215) the model ID, model version, optimizer ID and initialization digest travel in the signed run manifest (OS-10, #198), outside the proved context. State.initialization stays the constant [2; 32] and State.version is the state-schema version, not a model version.",
-    "field_request": "OS-27 (#215): State.initialization becomes initialization_digest; add State.model_version (and the model ID) inside the proved context, under a new relation ID and key epoch."
+    "status": "proved-context",
+    "deviation": "None for the pilot relation since Context/State v2 (OS-27, #215; DEC-7, 2026-12-04): State v2 carries model_id, model_version, optimizer and initialization (this registry's initialization_digest), all inside the proved context under relation protected-relation-v2 and key epochs from 3; the relation refuses an unregistered model (unregistered-model) or another initialization digest (initialization-digest-mismatch). The signed run manifest (OS-10, #198) repeats the identifiers and start refuses a manifest that differs from the context (manifest-context-mismatch). Before v2 (relation v1, key epochs 1 and 2) they were bound by signature only; that evidence stays valid for v1 only. Research only; no independent review.",
+    "field_request": "Delivered by OS-27 (#215): State.initialization is the registered initialization_digest; State.model_id and State.model_version are in the proved context, under a new relation ID and key epoch. Further identifiers wait for a v3."
   },
   "limitations": [
     "One optimizer is supported.",
