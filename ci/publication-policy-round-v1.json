@@ -10,14 +10,14 @@
     "specifications/protocol-v1.json": "sha256:fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94",
     "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
-    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:d29cd629bf1f5bb5f8b849870000558cee7890646da6cd44cfa79845a7b22db3",
+    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:54bfed134d61f884c971980856f1c857b639d7b0f27be8efe8720a0a2ef4abeb",
     "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:fd66591b509b9400a352ad4412b51d55433d1bc417fcf2448429e8938bed9dc4",
     "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
   },
   "schemas": {
     "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
     "specs/aggregation-v2.json": "sha256:bd5192eed652219c622aea4f3d840838d0045086e14caf9ffca3819dc6fd12ce",
-    "specs/run/receipt-v1.json": "sha256:18357d31ed436c3220b40e6bd3957e9e1592653e73f567e16149477db34a29a4"
+    "specs/run/receipt-v1.json": "sha256:d8abb67b3c5643b9da49972e330d9544364872f13e5d0fc6c594e902aa600ab6"
   },
   "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
   "public_fields": [

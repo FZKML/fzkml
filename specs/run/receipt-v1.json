@@ -35,6 +35,16 @@
       "receipt 2's context names receipt 1's release as parent_release (receipt-chain-parent)",
       "both receipts pass every single-receipt check above",
       "scope: two rounds under one trusted, non-rollbackable authority (OS-29); order only, not global consistency or liveness"
+    ],
+    "skip_command": "fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json> --trust <anchors.json>",
+    "skip_checks": [
+      "OS-07 rule D (#195): the skip file is a fzkml-skip-certificate-v1 with no unknown fields (skip-certificate-encoding)",
+      "the skipped round is receipt 1's round + 1, receipt 2's round is receipt 1's + 2, and receipt 2's child sequence is receipt 1's + 2 (receipt-chain-order)",
+      "the skip key is the anchor or a key of receipt 2's verified authority chain, in force between receipt 1's and receipt 2's signing keys; signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
+      "the skip's parent is certificate 1's child, its child is that state with sequence + 1, and receipt 2's parent is that child (receipt-chain-parent)",
+      "the skip's predecessor is release certificate 1 and certificate 2's predecessor is the skip certificate (receipt-chain-predecessor)",
+      "receipt 2's context names the skipped release as both parent_release and supersedes (receipt-chain-parent)",
+      "both receipts pass every single-receipt check above"
     ]
   },
   "type": "object",
@@ -268,7 +278,7 @@
               "$ref": "#/$defs/id"
             }
           ],
-          "description": "Required; null for the first release of a ledger."
+          "description": "Required; null for the first certificate of a ledger, otherwise the id of the previous release or skip certificate (OS-07 rule D)."
         },
         "writer_epoch": {
           "type": "integer",

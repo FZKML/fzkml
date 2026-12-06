@@ -237,8 +237,9 @@ pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -
 /// receipt 1's child as its parent and certificate 1 as its predecessor; receipt 2's
 /// parent is that child with `sequence + 1` (the model is unchanged), its certificate
 /// names the skip certificate as predecessor, and its context names the skipped
-/// release as both `parent_release` and `supersedes`. The skip must be signed by the
-/// authority of receipt 1 or receipt 2, both of which must verify in full.
+/// release as both `parent_release` and `supersedes`. The skip must be signed by an
+/// authority in force between the two releases (see the hand-over check below), carry
+/// the anchors' relation, proof key and key epoch, and both receipts must verify in full.
 pub fn verify_chain_across_skip(
     first: &Receipt,
     skip: &SkipCertificate,
@@ -252,14 +253,25 @@ pub fn verify_chain_across_skip(
             && first.released.child.sequence.checked_add(2) == Some(second.released.child.sequence),
         "receipt-chain-order",
     )?;
-    ensure(
-        skip.authority == first.certificate.authority
-            || skip.authority == second.certificate.authority,
-        "skip-certificate-scope",
-    )?;
+    // The skip key must be the authority in force between the two releases: the anchor
+    // or a key of receipt 2's verified hand-over chain (a superset of receipt 1's, since
+    // rotations are append-only), at a position no earlier than receipt 1's signing key
+    // and no later than receipt 2's. Rotations around an aborted round are allowed.
+    verify_authority_chain(anchors.authority, &second.authority_chain)?;
+    let keys: Vec<[u8; 32]> = std::iter::once(anchors.authority)
+        .chain(second.authority_chain.iter().map(|r| r.new))
+        .collect();
+    let in_force = (0..keys.len()).any(|s| {
+        keys[s] == skip.authority
+            && keys[..=s].contains(&first.certificate.authority)
+            && keys[s..].contains(&second.certificate.authority)
+    });
+    ensure(in_force, "skip-certificate-scope")?;
     skip.verify(skip.authority)?;
     ensure(
-        skip.relation_id == second.context.relation_id,
+        skip.relation_id == anchors.relation_id
+            && skip.proof_key == anchors.proof_key
+            && skip.key_epoch == anchors.key_epoch,
         "skip-certificate-scope",
     )?;
     let successor = skip_successor(&first.released.child)?;
