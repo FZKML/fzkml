@@ -33,6 +33,7 @@
         "round-released",
         "release-published",
         "round-aborted",
+        "round-skipped",
         "authority-rotated"
       ]
     },

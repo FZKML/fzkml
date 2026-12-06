@@ -6,12 +6,12 @@
   "producer_files": {
     "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
     "src/fzkml_ci/validate.py": "sha256:3f8df51792becf9c336e8f8e37a9a99941bf4dcc3ea91e38e9671bc7f333dfba",
-    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:8d05e6c5462122139ca1a5f5c68ef25007609e4be47d7ece6a002448bed5fabd",
+    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:8dcbe95fec1f72ecd3223606a3a27e4329bd945746fe45e2157b73c4c81c4f90",
     "specifications/protocol-v1.json": "sha256:fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94",
     "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
-    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:5489e92584e588cf9322c9f4f2bd49a019fb2bab1ab6ab84a06b98b448f933f1",
-    "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8",
+    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:d29cd629bf1f5bb5f8b849870000558cee7890646da6cd44cfa79845a7b22db3",
+    "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:fd66591b509b9400a352ad4412b51d55433d1bc417fcf2448429e8938bed9dc4",
     "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
   },
   "schemas": {

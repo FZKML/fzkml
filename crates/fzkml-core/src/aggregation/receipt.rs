@@ -4,7 +4,8 @@
 //! carries a private packet, witness or recipient-held share opening beyond what the
 //! coordinator already received.
 use super::durable::{
-    LedgerRead, ReleaseCertificate, Released, RotationRecord, decode_sum, verify_authority_chain,
+    LedgerRead, ReleaseCertificate, Released, RotationRecord, SkipCertificate, decode_sum,
+    skip_successor, verify_authority_chain,
 };
 use super::keys::Verifier;
 use super::roles::{accepted_root, reconstruct, verify_signature};
@@ -221,6 +222,64 @@ pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -
     // OS-29 code.
     ensure(
         second.context.parent_release == Some(first.certificate.release_id),
+        "receipt-chain-parent",
+    )?;
+    Ok([
+        verify_receipt(first, anchors)?,
+        verify_receipt(second, anchors)?,
+    ])
+}
+
+/// Two receipts with one no-release successor between them (OS-07 rule D, #195):
+/// round `first` released, the next round reserved, was aborted and was skipped
+/// (`skip`), and `second` is the round on the skip successor. Each link is checked as in
+/// [`verify_chain`], with the skip certificate as the middle link: the skip names
+/// receipt 1's child as its parent and certificate 1 as its predecessor; receipt 2's
+/// parent is that child with `sequence + 1` (the model is unchanged), its certificate
+/// names the skip certificate as predecessor, and its context names the skipped
+/// release as both `parent_release` and `supersedes`. The skip must be signed by the
+/// authority of receipt 1 or receipt 2, both of which must verify in full.
+pub fn verify_chain_across_skip(
+    first: &Receipt,
+    skip: &SkipCertificate,
+    second: &Receipt,
+    anchors: &TrustAnchors,
+) -> Result<[Id; 2]> {
+    let skipped_round = first.context.round.checked_add(1);
+    ensure(
+        Some(skip.round) == skipped_round
+            && skipped_round.and_then(|r| r.checked_add(1)) == Some(second.context.round)
+            && first.released.child.sequence.checked_add(2) == Some(second.released.child.sequence),
+        "receipt-chain-order",
+    )?;
+    ensure(
+        skip.authority == first.certificate.authority
+            || skip.authority == second.certificate.authority,
+        "skip-certificate-scope",
+    )?;
+    skip.verify(skip.authority)?;
+    ensure(
+        skip.relation_id == second.context.relation_id,
+        "skip-certificate-scope",
+    )?;
+    let successor = skip_successor(&first.released.child)?;
+    ensure(
+        skip.parent == first.certificate.child
+            && skip.child == successor.id()?
+            && second.context.parent == successor
+            && second.certificate.parent == skip.child
+            && second.released.parent == skip.child,
+        "receipt-chain-parent",
+    )?;
+    second.context.validate()?;
+    ensure(
+        skip.predecessor == Some(first.certificate.id()?)
+            && second.certificate.predecessor == Some(skip.id()?),
+        "receipt-chain-predecessor",
+    )?;
+    ensure(
+        second.context.parent_release == Some(skip.release_id)
+            && second.context.supersedes == Some(skip.release_id),
         "receipt-chain-parent",
     )?;
     Ok([
