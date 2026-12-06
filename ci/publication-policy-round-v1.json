@@ -6,17 +6,18 @@
   "producer_files": {
     "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
     "src/fzkml_ci/validate.py": "sha256:3f8df51792becf9c336e8f8e37a9a99941bf4dcc3ea91e38e9671bc7f333dfba",
-    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:e2a10200f3dc6dd1e9f1a1d8ddc5c91530c9f9ed8155c0e769e43f5e4a573b38",
-    "specifications/protocol-v1.json": "sha256:1be53681f6ff4dd6aaf4e2cebdb13b129963234309ac4d59384876a93202ccac",
+    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:2f6039c36f221ee9962d282195be318f5f9ab66c093cf86e14cda1ca08703f83",
+    "specifications/protocol-v1.json": "sha256:fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94",
     "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
-    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:0dece0370b0f10a2a8c13b55f196e67e780c4a25d0b746caa30079027a72ee52",
+    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:5489e92584e588cf9322c9f4f2bd49a019fb2bab1ab6ab84a06b98b448f933f1",
     "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8",
     "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
   },
   "schemas": {
     "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
-    "specs/run/receipt-v1.json": "sha256:f112ae3200ff79b4c55af4d6ee733d4c829b085d7a1637296cdeaaaa1eecdf2a"
+    "specs/aggregation-v2.json": "sha256:bd5192eed652219c622aea4f3d840838d0045086e14caf9ffca3819dc6fd12ce",
+    "specs/run/receipt-v1.json": "sha256:18357d31ed436c3220b40e6bd3957e9e1592653e73f567e16149477db34a29a4"
   },
   "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
   "public_fields": [
@@ -51,8 +52,8 @@
     "unsupported"
   ],
   "limitations": [
-    "No human approval exists for this proposal; DEC-9 (release audience and receipt contents) and DEC-10 (an approver who is not the producer's author) are open.",
-    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots under the DEC-9 default, plus role identifiers) and is only as correct as the observer table.",
+    "No human approval exists for this proposal: DEC-10 (an approver who is not the producer's author) is open. DEC-9 was decided on 2026-12-04 at the default this policy encodes: published accepted-round evidence carries the model, release_id and roots only; accepted envelopes, aggregate shares and the weighted sum never leave the coordinator view.",
+    "The allowlist equals the top-level fields of the OS-24 receipt projection (src/fzkml_ci/export.py PROJECTION_FIELDS: model_id, release_id and roots as decided under DEC-9, plus role identifiers) and is only as correct as the observer table.",
     "A publication policy is a publication control. It is not a privacy analysis.",
     "Approval of the fixture policy s04-public-synthetic-v1 does not carry over: each approval signs one policy digest."
   ],
