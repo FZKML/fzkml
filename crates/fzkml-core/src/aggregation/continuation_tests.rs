@@ -325,12 +325,6 @@ fn round_after_skip_reserves_successor_slot_and_chains() {
         "authentication-failed"
     );
     // Validly re-signed by the authority, each broken link names its rule.
-    let resign = |mut s: SkipCertificate, key: &SigningKey| {
-        s.authority = key.verifying_key().to_bytes();
-        s.signature = vec![];
-        s.signature = roles::sign(key, s.id().unwrap());
-        s
-    };
     type Change = fn(&mut SkipCertificate);
     let cases: [(Change, &str); 9] = [
         (|s| s.key_epoch += 1, "skip-certificate-scope"),
@@ -441,7 +435,7 @@ fn skip_signed_by_rotated_authority_between_releases_chains() {
         verify_chain_across_skip(&receipt0, &skip, &receipt2, &anchors).unwrap(),
         [released0.release_id, released2.release_id]
     );
-    // Without the K2 -> K3 hand-over, receipt 2's key is not after the skip key.
+    // Certificate 2's rotations must be a run of receipt 2's chain.
     let mut truncated = receipt2.clone();
     truncated.authority_chain.truncate(1);
     assert_eq!(
@@ -451,14 +445,103 @@ fn skip_signed_by_rotated_authority_between_releases_chains() {
         "skip-certificate-scope"
     );
     // A skip re-signed by a key outside the chain is refused.
-    let mut foreign = skip.clone();
     let stranger = SigningKey::generate(&mut OsRng);
-    foreign.authority = stranger.verifying_key().to_bytes();
-    foreign.signature = vec![];
-    foreign.signature = roles::sign(&stranger, foreign.id().unwrap());
     assert_eq!(
         code(verify_chain_across_skip(
-            &receipt0, &foreign, &receipt2, &anchors
+            &receipt0,
+            &resign(skip.clone(), &stranger),
+            &receipt2,
+            &anchors
+        )),
+        "skip-certificate-scope"
+    );
+    // Order: a key handed over only after release 2 is in the exported chain but not in
+    // force between the releases.
+    let k4 = SigningKey::generate(&mut OsRng);
+    ledger.rotate_authority(&k4).unwrap();
+    let receipt2 = export_receipt(&ledger, next.id().unwrap(), &verifier).unwrap();
+    assert_eq!(receipt2.authority_chain.len(), 3);
+    verify_chain_across_skip(&receipt0, &skip, &receipt2, &anchors).unwrap();
+    assert_eq!(
+        code(verify_chain_across_skip(
+            &receipt0,
+            &resign(skip.clone(), &k4),
+            &receipt2,
+            &anchors
+        )),
+        "skip-certificate-scope"
+    );
+}
+
+/// Re-sign a skip certificate with `key` (a forgery by that key's holder).
+fn resign(mut s: SkipCertificate, key: &SigningKey) -> SkipCertificate {
+    s.authority = key.verifying_key().to_bytes();
+    s.signature = vec![];
+    s.signature = roles::sign(key, s.id().unwrap());
+    s
+}
+
+/// A rotate-back (K1 -> K2 -> K1) before release 1 puts K1 twice in the chain. Release 1
+/// certifies both rotations, so K2 was retired before it: a skip re-signed by K2 is
+/// refused although K2 sits between two K1 positions of the chain.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn skip_signed_by_key_retired_before_release_one_rejected() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let verifier = Verifier::from_bytes(
+        &f.parameters
+            .verifying_key_file(f.context.relation_id, f.context.key_epoch)
+            .unwrap(),
+    )
+    .unwrap();
+    let anchors = TrustAnchors {
+        version: "fzkml-anchors-v1".into(),
+        authority: f.context.authority,
+        issuer: f.context.issuer,
+        proof_key: f.context.proof_key,
+        relation_id: f.context.relation_id,
+        profile: "unregistered".into(),
+        key_epoch: f.context.key_epoch,
+        retired_issuers: Vec::new(),
+    };
+    let k2 = SigningKey::generate(&mut OsRng);
+    ledger.rotate_authority(&k2).unwrap();
+    ledger.rotate_authority(&f.authority.clone()).unwrap();
+    let genesis = f.context.clone();
+    let r0 = reserve(&mut f, &mut ledger, &genesis, 1);
+    let released0 = ledger
+        .finish(&genesis, &r0.permit, &r0.shares[..2], [1; 32])
+        .unwrap();
+    let receipt0 = export_receipt(&ledger, genesis.id().unwrap(), &verifier).unwrap();
+    assert_eq!(receipt0.certificate.rotations.len(), 2);
+
+    let mut skipped = genesis.clone();
+    skipped.parent = released0.child.clone();
+    skipped.round = skipped.parent.sequence;
+    skipped.session = [81; 32];
+    skipped.parent_release = Some(released0.release_id);
+    reserve(&mut f, &mut ledger, &skipped, 2);
+    ledger.abort(&skipped, [2; 32], "operator-cancel").unwrap();
+    let skip = ledger.skip(&skipped, [2; 32]).unwrap();
+    let next = after_skip(&skipped, &skip, 82);
+    let r2 = reserve(&mut f, &mut ledger, &next, 3);
+    ledger
+        .finish(&next, &r2.permit, &r2.shares[..2], [3; 32])
+        .unwrap();
+    let receipt2 = export_receipt(&ledger, next.id().unwrap(), &verifier).unwrap();
+    assert!(receipt2.certificate.rotations.is_empty());
+    verify_chain_across_skip(&receipt0, &skip, &receipt2, &anchors).unwrap();
+    assert_eq!(
+        code(verify_chain_across_skip(
+            &receipt0,
+            &resign(skip.clone(), &k2),
+            &receipt2,
+            &anchors
         )),
         "skip-certificate-scope"
     );

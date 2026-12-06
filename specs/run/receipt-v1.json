@@ -40,7 +40,7 @@
     "skip_checks": [
       "OS-07 rule D (#195): the skip file is a fzkml-skip-certificate-v1 with no unknown fields (skip-certificate-encoding)",
       "the skipped round is receipt 1's round + 1, receipt 2's round is receipt 1's + 2, and receipt 2's child sequence is receipt 1's + 2 (receipt-chain-order)",
-      "the skip key is the anchor or a key of receipt 2's verified authority chain, in force between receipt 1's and receipt 2's signing keys; signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
+      "receipt 2's authority chain verifies from anchors.authority (authority-rotation-chain, rotation-record-scope, authentication-failed); certificate 2's rotations are a contiguous run of that chain, receipt 1's key is the key before the run and receipt 2's the key after it, and the skip key is one of the keys from the first to the last (with no run: receipt 1's key, equal to receipt 2's); then signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
       "the skip's parent is certificate 1's child, its child is that state with sequence + 1, and receipt 2's parent is that child (receipt-chain-parent)",
       "the skip's predecessor is release certificate 1 and certificate 2's predecessor is the skip certificate (receipt-chain-predecessor)",
       "receipt 2's context names the skipped release as both parent_release and supersedes (receipt-chain-parent)",
