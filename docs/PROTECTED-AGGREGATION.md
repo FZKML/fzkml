@@ -183,6 +183,29 @@ do not simulate power loss or prove the storage stack's durability.
 
 ## Reproduction and evidence
 
+The signed-opening regression exercises an invalid weighted Pedersen opening
+with a valid recipient signature. With two honest coordinates the admitted
+aggregate remains 36/4 and one state is released. With one malformed report
+and one absent report the ledger rejects release; an explicit abort leaves no
+accepted release. Duplicate coordinates and each unsupported budget are
+also rejected. This exercises detectable violations under the fixed threshold
+assumptions above.
+
+```sh
+cargo test --release --locked -p fzkml-core --lib signed_invalid_aggregate_opening_and_dropout
+cargo test --release --locked -p fzkml-core --lib verified_equal_norm_updates_have_opposite_held_out_utility
+```
+
+The second fixture proves two valid one-example transitions from parent 0.
+The encoded updates are +4 and -4 and each has squared norm 16. On the
+separate fixed evaluation point (32, 16), squared encoded prediction errors
+are 64, 256 and 576 for the positive update, unchanged parent and negative
+update, respectively. Substituting the output statement while retaining the
+original proof fails verification. The fixture provides evidence about exact
+computation on its synthetic inputs, and reports utility separately. Evaluation
+metrics, source authenticity, population utility and Byzantine training
+robustness are outside the proved claim.
+
 Run `./scripts/validate-aggregation` with the repository's pinned Rust 1.85.1,
 Python 3.11.14 and uv 0.9.11 environment. It checks real release-mode proofs and
 runs three fresh synthetic native processes. The original numeric-v1 fixture

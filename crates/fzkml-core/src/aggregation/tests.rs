@@ -395,6 +395,145 @@ fn concurrent_admission_and_abort_accounting() {
 }
 
 #[test]
+fn signed_invalid_aggregate_opening_and_dropout() {
+    let parameters = Arc::new(Parameters::setup().unwrap());
+    for missing in [false, true] {
+        let mut fixture = Fixture::with(Arc::clone(&parameters));
+        let directory = Directory::new();
+        let mut ledger = fixture.ledger(&directory.db());
+        let context = fixture.context.clone();
+        ledger.begin(&context).unwrap();
+        for i in 0..context.clients.len() {
+            let (contribution, packets) = fixture.contribution(i);
+            let acknowledgments = fixture.deliver(&contribution, packets);
+            ledger
+                .admit(&context, &parameters, &contribution, &acknowledgments)
+                .unwrap();
+        }
+        let (root, accepted) = ledger.freeze(&context).unwrap();
+        let permit = ledger.reserve(&context, root, [1; 32]).unwrap();
+        let report = |i: usize| {
+            fixture.recipients[i]
+                .aggregate(&context, &permit, &accepted)
+                .unwrap()
+        };
+        let mut invalid = report(0);
+        let incorrect = scalar_decode(&invalid.share).unwrap() + Scalar::ONE;
+        invalid.share = crypto::scalar_bytes(incorrect).unwrap();
+        invalid.signature = roles::sign(&fixture.recipient_keys[0], invalid.body().unwrap());
+        roles::verify_signature(
+            context.recipients[0],
+            invalid.body().unwrap(),
+            &invalid.signature,
+        )
+        .unwrap();
+        assert_eq!(
+            invalid.verify(&context, &permit, &accepted).unwrap_err().0,
+            "aggregate-conservation"
+        );
+        let mut received = vec![invalid, report(1)];
+        if !missing {
+            received.push(report(2));
+        }
+        assert_eq!(
+            ledger
+                .finish(&context, &permit, &received, [2; 32])
+                .unwrap_err()
+                .0,
+            "aggregate-conservation"
+        );
+        let valid: Vec<_> = received
+            .into_iter()
+            .filter(|share| share.verify(&context, &permit, &accepted).is_ok())
+            .collect();
+        assert_eq!(valid.len(), if missing { 1 } else { 2 });
+        assert_eq!(
+            ledger
+                .finish(
+                    &context,
+                    &permit,
+                    &[valid[0].clone(), valid[0].clone()],
+                    [2; 32]
+                )
+                .unwrap_err()
+                .0,
+            "duplicate-recipient"
+        );
+        if missing {
+            assert_eq!(
+                ledger
+                    .finish(&context, &permit, &valid, [3; 32])
+                    .unwrap_err()
+                    .0,
+                "unsupported-dropout-threshold"
+            );
+            ledger.abort(&context, [4; 32]).unwrap();
+            assert_eq!(ledger.release_count().unwrap(), 0);
+            assert!(ledger.recovered(&context).unwrap().is_none());
+        } else {
+            let released = ledger.finish(&context, &permit, &valid, [3; 32]).unwrap();
+            assert_eq!(
+                (released.weighted_sum, released.denominator, released.model),
+                (36, 4, 9)
+            );
+            assert_eq!(ledger.release_count().unwrap(), 1);
+        }
+
+        let mut extra_collusion = context.clone();
+        extra_collusion.max_corrupt_recipients = 2;
+        assert_eq!(
+            extra_collusion.validate().unwrap_err().0,
+            "unsupported-aggregation-model"
+        );
+        let mut extra_dropout = context;
+        extra_dropout.max_unavailable_recipients = 2;
+        assert_eq!(
+            extra_dropout.validate().unwrap_err().0,
+            "unsupported-aggregation-model"
+        );
+    }
+}
+
+#[test]
+fn verified_equal_norm_updates_have_opposite_held_out_utility() {
+    let mut fixture = Fixture::new();
+    fixture.context.parent = State::new(0);
+    let context = &fixture.context;
+    let run = |label: i64, expected: i64| {
+        let (contribution, packets) = fixture.clients[0]
+            .contribute(context, &fixture.parameters, Witness::new(16, label))
+            .unwrap();
+        roles::validate_contribution(context, &fixture.parameters, &contribution).unwrap();
+        assert!(fixture.parameters.verify(context, &contribution).unwrap());
+
+        // The synthetic test holds both shares. The coordinate-zero value is
+        // the offset-80 encoding of the private output of the proved step.
+        let output = packets[0].share + packets[0].share - packets[1].share;
+        assert_eq!(output, Scalar::from((expected + 80) as u64));
+        assert_eq!(local_update(0, 16, label).unwrap(), expected);
+        contribution
+    };
+    let benign = run(16, 4);
+    let harmful = run(-16, -4);
+
+    // Fixed held-out point (x=32, y=16), model prediction 2*w, squared
+    // encoded error. Both updates have squared norm 16 at parent w=0.
+    let held_out_loss = |model: i64| (2 * model - 16).pow(2);
+    assert_eq!(
+        (held_out_loss(4), held_out_loss(0), held_out_loss(-4)),
+        (64, 256, 576)
+    );
+    let mut wrong_computation = benign;
+    wrong_computation.output = harmful.output;
+    assert!(
+        !fixture
+            .parameters
+            .verify(context, &wrong_computation)
+            .unwrap()
+    );
+}
+
+#[test]
 fn vss_threshold_privacy_and_malformed_boundaries() {
     // Independent small algebra oracle: one share admits every possible secret;
     // two shares reconstruct it. This is not a proof of the full composition.
