@@ -230,6 +230,48 @@ pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -
     ])
 }
 
+/// The authority keys in force from receipt 1's release to receipt 2's, in hand-over
+/// order. Every release certifies all rotations recorded since the previous release (in
+/// sequence order) and a skip certifies none, so certificate 2's signed `rotations` are
+/// exactly the hand-overs between the two releases: a contiguous run of receipt 2's
+/// verified authority chain. Positions come from that run, not from a key search, so a
+/// key that recurs after a rotate-back cannot place a retired key inside the window.
+fn keys_between(
+    first: &Receipt,
+    second: &Receipt,
+    anchors: &TrustAnchors,
+) -> Result<Vec<[u8; 32]>> {
+    verify_authority_chain(anchors.authority, &second.authority_chain)?;
+    let ids = second
+        .authority_chain
+        .iter()
+        .map(RotationRecord::id)
+        .collect::<Result<Vec<_>>>()?;
+    let run = &second.certificate.rotations;
+    let window = match run.first() {
+        None => vec![first.certificate.authority],
+        Some(head) => {
+            let start = ids
+                .iter()
+                .position(|id| id == head)
+                .filter(|&a| ids.get(a..a + run.len()) == Some(run.as_slice()))
+                .ok_or(ContractError("skip-certificate-scope"))?;
+            (start..=start + run.len())
+                .map(|i| match i {
+                    0 => anchors.authority,
+                    i => second.authority_chain[i - 1].new,
+                })
+                .collect()
+        }
+    };
+    ensure(
+        window.first() == Some(&first.certificate.authority)
+            && window.last() == Some(&second.certificate.authority),
+        "skip-certificate-scope",
+    )?;
+    Ok(window)
+}
+
 /// Two receipts with one no-release successor between them (OS-07 rule D, #195):
 /// round `first` released, the next round reserved, was aborted and was skipped
 /// (`skip`), and `second` is the round on the skip successor. Each link is checked as in
@@ -238,7 +280,7 @@ pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -
 /// parent is that child with `sequence + 1` (the model is unchanged), its certificate
 /// names the skip certificate as predecessor, and its context names the skipped
 /// release as both `parent_release` and `supersedes`. The skip must be signed by an
-/// authority in force between the two releases (see the hand-over check below), carry
+/// authority in force between the two releases ([`keys_between`]), carry
 /// the anchors' relation, proof key and key epoch, and both receipts must verify in full.
 pub fn verify_chain_across_skip(
     first: &Receipt,
@@ -253,20 +295,11 @@ pub fn verify_chain_across_skip(
             && first.released.child.sequence.checked_add(2) == Some(second.released.child.sequence),
         "receipt-chain-order",
     )?;
-    // The skip key must be the authority in force between the two releases: the anchor
-    // or a key of receipt 2's verified hand-over chain (a superset of receipt 1's, since
-    // rotations are append-only), at a position no earlier than receipt 1's signing key
-    // and no later than receipt 2's. Rotations around an aborted round are allowed.
-    verify_authority_chain(anchors.authority, &second.authority_chain)?;
-    let keys: Vec<[u8; 32]> = std::iter::once(anchors.authority)
-        .chain(second.authority_chain.iter().map(|r| r.new))
-        .collect();
-    let in_force = (0..keys.len()).any(|s| {
-        keys[s] == skip.authority
-            && keys[..=s].contains(&first.certificate.authority)
-            && keys[s..].contains(&second.certificate.authority)
-    });
-    ensure(in_force, "skip-certificate-scope")?;
+    // The skip key must be one in force between the two releases (see keys_between).
+    ensure(
+        keys_between(first, second, anchors)?.contains(&skip.authority),
+        "skip-certificate-scope",
+    )?;
     skip.verify(skip.authority)?;
     ensure(
         skip.relation_id == anchors.relation_id
