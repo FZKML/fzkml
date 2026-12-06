@@ -8404,6 +8404,42 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "src/fzkml_transcript/run_privacy.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_observer_views.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/privacy/observer-views-pilot-a1-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/run/pilot-a1-demo-export-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
