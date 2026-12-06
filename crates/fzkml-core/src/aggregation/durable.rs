@@ -25,6 +25,8 @@ const LEGACY_SCHEMA: &str = "fzkml-ledger-v1";
 const SUPERSEDED_SCHEMAS: [&str; 1] = ["fzkml-ledger-v2"];
 /// Release certificate format (OS-12). The field list is provisional until S02's rule 7.
 pub const CERTIFICATE_VERSION: &str = "fzkml-release-certificate-v1";
+/// No-release successor certificate format (OS-07 rule D, #195).
+pub const SKIP_CERTIFICATE_VERSION: &str = "fzkml-skip-certificate-v1";
 const ZERO: Id = [0; 32];
 
 fn database<T>(result: rusqlite::Result<T>) -> Result<T> {
@@ -406,6 +408,93 @@ impl ReleaseCertificate {
     }
 }
 
+/// Authority-signed no-release successor certificate (OS-07 rule D, #195;
+/// `specs/privacy/aborted-reservation-v1.md`). It records that the round `context`,
+/// aborted after it reserved `release_id`, released nothing, and that the ledger head
+/// moved from `parent` to `child`: the same state with `sequence + 1`. It joins the
+/// ledger's single certificate chain through `predecessor`, so the next release names
+/// it, and it carries no sum, model or share. The next round names `release_id` as both
+/// `parent_release` and `supersedes`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SkipCertificate {
+    pub version: String,
+    pub relation_id: Id,
+    pub proof_key: Id,
+    pub key_epoch: u32,
+    pub context: Id,
+    pub session: Id,
+    pub round: u32,
+    pub parent: Id,
+    pub child: Id,
+    pub accepted_root: Id,
+    pub release_id: Id,
+    pub observation: String,
+    pub observer_ledger_root: Id,
+    /// Required in the encoding: an absent field is refused, `null` means no earlier
+    /// certificate on this ledger.
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub predecessor: Option<Id>,
+    pub writer_epoch: u64,
+    pub authority: [u8; 32],
+    pub signature: Vec<u8>,
+}
+/// The only observation a skip certificate records (the public post-processing row).
+pub const SKIP_OBSERVATION: &str = "no-release-successor";
+impl SkipCertificate {
+    fn body(&self) -> Result<Id> {
+        let mut unsigned = self.clone();
+        unsigned.signature = vec![];
+        hash("skip-certificate-v1", &unsigned)
+    }
+    pub fn id(&self) -> Result<Id> {
+        self.body()
+    }
+    /// Signature and internal consistency; `authority` must already be trusted.
+    pub fn verify(&self, authority: [u8; 32]) -> Result<()> {
+        ensure(
+            self.version == SKIP_CERTIFICATE_VERSION
+                && self.authority == authority
+                && self.observation == SKIP_OBSERVATION
+                && self.child != self.parent
+                && self.release_id == hash("one-release-v1", &(self.context, self.accepted_root))?,
+            "skip-certificate-scope",
+        )?;
+        verify_signature(authority, self.body()?, &self.signature)
+    }
+    /// Check that the certificate skips exactly this aborted context to `successor`.
+    pub fn matches(&self, context: &Context, successor: &State) -> Result<()> {
+        let mut expected = context.parent.clone();
+        expected.sequence = expected
+            .sequence
+            .checked_add(1)
+            .ok_or(ContractError("skip-certificate-scope"))?;
+        ensure(
+            self.context == context.id()?
+                && self.session == context.session
+                && self.round == context.round
+                && self.proof_key == context.proof_key
+                && self.relation_id == context.relation_id
+                && self.key_epoch == context.key_epoch
+                && self.parent == context.parent.id()?
+                && *successor == expected
+                && self.child == successor.id()?,
+            "skip-certificate-scope",
+        )
+    }
+}
+/// The state a skip moves the head to: the parent with `sequence + 1`, nothing else
+/// changed (rule D, step 1). `unsupported-complete-state` past the sequence bound.
+pub fn skip_successor(parent: &State) -> Result<State> {
+    let mut successor = parent.clone();
+    successor.sequence = successor
+        .sequence
+        .checked_add(1)
+        .ok_or(ContractError("unsupported-complete-state"))?;
+    successor.validate()?;
+    Ok(successor)
+}
+
 /// Publication file format (DEC-9, #234).
 pub const PUBLICATION_VERSION: &str = "fzkml-release-publication-v2";
 /// Public roots of one release, hex encoded: the ids of the round context, the accepted
@@ -578,7 +667,8 @@ const V2_TABLES: &str = "CREATE TABLE IF NOT EXISTS runs (run_id BLOB PRIMARY KE
     CREATE TABLE IF NOT EXISTS rejections (round BLOB NOT NULL, serial BLOB NOT NULL, code TEXT NOT NULL, PRIMARY KEY(round,serial));
     CREATE TABLE IF NOT EXISTS releases (parent BLOB PRIMARY KEY, release_id BLOB NOT NULL UNIQUE, round BLOB NOT NULL UNIQUE, certificate BLOB NOT NULL, shares BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS outbox (release_id BLOB PRIMARY KEY REFERENCES releases(release_id), state TEXT NOT NULL CHECK(state IN ('pending','published')), payload BLOB NOT NULL);
-    CREATE TABLE IF NOT EXISTS rotations (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL, certificate BLOB);";
+    CREATE TABLE IF NOT EXISTS rotations (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL, certificate BLOB);
+    CREATE TABLE IF NOT EXISTS skips (release_id BLOB PRIMARY KEY, round BLOB NOT NULL UNIQUE, parent BLOB NOT NULL UNIQUE, child BLOB NOT NULL UNIQUE, certificate BLOB NOT NULL);";
 
 /// Read operations shared by the writer and the read-only view.
 pub trait LedgerRead {
@@ -765,6 +855,31 @@ pub trait LedgerRead {
     }
     fn release_for(&self, context: Id) -> Result<Option<ReleaseRecord>> {
         Ok(self.releases()?.into_iter().find(|r| r.context == context))
+    }
+    /// Skip certificates in ledger order (OS-07 rule D). Empty for a file written before
+    /// the `skips` table existed and not reopened for writing since.
+    fn skips(&self) -> Result<Vec<SkipCertificate>> {
+        let present: bool = database(self.connection().query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='skips')",
+            [],
+            |r| r.get(0),
+        ))?;
+        if !present {
+            return Ok(Vec::new());
+        }
+        let mut query = database(
+            self.connection()
+                .prepare("SELECT certificate FROM skips ORDER BY rowid"),
+        )?;
+        let rows: Vec<Vec<u8>> = database(
+            query
+                .query_map([], |r| r.get(0))
+                .and_then(|rows| rows.collect()),
+        )?;
+        rows.iter().map(|c| parse(c)).collect()
+    }
+    fn skip_for(&self, context: Id) -> Result<Option<SkipCertificate>> {
+        Ok(self.skips()?.into_iter().find(|s| s.context == context))
     }
     fn outbox(&self) -> Result<Vec<OutboxRecord>> {
         let mut query = database(
@@ -1271,9 +1386,12 @@ impl Ledger {
             Ok(true)
         }
     }
-    /// v2 lineage fields: `parent_release` names the release of this ledger whose child
-    /// is the parent; `supersedes`, when set, names an aborted reservation of this ledger.
+    /// v2 lineage fields. `parent_release` names the release or the skip of this ledger
+    /// whose child is the parent. `supersedes`, when set, names an aborted (or skipped)
+    /// reservation of this ledger. OS-07 rule D (#195): `supersedes` is set exactly when
+    /// the parent is a skip successor, and then equals `parent_release`.
     fn check_lineage(tx: &Connection, context: &Context) -> Result<()> {
+        let mut from_skip = false;
         if let Some(release) = context.parent_release {
             let certificate: Option<Vec<u8>> = database(
                 tx.query_row(
@@ -1283,9 +1401,23 @@ impl Ledger {
                 )
                 .optional(),
             )?;
-            let child = certificate
+            let mut child = certificate
                 .map(|c| parse::<ReleaseCertificate>(&c).map(|c| c.child))
                 .transpose()?;
+            if child.is_none() {
+                let skip: Option<Vec<u8>> = database(
+                    tx.query_row(
+                        "SELECT certificate FROM skips WHERE release_id=?1",
+                        [release.as_slice()],
+                        |r| r.get(0),
+                    )
+                    .optional(),
+                )?;
+                child = skip
+                    .map(|c| parse::<SkipCertificate>(&c).map(|c| c.child))
+                    .transpose()?;
+                from_skip = child.is_some();
+            }
             ensure(
                 child == Some(context.parent.id()?),
                 "parent-release-mismatch",
@@ -1293,7 +1425,7 @@ impl Ledger {
         }
         if let Some(superseded) = context.supersedes {
             let mut query = database(tx.prepare(
-                "SELECT permit FROM rounds WHERE phase='aborted' AND permit IS NOT NULL",
+                "SELECT permit FROM rounds WHERE phase IN ('aborted','skipped') AND permit IS NOT NULL",
             ))?;
             let permits: Vec<Vec<u8>> = database(
                 query
@@ -1306,7 +1438,11 @@ impl Ledger {
             }
             ensure(known, "supersedes-unknown-release")?;
         }
-        Ok(())
+        ensure(
+            context.supersedes.is_some() == from_skip
+                && (context.supersedes.is_none() || context.supersedes == context.parent_release),
+            "supersedes-lineage-mismatch",
+        )
     }
     pub fn begin(&mut self, context: &Context) -> Result<()> {
         let tx = database(Transaction::new_unchecked(
@@ -1966,6 +2102,7 @@ impl Ledger {
             |r| Ok((r.get(0)?, r.get(1)?)),
         ))?;
         ensure(phase != "released", "immutable-release-decision")?;
+        ensure(phase != "skipped", "immutable-abort-decision")?;
         if phase == "aborted" {
             database(tx.execute(
                 "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'aborted')",
@@ -1975,6 +2112,101 @@ impl Ledger {
             Self::abort_in(&tx, id, permit, attempt, reason)?;
         }
         database(tx.commit())
+    }
+    /// OS-07 rule D (#195): end an aborted round that reserved disclosure without a
+    /// release. The authority signs a [`SkipCertificate`] and moves the head from the
+    /// round's parent to [`skip_successor`] (same state, `sequence + 1`) in one
+    /// transaction. The disclosure slot of the old parent, every reservation and abort
+    /// row, and the round's permit are kept; one public `no-release-successor` row is
+    /// added, so the reservation stays counted as a possible exposure. Refused with
+    /// `no-release-successor-state` unless the round is aborted after a reservation
+    /// (so also when released or already skipped), and with `stale-parent` unless the
+    /// head is still the round's parent. The next round names the returned
+    /// `release_id` as both `parent_release` and `supersedes`.
+    pub fn skip(&mut self, context: &Context, attempt: Id) -> Result<SkipCertificate> {
+        let id = context.id()?;
+        let tx = database(Transaction::new_unchecked(
+            &self.connection,
+            TransactionBehavior::Immediate,
+        ))?;
+        self.fence(&tx)?;
+        type Row = (String, Option<Vec<u8>>, Option<Vec<u8>>);
+        let row: Option<Row> = database(
+            tx.query_row(
+                "SELECT phase,root,permit FROM rounds WHERE id=?1",
+                [id.as_slice()],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional(),
+        )?;
+        let (phase, root, permit) = row.ok_or(ContractError("unknown-round"))?;
+        ensure(phase == "aborted", "no-release-successor-state")?;
+        let (Some(root), Some(permit)) = (root, permit) else {
+            return Err(ContractError("no-release-successor-state"));
+        };
+        let permit: Permit = parse(&permit)?;
+        let root = id_from(root)?;
+        ensure(
+            permit.context == id && permit.accepted_root == root,
+            "no-release-successor-state",
+        )?;
+        ensure(head_of(&tx)?.id()? == context.parent.id()?, "stale-parent")?;
+        let successor = skip_successor(&context.parent)?;
+        let child = successor.id()?;
+        record_observation(
+            &tx,
+            id,
+            permit.release_id,
+            "public",
+            SKIP_OBSERVATION,
+            &serde_json::json!({ "successor": hex(&child) }),
+        )?;
+        let mut certificate = SkipCertificate {
+            version: SKIP_CERTIFICATE_VERSION.into(),
+            relation_id: context.relation_id,
+            proof_key: context.proof_key,
+            key_epoch: context.key_epoch,
+            context: id,
+            session: context.session,
+            round: context.round,
+            parent: context.parent.id()?,
+            child,
+            accepted_root: root,
+            release_id: permit.release_id,
+            observation: SKIP_OBSERVATION.into(),
+            observer_ledger_root: event_head_of(&tx)?.1,
+            predecessor: meta(&tx, "last_certificate")?.map(id_from).transpose()?,
+            writer_epoch: self.epoch,
+            authority: self.authority.verifying_key().to_bytes(),
+            signature: vec![],
+        };
+        certificate.signature = sign(&self.authority, certificate.body()?);
+        set_meta(&tx, "last_certificate", &certificate.id()?)?;
+        database(tx.execute(
+            "INSERT INTO skips VALUES (?1,?2,?3,?4,?5)",
+            params![
+                permit.release_id.as_slice(),
+                id.as_slice(),
+                certificate.parent.as_slice(),
+                child.as_slice(),
+                encoded(&certificate)?
+            ],
+        ))?;
+        database(tx.execute(
+            "UPDATE rounds SET phase='skipped' WHERE id=?1",
+            [id.as_slice()],
+        ))?;
+        database(tx.execute(
+            "UPDATE meta SET value=?1 WHERE name='head'",
+            [encoded(&successor)?],
+        ))?;
+        database(tx.execute(
+            "INSERT OR IGNORE INTO attempts VALUES (?1,?2,'skipped')",
+            params![id.as_slice(), attempt.as_slice()],
+        ))?;
+        append_event(&tx, id, "round-skipped", permit.release_id)?;
+        database(tx.commit())?;
+        Ok(certificate)
     }
     /// Store the accountant root for one round after the observer accountants replayed
     /// its first `replayed` rows in ordinal order (OS-06 accountant bridge), and mark
