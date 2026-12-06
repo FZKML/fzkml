@@ -161,6 +161,7 @@ mod tests {
         recipients: Vec<[u8; 32]>,
         context: Context,
         root: Id,
+        proving_key: String,
     }
 
     fn stores(dir: &Path, keys: &[[u8; 32]], parameters: &Parameters) -> Vec<DurableRecipient> {
@@ -199,9 +200,7 @@ mod tests {
         let dir = PathBuf::from(dir);
         let input: WorkerInput =
             serde_json::from_slice(&std::fs::read(dir.join("worker.json")).unwrap()).unwrap();
-        let parameters =
-            Parameters::import_proving(&std::fs::read(dir.join("parameters.bin")).unwrap())
-                .unwrap();
+        let (parameters, _) = Parameters::load(&dir.join(&input.proving_key)).unwrap();
         let stores = stores(&dir, &input.recipients, &parameters);
         let mut ledger = Ledger::open_writer(
             &dir.join("ledger.sqlite"),
@@ -270,13 +269,17 @@ mod tests {
         drop(durable);
         let (root, _) = ledger.freeze(&kit.context).unwrap();
         drop(ledger);
-        std::fs::write(dir.join("parameters.bin"), params.export_proving().unwrap()).unwrap();
+        // The worker process loads the OS-03 (#192) proving-key file.
+        let files = params
+            .write(&dir, Parameters::relation_id().unwrap(), 1)
+            .unwrap();
         let input = WorkerInput {
             saved: kit.saved(),
             authority: kit.authority.to_bytes(),
             recipients: keys.clone(),
             context: kit.context.clone(),
             root,
+            proving_key: files.proving.clone(),
         };
         std::fs::write(dir.join("worker.json"), serde_json::to_vec(&input).unwrap()).unwrap();
         let status = std::process::Command::new(std::env::current_exe().unwrap())

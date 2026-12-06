@@ -2,18 +2,22 @@
 //! run as separate OS processes with separate 0600 key files and talk over the local
 //! transport. Setup (`setup`) is run by the operator (DEC-5 default); the operator
 //! therefore holds the Groth16 setup trapdoor and every key it generates.
+//!
+//! Groth16 keys are OS-03 (#192) key files in `proof-keys/`, written by `setup_epoch`
+//! with a key registry and setup record. Every role resolves its key through the
+//! registry by the manifest's `(proof_key, relation_id, key_epoch)`.
 use crate::api::{self, Hello, MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::client_retry::{Material, RetryCache};
-use crate::keys::{Enrollment, RoleKeyFile, now, read_private, write_private};
+use crate::keys::{Enrollment, RoleKeyFile, now};
 use crate::transport::{Connection, Message, bind, serve};
 use crate::{Result, ensure, hex_id, ops, profile};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
-    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, Ledger, LedgerRead, Parameters, Profile, Recipient,
-    RecipientEncryptionKey, SealedPacket, State, TrustAnchors, Witness, certify_encryption_key,
-    hex, unhex,
+    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, Parameters, Profile,
+    Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors, Verifier, Witness,
+    certify_encryption_key, hex, setup_epoch, unhex,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -58,8 +62,49 @@ impl Setup {
         )?
         .0)
     }
+    /// OS-03 (#192) key directory: key files, `registry.json` and setup records.
+    pub fn proof_keys(&self) -> PathBuf {
+        self.0.join(PROOF_KEYS)
+    }
+    /// Verifying key of the manifest's proof key, resolved by the key registry: unknown
+    /// key `unknown-proof-key`, revoked `revoked-proof-key`, another relation or epoch
+    /// than the manifest's `key-epoch-mismatch`.
+    pub fn verifier(&self) -> Result<Verifier> {
+        let manifest = self.manifest()?;
+        KeyRegistry::load(&self.proof_keys())?.resolve(
+            &self.proof_keys(),
+            manifest.proof_key,
+            manifest.relation_id,
+            manifest.key_epoch,
+        )
+    }
+    /// Proving key of the manifest's proof key: resolved as in `verifier`, then loaded
+    /// from the 0600 proving-key file the registry names, whose header must agree.
     pub fn parameters(&self) -> Result<Parameters> {
-        Parameters::import_proving(&read_private(&self.0.join("parameters.bin"))?)
+        let manifest = self.manifest()?;
+        let dir = self.proof_keys();
+        let registry = KeyRegistry::load(&dir)?;
+        registry.resolve(
+            &dir,
+            manifest.proof_key,
+            manifest.relation_id,
+            manifest.key_epoch,
+        )?;
+        let wanted = hex(&manifest.proof_key);
+        let name = registry
+            .keys
+            .iter()
+            .find(|r| r.key_id == wanted)
+            .and_then(|r| r.proving_key.clone())
+            .ok_or(ContractError("unknown-proof-key"))?;
+        let (parameters, header) = Parameters::load(&dir.join(name))?;
+        ensure(
+            header.key_id == manifest.proof_key
+                && header.relation_id == manifest.relation_id
+                && header.key_epoch == manifest.key_epoch,
+            "key-epoch-mismatch",
+        )?;
+        Ok(parameters)
     }
     pub fn credential(&self, index: usize) -> Result<Credential> {
         from_json(&read_file(
@@ -106,9 +151,13 @@ pub struct SetupReport {
     pub roles: Vec<(String, String)>,
 }
 
-/// Operator setup for one synthetic pilot-a1 run: role keys, recipient HPKE keys
-/// (OS-28 (#216)), Groth16 parameters (stand-in for `fzkml-keys`, OS-03), credentials,
-/// enrollments, signed manifest and the verifier's trust anchors.
+/// Subdirectory of a setup holding the OS-03 (#192) Groth16 key files and registry.
+pub const PROOF_KEYS: &str = "proof-keys";
+/// Key epoch of the Groth16 key a fresh setup generates.
+pub const KEY_EPOCH: u32 = FIRST_V2_KEY_EPOCH;
+
+/// Operator setup for one synthetic pilot-a1 run: role keys, recipient HPKE keys,
+/// Groth16 key files and registry, credentials, enrollments, signed manifest and trust anchors.
 pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> {
     for sub in ["", "keys", "credentials", "enrollments"] {
         std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
@@ -143,20 +192,20 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         file.save(&dir.join("keys").join(format!("{role}-encryption.key")))?;
         *public = secret.public_key();
     }
-    let parameters = Parameters::setup()?;
-    write_private(&dir.join("parameters.bin"), &parameters.export_proving()?)?;
-    std::fs::write(
-        dir.join("verifying-key.bin"),
-        parameters.verifying()?.to_bytes()?,
-    )
-    .map_err(|_| ContractError("setup-write"))?;
+    let record = setup_epoch(
+        &dir.join(PROOF_KEYS),
+        Profile::pinned_digest(),
+        Parameters::relation_id()?,
+        KEY_EPOCH,
+    )?;
+    let proof_key = hex_id(&record.key_id)?;
     let issuer = key("issuer");
     let genesis = State::new(8);
     let context = fzkml_core::aggregation::Context {
         version: CONTEXT_VERSION,
         profile_digest: Profile::pinned_digest(),
         relation_id: Parameters::relation_id()?,
-        key_epoch: FIRST_V2_KEY_EPOCH,
+        key_epoch: KEY_EPOCH,
         session,
         round: 0,
         parent: genesis.clone(),
@@ -170,7 +219,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         recipient_encryption_keys: encryption,
         issuer: issuer.verifying_key().to_bytes(),
         authority: key("authority").verifying_key().to_bytes(),
-        proof_key: parameters.key_id,
+        proof_key,
         dimensions: 1,
         encoding: "dense-rne-offset80-v1".into(),
         max_corrupt_recipients: 1,
@@ -203,8 +252,8 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         profile: profile::PROFILE.into(),
         registry_profile: profile::REGISTRY_PROFILE.into(),
         relation_id: Parameters::relation_id()?,
-        proof_key: parameters.key_id,
-        key_epoch: FIRST_V2_KEY_EPOCH,
+        proof_key,
+        key_epoch: KEY_EPOCH,
         session,
         context,
         operators: vec![key("operator").verifying_key().to_bytes()],
@@ -236,7 +285,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
     Ok(SetupReport {
         run_id: hex(&manifest.run_id()?),
         session: hex(&session),
-        proof_key: hex(&parameters.key_id),
+        proof_key: record.key_id.clone(),
         roles: roles
             .iter()
             .zip(&keys)
@@ -269,16 +318,15 @@ pub fn next_round_setup(
             .map(|_| ())
             .map_err(|_| ContractError("setup-write"))
     };
-    let keys = std::fs::read_dir(from.0.join("keys")).map_err(|_| ContractError("setup-read"))?;
-    for entry in keys.flatten() {
-        copy(&Path::new("keys").join(entry.file_name()))?;
+    std::fs::create_dir_all(dir.join(PROOF_KEYS)).map_err(|_| ContractError("setup-write"))?;
+    for sub in ["keys", PROOF_KEYS] {
+        let entries =
+            std::fs::read_dir(from.0.join(sub)).map_err(|_| ContractError("setup-read"))?;
+        for entry in entries.flatten() {
+            copy(&Path::new(sub).join(entry.file_name()))?;
+        }
     }
-    for name in [
-        "parameters.bin",
-        "verifying-key.bin",
-        "genesis.json",
-        "anchors.json",
-    ] {
+    for name in ["genesis.json", "anchors.json"] {
         copy(Path::new(name))?;
     }
     for i in 1..=3 {
@@ -832,6 +880,10 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         Some(path) => from_json(&read_file(path)?)?,
         None => o.setup.enrollment(o.index)?,
     };
+    // Resolve the proof key through the registry on every start, including a resume
+    // from cached material: a key revoked or re-epoched after preparation must stop
+    // the retry before any cached frame is delivered.
+    let parameters = o.setup.parameters()?;
     let retry = RetryCache::open(
         &o.sockets,
         &manifest,
@@ -841,7 +893,6 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         o.canary_input,
     )?;
     let material = retry.material(|| {
-        let parameters = o.setup.parameters()?;
         let client = Client::new(key.clone(), credential.clone())?;
         let (x, y) = client_input(&manifest, o.index, o.canary_input)?;
         let start = std::time::Instant::now();

@@ -240,6 +240,52 @@ fn client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache() {
     );
 }
 
+/// A client resuming from cached material still resolves its proof key through the
+/// registry: a key revoked after preparation stops the retry before any frame is sent.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn client_retry_rechecks_proof_key_registry() {
+    use fzkml_core::aggregation::KeyRegistry;
+
+    let (_root, mut c) = cluster("client-retry-revoked");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let material = c.sockets.join("client-retry/client-1/material.json");
+    c.spawn("client-1#c0", &["--index", "1"], &[("FZKML_FAULT", "C0")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c0", LIMIT).unwrap().0, Some(86));
+    let prepared = std::fs::read(&material).unwrap();
+
+    let manifest = c.setup.manifest().unwrap();
+    let dir = c.setup.proof_keys();
+    let original = KeyRegistry::load(&dir).unwrap();
+    let mut revoked = original.clone();
+    revoked.revoke(manifest.proof_key).unwrap();
+    revoked.save(&dir).unwrap();
+    c.client("client-1#revoked", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#revoked", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(client_code(&output).as_deref(), Some("revoked-proof-key"));
+    assert!(std::fs::read(&material).unwrap() == prepared);
+    for recipient in 1..=3 {
+        assert!(!log(&c, &format!("recipient-{recipient}")).contains(r#""event":"packet""#));
+    }
+    let round = manifest.context.id().unwrap();
+    assert!(
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .accepted_contributions(round)
+            .unwrap()
+            .is_empty()
+    );
+
+    // Restoring the registry lets the same cached material complete.
+    original.save(&dir).unwrap();
+    c.client("client-1#restored", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#restored", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    assert!(std::fs::read(&material).unwrap() == prepared);
+}
+
 #[test]
 fn eight_role_processes_distinct_pids_complete_handshake() {
     let (_root, mut c) = cluster("eight");
@@ -504,11 +550,9 @@ fn client_credential_key_equal_to_role_key_refused_at_credential_time() {
     fzkml_run::roles::setup(&root.0, 3600, now() - 60).unwrap();
     let setup = fzkml_run::roles::Setup(root.0.clone());
     let manifest = setup.manifest().unwrap();
-    let mut context = manifest.context.clone();
     let recipient_key = setup.key("recipient-1").unwrap().verifying_key().to_bytes();
-    context.clients[0] = recipient_key;
     assert_eq!(
-        fzkml_run::profile::check_client_key(&context, recipient_key)
+        fzkml_run::profile::check_client_key(&manifest.context, recipient_key)
             .unwrap_err()
             .0,
         "role-key-reuse"
@@ -1187,4 +1231,71 @@ fn canary_input_flags_refused_without_fault_injection_build() {
         assert_eq!(code, Some(2), "{args:?}: {out}");
     }
     assert!(!root.0.exists());
+}
+
+/// OS-03 (#192): setup writes Groth16 key files, a key registry and a setup record, and
+/// every role resolves its key by the manifest's (proof_key, relation_id, key_epoch).
+/// Registry edits that unbind the key are refused at role start with the registry codes.
+#[test]
+fn proof_key_resolved_through_key_registry() {
+    use fzkml_core::aggregation::KeyRegistry;
+    let root = Root::new("keyreg");
+    fzkml_run::roles::setup(&root.0, 3600, now() - 60).unwrap();
+    let setup = fzkml_run::roles::Setup(root.0.clone());
+    let manifest = setup.manifest().unwrap();
+    assert_eq!(setup.parameters().unwrap().key_id, manifest.proof_key);
+    let verifier = setup.verifier().unwrap();
+    assert_eq!(verifier.key_id(), manifest.proof_key);
+    assert_eq!(verifier.header.relation_id, manifest.relation_id.to_vec());
+    assert_eq!(verifier.header.key_epoch, manifest.key_epoch);
+    for former in ["parameters.bin", "verifying-key.bin"] {
+        assert!(!root.0.join(former).exists(), "{former}");
+    }
+    let dir = setup.proof_keys();
+    let original = KeyRegistry::load(&dir).unwrap();
+    let codes = |setup: &fzkml_run::roles::Setup| {
+        (
+            setup.parameters().err().map(|e| e.0),
+            setup.verifier().err().map(|e| e.0),
+        )
+    };
+    let mut other_epoch = original.clone();
+    other_epoch.keys[0].key_epoch += 1;
+    let mut revoked = original.clone();
+    revoked.revoke(manifest.proof_key).unwrap();
+    for (registry, code) in [
+        (other_epoch, "key-epoch-mismatch"),
+        (revoked, "revoked-proof-key"),
+        (KeyRegistry::empty(), "unknown-proof-key"),
+    ] {
+        registry.save(&dir).unwrap();
+        assert_eq!(codes(&setup), (Some(code), Some(code)));
+        // The role process refuses to start with the same code.
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+            .args(["client", "--index", "1", "--sockets"])
+            .arg(root.0.join("no-sockets"))
+            .arg("--setup")
+            .arg(&root.0)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(3));
+        assert_eq!(
+            client_code(&String::from_utf8_lossy(&out.stdout)).as_deref(),
+            Some(code)
+        );
+    }
+    original.save(&dir).unwrap();
+    assert_eq!(codes(&setup), (None, None));
+    // The proving key stays private: a group-readable copy is refused.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let record = &original.keys[0];
+        let proving = dir.join(record.proving_key.as_ref().unwrap());
+        std::fs::set_permissions(&proving, std::fs::Permissions::from_mode(0o640)).unwrap();
+        assert_eq!(
+            setup.parameters().err().map(|e| e.0),
+            Some("key-file-permissions")
+        );
+    }
 }

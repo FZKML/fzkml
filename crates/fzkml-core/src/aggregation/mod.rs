@@ -31,7 +31,7 @@ mod roles;
 #[cfg(test)]
 mod tests;
 mod wire;
-pub use crypto::{Parameters, VerifyingParameters, Witness, local_update};
+pub use crypto::{Parameters, Witness, local_update};
 pub use durable::{
     CERTIFICATE_VERSION, Event, LEDGER_SCHEMA, Ledger, LedgerRead, LedgerView, OBSERVATION_CLASSES,
     OBSERVERS, Observation, OutboxRecord, PUBLIC_ABORT_REASONS, PUBLICATION_VERSION, Publication,
@@ -457,5 +457,240 @@ impl Contribution {
                 "full-state",
             ),
         )
+    }
+}
+
+pub mod binding_v3 {
+    //! Candidate #193 preflight. Inputs must come from the authenticated admission
+    //! layer. These types are independent of the active v2 Context and State.
+
+    use super::{Id, Result, ensure};
+    use sha2::{Digest, Sha256};
+
+    pub const ROSTER_BYTES: usize = 275;
+    const ROSTER_DOMAIN: &[u8] = b"FZKML/roster-snapshot-root/v1\0";
+    const DAG_DOMAIN: &[u8] = b"FZK-S02-DATA-01\0dag\0";
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct FixedDataBinding {
+        pub schema: Id,
+        pub preprocessing: Id,
+        pub policy: Id,
+    }
+
+    impl FixedDataBinding {
+        /// Hash bytes already validated by the authoritative admission policy.
+        /// The admitted schema is hashed exactly. The DAG is S02's canonical JSON.
+        pub fn from_admitted(
+            approved_schema: &[u8],
+            canonical_admitted_dag: &[u8],
+            policy: Id,
+        ) -> Self {
+            let mut dag = Sha256::new();
+            dag.update(DAG_DOMAIN);
+            dag.update(canonical_admitted_dag);
+            Self {
+                schema: Sha256::digest(approved_schema).into(),
+                preprocessing: dag.finalize().into(),
+                policy,
+            }
+        }
+
+        /// Any fixed binding change requires a separately admitted genesis.
+        pub fn verify_genesis(&self, trusted_genesis: &Self) -> Result<()> {
+            ensure(self == trusted_genesis, "data-binding-mismatch")
+        }
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct RoundScope {
+        pub issuer: Id,
+        pub session: Id,
+        pub round: u32,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct RosterMember {
+        pub serial: Id,
+        pub weight: u32,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct SnapshotDeclaration {
+        pub scope: RoundScope,
+        pub slot: u8,
+        pub member: RosterMember,
+        pub commitment: Id,
+    }
+
+    /// Check already-authenticated declarations against the trusted frozen roster.
+    /// A known unsalted identity can be refused. This operation cannot establish
+    /// the provenance or randomness of an arbitrary 32-byte commitment.
+    pub fn admitted_roster_bytes(
+        scope: RoundScope,
+        roster: &[RosterMember; 3],
+        declarations: &[SnapshotDeclaration],
+        known_unsalted: &[Id],
+    ) -> Result<[u8; ROSTER_BYTES]> {
+        ensure(
+            declarations.len() == roster.len()
+                && roster[0].serial != roster[1].serial
+                && roster[0].serial != roster[2].serial
+                && roster[1].serial != roster[2].serial
+                && roster.iter().all(|member| (1..=4).contains(&member.weight)),
+            "data-binding-roster-encoding",
+        )?;
+        let mut encoded = [0; ROSTER_BYTES];
+        encoded[..32].copy_from_slice(&scope.issuer);
+        encoded[32..64].copy_from_slice(&scope.session);
+        encoded[64..68].copy_from_slice(&scope.round.to_le_bytes());
+        for (index, (member, declaration)) in roster.iter().zip(declarations).enumerate() {
+            let slot = (index + 1) as u8;
+            ensure(declaration.scope == scope, "data-binding-mismatch")?;
+            ensure(
+                declaration.slot == slot && declaration.member == *member,
+                "data-binding-roster-encoding",
+            )?;
+            ensure(
+                !known_unsalted.contains(&declaration.commitment),
+                "unsalted-partition-digest",
+            )?;
+            let offset = 68 + index * 69;
+            encoded[offset] = slot;
+            encoded[offset + 1..offset + 33].copy_from_slice(&member.serial);
+            encoded[offset + 33..offset + 37].copy_from_slice(&member.weight.to_le_bytes());
+            encoded[offset + 37..offset + 69].copy_from_slice(&declaration.commitment);
+        }
+        Ok(encoded)
+    }
+
+    pub fn roster_snapshot_root(bytes: &[u8; ROSTER_BYTES]) -> Id {
+        let mut hash = Sha256::new();
+        hash.update(ROSTER_DOMAIN);
+        hash.update(bytes);
+        hash.finalize().into()
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use crate::ContractError;
+        use crate::aggregation::{hex, unhex};
+
+        fn id(value: &str) -> Id {
+            unhex(value).unwrap().try_into().unwrap()
+        }
+
+        // Public, synthetic S02 vector at 1f05a0812da317ec74ec2f80a9d24059a62512bb.
+        fn vector() -> (RoundScope, [RosterMember; 3], [SnapshotDeclaration; 3]) {
+            let scope = RoundScope {
+                issuer: [4; 32],
+                session: [5; 32],
+                round: 7,
+            };
+            let roster = std::array::from_fn(|i| RosterMember {
+                serial: [(i + 1) as u8; 32],
+                weight: [1, 2, 1][i],
+            });
+            let commitments = [
+                "696cd5519fecc6bf9b4d445e6fc45f1a4776e8c8c2d215668ba8f71ad540f0b4",
+                "b54e3ee4c8653eaa5f141684954c200233c03eccfa309342801c11c0b82198f0",
+                "975e01929321346553a361351bdd1a53206b7f254c18fa31e63c19d06c7e7521",
+            ];
+            let declarations = std::array::from_fn(|i| SnapshotDeclaration {
+                scope,
+                slot: (i + 1) as u8,
+                member: roster[i],
+                commitment: id(commitments[i]),
+            });
+            (scope, roster, declarations)
+        }
+
+        #[test]
+        fn roster_matches_independent_s02_vector() {
+            let (scope, roster, declarations) = vector();
+            let bytes = admitted_roster_bytes(scope, &roster, &declarations, &[]).unwrap();
+            assert_eq!(bytes.len(), 275);
+            assert_eq!(&bytes[64..68], &7_u32.to_le_bytes());
+            assert_eq!(
+                hex(&roster_snapshot_root(&bytes)),
+                "c0eeb6628e2a2dc85f09ae49e25273b8c59afdd10f61e1cbb816b47ac31fffb4"
+            );
+        }
+
+        #[test]
+        fn incorrect_scope_roster_and_known_unsalted_inputs_fail() {
+            let (scope, roster, declarations) = vector();
+            let mut changed = declarations;
+            changed[1].scope.round += 1;
+            assert_eq!(
+                admitted_roster_bytes(scope, &roster, &changed, &[]),
+                Err(ContractError("data-binding-mismatch"))
+            );
+            changed[1].scope = scope;
+            changed[1].scope.session = [8; 32];
+            assert_eq!(
+                admitted_roster_bytes(scope, &roster, &changed, &[]),
+                Err(ContractError("data-binding-mismatch"))
+            );
+            let mut wrong_weight = declarations;
+            wrong_weight[1].member.weight = 1;
+            let mut wrong_serial = declarations;
+            wrong_serial[1].member.serial = [9; 32];
+            let mut reordered = declarations;
+            reordered.swap(0, 1);
+            for proposed in [
+                &declarations[..2],
+                &wrong_weight[..],
+                &wrong_serial[..],
+                &reordered[..],
+            ] {
+                assert_eq!(
+                    admitted_roster_bytes(scope, &roster, proposed, &[]),
+                    Err(ContractError("data-binding-roster-encoding"))
+                );
+            }
+            let duplicate = [roster[0], roster[0], roster[2]];
+            assert_eq!(
+                admitted_roster_bytes(scope, &duplicate, &declarations, &[]),
+                Err(ContractError("data-binding-roster-encoding"))
+            );
+            assert_eq!(
+                admitted_roster_bytes(scope, &roster, &declarations, &[declarations[0].commitment]),
+                Err(ContractError("unsalted-partition-digest"))
+            );
+        }
+
+        #[test]
+        fn exact_schema_dag_and_policy_are_fixed_at_genesis() {
+            let schema = br#"{"fields":["id","entity","org","time","value","label","unit","split"],"integers":"time[0,1000]; value,label[-32,32]","raw_unit":"cm","version":"raw-row-1"}"#;
+            let dag = concat!(
+                r#"[{"id":"2ad582c247b19ba6f215932224457ca5705daac4bc1449880a639e2749a933a3","op":"validate","parameters":{"schema":{"fields":["id","entity","org","time","value","label","unit","split"],"integers":"time[0,1000]; value,label[-32,32]","raw_unit":"cm","version":"raw-row-1"}},"parent":"raw-partitions","version":"raw-row-1"},"#,
+                r#"{"id":"47b3956db87a31c6fc1a5dccada047e0fc6cc7b09883af9bb587aac715677c7d","op":"units","parameters":{"factor":10,"from":"cm","to":"mm"},"parent":"2ad582c247b19ba6f215932224457ca5705daac4bc1449880a639e2749a933a3","version":"exact-cm-mm-v1"},"#,
+                r#"{"id":"390b8204ebbc77e61e7b2c25a0bec5f220c57f3f87ee9741950c484e56088461","op":"split","parameters":{"cutoff":10,"holdout":["synthetic:p3"]},"parent":"47b3956db87a31c6fc1a5dccada047e0fc6cc7b09883af9bb587aac715677c7d","version":"entity-time-1"}]"#,
+            );
+            let policy = id("89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7");
+            let genesis = FixedDataBinding::from_admitted(schema, dag.as_bytes(), policy);
+            assert_eq!(
+                hex(&genesis.schema),
+                "68dd30c07285e134363fd87d071cfe6901af5644e26d2855ef2dd598f0fc32d0"
+            );
+            assert_eq!(
+                hex(&genesis.preprocessing),
+                "390e814e6253c70becd0fc3c8f807f659acb77ba27dfc4fd246d9fdb87166e33"
+            );
+            genesis.verify_genesis(&genesis).unwrap();
+            let padded_schema = [&schema[..], b" "].concat();
+            for changed in [
+                FixedDataBinding::from_admitted(&padded_schema, dag.as_bytes(), policy),
+                FixedDataBinding::from_admitted(schema, b"[]", policy),
+                FixedDataBinding::from_admitted(schema, dag.as_bytes(), [0; 32]),
+            ] {
+                assert_eq!(
+                    changed.verify_genesis(&genesis),
+                    Err(ContractError("data-binding-mismatch"))
+                );
+            }
+        }
     }
 }

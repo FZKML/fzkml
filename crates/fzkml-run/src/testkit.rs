@@ -6,7 +6,7 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{
     AggregateShare, CONTEXT_VERSION, Client, Context, Credential, FIRST_V2_KEY_EPOCH, Id, Ledger,
     LedgerRead, Parameters, Permit, Profile, Recipient, RecipientEncryptionKey, Released, State,
-    TrustAnchors, VerifyingParameters, Witness, certify_encryption_key,
+    TrustAnchors, Verifier, Witness, certify_encryption_key,
 };
 use rand::{RngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
@@ -201,8 +201,15 @@ impl Kit {
             genesis: self.genesis.clone(),
         }
     }
-    pub fn verifying(&self) -> VerifyingParameters {
-        self.parameters.verifying().unwrap()
+    /// The OS-03 (#192) verifying key of the kit's parameters, as a receipt carries it.
+    pub fn verifying(&self) -> Verifier {
+        Verifier::from_bytes(
+            &self
+                .parameters
+                .verifying_key_file(self.context.relation_id, self.context.key_epoch)
+                .unwrap(),
+        )
+        .unwrap()
     }
     pub fn anchors(&self, authority: [u8; 32]) -> TrustAnchors {
         TrustAnchors {

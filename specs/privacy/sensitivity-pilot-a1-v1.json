@@ -1,0 +1,183 @@
+{
+  "version": "sensitivity-pilot-a1-v1",
+  "issue": "FZK-R026 (#54)",
+  "evidence_class": "mathematical_derivation; reference calculation cross-checked against the Rust functions over their full domains; not reviewed",
+  "released_function": {
+    "relation": "fzkml-protected-aggregation-v1 (main) and Context/State v2 (PR #244); the numeric relation is the same",
+    "local_update": "crates/fzkml-core/src/aggregation/crypto.rs:78-88: w - RNE(RNE((RNE(w*x,16) - y)*x, 16), 4)",
+    "aggregate": "crates/fzkml-core/src/aggregation/durable.rs:1558-1579 decode_sum: S = sum c_i u_i, D = sum c_i, model = RNE(S, D)",
+    "rounding": "ties-to-even (crates/fzkml-core/src/lib.rs:104-110 round_even)",
+    "local_update_table_sha256": "98bbcf9b7b733e0e4314fe144a8bd50ee42c41a9b5f1dbdc4be8b2299abf8fcf",
+    "round_even_table_sha256": "cb7dcdf2880e60d323203ec7122988bc02d38b727d5787f39888aaa5ac8c2f6c",
+    "clients": 3,
+    "weight_range": [
+      1,
+      4
+    ],
+    "denominator": "public, sum of the context weights",
+    "record_range": [
+      -32,
+      32
+    ],
+    "parent_range": [
+      -32,
+      32
+    ],
+    "update_output_check": [
+      -80,
+      80
+    ],
+    "records_per_client": 1,
+    "max_contributions_per_entity": 1,
+    "dimensions": 1,
+    "local_steps": 1,
+    "optimizer": "sgd-rne-v1",
+    "momentum": null,
+    "error_feedback": null,
+    "encoding": "dense-rne-offset80-v1",
+    "join": "none",
+    "compression": "none",
+    "estimator": "weighted sum, no clipping beyond the proved ranges",
+    "hidden_state": "none",
+    "v2_parent_range_abort": "released-model-outside-parent-range when RNE(S, D) is outside [-32, 32] (PR #244 only)"
+  },
+  "outputs": [
+    {
+      "name": "weighted_sum",
+      "observers": "coordinator view (authority, coordinator; receipt holder); never published (DEC-9)"
+    },
+    {
+      "name": "model",
+      "observers": "public"
+    },
+    {
+      "name": "release status (released or aborted)",
+      "observers": "public; data-dependent under v2"
+    }
+  ],
+  "assumptions": [
+    "three clients on a fixed public roster, public weights c_i in [1, 4]; D = sum c_i is public",
+    "one contribution per issuer-attested entity per round (max_contributions_per_entity = 1)",
+    "each client contributes one record (x, y), x and y in [-32, 32]; record = client = credential",
+    "the parent w is public and in [-32, 32] (local-input-range; State v2 parent range)",
+    "the Groth16 relation is sound, so an accepted update equals local_update(w, x, y)",
+    "the round releases only with all three contributions; a missing client aborts before freeze"
+  ],
+  "adjacency": {
+    "supported": "replace-one-client-record",
+    "unit": "one client's single record (x, y); with one record and one credential per client, record, client and credential coincide. Person-level adjacency is not supported (no one-person claim).",
+    "add_remove": "not a neighbour relation of this function: the roster and D are public context, and a round with a missing client aborts before freeze. The private-denominator counterexample (python/fzkml_math/sensitivity.py, tests/test_s02_sensitivity.py) shows why D must stay public."
+  },
+  "results": {
+    "update_range_all_parents": [
+      -34,
+      34
+    ],
+    "max_update_width": 50,
+    "max_weighted_sum_sensitivity": {
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "weighted_sum": 200
+    },
+    "max_model_sensitivity": {
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "model": 34
+    },
+    "max_model_sensitivity_v2_both_released": {
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "model": 34
+    },
+    "declared_cap_weighted_sum_bound": 640,
+    "cases_below_lattice_bound": 16,
+    "v2_abort_split_cases": 256,
+    "v2_abort_split_parents": [
+      -32,
+      -31,
+      31,
+      32
+    ],
+    "v2_abort_split_example": {
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "client": 0,
+      "rest": -68,
+      "models": [
+        -34,
+        -17
+      ]
+    }
+  },
+  "demo_round": {
+    "parent": 8,
+    "weights": [
+      1,
+      2,
+      1
+    ],
+    "records": [
+      [
+        16,
+        16
+      ],
+      [
+        -8,
+        -16
+      ],
+      [
+        24,
+        8
+      ]
+    ],
+    "updates": [
+      10,
+      10,
+      6
+    ],
+    "weighted_sum": 36,
+    "denominator": 4,
+    "model": 9,
+    "status": "released",
+    "sensitivity": {
+      "parent": 8,
+      "weights": [
+        1,
+        2,
+        1
+      ],
+      "update_range": [
+        -16,
+        16
+      ],
+      "weighted_sum": 64,
+      "model": 16,
+      "model_lattice_bound": 16,
+      "declared_cap_bound": 80
+    }
+  },
+  "extension_rule": "Any change to a released_function entry (a join, compression, robust estimator, hidden optimizer state, more local steps or dimensions, other ranges, weights, client count, encoding or rounding) needs its own sensitivity record; pilot_sensitivity.require_compatible refuses the old one.",
+  "limitations": [
+    "No DP mechanism: these are sensitivities of a clean release, not privacy guarantees.",
+    "Exactness relies on proof soundness; a forged update outside local_update would have the declared-range bound only.",
+    "Model sensitivity over all parents nearly spans the parent range, so the model alone reveals much of one client's update at extreme parents.",
+    "Under v2 the abort after reconstruction is a data-dependent public event; numeric sensitivity does not describe it.",
+    "Independent mathematical review is pending (#54 EXTERNAL_REVIEW)."
+  ]
+}
