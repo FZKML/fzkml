@@ -102,19 +102,29 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output
 PYTHONPATH=.:src uv run --locked python -m unittest tests.test_data_policy -v
 ```
 
-## Open items
+## Exercise on a real synthetic run
 
-* DEC-9: policy text, retention periods, data-rights owner (maintainer).
-* `deleted_run_still_verifies_receipt` needs `fzkml-verify receipt` (OS-13 #201). Until
-  then the exercise only checks that every retained artifact is byte-identical after
-  deletion, which is necessary but not sufficient for receipt re-verification.
-* The synthetic ledger mirrors the `durable.rs` tables with synthetic rows; the exercise
-  is not run against a ledger written by the Rust demo.
-* Recipient payloads are in memory unless the durable recipient store (OS-14, #202) is
-  enabled; the synthetic exercise uses files, not that store.
-* Published exports and their tombstones are OS-24 (#212).
+On runtime PR #263 at `2da0d65f14b8fad31ce12dbd0824dc15bdadf53f`, build and
+run the release demo in a private disposable directory. From the policy checkout:
 
-## Limitations
+```sh
+PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py \
+  --run "$OUT" --runtime "$RUNTIME/target/release/fzkml-run" \
+  --verifier "$RUNTIME/target/release/fzkml-verify" --output "$PRIVATE_REPORT"
+```
 
-Deletion does not reach copies held by other parties, nor already-released aggregates
-and models. Digests bind representations, not truth, consent, completeness or rights.
+The exercise opens the original for copying only. The runtime command removed
+three packets per copied recipient database and wrote three persistent
+`forgotten` tombstones. A fresh command process returned zero removals for each.
+The release receipt still verified, and the retained ledger rows, publication,
+trust anchors and receipt checked by the exercise stayed byte-identical.
+The pinned runtime's
+`recipient_forget_after_release_purges_store_and_refuses_later_requests`
+test exercised a live nonterminal refusal, in-use refusal and a fresh-process
+recovery after fault F1 between deletion and purge.
+
+The scan matched 18 distinct 32-byte ciphertext slices before deletion and
+zero afterward in the copied recipient SQLite databases and sidecars. It
+does not cover backups, other recipients' copies, operating-system caches or
+physical storage. Tombstone retention and data-rights ownership remain policy
+decisions. The consent-policy version and digest are unchanged.
