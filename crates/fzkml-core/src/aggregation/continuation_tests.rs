@@ -332,7 +332,10 @@ fn round_after_skip_reserves_successor_slot_and_chains() {
         s
     };
     type Change = fn(&mut SkipCertificate);
-    let cases: [(Change, &str); 6] = [
+    let cases: [(Change, &str); 9] = [
+        (|s| s.key_epoch += 1, "skip-certificate-scope"),
+        (|s| s.proof_key = [5; 32], "skip-certificate-scope"),
+        (|s| s.relation_id = [5; 32], "skip-certificate-scope"),
         (|s| s.predecessor = None, "receipt-chain-predecessor"),
         (|s| s.child = [5; 32], "receipt-chain-parent"),
         (|s| s.parent = [5; 32], "receipt-chain-parent"),
@@ -373,6 +376,92 @@ fn round_after_skip_reserves_successor_slot_and_chains() {
     let mut value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
     value["weighted_sum"] = 36.into();
     assert!(serde_json::from_value::<SkipCertificate>(value).is_err());
+}
+
+/// Authority rotations around the aborted round: release under K1, rotate to K2,
+/// reserve, abort and skip (signed by K2), rotate to K3, release. The skip key is in
+/// receipt 2's verified hand-over chain between the two release keys, so the chain
+/// verifies; a key outside that span is refused.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn skip_signed_by_rotated_authority_between_releases_chains() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let verifier = Verifier::from_bytes(
+        &f.parameters
+            .verifying_key_file(f.context.relation_id, f.context.key_epoch)
+            .unwrap(),
+    )
+    .unwrap();
+    let anchors = TrustAnchors {
+        version: "fzkml-anchors-v1".into(),
+        authority: f.context.authority,
+        issuer: f.context.issuer,
+        proof_key: f.context.proof_key,
+        relation_id: f.context.relation_id,
+        profile: "unregistered".into(),
+        key_epoch: f.context.key_epoch,
+        retired_issuers: Vec::new(),
+    };
+    let genesis = f.context.clone();
+    let r0 = reserve(&mut f, &mut ledger, &genesis, 1);
+    let released0 = ledger
+        .finish(&genesis, &r0.permit, &r0.shares[..2], [1; 32])
+        .unwrap();
+    let receipt0 = export_receipt(&ledger, genesis.id().unwrap(), &verifier).unwrap();
+
+    let k2 = SigningKey::generate(&mut OsRng);
+    ledger.rotate_authority(&k2).unwrap();
+    let mut skipped = genesis.clone();
+    skipped.authority = k2.verifying_key().to_bytes();
+    skipped.parent = released0.child.clone();
+    skipped.round = skipped.parent.sequence;
+    skipped.session = [71; 32];
+    skipped.parent_release = Some(released0.release_id);
+    reserve(&mut f, &mut ledger, &skipped, 2);
+    ledger.abort(&skipped, [2; 32], "operator-cancel").unwrap();
+    let skip = ledger.skip(&skipped, [2; 32]).unwrap();
+    assert_eq!(skip.authority, k2.verifying_key().to_bytes());
+
+    let k3 = SigningKey::generate(&mut OsRng);
+    ledger.rotate_authority(&k3).unwrap();
+    let mut next = after_skip(&skipped, &skip, 72);
+    next.authority = k3.verifying_key().to_bytes();
+    let r2 = reserve(&mut f, &mut ledger, &next, 3);
+    let released2 = ledger
+        .finish(&next, &r2.permit, &r2.shares[..2], [3; 32])
+        .unwrap();
+    let receipt2 = export_receipt(&ledger, next.id().unwrap(), &verifier).unwrap();
+    assert_eq!(receipt2.authority_chain.len(), 2);
+    assert_eq!(
+        verify_chain_across_skip(&receipt0, &skip, &receipt2, &anchors).unwrap(),
+        [released0.release_id, released2.release_id]
+    );
+    // Without the K2 -> K3 hand-over, receipt 2's key is not after the skip key.
+    let mut truncated = receipt2.clone();
+    truncated.authority_chain.truncate(1);
+    assert_eq!(
+        code(verify_chain_across_skip(
+            &receipt0, &skip, &truncated, &anchors
+        )),
+        "skip-certificate-scope"
+    );
+    // A skip re-signed by a key outside the chain is refused.
+    let mut foreign = skip.clone();
+    let stranger = SigningKey::generate(&mut OsRng);
+    foreign.authority = stranger.verifying_key().to_bytes();
+    foreign.signature = vec![];
+    foreign.signature = roles::sign(&stranger, foreign.id().unwrap());
+    assert_eq!(
+        code(verify_chain_across_skip(
+            &receipt0, &foreign, &receipt2, &anchors
+        )),
+        "skip-certificate-scope"
+    );
 }
 
 /// A restart between abort and skip, and after the skip, loses nothing: the skip
