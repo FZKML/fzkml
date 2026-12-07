@@ -39,16 +39,16 @@
     },
     {
       "name": "jsonschema-specifications",
-      "version": "2024.10.1",
-      "source": "https://files.pythonhosted.org/packages/10/db/58f950c996c793472e336ff3655b13fbcf1e3b359dcf52dcf3ed3b52c352/jsonschema_specifications-2024.10.1.tar.gz",
-      "sha256": "0f38b83639958ce1152d02a7f062902c41c8fd20d558b0c34344292d417ae272",
+      "version": "2025.9.1",
+      "source": "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz",
+      "sha256": "b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d",
       "license": "MIT",
       "scope": "development-only; not distributed",
       "notices": "Copyright (c) 2022 Julian Berman",
-      "metadata_source": "https://pypi.org/pypi/jsonschema-specifications/2024.10.1/json",
+      "metadata_source": "https://pypi.org/pypi/jsonschema-specifications/2025.9.1/json",
       "artifact_hashes": [
-        "0f38b83639958ce1152d02a7f062902c41c8fd20d558b0c34344292d417ae272",
-        "a09a0680616357d9a0ecf05c12ad234479f549239d0f5b55f3deea67475da9bf"
+        "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+        "b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d"
       ],
       "license_files": [
         "compliance/third-party/jsonschema-specifications-LICENSE"
