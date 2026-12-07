@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/dp-gate-result-1.0.0.json",
+  "title": "Pilot-a1 DP parameter gate fixture result (CI-19, #114)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract", "fixtures_sha256", "source", "references", "fixtures", "failures", "outcome", "pilot_gate", "limitations"],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "outcome": {"enum": ["accepted-unprotected", "accepted-synthetic", "rejected"]},
+    "codes": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "properties": {
+    "schema_version": {"const": "dp-gate-result-1.0.0"},
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "sha256"],
+      "properties": {"version": {"const": "dp-gate-pilot-a1-v1"}, "sha256": {"$ref": "#/$defs/sha"}}
+    },
+    "fixtures_sha256": {"$ref": "#/$defs/sha"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "dirty"],
+      "properties": {"commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "dirty": {"type": "boolean"}}
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_sha256", "released_function_sha256", "mechanism_theorem_sha256", "accounting_record_sha256", "local_update_table_sha256"],
+      "properties": {
+        "profile_sha256": {"$ref": "#/$defs/sha"},
+        "released_function_sha256": {"$ref": "#/$defs/sha"},
+        "mechanism_theorem_sha256": {"$ref": "#/$defs/sha"},
+        "accounting_record_sha256": {"$ref": "#/$defs/sha"},
+        "local_update_table_sha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "expected_outcome", "outcome", "expected_codes", "codes", "checks", "matched"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["positive", "negative"]},
+          "expected_outcome": {"$ref": "#/$defs/outcome"},
+          "outcome": {"$ref": "#/$defs/outcome"},
+          "expected_codes": {"$ref": "#/$defs/codes"},
+          "codes": {"$ref": "#/$defs/codes"},
+          "checks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "codes"],
+              "properties": {"status": {"enum": ["passed", "failed", "not-applicable"]}, "codes": {"$ref": "#/$defs/codes"}}
+            }
+          },
+          "matched": {"type": "boolean"}
+        }
+      }
+    },
+    "failures": {"type": "array", "items": {"type": "string"}},
+    "outcome": {"enum": ["passed", "failed"]},
+    "pilot_gate": {"const": "accepted-unprotected"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
