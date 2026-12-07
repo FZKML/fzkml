@@ -136,6 +136,7 @@ mod tests {
         let mut second = kit.manifest.clone();
         second.session = [55; 32];
         second.context.session = [55; 32];
+        kit.recertify(&mut second);
         second.sign(&kit.authority).unwrap();
         let hello2 = Hello::new(&second, "operator", "start", &kit.operator).unwrap();
         let (run2, _) = crate::api::start(&mut ledger, &second, &hello2).unwrap();

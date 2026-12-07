@@ -20,8 +20,8 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | --- | --- |
 | [SECURITY.md](../SECURITY.md), "Private reporting" and "Handling and disclosure" | Route for a suspected **vulnerability in this repository's code**. Unchanged by this document. |
 | [RUNBOOK-PILOT-A1.md](RUNBOOK-PILOT-A1.md) | Operator actions. Each severity class below names the runbook section to follow. |
-| `specs/rejection-codes-v1.json`, `specs/run/rejection-codes-request-v1.json` | Codes cited below. |
-| `specs/privacy/release-identity-v1.md`, "Declared observers and row classes"; `docs/PROTECTED-AGGREGATION.md`, "State, admission and observer views" | Who may see what; basis of the report rules. |
+| `specs/rejection-codes-v1.json` | Codes cited below. |
+| `specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1, `views`, `coordinator_view_only_fields`); `specs/privacy/release-identity-v1.md`, "Declared observers and row classes"; `docs/PROTECTED-AGGREGATION.md`, "State, admission and observer views" | Who may see what; basis of the report rules. |
 | `docs/DATA-POLICY.md` (DEC-9 placeholders) | Retention classes; what must never be deleted during an incident. |
 | `governance/pilot-readiness-v1.json`, field `incident` | Filled from DEC-5 when it is decided; empty today. |
 
@@ -38,9 +38,8 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | DEC-4 runtime in scope (ADR-003 option A) | decided 2026-12-04 | same |
 | DEC-2 workflow review by the maintainer (not independent review) | decided 2026-12-04 | same |
 
-The files `governance/os-epic-v1.json` and `docs/ADR-003-RUNTIME-SCOPE.md` on this
-revision still show every decision open and DEC-4 `undecided`; the decisions above
-are recorded on #234 and not yet in those files.
+The decided rows are also recorded in `governance/os-epic-v1.json` (`decisions`) and,
+for DEC-4, in `docs/ADR-003-RUNTIME-SCOPE.md` (`Decision: in-scope`).
 
 ## Route
 
@@ -70,17 +69,21 @@ the SECURITY.md route.
 
 | Signal | Code or observation | Runbook section |
 | --- | --- | --- |
-| A role signing key or proving key file was readable by others, copied, or is suspected disclosed | `private-file-permissions` (refusal when read), `key-file-permissions`; or an operator observation | 9. Keys: revocation and rotation (OS-17) |
+| A role signing key, recipient HPKE key (`setup/keys/recipient-<i>-encryption.key`) or proving key file was readable by others, copied, or is suspected disclosed | `private-file-permissions` (refusal when read), `key-file-permissions`; or an operator observation | 9. Keys: revocation and rotation (OS-17) |
 | A signature verifies for a party that did not make it, or a signed object appears that no operator issued | an unexpected manifest, enrollment, permit or certificate; `run-session-equivocation`, `round-equivocation`, `session-round-equivocation` without an operator cause | 9. Keys: revocation and rotation (OS-17) |
 | A client-to-recipient packet reached the coordinator | `packet-frame-at-coordinator` | 7. Disclosure reserved, round aborted |
-| A packet addressed to another recipient, context or contribution | `private-payload-routing` | 5. Recipient stopped; 7. Disclosure reserved, round aborted |
+| A packet addressed to another recipient | `private-payload-routing` | 5. Recipient stopped; 7. Disclosure reserved, round aborted |
+| A packet sealed for another context, contribution or recipient key, with no setup or manifest change by an operator to explain it | `sealed-packet-authentication` | 4. Client refused (same `setup/manifest.json` on both sides); 7. Disclosure reserved, round aborted |
 | A role log line carries a field outside the allowlist and that field could hold a witness, packet, share, key or credential body | `forbidden-log-field` from `fzkml-run check-logs` | 10. Logs and counters |
 | A ledger, backup, recipient store, receipt or key directory left its host or reached an unintended reader | operator observation | 8. Backup, checkpoint, restore |
 
-The packet frame is the unencrypted OS-28 stand-in (`docs/MULTIPROCESS-DEMO.md`,
-"Scope"), so a packet that reached the coordinator is treated as read by it. The
-refusal stops forwarding; it does not undo the exposure. Treat the round's inputs as
-exposed to the coordinator view and start a new run with a new session (runbook 7).
+Packet frames are sealed with HPKE to the addressed recipient's key (OS-28,
+`docs/MULTIPROCESS-DEMO.md`, "Scope"), so the coordinator process cannot open a frame
+it receives. The class stays SEV-1: the coordinator must never receive a frame, the
+operator who ran setup generated every recipient HPKE key and can open every frame
+(DEC-6), and the construction has no independent review (DEC-10). The refusal stops
+forwarding; it does not undo the exposure. Treat the round's inputs as exposed and
+start a new run with a new session (runbook 7).
 For a key: revoke the credential (`fzkml-run revoke`) or rotate the authority
 (`fzkml-run rotate-authority`; refused during an active round with
 `rotation-with-active-round`), or mark a proof key revoked (`fzkml-keys revoke`,
@@ -93,7 +96,7 @@ keys and who may order a rotation is DEC-5.
 | --- | --- | --- |
 | Round aborted after a disclosure reservation | `status` shows `phase: aborted` with `disclosure_class` `possibly-exposed-clean-sum` or `exposed-clean-sum`; `threshold-unavailable` after reservation | 5. Recipient stopped; 7. Disclosure reserved, round aborted |
 | Disclosure or release state refused in a way the operator did not cause | `unreserved-or-aborted-observation`, `unreserved-reconstruction`, `release-decision-substitution`, `release-identity-conflict`, `parent-already-authorized-other-disclosure`, `parent-already-released`, `immutable-abort-decision` | 6. Authority stopped; 7. Disclosure reserved, round aborted |
-| Ledger rollback suspected or restore refused | `stale-ledger`, `missing-release`, `checkpoint-signature`, `unknown-ledger-schema`, `wrong-ledger-authority-or-genesis` | 8. Backup, checkpoint, restore ("Ledger restore refused") |
+| Ledger rollback suspected or restore refused | `stale-ledger`, `missing-release`, `checkpoint-signature`, `unknown-ledger-schema`, `ledger-relation-mismatch`, `wrong-ledger-authority-or-genesis` | 8. Backup, checkpoint, restore ("Ledger restore refused") |
 | Event chain broken | `event-chain-broken` | 3. Inspect: status and events; 8. Backup, checkpoint, restore |
 | Two writers | `stale-writer-fenced` | 6. Authority stopped |
 | A different publication file for a committed release | `publication-conflict` | 6. Authority stopped |
@@ -157,7 +160,8 @@ separate, later step under SECURITY.md "Handling and disclosure" and DEC-9.
 - aggregate shares, the weighted (clean) sum or accepted envelopes outside the
   coordinator view (DEC-9). `fzkml-verify receipt` prints `weighted_sum` on stdout:
   do not paste verifier output verbatim into anything beyond the coordinator view;
-- any private key file (`setup/keys/*.key`, the proving key), credential or
+- any private key file (`setup/keys/*.key`, including the recipient HPKE keys
+  `recipient-<i>-encryption.key`, the proving key), credential or
   enrollment body, or any credential, token or password (SECURITY.md, "Private
   reporting");
 - the ledger file, a backup, a recipient store or a key directory as an attachment;
@@ -253,15 +257,9 @@ holding only fields from "May contain":
 - Exercise delivery over the approved route with a benign test and record only its
   non-sensitive outcome (SECURITY.md, "Handling and disclosure", last paragraph).
 - DEC-10: who reviews this classification independently.
-- Registry: the run-level codes cited here are requested in
-  `specs/run/rejection-codes-request-v1.json` (including `socket-directory` and
-  `private-file-permissions`) until Session 01 moves them into
-  `specs/rejection-codes-v1.json` (#243).
 - `fzkml-run events --human` lists run events; a ledger-level `credential-revoked`
   event is in the chain but not printed. Cite the checkpoint `event_sequence` and
   `event_head` in a report.
-- `specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1) is not on main; the
-  report rules use the release-identity observer table until it lands.
 
 ## Limitations
 

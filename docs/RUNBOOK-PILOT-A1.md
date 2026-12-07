@@ -6,14 +6,13 @@ multi-tenant, hosted or network procedure. Every command below is `fzkml-run`
 (`target/release/fzkml-run`); every refusal exits 3 and prints `{"code",
 "explanation"}`, except `client`, which prints `{"accepted", "code", "serial"}`
 (the explanation is in `status`); usage errors exit 2. Codes are defined in the
-rejection registry (`specs/rejection-codes-v1.json`, S01; requested entries in
-`specs/run/rejection-codes-request-v1.json`).
+rejection registry (`specs/rejection-codes-v1.json`, S01).
 
 ## 1. Files and directories
 
 | Path | Contents | Mode |
 |---|---|---|
-| `setup/` | `manifest.json` (authority-signed), `keys/<role>.key`, `proof-keys/` (OS-03 Groth16 key files, `registry.json`, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys and the proving key `0600` |
+| `setup/` | Authority-signed `manifest.json` with recipient HPKE certificates bound by Context v2, `keys/<role>.key`, `keys/recipient-<i>-encryption.key`, `proof-keys/` (OS-03 Groth16 files, registry, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys, recipient HPKE keys, and the proving key `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
 | `run/` (sockets dir) | `<role>.sock`, recipient stores `recipient-N.sqlite` (with `--durable`, plus SQLite `-wal`/`-shm`), `release.go` (trigger, `--wait-trigger`), `coordinator-result.json`, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
 | `published/` | `<release_id>.publication.json`, written once by the outbox worker | |
@@ -154,6 +153,16 @@ array).
 
 A client refused at hello never sends a packet to a recipient.
 
+A recipient that refuses a packet answers the client directly; the client prints
+the code and exits 3 without submitting:
+
+| Code | Action |
+|---|---|
+| `sealed-packet-authentication` | The frame does not open with the recipient's key for this context, contribution and index: the client sealed to another key or for another round. Check that client and recipient use the same `setup/manifest.json`; the client proves again. |
+| `private-payload-routing` | The frame is addressed to another recipient; the client sends each frame only to its addressed recipient. |
+| `sealed-packet-size`, `sealed-packet-format`, `sealed-packet-scalar-encoding`, `sealed-packet-recipient` | The frame is malformed (`sealed-packet-recipient`: its header names no recipient 1 to 3); a defect in the client. At the client, `sealed-packet-recipient` means the manifest's certified recipient key cannot be used for sealing: check `setup/manifest.json`. |
+| `recipient-encryption-key` | At recipient start: its `keys/recipient-<i>-encryption.key` is not the key certified for its slot in the manifest. Use the setup's own key file. |
+
 ## 5. Recipient stopped
 
 - **Before acknowledging** (the client gets `role-unavailable`): no contribution
@@ -231,11 +240,13 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 |---|---|---|
 | `stale-ledger` | the backup predates the checkpoint (fewer events, a different event at the checkpoint's sequence, or an older writer epoch) | restore a newer backup; never edit the checkpoint |
 | `missing-release` | a release named by the checkpoint is not in the backup | restore a newer backup; a release cannot be re-created |
+| `ledger-relation-mismatch` | the backup was not written for this runtime's relation, for example by code before Context v2 (#244), which writes no relation row | restore a backup written by this runtime; an older ledger cannot be restored into it |
 
 An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
 a restore, start the authority: an unpublished release in the restored ledger is
-republished with the same release id. Restoring a `fzkml-ledger-v1` file migrates
-it to `fzkml-ledger-v2`; an unknown schema is refused (`unknown-ledger-schema`).
+republished with the same release id. Restore reads the backup as a ledger of this
+runtime: an unknown schema is refused (`unknown-ledger-schema`), and so is a ledger
+for another relation (`ledger-relation-mismatch`).
 
 ## 9. Keys: revocation and rotation (OS-17)
 

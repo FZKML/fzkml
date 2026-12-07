@@ -8,7 +8,7 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     Availability, Context, Contribution, Credential, Event, Id, Ledger, LedgerRead, Parameters,
-    ReleaseBinding, hex,
+    ReleaseBinding, State, hex, verify_encryption_keys,
 };
 use serde::{Deserialize, Serialize};
 
@@ -19,8 +19,9 @@ pub const OPERATIONS: [&str; 5] = ["hello", "start", "status", "cancel", "resume
 
 /// Model identifiers of a run (OS-33 (#220)): model ID, model version, optimizer ID and
 /// initialization digest, each as registered in `specs/models/model-registry-v1.json`.
-/// Until Context/State v2 (OS-27 (#215)) they travel in the signed manifest, outside the
-/// proved context: a recorded deviation. `State.initialization` stays `[2; 32]`.
+/// Since Context/State v2 (OS-27 (#215), DEC-7) the proved context binds them
+/// (`State.model_id`, `model_version`, `optimizer`, `initialization`); the manifest copy
+/// must equal what the context binds, and `start` refuses any difference.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ModelBinding {
@@ -64,6 +65,15 @@ impl ModelBinding {
         }
         Ok(models)
     }
+    /// What a v2 state binds, in the registry's notation.
+    pub fn of_state(state: &State) -> Self {
+        Self {
+            model_id: state.model_id.clone(),
+            version: state.model_version.clone(),
+            optimizer: state.optimizer.clone(),
+            initialization_digest: format!("sha256:{}", hex(&state.initialization)),
+        }
+    }
     /// The pilot-a1 model (`pilot-a1-scalar`, version 1).
     pub fn pilot() -> Result<Self> {
         Self::registered()?
@@ -73,9 +83,9 @@ impl ModelBinding {
     }
 }
 
-/// Authority-signed run manifest. Profile, relation, key epoch and the model identifiers
-/// are bound here, not by the proof, until OS-27 (#215) (recorded deviation, DEC-7
-/// default).
+/// Authority-signed run manifest. Since Context/State v2 (OS-27 (#215), DEC-7) profile
+/// digest, relation, key epoch and the model identifiers are bound by the proved context;
+/// the manifest repeats them and `start` refuses a manifest whose copy differs.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
@@ -92,8 +102,12 @@ pub struct Manifest {
     pub coordinator: [u8; 32],
     /// Enrollment validity in seconds (OS-11); a manifest value, no default proposed.
     pub enrollment_validity_seconds: u64,
-    /// Registered model identifiers (OS-33 (#220)); `start` refuses any other.
+    /// Registered model identifiers (OS-33 (#220)); `start` refuses any other, and any
+    /// that differ from `context.parent` (`manifest-context-mismatch`).
     pub model: ModelBinding,
+    /// Ed25519 signatures by recipient i over its HPKE public key
+    /// `context.recipient_encryption_keys[i]` for this session (`recipient-encryption-key-v1`).
+    pub recipient_encryption_certificates: [Vec<u8>; 3],
     #[serde(default)]
     pub retired_issuers: Vec<[u8; 32]>,
     pub signature: Vec<u8>,
@@ -133,19 +147,31 @@ impl Manifest {
             self.profile == profile::PROFILE && self.registry_profile == profile::REGISTRY_PROFILE,
             "unsupported-profile",
         )?;
-        profile::check(&self.context)?;
         ensure(
             ModelBinding::registered()?.contains(&self.model),
             "unregistered-model",
         )?;
+        // OS-33 (#220) in-proof half: the proved context's model identifiers are
+        // registry rows (`unregistered-model`, `initialization-digest-mismatch`) ...
+        self.context.parent.registered_model()?;
+        // ... and the manifest says the same as the context it signs.
         ensure(
-            self.relation_id == Parameters::relation_id()?,
+            ModelBinding::of_state(&self.context.parent) == self.model,
+            "manifest-context-mismatch",
+        )?;
+        ensure(
+            self.relation_id == Parameters::relation_id()?
+                && self.context.relation_id == self.relation_id,
             "relation-mismatch",
         )?;
         ensure(
-            self.context.session == self.session && self.context.proof_key == self.proof_key,
+            self.context.session == self.session
+                && self.context.proof_key == self.proof_key
+                && self.context.key_epoch == self.key_epoch,
             "manifest-context-mismatch",
         )?;
+        profile::check(&self.context)?;
+        verify_encryption_keys(&self.context, &self.recipient_encryption_certificates)?;
         ensure(
             !self.retired_issuers.contains(&self.context.issuer),
             "retired-issuer",
@@ -169,6 +195,12 @@ impl Manifest {
             )?;
         }
         verify(self.context.authority, self.body()?, &self.signature)
+    }
+    /// The HPKE public key of recipient `index` (1..=3) a client seals to (OS-28 (#216)):
+    /// the proved context's key, which `check` has verified the recipient certified.
+    pub fn encryption_key(&self, index: u8) -> Result<[u8; 32]> {
+        ensure((1..=3).contains(&index), "recipient-index")?;
+        Ok(self.context.recipient_encryption_keys[index as usize - 1])
     }
     /// The fixed key a role must present in `hello`; `None` for clients (enrollment).
     pub fn role_key(&self, role: &str) -> Result<Option<[u8; 32]>> {
@@ -854,6 +886,57 @@ mod tests {
         assert!(other.check().is_err());
     }
 
+    /// OS-27 (#215) / OS-33 (#220): the manifest's model binding is what the proved
+    /// context binds; `start` refuses a manifest whose copy or context differs, and a
+    /// context naming an unregistered model or a wrong initialization digest.
+    #[test]
+    fn manifest_model_binding_must_equal_proved_context() {
+        let kit = Kit::new();
+        assert_eq!(
+            kit.manifest.model,
+            ModelBinding::of_state(&kit.manifest.context.parent)
+        );
+        let mut ledger = kit.writer();
+        let refuse = |ledger: &mut Ledger, manifest: &Manifest, code: &'static str| {
+            let hello = Hello::new(manifest, "operator", "start", &kit.operator).unwrap();
+            assert_eq!(
+                start(ledger, manifest, &hello).err(),
+                Some(ContractError(code))
+            );
+        };
+        // Context names an unregistered version; the manifest still names version 1.
+        let mut manifest = kit.manifest.clone();
+        manifest.context.parent.model_version = "2".into();
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "unregistered-model");
+        // Context carries another initialization digest than the registry row.
+        let mut manifest = kit.manifest.clone();
+        manifest.context.parent.initialization[0] ^= 1;
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "initialization-digest-mismatch");
+        // Context relation or key epoch differs from the manifest's.
+        let mut manifest = kit.manifest.clone();
+        manifest.key_epoch += 1;
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "manifest-context-mismatch");
+        let mut manifest = kit.manifest.clone();
+        manifest.context.relation_id = Parameters::relation_v1_id().unwrap();
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "relation-mismatch");
+        // Recipient encryption keys must be certified by the recipients for this session.
+        let mut manifest = kit.manifest.clone();
+        manifest.recipient_encryption_certificates.swap(0, 1);
+        manifest.sign(&kit.authority).unwrap();
+        refuse(
+            &mut ledger,
+            &manifest,
+            "recipient-encryption-key-uncertified",
+        );
+        assert!(ledger.runs().unwrap().is_empty());
+        let hello = Hello::new(&kit.manifest, "operator", "start", &kit.operator).unwrap();
+        start(&mut ledger, &kit.manifest, &hello).unwrap();
+    }
+
     #[test]
     fn operator_key_equal_to_role_key_refused_at_start() {
         let kit = Kit::new();
@@ -870,22 +953,21 @@ mod tests {
     }
 
     /// Every literal code the run crate can return (`ContractError("…")` or the last
-    /// argument of `ensure(…, "…")`, outside test modules) is in the registry or the
-    /// request file, so an operator can always look a refusal up.
+    /// argument of `ensure(…, "…")`, outside test modules) is in the rejection
+    /// registry, so an operator can always look a refusal up.
     #[test]
-    fn every_code_emitted_by_run_source_is_registered_or_requested() {
+    fn every_code_emitted_by_run_source_is_registered() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let mut known = std::collections::BTreeSet::new();
-        for file in [
-            "specs/rejection-codes-v1.json",
-            "specs/run/rejection-codes-request-v1.json",
-        ] {
-            let doc: serde_json::Value =
-                serde_json::from_slice(&std::fs::read(root.join(file)).unwrap()).unwrap();
-            for entry in doc["codes"].as_array().unwrap() {
-                known.insert(entry["code"].as_str().unwrap().to_string());
-            }
-        }
+        let doc: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("specs/rejection-codes-v1.json")).unwrap(),
+        )
+        .unwrap();
+        let known: std::collections::BTreeSet<String> = doc["codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["code"].as_str().unwrap().to_string())
+            .collect();
         let is_code = |c: &str| {
             !c.is_empty()
                 && c.bytes()
@@ -949,7 +1031,7 @@ mod tests {
         let missing: Vec<_> = emitted.iter().filter(|c| !known.contains(*c)).collect();
         assert!(
             missing.is_empty(),
-            "codes emitted by fzkml-run but neither registered nor requested: {missing:?}"
+            "codes emitted by fzkml-run but not registered: {missing:?}"
         );
     }
 
@@ -970,24 +1052,27 @@ mod tests {
             .map(|c| c.as_str().unwrap().to_string())
             .collect();
         assert!(!codes.is_empty());
-        // The registry is S01's (OS-02 (#191)); run-level codes are requested from S01 in
-        // `specs/run/rejection-codes-request-v1.json` until they appear in the registry.
-        let mut known = std::collections::BTreeSet::new();
-        for file in [
-            "specs/rejection-codes-v1.json",
-            "specs/run/rejection-codes-request-v1.json",
-        ] {
-            if let Ok(bytes) = std::fs::read(root.join(file)) {
-                let doc: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-                for entry in doc["codes"].as_array().unwrap() {
-                    known.insert(entry["code"].as_str().unwrap().to_string());
-                }
-            }
-        }
+        // The registry is S01's (OS-02 (#191)) and the only list of codes (#243): the
+        // run-level request file was folded into it and must not come back.
+        assert!(
+            !root
+                .join("specs/run/rejection-codes-request-v1.json")
+                .exists()
+        );
+        let registry: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("specs/rejection-codes-v1.json")).unwrap(),
+        )
+        .unwrap();
+        let known: std::collections::BTreeSet<String> = registry["codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["code"].as_str().unwrap().to_string())
+            .collect();
         let missing: Vec<_> = codes.iter().filter(|c| !known.contains(*c)).collect();
         assert!(
             missing.is_empty(),
-            "codes missing from registry and request: {missing:?}"
+            "codes missing from registry: {missing:?}"
         );
         // Every code is one the Rust source can actually emit.
         let mut source = String::new();
