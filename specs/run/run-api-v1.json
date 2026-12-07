@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fzkml.org/specs/run/run-api-v1.json",
   "title": "FZKML run API v1 (pilot-a1)",
-  "description": "Signed manifest, signed hello and the operations start, status, cancel, resume for one pilot-a1 run (OS-10, #198). Identifiers are 32-byte arrays in protocol messages and lowercase hex in status documents. Profile, relation and key epoch are bound by the authority-signed manifest, not by the proof, until OS-27 (#215). Rejection codes are defined by reference to the single registry.",
+  "description": "Signed manifest, signed hello and the operations start, status, cancel, resume for one pilot-a1 run (OS-10, #198). Identifiers are 32-byte arrays in protocol messages and lowercase hex in status documents. Since Context/State v2 (OS-27 (#215), DEC-7) profile digest, relation, key epoch and the model identifiers are bound by the proved context; the authority-signed manifest repeats them and start refuses any difference (manifest-context-mismatch, relation-mismatch). Rejection codes are defined by reference to the single registry.",
   "version": "1.0.0",
   "rejection_registry": "specs/rejection-codes-v1.json",
   "operations": {
@@ -65,6 +65,7 @@
         "coordinator",
         "enrollment_validity_seconds",
         "model",
+        "recipient_encryption_certificates",
         "signature"
       ],
       "properties": {
@@ -92,7 +93,7 @@
         },
         "context": {
           "type": "object",
-          "description": "aggregation Context v1 (specs/aggregation-v1.json); unchanged here"
+          "description": "aggregation Context v2 (specs/aggregation-v2.json, OS-27): relation_id and key_epoch equal the manifest's, parent binds the manifest model"
         },
         "operators": {
           "type": "array",
@@ -134,7 +135,21 @@
               "pattern": "^sha256:[0-9a-f]{64}$"
             }
           },
-          "description": "OS-33 (#220): a row of specs/models/model-registry-v1.json, matched exactly at start (unregistered-model). Carried in the signed manifest, outside the proved context, until OS-27 (#215): a recorded deviation."
+          "description": "OS-33 (#220): a row of specs/models/model-registry-v1.json, matched exactly at start (unregistered-model). Since OS-27 (#215) the proved context binds the same identifiers (context.parent: model_id, model_version, optimizer, initialization); start refuses a manifest whose model differs from them (manifest-context-mismatch)."
+        },
+        "recipient_encryption_certificates": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "description": "Ed25519 by context.recipients[i] over SHA-256('recipient-encryption-key-v1' 0x00 JSON([session, i+1, context.recipient_encryption_keys[i]])); start refuses any other (recipient-encryption-key-uncertified). context.recipient_encryption_keys[i] is the X25519 HPKE public key clients seal recipient i+1's packets to (OS-28 (#216), specs/packet-encoding-v1.json); a recipient whose key file differs refuses to start (recipient-encryption-key)."
         },
         "retired_issuers": {
           "type": "array",
@@ -373,7 +388,7 @@
       }
     },
     "rejection_code": {
-      "description": "Run-level codes. Each must be in specs/rejection-codes-v1.json (S01's single registry); until S01 adds them they are listed in specs/run/rejection-codes-request-v1.json.",
+      "description": "Run-level codes. Each is in specs/rejection-codes-v1.json, S01's single registry (#243).",
       "enum": [
         "authentication-failed",
         "checkpoint-signature",
@@ -392,16 +407,21 @@
         "operator-role-key-reuse",
         "oversized-frame",
         "packet-frame-at-coordinator",
-        "packet-frame-encoding",
         "private-payload-routing",
         "profile-mismatch",
         "publication-conflict",
+        "recipient-encryption-key",
         "relation-mismatch",
         "retired-issuer",
         "role-key-reuse",
         "role-unavailable",
         "run-mismatch",
         "run-session-equivocation",
+        "sealed-packet-authentication",
+        "sealed-packet-format",
+        "sealed-packet-recipient",
+        "sealed-packet-scalar-encoding",
+        "sealed-packet-size",
         "stale-ledger",
         "stale-writer-fenced",
         "unauthorized-operator",

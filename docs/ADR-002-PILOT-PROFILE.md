@@ -43,28 +43,35 @@ two points are the only role-key reuse checks: the run manifest lists client
 serials, not client keys. If S03 adds enrolled client keys to the manifest
 (OS-10, #198), it calls the same function and returns the same code.
 
-## Relation identifier (DEC-7, open)
+## Relation identifier (DEC-7, decided 2026-12-04)
 
-Two digests describe `specs/aggregation-v1.json`:
+DEC-7 (maintainer, 2026-12-04; FZKML/fzkml#234, comment 7421353657): "v2 proceeds as
+designed in docs/OS-27-CONTEXT-STATE-V2.md: model ID, model version and initialization
+digest go inside the proved context, under a new relation ID and key epoch." The
+domain-separated digest is the identifier; the plain digest is the file pin. Both are
+recorded in the profile file and in the registry entry, and `validate.py` recomputes both
+from the same file (`registry_rejects_relation_digest_drift`).
 
-| Digest | Rule | Role |
-| --- | --- | --- |
-| `relation_id` = `94ef9d86…afc6` | SHA-256(`protected-relation-v1` ‖ 0x00 ‖ serde_json string of the file text), `Parameters::relation_id()` | identifier used by code and key registry |
-| `relation_file_sha256` = `7f0dd95e…a107` | plain SHA-256 of the file bytes | registry file pin (`implementation.sha256`) |
+| Relation | Digest | Rule | Role |
+| --- | --- | --- | --- |
+| v2 (current) | `relation_id` = `215c455b…d83f` | SHA-256(`protected-relation-v2` ‖ 0x00 ‖ serde_json string of `specs/aggregation-v2.json`), `Parameters::relation_id()` | identifier used by code, key registry and bound in Context v2 |
+| v2 (current) | `relation_file_sha256` = `bd5192ee…12ce` | plain SHA-256 of the file bytes | registry file pin (`implementation.sha256`) |
+| v1 (superseded) | `relation_id` = `94ef9d86…afc6` | same rule with `protected-relation-v1` over `specs/aggregation-v1.json` | v1 evidence only; key epochs 1 and 2 |
+| v1 (superseded) | `relation_file_sha256` = `7f0dd95e…a107` | plain SHA-256; the file is unchanged | `superseded_implementations[0].sha256` |
 
-Recommended: keep the domain-separated `relation_id` as the identifier and the
-plain digest as the file pin. The profile file records both, and
-`validate.py` recomputes both from the same file. The maintainer has not yet
-ruled on this; until DEC-7 is recorded this section is a recommendation.
+v2 key epochs start at 3. This build implements v2 only: it refuses v1 contexts, v1
+keys and v1 ledgers with registered codes, and v1 evidence verifies only with the build
+at the registry's superseded commit. Independent review: none (DEC-10 open; under DEC-2
+the maintainer reviews, which is not independent review).
 
 ## Reconciliation
 
 | Item | Registry entry | pilot-a1 file | Code on this branch |
 | --- | --- | --- | --- |
-| Clients / recipients / threshold | in `specs/aggregation-v1.json` (3/3/2) | 3 / 3 / 2 | `Context` arrays of 3; `reconstruct` needs 2 |
+| Clients / recipients / threshold | in `specs/aggregation-v2.json` (3/3/2) | 3 / 3 / 2 | `Context` arrays of 3; `reconstruct` needs 2 |
 | Colluding / unavailable recipients | prose | ≤1 / ≤1 | `Context::validate`, `Profile::check` |
 | Coordinator, issuer, authority | prose | honest-but-curious / trusted / trusted non-rollbackable single writer | `Ledger` (single SQLite writer) |
-| Numeric format | `fzknum-1.0.0` local step | fixed16, ties-to-even, inputs ±32, output ±80, full state | `local_update`, `State::validate` |
+| Numeric format | `fzknum-1.0.0` local step | fixed16, ties-to-even, inputs ±32, local output ±80, released state ±32 (v2, DEC-7 option A), full state | `local_update`, `State::validate`, `finish` |
 | Encoding | offset 80 | `dense-rne-offset80-v1` | `Context::validate` |
 | DP | `unsupported` | `unsupported` | none |
 | Recipient operators | none | DEC-6 wording (below) | not checkable in code |
@@ -96,7 +103,8 @@ independence between co-located roles is claimed. Aggregate privacy is
 conditional on the collusion bound and on what the clean aggregate reveals. A
 key-distinctness check does not show that two keys belong to different
 institutions. This ADR does not reconcile the M0 rounding rule with the code and
-changes no circuit, `specs/aggregation-v1.json`, `Context` or `State` (OS-27, #215).
+changes no circuit or `specs/aggregation-v1.json`; `Context` and `State` v2 come from
+OS-27 (#215) under DEC-7, not from this ADR.
 
 Reproduce: `cargo test --release --locked -p fzkml-core --lib aggregation::tests::profile_`
 and `PYTHONPATH=src uv run --locked python specifications/validate.py`.

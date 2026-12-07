@@ -36,7 +36,7 @@
     },
     {
       "path": "claims/traceability-v1.json",
-      "sha256": "7bcd746a6de45dd8841c9db2fdb9f5d691eec98f6592cbcdc41354dc5a3adce1"
+      "sha256": "45ddf932e4c72fdd642c747ec76e5cd184fcecff28aa00cd398b7479836e2336"
     },
     {
       "path": "docs/assurance.md",
@@ -100,7 +100,7 @@
     },
     {
       "path": "specifications/protocol-v1.json",
-      "sha256": "1be53681f6ff4dd6aaf4e2cebdb13b129963234309ac4d59384876a93202ccac"
+      "sha256": "fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94"
     },
     {
       "path": "specifications/protocol-v1.md",
@@ -124,7 +124,7 @@
     },
     {
       "path": "specifications/validate.py",
-      "sha256": "7274d0cc02f550e5a0fc118283b75236bb8cab23fe711534af15e368dbb43539"
+      "sha256": "a410f4f58d373a0a7120bdf72703861331ef0a328ba87d1add806b1b4d141bde"
     },
     {
       "path": "specs/m0/capabilities-v0.1.md",
@@ -156,7 +156,7 @@
     },
     {
       "path": "tests/test_specification_registry.py",
-      "sha256": "974ec9cc41c9db01ec8e966bcbb079805fc62f17ba0c2b1b3316d239c2f16f85"
+      "sha256": "1d3bdf5b01179023c46a71fab2c3a85b5ff5682e88d98f7e12da1190e32c34ed"
     }
   ]
 }
