@@ -1,0 +1,2882 @@
+[
+  {
+    "duplicate_cluster": "synthetic-site0:machine0:t0",
+    "entity": "synthetic-site0:machine0",
+    "id": "synthetic-site0:machine0:t0",
+    "machine": 0,
+    "site": 0,
+    "time": 0,
+    "x": "0",
+    "y": "9/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine0:t1",
+    "entity": "synthetic-site0:machine0",
+    "id": "synthetic-site0:machine0:t1",
+    "machine": 0,
+    "site": 0,
+    "time": 1,
+    "x": "1",
+    "y": "29/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine0:t2",
+    "entity": "synthetic-site0:machine0",
+    "id": "synthetic-site0:machine0:t2",
+    "machine": 0,
+    "site": 0,
+    "time": 2,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine0:t3",
+    "entity": "synthetic-site0:machine0",
+    "id": "synthetic-site0:machine0:t3",
+    "machine": 0,
+    "site": 0,
+    "time": 3,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine1:t0",
+    "entity": "synthetic-site0:machine1",
+    "id": "synthetic-site0:machine1:t0",
+    "machine": 1,
+    "site": 0,
+    "time": 0,
+    "x": "1",
+    "y": "29/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine1:t1",
+    "entity": "synthetic-site0:machine1",
+    "id": "synthetic-site0:machine1:t1",
+    "machine": 1,
+    "site": 0,
+    "time": 1,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine1:t2",
+    "entity": "synthetic-site0:machine1",
+    "id": "synthetic-site0:machine1:t2",
+    "machine": 1,
+    "site": 0,
+    "time": 2,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine1:t3",
+    "entity": "synthetic-site0:machine1",
+    "id": "synthetic-site0:machine1:t3",
+    "machine": 1,
+    "site": 0,
+    "time": 3,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine2:t0",
+    "entity": "synthetic-site0:machine2",
+    "id": "synthetic-site0:machine2:t0",
+    "machine": 2,
+    "site": 0,
+    "time": 0,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine2:t1",
+    "entity": "synthetic-site0:machine2",
+    "id": "synthetic-site0:machine2:t1",
+    "machine": 2,
+    "site": 0,
+    "time": 1,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine2:t2",
+    "entity": "synthetic-site0:machine2",
+    "id": "synthetic-site0:machine2:t2",
+    "machine": 2,
+    "site": 0,
+    "time": 2,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine2:t3",
+    "entity": "synthetic-site0:machine2",
+    "id": "synthetic-site0:machine2:t3",
+    "machine": 2,
+    "site": 0,
+    "time": 3,
+    "x": "5",
+    "y": "109/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine3:t0",
+    "entity": "synthetic-site0:machine3",
+    "id": "synthetic-site0:machine3:t0",
+    "machine": 3,
+    "site": 0,
+    "time": 0,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine3:t1",
+    "entity": "synthetic-site0:machine3",
+    "id": "synthetic-site0:machine3:t1",
+    "machine": 3,
+    "site": 0,
+    "time": 1,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine3:t2",
+    "entity": "synthetic-site0:machine3",
+    "id": "synthetic-site0:machine3:t2",
+    "machine": 3,
+    "site": 0,
+    "time": 2,
+    "x": "5",
+    "y": "109/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine3:t3",
+    "entity": "synthetic-site0:machine3",
+    "id": "synthetic-site0:machine3:t3",
+    "machine": 3,
+    "site": 0,
+    "time": 3,
+    "x": "6",
+    "y": "129/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine4:t0",
+    "entity": "synthetic-site0:machine4",
+    "id": "synthetic-site0:machine4:t0",
+    "machine": 4,
+    "site": 0,
+    "time": 0,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine4:t1",
+    "entity": "synthetic-site0:machine4",
+    "id": "synthetic-site0:machine4:t1",
+    "machine": 4,
+    "site": 0,
+    "time": 1,
+    "x": "5",
+    "y": "109/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine4:t2",
+    "entity": "synthetic-site0:machine4",
+    "id": "synthetic-site0:machine4:t2",
+    "machine": 4,
+    "site": 0,
+    "time": 2,
+    "x": "6",
+    "y": "129/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine4:t3",
+    "entity": "synthetic-site0:machine4",
+    "id": "synthetic-site0:machine4:t3",
+    "machine": 4,
+    "site": 0,
+    "time": 3,
+    "x": "7",
+    "y": "149/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine5:t0",
+    "entity": "synthetic-site0:machine5",
+    "id": "synthetic-site0:machine5:t0",
+    "machine": 5,
+    "site": 0,
+    "time": 0,
+    "x": "0",
+    "y": "9/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine5:t1",
+    "entity": "synthetic-site0:machine5",
+    "id": "synthetic-site0:machine5:t1",
+    "machine": 5,
+    "site": 0,
+    "time": 1,
+    "x": "1",
+    "y": "29/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine5:t2",
+    "entity": "synthetic-site0:machine5",
+    "id": "synthetic-site0:machine5:t2",
+    "machine": 5,
+    "site": 0,
+    "time": 2,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine5:t3",
+    "entity": "synthetic-site0:machine5",
+    "id": "synthetic-site0:machine5:t3",
+    "machine": 5,
+    "site": 0,
+    "time": 3,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine6:t0",
+    "entity": "synthetic-site0:machine6",
+    "id": "synthetic-site0:machine6:t0",
+    "machine": 6,
+    "site": 0,
+    "time": 0,
+    "x": "1",
+    "y": "29/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine6:t1",
+    "entity": "synthetic-site0:machine6",
+    "id": "synthetic-site0:machine6:t1",
+    "machine": 6,
+    "site": 0,
+    "time": 1,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine6:t2",
+    "entity": "synthetic-site0:machine6",
+    "id": "synthetic-site0:machine6:t2",
+    "machine": 6,
+    "site": 0,
+    "time": 2,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine6:t3",
+    "entity": "synthetic-site0:machine6",
+    "id": "synthetic-site0:machine6:t3",
+    "machine": 6,
+    "site": 0,
+    "time": 3,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine7:t0",
+    "entity": "synthetic-site0:machine7",
+    "id": "synthetic-site0:machine7:t0",
+    "machine": 7,
+    "site": 0,
+    "time": 0,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine7:t1",
+    "entity": "synthetic-site0:machine7",
+    "id": "synthetic-site0:machine7:t1",
+    "machine": 7,
+    "site": 0,
+    "time": 1,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine7:t2",
+    "entity": "synthetic-site0:machine7",
+    "id": "synthetic-site0:machine7:t2",
+    "machine": 7,
+    "site": 0,
+    "time": 2,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine7:t3",
+    "entity": "synthetic-site0:machine7",
+    "id": "synthetic-site0:machine7:t3",
+    "machine": 7,
+    "site": 0,
+    "time": 3,
+    "x": "5",
+    "y": "109/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine8:t0",
+    "entity": "synthetic-site0:machine8",
+    "id": "synthetic-site0:machine8:t0",
+    "machine": 8,
+    "site": 0,
+    "time": 0,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine8:t1",
+    "entity": "synthetic-site0:machine8",
+    "id": "synthetic-site0:machine8:t1",
+    "machine": 8,
+    "site": 0,
+    "time": 1,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine8:t2",
+    "entity": "synthetic-site0:machine8",
+    "id": "synthetic-site0:machine8:t2",
+    "machine": 8,
+    "site": 0,
+    "time": 2,
+    "x": "5",
+    "y": "109/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine8:t3",
+    "entity": "synthetic-site0:machine8",
+    "id": "synthetic-site0:machine8:t3",
+    "machine": 8,
+    "site": 0,
+    "time": 3,
+    "x": "6",
+    "y": "129/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine9:t0",
+    "entity": "synthetic-site0:machine9",
+    "id": "synthetic-site0:machine9:t0",
+    "machine": 9,
+    "site": 0,
+    "time": 0,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine9:t1",
+    "entity": "synthetic-site0:machine9",
+    "id": "synthetic-site0:machine9:t1",
+    "machine": 9,
+    "site": 0,
+    "time": 1,
+    "x": "5",
+    "y": "109/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine9:t2",
+    "entity": "synthetic-site0:machine9",
+    "id": "synthetic-site0:machine9:t2",
+    "machine": 9,
+    "site": 0,
+    "time": 2,
+    "x": "6",
+    "y": "129/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine9:t3",
+    "entity": "synthetic-site0:machine9",
+    "id": "synthetic-site0:machine9:t3",
+    "machine": 9,
+    "site": 0,
+    "time": 3,
+    "x": "7",
+    "y": "149/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine10:t0",
+    "entity": "synthetic-site0:machine10",
+    "id": "synthetic-site0:machine10:t0",
+    "machine": 10,
+    "site": 0,
+    "time": 0,
+    "x": "0",
+    "y": "9/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine10:t1",
+    "entity": "synthetic-site0:machine10",
+    "id": "synthetic-site0:machine10:t1",
+    "machine": 10,
+    "site": 0,
+    "time": 1,
+    "x": "1",
+    "y": "29/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine10:t2",
+    "entity": "synthetic-site0:machine10",
+    "id": "synthetic-site0:machine10:t2",
+    "machine": 10,
+    "site": 0,
+    "time": 2,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine10:t3",
+    "entity": "synthetic-site0:machine10",
+    "id": "synthetic-site0:machine10:t3",
+    "machine": 10,
+    "site": 0,
+    "time": 3,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine11:t0",
+    "entity": "synthetic-site0:machine11",
+    "id": "synthetic-site0:machine11:t0",
+    "machine": 11,
+    "site": 0,
+    "time": 0,
+    "x": "1",
+    "y": "29/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine11:t1",
+    "entity": "synthetic-site0:machine11",
+    "id": "synthetic-site0:machine11:t1",
+    "machine": 11,
+    "site": 0,
+    "time": 1,
+    "x": "2",
+    "y": "49/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine11:t2",
+    "entity": "synthetic-site0:machine11",
+    "id": "synthetic-site0:machine11:t2",
+    "machine": 11,
+    "site": 0,
+    "time": 2,
+    "x": "3",
+    "y": "69/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site0:machine11:t3",
+    "entity": "synthetic-site0:machine11",
+    "id": "synthetic-site0:machine11:t3",
+    "machine": 11,
+    "site": 0,
+    "time": 3,
+    "x": "4",
+    "y": "89/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine0:t0",
+    "entity": "synthetic-site1:machine0",
+    "id": "synthetic-site1:machine0:t0",
+    "machine": 0,
+    "site": 1,
+    "time": 0,
+    "x": "1/10",
+    "y": "13/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine0:t1",
+    "entity": "synthetic-site1:machine0",
+    "id": "synthetic-site1:machine0:t1",
+    "machine": 0,
+    "site": 1,
+    "time": 1,
+    "x": "11/10",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine0:t2",
+    "entity": "synthetic-site1:machine0",
+    "id": "synthetic-site1:machine0:t2",
+    "machine": 0,
+    "site": 1,
+    "time": 2,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine0:t3",
+    "entity": "synthetic-site1:machine0",
+    "id": "synthetic-site1:machine0:t3",
+    "machine": 0,
+    "site": 1,
+    "time": 3,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine1:t0",
+    "entity": "synthetic-site1:machine1",
+    "id": "synthetic-site1:machine1:t0",
+    "machine": 1,
+    "site": 1,
+    "time": 0,
+    "x": "11/10",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine1:t1",
+    "entity": "synthetic-site1:machine1",
+    "id": "synthetic-site1:machine1:t1",
+    "machine": 1,
+    "site": 1,
+    "time": 1,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine1:t2",
+    "entity": "synthetic-site1:machine1",
+    "id": "synthetic-site1:machine1:t2",
+    "machine": 1,
+    "site": 1,
+    "time": 2,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine1:t3",
+    "entity": "synthetic-site1:machine1",
+    "id": "synthetic-site1:machine1:t3",
+    "machine": 1,
+    "site": 1,
+    "time": 3,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine2:t0",
+    "entity": "synthetic-site1:machine2",
+    "id": "synthetic-site1:machine2:t0",
+    "machine": 2,
+    "site": 1,
+    "time": 0,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine2:t1",
+    "entity": "synthetic-site1:machine2",
+    "id": "synthetic-site1:machine2:t1",
+    "machine": 2,
+    "site": 1,
+    "time": 1,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine2:t2",
+    "entity": "synthetic-site1:machine2",
+    "id": "synthetic-site1:machine2:t2",
+    "machine": 2,
+    "site": 1,
+    "time": 2,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine2:t3",
+    "entity": "synthetic-site1:machine2",
+    "id": "synthetic-site1:machine2:t3",
+    "machine": 2,
+    "site": 1,
+    "time": 3,
+    "x": "51/10",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine3:t0",
+    "entity": "synthetic-site1:machine3",
+    "id": "synthetic-site1:machine3:t0",
+    "machine": 3,
+    "site": 1,
+    "time": 0,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine3:t1",
+    "entity": "synthetic-site1:machine3",
+    "id": "synthetic-site1:machine3:t1",
+    "machine": 3,
+    "site": 1,
+    "time": 1,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine3:t2",
+    "entity": "synthetic-site1:machine3",
+    "id": "synthetic-site1:machine3:t2",
+    "machine": 3,
+    "site": 1,
+    "time": 2,
+    "x": "51/10",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine3:t3",
+    "entity": "synthetic-site1:machine3",
+    "id": "synthetic-site1:machine3:t3",
+    "machine": 3,
+    "site": 1,
+    "time": 3,
+    "x": "61/10",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine4:t0",
+    "entity": "synthetic-site1:machine4",
+    "id": "synthetic-site1:machine4:t0",
+    "machine": 4,
+    "site": 1,
+    "time": 0,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine4:t1",
+    "entity": "synthetic-site1:machine4",
+    "id": "synthetic-site1:machine4:t1",
+    "machine": 4,
+    "site": 1,
+    "time": 1,
+    "x": "51/10",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine4:t2",
+    "entity": "synthetic-site1:machine4",
+    "id": "synthetic-site1:machine4:t2",
+    "machine": 4,
+    "site": 1,
+    "time": 2,
+    "x": "61/10",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine4:t3",
+    "entity": "synthetic-site1:machine4",
+    "id": "synthetic-site1:machine4:t3",
+    "machine": 4,
+    "site": 1,
+    "time": 3,
+    "x": "71/10",
+    "y": "153/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine5:t0",
+    "entity": "synthetic-site1:machine5",
+    "id": "synthetic-site1:machine5:t0",
+    "machine": 5,
+    "site": 1,
+    "time": 0,
+    "x": "1/10",
+    "y": "13/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine5:t1",
+    "entity": "synthetic-site1:machine5",
+    "id": "synthetic-site1:machine5:t1",
+    "machine": 5,
+    "site": 1,
+    "time": 1,
+    "x": "11/10",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine5:t2",
+    "entity": "synthetic-site1:machine5",
+    "id": "synthetic-site1:machine5:t2",
+    "machine": 5,
+    "site": 1,
+    "time": 2,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine5:t3",
+    "entity": "synthetic-site1:machine5",
+    "id": "synthetic-site1:machine5:t3",
+    "machine": 5,
+    "site": 1,
+    "time": 3,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine6:t0",
+    "entity": "synthetic-site1:machine6",
+    "id": "synthetic-site1:machine6:t0",
+    "machine": 6,
+    "site": 1,
+    "time": 0,
+    "x": "11/10",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine6:t1",
+    "entity": "synthetic-site1:machine6",
+    "id": "synthetic-site1:machine6:t1",
+    "machine": 6,
+    "site": 1,
+    "time": 1,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine6:t2",
+    "entity": "synthetic-site1:machine6",
+    "id": "synthetic-site1:machine6:t2",
+    "machine": 6,
+    "site": 1,
+    "time": 2,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine6:t3",
+    "entity": "synthetic-site1:machine6",
+    "id": "synthetic-site1:machine6:t3",
+    "machine": 6,
+    "site": 1,
+    "time": 3,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine7:t0",
+    "entity": "synthetic-site1:machine7",
+    "id": "synthetic-site1:machine7:t0",
+    "machine": 7,
+    "site": 1,
+    "time": 0,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine7:t1",
+    "entity": "synthetic-site1:machine7",
+    "id": "synthetic-site1:machine7:t1",
+    "machine": 7,
+    "site": 1,
+    "time": 1,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine7:t2",
+    "entity": "synthetic-site1:machine7",
+    "id": "synthetic-site1:machine7:t2",
+    "machine": 7,
+    "site": 1,
+    "time": 2,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine7:t3",
+    "entity": "synthetic-site1:machine7",
+    "id": "synthetic-site1:machine7:t3",
+    "machine": 7,
+    "site": 1,
+    "time": 3,
+    "x": "51/10",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine8:t0",
+    "entity": "synthetic-site1:machine8",
+    "id": "synthetic-site1:machine8:t0",
+    "machine": 8,
+    "site": 1,
+    "time": 0,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine8:t1",
+    "entity": "synthetic-site1:machine8",
+    "id": "synthetic-site1:machine8:t1",
+    "machine": 8,
+    "site": 1,
+    "time": 1,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine8:t2",
+    "entity": "synthetic-site1:machine8",
+    "id": "synthetic-site1:machine8:t2",
+    "machine": 8,
+    "site": 1,
+    "time": 2,
+    "x": "51/10",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine8:t3",
+    "entity": "synthetic-site1:machine8",
+    "id": "synthetic-site1:machine8:t3",
+    "machine": 8,
+    "site": 1,
+    "time": 3,
+    "x": "61/10",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine9:t0",
+    "entity": "synthetic-site1:machine9",
+    "id": "synthetic-site1:machine9:t0",
+    "machine": 9,
+    "site": 1,
+    "time": 0,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine9:t1",
+    "entity": "synthetic-site1:machine9",
+    "id": "synthetic-site1:machine9:t1",
+    "machine": 9,
+    "site": 1,
+    "time": 1,
+    "x": "51/10",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine9:t2",
+    "entity": "synthetic-site1:machine9",
+    "id": "synthetic-site1:machine9:t2",
+    "machine": 9,
+    "site": 1,
+    "time": 2,
+    "x": "61/10",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine9:t3",
+    "entity": "synthetic-site1:machine9",
+    "id": "synthetic-site1:machine9:t3",
+    "machine": 9,
+    "site": 1,
+    "time": 3,
+    "x": "71/10",
+    "y": "153/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine10:t0",
+    "entity": "synthetic-site1:machine10",
+    "id": "synthetic-site1:machine10:t0",
+    "machine": 10,
+    "site": 1,
+    "time": 0,
+    "x": "1/10",
+    "y": "13/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine10:t1",
+    "entity": "synthetic-site1:machine10",
+    "id": "synthetic-site1:machine10:t1",
+    "machine": 10,
+    "site": 1,
+    "time": 1,
+    "x": "11/10",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine10:t2",
+    "entity": "synthetic-site1:machine10",
+    "id": "synthetic-site1:machine10:t2",
+    "machine": 10,
+    "site": 1,
+    "time": 2,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine10:t3",
+    "entity": "synthetic-site1:machine10",
+    "id": "synthetic-site1:machine10:t3",
+    "machine": 10,
+    "site": 1,
+    "time": 3,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine11:t0",
+    "entity": "synthetic-site1:machine11",
+    "id": "synthetic-site1:machine11:t0",
+    "machine": 11,
+    "site": 1,
+    "time": 0,
+    "x": "11/10",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine11:t1",
+    "entity": "synthetic-site1:machine11",
+    "id": "synthetic-site1:machine11:t1",
+    "machine": 11,
+    "site": 1,
+    "time": 1,
+    "x": "21/10",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine11:t2",
+    "entity": "synthetic-site1:machine11",
+    "id": "synthetic-site1:machine11:t2",
+    "machine": 11,
+    "site": 1,
+    "time": 2,
+    "x": "31/10",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site1:machine11:t3",
+    "entity": "synthetic-site1:machine11",
+    "id": "synthetic-site1:machine11:t3",
+    "machine": 11,
+    "site": 1,
+    "time": 3,
+    "x": "41/10",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine0:t0",
+    "entity": "synthetic-site2:machine0",
+    "id": "synthetic-site2:machine0:t0",
+    "machine": 0,
+    "site": 2,
+    "time": 0,
+    "x": "1/5",
+    "y": "13/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine0:t1",
+    "entity": "synthetic-site2:machine0",
+    "id": "synthetic-site2:machine0:t1",
+    "machine": 0,
+    "site": 2,
+    "time": 1,
+    "x": "6/5",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine0:t2",
+    "entity": "synthetic-site2:machine0",
+    "id": "synthetic-site2:machine0:t2",
+    "machine": 0,
+    "site": 2,
+    "time": 2,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine0:t3",
+    "entity": "synthetic-site2:machine0",
+    "id": "synthetic-site2:machine0:t3",
+    "machine": 0,
+    "site": 2,
+    "time": 3,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine1:t0",
+    "entity": "synthetic-site2:machine1",
+    "id": "synthetic-site2:machine1:t0",
+    "machine": 1,
+    "site": 2,
+    "time": 0,
+    "x": "6/5",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine1:t1",
+    "entity": "synthetic-site2:machine1",
+    "id": "synthetic-site2:machine1:t1",
+    "machine": 1,
+    "site": 2,
+    "time": 1,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine1:t2",
+    "entity": "synthetic-site2:machine1",
+    "id": "synthetic-site2:machine1:t2",
+    "machine": 1,
+    "site": 2,
+    "time": 2,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine1:t3",
+    "entity": "synthetic-site2:machine1",
+    "id": "synthetic-site2:machine1:t3",
+    "machine": 1,
+    "site": 2,
+    "time": 3,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine2:t0",
+    "entity": "synthetic-site2:machine2",
+    "id": "synthetic-site2:machine2:t0",
+    "machine": 2,
+    "site": 2,
+    "time": 0,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine2:t1",
+    "entity": "synthetic-site2:machine2",
+    "id": "synthetic-site2:machine2:t1",
+    "machine": 2,
+    "site": 2,
+    "time": 1,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine2:t2",
+    "entity": "synthetic-site2:machine2",
+    "id": "synthetic-site2:machine2:t2",
+    "machine": 2,
+    "site": 2,
+    "time": 2,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine2:t3",
+    "entity": "synthetic-site2:machine2",
+    "id": "synthetic-site2:machine2:t3",
+    "machine": 2,
+    "site": 2,
+    "time": 3,
+    "x": "26/5",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine3:t0",
+    "entity": "synthetic-site2:machine3",
+    "id": "synthetic-site2:machine3:t0",
+    "machine": 3,
+    "site": 2,
+    "time": 0,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine3:t1",
+    "entity": "synthetic-site2:machine3",
+    "id": "synthetic-site2:machine3:t1",
+    "machine": 3,
+    "site": 2,
+    "time": 1,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine3:t2",
+    "entity": "synthetic-site2:machine3",
+    "id": "synthetic-site2:machine3:t2",
+    "machine": 3,
+    "site": 2,
+    "time": 2,
+    "x": "26/5",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine3:t3",
+    "entity": "synthetic-site2:machine3",
+    "id": "synthetic-site2:machine3:t3",
+    "machine": 3,
+    "site": 2,
+    "time": 3,
+    "x": "31/5",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine4:t0",
+    "entity": "synthetic-site2:machine4",
+    "id": "synthetic-site2:machine4:t0",
+    "machine": 4,
+    "site": 2,
+    "time": 0,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine4:t1",
+    "entity": "synthetic-site2:machine4",
+    "id": "synthetic-site2:machine4:t1",
+    "machine": 4,
+    "site": 2,
+    "time": 1,
+    "x": "26/5",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine4:t2",
+    "entity": "synthetic-site2:machine4",
+    "id": "synthetic-site2:machine4:t2",
+    "machine": 4,
+    "site": 2,
+    "time": 2,
+    "x": "31/5",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine4:t3",
+    "entity": "synthetic-site2:machine4",
+    "id": "synthetic-site2:machine4:t3",
+    "machine": 4,
+    "site": 2,
+    "time": 3,
+    "x": "36/5",
+    "y": "153/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine5:t0",
+    "entity": "synthetic-site2:machine5",
+    "id": "synthetic-site2:machine5:t0",
+    "machine": 5,
+    "site": 2,
+    "time": 0,
+    "x": "1/5",
+    "y": "13/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine5:t1",
+    "entity": "synthetic-site2:machine5",
+    "id": "synthetic-site2:machine5:t1",
+    "machine": 5,
+    "site": 2,
+    "time": 1,
+    "x": "6/5",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine5:t2",
+    "entity": "synthetic-site2:machine5",
+    "id": "synthetic-site2:machine5:t2",
+    "machine": 5,
+    "site": 2,
+    "time": 2,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine5:t3",
+    "entity": "synthetic-site2:machine5",
+    "id": "synthetic-site2:machine5:t3",
+    "machine": 5,
+    "site": 2,
+    "time": 3,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine6:t0",
+    "entity": "synthetic-site2:machine6",
+    "id": "synthetic-site2:machine6:t0",
+    "machine": 6,
+    "site": 2,
+    "time": 0,
+    "x": "6/5",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine6:t1",
+    "entity": "synthetic-site2:machine6",
+    "id": "synthetic-site2:machine6:t1",
+    "machine": 6,
+    "site": 2,
+    "time": 1,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine6:t2",
+    "entity": "synthetic-site2:machine6",
+    "id": "synthetic-site2:machine6:t2",
+    "machine": 6,
+    "site": 2,
+    "time": 2,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine6:t3",
+    "entity": "synthetic-site2:machine6",
+    "id": "synthetic-site2:machine6:t3",
+    "machine": 6,
+    "site": 2,
+    "time": 3,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine7:t0",
+    "entity": "synthetic-site2:machine7",
+    "id": "synthetic-site2:machine7:t0",
+    "machine": 7,
+    "site": 2,
+    "time": 0,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine7:t1",
+    "entity": "synthetic-site2:machine7",
+    "id": "synthetic-site2:machine7:t1",
+    "machine": 7,
+    "site": 2,
+    "time": 1,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine7:t2",
+    "entity": "synthetic-site2:machine7",
+    "id": "synthetic-site2:machine7:t2",
+    "machine": 7,
+    "site": 2,
+    "time": 2,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine7:t3",
+    "entity": "synthetic-site2:machine7",
+    "id": "synthetic-site2:machine7:t3",
+    "machine": 7,
+    "site": 2,
+    "time": 3,
+    "x": "26/5",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine8:t0",
+    "entity": "synthetic-site2:machine8",
+    "id": "synthetic-site2:machine8:t0",
+    "machine": 8,
+    "site": 2,
+    "time": 0,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine8:t1",
+    "entity": "synthetic-site2:machine8",
+    "id": "synthetic-site2:machine8:t1",
+    "machine": 8,
+    "site": 2,
+    "time": 1,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine8:t2",
+    "entity": "synthetic-site2:machine8",
+    "id": "synthetic-site2:machine8:t2",
+    "machine": 8,
+    "site": 2,
+    "time": 2,
+    "x": "26/5",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine8:t3",
+    "entity": "synthetic-site2:machine8",
+    "id": "synthetic-site2:machine8:t3",
+    "machine": 8,
+    "site": 2,
+    "time": 3,
+    "x": "31/5",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine9:t0",
+    "entity": "synthetic-site2:machine9",
+    "id": "synthetic-site2:machine9:t0",
+    "machine": 9,
+    "site": 2,
+    "time": 0,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine9:t1",
+    "entity": "synthetic-site2:machine9",
+    "id": "synthetic-site2:machine9:t1",
+    "machine": 9,
+    "site": 2,
+    "time": 1,
+    "x": "26/5",
+    "y": "113/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine9:t2",
+    "entity": "synthetic-site2:machine9",
+    "id": "synthetic-site2:machine9:t2",
+    "machine": 9,
+    "site": 2,
+    "time": 2,
+    "x": "31/5",
+    "y": "133/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine9:t3",
+    "entity": "synthetic-site2:machine9",
+    "id": "synthetic-site2:machine9:t3",
+    "machine": 9,
+    "site": 2,
+    "time": 3,
+    "x": "36/5",
+    "y": "153/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine10:t0",
+    "entity": "synthetic-site2:machine10",
+    "id": "synthetic-site2:machine10:t0",
+    "machine": 10,
+    "site": 2,
+    "time": 0,
+    "x": "1/5",
+    "y": "13/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine10:t1",
+    "entity": "synthetic-site2:machine10",
+    "id": "synthetic-site2:machine10:t1",
+    "machine": 10,
+    "site": 2,
+    "time": 1,
+    "x": "6/5",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine10:t2",
+    "entity": "synthetic-site2:machine10",
+    "id": "synthetic-site2:machine10:t2",
+    "machine": 10,
+    "site": 2,
+    "time": 2,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine10:t3",
+    "entity": "synthetic-site2:machine10",
+    "id": "synthetic-site2:machine10:t3",
+    "machine": 10,
+    "site": 2,
+    "time": 3,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine11:t0",
+    "entity": "synthetic-site2:machine11",
+    "id": "synthetic-site2:machine11:t0",
+    "machine": 11,
+    "site": 2,
+    "time": 0,
+    "x": "6/5",
+    "y": "33/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine11:t1",
+    "entity": "synthetic-site2:machine11",
+    "id": "synthetic-site2:machine11:t1",
+    "machine": 11,
+    "site": 2,
+    "time": 1,
+    "x": "11/5",
+    "y": "53/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine11:t2",
+    "entity": "synthetic-site2:machine11",
+    "id": "synthetic-site2:machine11:t2",
+    "machine": 11,
+    "site": 2,
+    "time": 2,
+    "x": "16/5",
+    "y": "73/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site2:machine11:t3",
+    "entity": "synthetic-site2:machine11",
+    "id": "synthetic-site2:machine11:t3",
+    "machine": 11,
+    "site": 2,
+    "time": 3,
+    "x": "21/5",
+    "y": "93/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine0:t0",
+    "entity": "synthetic-site3:machine0",
+    "id": "synthetic-site3:machine0:t0",
+    "machine": 0,
+    "site": 3,
+    "time": 0,
+    "x": "3/10",
+    "y": "17/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine0:t1",
+    "entity": "synthetic-site3:machine0",
+    "id": "synthetic-site3:machine0:t1",
+    "machine": 0,
+    "site": 3,
+    "time": 1,
+    "x": "13/10",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine0:t2",
+    "entity": "synthetic-site3:machine0",
+    "id": "synthetic-site3:machine0:t2",
+    "machine": 0,
+    "site": 3,
+    "time": 2,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine0:t3",
+    "entity": "synthetic-site3:machine0",
+    "id": "synthetic-site3:machine0:t3",
+    "machine": 0,
+    "site": 3,
+    "time": 3,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine1:t0",
+    "entity": "synthetic-site3:machine1",
+    "id": "synthetic-site3:machine1:t0",
+    "machine": 1,
+    "site": 3,
+    "time": 0,
+    "x": "13/10",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine1:t1",
+    "entity": "synthetic-site3:machine1",
+    "id": "synthetic-site3:machine1:t1",
+    "machine": 1,
+    "site": 3,
+    "time": 1,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine1:t2",
+    "entity": "synthetic-site3:machine1",
+    "id": "synthetic-site3:machine1:t2",
+    "machine": 1,
+    "site": 3,
+    "time": 2,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine1:t3",
+    "entity": "synthetic-site3:machine1",
+    "id": "synthetic-site3:machine1:t3",
+    "machine": 1,
+    "site": 3,
+    "time": 3,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine2:t0",
+    "entity": "synthetic-site3:machine2",
+    "id": "synthetic-site3:machine2:t0",
+    "machine": 2,
+    "site": 3,
+    "time": 0,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine2:t1",
+    "entity": "synthetic-site3:machine2",
+    "id": "synthetic-site3:machine2:t1",
+    "machine": 2,
+    "site": 3,
+    "time": 1,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine2:t2",
+    "entity": "synthetic-site3:machine2",
+    "id": "synthetic-site3:machine2:t2",
+    "machine": 2,
+    "site": 3,
+    "time": 2,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine2:t3",
+    "entity": "synthetic-site3:machine2",
+    "id": "synthetic-site3:machine2:t3",
+    "machine": 2,
+    "site": 3,
+    "time": 3,
+    "x": "53/10",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine3:t0",
+    "entity": "synthetic-site3:machine3",
+    "id": "synthetic-site3:machine3:t0",
+    "machine": 3,
+    "site": 3,
+    "time": 0,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine3:t1",
+    "entity": "synthetic-site3:machine3",
+    "id": "synthetic-site3:machine3:t1",
+    "machine": 3,
+    "site": 3,
+    "time": 1,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine3:t2",
+    "entity": "synthetic-site3:machine3",
+    "id": "synthetic-site3:machine3:t2",
+    "machine": 3,
+    "site": 3,
+    "time": 2,
+    "x": "53/10",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine3:t3",
+    "entity": "synthetic-site3:machine3",
+    "id": "synthetic-site3:machine3:t3",
+    "machine": 3,
+    "site": 3,
+    "time": 3,
+    "x": "63/10",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine4:t0",
+    "entity": "synthetic-site3:machine4",
+    "id": "synthetic-site3:machine4:t0",
+    "machine": 4,
+    "site": 3,
+    "time": 0,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine4:t1",
+    "entity": "synthetic-site3:machine4",
+    "id": "synthetic-site3:machine4:t1",
+    "machine": 4,
+    "site": 3,
+    "time": 1,
+    "x": "53/10",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine4:t2",
+    "entity": "synthetic-site3:machine4",
+    "id": "synthetic-site3:machine4:t2",
+    "machine": 4,
+    "site": 3,
+    "time": 2,
+    "x": "63/10",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine4:t3",
+    "entity": "synthetic-site3:machine4",
+    "id": "synthetic-site3:machine4:t3",
+    "machine": 4,
+    "site": 3,
+    "time": 3,
+    "x": "73/10",
+    "y": "157/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine5:t0",
+    "entity": "synthetic-site3:machine5",
+    "id": "synthetic-site3:machine5:t0",
+    "machine": 5,
+    "site": 3,
+    "time": 0,
+    "x": "3/10",
+    "y": "17/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine5:t1",
+    "entity": "synthetic-site3:machine5",
+    "id": "synthetic-site3:machine5:t1",
+    "machine": 5,
+    "site": 3,
+    "time": 1,
+    "x": "13/10",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine5:t2",
+    "entity": "synthetic-site3:machine5",
+    "id": "synthetic-site3:machine5:t2",
+    "machine": 5,
+    "site": 3,
+    "time": 2,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine5:t3",
+    "entity": "synthetic-site3:machine5",
+    "id": "synthetic-site3:machine5:t3",
+    "machine": 5,
+    "site": 3,
+    "time": 3,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine6:t0",
+    "entity": "synthetic-site3:machine6",
+    "id": "synthetic-site3:machine6:t0",
+    "machine": 6,
+    "site": 3,
+    "time": 0,
+    "x": "13/10",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine6:t1",
+    "entity": "synthetic-site3:machine6",
+    "id": "synthetic-site3:machine6:t1",
+    "machine": 6,
+    "site": 3,
+    "time": 1,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine6:t2",
+    "entity": "synthetic-site3:machine6",
+    "id": "synthetic-site3:machine6:t2",
+    "machine": 6,
+    "site": 3,
+    "time": 2,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine6:t3",
+    "entity": "synthetic-site3:machine6",
+    "id": "synthetic-site3:machine6:t3",
+    "machine": 6,
+    "site": 3,
+    "time": 3,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine7:t0",
+    "entity": "synthetic-site3:machine7",
+    "id": "synthetic-site3:machine7:t0",
+    "machine": 7,
+    "site": 3,
+    "time": 0,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine7:t1",
+    "entity": "synthetic-site3:machine7",
+    "id": "synthetic-site3:machine7:t1",
+    "machine": 7,
+    "site": 3,
+    "time": 1,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine7:t2",
+    "entity": "synthetic-site3:machine7",
+    "id": "synthetic-site3:machine7:t2",
+    "machine": 7,
+    "site": 3,
+    "time": 2,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine7:t3",
+    "entity": "synthetic-site3:machine7",
+    "id": "synthetic-site3:machine7:t3",
+    "machine": 7,
+    "site": 3,
+    "time": 3,
+    "x": "53/10",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine8:t0",
+    "entity": "synthetic-site3:machine8",
+    "id": "synthetic-site3:machine8:t0",
+    "machine": 8,
+    "site": 3,
+    "time": 0,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine8:t1",
+    "entity": "synthetic-site3:machine8",
+    "id": "synthetic-site3:machine8:t1",
+    "machine": 8,
+    "site": 3,
+    "time": 1,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine8:t2",
+    "entity": "synthetic-site3:machine8",
+    "id": "synthetic-site3:machine8:t2",
+    "machine": 8,
+    "site": 3,
+    "time": 2,
+    "x": "53/10",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine8:t3",
+    "entity": "synthetic-site3:machine8",
+    "id": "synthetic-site3:machine8:t3",
+    "machine": 8,
+    "site": 3,
+    "time": 3,
+    "x": "63/10",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine9:t0",
+    "entity": "synthetic-site3:machine9",
+    "id": "synthetic-site3:machine9:t0",
+    "machine": 9,
+    "site": 3,
+    "time": 0,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine9:t1",
+    "entity": "synthetic-site3:machine9",
+    "id": "synthetic-site3:machine9:t1",
+    "machine": 9,
+    "site": 3,
+    "time": 1,
+    "x": "53/10",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine9:t2",
+    "entity": "synthetic-site3:machine9",
+    "id": "synthetic-site3:machine9:t2",
+    "machine": 9,
+    "site": 3,
+    "time": 2,
+    "x": "63/10",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine9:t3",
+    "entity": "synthetic-site3:machine9",
+    "id": "synthetic-site3:machine9:t3",
+    "machine": 9,
+    "site": 3,
+    "time": 3,
+    "x": "73/10",
+    "y": "157/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine10:t0",
+    "entity": "synthetic-site3:machine10",
+    "id": "synthetic-site3:machine10:t0",
+    "machine": 10,
+    "site": 3,
+    "time": 0,
+    "x": "3/10",
+    "y": "17/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine10:t1",
+    "entity": "synthetic-site3:machine10",
+    "id": "synthetic-site3:machine10:t1",
+    "machine": 10,
+    "site": 3,
+    "time": 1,
+    "x": "13/10",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine10:t2",
+    "entity": "synthetic-site3:machine10",
+    "id": "synthetic-site3:machine10:t2",
+    "machine": 10,
+    "site": 3,
+    "time": 2,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine10:t3",
+    "entity": "synthetic-site3:machine10",
+    "id": "synthetic-site3:machine10:t3",
+    "machine": 10,
+    "site": 3,
+    "time": 3,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine11:t0",
+    "entity": "synthetic-site3:machine11",
+    "id": "synthetic-site3:machine11:t0",
+    "machine": 11,
+    "site": 3,
+    "time": 0,
+    "x": "13/10",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine11:t1",
+    "entity": "synthetic-site3:machine11",
+    "id": "synthetic-site3:machine11:t1",
+    "machine": 11,
+    "site": 3,
+    "time": 1,
+    "x": "23/10",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine11:t2",
+    "entity": "synthetic-site3:machine11",
+    "id": "synthetic-site3:machine11:t2",
+    "machine": 11,
+    "site": 3,
+    "time": 2,
+    "x": "33/10",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site3:machine11:t3",
+    "entity": "synthetic-site3:machine11",
+    "id": "synthetic-site3:machine11:t3",
+    "machine": 11,
+    "site": 3,
+    "time": 3,
+    "x": "43/10",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine0:t0",
+    "entity": "synthetic-site4:machine0",
+    "id": "synthetic-site4:machine0:t0",
+    "machine": 0,
+    "site": 4,
+    "time": 0,
+    "x": "2/5",
+    "y": "17/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine0:t1",
+    "entity": "synthetic-site4:machine0",
+    "id": "synthetic-site4:machine0:t1",
+    "machine": 0,
+    "site": 4,
+    "time": 1,
+    "x": "7/5",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine0:t2",
+    "entity": "synthetic-site4:machine0",
+    "id": "synthetic-site4:machine0:t2",
+    "machine": 0,
+    "site": 4,
+    "time": 2,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine0:t3",
+    "entity": "synthetic-site4:machine0",
+    "id": "synthetic-site4:machine0:t3",
+    "machine": 0,
+    "site": 4,
+    "time": 3,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine1:t0",
+    "entity": "synthetic-site4:machine1",
+    "id": "synthetic-site4:machine1:t0",
+    "machine": 1,
+    "site": 4,
+    "time": 0,
+    "x": "7/5",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine1:t1",
+    "entity": "synthetic-site4:machine1",
+    "id": "synthetic-site4:machine1:t1",
+    "machine": 1,
+    "site": 4,
+    "time": 1,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine1:t2",
+    "entity": "synthetic-site4:machine1",
+    "id": "synthetic-site4:machine1:t2",
+    "machine": 1,
+    "site": 4,
+    "time": 2,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine1:t3",
+    "entity": "synthetic-site4:machine1",
+    "id": "synthetic-site4:machine1:t3",
+    "machine": 1,
+    "site": 4,
+    "time": 3,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine2:t0",
+    "entity": "synthetic-site4:machine2",
+    "id": "synthetic-site4:machine2:t0",
+    "machine": 2,
+    "site": 4,
+    "time": 0,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine2:t1",
+    "entity": "synthetic-site4:machine2",
+    "id": "synthetic-site4:machine2:t1",
+    "machine": 2,
+    "site": 4,
+    "time": 1,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine2:t2",
+    "entity": "synthetic-site4:machine2",
+    "id": "synthetic-site4:machine2:t2",
+    "machine": 2,
+    "site": 4,
+    "time": 2,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine2:t3",
+    "entity": "synthetic-site4:machine2",
+    "id": "synthetic-site4:machine2:t3",
+    "machine": 2,
+    "site": 4,
+    "time": 3,
+    "x": "27/5",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine3:t0",
+    "entity": "synthetic-site4:machine3",
+    "id": "synthetic-site4:machine3:t0",
+    "machine": 3,
+    "site": 4,
+    "time": 0,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine3:t1",
+    "entity": "synthetic-site4:machine3",
+    "id": "synthetic-site4:machine3:t1",
+    "machine": 3,
+    "site": 4,
+    "time": 1,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine3:t2",
+    "entity": "synthetic-site4:machine3",
+    "id": "synthetic-site4:machine3:t2",
+    "machine": 3,
+    "site": 4,
+    "time": 2,
+    "x": "27/5",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine3:t3",
+    "entity": "synthetic-site4:machine3",
+    "id": "synthetic-site4:machine3:t3",
+    "machine": 3,
+    "site": 4,
+    "time": 3,
+    "x": "32/5",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine4:t0",
+    "entity": "synthetic-site4:machine4",
+    "id": "synthetic-site4:machine4:t0",
+    "machine": 4,
+    "site": 4,
+    "time": 0,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine4:t1",
+    "entity": "synthetic-site4:machine4",
+    "id": "synthetic-site4:machine4:t1",
+    "machine": 4,
+    "site": 4,
+    "time": 1,
+    "x": "27/5",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine4:t2",
+    "entity": "synthetic-site4:machine4",
+    "id": "synthetic-site4:machine4:t2",
+    "machine": 4,
+    "site": 4,
+    "time": 2,
+    "x": "32/5",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine4:t3",
+    "entity": "synthetic-site4:machine4",
+    "id": "synthetic-site4:machine4:t3",
+    "machine": 4,
+    "site": 4,
+    "time": 3,
+    "x": "37/5",
+    "y": "157/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine5:t0",
+    "entity": "synthetic-site4:machine5",
+    "id": "synthetic-site4:machine5:t0",
+    "machine": 5,
+    "site": 4,
+    "time": 0,
+    "x": "2/5",
+    "y": "17/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine5:t1",
+    "entity": "synthetic-site4:machine5",
+    "id": "synthetic-site4:machine5:t1",
+    "machine": 5,
+    "site": 4,
+    "time": 1,
+    "x": "7/5",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine5:t2",
+    "entity": "synthetic-site4:machine5",
+    "id": "synthetic-site4:machine5:t2",
+    "machine": 5,
+    "site": 4,
+    "time": 2,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine5:t3",
+    "entity": "synthetic-site4:machine5",
+    "id": "synthetic-site4:machine5:t3",
+    "machine": 5,
+    "site": 4,
+    "time": 3,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine6:t0",
+    "entity": "synthetic-site4:machine6",
+    "id": "synthetic-site4:machine6:t0",
+    "machine": 6,
+    "site": 4,
+    "time": 0,
+    "x": "7/5",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine6:t1",
+    "entity": "synthetic-site4:machine6",
+    "id": "synthetic-site4:machine6:t1",
+    "machine": 6,
+    "site": 4,
+    "time": 1,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine6:t2",
+    "entity": "synthetic-site4:machine6",
+    "id": "synthetic-site4:machine6:t2",
+    "machine": 6,
+    "site": 4,
+    "time": 2,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine6:t3",
+    "entity": "synthetic-site4:machine6",
+    "id": "synthetic-site4:machine6:t3",
+    "machine": 6,
+    "site": 4,
+    "time": 3,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine7:t0",
+    "entity": "synthetic-site4:machine7",
+    "id": "synthetic-site4:machine7:t0",
+    "machine": 7,
+    "site": 4,
+    "time": 0,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine7:t1",
+    "entity": "synthetic-site4:machine7",
+    "id": "synthetic-site4:machine7:t1",
+    "machine": 7,
+    "site": 4,
+    "time": 1,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine7:t2",
+    "entity": "synthetic-site4:machine7",
+    "id": "synthetic-site4:machine7:t2",
+    "machine": 7,
+    "site": 4,
+    "time": 2,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine7:t3",
+    "entity": "synthetic-site4:machine7",
+    "id": "synthetic-site4:machine7:t3",
+    "machine": 7,
+    "site": 4,
+    "time": 3,
+    "x": "27/5",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine8:t0",
+    "entity": "synthetic-site4:machine8",
+    "id": "synthetic-site4:machine8:t0",
+    "machine": 8,
+    "site": 4,
+    "time": 0,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine8:t1",
+    "entity": "synthetic-site4:machine8",
+    "id": "synthetic-site4:machine8:t1",
+    "machine": 8,
+    "site": 4,
+    "time": 1,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine8:t2",
+    "entity": "synthetic-site4:machine8",
+    "id": "synthetic-site4:machine8:t2",
+    "machine": 8,
+    "site": 4,
+    "time": 2,
+    "x": "27/5",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine8:t3",
+    "entity": "synthetic-site4:machine8",
+    "id": "synthetic-site4:machine8:t3",
+    "machine": 8,
+    "site": 4,
+    "time": 3,
+    "x": "32/5",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine9:t0",
+    "entity": "synthetic-site4:machine9",
+    "id": "synthetic-site4:machine9:t0",
+    "machine": 9,
+    "site": 4,
+    "time": 0,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine9:t1",
+    "entity": "synthetic-site4:machine9",
+    "id": "synthetic-site4:machine9:t1",
+    "machine": 9,
+    "site": 4,
+    "time": 1,
+    "x": "27/5",
+    "y": "117/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine9:t2",
+    "entity": "synthetic-site4:machine9",
+    "id": "synthetic-site4:machine9:t2",
+    "machine": 9,
+    "site": 4,
+    "time": 2,
+    "x": "32/5",
+    "y": "137/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine9:t3",
+    "entity": "synthetic-site4:machine9",
+    "id": "synthetic-site4:machine9:t3",
+    "machine": 9,
+    "site": 4,
+    "time": 3,
+    "x": "37/5",
+    "y": "157/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine10:t0",
+    "entity": "synthetic-site4:machine10",
+    "id": "synthetic-site4:machine10:t0",
+    "machine": 10,
+    "site": 4,
+    "time": 0,
+    "x": "2/5",
+    "y": "17/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine10:t1",
+    "entity": "synthetic-site4:machine10",
+    "id": "synthetic-site4:machine10:t1",
+    "machine": 10,
+    "site": 4,
+    "time": 1,
+    "x": "7/5",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine10:t2",
+    "entity": "synthetic-site4:machine10",
+    "id": "synthetic-site4:machine10:t2",
+    "machine": 10,
+    "site": 4,
+    "time": 2,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine10:t3",
+    "entity": "synthetic-site4:machine10",
+    "id": "synthetic-site4:machine10:t3",
+    "machine": 10,
+    "site": 4,
+    "time": 3,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine11:t0",
+    "entity": "synthetic-site4:machine11",
+    "id": "synthetic-site4:machine11:t0",
+    "machine": 11,
+    "site": 4,
+    "time": 0,
+    "x": "7/5",
+    "y": "37/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine11:t1",
+    "entity": "synthetic-site4:machine11",
+    "id": "synthetic-site4:machine11:t1",
+    "machine": 11,
+    "site": 4,
+    "time": 1,
+    "x": "12/5",
+    "y": "57/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine11:t2",
+    "entity": "synthetic-site4:machine11",
+    "id": "synthetic-site4:machine11:t2",
+    "machine": 11,
+    "site": 4,
+    "time": 2,
+    "x": "17/5",
+    "y": "77/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site4:machine11:t3",
+    "entity": "synthetic-site4:machine11",
+    "id": "synthetic-site4:machine11:t3",
+    "machine": 11,
+    "site": 4,
+    "time": 3,
+    "x": "22/5",
+    "y": "97/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine0:t0",
+    "entity": "synthetic-site5:machine0",
+    "id": "synthetic-site5:machine0:t0",
+    "machine": 0,
+    "site": 5,
+    "time": 0,
+    "x": "1/2",
+    "y": "21/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine0:t1",
+    "entity": "synthetic-site5:machine0",
+    "id": "synthetic-site5:machine0:t1",
+    "machine": 0,
+    "site": 5,
+    "time": 1,
+    "x": "3/2",
+    "y": "41/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine0:t2",
+    "entity": "synthetic-site5:machine0",
+    "id": "synthetic-site5:machine0:t2",
+    "machine": 0,
+    "site": 5,
+    "time": 2,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine0:t3",
+    "entity": "synthetic-site5:machine0",
+    "id": "synthetic-site5:machine0:t3",
+    "machine": 0,
+    "site": 5,
+    "time": 3,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine1:t0",
+    "entity": "synthetic-site5:machine1",
+    "id": "synthetic-site5:machine1:t0",
+    "machine": 1,
+    "site": 5,
+    "time": 0,
+    "x": "3/2",
+    "y": "41/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine1:t1",
+    "entity": "synthetic-site5:machine1",
+    "id": "synthetic-site5:machine1:t1",
+    "machine": 1,
+    "site": 5,
+    "time": 1,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine1:t2",
+    "entity": "synthetic-site5:machine1",
+    "id": "synthetic-site5:machine1:t2",
+    "machine": 1,
+    "site": 5,
+    "time": 2,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine1:t3",
+    "entity": "synthetic-site5:machine1",
+    "id": "synthetic-site5:machine1:t3",
+    "machine": 1,
+    "site": 5,
+    "time": 3,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine2:t0",
+    "entity": "synthetic-site5:machine2",
+    "id": "synthetic-site5:machine2:t0",
+    "machine": 2,
+    "site": 5,
+    "time": 0,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine2:t1",
+    "entity": "synthetic-site5:machine2",
+    "id": "synthetic-site5:machine2:t1",
+    "machine": 2,
+    "site": 5,
+    "time": 1,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine2:t2",
+    "entity": "synthetic-site5:machine2",
+    "id": "synthetic-site5:machine2:t2",
+    "machine": 2,
+    "site": 5,
+    "time": 2,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine2:t3",
+    "entity": "synthetic-site5:machine2",
+    "id": "synthetic-site5:machine2:t3",
+    "machine": 2,
+    "site": 5,
+    "time": 3,
+    "x": "11/2",
+    "y": "121/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine3:t0",
+    "entity": "synthetic-site5:machine3",
+    "id": "synthetic-site5:machine3:t0",
+    "machine": 3,
+    "site": 5,
+    "time": 0,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine3:t1",
+    "entity": "synthetic-site5:machine3",
+    "id": "synthetic-site5:machine3:t1",
+    "machine": 3,
+    "site": 5,
+    "time": 1,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine3:t2",
+    "entity": "synthetic-site5:machine3",
+    "id": "synthetic-site5:machine3:t2",
+    "machine": 3,
+    "site": 5,
+    "time": 2,
+    "x": "11/2",
+    "y": "121/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine3:t3",
+    "entity": "synthetic-site5:machine3",
+    "id": "synthetic-site5:machine3:t3",
+    "machine": 3,
+    "site": 5,
+    "time": 3,
+    "x": "13/2",
+    "y": "141/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine4:t0",
+    "entity": "synthetic-site5:machine4",
+    "id": "synthetic-site5:machine4:t0",
+    "machine": 4,
+    "site": 5,
+    "time": 0,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine4:t1",
+    "entity": "synthetic-site5:machine4",
+    "id": "synthetic-site5:machine4:t1",
+    "machine": 4,
+    "site": 5,
+    "time": 1,
+    "x": "11/2",
+    "y": "121/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine4:t2",
+    "entity": "synthetic-site5:machine4",
+    "id": "synthetic-site5:machine4:t2",
+    "machine": 4,
+    "site": 5,
+    "time": 2,
+    "x": "13/2",
+    "y": "141/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine4:t3",
+    "entity": "synthetic-site5:machine4",
+    "id": "synthetic-site5:machine4:t3",
+    "machine": 4,
+    "site": 5,
+    "time": 3,
+    "x": "15/2",
+    "y": "161/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine5:t0",
+    "entity": "synthetic-site5:machine5",
+    "id": "synthetic-site5:machine5:t0",
+    "machine": 5,
+    "site": 5,
+    "time": 0,
+    "x": "1/2",
+    "y": "21/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine5:t1",
+    "entity": "synthetic-site5:machine5",
+    "id": "synthetic-site5:machine5:t1",
+    "machine": 5,
+    "site": 5,
+    "time": 1,
+    "x": "3/2",
+    "y": "41/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine5:t2",
+    "entity": "synthetic-site5:machine5",
+    "id": "synthetic-site5:machine5:t2",
+    "machine": 5,
+    "site": 5,
+    "time": 2,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine5:t3",
+    "entity": "synthetic-site5:machine5",
+    "id": "synthetic-site5:machine5:t3",
+    "machine": 5,
+    "site": 5,
+    "time": 3,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine6:t0",
+    "entity": "synthetic-site5:machine6",
+    "id": "synthetic-site5:machine6:t0",
+    "machine": 6,
+    "site": 5,
+    "time": 0,
+    "x": "3/2",
+    "y": "41/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine6:t1",
+    "entity": "synthetic-site5:machine6",
+    "id": "synthetic-site5:machine6:t1",
+    "machine": 6,
+    "site": 5,
+    "time": 1,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine6:t2",
+    "entity": "synthetic-site5:machine6",
+    "id": "synthetic-site5:machine6:t2",
+    "machine": 6,
+    "site": 5,
+    "time": 2,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine6:t3",
+    "entity": "synthetic-site5:machine6",
+    "id": "synthetic-site5:machine6:t3",
+    "machine": 6,
+    "site": 5,
+    "time": 3,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine7:t0",
+    "entity": "synthetic-site5:machine7",
+    "id": "synthetic-site5:machine7:t0",
+    "machine": 7,
+    "site": 5,
+    "time": 0,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine7:t1",
+    "entity": "synthetic-site5:machine7",
+    "id": "synthetic-site5:machine7:t1",
+    "machine": 7,
+    "site": 5,
+    "time": 1,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine7:t2",
+    "entity": "synthetic-site5:machine7",
+    "id": "synthetic-site5:machine7:t2",
+    "machine": 7,
+    "site": 5,
+    "time": 2,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine7:t3",
+    "entity": "synthetic-site5:machine7",
+    "id": "synthetic-site5:machine7:t3",
+    "machine": 7,
+    "site": 5,
+    "time": 3,
+    "x": "11/2",
+    "y": "121/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine8:t0",
+    "entity": "synthetic-site5:machine8",
+    "id": "synthetic-site5:machine8:t0",
+    "machine": 8,
+    "site": 5,
+    "time": 0,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine8:t1",
+    "entity": "synthetic-site5:machine8",
+    "id": "synthetic-site5:machine8:t1",
+    "machine": 8,
+    "site": 5,
+    "time": 1,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine8:t2",
+    "entity": "synthetic-site5:machine8",
+    "id": "synthetic-site5:machine8:t2",
+    "machine": 8,
+    "site": 5,
+    "time": 2,
+    "x": "11/2",
+    "y": "121/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine8:t3",
+    "entity": "synthetic-site5:machine8",
+    "id": "synthetic-site5:machine8:t3",
+    "machine": 8,
+    "site": 5,
+    "time": 3,
+    "x": "13/2",
+    "y": "141/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine9:t0",
+    "entity": "synthetic-site5:machine9",
+    "id": "synthetic-site5:machine9:t0",
+    "machine": 9,
+    "site": 5,
+    "time": 0,
+    "x": "9/2",
+    "y": "101/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine9:t1",
+    "entity": "synthetic-site5:machine9",
+    "id": "synthetic-site5:machine9:t1",
+    "machine": 9,
+    "site": 5,
+    "time": 1,
+    "x": "11/2",
+    "y": "121/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine9:t2",
+    "entity": "synthetic-site5:machine9",
+    "id": "synthetic-site5:machine9:t2",
+    "machine": 9,
+    "site": 5,
+    "time": 2,
+    "x": "13/2",
+    "y": "141/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine9:t3",
+    "entity": "synthetic-site5:machine9",
+    "id": "synthetic-site5:machine9:t3",
+    "machine": 9,
+    "site": 5,
+    "time": 3,
+    "x": "15/2",
+    "y": "161/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine10:t0",
+    "entity": "synthetic-site5:machine10",
+    "id": "synthetic-site5:machine10:t0",
+    "machine": 10,
+    "site": 5,
+    "time": 0,
+    "x": "1/2",
+    "y": "21/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine10:t1",
+    "entity": "synthetic-site5:machine10",
+    "id": "synthetic-site5:machine10:t1",
+    "machine": 10,
+    "site": 5,
+    "time": 1,
+    "x": "3/2",
+    "y": "41/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine10:t2",
+    "entity": "synthetic-site5:machine10",
+    "id": "synthetic-site5:machine10:t2",
+    "machine": 10,
+    "site": 5,
+    "time": 2,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine10:t3",
+    "entity": "synthetic-site5:machine10",
+    "id": "synthetic-site5:machine10:t3",
+    "machine": 10,
+    "site": 5,
+    "time": 3,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine11:t0",
+    "entity": "synthetic-site5:machine11",
+    "id": "synthetic-site5:machine11:t0",
+    "machine": 11,
+    "site": 5,
+    "time": 0,
+    "x": "3/2",
+    "y": "41/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine11:t1",
+    "entity": "synthetic-site5:machine11",
+    "id": "synthetic-site5:machine11:t1",
+    "machine": 11,
+    "site": 5,
+    "time": 1,
+    "x": "5/2",
+    "y": "61/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine11:t2",
+    "entity": "synthetic-site5:machine11",
+    "id": "synthetic-site5:machine11:t2",
+    "machine": 11,
+    "site": 5,
+    "time": 2,
+    "x": "7/2",
+    "y": "81/10"
+  },
+  {
+    "duplicate_cluster": "synthetic-site5:machine11:t3",
+    "entity": "synthetic-site5:machine11",
+    "id": "synthetic-site5:machine11:t3",
+    "machine": 11,
+    "site": 5,
+    "time": 3,
+    "x": "9/2",
+    "y": "101/10"
+  }
+]
