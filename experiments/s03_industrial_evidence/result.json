@@ -1,0 +1,76 @@
+{
+  "FZKML_gain": "not-tested",
+  "baseline_training_mean": "131/20",
+  "data_origin": "original-public-synthetic-Apache-2.0",
+  "dataset_sha256": "d8a62ef553fccb90bfc5109b941c62bc9c39cbe327e26d7e9d2568d0daefc96d",
+  "endpoint": "unitless-synthetic-target-MSE",
+  "excluded_records": 152,
+  "genuine_proofs_verified": 0,
+  "kind": "original-synthetic-adaptation",
+  "model": "two-feature-rational-ridge-fixed-sum-lambda1",
+  "model_sha256": "dd20fca989e04b2e9c6e72f314ba84a90d73ee2959ff4bebe5869659428b3512",
+  "paper_replication": false,
+  "per_site": {
+    "sites": {
+      "4": {
+        "baseline_mse": "35647/1200",
+        "mse": "1064518832197/101889408852300",
+        "records": 12
+      },
+      "5": {
+        "baseline_mse": "40303/1200",
+        "mse": "974604585637/101889408852300",
+        "records": 12
+      }
+    },
+    "temporal": {
+      "0": {
+        "baseline_mse": "11569/400",
+        "mse": "349982026841/33963136284100",
+        "records": 4
+      },
+      "1": {
+        "baseline_mse": "521/16",
+        "mse": "330383185769/33963136284100",
+        "records": 4
+      },
+      "2": {
+        "baseline_mse": "521/16",
+        "mse": "357032726561/33963136284100",
+        "records": 4
+      },
+      "3": {
+        "baseline_mse": "14609/400",
+        "mse": "12944151449/1358525451364",
+        "records": 4
+      }
+    }
+  },
+  "preprocessor_sha256": "f040e24cd5c6fa22c540f9a017b3722ef0507ba5735c7de67053242d68d63011",
+  "sector": "industrial",
+  "site_holdout": {
+    "mean_baseline_mse": "1519/48",
+    "mse": "1019561708917/101889408852300",
+    "records": 24,
+    "unique_entities": 24,
+    "worst_site_mse": "1064518832197/101889408852300"
+  },
+  "source_holdout_sites": 2,
+  "split_sha256": "05baabe8c72344006eaf6b34a0a813e88626851ba57690257e22dd4489998f6a",
+  "status": "completed-reference-pilot",
+  "temporal_holdout": {
+    "mean_baseline_mse": "13057/400",
+    "mse": "340250431349/33963136284100",
+    "records": 16,
+    "unique_entities": 16,
+    "worst_site_mse": "357032726561/33963136284100"
+  },
+  "train_records": 96,
+  "train_sites": 4,
+  "train_unique_entities": 32,
+  "uncertainty": "not-estimated-single-deterministic-fixture",
+  "weights": [
+    "2843016/2913895",
+    "1168532/582779"
+  ]
+}
