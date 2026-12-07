@@ -606,6 +606,11 @@
       "description": "An explicitly unprotected observation row blocks an accounted release (OS-06)."
     },
     {
+      "code": "data-binding-roster-encoding",
+      "scope": "data-binding",
+      "description": "A proposed v3 snapshot declaration has a missing or incorrect slot, serial or weight, or the frozen roster is malformed."
+    },
+    {
       "code": "data-binding-encoding",
       "scope": "data-binding",
       "description": "A data binding or its wrapper is malformed or off-schema (OS-05)."
