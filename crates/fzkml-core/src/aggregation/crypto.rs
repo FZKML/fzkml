@@ -287,7 +287,21 @@ impl Parameters {
             attempts: AtomicU64::new(0),
         })
     }
+    /// Relation v2 identifier: `hash("protected-relation-v2", text of
+    /// specs/aggregation-v2.json)` (DEC-7). Bound in every `Context`.
     pub fn relation_id() -> Result<Id> {
+        static ID: std::sync::OnceLock<Result<Id>> = std::sync::OnceLock::new();
+        *ID.get_or_init(|| {
+            hash(
+                "protected-relation-v2",
+                &include_str!("../../../../specs/aggregation-v2.json"),
+            )
+        })
+    }
+    /// Identifier of the superseded relation v1 (`specs/aggregation-v1.json`, unchanged).
+    /// This build implements no v1 context; the value lets a key registry or verifier
+    /// name, and refuse, v1 material.
+    pub fn relation_v1_id() -> Result<Id> {
         hash(
             "protected-relation-v1",
             &include_str!("../../../../specs/aggregation-v1.json"),

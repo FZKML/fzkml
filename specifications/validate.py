@@ -317,10 +317,30 @@ def check_attestation(root: Path, item: Json) -> None:
     require(item["kind"] == "experiment" or replication is None, "replication kind mismatch")
 
 
-def relation_identifier(text: str) -> str:
-    """Rust `hash("protected-relation-v1", &text)`: domain, NUL, serde_json string."""
+RELATION_DOMAINS = ("protected-relation-v1", "protected-relation-v2")
+
+
+def relation_identifier(text: str, domain: str = "protected-relation-v2") -> str:
+    """Rust `hash(domain, &text)`: domain, NUL, serde_json string (v2 since OS-27)."""
+    require(domain in RELATION_DOMAINS, "unknown relation domain: " + domain)
     encoded = json.dumps(text, ensure_ascii=False, separators=(",", ":")).encode()
-    return hashlib.sha256(b"protected-relation-v1\0" + encoded).hexdigest()
+    return hashlib.sha256(domain.encode() + b"\0" + encoded).hexdigest()
+
+
+def check_relation_pin(root: Path, implementation: Json) -> str:
+    """OS-27: a registry implementation entry pins one relation file twice, by its plain
+    SHA-256 and by its relation identifier; both must describe that file."""
+    path = local_file(root, implementation["path"])
+    require(
+        digest(path) == implementation["sha256"],
+        "relation file digest drift: " + implementation["path"],
+    )
+    require(
+        implementation.get("relation_digest")
+        == relation_identifier(path.read_text(), implementation.get("relation_domain", "")),
+        "registry relation digest mismatch: " + implementation["path"],
+    )
+    return str(implementation["relation_digest"])
 
 
 def check_pilot_profile(root: Path, profile: Json, pilot: Json) -> None:
@@ -347,6 +367,23 @@ def check_pilot_profile(root: Path, profile: Json, pilot: Json) -> None:
         relation["relation_id"] == relation_identifier(relation_path.read_text()),
         "pilot relation identifier mismatch",
     )
+    require(
+        relation["relation_id"] == check_relation_pin(root, implementation),
+        "registry relation digest mismatch: profile",
+    )
+    # The superseded relation (v1) stays pinned; its evidence is valid for v1 only.
+    superseded = relation.get("superseded")
+    if superseded is not None:
+        known = {entry["path"]: entry for entry in profile.get("superseded_implementations", [])}
+        entry: Json = known.get(superseded["relation_file"], {})
+        require(bool(entry), "superseded relation not registered")
+        require(
+            superseded["relation_file_sha256"] == entry["sha256"]
+            and superseded["relation_id"] == check_relation_pin(root, entry)
+            and superseded["key_epochs"] == entry["key_epochs"]
+            and max(entry["key_epochs"]) < relation["first_key_epoch"],
+            "superseded relation pin mismatch",
+        )
     roles = data["roles"]
     require(
         (roles["training_clients"], roles["aggregation_recipients"], roles["release_threshold"])
