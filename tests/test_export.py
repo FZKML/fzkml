@@ -349,8 +349,9 @@ class ExportTests(BundleTestCase):
         self.assertEqual(rows["receipt-verification"]["tool"], "fzkml-verify receipt")
         # The receipt schema exists (OS-13 #201) but is not consumed yet: unsupported.
         self.assertEqual(rows["receipt-schema"]["status"], "unsupported")
-        for name in ["observer-table", "release-certificate"]:
-            self.assertEqual(rows[name]["status"], "missing")
+        # The S02 observer table exists (S02-E1) but is not consumed yet: unsupported.
+        self.assertEqual(rows["observer-table"]["status"], "unsupported")
+        self.assertEqual(rows["release-certificate"]["status"], "missing")
         self.assertEqual(export.verify(self.out)["verdict"], "accepted")
         # Dropping a failed row, or upgrading the receipt check to passed, is rejected.
         dropped = dict(evidence, rows=[r for r in evidence["rows"] if r["status"] != "failed"])
