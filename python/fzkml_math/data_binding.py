@@ -1,10 +1,12 @@
 """OS-05 pilot-a1 data binding: public digests of snapshot, schema, preprocessing and policy.
 
-Until Context/State v2 (OS-27) the Rust `State` keeps the constants preprocessing=[1;32],
-initialization=[2;32] and policy=[3;32], so these digests are NOT inside the proved context.
-They travel in a digest-bound wrapper beside it, checked against those constants. That is a
-recorded deviation from specifications/protocol-v1.md. Digests bind representations, not
-truth, consent, completeness or rights. Synthetic research code; no privacy claim.
+This module is the v1 stand-in. It models the Rust `State` v1 with the constants
+preprocessing=[1;32], initialization=[2;32] and policy=[3;32], and a digest-bound wrapper
+beside the proved context, checked against those constants. Since Context/State v2 (OS-27,
+#215) the Rust proved state carries preprocessing, policy, snapshot and initialization
+digests itself (docs/DATA-BINDING.md); this module does not model v2. Digests bind
+representations, not truth, consent, completeness or rights. Synthetic research code; no
+privacy claim.
 """
 
 from __future__ import annotations
@@ -22,6 +24,8 @@ from referencing import Registry, Resource
 
 from .data_lineage import Policy, digest
 from .data_policy import policy_digest
+from .state_v2 import policy_version_for_digest
+from .state_v2 import state_id as state_v2_id
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "schemas/data-binding-1.0.0.json"
@@ -127,7 +131,12 @@ def make_binding(
     consent_policy: dict[str, Any],
     state: dict[str, Any],
 ) -> dict[str, Any]:
-    """Build the public binding from three client snapshots and their private salts."""
+    """Build a binding with the State's declared encoding version.
+
+    A v2 identity ties the binding to the state and its pinned consent policy.
+    The per-client commitments, schema and actual preprocessing DAG still require
+    matching proved fields before the receipt can attest them.
+    """
     if len(snapshots) != 3 or len(salts) != 3:
         raise ValueError("data-binding-encoding")
     schema_digests = {s["manifest"]["schema_digest"] for s in snapshots}
@@ -140,6 +149,16 @@ def make_binding(
         or preprocessing_digests != {digest("dag", policy.dag)}
     ):
         raise ValueError("data-binding-mismatch")
+    consent_digest = policy_digest(consent_policy)
+    if state.get("version") == 2:
+        model_state_id = state_v2_id(state)
+        if (
+            _hexid(state["policy"]) != consent_digest
+            or policy_version_for_digest(consent_digest) is None
+        ):
+            raise ValueError("data-binding-mismatch")
+    else:
+        model_state_id = rust_state_id(state)
     binding = {
         "schema_version": "data-binding-1.0.0",
         "profile_id": PROFILE_ID,
@@ -151,8 +170,8 @@ def make_binding(
         ],
         "schema_digest": schema_digests.pop(),
         "preprocessing_digest": preprocessing_digests.pop(),
-        "consent_policy_digest": policy_digest(consent_policy),
-        "model_state_id": rust_state_id(state),
+        "consent_policy_digest": consent_digest,
+        "model_state_id": model_state_id,
     }
     validate_binding(binding)
     return binding

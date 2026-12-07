@@ -226,13 +226,19 @@ fn round2_with_stale_parent_rejected() {
     let setup = Setup(d.dir.join("setup"));
     // The ledger refuses to open a round whose parent is not its head: the genesis state
     // round 1 consumed, and round 1's child after round 2 consumed it.
-    for (name, parent) in [
-        ("genesis", first.context.parent.clone()),
-        ("round-1-child", second.context.parent.clone()),
+    // Each names the release that produced its parent (v2 `parent_release`; none for
+    // genesis), so the refusal is the ledger's stale-parent rule, not lineage.
+    for (name, parent, parent_release) in [
+        ("genesis", first.context.parent.clone(), None),
+        (
+            "round-1-child",
+            second.context.parent.clone(),
+            Some(first.released.release_id),
+        ),
     ] {
         let ledger = d.ledger_copy(&format!("stale-{name}"));
         let dir = scratch(&format!("stale-setup-{name}"));
-        next_round_setup(&setup, &dir, &parent).unwrap();
+        next_round_setup(&setup, &dir, &parent, parent_release).unwrap();
         let (exit, value) = operator_start(&dir, &ledger);
         assert_eq!(exit, Some(3), "{name}: {value}");
         assert_eq!(value["code"], "stale-parent", "{name}");
@@ -315,24 +321,29 @@ fn receipt2_linking_other_ledger_certificate_rejected() {
 #[test]
 fn released_model_outside_next_context_range_rejected() {
     let d = demo();
-    // The fixture inputs cannot release a model outside +-32, so the operator signs a
-    // round-2 manifest whose parent is such a state: `start` refuses it before writing.
+    // v2 (OS-27, DEC-7 option A): a state outside +-32 is not a valid state at all and
+    // `finish` never releases one (fzkml-core `released_model_outside_next_parent_range_
+    // follows_v2_rule`). An operator-signed round-2 manifest whose parent is such a state
+    // is refused by `start` before anything is written.
     let dir = scratch("outside-range-setup");
+    let first = d.receipt(0);
     let setup = next_round_setup(
         &Setup(d.dir.join("setup")),
         &dir,
-        &d.receipt(0).released.child,
+        &first.released.child,
+        Some(first.released.release_id),
     )
     .unwrap();
     let mut manifest = setup.manifest().unwrap();
     manifest.context.parent.model = 33;
-    assert!(
-        manifest.context.parent.validate().is_ok(),
-        "state range is +-80"
+    assert_eq!(
+        manifest.context.parent.validate().unwrap_err().0,
+        "unsupported-complete-state",
+        "v2 state range is +-32"
     );
     assert_eq!(
         manifest.context.validate().unwrap_err().0,
-        "unsupported-aggregation-model"
+        "unsupported-complete-state"
     );
     manifest.sign(&setup.key("authority").unwrap()).unwrap();
     std::fs::write(dir.join("manifest.json"), manifest.encode().unwrap()).unwrap();
@@ -348,9 +359,9 @@ fn released_model_outside_next_context_range_rejected() {
     let (exit, value) = operator_start(&dir, &ledger);
     assert_eq!(exit, Some(3), "{value}");
     assert_eq!(value["code"], "unsupported-profile");
-    // The verifier refuses a chain whose receipt 1 released a model outside +-32.
+    // The verifier refuses a chain whose receipt 1 claims a release outside +-32.
     let (a, b) = d.bundle("released_model_outside_next_context_range");
-    chain_rejects(&a, &b, "unsupported-aggregation-model");
+    chain_rejects(&a, &b, "unsupported-complete-state");
 }
 
 #[test]
