@@ -220,6 +220,15 @@
       ],
       "notice_files": []
     },
+    "docs/REPORT-MEASUREMENT-CONTEXT.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "GOVERNANCE.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4425,6 +4434,15 @@
       ],
       "notice_files": []
     },
+    "src/fzkml_ci/report_context.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "src/README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4642,6 +4660,15 @@
       "notice_files": []
     },
     "tests/test_private_transcript.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_report_context.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
