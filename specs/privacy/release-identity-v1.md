@@ -14,19 +14,23 @@ Reference model: `src/fzkml_transcript/release_identity.py`. Tests:
 
 ## What main does today
 
+Line references are to main `ffebb22`.
+
 | Fact | Evidence |
 | --- | --- |
-| `release_id = hash("one-release-v1", (context_id, accepted_root))`; SHA-256 over the domain, one zero byte and the compact serde JSON of the pair | `aggregation/roles.rs:226`, `aggregation/mod.rs` `hash` |
-| One disclosure slot per parent state ID, kept across sessions and aborts | `durable.rs:92`, `durable.rs:312-327` |
-| One observation row per round (`round` is the primary key), observer fixed to `coordinator` | `durable.rs:89`, `durable.rs:333-336` |
-| `observe_sum` and `finish` overwrite that single row (`UPDATE … WHERE round=`) | `durable.rs:400-403`, `durable.rs:455-458` |
-| `observe_sum` writes outside an explicit transaction | `durable.rs:400-403` |
-| Attempts are append-only by `(round, attempt, outcome)`, including `redelivered` | `durable.rs:339`, `durable.rs:442`, `durable.rs:469`, `durable.rs:492` |
+| `release_id = hash("one-release-v1", (context_id, accepted_root))`; SHA-256 over the domain, one zero byte and the compact serde JSON of the pair | `aggregation/roles.rs:271`, `aggregation/mod.rs` `hash` |
+| One disclosure slot per parent state ID, kept across sessions and aborts | `durable.rs:760`, `durable.rs:1159-1170` |
+| One observation row per round (`round` is the primary key), observer fixed to `coordinator` | `durable.rs:757`, `durable.rs:1178-1181` |
+| `observe_sum` and `finish` overwrite that single row (`UPDATE … WHERE round=`) | `durable.rs:1247`, `durable.rs:1401` |
+| Attempts are append-only by `(round, attempt, outcome)`, including `redelivered` | `durable.rs:758`, `durable.rs:1184`, `durable.rs:1376`, `durable.rs:1423`, `durable.rs:1474` |
 | The Rust round never calls the #57 accountant | no caller of `ReferenceAccountant` outside Python |
+| The authority, coordinator, recipients and clients run as separate processes (OS-11 #199); the coordinator collects at least two aggregate shares and forwards them to the authority, which reconstructs the sum | `crates/fzkml-run/src/roles.rs:555-595` |
 
 Consequences: recipients, the authority and the public have no row; the
 `possibly-exposed-clean-sum` row is replaced, not kept beside the later
-`exposed-clean-sum`; and no accountant root reaches any receipt.
+`exposed-clean-sum`; and no accountant root reaches any receipt. The runtime check
+`python -m fzkml_transcript.run_privacy check --run DIR` reports the missing rows of a
+real run as `rows_missing_in_rust` (13 of 14 for the demo round).
 
 ## Rules
 
@@ -71,12 +75,15 @@ Consequences: recipients, the authority and the public have no row; the
 
 ## Declared observers and row classes
 
-Declared observers for pilot-a1: `authority`, `coordinator`, `public`,
-`recipient-1`, `recipient-2`, `recipient-3`. In the local synthetic round the
-authority and the coordinator run in one process (`Ledger` holds the authority
-key and reconstructs the sum), so both see the clean sum. The S02 observer table
-`specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1) is not on main yet; when
-it lands, this list must equal its observer set.
+Declared observers with ledger rows: `authority`, `coordinator`, `public`,
+`recipient-1`, `recipient-2`, `recipient-3`. The authority reconstructs the sum in
+`Ledger::finish`; the coordinator holds at least two aggregate shares and receives the
+released sum, so both see the clean sum. The observer table
+`specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1) lists these observers with
+`ledger_rows: true` and adds the runtime observers `auditor`, `operator`, `client-1`,
+`client-2` and `client-3`, which the runtime reaches outside the ledger (receipt and
+`status`); `tests/test_observer_views.py` keeps the two lists equal to `OBSERVERS` and
+`RUNTIME_OBSERVERS`.
 
 | Observer | Kind | Written at | #57 class | Justification |
 | --- | --- | --- | --- | --- |
@@ -90,6 +97,8 @@ it lands, this list must equal its observer set.
 | public | `abort-public-reason` | abort after reserve | post-processing | reason depends on public events only |
 | public | `abort-private-reason` | abort after reserve | explicitly unprotected | reason may depend on the clean sum |
 | public | `no-release-successor` | skip (OS-07) | post-processing | public context only |
+| auditor | `receipt-coordinator-view` | each exported receipt (runtime row) | explicitly unprotected | the receipt carries the weighted sum and the aggregate shares |
+| operator, client-j | `status-release-view` | release (runtime row) | explicitly unprotected | the `status` release block carries the weighted sum (observer table finding F2) |
 
 Consequences: after any reservation, the authority and coordinator journals have
 `unprotected_transcript: true`; after a release, so does the public journal. An
@@ -132,6 +141,21 @@ Evidence: `PYTHONPATH=src uv run --locked python -m fzkml_transcript.release_ide
 prints the observation list, the per-observer `summary()` (coordinator, authority
 and public with `unprotected_transcript: true`) and the rule 7 receipt fields.
 
+## Runtime check of a real round
+
+`src/fzkml_transcript/run_privacy.py` reads a run directory without editing it. It
+recomputes `release_id` in Python and checks that the ledger release row, the disclosure
+slot, the hash-chained events (one `disclosure-reserved`, `clean-sum-observed`,
+`round-released` and `release-published` per release; chain recomputed), the certificate,
+the outbox payload and the byte-identical publication file, the receipt (certificate,
+permit and every share), the coordinator result and every log line carry that one
+identity. It then replays the Rust round, attempt by attempt, into `ReleaseLedger`. The
+Python attempts must equal the Rust attempts, so a redelivery adds an attempt and no
+row. It accounts the rows, plus the runtime rows above, into one journal per observer.
+Tests: `tests/test_observer_views.py` on the fixture
+`tests/vectors/run/pilot-a1-demo-export-v1.json` exported from `scripts/demo-multiprocess`
+on main `ffebb22` (authority killed at K4, so the round has a `redelivered` attempt).
+
 ## Change request to S03 (`durable.rs`, single editor)
 
 1. Replace `observations (round BLOB PRIMARY KEY, value BLOB NOT NULL)` with
@@ -170,3 +194,57 @@ are trusted; a journal rewrite is not detected without an external anchor. The
 (release audience, system of record). Until S03 applies the change request, the
 Rust ledger keeps one coordinator row per round and this specification is met by
 the Python reference only.
+
+### Runtime reader compatibility
+
+The Python reader accepts a single synthetic round in either of these tested
+layouts. Use the same reader command for each checkout.
+
+| Runtime revision | Ledger and publication | Observed result |
+| --- | --- | --- |
+| `20b2da2d545e71a706021da5506130dcaa20b01f` | Historical single-row ledger and publication with a certificate | One recorded coordinator row and 22 checked canaries. The historical publication included coordinator-only fields. |
+| `2da0d65f14b8fad31ce12dbd0824dc15bdadf53f` (PR #263) | Ledger v3 and `fzkml-release-publication-v2` | All 14 expected rows, one cached redelivery and 13 checked ciphertext or aggregate-share canaries with zero findings. |
+
+```sh
+# In the pinned runtime checkout, with a fresh private output directory.
+./scripts/demo-multiprocess "$OUT"
+# In the reader checkout.
+PYTHONPATH=.:src uv run --locked python -m fzkml_transcript.run_privacy check --run "$OUT"
+```
+
+The v3 reader selects round, observer, kind, release, ordinal and status from
+the declared columns. It never selects or exports the observation value.
+It recomputes the release ID from the round identifier and accepted root,
+cross-checks the coordinator-only ledger certificate and receipt, and matches
+the published bytes to the committed outbox. The runtime v2 public object
+has exactly `version`, `release_id`, `model_id`, `model` and `roots`.
+The root keys are `context`, `accepted_root`, `parent_state` and `child_state`.
+The runtime operator and client status release block has only `release_id`
+and `model`. The pinned runtime test
+`canary_client_inputs_release_computed_model_and_never_leak` exercised the
+actual live views for all three clients and the operator.
+
+On the successful run there were 9 reservation rows, 2 exposed-sum rows
+and 3 released-state rows. The redacted reference root was unchanged when
+the cached attempt was removed from the replay. A separate private runtime
+test driver reserved disclosure, observed the sum and called operator abort.
+The bridge recovered the 9 reservation rows, both existing exposure rows
+and the public abort-reason row, with no release. Reserved abort history
+stays visible. The exact runtime test for a private reason also passed.
+No raw observations, share values or abort reasons are emitted by the bridge.
+
+The Python root in this check is a reference commitment to the redacted
+observation identifiers and classifications, including the separately
+classified auditor receipt view. It is not compared to the runtime root.
+The live success ledger had all 14 rows in `recorded` status and no stored
+accountant root. The runtime's `mark_accounted` operation records an exact
+ordinal prefix on the round after replay. The existing signed certificate
+field `observer_ledger_root` commits to the event chain and has a different
+scope. Binding an accountant root and its covered row count into receipt
+evidence is pending #194. That field would require full replay before receipt
+issuance or a separately authenticated later attestation.
+
+These observations cover one fixed-cohort, synthetic, single-host runtime
+configuration. The released model, exposed clean sum and data-dependent
+private abort remain explicitly unprotected in their respective views.
+No timing, subsampling amplification or deployment privacy claim follows.
