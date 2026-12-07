@@ -2,17 +2,20 @@
 
 ## Authority and decisions
 
-Consenting maintainers are recorded in MAINTAINERS.md. Routine changes need a
-maintainer review, passing applicable checks, and documented validation. Authors
-do not approve their own security-sensitive changes. Release authority belongs
-to a listed maintainer after the release checklist and required reviews pass.
+Consenting maintainers are recorded in MAINTAINERS.md. Routine changes go
+through a pull request with passing applicable checks and documented
+validation. A sole maintainer may review their own routine work, record that
+review in the pull request, and merge once the requirements are met. Release
+authority belongs to a listed maintainer after the release checklist and
+required reviews pass.
 
 Protocol, cryptography, privacy, learning-validity, provenance-policy, or review
 control changes need a public design issue stating the alternatives, assumptions,
 affected claims, validation plan, and decision rationale. A qualified reviewer
-independent of the author must approve security-sensitive changes. Cross-domain
-changes need evidence of review for each affected domain. No such independent
-reviewer is currently appointed; these changes wait rather than bypass review.
+independent of the author must approve security-sensitive changes. Record the
+reviewer, reviewed revision, scope, and decision in the pull request before
+merging. Cross-domain changes need evidence of review for each affected domain.
+Keep the pull request open until the required independent review is recorded.
 
 For contested protocol decisions, record objections and seek an independent domain
 review. The maintainer records the resolution and dissent with a rationale; absent
@@ -28,35 +31,39 @@ fork, but cannot claim existing authority without an authorized transfer.
 
 ## Review configuration
 
-Once present on the default branch, `.github/CODEOWNERS` routes owner review for protocol,
-cryptography, learning, claims, provenance, and CI paths, including CODEOWNERS itself.
-GitHub uses the last matching pattern. Multiple owners on one line allow **any one**
-of them to satisfy a code-owner approval; they do not require every listed owner.
-The independent/domain review requirement above is a separate review rule.
+`.github/CODEOWNERS` routes owner review for protocol, cryptography, learning,
+claims, provenance, and CI paths, including CODEOWNERS itself. GitHub uses the
+last matching pattern.
 
-Before merging this foundation, configure protection or a ruleset for `main`:
-require PRs, one approving review, code-owner review, stale approval dismissal,
-resolved conversations, and `governance` plus `dco` status checks. Restrict bypass
-and direct pushes, including administrators where available. Changes to CODEOWNERS,
-workflow files, governance policy, and validators require independent review.
-DEC-2 (2026-12-04): no reviewer independent of the authors is appointed. The
-maintainer reviews workflow changes and the OS-27/OS-28 protocol designs; this is
-recorded as maintainer review, and the independent-review requirement stays unmet.
-Do not mark the control active merely because the files exist.
+In sole-maintainer mode, protect `main` with required pull requests, resolved
+conversations, and passing `governance` and `dco` checks on an up-to-date
+branch. Apply the protection to administrators. Disable direct-push bypasses,
+force pushes, and deletion. Set required approvals to zero and turn off
+mandatory code-owner approval and approval of the most recent push. Use
+[GOV-05](https://github.com/FZKML/fzkml/issues/5) to track the review decision
+and configuration evidence.
 
-`docs/FOUNDATION-EVIDENCE.md` records actual configuration verification and gaps.
-Test ownership through a PR touching a protected path, inspect requested
-reviewers and CODEOWNERS errors, and confirm a missing review/check prevents merge.
-Repeat after owner, access, ruleset, or workflow changes. A local syntax check
-cannot establish GitHub access or protected-branch behavior.
+The GitHub approval settings apply to every pull request. The maintainer must
+enforce the independent-review requirement for security-sensitive changes,
+including changes to CODEOWNERS, workflow files, governance policy, and
+validators. DEC-2 (2026-12-04) recorded that no independent reviewer had been
+appointed and that the maintainer's review of workflow changes and the
+OS-27/OS-28 protocol designs did not satisfy that requirement.
+
+`docs/FOUNDATION-EVIDENCE.md` records the original configuration verification
+and gaps. After owner, access, ruleset, or workflow changes, verify PR routing
+and status-check enforcement through GitHub. Verify independent-review
+evidence on the affected pull requests.
 
 ## Releases
 
 A release sign-off records the exact commit/tag, actual passing checks, claim
 status, known limitations, provenance/terms review, archive contents, contact
-readiness, independent approvals, and citation version/date. Do not release while
-mandatory review or reporting-channel verification remains pending. Announce
-scientific results only to the extent supported by linked evidence.
+readiness, independent approvals, and citation version/date. A release
+requires documented approval from a qualified reviewer independent of its
+author. Do not release while mandatory review or reporting-channel verification
+remains pending. Announce scientific results only to the extent supported by
+linked evidence.
 
 ## Pilot readiness and operating-system coordination
 
