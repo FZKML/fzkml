@@ -673,40 +673,40 @@
     },
     {
       "name": "types-jsonschema",
-      "version": "4.25.1.20251009",
-      "source": "https://files.pythonhosted.org/packages/ef/da/5b901088da5f710690b422137e8ae74197fb1ca471e4aa84dd3ef0d6e295/types_jsonschema-4.25.1.20251009.tar.gz",
-      "sha256": "75d0f5c5dd18dc23b664437a0c1a625743e8d2e665ceaf3aecb29841f3a5f97f",
+      "version": "4.26.0.20261006",
+      "source": "https://files.pythonhosted.org/packages/29/d2/1f742605f5a6d39f993134885b8de41c98af606871d3ebddaf3e776bd1eb/types_jsonschema-4.26.0.20261006.tar.gz",
+      "sha256": "3eb7db61b6819d40addfdaac7173e749071a7d4a9a4394f0c844598ec84b2500",
       "license_expression": "Apache-2.0",
       "license_files": [
         {
           "path": "compliance/third-party/ci-types-jsonschema-LICENSE",
           "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
-          "source_member": "types_jsonschema-4.25.1.20251009/LICENSE"
+          "source_member": "types_jsonschema-4.26.0.20261006/LICENSE"
         }
       ],
       "scope": "development/report tooling; packages not bundled in source archive",
       "artifact_hashes": [
-        "75d0f5c5dd18dc23b664437a0c1a625743e8d2e665ceaf3aecb29841f3a5f97f",
-        "f30b329037b78e7a60146b1146feb0b6fb0b71628637584409bada83968dad3e"
+        "3eb7db61b6819d40addfdaac7173e749071a7d4a9a4394f0c844598ec84b2500",
+        "29301f4e65e3928540cdf5e23ad716e38bb0c0b416a48dada213edd3d70206ec"
       ]
     },
     {
       "name": "types-pyyaml",
-      "version": "6.0.12.20250915",
-      "source": "https://files.pythonhosted.org/packages/7e/69/3c51b36d04da19b92f9e815be12753125bd8bc247ba0470a982e6979e71c/types_pyyaml-6.0.12.20250915.tar.gz",
-      "sha256": "0f8b54a528c303f0e6f7165687dd33fafa81c807fcac23f632b63aa624ced1d3",
+      "version": "6.0.12.20261122",
+      "source": "https://files.pythonhosted.org/packages/3d/fe/e4d32b089d06f3b5d2f3f1909b1cb450ce2e18ea6e2c1863d2b29ad0090e/types_pyyaml-6.0.12.20261122.tar.gz",
+      "sha256": "7fa577c893a1db255cbb02320884ffcb97b7a219fe515bec6c5f15d5d3af41ed",
       "license_expression": "Apache-2.0",
       "license_files": [
         {
           "path": "compliance/third-party/ci-types-pyyaml-LICENSE",
           "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
-          "source_member": "types_pyyaml-6.0.12.20250915/LICENSE"
+          "source_member": "types_pyyaml-6.0.12.20261122/LICENSE"
         }
       ],
       "scope": "development/report tooling; packages not bundled in source archive",
       "artifact_hashes": [
-        "0f8b54a528c303f0e6f7165687dd33fafa81c807fcac23f632b63aa624ced1d3",
-        "e7d4d9e064e89a3b3cae120b4990cd370874d2bf12fa5f46c97018dd5d3c9ab6"
+        "7fa577c893a1db255cbb02320884ffcb97b7a219fe515bec6c5f15d5d3af41ed",
+        "689fbbe883b60471166dede9dba6ac0dbdbcf0ea98062d7ec195430f5bbdb009"
       ]
     },
     {
