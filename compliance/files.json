@@ -8639,6 +8639,24 @@
       ],
       "notice_files": []
     },
+    "scripts/check_ci22_import.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/ci22-replay-imports-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/REPORT-MEASUREMENT-CONTEXT.md": {
       "license": "Apache-2.0",
       "origin": "original",
