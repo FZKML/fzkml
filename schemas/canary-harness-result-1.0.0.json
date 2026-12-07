@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/canary-harness-result-1.0.0.json",
+  "title": "Transcript-disclosure regression harness result (CI-18, #113)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract",
+    "source",
+    "binaries",
+    "fixtures",
+    "checks",
+    "findings",
+    "known_findings",
+    "outcome",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "canary-harness-result-1.0.0"},
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "sha256"],
+      "properties": {
+        "version": {"const": "canary-harness-v1"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "dirty"],
+      "properties": {
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "dirty": {"type": "boolean"}
+      }
+    },
+    "binaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fzkml-run", "fzkml-verify"],
+      "properties": {
+        "fzkml-run": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "fzkml-verify": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "fixtures": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "detail"],
+        "properties": {
+          "status": {"enum": ["passed", "failed", "unsupported", "skipped", "error"]},
+          "detail": {"type": "string"},
+          "request": {"type": "string"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check"],
+        "properties": {"check": {"type": "string"}}
+      }
+    },
+    "known_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status"],
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"enum": ["present", "resolved"]}
+        }
+      }
+    },
+    "outcome": {"enum": ["passed", "failed", "incomplete"]},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}

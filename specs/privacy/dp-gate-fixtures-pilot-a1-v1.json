@@ -1,0 +1,894 @@
+{
+  "version": "dp-gate-fixtures-pilot-a1-v1",
+  "issue": "CI-19 (#114), S02-E2",
+  "note": "Each fixture starts from a named base rebuilt from the #54/#55/#57 references by pilot_dp_gate.bases(), applies its patch, and must give exactly the expected outcome and codes. 'rehash' recomputes one digest after a patch, so the semantic check and not the digest is what fails.",
+  "fixtures": [
+    {
+      "id": "pilot-unprotected",
+      "kind": "positive",
+      "base": "unprotected",
+      "patch": [],
+      "allow_synthetic": false,
+      "why": "the pilot as it runs: exact clean aggregate, no DP claim; the gate is not engaged",
+      "expected_outcome": "accepted-unprotected",
+      "expected_codes": []
+    },
+    {
+      "id": "synthetic-complete",
+      "kind": "positive",
+      "base": "dp-synthetic-complete",
+      "patch": [],
+      "allow_synthetic": true,
+      "why": "all four digests present and consistent on a synthetic profile with a synthetic attestation; the only path to an accepting DP outcome, and it is labelled synthetic",
+      "expected_outcome": "accepted-synthetic",
+      "expected_codes": []
+    },
+    {
+      "id": "synthetic-complete-cap4",
+      "kind": "positive",
+      "base": "dp-synthetic-complete-cap4",
+      "patch": [],
+      "allow_synthetic": true,
+      "why": "same at epsilon cap 4 and three rounds: digests and calibration are recomputed, not hard-coded",
+      "expected_outcome": "accepted-synthetic",
+      "expected_codes": []
+    },
+    {
+      "id": "pilot-dp-gate-disabled",
+      "kind": "negative",
+      "base": "dp-real-profile-synthetic-attestation",
+      "patch": [],
+      "allow_synthetic": true,
+      "why": "the real pilot-a1 profile declares DP unsupported: even a digest-complete configuration is refused",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "profile-dp-unsupported"
+      ]
+    },
+    {
+      "id": "pilot-dp-synthetic-refused",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [],
+      "allow_synthetic": false,
+      "why": "synthetic profile and attestation are refused unless the caller explicitly allows synthetic stand-ins",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "synthetic-attestation",
+        "synthetic-profile"
+      ]
+    },
+    {
+      "id": "pilot-dp-no-attestation",
+      "kind": "negative",
+      "base": "dp-no-attestation",
+      "patch": [],
+      "allow_synthetic": false,
+      "why": "today: no reviewer is named (DEC-10), so the fourth digest is absent",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "missing-digest:attestation_sha256",
+        "attestation-missing",
+        "profile-dp-unsupported"
+      ]
+    },
+    {
+      "id": "missing-released-function",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "released_function_sha256"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "released_function_sha256 missing",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "missing-digest:released_function_sha256",
+        "released-function-digest-mismatch",
+        "released-function-not-the-55-function",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "missing-mechanism-theorem",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism_theorem_sha256"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "mechanism_theorem_sha256 missing",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "missing-digest:mechanism_theorem_sha256",
+        "mechanism-theorem-digest-mismatch",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "missing-accountant-policy",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant_policy_sha256"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "accountant_policy_sha256 missing",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "missing-digest:accountant_policy_sha256",
+        "accountant-policy-digest-mismatch",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "missing-attestation",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "attestation_sha256"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "attestation_sha256 missing",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "missing-digest:attestation_sha256",
+        "attestation-digest-mismatch"
+      ]
+    },
+    {
+      "id": "rounding-half-up",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "semantics",
+            "rounding"
+          ],
+          "value": "nearest-ties-up"
+        },
+        {
+          "path": [
+            "released_function",
+            "rounding"
+          ],
+          "value": "half-up"
+        },
+        {
+          "rehash": "released_function_sha256"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "half-up rounding with a self-consistent digest: the recomputed update table differs from #54, and #54/#55 do not cover the function",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "sensitivity-extension-required: rounding",
+        "released-function-not-the-55-function",
+        "released-function-table-mismatch",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "rounding-half-up-semantics-only",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "semantics",
+            "rounding"
+          ],
+          "value": "nearest-ties-up"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "half-up declared only in the semantics: caught by the recomputed table even though every digest still matches",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "released-function-table-mismatch"
+      ]
+    },
+    {
+      "id": "step-denominator-2",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "semantics",
+            "step_denominator"
+          ],
+          "value": 2
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "learning-rate denominator 2 instead of 4: a different released function",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "released-function-table-mismatch"
+      ]
+    },
+    {
+      "id": "step-denominator-8",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "semantics",
+            "step_denominator"
+          ],
+          "value": 8
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "learning-rate denominator 8 instead of 4: a different released function",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "released-function-table-mismatch"
+      ]
+    },
+    {
+      "id": "released-function-record-range",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "released_function",
+            "record_range"
+          ],
+          "value": [
+            -64,
+            64
+          ]
+        },
+        {
+          "rehash": "released_function_sha256"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a wider record range needs a sensitivity extension",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "sensitivity-extension-required: record_range",
+        "released-function-not-the-55-function",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "noise-discrete-gaussian",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "family"
+          ],
+          "value": "discrete-gaussian"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "mismatched integer noise mechanism: the #55 theorem is for discrete Laplace",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "mismatched-integer-noise-mechanism"
+      ]
+    },
+    {
+      "id": "noise-rounded-continuous-laplace",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "family"
+          ],
+          "value": "rounded-continuous-laplace"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "rounded floating-point Laplace is not the theorem's mechanism",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "mismatched-integer-noise-mechanism"
+      ]
+    },
+    {
+      "id": "sampler-other",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "sampler"
+          ],
+          "value": "inverse-cdf-float64"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "sampler whose exact law is not established",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unsupported-sampler"
+      ]
+    },
+    {
+      "id": "sensitivity-understated",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "sensitivity"
+          ],
+          "value": 100
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "Delta below the #54 worst case 200",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "sensitivity-mismatch"
+      ]
+    },
+    {
+      "id": "adjacency-add-remove",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "adjacency"
+          ],
+          "value": "add-remove-one-client"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "add/remove is not an adjacency of this function (#54)",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unsupported-adjacency"
+      ]
+    },
+    {
+      "id": "clipping-declared",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "clipping"
+          ],
+          "value": "l2-norm-1"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "clipping not accounted by the #54 sensitivity",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "clipping-not-covered-by-sensitivity"
+      ]
+    },
+    {
+      "id": "placement-after-model",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "placement"
+          ],
+          "value": "added-to-model-after-rne"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "noise placement outside the theorem's query",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "noise-placement-not-covered"
+      ]
+    },
+    {
+      "id": "model-rule-range-abort",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "model_rule"
+          ],
+          "value": "abort-when-clean-model-out-of-range"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a release decision that reads the clean model is not post-processing (#55)",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "release-rule-not-post-processing"
+      ]
+    },
+    {
+      "id": "modulus-even",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "modulus"
+          ],
+          "value": 65536
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "finite ring: even modulus",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unsupported-finite-mechanism"
+      ]
+    },
+    {
+      "id": "modulus-too-small",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "modulus"
+          ],
+          "value": 801
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "finite ring: centred residues wrap the reachable sums |S| <= 408",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "modulus-wrap-bound"
+      ]
+    },
+    {
+      "id": "modulus-wrap-bound",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "modulus"
+          ],
+          "value": 1001
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "finite ring: modulus covers |S| <= 408 but the wrap probability exceeds 2^-64",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "modulus-wrap-bound"
+      ]
+    },
+    {
+      "id": "ratio-out-of-range",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "a"
+          ],
+          "value": 65536
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "finite parameters: a must be below b",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unsupported-finite-mechanism",
+        "accountant-mechanism-mismatch"
+      ]
+    },
+    {
+      "id": "epsilon-understated",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "epsilon_per_release"
+          ],
+          "value": "1/2"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "declared epsilon below Delta (b-a)/a; also an unsupported amplification claim (#57)",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "epsilon-understated",
+        "amplification-claim-not-supported"
+      ]
+    },
+    {
+      "id": "epsilon-not-theorem-bound",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "epsilon_per_release"
+          ],
+          "value": "1"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a looser figure is not the theorem bound the accountant charges",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "epsilon-not-the-theorem-bound"
+      ]
+    },
+    {
+      "id": "delta-nonzero",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "delta"
+          ],
+          "value": "1/1000000"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "the mechanism is pure",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "delta-not-pure"
+      ]
+    },
+    {
+      "id": "amplification-subsampling",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "amplification"
+          ],
+          "value": "poisson-subsampling"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "unsupported amplification: fixed cohort, no subsampling",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "amplification-claim-not-supported"
+      ]
+    },
+    {
+      "id": "composition-advanced",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "composition"
+          ],
+          "value": "advanced"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "only basic sequential composition is implemented",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unsupported-composition"
+      ]
+    },
+    {
+      "id": "repeated-release-limit-one-round",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "epsilon_limit"
+          ],
+          "value": "6520/6521"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "two rounds declared with a budget for one: an unaccounted repeated release",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unaccounted-repeated-release"
+      ]
+    },
+    {
+      "id": "repeated-release-free-retry",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "retry_charge"
+          ],
+          "value": "free"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a retried reservation must keep its charge (#56, #57)",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unaccounted-repeated-release"
+      ]
+    },
+    {
+      "id": "repeated-release-two-per-parent",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "releases_per_parent"
+          ],
+          "value": 2
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "at most one release per parent state (profile release_rule)",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unaccounted-repeated-release"
+      ]
+    },
+    {
+      "id": "cohort-two-clients",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "cohort"
+          ],
+          "value": [
+            "synthetic:client-1",
+            "synthetic:client-2"
+          ]
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "cohort differs from the fixed three-client roster",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "cohort-mismatch"
+      ]
+    },
+    {
+      "id": "accountant-cap-mismatch",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "epsilon_cap"
+          ],
+          "value": "4"
+        },
+        {
+          "rehash": "accountant_policy_sha256"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "accountant calibrated for a different cap than the declared mechanism",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "accountant-mechanism-mismatch",
+        "amplification-claim-not-supported",
+        "unaccounted-repeated-release",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "accountant-policy-digest",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant_policy_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "policy digest does not match the #57 ledger policy",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "accountant-policy-digest-mismatch",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "mechanism-theorem-digest",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism_theorem_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "digest of another mechanism or theorem",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "mechanism-theorem-digest-mismatch",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "released-function-digest",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "released_function_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "digest of another released function",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "released-function-digest-mismatch",
+        "released-function-not-the-55-function",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "attestation-template",
+      "kind": "negative",
+      "base": "dp-template-attestation",
+      "patch": [],
+      "allow_synthetic": true,
+      "why": "the real #107 disposition template: no reviewer, no appointment, no disposition",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "attestation-template-only",
+        "attestation-reviewer-missing",
+        "attestation-maintainer-appointment-reference-missing",
+        "attestation-disposition-missing",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "attestation-stale-digests",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "attestation",
+            "reviewed_digests",
+            "mechanism_theorem_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "rehash": "attestation"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "attestation reviewed another mechanism",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "attestation-tampered",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "attestation",
+            "unresolved_obligations"
+          ],
+          "value": [
+            "synthetic:open-item"
+          ]
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "attestation changed after its digest was recorded, with an open obligation",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "attestation-digest-mismatch",
+        "attestation-unresolved-obligations"
+      ]
+    },
+    {
+      "id": "privacy-mode-unknown",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "privacy_mode"
+          ],
+          "value": "dp-gaussian-v1"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "unknown privacy mode",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "unknown-privacy-mode"
+      ]
+    },
+    {
+      "id": "profile-digest",
+      "kind": "negative",
+      "base": "unprotected",
+      "patch": [
+        {
+          "path": [
+            "profile_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "allow_synthetic": false,
+      "why": "configuration for another profile",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "profile-digest-mismatch"
+      ]
+    }
+  ]
+}
