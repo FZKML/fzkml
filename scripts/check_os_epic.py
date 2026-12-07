@@ -21,7 +21,8 @@ EPIC = ROOT / "governance/os-epic-v1.json"
 ADR = ROOT / "docs/ADR-003-RUNTIME-SCOPE.md"
 BODY = ROOT / "governance/os-epic-v1.md"
 DECISIONS = {"in-scope", "downstream", "deferred", "undecided"}
-TITLE = re.compile(r"^\[(OS-\d{2})\]")
+# Issues are titled "[OS-nn] ..." or "OS-nn · ...".
+TITLE = re.compile(r"^(?:\[(OS-\d{2})\]|(OS-\d{2}) \u00b7 )")
 PLAN_ID = re.compile(r"^OS-\d{2}$")
 
 
@@ -47,14 +48,31 @@ def flatten_export(value: Any) -> list[dict[str, Any]]:
     return issues
 
 
-def os_issues(issues: list[dict[str, Any]]) -> dict[str, int]:
-    found: dict[str, int] = {}
+def os_issues(issues: list[dict[str, Any]]) -> dict[str, list[int]]:
+    """Plan ID to every exported issue number that carries it, in export order."""
+    found: dict[str, list[int]] = {}
     for issue in issues:
         match = TITLE.match(str(issue.get("title", "")))
         if match:
-            require(match.group(1) not in found, "export-duplicate-plan-id: " + match.group(1))
-            found[match.group(1)] = int(issue["number"])
+            found.setdefault(match.group(1) or match.group(2), []).append(int(issue["number"]))
     return found
+
+
+def also_tracks(row: dict[str, Any]) -> list[int]:
+    """Further issues a row tracks under the same plan ID (for example a closed split)."""
+    entries = row.get("also_tracks", [])
+    require(isinstance(entries, list), "also-tracks-not-a-list: " + str(row.get("plan_id")))
+    numbers: list[int] = []
+    for entry in entries:
+        require(
+            isinstance(entry, dict)
+            and type(entry.get("issue")) is int
+            and isinstance(entry.get("note"), str)
+            and bool(entry["note"].strip()),
+            "also-tracks-entry-malformed: " + str(row.get("plan_id")),
+        )
+        numbers.append(entry["issue"])
+    return numbers
 
 
 def adr_decision(text: str) -> str:
@@ -91,6 +109,7 @@ def validate(
     plan_ids = [row.get("plan_id") for row in rows]
     require(len(plan_ids) == len(set(plan_ids)), "os-issue-listed-twice")
     numbers = [row["issue"] for row in rows if row.get("issue") is not None]
+    numbers += [number for row in rows for number in also_tracks(row)]
     require(len(numbers) == len(set(numbers)), "issue-number-listed-twice")
     for row in rows:
         require(
@@ -112,12 +131,22 @@ def validate(
     if issues is not None:
         exported = os_issues(issues)
         listed = {row["plan_id"]: row.get("issue") for row in rows}
+        extra = {row["plan_id"]: set(also_tracks(row)) for row in rows}
         missing = sorted(set(exported) - set(listed))
         require(not missing, "os-issue-missing-from-epic: " + ", ".join(missing))
-        for plan_id, number in exported.items():
+        for plan_id, found in exported.items():
             require(
-                listed[plan_id] == number,
-                f"epic-issue-number-differs: {plan_id} epic={listed[plan_id]} export={number}",
+                listed[plan_id] in found,
+                f"epic-issue-number-differs: {plan_id} epic={listed[plan_id]} "
+                f"export={','.join(str(n) for n in found)}",
+            )
+            others = sorted(set(found) - {listed[plan_id]})
+            require(
+                set(others) == extra[plan_id],
+                f"export-duplicate-plan-id: {plan_id} untracked="
+                + ",".join(str(n) for n in sorted(set(others) - extra[plan_id]))
+                + " stale="
+                + ",".join(str(n) for n in sorted(extra[plan_id] - set(others))),
             )
         unfiled = sorted(p for p, n in listed.items() if n is not None and p not in exported)
         require(not unfiled, "epic-row-without-exported-issue: " + ", ".join(unfiled))
@@ -131,7 +160,7 @@ def render(epic: dict[str, Any]) -> str:
         "Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.",
         f"Charter decision {epic['charter']['decision']}: **{epic['charter']['status']}** "
         f"(`{epic['charter']['adr']}`). Blocked stages: "
-        + ", ".join(str(s) for s in epic["charter"]["blocked_stages"])
+        + (", ".join(str(s) for s in epic["charter"]["blocked_stages"]) or "none")
         + ".",
         "",
         "## Stages",
@@ -155,6 +184,10 @@ def render(epic: dict[str, Any]) -> str:
             f"| {row['stage']} | {row['plan_id']} | {issue} | {row['owner']} | {row['entry']} "
             f"| {row['exit']} | {'yes' if row['blocked'] else 'no'} |"
         )
+    for row in sorted(epic["items"], key=lambda r: (r["stage"], r["plan_id"])):
+        for entry in row.get("also_tracks", []):
+            head = f"{row['plan_id']} (#{row['issue']}) also tracks #{entry['issue']}."
+            lines += ["", f"{head} {entry['note']}"]
     lines += [
         "",
         "## Extensions",
