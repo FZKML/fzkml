@@ -4,7 +4,7 @@
   "artifacts": [
     {
       "path": "RELEASING.md",
-      "sha256": "9c8e8cd44d2558580ac99738c591d79fdd9bc35e6647af2d3ee0ade909f4b6b8"
+      "sha256": "346105e57f9415bc489a31283f30b56dcced3fd7ceeabe3d573558351a3378a1"
     },
     {
       "path": "assets/public/transcript-analytic-v1.json",
