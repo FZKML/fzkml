@@ -333,7 +333,11 @@ class RealRunTests(unittest.TestCase):
         self.assertEqual(len(result["bridge"]["release_ids"]), 1)
         export = export_run(Path(os.environ["FZKML_RUN_DIR"]))
         if export["version"] != RUNTIME_EXPORT_VERSION:
-            self.assertGreaterEqual(result["canaries_checked"], 18)
+            # A plain packet frame gives two canaries (share, blind); an HPKE-sealed
+            # frame gives one. Nine packets plus four aggregate scalars either way.
+            packets = packet_canaries(Path(os.environ["FZKML_RUN_DIR"]))
+            sealed = all(c.name.startswith("sealed-packet:") for c in packets)
+            self.assertGreaterEqual(result["canaries_checked"], 13 if sealed else 18)
             return
         self.assertEqual(len(export["observations"]), 14)
         self.assertEqual(

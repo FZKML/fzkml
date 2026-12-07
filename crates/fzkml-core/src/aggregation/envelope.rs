@@ -1,9 +1,10 @@
 //! Contribution envelope v1 and its stateless verifier (OS-02, `specs/contribution-envelope-v1.json`).
 //!
 //! The envelope wraps one `Contribution` with the profile, relation, key and parent it
-//! claims. Profile digest, relation ID and `key_epoch` are outside the proved context
-//! until Context/State v2 (OS-27); a mismatch is caught here by comparison, not by the
-//! proof. The verifier holds no state: the same inputs give the same output bytes.
+//! claims. Since Context/State v2 (OS-27, #215) profile digest, relation ID and
+//! `key_epoch` are also fields of the proved context, so the envelope's copies must equal
+//! the round context's and a proof made under another context fails verification. The
+//! verifier holds no state: the same inputs give the same output bytes.
 use super::profile::{hex, hex_id};
 use super::{Context, Contribution, Id, KeyRegistry, Profile, Result, ensure};
 use crate::ContractError;
@@ -132,6 +133,8 @@ pub fn verify_envelope(
     let round: Round =
         serde_json::from_value(round).map_err(|_| ContractError("unsupported-profile"))?;
     ensure(round.context == context, "unsupported-profile")?;
+    // The round file's epoch is the one its v2 context binds.
+    ensure(round.key_epoch == context.key_epoch, "unsupported-profile")?;
     // Wrong-key codes come from the registry (OS-03), before any context comparison.
     ensure(envelope.key_epoch == round.key_epoch, "key-epoch-mismatch")?;
     let proof_key = id_field(&envelope.proof_key, "envelope-encoding")?;

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "model_id": "s03-paired-cell-linear",
+  "dimensions": 2,
+  "model": {
+    "intercept": 0,
+    "slope": 0
+  },
+  "encoding": "ieee754-binary64",
+  "optimizer": "fullbatch-gd-binary64-v1",
+  "steps_per_participant": 6,
+  "learning_rate": "1/4",
+  "value_kind": "full-state",
+  "momentum": null,
+  "error_feedback": null,
+  "source": "zero initialization shared by the local and ordinary federated arms of the #148 cell: experiments/s03_paired_cell/paired_cell.py"
+}
