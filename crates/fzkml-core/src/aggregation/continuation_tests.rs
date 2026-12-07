@@ -435,14 +435,14 @@ fn skip_signed_by_rotated_authority_between_releases_chains() {
         verify_chain_across_skip(&receipt0, &skip, &receipt2, &anchors).unwrap(),
         [released0.release_id, released2.release_id]
     );
-    // Certificate 2's rotations must be a run of receipt 2's chain.
+    // Certificate 2's rotations must be a run of the chain (keys_between, #300).
     let mut truncated = receipt2.clone();
     truncated.authority_chain.truncate(1);
     assert_eq!(
         code(verify_chain_across_skip(
             &receipt0, &skip, &truncated, &anchors
         )),
-        "skip-certificate-scope"
+        "authority-rotation-chain"
     );
     // A skip re-signed by a key outside the chain is refused.
     let stranger = SigningKey::generate(&mut OsRng);

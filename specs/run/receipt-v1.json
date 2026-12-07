@@ -18,7 +18,7 @@
       "verifying key decodes as an OS-03 verifying-key file (key-file-header, key-file-encoding, key-file-digest)",
       "verifying key ID equals anchors.proof_key (wrong-verifying-key)",
       "verifying-key file header names anchors.relation_id and anchors.key_epoch (key-epoch-mismatch)",
-      "context issuer and authority trusted, authority chain from anchors.authority (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
+      "context issuer and authority trusted, authority chain from anchors.authority; the certificate's rotations are a contiguous run of that chain and, when there are any, the last one hands over to the signing key (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
       "certificate signature and binding to profile, relation, key epoch, context (release-certificate-binding)",
       "every accepted contribution: credential, signature, Groth16 proof (invalid-private-transition-proof)",
       "accepted root equals permit and certificate (accepted-set-incomplete)",
@@ -33,6 +33,7 @@
       "receipt 2's context is valid, so receipt 1's released child is a State v2 in [-32,32] (unsupported-complete-state; v2 never releases another)",
       "receipt 2's certificate predecessor is the id of release certificate 1 (receipt-chain-predecessor)",
       "receipt 2's context names receipt 1's release as parent_release (receipt-chain-parent)",
+      "the two authority chains agree (one is a prefix of the other); certificate 2's rotations are a contiguous run starting after release 1's run, with receipt 1's key before it and receipt 2's after it, or both keys equal when there is no run, so a key retired before release 1 cannot sign release 2 (receipt-chain-authority, authority-rotation-chain)",
       "both receipts pass every single-receipt check above",
       "scope: two rounds under one trusted, non-rollbackable authority (OS-29); order only, not global consistency or liveness"
     ],
@@ -40,7 +41,7 @@
     "skip_checks": [
       "OS-07 rule D (#195): the skip file is a fzkml-skip-certificate-v1 with no unknown fields (skip-certificate-encoding)",
       "the skipped round is receipt 1's round + 1, receipt 2's round is receipt 1's + 2, and receipt 2's child sequence is receipt 1's + 2 (receipt-chain-order)",
-      "receipt 2's authority chain verifies from anchors.authority (authority-rotation-chain, rotation-record-scope, authentication-failed); certificate 2's rotations are a contiguous run of that chain, receipt 1's key is the key before the run and receipt 2's the key after it, and the skip key is one of the keys from the first to the last (with no run: receipt 1's key, equal to receipt 2's); then signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
+      "the authority window of the plain chain check (receipt-chain-authority, authority-rotation-chain, rotation-record-scope, authentication-failed); a skip certifies no rotation, so certificate 2's rotations are the hand-overs between the releases, and the skip key must be one of the keys from receipt 1's to receipt 2's along them; then signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
       "the skip's parent is certificate 1's child, its child is that state with sequence + 1, and receipt 2's parent is that child (receipt-chain-parent)",
       "the skip's predecessor is release certificate 1 and certificate 2's predecessor is the skip certificate (receipt-chain-predecessor)",
       "receipt 2's context names the skipped release as both parent_release and supersedes (receipt-chain-parent)",
