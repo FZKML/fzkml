@@ -10,8 +10,11 @@ mutations.
 
 **Scope.** One host, one user, synthetic inputs, operator-run setup. Process
 separation is not operator independence (DEC-6). Sockets are same-host Unix
-sockets in a `0700` directory; the packet frame is the unencrypted OS-28 (#216)
-stand-in, so there is no network confidentiality claim. The verifier shares the
+sockets in a `0700` directory, so there is no network confidentiality claim.
+Each client seals every packet to its recipient's HPKE key (OS-28 (#216),
+`specs/packet-encoding-v1.json`): a construction the maintainer reviews but no
+independent cryptographer has reviewed (#107, DEC-10), and the operator, who runs
+setup, generates every recipient key and can open every frame. The verifier shares the
 Rust core with the prover: a separate process, not a second implementation. One
 run is not a performance study.
 
@@ -56,10 +59,10 @@ is not restarted.
 
 | Step | Processes | Observable result |
 |---|---|---|
-| 1 | operator (`setup`, `start`) | role keys, parameters, credentials, enrollments, signed manifest, `anchors.json`; run registered, round opened |
+| 1 | operator (`setup`, `start`) | role keys, recipient HPKE keys (certified by each recipient's Ed25519 key in the signed manifest), parameters, credentials, enrollments, signed manifest, `anchors.json`; run registered, round opened |
 | 2 | authority (`FZKML_FAULT=K4`), recipients 1–3 (durable stores), coordinator (`--wait-trigger`) | sockets bound; every peer's first frame is a signed hello checked against the manifest |
 | 3 | client 2 with an expired enrollment | refused at hello (`enrollment-expired`, exit 3); `status` shows the serial `rejected` with the explanation; no packet reaches a recipient |
-| 4 | clients 1–3 | each proves, opens the coordinator first, delivers one sealed packet to each addressed recipient, submits with the three acknowledgements; all accepted |
+| 4 | clients 1–3 | each proves, opens the coordinator first, delivers one HPKE-sealed packet (115 bytes) to each addressed recipient, which opens it with its own key and the associated data it recomputes, submits with the three acknowledgements; all accepted |
 | 5 | recipient 3 killed | dropout after acknowledgement, at threshold |
 | 6 | `release.go` | coordinator freezes, reserves, collects shares from recipients 1–2, asks the authority to finish; the authority commits the release and exits 86 at K4 before publication |
 | 7 | authority restarted | publishes the committed release from the outbox (same release id); the coordinator reconnects and records the result |
@@ -111,11 +114,11 @@ The release ids are `rounds[0].release_id` and `rounds[1].release_id` in
 | `reordered_receipts`: receipt 2 given first | `receipt-chain-order` |
 | `receipt2_without_certificate1`: receipt 2's certificate re-signed by the authority without a predecessor (valid on its own) | `receipt-chain-predecessor` |
 | `receipt2_linking_other_ledger_certificate`: receipt 1 from the independent ledger (same child state) | `receipt-chain-predecessor` |
-| `released_model_outside_next_context_range`: receipt 1 released 33, outside the next context's ±32 | `unsupported-aggregation-model` |
+| `released_model_outside_next_context_range`: receipt 1 claims a release of 33, outside ±32 (v2 never releases one) | `unsupported-complete-state` |
 
 The chain check takes the links first (order, parent state, next-context range,
-certificate predecessor) and then runs every single-receipt check on both
-receipts. The single-receipt command is unchanged. Usage or I/O errors exit 2.
+certificate predecessor, then the v2 `parent_release`) and then runs every
+single-receipt check on both receipts. The single-receipt command is unchanged. Usage or I/O errors exit 2.
 
 Both models match an exact oracle: `tests/chain.rs` runs the `sgd-rne-v1` rule of
 `reference/numeric.py` with Python's `fractions.Fraction` (round half to even) on
@@ -175,16 +178,17 @@ once and checks each row above, the verifier on all five mutations, untrusted
 anchors, a receipt missing each certificate field (`receipt-encoding`) and
 variant B. `--test roles` covers the per-role socket behaviour (OS-11).
 
-## Stand-ins
+## Profiles, keys, and rejection codes
 
-- The run checks contexts with the ratified OS-01 `Profile` (`crates/fzkml-run/src/profile.rs`
-  adapts it to the run code `role-key-reuse`).
-- Groth16 keys are OS-03 key files under `setup/proof-keys/`, written by `setup_epoch` and
-  resolved through the key registry by proof key, relation and key epoch. Receipts carry
-  the verifying-key file.
-- Role signing keys still use the JSON key-file header in `crates/fzkml-run/src/keys.rs`,
-  a stand-in for OS-03's binary header (kind `role-signing`); it is replaced after #244,
-  which adds recipient HPKE key files in the same format.
-- The sealed packet frame (`FZKPKT01`, unencrypted) stands in for OS-28 (#216).
-- Rejection codes are requested in `specs/run/rejection-codes-request-v1.json`
-  until `specs/rejection-codes-v1.json` (S01) lands.
+- The run checks contexts with the OS-01 `Profile`. The run profile adapter
+  maps role reuse to `role-key-reuse`.
+- Groth16 keys use OS-03 key files under `setup/proof-keys/`. The registry resolves
+  them by proof key, relation, and key epoch. Receipts carry the verifying-key file.
+- Role signing keys and recipient HPKE keys use the JSON key-file header in
+  `crates/fzkml-run/src/keys.rs`.
+- The recipient HPKE public keys are bound in Context v2 (OS-27 (#215)) and
+  certified for each session by the recipient's Ed25519 key; the operator generates
+  every recipient key. The OS-28 (#216) construction is implemented but unreviewed
+  (`confirmed_by_reviewer: false`).
+- Every run-level rejection code is in `specs/rejection-codes-v1.json` (S01's
+  single registry, #243); there is no separate request file.

@@ -7,6 +7,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,13 +18,17 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import yaml
 from test_s04_ci import fake_receipt
 
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
-from fzkml_ci.release import inventory, sha, source_archive, verify
+from fzkml_ci.publication import authorize, policy_digest
+from fzkml_ci.release import build, inventory, sha, source_archive, verify
+from fzkml_ci.release_input import REPORT_WORKFLOW, digest, read_evidence, retrieve, verify_approval
+from fzkml_ci.report import render
 from fzkml_ci.research import (
     UNAVAILABLE_REPORT,
     declared_unavailable,
@@ -334,6 +339,207 @@ class ReleaseTests(unittest.TestCase):
         manifest["files"][filename] = sha(directory / filename)
         (directory / "manifest.json").write_text(json.dumps(manifest))
 
+    def pilot_evidence(
+        self, directory: Path
+    ) -> tuple[dict[str, Any], dict[str, bytes], dict[str, Any], Path]:
+        legacy = directory / "fixture"
+        legacy.mkdir()
+        self.bundle(legacy)
+        candidate = load(legacy / "results.json")
+        for row in candidate["results"]:
+            row["publication_review"] = {"approved": False, "review_id": "synthetic:release-test"}
+        # This approval exists only in the test process and covers fixture bytes.
+        policy = load(ROOT / "ci/publication-policy.json")
+        policy["status"] = "approved"
+        policy["human_approval"] = {
+            "reviewer": "Synthetic test fixture approver",
+            "date": "2026-12-06",
+            "scope": policy["scope"],
+            "policy_digest": policy_digest(policy),
+            "evidence_url": "https://github.com/FZKML/fzkml/issues/25",
+        }
+        claims = load(ROOT / "claims/registry.json")
+        environment = {
+            "GITHUB_REPOSITORY": "FZKML/fzkml",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_WORKFLOW_REF": f"FZKML/fzkml/{REPORT_WORKFLOW}@refs/heads/main",
+            "GITHUB_SHA": self.commit,
+            "GITHUB_RUN_ID": "17",
+            "S04_PUBLICATION_CONTEXT": "protected-public-reports",
+        }
+        with patch.dict(os.environ, environment):
+            results, receipt = authorize(candidate, claims, policy)
+        rendered = render(results, claims)
+        receipt["artifact_digests"] = {
+            name: digest(data.encode()) for name, data in rendered.items()
+        }
+        files = {
+            "results.json": rendered["results.json"].encode(),
+            "proof-check.json": (legacy / "proof-check.json").read_bytes(),
+            "s04-publication-receipt.json": json.dumps(receipt).encode(),
+        }
+        archive = directory / "approved.zip"
+        archive.write_bytes(self.evidence_zip(files))
+        lock = {
+            "version": 1,
+            "repository": "FZKML/fzkml",
+            "source_commit": self.commit,
+            "workflow": REPORT_WORKFLOW,
+            "run_id": 17,
+            "run_attempt": 1,
+            "artifact_id": 23,
+            "archive_sha256": digest(archive.read_bytes()),
+            "policy_digest": policy_digest(policy),
+        }
+        return lock, files, policy, archive
+
+    @staticmethod
+    def evidence_zip(files: dict[str, bytes]) -> bytes:
+        stream = io.BytesIO()
+        with ZipFile(stream, "w") as zipped:
+            for name, content in files.items():
+                zipped.writestr(name, content)
+        return stream.getvalue()
+
+    def test_pilot_build_and_retrieved_bundle_verification(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lock, _, policy, archive = self.pilot_evidence(root)
+            binaries = root / "binaries"
+            binaries.mkdir()
+            for name in ("fzkml-run", "fzkml-verify"):
+                binary = root / name
+                binary.write_bytes(f"synthetic executable fixture for {name}".encode())
+                binary.chmod(0o755)
+                (binaries / name).hardlink_to(binary)
+            environment = {
+                "rustc": "rustc fixture",
+                "cargo": "cargo fixture",
+                "uv": "uv fixture",
+                "python": "3.11.14",
+                "os": "Linux",
+                "architecture": "x86_64",
+                "runner_image": "fixture-image",
+            }
+            with (
+                patch("fzkml_ci.release_input.load_policy", return_value=policy),
+                patch("fzkml_ci.release.check_checkout"),
+                patch("fzkml_ci.release.build_environment", return_value=environment),
+            ):
+                bundle = root / "bundle"
+                sibling = root / "second"
+                build(bundle, "v0.0.0", self.commit, lock, archive, binaries)
+                build(sibling, "v0.0.0", self.commit, lock, archive, binaries)
+                self.assertEqual(
+                    (bundle / "fzkml-pilot.tar.gz").read_bytes(),
+                    (sibling / "fzkml-pilot.tar.gz").read_bytes(),
+                )
+                manifest = load(bundle / "manifest.json")
+                self.assertEqual(manifest["build_environment"], environment)
+                with patch("fzkml_ci.release.subprocess.run") as attestation:
+                    verify(bundle, self.commit, "v0.0.0", evidence_lock=lock)
+                    self.assertEqual(attestation.call_count, 2)
+                    self.assertIn("fzkml-pilot.tar.gz", attestation.call_args.args[0][3])
+                with self.assertRaisesRegex(Invalid, "release-pilot-manifest-identity"):
+                    verify(bundle, self.commit, "v0.0.0", False, dict(lock, artifact_id=24))
+                (bundle / "approved-evidence.zip").write_bytes(b"substituted")
+                with self.assertRaisesRegex(Invalid, "release-digest-mismatch"):
+                    verify(bundle, self.commit, "v0.0.0", False, lock)
+
+    def test_approved_evidence_rejects_missing_substituted_and_unapproved(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            lock, files, policy, archive = self.pilot_evidence(Path(temporary))
+            with self.assertRaisesRegex(Invalid, "release-evidence-producer"):
+                read_evidence(
+                    archive.read_bytes(),
+                    dict(lock, workflow=".github/workflows/release.yml"),
+                    self.commit,
+                )
+            with self.assertRaisesRegex(Invalid, "release-evidence-source"):
+                read_evidence(archive.read_bytes(), lock, "0" * 40)
+            incomplete = self.evidence_zip(
+                {k: v for k, v in files.items() if k != "proof-check.json"}
+            )
+            with self.assertRaisesRegex(Invalid, "release-evidence-file-set"):
+                read_evidence(
+                    incomplete, dict(lock, archive_sha256=digest(incomplete)), self.commit
+                )
+            with self.assertRaisesRegex(Invalid, "release-evidence-archive-digest"):
+                read_evidence(incomplete, lock, self.commit)
+            with self.assertRaisesRegex(Invalid, "publication-policy-human-review-pending"):
+                verify_approval(files, lock)
+            with patch("fzkml_ci.release_input.load_policy", return_value=policy):
+                substituted = dict(files)
+                substituted["results.json"] += b"\n"
+                with self.assertRaisesRegex(Invalid, "release-evidence-receipt-digest"):
+                    verify_approval(substituted, lock)
+                proof = json.loads(files["proof-check.json"])
+                wrong_run = json.dumps(dict(proof, workflow_run=18)).encode()
+                with self.assertRaisesRegex(Invalid, "release-evidence-proof-run"):
+                    verify_approval(dict(files, **{"proof-check.json": wrong_run}), lock)
+                restricted = json.dumps(dict(proof, raw_witness="dummy")).encode()
+                with self.assertRaisesRegex(Invalid, "public-field-policy"):
+                    verify_approval(dict(files, **{"proof-check.json": restricted}), lock)
+
+    def test_exact_retrieval_refuses_wrong_workflow_or_wrong_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lock, _, policy, archive = self.pilot_evidence(root)
+            repository = {"id": 99, "full_name": "FZKML/fzkml"}
+            run = {
+                "repository": repository,
+                "head_repository": repository,
+                "head_sha": self.commit,
+                "head_branch": "main",
+                "path": REPORT_WORKFLOW,
+                "event": "push",
+                "status": "completed",
+                "conclusion": "success",
+                "id": 17,
+                "run_attempt": 1,
+            }
+            artifact = {
+                "id": 23,
+                "name": f"release-input-{self.commit}-a1",
+                "expired": False,
+                "digest": lock["archive_sha256"],
+                "size_in_bytes": archive.stat().st_size,
+                "workflow_run": {
+                    "id": 17,
+                    "head_sha": self.commit,
+                    "head_branch": "main",
+                    "repository_id": 99,
+                    "head_repository_id": 99,
+                },
+            }
+            destination = root / "download.zip"
+            with patch("fzkml_ci.release_input.load_policy", return_value=policy):
+                for wrong_run, wrong_artifact, error in (
+                    (dict(run, path=".github/workflows/release.yml"), artifact, "workflow-run"),
+                    (run, dict(artifact, name="another-artifact"), "artifact-identity"),
+                ):
+                    with patch(
+                        "fzkml_ci.release_input.subprocess.check_output",
+                        side_effect=[json.dumps(wrong_run), json.dumps(wrong_artifact)],
+                    ) as github:
+                        with self.assertRaisesRegex(Invalid, "release-evidence-" + error):
+                            retrieve(lock, self.commit, destination)
+                        self.assertEqual(github.call_count, 2)
+                        self.assertFalse(destination.exists())
+                with patch(
+                    "fzkml_ci.release_input.subprocess.check_output",
+                    side_effect=[json.dumps(run), json.dumps(artifact), archive.read_bytes()],
+                ) as github:
+                    retrieve(lock, self.commit, destination)
+                    self.assertEqual(
+                        [
+                            call.args[0][-1].rsplit("/actions/", 1)[1]
+                            for call in github.call_args_list
+                        ],
+                        ["runs/17/attempts/1", "artifacts/23", "artifacts/23/zip"],
+                    )
+                self.assertEqual(destination.read_bytes(), archive.read_bytes())
+
     def test_rehashed_archive_with_nested_canary_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -511,8 +717,11 @@ class PolicyTests(unittest.TestCase):
     def test_action_bump_without_digest_update_fails(self) -> None:
         # OS-20 (#208): an action pin change is a reviewed workflow change; the
         # digest registry must move in the same PR, as #137 and #157 show.
+        codeql = (ROOT / ".github/workflows/codeql.yml").read_bytes()
+        current = re.search(rb"github/codeql-action/init@([0-9a-f]{40})", codeql)
+        assert current is not None
         pins = {
-            "codeql.yml": (b"1bd86f2fdb4b86187fa4059f16f31a3202acc9ea", b"f" * 40),
+            "codeql.yml": (current.group(1), b"f" * 40),
             "release.yml": (
                 b"actions/attest-build-provenance@",
                 b"actions/attest-build-provenance@0",
@@ -539,7 +748,9 @@ class PolicyTests(unittest.TestCase):
         config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
         cargo = [u for u in config["updates"] if u["package-ecosystem"] == "cargo"][0]
         ignored = {rule["dependency-name"]: rule["versions"] for rule in cargo["ignore"]}
-        self.assertEqual(ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"]})
+        self.assertEqual(
+            ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"], "sha2": [">=0.11.0"]}
+        )
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:
         document = generate()
