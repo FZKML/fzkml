@@ -118,6 +118,65 @@ argument and insert the rule 7 public row when the round has a permit. Add the
 `skipped` phase to every phase check. This depends on the `(round, observer,
 kind)` observation table requested in `release-identity-v1.md`.
 
+## Rule D on Context/State v2 (reconciliation with PR #244)
+
+**Recorded decision.** None on the continuation. The maintainer record on #234
+(2026-12-04) decides DEC-2, DEC-3, DEC-4, DEC-7, DEC-8 and DEC-9. DEC-7 adopts the v2
+fields, including `supersedes`. It does not adopt rule D or any other option above.
+#244's design note says so itself: "OS-07 rule D is pending"
+(`v2_tests.rs`, `supersedes_unknown_release_rejected`).
+
+**What #244 does (head `83deb2a`).** `Context.supersedes`, when set, must name the
+release ID of an aborted reservation of this ledger (`check_lineage`,
+`supersedes-unknown-release`). Nothing else reads it. After the abort the head stays at the
+parent, so a round naming `supersedes` begins on the same parent, and clients can be
+admitted to it. Its `reserve` is still refused with
+`parent-already-authorized-other-disclosure`. A round that leaves `supersedes` unset
+behaves the same way. Today the field therefore records intent inside the proved context
+and changes no transition: the ledger is option A, and the following rounds are worse
+than a dead end:
+
+* **Finding.** A round on a consumed parent opens and collects client packets, at
+  recipients and in the ledger, for a round that can never release. Those packets then fall
+  under the OS-08 deletion rules (`docs/DATA-POLICY.md`) without any purpose. Rule D, and
+  even rule A, should refuse such a round at `begin`, before any client sends data.
+
+**Exact transition proposed (rule D on v2 fields)**, modelled in
+`python/fzkml_math/continuation_v2.py` (rule `"D"`):
+
+| Step | Ledger | Fields |
+| --- | --- | --- |
+| abort after reserve | phase `aborted`. Slot, release ID and the `possibly-exposed-clean-sum` row are kept, and a reason row is added (rule 7). | — |
+| `skip(context)` | Requires `aborted` with a permit and head = parent. Writes a signed certificate `{phase: skipped, release_id, child = parent with sequence + 1}`, where the child validates as a v2 State (same model, policy, snapshot). Moves the head to the child and adds a `no-release-successor` row. | — |
+| next `begin` | `check_lineage` accepts a `skipped` certificate for `parent_release`. | `parent` = successor, `round` = sequence + 1, `parent_release` = aborted release ID, **`supersedes` = the same release ID** |
+| `begin` refusals | `supersedes` set ⇔ parent from a skip, and then equal to `parent_release` (`supersedes-lineage-mismatch`, requested). A parent whose disclosure slot is taken cannot open a round (`parent-already-authorized-other-disclosure`, moved from `reserve` to `begin`). The old parent is `stale-parent`. | — |
+| next `reserve` | Takes the successor's slot, a new parent ID. | — |
+
+Exposure accounting is unchanged by the transition. Both reservations stay counted (two
+`possibly-exposed-clean-sum` rows in the tests), and no row is removed or rewritten.
+
+Tests (`tests/test_continuation_v2.py`, 12, reference model):
+* #244 behaviour: `test_supersedes_round_collects_packets_but_never_reserves`,
+  `test_supersedes_is_informational_on_the_same_parent`, `test_unknown_supersedes_rejected`,
+  `test_no_skip_under_pr244`.
+* Rule D: `test_skip_successor_is_parent_with_next_sequence`,
+  `test_round_after_skip_reserves_successor_slot_and_keeps_exposure`,
+  `test_supersedes_must_match_skip_lineage`, `test_round_on_consumed_parent_refused_at_begin`,
+  `test_old_parent_is_stale_after_skip`, `test_skip_requires_an_aborted_reservation_and_is_final`,
+  `test_skip_without_reservation_rejected`, `test_released_round_cannot_be_aborted_or_skipped`.
+
+**Requests.**
+* **S03** (`durable.rs`): implement `Ledger::skip` as above, with the requested Rust tests
+  listed under Tests, and move the consumed-slot refusal into `begin_in`. This holds even
+  if rule D is not adopted.
+* **S01** (Context semantics, rejection registry):
+  * choose between the `supersedes` semantics above (set exactly for a skip successor, equal
+    to `parent_release`) and dropping the field;
+  * accept a `skipped` certificate in `check_lineage`;
+  * register `supersedes-lineage-mismatch`;
+  * because the successor state equals the parent except `sequence`, confirm that the
+    circuit accepts a parent whose `model` equals the previous round's parent.
+
 ## Open decisions
 
 * Whether pilot-a1 adopts D at all, or keeps the dead end (A) on purpose — maintainer
