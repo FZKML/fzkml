@@ -1,0 +1,81 @@
+{
+  "binaries": {
+    "fzkml-run": "1111111111111111111111111111111111111111111111111111111111111111",
+    "fzkml-verify": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "checks": {
+    "canary-client-input": {
+      "detail": "client inputs are the fixed FIXTURE (16, 16), (-8, -16), (24, 8) in crates/fzkml-run/src/roles.rs; small integers cannot be searched for",
+      "request": "S03: a test-only witness option, for example under the fault-injection feature, so the harness can choose distinct 64-bit-range canaries per run (finding F6 of the observer table)",
+      "status": "unsupported"
+    },
+    "canary-plaintext-packet-share": {
+      "detail": "packet frames are stored sealed (115-byte frames); the harness can use the sealed frame as a canary, but no plaintext share or blind is exposed to it",
+      "request": "S03: under the fault-injection feature, write each client's plaintext share and blind scalars to a harness-only file outside run/ so they can be planted as canaries",
+      "status": "unsupported"
+    },
+    "canary-scan-artifacts": {
+      "detail": "13 canaries, 0 findings",
+      "status": "passed"
+    },
+    "canary-scan-streams": {
+      "detail": "13 canaries, 0 findings",
+      "status": "passed"
+    },
+    "coordinator-fields": {
+      "detail": "new 0, known ['F1', 'F3']",
+      "status": "passed"
+    },
+    "mutation-detected": {
+      "detail": "planted aggregate-share:recipient-1: file findings 1, stream findings 1",
+      "status": "passed"
+    },
+    "role-stderr-captured": {
+      "detail": "crates/fzkml-run/src/demo.rs pipes every role's stdout and stderr and reads only stdout of clients; stderr is dropped, so an eprintln! in a role reaches no scanned file",
+      "request": "S03: drain each role's stdout and stderr into run/logs/<role>.<pid>.stdout and .stderr (operator view) so the scanner reads them",
+      "status": "unsupported"
+    },
+    "run-completed": {
+      "detail": "exit 0 in 12.9 s",
+      "status": "passed"
+    },
+    "stream-weighted-sum": {
+      "detail": "console prints the weighted sum (pinned)",
+      "status": "passed"
+    }
+  },
+  "contract": {
+    "sha256": "4fb678395bf1578cd044e9210ead8030aac22b4bd084aa4fa635543f38a838be",
+    "version": "canary-harness-v1"
+  },
+  "findings": [],
+  "fixtures": [
+    "demo-a1-default"
+  ],
+  "known_findings": [
+    {
+      "id": "F1",
+      "status": "present"
+    },
+    {
+      "id": "F3",
+      "status": "present"
+    },
+    {
+      "id": "F2-demo-stdout",
+      "status": "present"
+    }
+  ],
+  "limitations": [
+    "A byte scanner detects only the planted canaries in the scanned encodings. It proves nothing about semantic leakage, derived values, timing or computational privacy.",
+    "The clean weighted sum and the model are small integers, so they are checked structurally (field names, the parsed console line), not as byte canaries.",
+    "One host, one OS user, honest role processes (#194 assumptions). A compromised process is not modelled.",
+    "Unsupported checks are reported as unsupported, never as passed; the overall outcome is then incomplete."
+  ],
+  "outcome": "incomplete",
+  "schema_version": "canary-harness-result-1.0.0",
+  "source": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  }
+}
