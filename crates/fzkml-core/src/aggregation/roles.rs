@@ -158,11 +158,14 @@ impl Client {
         Profile::pilot_a1()?.check_credential(context, &self.credential)?;
         self.credential.verify(context)?;
         let index = context.index(self.credential.serial)?;
+        // The whole v2 context (registered model, initialization, data binding) is
+        // checked after the profile gate and before any proving work starts.
+        let context_id = context.id()?;
         let proved = parameters.prove(context, &witness)?;
         let a = Scalar::rand(&mut OsRng);
         let b = Scalar::rand(&mut OsRng);
         let mut contribution = Contribution {
-            context: context.id()?,
+            context: context_id,
             credential: self.credential.clone(),
             weight: context.weights[index],
             output: proved.output,
