@@ -13,9 +13,10 @@ use crate::{Result, ensure, hex_id, ops, profile};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
-    AggregateShare, Availability, Client, Contribution, Credential, DurableRecipient, Id,
-    KeyRegistry, Ledger, LedgerRead, Parameters, Profile, Recipient, SealedPacket, State,
-    TrustAnchors, Verifier, Witness, hex, setup_epoch, unhex,
+    AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
+    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, Parameters, Profile,
+    Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors, Verifier, Witness,
+    certify_encryption_key, hex, setup_epoch, unhex,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -49,6 +50,16 @@ impl Setup {
     }
     pub fn key(&self, role: &str) -> Result<SigningKey> {
         Ok(RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?.0)
+    }
+    /// Recipient `index`'s HPKE key (OS-28 (#216)), `keys/recipient-<index>-encryption.key`.
+    pub fn encryption_key(&self, index: u8) -> Result<RecipientEncryptionKey> {
+        Ok(RoleKeyFile::load_encryption(
+            &self
+                .0
+                .join("keys")
+                .join(format!("recipient-{index}-encryption.key")),
+        )?
+        .0)
     }
     /// OS-03 (#192) key directory: key files, `registry.json` and setup records.
     pub fn proof_keys(&self) -> PathBuf {
@@ -109,6 +120,28 @@ impl Setup {
     }
 }
 
+/// Round deadline written into a v2 context (`expires_at`, UNIX seconds): admission is
+/// refused after it (`round-expired`). One day after setup; a fixture value, not a policy.
+pub const ROUND_LIFETIME_SECONDS: u64 = 86_400;
+
+/// Recipients certify their encryption keys for `session` (signatures by the recipient
+/// role keys, which the operator holds under DEC-5).
+fn certify_recipients(
+    context: &fzkml_core::aggregation::Context,
+    recipient: impl Fn(usize) -> Result<SigningKey>,
+) -> Result<[Vec<u8>; 3]> {
+    let mut certificates: [Vec<u8>; 3] = Default::default();
+    for (i, certificate) in certificates.iter_mut().enumerate() {
+        *certificate = certify_encryption_key(
+            &recipient(i + 1)?,
+            context.session,
+            (i + 1) as u8,
+            context.recipient_encryption_keys[i],
+        )?;
+    }
+    Ok(certificates)
+}
+
 #[derive(Serialize)]
 pub struct SetupReport {
     pub run_id: String,
@@ -120,11 +153,10 @@ pub struct SetupReport {
 /// Subdirectory of a setup holding the OS-03 (#192) Groth16 key files and registry.
 pub const PROOF_KEYS: &str = "proof-keys";
 /// Key epoch of the Groth16 key a fresh setup generates.
-pub const KEY_EPOCH: u32 = 1;
+pub const KEY_EPOCH: u32 = FIRST_V2_KEY_EPOCH;
 
-/// Operator setup for one synthetic pilot-a1 run: role keys, Groth16 key files and
-/// registry (OS-03 (#192) `setup_epoch`), credentials, enrollments, signed manifest and
-/// the verifier's trust anchors.
+/// Operator setup for one synthetic pilot-a1 run: role keys, recipient HPKE keys,
+/// Groth16 key files and registry, credentials, enrollments, signed manifest and trust anchors.
 pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> {
     for sub in ["", "keys", "credentials", "enrollments"] {
         std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
@@ -150,6 +182,15 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         keys.push(key);
     }
     let key = |role: &str| keys[roles.iter().position(|r| *r == role).unwrap_or(0)].clone();
+    // Each recipient's HPKE key (OS-28 (#216)); the v2 context binds the public keys and
+    // each recipient certifies its own for the session (`certify_recipients`).
+    let mut encryption = [[0u8; 32]; 3];
+    for (i, public) in encryption.iter_mut().enumerate() {
+        let role = format!("recipient-{}", i + 1);
+        let (secret, file) = crate::keys::generate_encryption(&role, None, 1)?;
+        file.save(&dir.join("keys").join(format!("{role}-encryption.key")))?;
+        *public = secret.public_key();
+    }
     let record = setup_epoch(
         &dir.join(PROOF_KEYS),
         Profile::pinned_digest(),
@@ -160,7 +201,10 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
     let issuer = key("issuer");
     let genesis = State::new(8);
     let context = fzkml_core::aggregation::Context {
-        version: 1,
+        version: CONTEXT_VERSION,
+        profile_digest: Profile::pinned_digest(),
+        relation_id: Parameters::relation_id()?,
+        key_epoch: KEY_EPOCH,
         session,
         round: 0,
         parent: genesis.clone(),
@@ -171,6 +215,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
                 .verifying_key()
                 .to_bytes()
         }),
+        recipient_encryption_keys: encryption,
         issuer: issuer.verifying_key().to_bytes(),
         authority: key("authority").verifying_key().to_bytes(),
         proof_key,
@@ -179,7 +224,12 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         max_corrupt_recipients: 1,
         max_unavailable_recipients: 1,
         max_contributions_per_entity: 1,
+        supersedes: None,
+        expires_at: now().saturating_add(ROUND_LIFETIME_SECONDS),
+        parent_release: None,
     };
+    let recipient_encryption_certificates =
+        certify_recipients(&context, |i| Ok(key(&format!("recipient-{i}"))))?;
     for i in 1..=3u8 {
         let client = key(&format!("client-{i}")).verifying_key().to_bytes();
         let credential = Credential::issue(&issuer, [i; 32], [i + 10; 32], client, 0, 1000)?;
@@ -209,6 +259,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
         coordinator: key("coordinator").verifying_key().to_bytes(),
         enrollment_validity_seconds: validity,
         model: ModelBinding::pilot()?,
+        recipient_encryption_certificates,
         retired_issuers: vec![],
         signature: vec![],
     };
@@ -245,10 +296,18 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
 /// Operator setup for round 2 of a chain (OS-29 (#217)) in a new directory: the same
 /// role keys, Groth16 parameters, credentials, genesis and trust anchors; a fresh
 /// session; a context whose parent is `parent` (the previous round's released child)
-/// at round `parent.sequence`; enrollments for the new session; and a manifest signed
-/// by the same authority. One run per round: the ledger refuses a parent that is not
-/// its head (`stale-parent`) when the run starts.
-pub fn next_round_setup(from: &Setup, dir: &Path, parent: &State) -> Result<Setup> {
+/// at round `parent.sequence` and whose `parent_release` names the release that
+/// produced it (v2); a new deadline; recipient encryption keys re-certified for the new
+/// session; enrollments for the new session; and a manifest signed by the same
+/// authority. One run per round: the ledger refuses a parent that is not its head
+/// (`stale-parent`) or a `parent_release` that did not produce it
+/// (`parent-release-mismatch`) when the round begins.
+pub fn next_round_setup(
+    from: &Setup,
+    dir: &Path,
+    parent: &State,
+    parent_release: Option<Id>,
+) -> Result<Setup> {
     for sub in ["", "keys", "credentials", "enrollments"] {
         std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
     }
@@ -279,6 +338,11 @@ pub fn next_round_setup(from: &Setup, dir: &Path, parent: &State) -> Result<Setu
     manifest.context.session = session;
     manifest.context.round = parent.sequence;
     manifest.context.parent = parent.clone();
+    manifest.context.parent_release = parent_release;
+    manifest.context.supersedes = None;
+    manifest.context.expires_at = now().saturating_add(ROUND_LIFETIME_SECONDS);
+    manifest.recipient_encryption_certificates =
+        certify_recipients(&manifest.context, |i| from.key(&format!("recipient-{i}")))?;
     manifest.sign(&from.key("authority")?)?;
     manifest.check()?;
     std::fs::write(dir.join("manifest.json"), manifest.encode()?)
@@ -659,6 +723,8 @@ enum Store {
 }
 struct RecipientState {
     store: Store,
+    /// HPKE key of the in-memory store; the durable store holds its own.
+    encryption: Option<RecipientEncryptionKey>,
     index: u8,
     manifest: Manifest,
     parameters: Parameters,
@@ -675,22 +741,34 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
         key.verifying_key().to_bytes() == manifest.context.recipients[o.index as usize - 1],
         "unknown-role-key",
     )?;
+    // Its HPKE key must be the one certified for its slot in the signed manifest.
+    let encryption = o.setup.encryption_key(o.index)?;
+    ensure(
+        manifest.encryption_key(o.index)? == encryption.public_key(),
+        "recipient-encryption-key",
+    )?;
     let parameters = o.setup.parameters()?;
-    let store = if o.durable {
-        Store::Durable(DurableRecipient::open(
+    let (store, encryption) = if o.durable {
+        let store = DurableRecipient::open(
             &o.sockets.join(format!("{role}.sqlite")),
             o.index,
             key,
+            encryption,
             &parameters,
-        )?)
+        )?;
+        (Store::Durable(store), None)
     } else {
-        Store::Memory(Recipient::new(o.index, key)?)
+        (
+            Store::Memory(Recipient::new(o.index, key)?),
+            Some(encryption),
+        )
     };
     let listener = bind(&o.sockets, role)?;
     ops::log(role, "listening", None, None);
     ops::record_metrics();
     let mut state = RecipientState {
         store,
+        encryption,
         index: o.index,
         manifest: manifest.clone(),
         parameters,
@@ -732,15 +810,24 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
                     )?;
                     let frame = SealedPacket::from_bytes(unhex(&frame)?)?;
                     ensure(frame.recipient() == s.index, "private-payload-routing")?;
+                    // OS-30 (#236): packet-receive is open, validation and (durable) storage.
+                    let start = std::time::Instant::now();
                     let ack: Availability = match &mut s.store {
                         Store::Memory(r) => {
-                            let packet = frame.open(context.id()?, s.index, &contribution)?;
+                            let secret = s
+                                .encryption
+                                .as_ref()
+                                .ok_or(ContractError("recipient-encryption-key"))?;
+                            let open = std::time::Instant::now();
+                            let packet = frame.open(secret, &context, &contribution, s.index)?;
+                            ops::phase("packet-open", open.elapsed().as_secs_f64());
                             r.receive(&context, &s.parameters, &contribution, packet)?
                         }
                         Store::Durable(r) => {
                             r.receive(&context, &s.parameters, &contribution, &frame, s.index)?
                         }
                     };
+                    ops::phase("packet-receive", start.elapsed().as_secs_f64());
                     value(&ack)
                 }
                 Message::Aggregate { permit, accepted } if peer.role == "coordinator" => {
@@ -806,7 +893,11 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         )?;
         let mut acks = Vec::new();
         for (i, packet) in packets.iter().enumerate() {
-            let frame = SealedPacket::seal(packet)?;
+            // Sealed to the recipient's HPKE key as certified in the signed manifest.
+            let key = manifest.encryption_key(i as u8 + 1)?;
+            let start = std::time::Instant::now();
+            let frame = SealedPacket::seal(packet, &key)?;
+            ops::phase("packet-seal", start.elapsed().as_secs_f64());
             let mut connection = Connection::open(
                 &o.sockets,
                 &format!("recipient-{}", i + 1),
