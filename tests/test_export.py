@@ -397,8 +397,7 @@ class ExportTests(BundleTestCase):
         self.assertEqual(caught.exception.code, "export-output-conflict")
 
     def test_observer_table_public_column_must_equal_allowlist(self) -> None:
-        # S02's table is not on main; a synthetic table in a temporary directory stands in.
-        self.assertFalse((ROOT / export.OBSERVER_TABLE).exists())
+        # A synthetic table in a temporary directory stands in for S02's table on main.
         table = self.tmp / "observer-views.json"
 
         def write_table(public: set[str], unresolved: frozenset[str] = frozenset()) -> None:
@@ -582,7 +581,7 @@ class ProtocolRoundExportTests(BundleTestCase):
         self.assertEqual(certificate["status"], "passed")
         self.assertEqual(certificate["subject_sha256"], canonical_digest(receipt["certificate"]))
         self.assertEqual(rows["receipt-schema"]["status"], "passed")
-        self.assertEqual(rows["observer-table"]["status"], "missing")
+        self.assertEqual(rows["observer-table"]["status"], "unsupported")
         for client in projection["training_clients"]:
             self.assertEqual(rows[f"proof-verification:{client}"]["status"], "passed")
         # Only the projection leaves: no weighted sum, share, envelope, packet or key.
