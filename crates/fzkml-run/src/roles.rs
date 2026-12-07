@@ -821,19 +821,24 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
                     )?;
                     let frame = SealedPacket::from_bytes(unhex(&frame)?)?;
                     ensure(frame.recipient() == s.index, "private-payload-routing")?;
+                    // OS-30 (#236): packet-receive is open, validation and (durable) storage.
+                    let start = std::time::Instant::now();
                     let ack: Availability = match &mut s.store {
                         Store::Memory(r) => {
                             let secret = s
                                 .encryption
                                 .as_ref()
                                 .ok_or(ContractError("recipient-encryption-key"))?;
+                            let open = std::time::Instant::now();
                             let packet = frame.open(secret, &context, &contribution, s.index)?;
+                            ops::phase("packet-open", open.elapsed().as_secs_f64());
                             r.receive(&context, &s.parameters, &contribution, packet)?
                         }
                         Store::Durable(r) => {
                             r.receive(&context, &s.parameters, &contribution, &frame, s.index)?
                         }
                     };
+                    ops::phase("packet-receive", start.elapsed().as_secs_f64());
                     value(&ack)
                 }
                 Message::Aggregate { permit, accepted } if peer.role == "coordinator" => {
@@ -910,9 +915,11 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         ops::phase("prove", start.elapsed().as_secs_f64());
         let mut frames = [Vec::new(), Vec::new(), Vec::new()];
         for (index, packet) in packets.iter().enumerate() {
-            frames[index] = SealedPacket::seal(packet, &manifest.encryption_key(index as u8 + 1)?)?
-                .as_bytes()
-                .to_vec();
+            // Sealed to the recipient's HPKE key as certified in the signed manifest.
+            let key = manifest.encryption_key(index as u8 + 1)?;
+            let start = std::time::Instant::now();
+            frames[index] = SealedPacket::seal(packet, &key)?.as_bytes().to_vec();
+            ops::phase("packet-seal", start.elapsed().as_secs_f64());
         }
         Ok(Material {
             contribution,

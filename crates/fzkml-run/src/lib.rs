@@ -18,6 +18,8 @@ pub mod ops;
 pub mod profile;
 pub mod roles;
 #[cfg(test)]
+mod seal_cost;
+#[cfg(test)]
 pub(crate) mod testkit;
 pub mod transport;
 
