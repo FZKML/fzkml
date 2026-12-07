@@ -8,3 +8,12 @@ uv run --locked ruff check scripts/profile_aggregation.py
 uv run --locked ruff format --check scripts/profile_aggregation.py
 MYPYPATH=src uv run --locked mypy scripts/profile_aggregation.py
 uv run --locked python scripts/profile_aggregation.py .tools/aggregation
+# CI-18 (#113): transcript-disclosure regression harness on the real role binaries.
+# The three allowed checks are unsupported on main (specs/privacy/canary-harness-v1.json);
+# any failure, error or other non-passed check exits nonzero.
+cargo build --release --locked -p fzkml-run --features fault-injection
+cargo build --release --locked -p fzkml-core --bin fzkml-verify
+rm -rf .tools/canary-harness
+PYTHONPATH=src uv run --locked python -m fzkml_transcript.canary_harness \
+  --work .tools/canary-harness --output .tools/canary-harness/result.json --timeout 300 \
+  --allow-unsupported canary-client-input,canary-plaintext-packet-share,role-stderr-captured

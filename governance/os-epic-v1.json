@@ -149,7 +149,7 @@
       "plan_id": "OS-07",
       "issue": 195,
       "stage": 1,
-      "owner": "S02 (definition); S01 for the v2 field",
+      "owner": "S03 (runtime), S02 (continuation definition), S01 (v2 field)",
       "entry": "issue body is empty; maintainer to confirm",
       "exit": "continuation rule after an aborted disclosure reservation written; supersedes field requested from OS-27 (#215)",
       "stage_source": "assigned by s05: the issue body is empty; its supersedes field is absorbed by OS-27 (#215)",
@@ -330,7 +330,7 @@
       "plan_id": "OS-25",
       "issue": 213,
       "stage": 5,
-      "owner": "maintainer (S04/S05 drafts)",
+      "owner": "maintainer (S04 drafts, S03 supplies runtime evidence)",
       "entry": "stage 4 exit (checklist and validator prepared in stage 4)",
       "exit": "pilot-readiness checklist signed by the maintainer",
       "stage_source": "issue body",
@@ -341,7 +341,7 @@
       "plan_id": "OS-26",
       "issue": 214,
       "stage": 1,
-      "owner": "maintainer; planning session drafts",
+      "owner": "S04; maintainer owns charter decision",
       "entry": "DEC-4 asked of the maintainer",
       "exit": "ADR-003 merged, epic open, check_os_epic.py passes on an issue export",
       "stage_source": "issue body",
@@ -380,9 +380,9 @@
     },
     {
       "plan_id": "OS-30",
-      "issue": null,
+      "issue": 236,
       "stage": 4,
-      "owner": "S04",
+      "owner": "S07 (measurement), S04 (shared CI registration)",
       "entry": "OS-13 (#201) on main",
       "exit": "client, recipient, verifier and proof-generation costs measured separately over three repetitions",
       "stage_source": "issue body",
@@ -397,7 +397,13 @@
       "entry": "OS-13 (#201) script on main; workflow reviewer named (DEC-2)",
       "exit": "one run on refs/heads/main retains demo-report.json and a seeded verifier mutation fails the job",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "also_tracks": [
+        {
+          "issue": 235,
+          "note": "Closed report-adapter implementation. #218 owns hosted gate acceptance."
+        }
+      ]
     },
     {
       "plan_id": "OS-32",
@@ -424,7 +430,7 @@
       "plan_id": "OS-34",
       "issue": 221,
       "stage": 4,
-      "owner": "S04 (guide); S03 reviews the receipt section; auditor named by maintainer",
+      "owner": "S04 through exporter integration, then S08 (guide), with S03 receipt review",
       "entry": "one receipt and one bundle produced on main at a recorded revision",
       "exit": "signed walkthrough record exists and the guide test passes",
       "stage_source": "issue body",
@@ -434,7 +440,7 @@
       "plan_id": "OS-35",
       "issue": null,
       "stage": 4,
-      "owner": "S04",
+      "owner": "S08 (release and reporting source), S04 (shared CI and export enforcement)",
       "entry": "OS-13 (#201) on main",
       "exit": "packaging and upgrade checklist on #41 and #25",
       "stage_source": "issue body",
@@ -443,7 +449,7 @@
     },
     {
       "plan_id": "OS-36",
-      "issue": null,
+      "issue": 237,
       "stage": 4,
       "owner": "S03 with maintainer",
       "entry": "DEC-5 incident owner",
