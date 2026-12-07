@@ -260,15 +260,6 @@
       ],
       "notice_files": []
     },
-    "python/fzkml_math/progress.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4704,19 +4695,19 @@
       ],
       "notice_files": []
     },
-    "tests/test_transcript_privacy.py": {
+    "tests/vectors/book/progress-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
-      "attribution": "Original reference code/metadata generated with Codex; mathematical source references recorded in research documentation. Private manuscript bytes excluded.",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
       "notice_files": []
     },
-    "tests/vectors/book/progress-v1.json": {
+    "tests/test_transcript_privacy.py": {
       "license": "Apache-2.0",
       "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "attribution": "Original reference code/metadata generated with Codex; mathematical source references recorded in research documentation. Private manuscript bytes excluded.",
       "license_files": [
         "LICENSE"
       ],
@@ -6375,6 +6366,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/progress.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
