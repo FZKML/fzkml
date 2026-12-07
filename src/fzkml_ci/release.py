@@ -6,21 +6,30 @@ import argparse
 import gzip
 import hashlib
 import io
+import os
+import platform
 import re
-import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 from pathlib import Path
 from typing import Any
+from zipfile import BadZipFile
 
 from .inventory import generate
+from .release_input import (
+    REPOSITORY,
+    check_lock,
+    load_evidence,
+    read_evidence,
+    retrieve,
+    verify_approval,
+)
 from .research import proof_results, write
 from .s04 import proof_receipt
-from .validate import ROOT, load, require, require_publication
+from .validate import ROOT, Invalid, bounded_file, load, public_tree, require, require_publication
 
-REPOSITORY = "FZKML/fzkml"
 WORKFLOW = "FZKML/fzkml/.github/workflows/release.yml"
 FILES = {
     "libfzkml_core.rlib",
@@ -33,20 +42,36 @@ FILES = {
 MAX_FILE = 16 * 1024 * 1024
 MAX_ARCHIVE = 32 * 1024 * 1024
 LOCK_FILES = {"Cargo.lock", "uv.lock", "tools-requirements.txt"}
+PILOT_BINARIES = ("fzkml-run", "fzkml-verify")
+PILOT_FILES = (FILES - {"libfzkml_core.rlib"}) | {
+    "fzkml-pilot.tar.gz",
+    "approved-evidence.zip",
+}
+PILOT_NOTICE_FILES = {"LICENSE", "THIRD-PARTY-NOTICES.txt"}
 
 
-def sha(path: Path) -> str:
+def release_file(path: Path, *, built_binary: bool = False) -> bytes:
     require(
-        not path.is_symlink() and path.is_file() and path.stat().st_nlink == 1,
+        not path.is_symlink() and path.is_file(),
         "release-file-type",
     )
-    require(path.stat().st_size <= MAX_FILE, "release-size-limit")
+    info = path.stat()
+    if built_binary:
+        # Cargo may hard-link its local output into target/release.
+        require(info.st_mode & 0o111 != 0, "release-pilot-executable-mode")
+    else:
+        require(info.st_nlink == 1, "release-file-type")
+    require(info.st_size <= MAX_FILE, "release-size-limit")
     with path.open("rb") as stream:
         data = stream.read(MAX_FILE + 1)
     require(len(data) <= MAX_FILE, "release-size-limit")
-    if path.name == "libfzkml_core.rlib":
+    if path.name in ("libfzkml_core.rlib", *PILOT_BINARIES):
         require(b"fzkml_forbidden_" not in data.lower(), "release-binary-canary")
-    return hashlib.sha256(data).hexdigest()
+    return data
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(release_file(path)).hexdigest()
 
 
 def source_archive(commit: str) -> bytes:
@@ -189,8 +214,17 @@ def inventory(directory: Path, commit: str, tag: str) -> dict[str, Any]:
     }
 
 
-def verify(directory: Path, commit: str, tag: str, attest: bool = True) -> None:
+def verify(
+    directory: Path,
+    commit: str,
+    tag: str,
+    attest: bool = True,
+    evidence_lock: dict[str, Any] | None = None,
+) -> None:
     manifest = load(directory / "manifest.json")
+    if evidence_lock is not None:
+        verify_pilot(directory, manifest, commit, tag, attest, evidence_lock)
+        return
     require(
         set(manifest)
         == {
@@ -251,42 +285,314 @@ def verify(directory: Path, commit: str, tag: str, attest: bool = True) -> None:
             )
 
 
-def build(directory: Path, tag: str) -> None:
-    require(not directory.exists(), "release-directory-must-be-new")
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    require_publication(load(ROOT / "research" / "proof-results.json"))
-    directory.mkdir(parents=True)
-    for source, target in [
-        ("target/release/libfzkml_core.rlib", "libfzkml_core.rlib"),
-        ("research/proof-results.json", "results.json"),
-        ("research/proof-check.json", "proof-check.json"),
-        ("compliance/dependency-inventory.json", "dependencies.json"),
-        ("docs/REPRODUCE.md", "REPRODUCE.md"),
-    ]:
-        shutil.copyfile(ROOT / source, directory / target)
-    with (directory / "source.tar.gz").open("wb") as stream:
-        subprocess.run(
-            ["git", "archive", "--format=tar.gz", "HEAD"], cwd=ROOT, stdout=stream, check=True
+def check_checkout(commit: str) -> None:
+    require(
+        subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        == commit,
+        "release-expected-source-checkout",
+    )
+    require(
+        subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=ROOT).returncode == 0,
+        "release-dirty-source-checkout",
+    )
+
+
+def notices() -> bytes:
+    inventory = load(ROOT / "compliance/rust-dependencies.json")
+    sections = [
+        b"FZKML pilot binaries. Notices for the locked workspace Rust set.\n"
+        b"This conservative inventory includes build and target-specific dependencies.\n"
+    ]
+    seen = set()
+    for crate in sorted(inventory["dependencies"], key=lambda p: (p["name"], p["version"])):
+        sections.append(
+            f"\n{crate['name']} {crate['version']} | {crate['selected_license']}\n".encode()
         )
-    write(directory / "manifest.json", inventory(directory, commit, tag))
-    verify(directory, commit, tag, attest=False)
+        require(bool(crate["license_files"]), "release-missing-crate-notice")
+        for notice in sorted(crate["license_files"], key=lambda item: item["path"]):
+            relative = Path(notice["path"])
+            require(
+                relative.is_relative_to("bindings/python/fzkml_native/licenses/rust")
+                and ".." not in relative.parts,
+                "release-notice-path",
+            )
+            content = bounded_file(ROOT / relative)
+            require(
+                hashlib.sha256(content).hexdigest() == notice["sha256"],
+                "release-notice-digest",
+            )
+            if relative not in seen:
+                sections.extend((f"{relative.as_posix()}\n".encode(), content, b"\n"))
+                seen.add(relative)
+    return b"".join(sections)
+
+
+def pack_pilot(path: Path, binaries: Path) -> None:
+    assets = {
+        "LICENSE": bounded_file(ROOT / "LICENSE"),
+        "THIRD-PARTY-NOTICES.txt": notices(),
+    }
+    for name in PILOT_BINARIES:
+        assets[name] = release_file(binaries / name, built_binary=True)
+    with (
+        path.open("xb") as output,
+        gzip.GzipFile(filename="", fileobj=output, mode="wb", mtime=0) as zipped,
+    ):
+        with tarfile.open(fileobj=zipped, mode="w|") as archive:
+            for name, data in sorted(assets.items()):
+                member = tarfile.TarInfo(name)
+                member.size = len(data)
+                member.mode = 0o755 if name in PILOT_BINARIES else 0o644
+                archive.addfile(member, io.BytesIO(data))
+
+
+def verify_pilot_package(path: Path) -> None:
+    with gzip.open(path, "rb") as stream:
+        package = stream.read(MAX_ARCHIVE + 1)
+    require(len(package) <= MAX_ARCHIVE, "release-pilot-expanded-limit")
+    with tarfile.open(fileobj=io.BytesIO(package), mode="r:") as archive:
+        members = archive.getmembers()
+        expected = set(PILOT_BINARIES) | PILOT_NOTICE_FILES
+        require(
+            len(members) == len(expected) and {member.name for member in members} == expected,
+            "release-pilot-package-files",
+        )
+        for member in members:
+            executable = member.name in PILOT_BINARIES
+            require(
+                member.isfile()
+                and member.mode == (0o755 if executable else 0o644)
+                and 0 < member.size <= MAX_FILE,
+                "release-pilot-package-member",
+            )
+            member_stream = archive.extractfile(member)
+            assert member_stream is not None
+            with member_stream:
+                data = member_stream.read()
+            if executable:
+                require(b"fzkml_forbidden_" not in data.lower(), "release-binary-canary")
+            else:
+                expected_notice = (
+                    bounded_file(ROOT / "LICENSE") if member.name == "LICENSE" else notices()
+                )
+                require(data == expected_notice, "release-pilot-notices")
+
+
+def build_environment() -> dict[str, Any]:
+    def version(*command: str) -> str:
+        return subprocess.check_output(command, cwd=ROOT, text=True, timeout=10).strip()
+
+    return {
+        "rustc": version("rustc", "--version", "--verbose"),
+        "cargo": version("cargo", "--version"),
+        "uv": version("uv", "--version"),
+        "python": platform.python_version(),
+        "os": platform.system(),
+        "architecture": platform.machine(),
+        "runner_image": os.environ.get("ImageVersion"),
+    }
+
+
+def verify_pilot(
+    directory: Path,
+    manifest: dict[str, Any],
+    commit: str,
+    tag: str,
+    attest: bool,
+    evidence_lock: dict[str, Any],
+) -> None:
+    check_lock(evidence_lock, commit)
+    check_checkout(commit)
+    public_tree(manifest)
+    require(
+        set(manifest)
+        == {
+            "version",
+            "repository",
+            "workflow",
+            "commit",
+            "tag",
+            "status",
+            "files",
+            "retention",
+            "limitations",
+            "approved_evidence",
+            "build_environment",
+        }
+        and manifest["version"] == 3
+        and manifest["repository"] == REPOSITORY
+        and manifest["workflow"] == WORKFLOW
+        and manifest["commit"] == commit
+        and manifest["tag"] == tag
+        and manifest["status"] == "built-unattested"
+        and manifest["approved_evidence"] == evidence_lock,
+        "release-pilot-manifest-identity",
+    )
+    require(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) is not None, "release-tag")
+    require(
+        set(manifest["files"]) == PILOT_FILES
+        and {path.name for path in directory.iterdir()} == PILOT_FILES | {"manifest.json"},
+        "release-pilot-file-set",
+    )
+    for name in PILOT_FILES:
+        require(sha(directory / name) == manifest["files"][name], "release-digest-mismatch")
+    environment = manifest["build_environment"]
+    require(
+        isinstance(environment, dict)
+        and set(environment)
+        == {"rustc", "cargo", "uv", "python", "os", "architecture", "runner_image"}
+        and all(
+            isinstance(value, str) and 0 < len(value) <= 2048
+            for key, value in environment.items()
+            if key != "runner_image"
+        )
+        and (
+            environment["runner_image"] is None
+            or (
+                isinstance(environment["runner_image"], str)
+                and 0 < len(environment["runner_image"]) <= 128
+            )
+        )
+        and (not attest or environment["runner_image"] is not None),
+        "release-build-environment",
+    )
+    verify_pilot_package(directory / "fzkml-pilot.tar.gz")
+    files = load_evidence(directory / "approved-evidence.zip", evidence_lock, commit)
+    verify_approval(files, evidence_lock)
+    for name in ("results.json", "proof-check.json"):
+        require(bounded_file(directory / name) == files[name], "release-packaged-evidence-differs")
+    require(
+        isinstance(manifest["limitations"], list)
+        and bool(manifest["limitations"])
+        and all(isinstance(note, str) and note.strip() for note in manifest["limitations"]),
+        "release-limitations-required",
+    )
+    require(
+        isinstance(manifest["retention"], dict)
+        and set(manifest["retention"]) == {"location", "policy"}
+        and manifest["retention"]["location"]
+        == f"https://github.com/{REPOSITORY}/releases/tag/{tag}"
+        and isinstance(manifest["retention"]["policy"], str)
+        and bool(manifest["retention"]["policy"].strip()),
+        "release-retention",
+    )
+    verify_evidence(directory, commit)
+    if attest:
+        for name in ("manifest.json", "fzkml-pilot.tar.gz"):
+            subprocess.run(
+                [
+                    "gh",
+                    "attestation",
+                    "verify",
+                    str(directory / name),
+                    "--repo",
+                    REPOSITORY,
+                    "--signer-workflow",
+                    WORKFLOW,
+                    "--source-digest",
+                    commit,
+                    "--source-ref",
+                    f"refs/tags/{tag}",
+                    "--deny-self-hosted-runners",
+                ],
+                check=True,
+                timeout=60,
+            )
+
+
+def build(
+    directory: Path,
+    tag: str,
+    commit: str,
+    evidence_lock: dict[str, Any],
+    archive: Path,
+    binaries: Path,
+) -> None:
+    require(not directory.exists() and not directory.is_symlink(), "release-directory-must-be-new")
+    check_lock(evidence_lock, commit)
+    check_checkout(commit)
+    archive_bytes = bounded_file(archive)
+    files = read_evidence(archive_bytes, evidence_lock, commit)
+    verify_approval(files, evidence_lock)
+    with tempfile.TemporaryDirectory(dir=directory.parent) as staging:
+        bundle = Path(staging) / "release"
+        bundle.mkdir()
+        pack_pilot(bundle / "fzkml-pilot.tar.gz", binaries)
+        for name in ("results.json", "proof-check.json"):
+            (bundle / name).write_bytes(files[name])
+        for source, name in (
+            ("compliance/dependency-inventory.json", "dependencies.json"),
+            ("docs/REPRODUCE.md", "REPRODUCE.md"),
+        ):
+            (bundle / name).write_bytes(bounded_file(ROOT / source))
+        (bundle / "approved-evidence.zip").write_bytes(archive_bytes)
+        (bundle / "source.tar.gz").write_bytes(gzip.compress(source_archive(commit), mtime=0))
+        manifest = {
+            "version": 3,
+            "repository": REPOSITORY,
+            "workflow": WORKFLOW,
+            "commit": commit,
+            "tag": tag,
+            "status": "built-unattested",
+            "files": {name: sha(bundle / name) for name in sorted(PILOT_FILES)},
+            "approved_evidence": evidence_lock,
+            "build_environment": build_environment(),
+            "retention": {
+                "location": f"https://github.com/{REPOSITORY}/releases/tag/{tag}",
+                "policy": "Retain the report archive and original attestations with the release.",
+            },
+            "limitations": [
+                "Pilot binaries cover the declared synthetic configuration only.",
+                "The upstream report covers public arithmetic. Protocol and production "
+                "review are pending.",
+                "Build bytes can depend on the pinned runner image and host linker.",
+            ],
+        }
+        write(bundle / "manifest.json", manifest)
+        verify_pilot(bundle, manifest, commit, tag, False, evidence_lock)
+        require(
+            not directory.exists() and not directory.is_symlink(), "release-directory-must-be-new"
+        )
+        bundle.rename(directory)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=["build", "verify"])
+    parser.add_argument("operation", choices=["build", "verify", "retrieve"])
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--commit")
-    parser.add_argument("--tag", required=True)
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--tag")
+    parser.add_argument("--evidence-lock", type=Path, required=True)
+    parser.add_argument("--evidence-archive", type=Path)
+    parser.add_argument("--binaries", type=Path, default=ROOT / "target/release")
     args = parser.parse_args()
     try:
-        if args.operation == "build":
-            build(args.directory, args.tag)
+        evidence_lock = load(args.evidence_lock)
+        check_lock(evidence_lock, args.commit)
+        if args.operation == "retrieve":
+            check_checkout(args.commit)
+            retrieve(evidence_lock, args.commit, args.directory)
         else:
-            require(args.commit is not None, "expected-commit-required")
-            require(re.fullmatch(r"[a-f0-9]{40}", args.commit) is not None, "expected-commit")
-            require(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", args.tag) is not None, "expected-tag")
-            verify(args.directory, args.commit, args.tag)
+            require(
+                args.tag is not None
+                and re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", args.tag) is not None,
+                "expected-tag",
+            )
+            if args.operation == "build":
+                require(args.evidence_archive is not None, "release-evidence-archive-required")
+                build(
+                    args.directory,
+                    args.tag,
+                    args.commit,
+                    evidence_lock,
+                    args.evidence_archive,
+                    args.binaries,
+                )
+            else:
+                verify(args.directory, args.commit, args.tag, evidence_lock=evidence_lock)
+    except Invalid as error:
+        print(f"release verification failed: {error}", file=sys.stderr)
+        return 1
     except (
         OSError,
         ValueError,
@@ -294,12 +600,18 @@ def main() -> int:
         TypeError,
         EOFError,
         tarfile.TarError,
+        BadZipFile,
         subprocess.CalledProcessError,
+        subprocess.TimeoutExpired,
     ):
         print("release verification failed", file=sys.stderr)
         return 1
     print(
-        "release built (unattested)" if args.operation == "build" else "release provenance verified"
+        {
+            "build": "release built (unattested)",
+            "retrieve": "reviewed reports artifact retrieved",
+            "verify": "release provenance verified",
+        }[args.operation]
     )
     return 0
 
