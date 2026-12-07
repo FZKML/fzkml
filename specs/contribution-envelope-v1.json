@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "contract": "fzkml-contribution-envelope-v1",
-  "status": "research draft (OS-02, #191); wrapper beside the proved context until Context/State v2 (OS-27, #215)",
+  "status": "research draft (OS-02, #191); since Context/State v2 (OS-27, #215) the wrapper repeats what the proved context binds",
   "profile": "specs/profiles/pilot-a1.json",
   "rejection_codes": "specs/rejection-codes-v1.json",
   "encoding": "One JSON object, UTF-8, at most 65,536 bytes; only JSON whitespace may follow it; unknown fields are rejected.",
@@ -48,9 +48,9 @@
   "vectors": "specs/vectors/pilot-a1/manifest.json",
   "deviations": [
     "The issue's reproduction command has no --round input. Checking the parent and context against values the client supplies would accept a self-consistent forgery of the round, so the verifier takes the trusted round expectation as a separate input.",
-    "profile_sha256, relation_id and key_epoch are compared by the verifier, not bound by the proof, until OS-27 (#215). This falls short of the bound statement in specifications/protocol-v1.md."
+    "Until OS-27 (#215) profile_sha256, relation_id and key_epoch were compared by the verifier only. Since Context/State v2 the proved context binds them; the verifier still compares the wrapper fields, and requires the round file's key_epoch to equal the one its context binds."
   ],
-  "measured_once": "x86_64 container, 4 vCPU, release build: positive-001 verification 0.0065-0.0074 s wall over 5 runs, 0.034 CPU s total for the 5, peak RSS 13.4 MiB; envelope 6,595 bytes pretty-printed (2,480 bytes compact). Not a budget.",
+  "measured_once": "Measured on the v1 vectors (before OS-27), not repeated for v2: x86_64 container, 4 vCPU, release build: positive-001 verification 0.0065-0.0074 s wall over 5 runs, 0.034 CPU s total for the 5, peak RSS 13.4 MiB; envelope 6,595 bytes pretty-printed (2,480 bytes compact). Not a budget.",
   "limitations": [
     "Verifying an envelope says nothing about data truth, share delivery, aggregate conservation or release, and gives no privacy guarantee.",
     "Local research setup: whoever generated the parameters can forge proofs."
