@@ -4,13 +4,9 @@
   "written_against": "3ee01dd3972cb64d42e02a248655d9e7db48d968",
   "charter": {
     "decision": "DEC-4",
-    "status": "undecided",
+    "status": "in-scope",
     "adr": "docs/ADR-003-RUNTIME-SCOPE.md",
-    "blocked_stages": [
-      3,
-      4,
-      5
-    ]
+    "blocked_stages": []
   },
   "stages": {
     "1": {
@@ -45,19 +41,19 @@
       "id": "DEC-2",
       "subject": "reviewer for workflow changes (GOVERNANCE.md:40-41)",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "decided 2026-12-04: the maintainer reviews (not independent review)"
     },
     {
       "id": "DEC-3",
       "subject": "DCO sign-off and landing of session-branch content (#148 cell, local commit c5b4fff8)",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "decided 2026-12-04: land the #148 cell; c5b4fff8 unused"
     },
     {
       "id": "DEC-4",
       "subject": "charter: is a federated-run runtime repository scope (ADR-003)",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "decided 2026-12-04: in-scope (ADR-003 option A)"
     },
     {
       "id": "DEC-5",
@@ -75,19 +71,19 @@
       "id": "DEC-7",
       "subject": "Context/State v2 and which relation digest is the identifier",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "decided 2026-12-04: v2 as in docs/OS-27-CONTEXT-STATE-V2.md"
     },
     {
       "id": "DEC-8",
       "subject": "new dependency for client-to-recipient packet encryption",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "decided 2026-12-04: an HPKE crate may be added"
     },
     {
       "id": "DEC-9",
       "subject": "release audience and receipt contents",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "decided 2026-12-04 for release audience and receipt contents (default); data-policy retention and rights owner open"
     },
     {
       "id": "DEC-10",
@@ -136,7 +132,7 @@
       "exit": "digests bound in the round state through OS-27 (#215)",
       "stage_source": "issue body",
       "note": "schema part is stage 2; the issue closes with the stage-3 Rust binding",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-06",
@@ -147,7 +143,7 @@
       "exit": "one release identity across ledger, observer and export",
       "stage_source": "issue body",
       "note": "specification part is stage 1-2; the issue closes with the stage-3 bridge",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-07",
@@ -167,7 +163,7 @@
       "entry": "stage 3 exit",
       "exit": "pilot data policy v0.1 on main with retention and deletion exercise",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-09",
@@ -178,7 +174,7 @@
       "exit": "S02 privacy and data references on main",
       "stage_source": "issue body",
       "note": "issue states stage 1 -> 3; it closes at stage 3",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-10",
@@ -228,7 +224,7 @@
       "entry": "stage 3 exit",
       "exit": "durable recipient share storage and recipient restart",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-15",
@@ -238,7 +234,7 @@
       "entry": "stage 3 exit",
       "exit": "backup and restore with release reconciliation and rollback detection",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-16",
@@ -248,7 +244,7 @@
       "entry": "stage 3 exit",
       "exit": "operator runbook validated by a second operator",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-17",
@@ -258,7 +254,7 @@
       "entry": "stage 3 exit",
       "exit": "role signing-key custody, rotation and revocation",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-18",
@@ -328,7 +324,7 @@
       "entry": "OS-32 (#219) policy as proposed; OS-13 (#201) receipt",
       "exit": "accepted-round evidence bundle exported with digest-bound approval",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-25",
@@ -339,7 +335,7 @@
       "exit": "pilot-readiness checklist signed by the maintainer",
       "stage_source": "issue body",
       "note": "checklist file and validator prepared in stage 4",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-26",
@@ -360,7 +356,7 @@
       "exit": "one PR holds v2 spec, code, vectors and registry pin",
       "stage_source": "issue body",
       "note": "design note is stage 1; the versioned change is stage 3",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-28",
@@ -380,7 +376,7 @@
       "entry": "OS-13 (#201) passes on main; OS-27 (#215) merged",
       "exit": "two-round chain verifies and all five mutations are rejected",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-30",
@@ -391,7 +387,7 @@
       "exit": "client, recipient, verifier and proof-generation costs measured separately over three repetitions",
       "stage_source": "issue body",
       "note": "not filed as an issue",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-31",
@@ -411,7 +407,7 @@
       "entry": "observer table and receipt schema on main; DEC-9 recorded",
       "exit": "policy on main as proposed; publish refused; local export passes",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-33",
@@ -422,7 +418,7 @@
       "exit": "registry on main (stage 3); one synthetic promotion record validates and its negatives fail",
       "stage_source": "issue body",
       "note": "registry and field request are stage 3; the issue closes with promotion at stage 4",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-34",
@@ -432,7 +428,7 @@
       "entry": "one receipt and one bundle produced on main at a recorded revision",
       "exit": "signed walkthrough record exists and the guide test passes",
       "stage_source": "issue body",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-35",
@@ -443,7 +439,7 @@
       "exit": "packaging and upgrade checklist on #41 and #25",
       "stage_source": "issue body",
       "note": "not filed as an issue; checklist comment on #41 and #25",
-      "blocked": true
+      "blocked": false
     },
     {
       "plan_id": "OS-36",
@@ -454,7 +450,7 @@
       "exit": "incident route: contact, severity classes and runbook sections",
       "stage_source": "issue body",
       "note": "not filed as an issue",
-      "blocked": true
+      "blocked": false
     }
   ],
   "extensions": [
