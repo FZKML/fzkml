@@ -36,13 +36,14 @@ PYTHONPATH=src uv run --locked python specifications/validate.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_transcript_privacy*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_specification_registry.py -v
 # OS-01..OS-08: pilot-a1 profile, keys, envelope, data binding and policy, release identity.
-OS_TESTS="tests/test_rejection_codes.py tests/test_release_identity.py tests/test_observer_views.py src/fzkml_transcript/run_privacy.py"
+OS_TESTS="tests/test_rejection_codes.py tests/test_release_identity.py tests/test_observer_views.py src/fzkml_transcript/run_privacy.py src/fzkml_transcript/canary_harness.py tests/test_canary_harness.py"
 uv run --locked ruff check $OS_TESTS
 uv run --locked ruff format --check $OS_TESTS
 MYPYPATH=src:bindings/python uv run --locked mypy $OS_TESTS
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rejection_codes.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_observer_views.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_canary_harness.py -v
 OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/run_data_policy.py scripts/exercise_data_policy.py python/fzkml_math/state_v2.py python/fzkml_math/continuation_v2.py tests/test_data_binding.py tests/test_data_policy.py tests/test_data_policy_run.py tests/test_state_v2.py tests/test_continuation_v2.py"
 uv run --locked ruff check $OS_PY
 uv run --locked ruff format --check $OS_PY
