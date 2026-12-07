@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fzkml.org/schemas/data-binding-1.0.0.json",
   "title": "pilot-a1 public data binding",
-  "description": "Public digests a pilot-a1 round declares about its data: one salted (hiding) snapshot commitment per client, schema, preprocessing and consent-policy digests and the model state ID. Until Context/State v2 (OS-27) the binding travels in a wrapper beside the proved context ($defs/wrapper); that is a recorded deviation from specifications/protocol-v1.md. Digests bind representations, not truth, consent, completeness or rights.",
+  "description": "Public digests a pilot-a1 round declares about its data: one salted (hiding) snapshot commitment per client, schema, preprocessing and consent-policy digests and the model state ID. The wrapper beside the proved context ($defs/wrapper) is the v1 stand-in; since Context/State v2 (OS-27) the Rust proved state binds the preprocessing, consent-policy and snapshot digests itself (docs/DATA-BINDING.md). Digests bind representations, not truth, consent, completeness or rights.",
   "type": "object",
   "additionalProperties": false,
   "required": [
