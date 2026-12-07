@@ -17,8 +17,7 @@ use crate::{Result, ensure, ops};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
-    LedgerRead, LedgerView, Receipt, Released, VerifyingParameters, export_receipt, hash, hex,
-    unhex,
+    LedgerRead, LedgerView, Receipt, Released, export_receipt, hash, hex, unhex,
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -415,8 +414,12 @@ fn mutate(receipt: &Receipt, name: &str) -> Result<Receipt> {
             r.shares[1].share = first;
         }
         "wrong_verifying_key" => {
+            // A well-formed OS-03 key file for the same relation and epoch, other key.
             let other = fzkml_core::aggregation::Parameters::setup()?;
-            r.verifying_key = hex(&other.verifying()?.to_bytes()?);
+            r.verifying_key = hex(&other.verifying_key_file(
+                fzkml_core::aggregation::Parameters::relation_id()?,
+                crate::roles::KEY_EPOCH,
+            )?);
         }
         "foreign_permit" => {
             let foreign = SigningKey::generate(&mut rand::rngs::OsRng);
@@ -556,11 +559,7 @@ fn check_reference(round: usize, context_parent: i64, released: &Released) -> Re
 /// Export the receipt for `released` from `cluster`'s ledger into `dir`.
 fn export(cluster: &Cluster, released: &Released, dir: &Path) -> Result<(Receipt, PathBuf, u64)> {
     let view = LedgerView::open(&cluster.ledger)?;
-    let verifying = VerifyingParameters::from_bytes(
-        &std::fs::read(cluster.setup.0.join("verifying-key.bin"))
-            .map_err(|_| ContractError("setup-read"))?,
-    )?;
-    let receipt = export_receipt(&view, released.context, &verifying)?;
+    let receipt = export_receipt(&view, released.context, &cluster.setup.verifier()?)?;
     let path = dir.join(format!("{}.json", hex(&released.release_id)));
     let bytes = write_json(&path, &receipt)?;
     Ok((receipt, path, bytes))
