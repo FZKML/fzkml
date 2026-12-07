@@ -119,5 +119,5 @@ Blocked on, so no real round can be exported or published yet:
 - the `fzkml-verify receipt` subcommand (S01; OS-02, #191 and OS-13, #201);
 - the publication policy for this producer, `ci/publication-policy-round-v1.json`
   (OS-32, #219), so `approval_state` stays `none` and publication is refused;
-- maintainer decisions DEC-9 (what leaves the coordinator) and DEC-10 (publication
-  approver), plus the release certificate (OS-12, #200).
+- maintainer decision DEC-10 (publication approver; DEC-9, what leaves the
+  coordinator, was decided at the default on 2026-12-04), plus the release certificate (OS-12, #200).
