@@ -229,6 +229,15 @@
       ],
       "notice_files": []
     },
+    "docs/S06-MATCHED-OUTCOMES.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "GOVERNANCE.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4470,6 +4479,15 @@
       ],
       "notice_files": []
     },
+    "src/fzkml_models/matched_outcomes.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "src/README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4699,6 +4717,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s06_matched_outcomes.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -8927,7 +8954,7 @@
       ],
       "notice_files": []
     },
-    "docs/S06-MATCHED-OUTCOMES.md": {
+    "docs/REPORT-MEASUREMENT-CONTEXT.md": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -8936,7 +8963,7 @@
       ],
       "notice_files": []
     },
-    "src/fzkml_models/matched_outcomes.py": {
+    "src/fzkml_ci/report_context.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -8945,7 +8972,7 @@
       ],
       "notice_files": []
     },
-    "tests/test_s06_matched_outcomes.py": {
+    "tests/test_report_context.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
