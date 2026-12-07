@@ -1,0 +1,53 @@
+{
+  "version": "dp-gate-pilot-a1-v1",
+  "issue": "CI-19 (#114), S02-E2",
+  "evidence_class": "reference checker on main's #54/#55/#57 records; no privacy is established, enforced or reviewed",
+  "status": "gate disabled for the pilot: the profile declares DP unsupported, the runtime adds no noise (#55 not integrated) and no reviewer is named (DEC-10)",
+  "code": "python/fzkml_math/pilot_dp_gate.py",
+  "fixtures": "specs/privacy/dp-gate-fixtures-pilot-a1-v1.json",
+  "result_schema": "schemas/dp-gate-result-1.0.0.json",
+  "profile": "specs/profiles/pilot-a1.json",
+  "references": {
+    "released_function": "specs/privacy/sensitivity-pilot-a1-v1.json (#54): released_function, local_update_table_sha256, Delta = 200",
+    "mechanism_theorem": "specs/privacy/mechanism-pilot-a1-v1.json (#55): digest of version, released_function_sha256, mechanism, theorem, conditions",
+    "accountant_policy": "python/fzkml_math/pilot_accounting.py policy(observer, cap, rounds).record() (#57): fixed cohort, no amplification, charge at reservation",
+    "attestation": "reviews/fzk-r069-v2/disposition.template.json shape (#107) plus reviewed_digests over the first three digests; the v2 packet excludes DP, so this field is a proposed interface, not an existing review scope"
+  },
+  "modes": {
+    "exact-aggregate-unprotected": "the pilot as it runs; no DP claim; DP checks are not applicable; outcome accepted-unprotected",
+    "dp-discrete-laplace-v1": "refused unless every check passes; on a real profile the profile-admits-dp check always fails in this version"
+  },
+  "digests": {
+    "released_function_sha256": "SHA-256 of the compact sorted-key JSON of the #54 released_function (the encoding the #55 record pins)",
+    "mechanism_theorem_sha256": "ledger digest (canonical JSON plus newline) of the #55 record's version, released_function_sha256, mechanism, theorem and conditions",
+    "accountant_policy_sha256": "ledger digest of the #57 LedgerPolicy record for the declared observer, epsilon cap and rounds",
+    "attestation_sha256": "ledger digest of the attestation object"
+  },
+  "checks": {
+    "profile": "profile digest matches and the label is pilot-a1",
+    "privacy-mode": "known config version and mode",
+    "digests-present": "all four digests non-empty",
+    "released-function": "declared function equals #54's (else sensitivity-extension-required), its digest recomputes and equals #55's pin, and the local-update table recomputed from the declared rounding and denominators equals #54's table digest",
+    "mechanism": "#55 digest; family discrete-laplace; sampler geometric-difference-v1; adjacency replace-one-client-record; no clipping beyond proved ranges; noise on S at the reconstructing party; clamp of RNE as the only model rule; Delta = 200; finite ring (1 <= a < b <= 2^16, odd 3 <= m <= 2^20, m/2 >= 408, wrap probability < 2^-64); epsilon per release exactly Delta (b-a)/a; delta 0",
+    "accountant": "amplification none; basic sequential composition; cohort equals the fixed three-client roster; a equals calibrate(Delta, cap); declared epsilon not below the #57 charge; retries charged at reservation, one release per parent and an epsilon limit of at least rounds times the charge (else unaccounted-repeated-release); delta limit 0; policy digest recomputes",
+    "attestation": "digest recomputes; not a template; reviewer, maintainer appointment and disposition present; no unresolved obligations; reviewed_digests equal the first three digests; a synthetic attestation is refused unless synthetic stand-ins are explicitly allowed",
+    "profile-admits-dp": "the profile's privacy.DP is unsupported on pilot-a1, so this fails; a synthetic test profile passes only when synthetic stand-ins are allowed; any other value is unknown"
+  },
+  "outcomes": {
+    "accepted-unprotected": "unprotected mode and the profile matches; makes no DP claim",
+    "accepted-synthetic": "DP mode with every check passing, only reachable with synthetic stand-ins allowed (fixture runs); never a deployable DP acceptance",
+    "rejected": "any check failed; codes list every failure"
+  },
+  "commands": {
+    "fixtures": "PYTHONPATH=.:src uv run --locked python -m python.fzkml_math.pilot_dp_gate --fixtures --output .tools/dp-gate/result.json",
+    "one_config": "PYTHONPATH=.:src uv run --locked python -m python.fzkml_math.pilot_dp_gate --config <config.json> --output <verdict.json>  (exit 0 only for accepted-unprotected; 3 otherwise)"
+  },
+  "limitations": [
+    "A passing gate checks declared parameters against reference records; it proves no privacy of the deployed system. system_dp_established stays false.",
+    "The runtime adds no noise and keeps no accountant: the coordinator, operator, clients and auditor still see the clean weighted sum (#55, #57 finding A1). No configuration can make the pilot DP.",
+    "The sampler check is by name; its exact law and the entropy assumptions are the #55/#56 reference checks, not a property of any production sampler.",
+    "The attestation shape is a proposal: no reviewer is named (DEC-10) and the #107 v2 packet excludes DP. A synthetic attestation reviews nothing.",
+    "The released-function semantic check recomputes only the local-update table over the declared rounding and two denominators; other changes are caught by field comparison against #54, not semantically.",
+    "Expected fixture codes were generated by this checker and then reviewed one by one; they pin behaviour, they do not independently establish it."
+  ]
+}
