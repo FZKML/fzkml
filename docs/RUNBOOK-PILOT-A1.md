@@ -5,14 +5,13 @@ separation is not operator independence (DEC-6). Nothing here is a production,
 multi-tenant, hosted or network procedure. Every command below is `fzkml-run`
 (`target/release/fzkml-run`); every refusal prints `{"code", "explanation"}` and
 exits 3, usage errors exit 2. Codes are defined in the rejection registry
-(`specs/rejection-codes-v1.json`, S01; requested entries in
-`specs/run/rejection-codes-request-v1.json`).
+(`specs/rejection-codes-v1.json`, S01).
 
 ## 1. Files and directories
 
 | Path | Contents | Mode |
 |---|---|---|
-| `setup/` | `manifest.json` (authority-signed), `keys/<role>.key`, `proof-keys/` (OS-03 Groth16 key files, `registry.json`, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys and the proving key `0600` |
+| `setup/` | Authority-signed `manifest.json` with recipient HPKE certificates bound by Context v2, `keys/<role>.key`, `keys/recipient-<i>-encryption.key`, `proof-keys/` (OS-03 Groth16 files, registry, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys, recipient HPKE keys, and the proving key `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
 | `run/` (sockets dir) | `<role>.sock`, recipient stores, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
 | `published/` | `<release_id>.publication.json`, written once by the outbox worker | |
@@ -119,6 +118,16 @@ refused (`event-chain-broken`): stop and restore (section 8).
 | `closed-or-stale-admission` | The round is frozen; the client waits for the next run. |
 
 A client refused at hello never sends a packet to a recipient.
+
+A recipient that refuses a packet answers the client directly; the client prints
+the code and exits 3 without submitting:
+
+| Code | Action |
+|---|---|
+| `sealed-packet-authentication` | The frame does not open with the recipient's key for this context, contribution and index: the client sealed to another key or for another round. Check that client and recipient use the same `setup/manifest.json`; the client proves again. |
+| `sealed-packet-recipient`, `private-payload-routing` | The frame is addressed to another recipient; the client sends each frame only to its addressed recipient. |
+| `sealed-packet-size`, `sealed-packet-format`, `sealed-packet-scalar-encoding` | The frame is malformed; a defect in the client. |
+| `recipient-encryption-key` | At recipient start: its `keys/recipient-<i>-encryption.key` is not the key certified for its slot in the manifest. Use the setup's own key file. |
 
 ## 5. Recipient stopped
 
