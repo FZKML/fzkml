@@ -1,7 +1,7 @@
 # Operating-system coordination epic (OS-26)
 
 Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.
-Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: .
+Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: none.
 
 ## Stages
 
@@ -18,14 +18,14 @@ Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked 
 | Stage | Plan ID | Issue | Owner | Entry | Exit | Blocked |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | OS-01 | #190 | S01 with maintainer sign-off | DEC-1 asked of the maintainer | pilot profile protected-aggregation-v1-candidate ratified; mismatched profiles rejected | no |
-| 1 | OS-07 | #195 | S02 (definition); S01 for the v2 field | issue body is empty; maintainer to confirm | continuation rule after an aborted disclosure reservation written; supersedes field requested from OS-27 (#215) | no |
+| 1 | OS-07 | #195 | S03 (runtime), S02 (continuation definition), S01 (v2 field) | issue body is empty; maintainer to confirm | continuation rule after an aborted disclosure reservation written; supersedes field requested from OS-27 (#215) | no |
 | 1 | OS-18 | #206 | S04 | none | protocol-invariants profile reported without blocking main | no |
 | 1 | OS-19 | #207 | S04 with maintainer sign-off | none | DCO check accepts repaired merge commits; Dependabot rule recorded | no |
 | 1 | OS-20 | #208 | S04 | none | six red Dependabot PRs triaged; update procedure documented | no |
 | 1 | OS-21 | #209 | S04 | none | session-branch inventory with land-or-retire decisions | no |
 | 1 | OS-22 | #210 | S04 (S03 owns check_research.py) | none | generated research snapshots self-identifying and drift fails validation | no |
 | 1 | OS-23 | #211 | S04 | none | protected reports and weekly lanes reach a terminal state | no |
-| 1 | OS-26 | #214 | maintainer; planning session drafts | DEC-4 asked of the maintainer | ADR-003 merged, epic open, check_os_epic.py passes on an issue export | no |
+| 1 | OS-26 | #214 | S04; maintainer owns charter decision | DEC-4 asked of the maintainer | ADR-003 merged, epic open, check_os_epic.py passes on an issue export | no |
 | 2 | OS-02 | #191 | S01 | OS-01 (#190) on main | contribution envelope v1 and cross-process verifier with stable rejection codes on main | no |
 | 2 | OS-03 | #192 | S01 | OS-01 (#190) on main | parameters persisted; keys resolved by relation and epoch | no |
 | 2 | OS-10 | #198 | S03; reviewer maintainer | stage 1 exit | operator run API, CLI and run event schema on main | no |
@@ -46,12 +46,14 @@ Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked 
 | 4 | OS-16 | #204 | S03; second operator named by maintainer | stage 3 exit | operator runbook validated by a second operator | no |
 | 4 | OS-17 | #205 | S03; decision owner maintainer | stage 3 exit | role signing-key custody, rotation and revocation | no |
 | 4 | OS-29 | #217 | S03 (script, receipt chain); S01 tests on its files | OS-13 (#201) passes on main; OS-27 (#215) merged | two-round chain verifies and all five mutations are rejected | no |
-| 4 | OS-30 | not filed | S04 | OS-13 (#201) on main | client, recipient, verifier and proof-generation costs measured separately over three repetitions | no |
+| 4 | OS-30 | #236 | S07 (measurement), S04 (shared CI registration) | OS-13 (#201) on main | client, recipient, verifier and proof-generation costs measured separately over three repetitions | no |
 | 4 | OS-33 | #220 | S01 with S02 | OS-27 (#215) design note; #148 cell on main | registry on main (stage 3); one synthetic promotion record validates and its negatives fail | no |
-| 4 | OS-34 | #221 | S04 (guide); S03 reviews the receipt section; auditor named by maintainer | one receipt and one bundle produced on main at a recorded revision | signed walkthrough record exists and the guide test passes | no |
-| 4 | OS-35 | not filed | S04 | OS-13 (#201) on main | packaging and upgrade checklist on #41 and #25 | no |
-| 4 | OS-36 | not filed | S03 with maintainer | DEC-5 incident owner | incident route: contact, severity classes and runbook sections | no |
-| 5 | OS-25 | #213 | maintainer (S04/S05 drafts) | stage 4 exit (checklist and validator prepared in stage 4) | pilot-readiness checklist signed by the maintainer | no |
+| 4 | OS-34 | #221 | S04 through exporter integration, then S08 (guide), with S03 receipt review | one receipt and one bundle produced on main at a recorded revision | signed walkthrough record exists and the guide test passes | no |
+| 4 | OS-35 | not filed | S08 (release and reporting source), S04 (shared CI and export enforcement) | OS-13 (#201) on main | packaging and upgrade checklist on #41 and #25 | no |
+| 4 | OS-36 | #237 | S03 with maintainer | DEC-5 incident owner | incident route: contact, severity classes and runbook sections | no |
+| 5 | OS-25 | #213 | maintainer (S04 drafts, S03 supplies runtime evidence) | stage 4 exit (checklist and validator prepared in stage 4) | pilot-readiness checklist signed by the maintainer | no |
+
+OS-31 (#218) also tracks #235. Closed report-adapter implementation. #218 owns hosted gate acceptance.
 
 ## Extensions
 
