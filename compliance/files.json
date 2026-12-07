@@ -220,16 +220,7 @@
       ],
       "notice_files": []
     },
-    "experiments/s02-protected/pq-inventory-v1.json": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "experiments/s08-assurance/pq-main-v2.json": {
+    "docs/RELEASE-EVIDENCE-HANDOFF.md": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -278,15 +269,6 @@
       ],
       "notice_files": []
     },
-    "python/fzkml_math/pq_audit.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -300,24 +282,6 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original engineering specification, source metadata or validation code generated with Codex assistance; contributor provenance in Git history. Private manuscript bytes are excluded.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "reviews/fzk-r069-v3/packet.json": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "reviews/fzk-r069-v3/README.md": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -4497,7 +4461,7 @@
       ],
       "notice_files": []
     },
-    "src/fzkml_ci/pilot_review_packet.py": {
+    "src/fzkml_ci/release_input.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -4704,25 +4668,7 @@
       ],
       "notice_files": []
     },
-    "tests/test_pilot_review_packet.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "tests/test_pipeline.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "tests/test_pq_audit.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -8544,6 +8490,78 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s02-protected/pq-inventory-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s08-assurance/pq-main-v2.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/pq_audit.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v3/packet.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "reviews/fzk-r069-v3/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/pilot_review_packet.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_pilot_review_packet.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_pq_audit.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
