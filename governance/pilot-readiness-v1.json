@@ -38,28 +38,28 @@
   },
   "resource_baseline": {
     "client": {
-      "wall_seconds": 1.85988,
-      "peak_rss_bytes": 22663168,
+      "wall_seconds": 1.377695,
+      "peak_rss_bytes": 22761472,
       "repetitions": 3,
-      "record": "evidence/round-cost-pilot-a1-v1.json#/summary/readiness_rows/client"
+      "record": "evidence/round-cost-pilot-a1-v2.json#/summary/readiness_rows/client"
     },
     "recipient": {
-      "wall_seconds": 6.239417,
-      "peak_rss_bytes": 10440704,
+      "wall_seconds": 4.87866,
+      "peak_rss_bytes": 11493376,
       "repetitions": 3,
-      "record": "evidence/round-cost-pilot-a1-v1.json#/summary/readiness_rows/recipient"
+      "record": "evidence/round-cost-pilot-a1-v2.json#/summary/readiness_rows/recipient"
     },
     "verifier": {
-      "wall_seconds": 0.016008,
-      "peak_rss_bytes": 18649088,
+      "wall_seconds": 0.011471,
+      "peak_rss_bytes": 18776064,
       "repetitions": 3,
-      "record": "evidence/round-cost-pilot-a1-v1.json#/summary/readiness_rows/verifier"
+      "record": "evidence/round-cost-pilot-a1-v2.json#/summary/readiness_rows/verifier"
     },
     "proof_generation": {
-      "wall_seconds": 0.474905,
-      "peak_rss_bytes": 22663168,
+      "wall_seconds": 0.357392,
+      "peak_rss_bytes": 22761472,
       "repetitions": 3,
-      "record": "evidence/round-cost-pilot-a1-v1.json#/summary/readiness_rows/proof_generation"
+      "record": "evidence/round-cost-pilot-a1-v2.json#/summary/readiness_rows/proof_generation"
     }
   },
   "rollback_plan": "",
