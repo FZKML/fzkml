@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import measure_round_cost as cost  # noqa: E402
 
-RECORD = ROOT / "evidence/round-cost-pilot-a1-v1.json"
+RECORD = ROOT / "evidence/round-cost-pilot-a1-v2.json"
 DOC = ROOT / "docs/ROUND-COST.md"
 
 
@@ -29,13 +29,15 @@ def table(record: dict[str, Any]) -> str:
         return f"{mid:.{digits}f} ({low:.{digits}f}-{high:.{digits}f})"
 
     lines = [
-        "| role | lifetime s | prove s | peak RSS MiB | socket KiB |",
-        "| --- | --- | --- | --- | --- |",
+        "| role | lifetime s | prove s | seal ms | receive ms | peak RSS MiB | socket KiB |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for role, metrics in record["summary"]["roles"].items():
         lines.append(
             f"| {role} | {cell(metrics.get('wall_seconds'), 1, 3)} "
             f"| {cell(metrics.get('prove_seconds'), 1, 3)} "
+            f"| {cell(metrics.get('packet_seal_seconds'), 1e-3, 3)} "
+            f"| {cell(metrics.get('packet_receive_seconds'), 1e-3, 3)} "
             f"| {cell(metrics.get('peak_rss_bytes'), 1 << 20, 1)} "
             f"| {cell(metrics.get('socket_bytes'), 1 << 10, 1)} |"
         )
@@ -69,6 +71,7 @@ def report() -> dict[str, Any]:
         ],
         "phase_seconds": {
             "client-1:prove": 1.5,
+            "client-1:packet-seal": 0.003,
             "authority:reserve-to-finish": 0.25,
         },
     }
@@ -106,6 +109,8 @@ class ByRoleTest(unittest.TestCase):
         self.assertEqual(roles["authority"]["reserve_to_finish_seconds"], 0.25)
         self.assertNotIn("finish_to_publish_seconds", roles["authority"])
         self.assertEqual(roles["client-1"]["prove_seconds"], 1.5)
+        self.assertEqual(roles["client-1"]["packet_seal_seconds"], 0.003)
+        self.assertNotIn("packet_receive_seconds", roles["client-1"])
         self.assertNotIn("prove_seconds", roles["authority"])
 
 
@@ -161,6 +166,33 @@ class SummaryTest(unittest.TestCase):
             cost.main(["--runs", "2"])
 
 
+def sealing(seal: float, status: str = "completed") -> dict[str, Any]:
+    return {
+        "status": status,
+        "seal_seconds": {"median": seal},
+        "open_seconds": {"median": seal / 2},
+    }
+
+
+class SealOpenTest(unittest.TestCase):
+    def test_reads_the_one_prefixed_line(self) -> None:
+        line = cost.SEAL_OPEN_PREFIX + json.dumps({"frame_bytes": 115})
+        self.assertEqual(
+            cost.seal_open_line(f"noise\n{line}\ntest result: ok"), {"frame_bytes": 115}
+        )
+        for output in ("no line", f"{line}\n{line}"):
+            with self.assertRaises(ValueError):
+                cost.seal_open_line(output)
+
+    def test_summary_is_the_spread_of_per_run_medians(self) -> None:
+        runs = [sealing(3.0), sealing(9.0, "failed"), sealing(1.0), sealing(2.0)]
+        summary = cost.seal_open_summary(runs)
+        self.assertEqual(summary["completed_runs"], 3)
+        self.assertEqual(summary["seal_seconds"], {"min": 1.0, "median": 2.0, "max": 3.0})
+        self.assertEqual(summary["open_seconds"]["max"], 1.5)
+        self.assertEqual(cost.seal_open_summary([]), {"completed_runs": 0})
+
+
 class RecordTest(unittest.TestCase):
     """The committed record is what #236 accepts; keep it consistent with itself."""
 
@@ -187,6 +219,27 @@ class RecordTest(unittest.TestCase):
         for name in ("client", "recipient", "verifier", "proof_generation"):
             self.assertGreaterEqual(rows[name]["samples"], 3, name)
             self.assertGreater(rows[name]["wall_seconds"], 0, name)
+
+    def test_packet_phases_are_measured(self) -> None:
+        roles = self.record["summary"]["roles"]
+        for client in ("client-1", "client-2", "client-3"):
+            self.assertIn("packet_seal_seconds", roles[client])
+        for recipient in ("recipient-1", "recipient-2", "recipient-3"):
+            self.assertIn("packet_receive_seconds", roles[recipient])
+        self.assertNotIn("client:packet-seal", self.record["unavailable_phases"])
+
+    def test_seal_open_runs_are_recorded(self) -> None:
+        sealing = self.record["seal_open"]
+        self.assertEqual(sealing["command"], " ".join(cost.SEAL_OPEN_COMMAND))
+        self.assertEqual(sealing["summary"], cost.seal_open_summary(sealing["runs"]))
+        self.assertGreaterEqual(sealing["summary"]["completed_runs"], 3)
+        for run in sealing["runs"]:
+            self.assertEqual(run["status"], "completed")
+            self.assertEqual(run["packets"], 9)
+            self.assertEqual(run["frame_bytes"], 115)
+            for key in ("seal_seconds", "open_seconds"):
+                self.assertEqual(run[key]["samples"], 9 * run["repeats_per_packet"])
+                self.assertLessEqual(run[key]["min"], run[key]["median"])
 
     def test_summary_recomputes_from_attempts(self) -> None:
         self.assertEqual(cost.summarize(self.record["attempts"]), self.record["summary"])
