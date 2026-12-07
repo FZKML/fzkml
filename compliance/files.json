@@ -296,15 +296,6 @@
       ],
       "notice_files": []
     },
-    "python/fzkml_math/witness_checkpoint.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4758,15 +4749,6 @@
       ],
       "notice_files": []
     },
-    "tests/test_s07_witness_checkpoint.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "tests/test_specification_registry.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -6389,10 +6371,28 @@
       ],
       "notice_files": []
     },
+    "python/fzkml_math/witness_checkpoint.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_s02_summaries.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s07_witness_checkpoint.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
