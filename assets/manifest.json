@@ -567,6 +567,111 @@
       }
     },
     {
+      "id": "canary-harness-result-incomplete-v1",
+      "kind": "synthetic-fixture",
+      "source": "https://github.com/FZKML/fzkml/blob/main/src/fzkml_transcript/canary_harness.py",
+      "version": "canary-harness-result-1.0.0; exact bytes identified by SHA-256",
+      "path": "tests/fixtures/canary_harness/result-incomplete.json",
+      "sha256": "f7b160ae38c08086b7403b28a17c394b2e0e183e77d51540e5a935069e9eef56",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original synthetic fixture produced by the repository's own harness on the synthetic pilot-a1 demo round; no third-party data.",
+      "intended_use": "Decision-rule tests of the CI-18 transcript-disclosure harness only; not a privacy result.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Recorded harness result of one demo round with source commit and binary digests replaced by fixed synthetic values",
+        "configuration": {
+          "command": "fzkml-run demo --out <run> --verifier <fzkml-verify>",
+          "seed": "not applicable; random session keys, outputs recorded once"
+        }
+      },
+      "source_inputs": "Synthetic demo round of fzkml-run with the fixed FIXTURE client inputs; no real data.",
+      "review": {
+        "status": "approved",
+        "reviewer": "original synthetic contribution submitted for maintainer PR review",
+        "date": "2026-12-07",
+        "decision": "Original synthetic fixture only; no independent privacy or security approval asserted."
+      }
+    },
+    {
+      "id": "canary-harness-result-negative-v1",
+      "kind": "synthetic-fixture",
+      "source": "https://github.com/FZKML/fzkml/blob/main/src/fzkml_transcript/canary_harness.py",
+      "version": "canary-harness-result-1.0.0; exact bytes identified by SHA-256",
+      "path": "tests/fixtures/canary_harness/result-unsupported-reported-passed.json",
+      "sha256": "9b9f02936bbac251976c9b20870b2ac6780ce0f51cdf1dd6bd19f9c837ad11f9",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original synthetic fixture produced by the repository's own harness on the synthetic pilot-a1 demo round; no third-party data.",
+      "intended_use": "Decision-rule tests of the CI-18 transcript-disclosure harness only; not a privacy result.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "The recorded result with outcome edited to passed while checks are unsupported (negative case)",
+        "configuration": {
+          "command": "fzkml-run demo --out <run> --verifier <fzkml-verify>",
+          "seed": "not applicable; random session keys, outputs recorded once"
+        }
+      },
+      "source_inputs": "Synthetic demo round of fzkml-run with the fixed FIXTURE client inputs; no real data.",
+      "review": {
+        "status": "approved",
+        "reviewer": "original synthetic contribution submitted for maintainer PR review",
+        "date": "2026-12-07",
+        "decision": "Original synthetic fixture only; no independent privacy or security approval asserted."
+      }
+    },
+    {
+      "id": "canary-harness-demo-stdout-v1",
+      "kind": "synthetic-fixture",
+      "source": "https://github.com/FZKML/fzkml/blob/main/src/fzkml_transcript/canary_harness.py",
+      "version": "demo-console-1; exact bytes identified by SHA-256",
+      "path": "tests/fixtures/canary_harness/demo-stdout.txt",
+      "sha256": "6a6fa3c90fd0274b1c649921f65a4e38722a433f275eb693fd0443e6240f226c",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original synthetic fixture produced by the repository's own harness on the synthetic pilot-a1 demo round; no third-party data.",
+      "intended_use": "Decision-rule tests of the CI-18 transcript-disclosure harness only; not a privacy result.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Recorded stdout of one demo round",
+        "configuration": {
+          "command": "fzkml-run demo --out <run> --verifier <fzkml-verify>",
+          "seed": "not applicable; random session keys, outputs recorded once"
+        }
+      },
+      "source_inputs": "Synthetic demo round of fzkml-run with the fixed FIXTURE client inputs; no real data.",
+      "review": {
+        "status": "approved",
+        "reviewer": "original synthetic contribution submitted for maintainer PR review",
+        "date": "2026-12-07",
+        "decision": "Original synthetic fixture only; no independent privacy or security approval asserted."
+      }
+    },
+    {
       "id": "s02-multivariate-refinement-v1",
       "kind": "synthetic-fixture",
       "source": "Original public synthetic least-squares refinement fixture (python/fzkml_math/multivariate_refinement.py)",

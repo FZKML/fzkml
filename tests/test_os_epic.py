@@ -26,6 +26,11 @@ def export_for(epic: dict[str, Any]) -> list[list[dict[str, Any]]]:
         for row in epic["items"]
         if row["issue"] is not None
     ]
+    issues += [
+        {"number": entry["issue"], "title": f"[{row['plan_id']}] closed split"}
+        for row in epic["items"]
+        for entry in row.get("also_tracks", [])
+    ]
     issues.append({"number": 1, "title": "unrelated issue"})
     issues.append({"number": 2, "title": "[OS-99] a pull request", "pull_request": {}})
     return [issues[:10], issues[10:]]
@@ -105,6 +110,52 @@ class OsEpicTests(unittest.TestCase):
         next(r for r in epic["items"] if r["stage"] == 4)["blocked"] = True
         with self.assertRaisesRegex(EpicError, "blocked-flag-differs-from-charter"):
             validate(epic, self.adr)
+
+    def test_dot_title_form_is_an_os_issue(self) -> None:
+        export = export_for(self.epic)
+        for page in export:
+            for issue in page:
+                if issue["number"] == 236:
+                    issue["title"] = "OS-30 \u00b7 Measure synthetic pilot round cost by role"
+        validate(self.epic, self.adr, flatten_export(export))
+        export[0].append({"number": 501, "title": "OS-37 \u00b7 newly filed"})
+        with self.assertRaisesRegex(EpicError, "os-issue-missing-from-epic: OS-37"):
+            validate(self.epic, self.adr, flatten_export(export))
+
+    def test_closed_split_is_tracked_not_duplicated(self) -> None:
+        row = next(r for r in self.epic["items"] if r["plan_id"] == "OS-31")
+        self.assertEqual((row["issue"], [e["issue"] for e in row["also_tracks"]]), (218, [235]))
+        self.assertIn("OS-31 (#218) also tracks #235.", render(self.epic))
+
+    def test_untracked_second_issue_for_a_plan_id_fails(self) -> None:
+        export = export_for(self.epic)
+        export[0].append({"number": 502, "title": "[OS-31] another split"})
+        with self.assertRaisesRegex(EpicError, "export-duplicate-plan-id: OS-31 untracked=502"):
+            validate(self.epic, self.adr, flatten_export(export))
+
+    def test_stale_also_tracks_entry_fails(self) -> None:
+        export = [
+            [issue for issue in page if issue["number"] != 235] for page in export_for(self.epic)
+        ]
+        message = "export-duplicate-plan-id: OS-31 untracked= stale=235"
+        with self.assertRaisesRegex(EpicError, message):
+            validate(self.epic, self.adr, flatten_export(export))
+
+    def test_also_tracks_issue_counts_as_listed(self) -> None:
+        epic = copy.deepcopy(self.epic)
+        row = next(r for r in epic["items"] if r["plan_id"] == "OS-01")
+        row["also_tracks"] = [{"issue": 235, "note": "listed twice"}]
+        with self.assertRaisesRegex(EpicError, "issue-number-listed-twice"):
+            validate(epic, self.adr)
+
+    def test_malformed_also_tracks_fails(self) -> None:
+        epic = copy.deepcopy(self.epic)
+        epic["items"][0]["also_tracks"] = [{"issue": "235", "note": ""}]
+        with self.assertRaisesRegex(EpicError, "also-tracks-entry-malformed"):
+            validate(epic, self.adr)
+
+    def test_no_blocked_stage_renders_none(self) -> None:
+        self.assertIn("Blocked stages: none.", render(self.epic))
 
     def test_changed_issue_number_fails(self) -> None:
         export = export_for(self.epic)
