@@ -19,8 +19,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .data_policy import load_policy, policy_digest
-
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "specs/models/model-registry-v1.json"
 HISTORY_PATH = ROOT / "specs/policy/consent-policy-history.json"
@@ -83,6 +81,12 @@ def latest_policy_digest(path: Path = HISTORY_PATH) -> tuple[str, bytes]:
     versions: dict[str, str] = _read(path)["versions"]
     version = max(versions, key=lambda v: tuple(int(p) for p in v.split(".")))
     return version, bytes.fromhex(versions[version])
+
+
+def policy_version_for_digest(digest: str, path: Path = HISTORY_PATH) -> str | None:
+    """Resolve a historical consent policy by its exact pinned digest."""
+    versions: dict[str, str] = _read(path)["versions"]
+    return next((version for version, pinned in versions.items() if pinned == digest), None)
 
 
 def synthetic_fixture_digests() -> tuple[bytes, bytes]:
@@ -241,9 +245,8 @@ def binding_report(binding: dict[str, Any], parent: dict[str, Any]) -> list[dict
     """
     validate(parent)
     fixture_pre, fixture_snap = synthetic_fixture_digests()
-    version, latest = latest_policy_digest()
-    policy = bytes(parent["policy"])
-    current = bytes.fromhex(policy_digest(load_policy()))
+    policy = bytes(parent["policy"]).hex()
+    version = policy_version_for_digest(policy)
     rows = [
         {
             "item": "snapshot_commitment (per client, hiding)",
@@ -279,17 +282,16 @@ def binding_report(binding: dict[str, Any], parent: dict[str, Any]) -> list[dict
             "binding": binding["consent_policy_digest"],
             "state_field": "policy",
             "status": VERIFIED
-            if policy.hex() == binding["consent_policy_digest"] and policy == latest == current
+            if policy == binding["consent_policy_digest"] and version is not None
             else DIFFERENT,
-            "note": f"Highest pinned history version {version}; equals policy_digest of "
-            "specs/policy/consent-policy-pilot-a1-0.2.0.json only if that is the latest.",
+            "note": f"State policy history match: {version or 'no pinned version'}.",
         },
         {
             "item": "model_state_id",
             "binding": binding["model_state_id"],
             "state_field": "(whole State)",
             "status": VERIFIED if binding["model_state_id"] == state_id(parent) else DIFFERENT,
-            "note": "data_binding.make_binding still computes the v1 State ID.",
+            "note": "The binding builder selects the state ID from the declared encoding version.",
         },
     ]
     return rows
