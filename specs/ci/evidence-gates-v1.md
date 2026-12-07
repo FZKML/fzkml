@@ -67,6 +67,26 @@ checks the process exit, result schema, source SHA/ref, pinned fixture digest
 and full golden outcomes. Raw replay cases and rejection receipts are included
 in the same `evidence.json`.
 
+The offline import inventory covers all eight byte-retained files from #143.
+Run `python3 scripts/check_ci22_import.py check` from the repository root.
+Supply `--source-checkout /path/to/source` to compare against a local checkout
+at the recorded source commit as well as the recorded digests.
+
+To update the import, check out the intended upstream revision in that local
+checkout and copy the listed source files to their destination paths. Run:
+
+```bash
+python3 scripts/check_ci22_import.py update \
+  --source-checkout /path/to/source \
+  --revision FULL_UPSTREAM_COMMIT_SHA
+python3 scripts/check_ci22_import.py check
+```
+
+The update verifies the source HEAD, checks every source working file against
+its committed bytes, and requires all destinations to match before writing the
+inventory. Review the imported bytes and the inventory diff together. If the
+fixture itself changed, review the runtime pin and golden outcomes separately.
+
 The canonical, retry and reversed-bootstrap cases release 30, 60, 90 and 70 mm.
 Identical late-event deliveries add no accepted effect. Correction-first
 reordering changes the second release count and the accepted history, even
