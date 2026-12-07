@@ -31,6 +31,17 @@ WORK = Path(".tools/multiprocess-ci")
 REFERENCES = [(36, 4), (40, 4)]
 # The CI round runs the two-round chain (OS-29, #217): both releases and the chain check.
 ROUNDS = 2
+# The five OS-29 chain mutations produced by fzkml-run demo. A missing or duplicated
+# result must not stand in for another seeded check in the retained report.
+CHAIN_MUTATIONS = frozenset(
+    {
+        "chain:round2_with_stale_parent",
+        "chain:reordered_receipts",
+        "chain:receipt2_without_certificate1",
+        "chain:receipt2_linking_other_ledger_certificate",
+        "chain:released_model_outside_next_context_range",
+    }
+)
 FIELDS = {
     "version",
     "profile",
@@ -92,11 +103,42 @@ def check_demo_report(value: Any) -> str:
     return str(value["status"])
 
 
-def verify_demo_report(root: Path) -> str:
+def checked_out_sha(root: Path) -> str:
+    """The commit the job checked out: GITHUB_SHA on a hosted runner, else HEAD."""
+    hosted = os.environ.get("GITHUB_SHA", "")
+    if re.fullmatch(r"[a-f0-9]{40}", hosted):
+        return hosted
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
+def verify_demo_report(root: Path, expected_sha: str | None = None) -> str:
+    """Gate the lane's public report and return one evidence line for the job log.
+
+    Beyond `check_demo_report`, the lane must have run the configured number of rounds
+    and, with more than one, the chain mutations (OS-29, #217), and the report must
+    name the commit the job checked out. The returned line keeps the round evidence in
+    the job log after the 7-day artifact expires.
+    """
     path = root / REPORT
     # A missing report fails the job; it is never treated as skipped.
     require(path.is_file() and not path.is_symlink(), "demo-report-missing")
-    return check_demo_report(load(path))
+    value = load(path)
+    status = check_demo_report(value)
+    require(len(value["rounds"]) == ROUNDS, "demo-report-round-count")
+    chain = [m["name"] for m in value["mutations"] if str(m["name"]).startswith("chain:")]
+    require(
+        ROUNDS == 1 or (len(chain) == len(CHAIN_MUTATIONS) and set(chain) == CHAIN_MUTATIONS),
+        "chain-mutations-missing",
+    )
+    expected = expected_sha if expected_sha is not None else checked_out_sha(root)
+    require(value["source_sha"] == expected, "demo-report-source-sha-differs")
+    models = ",".join(str(r["model"]) for r in value["rounds"])
+    rejected = sum(m["verdict"] == "rejected" for m in value["mutations"])
+    return (
+        f"{status} source_sha={value['source_sha']} rounds={len(value['rounds'])} "
+        f"models={models} mutations_rejected={rejected}/{len(value['mutations'])} "
+        f"chain_mutations={len(chain)}"
+    )
 
 
 def oracle(weighted_sum: int, denominator: int, index: int) -> int | None:
