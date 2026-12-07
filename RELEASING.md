@@ -48,7 +48,10 @@ Retain source/evidence manifests and immutable public artifact digests with the
 release for the lifetime of that release's published scientific claim. Hosted
 CI expiration is not archival retention; copy approved evidence to the selected
 release archive before treating its run as durable release evidence. Session 04
-owns the actual attestation/archive/retention tooling and verification.
+owns workflow enforcement and protected publication configuration. Session 08
+owns the release packaging and verification commands.
+The [pilot packaging handoff](docs/RELEASE-EVIDENCE-HANDOFF.md) documents the
+reviewed lock, exact producer artifact and independent verifier inputs.
 
 Corrections append a dated record identifying the old claim/artifact digest,
 tested version, reason, corrected record and impact on dependent claims. Preserve

@@ -1,4 +1,5 @@
 import copy
+import re
 import json
 from pathlib import Path
 import shutil
@@ -122,7 +123,8 @@ class GovernanceTests(unittest.TestCase):
     def test_pip_bump_without_lock_and_inventory_fails(self):
         path = self.root / "pyproject.toml"
         original = path.read_text()
-        bumped = original.replace("types-PyYAML==6.0.12.20250915", "types-PyYAML==6.0.12.20261122")
+        # Pin-independent: any version the lock and inventory do not record.
+        bumped = re.sub(r"types-PyYAML==[^\"]+", "types-PyYAML==99.0.0", original, count=1)
         self.assertNotEqual(bumped, original)
         path.write_text(bumped)
         with self.assertRaisesRegex(ValueError, "reviewed exact pin"):
