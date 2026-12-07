@@ -229,6 +229,15 @@
       ],
       "notice_files": []
     },
+    "experiments/s02-refinement/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "GOVERNANCE.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -269,6 +278,24 @@
       ],
       "notice_files": []
     },
+    "python/fzkml_math/multivariate_refinement.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/refinement.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -282,6 +309,24 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original engineering specification, source metadata or validation code generated with Codex assistance; contributor provenance in Git history. Private manuscript bytes are excluded.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "schemas/s02-refinement-run-1.0.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/run_s02_refinement.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -4695,6 +4740,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_s02_multivariate.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_s04_ci.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4726,6 +4780,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original reference code/metadata generated with Codex; mathematical source references recorded in research documentation. Private manuscript bytes excluded.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/synthetic/multivariate-refinement-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -8927,7 +8990,7 @@
       ],
       "notice_files": []
     },
-    "experiments/s02-refinement/README.md": {
+    "docs/REPORT-MEASUREMENT-CONTEXT.md": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -8936,7 +8999,7 @@
       ],
       "notice_files": []
     },
-    "python/fzkml_math/multivariate_refinement.py": {
+    "src/fzkml_ci/report_context.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
@@ -8945,43 +9008,7 @@
       ],
       "notice_files": []
     },
-    "python/fzkml_math/refinement.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "schemas/s02-refinement-run-1.0.0.json": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "scripts/run_s02_refinement.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "tests/test_s02_multivariate.py": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "tests/vectors/synthetic/multivariate-refinement-v1.json": {
+    "tests/test_report_context.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
