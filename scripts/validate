@@ -43,7 +43,7 @@ MYPYPATH=src:bindings/python uv run --locked mypy $OS_TESTS
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rejection_codes.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_observer_views.py -v
-OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/run_data_policy.py scripts/exercise_data_policy.py python/fzkml_math/state_v2.py tests/test_data_binding.py tests/test_data_policy.py tests/test_data_policy_run.py tests/test_state_v2.py"
+OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/run_data_policy.py scripts/exercise_data_policy.py python/fzkml_math/state_v2.py python/fzkml_math/continuation_v2.py tests/test_data_binding.py tests/test_data_policy.py tests/test_data_policy_run.py tests/test_state_v2.py tests/test_continuation_v2.py"
 uv run --locked ruff check $OS_PY
 uv run --locked ruff format --check $OS_PY
 MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $OS_PY
@@ -51,6 +51,7 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_da
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy_run.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v2.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_continuation_v2.py -v
 PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory validate --inventory ci/branch-inventory-v1.json
@@ -78,12 +79,15 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_cl
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_review_packet.py -v
 
 # S02 reference port (#197).
-S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py python/fzkml_math/distributions.py tests/test_s02_folded_mechanism.py python/fzkml_math/privacy_reference.py tests/test_s02_privacy_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/join_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py python/fzkml_math/summary_cache.py tests/test_s02_summaries.py python/fzkml_math/pilot_sensitivity.py tests/test_pilot_sensitivity.py"
+S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py python/fzkml_math/distributions.py tests/test_s02_folded_mechanism.py python/fzkml_math/privacy_reference.py tests/test_s02_privacy_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/join_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py python/fzkml_math/summary_cache.py tests/test_s02_summaries.py python/fzkml_math/pilot_sensitivity.py tests/test_pilot_sensitivity.py python/fzkml_math/pilot_mechanism.py tests/test_pilot_mechanism.py python/fzkml_math/pilot_entropy.py tests/test_pilot_entropy.py python/fzkml_math/pilot_accounting.py tests/test_pilot_accounting.py"
 uv run --locked ruff check $S02_PORT
 uv run --locked ruff format --check $S02_PORT
 MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $S02_PORT
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s02_*.py' -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_sensitivity.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_mechanism.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_entropy.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_accounting.py -v
 
 # OS-30 (#236): round-cost harness and the committed record.
 ROUND_COST="scripts/measure_round_cost.py tests/test_round_cost.py"
