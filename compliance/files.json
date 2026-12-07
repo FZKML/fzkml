@@ -3167,8 +3167,8 @@
     "compliance/third-party/jsonschema-specifications-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/10/db/58f950c996c793472e336ff3655b13fbcf1e3b359dcf52dcf3ed3b52c352/jsonschema_specifications-2024.10.1.tar.gz",
-      "version": "2024.10.1",
+      "source": "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz",
+      "version": "2025.9.1",
       "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
       "attribution": "Copyright (c) 2022 Julian Berman",
       "modifications": "none; verbatim upstream text",
