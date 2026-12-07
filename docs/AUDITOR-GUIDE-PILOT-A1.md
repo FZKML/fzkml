@@ -20,7 +20,7 @@ Steps marked `available` run on `main` today and are executed verbatim by that t
 | Input | Source | Who supplies it |
 | --- | --- | --- |
 | Source revision | a commit of `FZKML/fzkml` recorded in the walkthrough record | the operator |
-| Round receipt `<release_id>.json` (also copied to `receipt.json`) | `scripts/demo-multiprocess` output (OS-13) | the operator (DEC-9 decides whether the auditor may receive it); step 2 can produce one locally |
+| Round receipt `<release_id>.json` (also copied to `receipt.json`) | `scripts/demo-multiprocess` output (OS-13) | the operator (DEC-9, decided 2026-12-04: the auditor may receive the receipt, never the accepted envelopes, shares or weighted sum); step 2 can produce one locally |
 | Trust anchors `anchors.json` | authority, issuer and recipient verifying keys of the run | the operator |
 | Export bundle directory `out/` | `scripts/export-evidence` output (OS-24); built in step 4 from the receipt and anchors of step 2 (#241) | the operator, handed over; there is no approved retrieval location |
 
@@ -137,7 +137,7 @@ platform, the exit code of every step, every point where help was requested,
 elapsed time) and signs it with a commit. The auditor is not an author of the
 implementation sessions or a listed maintainer (`MAINTAINERS.md`);
 `scripts/check_auditor_guide.py` rejects such a record. The record is not published
-(out of scope; DEC-9). `cargo build` wall time and peak RSS are measured with
+(out of scope). `cargo build` wall time and peak RSS are measured with
 `/usr/bin/time -v` where available.
 
 ## Limitations

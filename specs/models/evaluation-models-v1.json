@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "evaluation-models-v1",
+  "status": "proposed",
+  "purpose": "Models trained and evaluated outside protocol rounds (CPU pilots), registered so that a promotion record (promotion-v1) can name a model ID, version, optimizer and initialization digest. The run API reads only model-registry-v1.json: a run manifest naming one of these models is refused at start (unregistered-model).",
+  "digest_rule": "initialization_digest = 'sha256:' + SHA-256 of the canonical JSON (sorted keys, separators ',' and ':') of the declared initial-state file",
+  "optimizers": [
+    {
+      "id": "fullbatch-gd-binary64-v1",
+      "description": "full-batch squared-loss gradient step on (intercept, slope) in IEEE-754 binary64 with math.fsum reductions and learning rate 1/4; the federated arm count-weights one update per participant after each step",
+      "source": "experiments/s03_paired_cell/paired_cell.py (train_step, run_attempt)"
+    }
+  ],
+  "models": [
+    {
+      "model_id": "s03-paired-cell-linear",
+      "version": "1",
+      "optimizer": "fullbatch-gd-binary64-v1",
+      "initial_state": "initial-state-s03-paired-cell.json",
+      "initialization_digest": "sha256:f4dc8e406339191d04bf604dc568f03009008e6e2164607f752fe22031ea02ce"
+    }
+  ],
+  "limitations": [
+    "Not admitted by the run API; no protocol round runs these models.",
+    "A registry entry identifies a declared initial state; it does not show the model is good or safe."
+  ]
+}

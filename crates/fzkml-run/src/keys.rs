@@ -5,14 +5,22 @@
 //! format (format version, key kind, algorithm, relation ID, `key_epoch`, key ID). The
 //! exact OS-03 byte layout is not on main yet; this JSON header is a STAND-IN with the
 //! same fields and is replaced, unchanged in meaning, when OS-03 lands.
+//!
+//! A recipient also holds an HPKE (X25519) encryption key for OS-28 (#216) packet
+//! sealing, in a key file of the same format with kind `recipient-encryption`.
 use crate::{Result, ensure, hash, hex_id, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
-use fzkml_core::aggregation::{Id, Ledger, LedgerRead, RotationRecord, hex, unhex};
+use fzkml_core::aggregation::{
+    Id, Ledger, LedgerRead, RecipientEncryptionKey, RotationRecord, hex, unhex,
+};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 pub const KEY_FORMAT: &str = "fzkml-key-v1";
+/// Key-file kind and algorithm of a recipient's OS-28 (#216) HPKE key.
+pub const ENCRYPTION_KIND: &str = "recipient-encryption";
+pub const ENCRYPTION_ALGORITHM: &str = "hpke-dhkem-x25519-hkdf-sha256";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -36,6 +44,9 @@ pub struct RoleKeyFile {
 }
 pub fn key_id(public: [u8; 32]) -> Result<Id> {
     hash("role-signing-key-id-v1", &public)
+}
+pub fn encryption_key_id(public: [u8; 32]) -> Result<Id> {
+    hash("recipient-encryption-key-id-v1", &public)
 }
 
 /// Create a 0600 file that must not exist yet (no symlink following).
@@ -84,6 +95,16 @@ pub fn generate(
     let file = RoleKeyFile::new(&key, role, created_run, key_epoch)?;
     Ok((key, file))
 }
+/// A recipient's HPKE key pair and its 0600 key file (OS-28 (#216)).
+pub fn generate_encryption(
+    role: &str,
+    created_run: Option<Id>,
+    key_epoch: u32,
+) -> Result<(RecipientEncryptionKey, RoleKeyFile)> {
+    let key = RecipientEncryptionKey::generate();
+    let file = RoleKeyFile::new_encryption(&key, role, created_run, key_epoch)?;
+    Ok((key, file))
+}
 impl RoleKeyFile {
     pub fn new(
         key: &SigningKey,
@@ -113,16 +134,54 @@ impl RoleKeyFile {
             &serde_json::to_vec_pretty(self).map_err(|_| ContractError("key-file-encoding"))?,
         )
     }
-    pub fn load(path: &Path) -> Result<(SigningKey, Self)> {
+    pub fn new_encryption(
+        key: &RecipientEncryptionKey,
+        role: &str,
+        created_run: Option<Id>,
+        key_epoch: u32,
+    ) -> Result<Self> {
+        let public = key.public_key();
+        Ok(Self {
+            header: KeyHeader {
+                format: KEY_FORMAT.into(),
+                kind: ENCRYPTION_KIND.into(),
+                algorithm: ENCRYPTION_ALGORITHM.into(),
+                relation_id: String::new(),
+                key_epoch,
+                key_id: hex(&encryption_key_id(public)?),
+            },
+            role: role.into(),
+            created_run: created_run.map(|r| hex(&r)).unwrap_or_default(),
+            public_key: hex(&public),
+            secret_key: hex(&key.to_bytes()),
+        })
+    }
+    fn read(path: &Path, kind: &str, algorithm: &str) -> Result<Self> {
         let file: Self = serde_json::from_slice(&read_private(path)?)
             .map_err(|_| ContractError("key-file-encoding"))?;
         ensure(
             file.header.format == KEY_FORMAT
-                && file.header.kind == "role-signing"
-                && file.header.algorithm == "ed25519"
+                && file.header.kind == kind
+                && file.header.algorithm == algorithm
                 && file.header.relation_id.is_empty(),
             "key-file-header",
         )?;
+        Ok(file)
+    }
+    /// Load a recipient's HPKE key file; the public key and key ID must match.
+    pub fn load_encryption(path: &Path) -> Result<(RecipientEncryptionKey, Self)> {
+        let file = Self::read(path, ENCRYPTION_KIND, ENCRYPTION_ALGORITHM)?;
+        let key = RecipientEncryptionKey::from_bytes(&hex_id(&file.secret_key)?)?;
+        let public = key.public_key();
+        ensure(
+            hex(&public) == file.public_key
+                && hex(&encryption_key_id(public)?) == file.header.key_id,
+            "key-file-mismatch",
+        )?;
+        Ok((key, file))
+    }
+    pub fn load(path: &Path) -> Result<(SigningKey, Self)> {
+        let file = Self::read(path, "role-signing", "ed25519")?;
         let secret: [u8; 32] = hex_id(&file.secret_key)?;
         let key = SigningKey::from_bytes(&secret);
         let public = key.verifying_key().to_bytes();
@@ -289,7 +348,7 @@ mod tests {
         record.verify().unwrap();
         drop(ledger);
         // Second run under the new authority, from the released head.
-        kit.next_round(&first.child, new.clone(), [42; 32]);
+        kit.next_round(&first, new.clone(), [42; 32]);
         let mut ledger = kit.writer();
         let second = kit.release(&mut ledger);
         let view = LedgerView::open(&kit.ledger_path()).unwrap();
@@ -328,7 +387,10 @@ mod tests {
         let file = unhex(&receipt.verifying_key).unwrap();
         assert!(file.starts_with(b"FZKMLKEY"));
         let relation = Parameters::relation_id().unwrap();
-        for (relation_id, key_epoch) in [(relation, 2), ([7; 32], 1)] {
+        for (relation_id, key_epoch) in [
+            (relation, anchors.key_epoch + 1),
+            ([7; 32], anchors.key_epoch),
+        ] {
             let mut other = receipt.clone();
             other.verifying_key = hex(&kit
                 .parameters
@@ -362,12 +424,13 @@ mod tests {
         stale.session = [43; 32];
         stale.round = 1;
         stale.parent = first.child.clone();
+        stale.parent_release = Some(first.release_id);
         assert_eq!(
             ledger.begin(&stale).err(),
             Some(ContractError("untrusted-round-authority"))
         );
         drop(ledger);
-        kit.next_round(&first.child, new, [44; 32]);
+        kit.next_round(&first, new, [44; 32]);
         let mut ledger = kit.writer();
         ledger.begin(&kit.context).unwrap();
         kit.admit_all(&mut ledger);
@@ -518,6 +581,59 @@ mod tests {
             .err(),
             Some(ContractError("wrong-ledger-authority-or-genesis"))
         );
+    }
+
+    #[test]
+    fn recipient_encryption_key_file_private_and_typed() {
+        let kit = Kit::new();
+        let path = kit.dir().join("recipient-1-encryption.key");
+        let (key, file) = generate_encryption("recipient-1", None, 1).unwrap();
+        file.save(&path).unwrap();
+        let (loaded, read) = RoleKeyFile::load_encryption(&path).unwrap();
+        assert_eq!(loaded.public_key(), key.public_key());
+        assert_eq!(read.public().unwrap(), key.public_key());
+        assert_eq!(
+            (read.header.kind.as_str(), read.header.algorithm.as_str()),
+            (ENCRYPTION_KIND, ENCRYPTION_ALGORITHM)
+        );
+        // Neither loader accepts the other kind of key file.
+        assert_eq!(
+            RoleKeyFile::load(&path).err().map(|e| e.0),
+            Some("key-file-header")
+        );
+        let signing = kit.dir().join("recipient-1.key");
+        generate("recipient-1", None, 1)
+            .unwrap()
+            .1
+            .save(&signing)
+            .unwrap();
+        assert_eq!(
+            RoleKeyFile::load_encryption(&signing).err().map(|e| e.0),
+            Some("key-file-header")
+        );
+        // A secret that does not match the recorded public key is refused.
+        let mut value: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        value["public_key"] = hex(&RecipientEncryptionKey::generate().public_key()).into();
+        let edited = kit.dir().join("edited-encryption.key");
+        write_private(&edited, &serde_json::to_vec(&value).unwrap()).unwrap();
+        assert_eq!(
+            RoleKeyFile::load_encryption(&edited).err().map(|e| e.0),
+            Some("key-file-mismatch")
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
+            assert_eq!(
+                RoleKeyFile::load_encryption(&path).err().map(|e| e.0),
+                Some("private-file-permissions")
+            );
+        }
     }
 
     #[test]

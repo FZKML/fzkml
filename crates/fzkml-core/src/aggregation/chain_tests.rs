@@ -56,23 +56,13 @@ impl Chain {
             })
             .collect();
         let parameters = Parameters::setup().unwrap();
-        let genesis = Context {
-            version: 1,
-            session: [8; 32],
-            round: 0,
-            parent: State::new(8),
-            clients: [[1; 32], [2; 32], [3; 32]],
-            weights: [1, 2, 1],
-            recipients: std::array::from_fn(|i| recipients[i].public_key()),
-            issuer: issuer.verifying_key().to_bytes(),
-            authority: authority.verifying_key().to_bytes(),
-            proof_key: parameters.key_id,
-            dimensions: 1,
-            encoding: "dense-rne-offset80-v1".into(),
-            max_corrupt_recipients: 1,
-            max_unavailable_recipients: 1,
-            max_contributions_per_entity: 1,
-        };
+        let genesis = super::tests::context_v2(
+            State::new(8),
+            std::array::from_fn(|i| recipients[i].public_key()),
+            issuer.verifying_key().to_bytes(),
+            authority.verifying_key().to_bytes(),
+            parameters.key_id,
+        );
         Self {
             parameters,
             authority,
@@ -90,11 +80,13 @@ impl Chain {
             &self.genesis.parent,
         )
     }
-    /// The next round's context takes the released child as its parent.
+    /// The next round's context takes the released child as its parent and names the
+    /// release that produced it (`parent_release`, v2).
     fn next(&self, released: &Released) -> Context {
         let mut context = self.genesis.clone();
         context.parent = released.child.clone();
         context.round = released.child.sequence;
+        context.parent_release = Some(released.release_id);
         context
     }
     fn round(&mut self, ledger: &mut Ledger, context: &Context, attempt: u8) -> Released {
@@ -214,37 +206,17 @@ fn authority_restart_between_rounds_keeps_head_and_chain() {
 }
 
 #[test]
-fn released_model_outside_next_context_range_rejected() {
-    // v1 dead end recorded for OS-27 (#215): a child state in 33..=80 is valid,
-    // but the next round's Context requires its parent model in -32..=32.
-    let mut parent = State::new(8);
-    parent.sequence = 1;
-    for (model, accepted) in [(32, true), (33, false), (-33, false), (80, false)] {
-        parent.model = model;
-        assert!(parent.validate().is_ok(), "state range is +-80");
-        let chain_context = Context {
-            version: 1,
-            session: [8; 32],
-            round: 1,
-            parent: parent.clone(),
-            clients: [[1; 32], [2; 32], [3; 32]],
-            weights: [1, 2, 1],
-            recipients: [[4; 32], [5; 32], [6; 32]],
-            issuer: [7; 32],
-            authority: [9; 32],
-            proof_key: [0; 32],
-            dimensions: 1,
-            encoding: "dense-rne-offset80-v1".into(),
-            max_corrupt_recipients: 1,
-            max_unavailable_recipients: 1,
-            max_contributions_per_entity: 1,
-        };
-        match chain_context.validate() {
-            Ok(()) => assert!(accepted, "model {model} must be rejected"),
-            Err(error) => {
-                assert!(!accepted, "model {model} must be accepted");
-                assert_eq!(error.0, "unsupported-aggregation-model");
-            }
-        }
-    }
+fn second_round_must_name_the_release_of_its_parent() {
+    let mut chain = Chain::new();
+    let directory = Directory::new();
+    let mut ledger = chain.ledger(&directory.db()).unwrap();
+    let first_context = chain.genesis.clone();
+    let first = chain.round(&mut ledger, &first_context, 1);
+    let second = chain.next(&first);
+    let mut wrong = second.clone();
+    wrong.parent_release = Some([7; 32]);
+    assert_eq!(code(ledger.begin(&wrong)), "parent-release-mismatch");
+    wrong.parent_release = None;
+    assert_eq!(code(wrong.validate()), "parent-release-mismatch");
+    ledger.begin(&second).unwrap();
 }

@@ -161,12 +161,10 @@ files; `verify` 0.19 s and 45.0 MB.
 
 Still blocked, so no round can be published:
 
-- the S02 observer table `specs/privacy/observer-views-pilot-a1-v1.json`; until it is
-  on `main` the allowlist stays `provisional-until-observer-table` and the
-  `observer-table` row is `missing`;
-- DEC-9 (what leaves the coordinator, including whether a model identifier is
-  projected; receipt-v1 has none, the signed run manifest binds it, OS-33) and DEC-10
-  (an approver who is not the producer's author);
+- DEC-10, an approver who is not the producer's author. DEC-9 (what leaves the
+  coordinator) was decided at the default on 2026-12-04; receipt-v1 projects no model
+  identifier, which the signed run manifest binds (OS-33);
 - publication: `ci/publication-policy-round-v1.json` (OS-32, #219) is `proposed` with
   `human_approval` null, so `approval_state` stays `none` and `verify
-  --for-publication` exits 3. There is no approved retrieval location (OS-34, #221).
+  --for-publication` exits 3. There is no approved retrieval location (OS-34, #221);
+- the release certificate (OS-12, #200).
