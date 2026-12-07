@@ -3444,6 +3444,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/tests/skip_chain_cli.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-python/Cargo.toml": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -5642,15 +5651,6 @@
       ],
       "notice_files": []
     },
-    "crates/fzkml-core/src/aggregation/continuation_tests.rs": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "crates/fzkml-core/src/aggregation/crypto.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7073,15 +7073,6 @@
       ],
       "notice_files": []
     },
-    "crates/fzkml-core/tests/skip_chain_cli.rs": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
     "crates/fzkml-core/tests/verify_cli.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7254,6 +7245,15 @@
       "notice_files": []
     },
     "crates/fzkml-core/src/aggregation/chain_tests.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-core/src/aggregation/continuation_tests.rs": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
