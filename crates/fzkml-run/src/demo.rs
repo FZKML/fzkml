@@ -12,6 +12,7 @@
 //! One host, one user, synthetic inputs, operator-run setup. The verifier shares the Rust
 //! core with the prover: a separate process, not a second implementation.
 use crate::api::{self, Hello, Status};
+use crate::canary::{self, CanaryFile, RoundCanary};
 use crate::roles::{Setup, next_round_setup, setup};
 use crate::{Result, ensure, ops};
 use ed25519_dalek::SigningKey;
@@ -44,6 +45,10 @@ pub struct DemoOptions {
     pub authority_fault: Option<String>,
     /// 1 (default) or 2 connected rounds on one authority ledger (variant A only).
     pub rounds: u32,
+    /// Test only (`fault-injection` builds): clients prove per-run canary inputs derived
+    /// from the run id (`canary`), the oracle is the plain computation over them, and the
+    /// canaries are written to `canary::FILE`. `false` keeps `FIXTURE` and `REFERENCE`.
+    pub canary_inputs: bool,
 }
 
 pub struct Cluster {
@@ -57,6 +62,8 @@ pub struct Cluster {
     started: BTreeMap<u32, Instant>,
     /// Wall seconds from spawn to exit (or kill) per process id.
     pub lifetimes: BTreeMap<u32, f64>,
+    /// Start clients with `--canary-input` (per-run canary inputs; test builds only).
+    pub canary_inputs: bool,
 }
 fn private_dir(path: &Path) -> Result<()> {
     std::fs::create_dir_all(path).map_err(|_| ContractError("setup-write"))?;
@@ -91,6 +98,7 @@ impl Cluster {
             pids: BTreeMap::new(),
             started: BTreeMap::new(),
             lifetimes: BTreeMap::new(),
+            canary_inputs: false,
         };
         cluster.start()?;
         Ok(cluster)
@@ -277,6 +285,9 @@ impl Cluster {
         let index = index.to_string();
         let mut args = vec!["--index", index.as_str()];
         args.extend_from_slice(extra);
+        if self.canary_inputs {
+            args.push("--canary-input");
+        }
         self.spawn(name, &args, &[])
     }
 }
@@ -306,7 +317,8 @@ pub struct RoundReport {
     pub weighted_sum: i64,
     pub denominator: u32,
     pub model: i64,
-    /// Result equals the synthetic reference for this round (`REFERENCE`).
+    /// Result equals the synthetic reference for this round (`REFERENCE`), or with
+    /// canary inputs the plain computation over them.
     pub oracle_match: bool,
     /// From starting this round's role processes to the coordinator's release.
     pub wall_seconds: f64,
@@ -354,6 +366,12 @@ pub struct DemoReport {
     /// Fresh authority process on the same ledger between rounds (two rounds only).
     pub between_rounds: Option<serde_json::Value>,
     pub chain: Option<ChainReport>,
+    /// With canary inputs: the side file (`canary::FILE`) holding them. The values are
+    /// kept out of this report so a scanner may read every file but that one.
+    pub client_input_canaries: Option<String>,
+    /// Canary inputs per round (in memory only, never serialized).
+    #[serde(skip)]
+    pub canaries: Vec<RoundCanary>,
 }
 
 fn verify_process(
@@ -546,8 +564,16 @@ const CHAIN_LIMITATION: &str = "Two rounds, one authority, one host, synthetic i
 /// Fixture inputs (16, 16), (-8, -16), (24, 8), weights 1, 2, 1, round-to-nearest-even.
 pub const REFERENCE: [(i64, i64, u32, i64); 2] = [(8, 36, 4, 9), (9, 40, 4, 10)];
 
-fn check_reference(round: usize, context_parent: i64, released: &Released) -> Result<bool> {
-    let (parent, sum, denominator, model) = REFERENCE[round];
+fn check_reference(
+    round: usize,
+    context_parent: i64,
+    released: &Released,
+    canary: Option<&RoundCanary>,
+) -> Result<bool> {
+    let (parent, sum, denominator, model) = match canary {
+        Some(c) => (c.parent_model, c.weighted_sum, c.denominator, c.model),
+        None => REFERENCE[round],
+    };
     let matches = context_parent == parent
         && released.weighted_sum == sum
         && released.denominator == denominator
@@ -565,7 +591,12 @@ fn export(cluster: &Cluster, released: &Released, dir: &Path) -> Result<(Receipt
     Ok((receipt, path, bytes))
 }
 
-fn round_report(cluster: &Cluster, receipt: &Receipt, seconds: f64) -> Result<RoundReport> {
+fn round_report(
+    cluster: &Cluster,
+    receipt: &Receipt,
+    seconds: f64,
+    canary: Option<&RoundCanary>,
+) -> Result<RoundReport> {
     let (per_process, socket_bytes, _) =
         collect_metrics(std::slice::from_ref(&cluster.sockets), &cluster.lifetimes);
     let r = &receipt.released;
@@ -580,7 +611,7 @@ fn round_report(cluster: &Cluster, receipt: &Receipt, seconds: f64) -> Result<Ro
         weighted_sum: r.weighted_sum,
         denominator: r.denominator,
         model: r.model,
-        oracle_match: check_reference(round, receipt.context.parent.model, r)?,
+        oracle_match: check_reference(round, receipt.context.parent.model, r, canary)?,
         wall_seconds: seconds,
         socket_bytes,
         per_process,
@@ -635,6 +666,12 @@ fn second_round(
         Some(first.released.release_id),
     )?;
     cluster.next_round(setup, o.output.join("run-2"))?;
+    if o.canary_inputs {
+        report
+            .canaries
+            .push(RoundCanary::new(&cluster.setup.manifest()?)?);
+        write_canaries(o, report)?;
+    }
     steps.push("R2.2 operator start of round 2 (new session, parent = round-1 child)".into());
     let begin = Instant::now();
     let released = cluster.release_round(limit)?;
@@ -651,7 +688,9 @@ fn second_round(
         "chain-head-mismatch",
     )?;
     let (second, second_path, _) = export(cluster, &released, &o.output)?;
-    report.rounds.push(round_report(cluster, &second, seconds)?);
+    let canary = o.canary_inputs.then(|| &report.canaries[1]);
+    let round = round_report(cluster, &second, seconds, canary)?;
+    report.rounds.push(round);
     steps.push(format!(
         "R2.3 released {} : {}/{} -> {} from parent {}",
         hex(&released.release_id),
@@ -675,6 +714,7 @@ fn second_round(
     // Round 1 again on an independent ledger under the same setup and run.
     let root = o.output.join("other-ledger");
     let mut other = Cluster::with_setup(&o.bin, &root, Setup(o.output.join("setup")))?;
+    other.canary_inputs = o.canary_inputs;
     let released_other = other.release_round(limit)?;
     other.kill_all();
     cluster.lifetimes.extend(other.lifetimes.clone());
@@ -713,6 +753,19 @@ fn second_round(
     Ok(vec![cluster.sockets.clone(), other.sockets.clone()])
 }
 
+/// Write (or rewrite, once a round is added) the canary side file before the round's
+/// clients start, so a scanner has it even when the demo stops early.
+fn write_canaries(o: &DemoOptions, report: &mut DemoReport) -> Result<()> {
+    let file = CanaryFile {
+        version: canary::VERSION,
+        scope: canary::SCOPE,
+        rounds: &report.canaries,
+    };
+    write_json(&o.output.join(canary::FILE), &file)?;
+    report.client_input_canaries = Some(canary::FILE.into());
+    Ok(())
+}
+
 fn file_name(path: &Path) -> String {
     path.file_name()
         .map(|n| n.to_string_lossy().to_string())
@@ -734,6 +787,7 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         )?;
     }
     let mut cluster = Cluster::new(&o.bin, &o.output)?;
+    cluster.canary_inputs = o.canary_inputs;
     let mut metric_dirs = vec![cluster.sockets.clone()];
     let manifest = cluster.setup.manifest()?;
     let run_id = hex(&manifest.run_id()?);
@@ -766,7 +820,13 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         rounds: vec![],
         between_rounds: None,
         chain: None,
+        client_input_canaries: None,
+        canaries: vec![],
     };
+    if o.canary_inputs {
+        report.canaries.push(RoundCanary::new(&manifest)?);
+        write_canaries(o, &mut report)?;
+    }
     let limit = Duration::from_secs(180);
     if o.variant == Variant::B {
         cluster.start_roles(&[1, 2], &[])?;
@@ -862,10 +922,18 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         ensure(code == Some(0), "coordinator-failed")?;
         let released = cluster.released()?;
         let round_seconds = round_begin.elapsed().as_secs_f64();
-        check_reference(0, manifest.context.parent.model, &released)?;
+        check_reference(
+            0,
+            manifest.context.parent.model,
+            &released,
+            report.canaries.first(),
+        )?;
         steps.push(format!(
-            "7 released {} : 36/4 -> 9",
-            hex(&released.release_id)
+            "7 released {} : {}/{} -> {}",
+            hex(&released.release_id),
+            released.weighted_sum,
+            released.denominator,
+            released.model
         ));
         report.release_id = Some(hex(&released.release_id));
         report.model = Some(released.model);
@@ -909,9 +977,8 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
             });
         }
         steps.push("9 five receipt mutations rejected (exit 3)".into());
-        report
-            .rounds
-            .push(round_report(&cluster, &receipt, round_seconds)?);
+        let round = round_report(&cluster, &receipt, round_seconds, report.canaries.first())?;
+        report.rounds.push(round);
         if o.rounds == 2 {
             metric_dirs.extend(second_round(
                 o,

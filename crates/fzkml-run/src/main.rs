@@ -33,16 +33,26 @@ role processes
   authority   --sockets DIR --setup DIR --ledger FILE --publish DIR [--checkpoint FILE]
   coordinator --sockets DIR --setup DIR [--wait-trigger]
   recipient   --sockets DIR --setup DIR --index N [--durable]
-  client      --sockets DIR --setup DIR --index N [--enrollment FILE]
+  client      --sockets DIR --setup DIR --index N [--enrollment FILE] [--canary-input]
 
 operations
   backup  --ledger FILE --out FILE
   checkpoint --setup DIR --ledger FILE --out FILE
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
+  recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
+  accounting-rows --setup DIR --ledger FILE
+  accounting-ack --setup DIR --ledger FILE --policy FILE --policy-sha256 HEX
+                 --replay FILE --replay-sha256 HEX
+  accounting-attest --ledger FILE --receipt FILE --anchors FILE --policy FILE
+                    --policy-sha256 HEX --replay FILE --replay-sha256 HEX
+                    --accountant-key FILE --accountant-public-key HEX
   check-logs --sockets DIR
   demo --out DIR [--variant a|b] [--rounds 1|2] [--fault K4] [--with-backup-restore]
-       [--verifier PATH]
+       [--verifier PATH] [--canary-inputs]
+
+--canary-input and --canary-inputs (per-run client inputs as leak canaries, test only)
+need a build with the fault-injection feature.
 ";
 
 struct Args {
@@ -134,6 +144,25 @@ fn write_json<T: serde::Serialize>(path: &std::path::Path, value: &T) -> Result<
     std::fs::write(path, bytes).map_err(|_| ContractError("setup-write"))
 }
 
+/// The canary-input switches exist only in `fault-injection` (test) builds.
+fn canary_flag(a: &Args, name: &str) -> std::result::Result<(), Failure> {
+    if a.has(name) && !cfg!(feature = "fault-injection") {
+        return Err(Failure::Usage(format!(
+            "--{name} needs a build with the fault-injection feature"
+        )));
+    }
+    Ok(())
+}
+
+fn trusted_replay(a: &Args) -> std::result::Result<fzkml_run::accounting::TrustedReplay, Failure> {
+    Ok(fzkml_run::accounting::ReplayArtifact::checked(
+        &keys::read_private(&a.path("replay")?)?,
+        fzkml_run::hex_id(&a.get("replay-sha256")?)?,
+        &roles::read_file(&a.path("policy")?)?,
+        fzkml_run::hex_id(&a.get("policy-sha256")?)?,
+    )?)
+}
+
 fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
     let setup = || a.path("setup").map(Setup);
     match command {
@@ -151,7 +180,9 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "keygen" => {
             let (_, file) = keys::generate(&a.get("role")?, None, 1)?;
             file.save(&a.path("out")?)?;
-            print_json(&serde_json::json!({"role": file.role, "key_id": file.header.key_id}))?;
+            print_json(&serde_json::json!({
+                "role": file.role, "key_id": file.header.key_id, "public_key": file.public_key,
+            }))?;
         }
         "enroll" => {
             let s = setup()?;
@@ -252,6 +283,54 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 print_json(&events)?;
             }
         }
+        "accounting-rows" | "accounting-ack" => {
+            let setup = setup()?;
+            let path = a.path("ledger")?;
+            let view = LedgerView::open(&path)?;
+            let context = fzkml_run::accounting::context_for_operator(
+                &view,
+                setup.manifest()?.run_id()?,
+                &setup.key("operator")?,
+            )?;
+            let snapshot = fzkml_run::accounting::state(&view, context)?;
+            if command == "accounting-rows" {
+                print_json(&snapshot)?;
+            } else {
+                let replay = trusted_replay(a)?;
+                replay.check_coverage(&snapshot, context)?;
+                drop(view);
+                let mut ledger = writer(&setup, &path)?;
+                print_json(&fzkml_run::accounting::acknowledge(
+                    &mut ledger,
+                    context,
+                    &replay,
+                )?)?;
+            }
+        }
+        "accounting-attest" => {
+            let path = a.path("ledger")?;
+            let view = LedgerView::open(&path)?;
+            let directory = path
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or(std::path::Path::new("."));
+            let replay = trusted_replay(a)?;
+            let key = fzkml_run::accounting::signer(
+                &a.path("accountant-key")?,
+                fzkml_run::hex_id(&a.get("accountant-public-key")?)?,
+            )?;
+            let anchors = serde_json::from_slice(&roles::read_file(&a.path("anchors")?)?)
+                .map_err(|_| ContractError("receipt-encoding"))?;
+            let file = fzkml_run::accounting::attest(
+                &view,
+                &keys::read_private(&a.path("receipt")?)?,
+                &anchors,
+                replay.terminal()?,
+                &key,
+                directory,
+            )?;
+            print_json(&serde_json::json!({"attestation": file}))?;
+        }
         "authority" => roles::run_authority(roles::AuthorityOptions {
             sockets: a.path("sockets")?,
             setup: setup()?,
@@ -271,11 +350,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             durable: a.has("durable"),
         })?,
         "client" => {
+            canary_flag(a, "canary-input")?;
             let outcome = roles::run_client(roles::ClientOptions {
                 sockets: a.path("sockets")?,
                 setup: setup()?,
                 index: a.number("index")?,
                 enrollment: a.opt("enrollment").map(PathBuf::from),
+                canary_input: a.has("canary-input"),
             })?;
             println!(
                 "{}",
@@ -296,12 +377,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "restore" => {
             let s = setup()?;
             let checkpoint = ops::Checkpoint::load(&a.path("checkpoint")?)?;
-            let authority = s.key("authority")?.verifying_key().to_bytes();
-            print_json(&ops::restore(
+            print_json(&ops::restore_fencing(
                 &a.path("backup")?,
                 &a.path("ledger")?,
                 &checkpoint,
-                authority,
+                &s.key("authority")?,
+                s.manifest()?.context.issuer,
+                &s.genesis()?,
             )?)?;
         }
         "export-receipt" => {
@@ -310,6 +392,17 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             let receipt = export_receipt(&view, s.manifest()?.context.id()?, &s.verifier()?)?;
             write_json(&a.path("out")?, &receipt)?;
             print_json(&serde_json::json!({"release_id": hex(&receipt.released.release_id)}))?;
+        }
+        "recipient-forget" => {
+            let round = match a.opt("round") {
+                Some(text) => fzkml_run::hex_id(&text)?,
+                None => setup()?.manifest()?.context.id()?,
+            };
+            print_json(&ops::forget_recipient(
+                &a.path("ledger")?,
+                &a.path("store")?,
+                round,
+            )?)?;
         }
         "check-logs" => {
             let dir = a.path("sockets")?.join("logs");
@@ -321,6 +414,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             print_json(&serde_json::json!({"checked_lines": lines}))?;
         }
         "demo" => {
+            canary_flag(a, "canary-inputs")?;
             let bin = std::env::current_exe().map_err(|_| ContractError("setup-read"))?;
             let verifier = match a.opt("verifier") {
                 Some(p) => PathBuf::from(p),
@@ -345,6 +439,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 with_backup_restore: a.has("with-backup-restore"),
                 authority_fault: a.opt("fault"),
                 rounds,
+                canary_inputs: a.has("canary-inputs"),
             })?;
             for step in &report.steps {
                 println!("{step}");
