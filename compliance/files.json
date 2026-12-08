@@ -5957,6 +5957,15 @@
       ],
       "notice_files": []
     },
+    "src/fzkml_models/matched_outcomes.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "src/fzkml_models/ridge.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7811,6 +7820,15 @@
       ],
       "notice_files": []
     },
+    "docs/S06-MATCHED-OUTCOMES.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "scripts/demo-multiprocess": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8409,6 +8427,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s06_matched_outcomes.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
