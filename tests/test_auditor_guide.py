@@ -79,6 +79,16 @@ class AuditorGuideTests(unittest.TestCase):
             # Step 4 built the bundle, and its last line asserted exit 3 for the substituted copy.
             self.assertTrue((audit_dir / "out/manifest.json").is_file())
             self.assertTrue((audit_dir / "out-substituted/receipt-projection.json").is_file())
+            # Step 4 exports step 2's real receipt, not the synthetic stand-in fixture.
+            projection = json.loads((audit_dir / "out/receipt-projection.json").read_text())
+            receipt = json.loads((audit_dir / "receipt.json").read_text())
+            self.assertEqual(
+                projection["format"], "fzkml-round-projection-protocol-run-synthetic-inputs-v1"
+            )
+            self.assertEqual(
+                projection["release_id"], bytes(receipt["certificate"]["release_id"]).hex()
+            )
+            self.assertIs(projection["synthetic"], True)
 
     def test_second_run_gives_same_verdicts(self) -> None:
         verdicts = []
