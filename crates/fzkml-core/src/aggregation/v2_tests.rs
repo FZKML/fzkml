@@ -260,7 +260,7 @@ fn changed_profile_digest_changes_context_id() {
 
 /// OS-01 (#190) with OS-27 (#215): `Profile::check` alone refuses a context bound to
 /// another profile, relation or key epoch, or one `Context::validate` refuses, so callers
-/// that switch from a stand-in to it (#243) keep every v2 binding.
+/// verify through the production profile gate (#243) keep every v2 binding.
 #[test]
 fn profile_check_binds_v2_profile_relation_and_key_epoch() {
     let f = Fixture::new();
@@ -409,31 +409,43 @@ fn supersedes_unknown_release_rejected() {
         code(ledger.begin(&continuing)),
         "supersedes-unknown-release"
     );
-    ledger.abort(&f.context, [2; 32]).unwrap();
-    ledger.begin(&continuing).unwrap();
-    // Continuing does not reopen the parent's disclosure slot (OS-07 rule D is pending).
-    assert_eq!(
-        ledger
-            .round(continuing.id().unwrap())
-            .unwrap()
-            .unwrap()
-            .phase,
-        "open"
-    );
-    let original = f.context.clone();
-    f.context = continuing.clone();
-    for i in 0..3 {
-        let (c, packets) = f.contribution(i);
-        let acks = f.deliver(&c, packets);
-        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    ledger
+        .abort(&f.context, [2; 32], "operator-cancel")
+        .unwrap();
+    let original = f.context.id().unwrap();
+    let observations = ledger.observations(original).unwrap();
+    let events = ledger.events(None).unwrap();
+    let head = ledger.head().unwrap();
+    // Both a plain new context and one naming the aborted release fail at admission.
+    for supersedes in [None, Some(permit.release_id)] {
+        continuing.supersedes = supersedes;
+        let context = continuing.id().unwrap();
+        assert_eq!(
+            code(ledger.begin(&continuing)),
+            "parent-already-authorized-other-disclosure"
+        );
+        let binding = ReleaseBinding {
+            profile: "pilot-a1".into(),
+            relation_id: continuing.relation_id,
+            key_epoch: continuing.key_epoch,
+            run_id: context,
+        };
+        assert_eq!(
+            code(ledger.register_run(b"validated candidate", &binding, &continuing)),
+            "parent-already-authorized-other-disclosure"
+        );
+        assert!(ledger.run(binding.run_id).unwrap().is_none());
+        assert!(ledger.round(context).unwrap().is_none());
+        assert!(ledger.observations(context).unwrap().is_empty());
     }
-    let (root, _) = ledger.freeze(&f.context).unwrap();
+    drop(ledger);
+    let mut ledger = f.ledger(&directory.db());
+    ledger.begin(&f.context).unwrap();
+    assert_eq!(ledger.head().unwrap(), head);
+    assert_eq!(ledger.events(None).unwrap(), events);
+    assert_eq!(ledger.observations(original).unwrap(), observations);
     assert_eq!(
-        code(ledger.reserve(&f.context, root, [3; 32])),
-        "parent-already-authorized-other-disclosure"
-    );
-    assert_eq!(
-        ledger.observation(&original).unwrap().unwrap().kind,
+        ledger.disclosure_class(original).unwrap(),
         "possibly-exposed-clean-sum"
     );
 }
@@ -483,9 +495,27 @@ fn released_model_outside_next_parent_range_follows_v2_rule() {
     assert!(ledger.releases().unwrap().is_empty());
     // The reconstruction was observed: the exposure stays recorded after the abort.
     assert_eq!(
-        ledger.observation(&f.context).unwrap().unwrap().kind,
+        ledger.disclosure_class(f.context.id().unwrap()).unwrap(),
         "exposed-clean-sum"
     );
+    // The reason depends on the clean sum: the one public abort row is private-reason,
+    // explicitly unprotected, never post-processing.
+    let rows = ledger.observations(id).unwrap();
+    let public: Vec<_> = rows
+        .iter()
+        .filter(|o| o.observer == "public" && o.kind.starts_with("abort-"))
+        .collect();
+    assert_eq!(public.len(), 1);
+    assert_eq!(public[0].kind, "abort-private-reason");
+    assert_eq!(
+        public[0].value,
+        "{\"reason\":\"released-model-outside-parent-range\"}"
+    );
+    assert_eq!(
+        observation_class(&public[0].observer, &public[0].kind).unwrap(),
+        "explicitly-unprotected"
+    );
+    assert_eq!(rows.last().unwrap(), public[0]);
     // The decision is final, also after reopen.
     assert_eq!(
         code(ledger.finish(&f.context, &permit, &shares, [2; 32])),
