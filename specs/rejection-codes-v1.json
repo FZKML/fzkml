@@ -661,6 +661,41 @@
       "description": "An observation row's (observer, kind) pair has no #57 class (OS-06)."
     },
     {
+      "code": "accountant-root-conflict",
+      "scope": "release-identity",
+      "description": "A different accountant root was presented for a round without covering more rows than are already marked accounted, or a replay covering fewer rows than are already accounted was presented (OS-06)."
+    },
+    {
+      "code": "accountant-replay-rows",
+      "scope": "release-identity",
+      "description": "mark_accounted named more replayed rows than the round's observation table holds; no row is marked and no root is stored (OS-06)."
+    },
+    {
+      "code": "accounting-attestation-encoding",
+      "scope": "release-identity",
+      "description": "A detached accounting attestation is oversized or has invalid JSON, fields, or lowercase hexadecimal encodings."
+    },
+    {
+      "code": "accounting-attestation-version",
+      "scope": "release-identity",
+      "description": "The detached accounting attestation does not use the supported body version."
+    },
+    {
+      "code": "accounting-attestation-receipt",
+      "scope": "release-identity",
+      "description": "The detached attestation does not bind the exact independently verified receipt bytes, release, or context."
+    },
+    {
+      "code": "accounting-attestation-policy",
+      "scope": "release-identity",
+      "description": "The detached attestation uses a different observer policy from the independent replay."
+    },
+    {
+      "code": "accounting-attestation-final-replay",
+      "scope": "release-identity",
+      "description": "The replay targets a different release or context, is missing terminal coverage, or disagrees with the attested row count or accountant root."
+    },
+    {
       "code": "authority-rotation-chain",
       "scope": "ledger",
       "description": "An authority rotation record does not continue the chain from the trusted anchor (sequence, old key or previous record), in the ledger or in a receipt (OS-17)."
@@ -728,7 +763,12 @@
     {
       "code": "unknown-ledger-schema",
       "scope": "ledger",
-      "description": "The ledger schema is neither fzkml-ledger-v1 nor fzkml-ledger-v2; the ledger is not opened (OS-12)."
+      "description": "The ledger schema is neither fzkml-ledger-v1 nor fzkml-ledger-v3 and is not a superseded schema; the ledger is not opened (OS-12)."
+    },
+    {
+      "code": "superseded-ledger-schema",
+      "scope": "ledger",
+      "description": "The ledger was written with the single-row observation table (fzkml-ledger-v2, or a v1 file without per-observer rows); it is not migrated in place and is not opened (OS-06)."
     },
     {
       "code": "unknown-round",
@@ -839,6 +879,16 @@
       "code": "recipient-store-permissions",
       "scope": "recipient",
       "description": "The durable recipient store is group- or world-accessible or has extra hard links (OS-14)."
+    },
+    {
+      "code": "recipient-store-in-use",
+      "scope": "recipient",
+      "description": "Another process holds the durable recipient store open (exclusive lock), or a WAL checkpoint could not complete; stop the recipient before forgetting a round (OS-14, #196)."
+    },
+    {
+      "code": "recipient-context-forgotten",
+      "scope": "recipient",
+      "description": "The durable recipient store forgot this context after its release or abort; a later packet or share request for it is refused and nothing is stored (OS-14, #196)."
     },
     {
       "code": "packet-frame-encoding",
@@ -1169,6 +1219,16 @@
       "code": "log-read",
       "scope": "run-operations",
       "description": "A role log file could not be read for the log allowlist check (OS-15)."
+    },
+    {
+      "code": "recipient-forget-not-terminal",
+      "scope": "run-operations",
+      "description": "recipient-forget: the authority ledger does not show the round released or aborted; no recipient frame is deleted (#196, #259)."
+    },
+    {
+      "code": "recipient-forget-unknown-round",
+      "scope": "run-operations",
+      "description": "recipient-forget: the authority ledger has no round with this context id; no recipient frame is deleted (#196, #259)."
     },
     {
       "code": "setup-read",

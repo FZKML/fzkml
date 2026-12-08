@@ -1,0 +1,445 @@
+{
+  "source_commit": "51757c470e837ff796d1b4b134b65d33a0c4933b",
+  "runtime_base": "90c4bc94edbd48db827f4af1bbe33813e01f180a",
+  "binary_sha256": "62c64596ea7ea3682722c8bb94561f7be9a911404e250cf415f8780a468ad2c3",
+  "cargo_lock_sha256": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
+  "host": {
+    "cpu": "Apple M3 Pro",
+    "logical_cpus": 12,
+    "ram_bytes": 19327352832,
+    "os": "macOS 26.5.2 (25F84), arm64",
+    "exclusive_host": false
+  },
+  "toolchain": {
+    "rustc": "1.85.1",
+    "rayon_threads_requested": 2,
+    "profile": "release",
+    "lock": "Cargo.lock"
+  },
+  "limits": {
+    "workers": 2,
+    "waiting": 3,
+    "items": 3,
+    "outstanding_encoded_bytes": 36864,
+    "max_encoded_item_bytes": 12288,
+    "terminal_history": 8
+  },
+  "process_totals": {
+    "wall_seconds": 12.13,
+    "user_cpu_seconds": 6.87,
+    "system_cpu_seconds": 0.28,
+    "max_rss_bytes": 27475968,
+    "gpu_vram_bytes": null,
+    "energy": null,
+    "network_bytes": null,
+    "physical_disk_bytes": null
+  },
+  "preliminary_attempts_excluded": [
+    "Compile failed on the initial return type import. No run.",
+    "Initial 6000-byte per-item cap rejected the actual fixture before verification. No diagnostic samples.",
+    "An executable-path extraction stopped the producer pipe early. No diagnostic run."
+  ],
+  "measured_repetitions": 3,
+  "measured_trial_failures": 0,
+  "quantile_method": "nearest rank, grouped by outcome; small samples",
+  "summary": {
+    "queue_delay_us": {
+      "valid": {
+        "samples": 6,
+        "p50_us": 160,
+        "p95_us": 2437,
+        "p99_us": 2437
+      },
+      "invalid-proof": {
+        "samples": 3,
+        "p50_us": 4189,
+        "p95_us": 6024,
+        "p99_us": 6024
+      }
+    },
+    "worker_wall_us": {
+      "valid": {
+        "samples": 6,
+        "p50_us": 3346,
+        "p95_us": 3935,
+        "p99_us": 3935
+      },
+      "invalid-proof": {
+        "samples": 3,
+        "p50_us": 3113,
+        "p95_us": 3865,
+        "p99_us": 3865
+      }
+    },
+    "completion_us": {
+      "valid": {
+        "samples": 6,
+        "p50_us": 3823,
+        "p95_us": 5784,
+        "p99_us": 5784
+      },
+      "invalid-proof": {
+        "samples": 3,
+        "p50_us": 7303,
+        "p95_us": 9889,
+        "p99_us": 9889
+      }
+    }
+  },
+  "trials": [
+    {
+      "backpressure": 128,
+      "burst_wall_us": 5085,
+      "coalesced_invalid_retries": 32,
+      "completion_us": [
+        [
+          "valid",
+          2565
+        ],
+        [
+          "valid",
+          2145
+        ],
+        [
+          "invalid-proof",
+          5014
+        ]
+      ],
+      "invalid": 1,
+      "oversized": 128,
+      "payload_bytes": [
+        6212,
+        6204,
+        6208
+      ],
+      "peak_items": 3,
+      "peak_reserved_bytes": 18624,
+      "peak_workers": 2,
+      "phases": {
+        "client_contribute_us": [
+          784581,
+          390806,
+          340530
+        ],
+        "contribution_proof_bytes": [
+          128,
+          128,
+          128
+        ],
+        "fresh_setup_us": 917940,
+        "load_prover_us": 1198346,
+        "load_verifier_us": 3217,
+        "packet_open_us": [
+          77,
+          62,
+          91,
+          66,
+          68,
+          163,
+          100,
+          67,
+          68
+        ],
+        "packet_seal_us": [
+          78,
+          80,
+          97,
+          75,
+          128,
+          192,
+          85,
+          85,
+          77
+        ],
+        "physical_frame_bytes": [
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115
+        ],
+        "recipient_verify_and_ack_us": [
+          2342,
+          2006,
+          3042,
+          2455,
+          3271,
+          2615,
+          2888,
+          2645,
+          2642
+        ]
+      },
+      "queue_delay_us": [
+        [
+          "valid",
+          72
+        ],
+        [
+          "valid",
+          74
+        ],
+        [
+          "invalid-proof",
+          2681
+        ]
+      ],
+      "repetition": 1,
+      "valid": 2,
+      "worker_wall_us": [
+        [
+          "valid",
+          2492
+        ],
+        [
+          "valid",
+          2070
+        ],
+        [
+          "invalid-proof",
+          2332
+        ]
+      ]
+    },
+    {
+      "backpressure": 128,
+      "burst_wall_us": 10845,
+      "coalesced_invalid_retries": 32,
+      "completion_us": [
+        [
+          "valid",
+          5108
+        ],
+        [
+          "valid",
+          5784
+        ],
+        [
+          "invalid-proof",
+          9889
+        ]
+      ],
+      "invalid": 1,
+      "oversized": 128,
+      "payload_bytes": [
+        6215,
+        6223,
+        6222
+      ],
+      "peak_items": 3,
+      "peak_reserved_bytes": 18660,
+      "peak_workers": 2,
+      "phases": {
+        "client_contribute_us": [
+          331260,
+          315689,
+          396866
+        ],
+        "contribution_proof_bytes": [
+          128,
+          128,
+          128
+        ],
+        "fresh_setup_us": 926797,
+        "load_prover_us": 891147,
+        "load_verifier_us": 1244,
+        "packet_open_us": [
+          68,
+          73,
+          62,
+          74,
+          216,
+          66,
+          85,
+          64,
+          67
+        ],
+        "packet_seal_us": [
+          76,
+          75,
+          72,
+          81,
+          180,
+          81,
+          105,
+          78,
+          117
+        ],
+        "physical_frame_bytes": [
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115
+        ],
+        "recipient_verify_and_ack_us": [
+          1961,
+          1903,
+          1787,
+          3239,
+          3502,
+          2322,
+          4195,
+          5156,
+          4879
+        ]
+      },
+      "queue_delay_us": [
+        [
+          "valid",
+          1186
+        ],
+        [
+          "valid",
+          2437
+        ],
+        [
+          "invalid-proof",
+          6024
+        ]
+      ],
+      "repetition": 2,
+      "valid": 2,
+      "worker_wall_us": [
+        [
+          "valid",
+          3921
+        ],
+        [
+          "valid",
+          3346
+        ],
+        [
+          "invalid-proof",
+          3865
+        ]
+      ]
+    },
+    {
+      "backpressure": 128,
+      "burst_wall_us": 7940,
+      "coalesced_invalid_retries": 32,
+      "completion_us": [
+        [
+          "valid",
+          3823
+        ],
+        [
+          "valid",
+          4118
+        ],
+        [
+          "invalid-proof",
+          7303
+        ]
+      ],
+      "invalid": 1,
+      "oversized": 128,
+      "payload_bytes": [
+        6237,
+        6234,
+        6224
+      ],
+      "peak_items": 3,
+      "peak_reserved_bytes": 18695,
+      "peak_workers": 2,
+      "phases": {
+        "client_contribute_us": [
+          815745,
+          642479,
+          1764515
+        ],
+        "contribution_proof_bytes": [
+          128,
+          128,
+          128
+        ],
+        "fresh_setup_us": 842998,
+        "load_prover_us": 1138786,
+        "load_verifier_us": 1664,
+        "packet_open_us": [
+          67,
+          70,
+          63,
+          188,
+          163,
+          134,
+          77,
+          145,
+          83
+        ],
+        "packet_seal_us": [
+          76,
+          241,
+          83,
+          151,
+          217,
+          173,
+          215,
+          191,
+          658
+        ],
+        "physical_frame_bytes": [
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115
+        ],
+        "recipient_verify_and_ack_us": [
+          3867,
+          3609,
+          2658,
+          5495,
+          5061,
+          5163,
+          6677,
+          6632,
+          3964
+        ]
+      },
+      "queue_delay_us": [
+        [
+          "valid",
+          160
+        ],
+        [
+          "valid",
+          182
+        ],
+        [
+          "invalid-proof",
+          4189
+        ]
+      ],
+      "repetition": 3,
+      "valid": 2,
+      "worker_wall_us": [
+        [
+          "valid",
+          3662
+        ],
+        [
+          "valid",
+          3935
+        ],
+        [
+          "invalid-proof",
+          3113
+        ]
+      ]
+    }
+  ]
+}
