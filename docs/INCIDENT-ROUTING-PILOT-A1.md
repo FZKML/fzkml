@@ -257,6 +257,7 @@ holding only fields from "May contain":
 - Exercise delivery over the approved route with a benign test and record only its
   non-sensitive outcome (SECURITY.md, "Handling and disclosure", last paragraph).
 - DEC-10: who reviews this classification independently.
+- Run-level rejection codes are in `specs/rejection-codes-v1.json` (#243).
 - `fzkml-run events --human` lists run events; a ledger-level `credential-revoked`
   event is in the chain but not printed. Cite the checkpoint `event_sequence` and
   `event_head` in a report.

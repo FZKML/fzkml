@@ -62,8 +62,8 @@ pub fn human_status(s: &Status) -> String {
         Some(r) => {
             let _ = writeln!(
                 out,
-                "release     {}  model {} = {}/{}  (outbox: {})",
-                r.release_id, r.model, r.weighted_sum, r.denominator, s.outbox
+                "release     {}  model {}  (outbox: {})",
+                r.release_id, r.model, s.outbox
             );
         }
     }

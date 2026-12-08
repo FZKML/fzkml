@@ -15,7 +15,16 @@ rejection registry (`specs/rejection-codes-v1.json`, S01).
 | `setup/` | Authority-signed `manifest.json` with recipient HPKE certificates bound by Context v2, `keys/<role>.key`, `keys/recipient-<i>-encryption.key`, `proof-keys/` (OS-03 Groth16 files, registry, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys, recipient HPKE keys, and the proving key `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
 | `run/` (sockets dir) | `<role>.sock`, recipient stores `recipient-N.sqlite` (with `--durable`, plus SQLite `-wal`/`-shm`), `release.go` (trigger, `--wait-trigger`), `coordinator-result.json`, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
-| `published/` | `<release_id>.publication.json`, written once by the outbox worker | |
+| `published/` | `<release_id>.publication.json`, written once by the outbox worker: version, `release_id`, `model_id`, `model` and the roots (`context`, `accepted_root`, `parent_state`, `child_state`) only (DEC-9; `specs/run/run-api-v1.json`, `publication`) | |
+
+New Ed25519 role files use the OS-03 binary key header with kind 3, backend
+`ed25519`, an empty relation ID, and a role-key epoch of at least one. The key ID
+keeps the existing domain-separated derivation from the public key. The body is
+a compact JSON array of the role, creating run ID (or an empty string), and
+lowercase hex seed. Continue a recovered setup with the same keys. The loader
+also reads existing private JSON signing files without rewriting them. The
+recipient HPKE encryption files keep the OS-28 representation and are loaded by
+a separate command path.
 
 The ledger is written by the authority process and by the operator commands that
 take `--ledger` without `--sockets`: `start`, `cancel`, `resume`, `revoke`,
@@ -97,7 +106,7 @@ phase       released
 terminal    yes   retry_safe: yes
 next action None: released and published.
 disclosure  exposed-clean-sum
-release     1e0e4dc9f011f7a8ff23c97a6a0ddb57cd5bd1a2323c39a50e3cecff670a3b4d  model 9 = 36/4  (outbox: published)
+release     1e0e4dc9f011f7a8ff23c97a6a0ddb57cd5bd1a2323c39a50e3cecff670a3b4d  model 9  (outbox: published)
 export      none
 evidence    local synthetic round; one host, one user; no independence claimed (DEC-6)
 submissions
@@ -118,9 +127,10 @@ serials are shortened. `--all` (with `--ledger` only; it is ignored with
 | `terminal` | no further transition is possible for this run |
 | `retry_safe` | repeating the last operation cannot change the outcome |
 | `next_action` | the one action the operator takes next |
-| `disclosure_class` | `none`, `possibly-exposed-clean-sum`, `exposed-clean-sum`; never decreases |
+| `disclosure_class` | `none`, `possibly-exposed-clean-sum`, `exposed-clean-sum`; never decreases (strongest clean-sum row among the per-observer observation rows, OS-06) |
 | `submissions[].code` | refusal code per credential serial, with an explanation |
 | `outbox` | `none`, `pending` (committed, not yet published), `published` |
+| `release` | `release_id` and `model` only; the weighted sum, denominator and certificate id stay in the coordinator view (DEC-9) |
 
 ```bash
 fzkml-run events --setup setup --ledger authority/ledger.sqlite --human
@@ -175,6 +185,24 @@ the code and exits 3 without submitting:
 - **Two recipients lost after acknowledgement**: the coordinator cannot reach
   threshold (`threshold-unavailable`). The disclosure is reserved; see section 7.
 
+### Interrupted client delivery
+
+Rerun the same `fzkml-run client --setup SETUP --sockets RUN --index N`
+command for the same run and credential. The client reloads the signed
+contribution and its sealed frames from `RUN/client-retry/client-N/`. The run directory also holds the recipient
+stores; independent stores that reuse a setup do not inherit its acknowledgments.
+It reuses durable acknowledgments and sends the original frame only to each
+recipient still awaiting acknowledgment. In fault builds, C0 stops after the
+cache commits but before the first send. C1 stops after the first acknowledgment
+is durable. Both restart with the same contribution.
+
+Cache directories use mode 0700 and files use mode 0600. Keep the cache and any
+incomplete staging files private. An unreadable, changed or foreign entry is
+refused before any packet is sent. Preserve it for local diagnosis instead of
+deleting it and retrying with a fresh proof. Cached frames and acknowledgments
+are outside operator status, logs and publication reports. DEC-9 still needs to
+define retention, including for cached sealed frames after acknowledgment.
+
 ## 6. Authority stopped
 
 Restart the authority with the same command. On start it publishes any committed
@@ -183,12 +211,30 @@ finds depends on where it stopped:
 
 | Stopped at | Ledger after restart | Operator action |
 |---|---|---|
+| K0, inside reservation before commit | `frozen`, no permit, disclosure slot, observation or publication | resume the frozen round against the same accepted root; the interrupted reservation rolled back |
 | K1, after the disclosure reservation | `observing`, class `possibly-exposed-clean-sum` | let the coordinator retry finish (idempotent) |
 | K2, after the clean sum was observed | `observing`, class `exposed-clean-sum` | same |
 | K3, inside the finish transaction | `observing`, no release row | same; nothing half-written |
 | K4, after the release committed | `released`, outbox `pending` | none; restart publishes (or `fzkml-run resume`) |
-| K5, after the publication file | `released`, outbox `pending`, file present | none; the identical file is accepted, a different one is refused (`publication-conflict`) |
+| K5, after the publication file | `released`, outbox `pending`, file present | resume publication; matching legacy bytes are replaced in place with the public projection; other bytes are refused |
 | K6, after marking published | `released`, outbox `published` | none |
+
+For an offline K5 restart, stop the previous writer and run:
+
+```bash
+fzkml-run resume --setup setup --ledger authority/ledger.sqlite --publish published
+fzkml-run status --setup setup --ledger authority/ledger.sqlite --human
+```
+
+The same release id must appear with outbox `published`. Repeating `resume`
+does not rerun aggregation. On a compatible ledger, a pending pre-DEC-9 file
+is replaced only if it matches the committed legacy outbox bytes and the
+release certificate and result already in the ledger. An unexpected file
+returns `publication-conflict`. Preserve the file for local reconciliation.
+This replacement cannot withdraw copies readers already obtained. Handle any
+prior exposure through the incident process. A single-row observation ledger
+returns `superseded-ledger-schema` before modification and requires a separate
+history-preserving migration.
 
 If two authority processes run, the later one fences the earlier: the earlier
 one's next write is refused with `stale-writer-fenced`. Stop it.
@@ -203,9 +249,39 @@ fzkml-run cancel --setup setup --sockets run
 after release). If the round had reserved a disclosure, the class
 (`possibly-exposed-clean-sum` or `exposed-clean-sum`) is retained in status and
 events: the clean sum may have been observed although no release exists. Treat
-the inputs of that round as exposed to the coordinator view; start a new run with
-a new session. A parent state consumed by another run's release makes a run
-terminal (`next_action` says so); start a new run from the current head.
+the inputs of that round as exposed to the coordinator view. A reservation
+consumes its parent even when the round aborts. If that parent is still the
+head, stop and escalate the continuation decision. A new context using it
+fails at `start` with `parent-already-authorized-other-disclosure`, including
+one with `supersedes` set. Reopening the already registered context keeps its
+events and observations. This check does not create a successor or choose
+rule D. The remaining decision must name the authority, permitted roster and
+data-binding changes, and the reservation limit before enabling a successor.
+
+### Forget a round's recipient shares
+
+Once a round is released or aborted, delete its sealed packets from each durable
+recipient store. Stop that recipient first (it holds its store exclusively), then:
+
+```bash
+fzkml-run recipient-forget --setup setup --ledger authority/ledger.sqlite --store run/recipient-1.sqlite
+```
+
+The ledger is opened read-only; the round is the setup's context (or `--round HEX`,
+a context id). It prints `{"round", "phase", "removed"}`. Refusals: the round is not
+`released` or `aborted` (`recipient-forget-not-terminal`), the ledger has no such round
+(`recipient-forget-unknown-round`), a recipient process holds the store
+(`recipient-store-in-use`), or the file belongs to a different set of recipient
+keys (`recipient-store-key`). A non-recipient database is refused before changing
+its journal mode. The rows are deleted with `secure_delete` on, then
+`VACUUM` and a TRUNCATE WAL checkpoint leave no deleted byte in the store, `-wal` or
+`-shm` file; rerunning on a forgotten round is safe and purges again (also after a
+crash between the delete and the purge, fault point `F1`). The store keeps the round's
+context id as a tombstone: a restarted recipient refuses later packets and share
+requests for it (`recipient-context-forgotten`). The ledger, its exposure rows and
+the receipt are not touched. Copies made elsewhere (file backups, freed filesystem
+blocks, swap) are not reached. This command is operator-triggered. Automatic
+expiry and retention periods require a separate DEC-9 decision.
 
 ## 8. Backup, checkpoint, restore
 
@@ -244,9 +320,13 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 
 An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
 a restore, start the authority: an unpublished release in the restored ledger is
-republished with the same release id. Restore reads the backup as a ledger of this
-runtime: an unknown schema is refused (`unknown-ledger-schema`), and so is a ledger
-for another relation (`ledger-relation-mismatch`).
+republished with the same release id. Restoring a `fzkml-ledger-v1` view (no schema
+row, per-observer observation table) migrates it to `fzkml-ledger-v3`. A ledger with
+the single-row observation table (`fzkml-ledger-v2`, or an older v1 file) is not
+migrated in place and is refused (`superseded-ledger-schema`): finish or abandon its
+runs with the binary that wrote it, then start a new ledger. An unknown schema is
+refused (`unknown-ledger-schema`), and so is a ledger for another relation
+(`ledger-relation-mismatch`).
 
 ## 9. Keys: revocation and rotation (OS-17)
 
@@ -300,3 +380,36 @@ fzkml-verify receipt receipt.json --trust setup/anchors.json
 Exit 0 accepted, 3 rejected with a code, 2 usage or I/O. See
 [MULTIPROCESS-DEMO.md](MULTIPROCESS-DEMO.md) and
 [`specs/run/receipt-v1.json`](../specs/run/receipt-v1.json).
+
+## 12. Second-operator rehearsal (#204)
+
+Use a fresh checkout of the reviewed candidate on one host with the pinned
+toolchain. Record the source commit, command exits, and any step that required
+help. Run the linked two-round exercise in a new scratch directory.
+
+```sh
+git rev-parse HEAD
+out="$(mktemp -d)"
+scripts/demo-multiprocess "$out" --rounds 2
+runner=target/release/fzkml-run
+"$runner" status --setup "$out/setup" --ledger "$out/authority/ledger.sqlite" --human
+"$runner" events --setup "$out/setup" --ledger "$out/authority/ledger.sqlite" --human
+"$runner" status --setup "$out/setup-round-2" --ledger "$out/authority/ledger.sqlite" --human
+
+cargo test --release --locked -p fzkml-run --features fault-injection \
+  --test roles resumes_pending_legacy_k5_publication_without_recomputing
+cargo test --release --locked -p fzkml-run --features fault-injection \
+  --test roles restore_fences_a_running_authority
+```
+
+Expect authority exit 86 at K4, a recovered first release of model 9, and a
+second release of model 10. A fresh verifier accepts both receipts as one chain
+and refuses the five broken chains. The K5 test checks for one original release,
+preserved observation history, and a published outbox. The restore test checks
+that subsequent writes by the old authority are fenced.
+
+Report source commit, exit statuses, phase, outbox state, disclosure class, and
+required help. Keep private material in the scratch directory and follow the
+reporting fields in [the incident draft](INCIDENT-ROUTING-PILOT-A1.md). The
+maintainer still names a second operator and records the incident owner,
+approved contact, and route before an outside rehearsal.
