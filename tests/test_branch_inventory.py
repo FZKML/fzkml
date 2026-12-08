@@ -55,8 +55,10 @@ def row(branch: str, head: str, **changes: Any) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "branch": branch,
         "head_sha": head,
+        "remote": "present",
         "prs": [],
         "issues": [],
+        "recommendation": None,
         "decision": "undecided",
         "lands_by": None,
         "suggested_owner": None,
@@ -172,6 +174,25 @@ class BranchInventoryTests(unittest.TestCase):
         base_line = next(line for line in out.splitlines() if "| codex/base |" in line)
         self.assertIn("| no |", base_line)
 
+    def test_deleted_remote_and_recommendation_shown_beside_undecided_decision(self) -> None:
+        advice = {"value": "retire", "reason": "content carried by codex/session"}
+        rows = [
+            row("codex/deleted", self.rewritten, remote="deleted", recommendation=advice),
+            row("codex/session", self.session),
+        ]
+        results = self.rows(rows)
+        self.assertEqual(results["codex/deleted"].remote, "deleted")
+        self.assertEqual(results["codex/deleted"].decision, "undecided")
+        code, out, _ = self.run_cli(document(self.main, rows))
+        self.assertEqual(code, 0)
+        line = next(line for line in out.splitlines() if "| codex/deleted |" in line)
+        self.assertIn("| deleted |", line)
+        self.assertIn("| retire | undecided |", line)
+        code, out, _ = self.run_cli(document(self.main, rows), "--json")
+        payload = {b["branch"]: b for b in json.loads(out)["branches"]}
+        self.assertEqual(payload["codex/deleted"]["recommendation"], advice)
+        self.assertIsNone(payload["codex/session"]["recommendation"])
+
     def test_missing_branch_head_is_visible_not_skipped(self) -> None:
         rows = [row("codex/gone", MISSING), row("codex/session", self.session)]
         results = self.rows(rows)
@@ -279,6 +300,21 @@ class BranchInventoryTests(unittest.TestCase):
         mutate("issues-sorted-unique", lambda d: d["branches"][0].update(issues=[5, 3]))
         mutate("issue-number", lambda d: d["branches"][0].update(issues=[0]))
         mutate("suggested-owner", lambda d: d["branches"][0].update(suggested_owner=""))
+        mutate("remote-state", lambda d: d["branches"][0].update(remote="gone"))
+        mutate(
+            "recommendation",
+            lambda d: d["branches"][0].update(recommendation={"value": "land", "reason": " "}),
+        )
+        mutate(
+            "recommendation",
+            lambda d: d["branches"][0].update(
+                recommendation={"value": "merge-now", "reason": "not a recommendation value"}
+            ),
+        )
+        mutate(
+            "recommendation",
+            lambda d: d["branches"][0].update(recommendation={"value": "retire"}),
+        )
 
         def duplicate_pr(d: dict[str, Any]) -> None:
             pr = {"number": 4, "base": "main", "state": "open"}
@@ -312,12 +348,46 @@ class BranchInventoryTests(unittest.TestCase):
             if pr["base"] != "main"
         }
         self.assertLessEqual({185, 181, 180, 179, 169, 168, 162, 160, 158}, stacked_open)
+        # #240: every row carries S04's recommendation beside a decision it never sets.
+        for entry in inventory["branches"]:
+            with self.subTest(branch=entry["branch"]):
+                self.assertIsNotNone(entry["recommendation"])
+                self.assertIn(entry["remote"], bi.REMOTE_STATES)
+        self.assertEqual({entry["decision"] for entry in inventory["branches"]}, {"undecided"})
         out = io.StringIO()
         with redirect_stdout(out):
             code = bi.main(["validate", "--inventory", str(ROOT / "ci/branch-inventory-v1.json")])
         self.assertEqual(
             (code, out.getvalue()), (0, f"branch inventory valid: {len(names)} branches\n")
         )
+
+    def test_documented_table_matches_checked_in_inventory(self) -> None:
+        # #240 step 3: branch, head, remote, PRs, recommendation and decision in the
+        # table of docs/BRANCH-INVENTORY.md equal the JSON (status needs Git objects).
+        inventory = bi.load_inventory(ROOT / "ci" / "branch-inventory-v1.json")
+        text = (ROOT / "docs" / "BRANCH-INVENTORY.md").read_text(encoding="utf-8")
+        self.assertIn(f"main {inventory['main_revision']}: ", text)
+        documented = {}
+        for line in text.splitlines():
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if line.startswith("| codex/"):
+                documented[cells[0]] = cells
+        self.assertEqual(set(documented), {e["branch"] for e in inventory["branches"]})
+        for entry in inventory["branches"]:
+            with self.subTest(branch=entry["branch"]):
+                cells = documented[entry["branch"]]
+                prs = ", ".join(f"#{pr['number']} {pr['state']}" for pr in entry["prs"])
+                recommendation = entry["recommendation"]["value"]
+                self.assertEqual(
+                    (cells[1], cells[2], cells[7], cells[11], cells[12]),
+                    (
+                        entry["head_sha"][:12],
+                        entry["remote"],
+                        prs,
+                        recommendation,
+                        entry["decision"],
+                    ),
+                )
 
 
 if __name__ == "__main__":
