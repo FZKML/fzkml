@@ -47,7 +47,15 @@ def make_run(out: Path) -> None:
         "INSERT INTO rounds VALUES (?,?,?,?,?,?)", (OPEN, b"{}", "open", None, None, None)
     )
     ledger.execute(
-        "INSERT INTO observations VALUES (?,?)", (RELEASED, b'{"kind":"exposed-clean-sum"}')
+        "INSERT INTO observations(round,observer,kind,release,ordinal,value) VALUES (?,?,?,?,?,?)",
+        (
+            RELEASED,
+            "coordinator",
+            "exposed-clean-sum",
+            bytes([0xA0]) * 32,
+            1,
+            b'{"kind":"exposed-clean-sum"}',
+        ),
     )
     ledger.commit()
     ledger.close()
