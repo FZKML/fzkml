@@ -8,7 +8,7 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     Availability, Context, Contribution, Credential, Event, Id, Ledger, LedgerRead, Parameters,
-    ReleaseBinding, State, hex, verify_encryption_keys,
+    ReleaseBinding, State, VerifiedAdmission, Verifier, hex, verify_encryption_keys,
 };
 use serde::{Deserialize, Serialize};
 
@@ -369,7 +369,7 @@ pub fn explain(code: &str) -> &'static str {
         "entity-contribution-quota" => "This entity already contributed in this round.",
         "role-key-reuse" => "The client key equals a recipient, issuer or authority key.",
         "role-unavailable" => {
-            "A role process did not answer on its socket; check that it runs (runbook: role stopped)."
+            "A role process did not answer on its socket; check that it runs (runbook: recipient stopped, authority stopped). With the authority stopped, read status with --ledger."
         }
         "stale-ledger" => {
             "The ledger is older than the signed checkpoint; restore a newer backup (runbook: ledger restore refused)."
@@ -382,6 +382,12 @@ pub fn explain(code: &str) -> &'static str {
         }
         "unknown-role-key" => "The signing key is not the manifest's key for this role.",
         "unauthorized-operator" => "The operator key is not listed in the run manifest.",
+        "socket-directory" => {
+            "The sockets directory must exist as a real directory with mode 0700; create it with `install -d -m 0700 run`."
+        }
+        "private-file-permissions" => {
+            "A role key file is readable by group or others; it must be mode 0600 (chmod 600)."
+        }
         "parent-already-released" => {
             "Another run already released from this parent; this run cannot release."
         }
@@ -567,7 +573,7 @@ pub fn events(ledger: &impl LedgerRead, run_id: Id) -> Result<Vec<Event>> {
 #[allow(clippy::too_many_arguments)]
 pub fn submit(
     ledger: &mut Ledger,
-    parameters: &Parameters,
+    verifier: &Verifier,
     manifest: &Manifest,
     contribution: &Contribution,
     acks: &[Availability],
@@ -585,7 +591,13 @@ pub fn submit(
             contribution.credential.public_key,
             now,
         )?;
-        ledger.admit(context, parameters, contribution, acks)
+        let verified = VerifiedAdmission::verify(
+            verifier,
+            context.clone(),
+            contribution.clone(),
+            acks.to_vec(),
+        )?;
+        ledger.commit_verified_admission(&verified)
     })();
     match checked {
         Ok(()) => Ok(()),
@@ -1068,6 +1080,9 @@ mod tests {
         assert!(ledger.runs().unwrap().is_empty());
     }
 
+    /// Every literal code the run crate can return (`ContractError("…")` or the last
+    /// argument of `ensure(…, "…")`, outside test modules) is in the registry or the
+    /// request file, so an operator can always look a refusal up.
     #[test]
     fn status_version_matches_run_schema() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -1203,5 +1218,79 @@ mod tests {
             "observing"
         );
         assert!(ledger.releases().unwrap().is_empty());
+    }
+
+    /// S2-G2 (a): cancelling a reserved round does not erase the exposure record; the
+    /// class is still reported after the writer is reopened.
+    #[test]
+    fn cancel_after_reservation_keeps_disclosure_class() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let _ = kit.reserved(&mut ledger);
+        let reserved = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        assert_eq!(
+            (reserved.phase.as_str(), reserved.disclosure_class.as_str()),
+            ("observing", "possibly-exposed-clean-sum")
+        );
+        let cancelled = cancel(&mut ledger, &operator(&kit, "cancel")).unwrap();
+        assert_eq!(cancelled.phase, "aborted");
+        assert_eq!(cancelled.disclosure_class, "possibly-exposed-clean-sum");
+        assert_eq!((cancelled.terminal, cancelled.retry_safe), (true, false));
+        assert_eq!(
+            (&cancelled.release, cancelled.outbox.as_str()),
+            (&None, "none")
+        );
+        drop(ledger);
+        let ledger = kit.writer();
+        assert_eq!(
+            status(&ledger, &operator(&kit, "status"), None).unwrap(),
+            cancelled
+        );
+        drop(ledger);
+        let view = LedgerView::open(&kit.ledger_path()).unwrap();
+        assert_eq!(
+            status(&view, &operator(&kit, "status"), None)
+                .unwrap()
+                .disclosure_class,
+            "possibly-exposed-clean-sum"
+        );
+    }
+
+    /// S4-G2: a fenced writer's submit fails with `stale-writer-fenced` and records
+    /// nothing, also when the submission itself would have been rejected; the current
+    /// writer reports both submissions as pending.
+    #[test]
+    fn fenced_writer_submit_not_recorded_as_rejection() {
+        let mut kit = Kit::new();
+        let mut fenced = kit.writer();
+        start(&mut fenced, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let mut current = kit.writer();
+        let head = current.event_head().unwrap();
+        assert_eq!(
+            kit.submit(&mut fenced, 0).err(),
+            Some(ContractError("stale-writer-fenced"))
+        );
+        let expired = kit.enrollment(1, 0, 10);
+        assert_eq!(
+            kit.submit_with(&mut fenced, 1, &expired).err(),
+            Some(ContractError("stale-writer-fenced"))
+        );
+        assert_eq!(current.event_head().unwrap(), head);
+        let view = status(&current, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = view
+            .submissions
+            .iter()
+            .map(|s| (s.state.as_str(), s.code.as_deref()))
+            .collect();
+        assert_eq!(
+            states,
+            [("pending", None), ("pending", None), ("pending", None)]
+        );
+        // The current writer still admits.
+        kit.submit(&mut current, 2).unwrap();
+        let view = status(&current, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = view.submissions.iter().map(|s| s.state.as_str()).collect();
+        assert_eq!(states, ["pending", "pending", "accepted"]);
     }
 }

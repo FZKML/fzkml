@@ -620,15 +620,14 @@ fn conflicting_disclosures_and_lost_recipient_storage() {
     assert!(missing.aggregate(&f.context, &permit, &accepted).is_err());
     let old = f.context.clone();
     ledger.abort(&old, [30; 32], "operator-cancel").unwrap();
+    let events = ledger.events(None).unwrap();
     f.context.session = [99; 32];
-    ledger.begin(&f.context).unwrap();
-    for i in 0..3 {
-        let (c, packets) = f.contribution(i);
-        let acks = f.deliver(&c, packets);
-        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
-    }
-    let (root, _) = ledger.freeze(&f.context).unwrap();
-    assert!(ledger.reserve(&f.context, root, [31; 32]).is_err());
+    assert_eq!(
+        ledger.begin(&f.context),
+        Err(ContractError("parent-already-authorized-other-disclosure"))
+    );
+    assert!(ledger.round(f.context.id().unwrap()).unwrap().is_none());
+    assert_eq!(ledger.events(None).unwrap(), events);
     assert_eq!(
         ledger.disclosure_class(old.id().unwrap()).unwrap(),
         "possibly-exposed-clean-sum"

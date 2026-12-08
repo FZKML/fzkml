@@ -2,14 +2,13 @@
 //! payload before transport starts. The receiver's signed acknowledgments are
 //! journaled individually so recovery can skip recipients that already acknowledged.
 use crate::api::Manifest;
-use crate::keys::{read_private, write_private};
+use crate::keys::{path_exists, private_directory, read_private, sync_directory, write_private};
 use crate::{ContractError, Result, ensure, hash, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::aggregation::{Availability, Contribution, Credential, Id, SealedPacket, hex};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     fs,
-    io::ErrorKind,
     path::{Path, PathBuf},
 };
 
@@ -34,48 +33,6 @@ pub(crate) struct RetryCache<'a> {
     directory: PathBuf,
     binding: Id,
     key: &'a SigningKey,
-}
-
-fn exists(path: &Path) -> Result<bool> {
-    match fs::symlink_metadata(path) {
-        Ok(_) => Ok(true),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
-        Err(_) => Err(ContractError("private-file-metadata")),
-    }
-}
-
-fn private_directory(path: &Path, create: bool) -> Result<()> {
-    if create {
-        let mut builder = fs::DirBuilder::new();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::DirBuilderExt;
-            builder.mode(0o700);
-        }
-        match builder.create(path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
-            Err(_) => return Err(ContractError("private-file-create")),
-        }
-    }
-    let metadata =
-        fs::symlink_metadata(path).map_err(|_| ContractError("private-file-metadata"))?;
-    ensure(metadata.is_dir(), "private-file-path")?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        ensure(
-            metadata.permissions().mode() & 0o077 == 0,
-            "private-file-permissions",
-        )?;
-    }
-    Ok(())
-}
-
-fn sync_directory(path: &Path) -> Result<()> {
-    fs::File::open(path)
-        .and_then(|file| file.sync_all())
-        .map_err(|_| ContractError("private-file-write"))
 }
 
 fn stage_path(dir: &Path) -> PathBuf {
@@ -145,7 +102,7 @@ impl<'a> RetryCache<'a> {
             .directory
             .parent()
             .ok_or(ContractError("private-file-path"))?;
-        if !exists(&self.directory)? {
+        if !path_exists(&self.directory)? {
             let bytes = self.encode(SLOT, generate()?)?;
             let stage = stage_path(parent);
             private_directory(&stage, true)?;
@@ -154,11 +111,11 @@ impl<'a> RetryCache<'a> {
                 sync_directory(&stage)?;
                 match fs::rename(&stage, &self.directory) {
                     Ok(()) => Ok(()),
-                    Err(_) if exists(&self.directory)? => Ok(()),
+                    Err(_) if path_exists(&self.directory)? => Ok(()),
                     Err(_) => Err(ContractError("private-file-write")),
                 }
             })();
-            if exists(&stage)? {
+            if path_exists(&stage)? {
                 let _ = fs::remove_dir_all(&stage);
             }
             install?;
@@ -181,7 +138,7 @@ impl<'a> RetryCache<'a> {
 
     pub(crate) fn acknowledgement(&self, index: usize) -> Result<Option<Availability>> {
         let slot = Self::ack_slot(index);
-        exists(&self.directory.join(&slot))?
+        path_exists(&self.directory.join(&slot))?
             .then(|| self.read(&slot))
             .transpose()
     }
@@ -196,5 +153,63 @@ impl<'a> RetryCache<'a> {
             return Err(ContractError("private-file-write"));
         }
         sync_directory(&self.directory)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::{INPUTS, Kit};
+    use fzkml_core::aggregation::Witness;
+
+    #[test]
+    fn a_valid_cache_refuses_new_context_key_and_proof_epoch() {
+        let kit = Kit::new();
+        let role = &kit.client_keys[0];
+        let credential = &kit.clients[0].credential;
+        let cache =
+            RetryCache::open(&kit.dir(), &kit.manifest, 1, credential, role, false).unwrap();
+        cache
+            .material(|| {
+                let (x, y) = INPUTS[0];
+                let (contribution, packets) =
+                    kit.clients[0].contribute(&kit.context, &kit.parameters, Witness::new(x, y))?;
+                let frames =
+                    packets
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, packet)| {
+                            Ok(SealedPacket::seal(
+                                &packet,
+                                &kit.manifest.encryption_key(i as u8 + 1)?,
+                            )?
+                            .as_bytes()
+                            .to_vec())
+                        })
+                        .collect::<Result<Vec<_>>>()?;
+                Ok(Material {
+                    contribution,
+                    frames: frames.try_into().map_err(|_| ContractError(CORRUPT))?,
+                })
+            })
+            .unwrap();
+        let mut other_context = kit.manifest.clone();
+        other_context.context.session[0] ^= 1;
+        other_context.session = other_context.context.session;
+        let mut other_epoch = kit.manifest.clone();
+        other_epoch.key_epoch += 1;
+        other_epoch.context.key_epoch += 1;
+        let other_key = SigningKey::from_bytes(&[88; 32]);
+        for (manifest, key) in [
+            (&other_context, role),
+            (&other_epoch, role),
+            (&kit.manifest, &other_key),
+        ] {
+            let cache = RetryCache::open(&kit.dir(), manifest, 1, credential, key, false).unwrap();
+            assert_eq!(
+                cache.material(|| panic!("foreign cache regenerated")).err(),
+                Some(ContractError(CORRUPT)),
+            );
+        }
     }
 }

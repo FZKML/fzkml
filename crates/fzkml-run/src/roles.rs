@@ -15,9 +15,9 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
-    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, Parameters, Profile,
-    Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors, Verifier, Witness,
-    certify_encryption_key, hex, setup_epoch, unhex,
+    DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, LedgerView,
+    Parameters, Profile, Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors,
+    Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -50,17 +50,18 @@ impl Setup {
         Manifest::decode(&read_file(&self.0.join("manifest.json"))?)
     }
     pub fn key(&self, role: &str) -> Result<SigningKey> {
-        Ok(RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?.0)
+        let (key, file) = RoleKeyFile::load(&self.0.join("keys").join(format!("{role}.key")))?;
+        ensure(file.role == role, "key-file-mismatch")?;
+        Ok(key)
     }
     /// Recipient `index`'s HPKE key (OS-28 (#216)), `keys/recipient-<index>-encryption.key`.
     pub fn encryption_key(&self, index: u8) -> Result<RecipientEncryptionKey> {
-        Ok(RoleKeyFile::load_encryption(
-            &self
-                .0
-                .join("keys")
-                .join(format!("recipient-{index}-encryption.key")),
-        )?
-        .0)
+        let role = format!("recipient-{index}");
+        let (key, file) = RoleKeyFile::load_encryption(
+            &self.0.join("keys").join(format!("{role}-encryption.key")),
+        )?;
+        ensure(file.role == role, "key-file-mismatch")?;
+        Ok(key)
     }
     /// OS-03 (#192) key directory: key files, `registry.json` and setup records.
     pub fn proof_keys(&self) -> PathBuf {
@@ -395,7 +396,7 @@ pub struct AuthorityOptions {
 struct AuthorityState {
     ledger: Ledger,
     manifest: Manifest,
-    parameters: Parameters,
+    verifier: Verifier,
     publish: PathBuf,
     reserved_at: Option<std::time::Instant>,
 }
@@ -404,6 +405,15 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
     ops::init("authority", &o.sockets);
     let manifest = o.setup.manifest()?;
     manifest.check()?;
+    // An operator start must have admitted this exact run before a client can deliver.
+    // Check before acquiring the writer epoch or listening for any role.
+    let run = LedgerView::open(&o.ledger)?
+        .run(manifest.run_id()?)?
+        .ok_or(ContractError("unknown-run"))?;
+    ensure(
+        run.context == manifest.context.id()? && run.manifest == manifest.encode()?,
+        "manifest-context-mismatch",
+    )?;
     let key = o.setup.key("authority")?;
     let checkpoint = o
         .checkpoint
@@ -426,7 +436,7 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
     ops::record_metrics();
     let mut state = AuthorityState {
         ledger,
-        parameters: o.setup.parameters()?,
+        verifier: o.setup.verifier()?,
         manifest: manifest.clone(),
         publish: o.publish,
         reserved_at: None,
@@ -491,7 +501,7 @@ fn authority_handle(
             let serial = contribution.credential.serial;
             api::submit(
                 &mut s.ledger,
-                &s.parameters,
+                &s.verifier,
                 &s.manifest,
                 &contribution,
                 &acks,
@@ -885,10 +895,8 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         Some(path) => from_json(&read_file(path)?)?,
         None => o.setup.enrollment(o.index)?,
     };
-    // Resolve the proof key through the registry on every start, including a resume
-    // from cached material: a key revoked or re-epoched after preparation must stop
-    // the retry before any cached frame is delivered.
-    let parameters = o.setup.parameters()?;
+    // Cached proofs avoid loading the proving key, but still need an active key epoch.
+    o.setup.verifier()?;
     let retry = RetryCache::open(
         &o.sockets,
         &manifest,
@@ -898,6 +906,7 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         o.canary_input,
     )?;
     let material = retry.material(|| {
+        let parameters = o.setup.parameters()?;
         let client = Client::new(key.clone(), credential.clone())?;
         let (x, y) = client_input(&manifest, o.index, o.canary_input)?;
         let start = std::time::Instant::now();

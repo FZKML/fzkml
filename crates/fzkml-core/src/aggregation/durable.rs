@@ -1,7 +1,7 @@
 use super::roles::{accepted_root, reconstruct, sign, validate_contribution, verify_signature};
 use super::{
     AggregateShare, Availability, Context, Contribution, Id, PARENT_RANGE, Parameters, Permit,
-    Result, State, encoded, ensure, hash, hex,
+    Result, State, Verifier, encoded, ensure, hash, hex,
 };
 use crate::{ContractError, round_even};
 use ark_ed_on_bn254::Fr as Scalar;
@@ -76,6 +76,15 @@ pub struct Observation {
     pub ordinal: u64,
     /// Compact JSON payload, as in the Python reference model (`release_identity.py`).
     pub value: String,
+    pub status: String,
+}
+
+/// Identity-only replay export. No observation value is read by this projection.
+pub struct ObservationMetadata {
+    pub observer: String,
+    pub kind: String,
+    pub release_id: Id,
+    pub ordinal: u64,
     pub status: String,
 }
 
@@ -796,6 +805,32 @@ pub trait LedgerRead {
         let rows = database(query.query_map([], |r| r.get::<_, Vec<u8>>(0)))?;
         rows.map(|row| id_from(database(row)?)).collect()
     }
+    /// Identity and ordering metadata for the local accountant.
+    fn observation_metadata(&self, context: Id) -> Result<Vec<ObservationMetadata>> {
+        let mut query = database(self.connection().prepare(
+            "SELECT observer,kind,release,ordinal,status FROM observations WHERE round=?1 ORDER BY ordinal,rowid",
+        ))?;
+        let rows = database(query.query_map([context.as_slice()], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get::<_, Vec<u8>>(2)?,
+                r.get(3)?,
+                r.get(4)?,
+            ))
+        }))?;
+        rows.map(|row| {
+            let (observer, kind, release, ordinal, status) = database(row)?;
+            Ok(ObservationMetadata {
+                observer,
+                kind,
+                release_id: id_from(release)?,
+                ordinal,
+                status,
+            })
+        })
+        .collect()
+    }
     /// Every observation row of one round, in insertion order (OS-06).
     fn observations(&self, context: Id) -> Result<Vec<Observation>> {
         let mut query = database(self.connection().prepare(
@@ -927,6 +962,52 @@ impl LedgerRead for LedgerView {
     fn connection(&self) -> &Connection {
         &self.connection
     }
+}
+
+/// Owned proof and availability verification result for one exact admission.
+/// Private fields bind the worker result to the inputs that passed verification.
+pub struct VerifiedAdmission {
+    context: Context,
+    contribution: Contribution,
+    acks: Vec<Availability>,
+}
+
+impl VerifiedAdmission {
+    pub fn verify(
+        verifier: &Verifier,
+        context: Context,
+        contribution: Contribution,
+        acks: Vec<Availability>,
+    ) -> Result<Self> {
+        check_admission_deadline(&context)?;
+        verifier.validate_contribution(&context, &contribution)?;
+        check_availability(&context, &contribution, &acks)?;
+        Ok(Self {
+            context,
+            contribution,
+            acks,
+        })
+    }
+}
+
+fn check_admission_deadline(context: &Context) -> Result<()> {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| ContractError("round-expired"))?
+        .as_secs();
+    ensure(now <= context.expires_at, "round-expired")
+}
+
+fn check_availability(context: &Context, c: &Contribution, acks: &[Availability]) -> Result<()> {
+    ensure(acks.len() == 3, "payload-availability-incomplete")?;
+    for (i, ack) in acks.iter().enumerate() {
+        ensure(
+            ack.recipient as usize == i + 1,
+            "availability-duplicate-order",
+        )?;
+        ack.verify(context, c)?;
+    }
+    Ok(())
 }
 
 /// Single trusted, non-rollbackable SQLite authority. Not distributed consensus.
@@ -1174,6 +1255,14 @@ impl Ledger {
             ensure(existing == encoded(context)?, "round-equivocation")?;
             Ok(false)
         } else {
+            // A reservation survives abort. Refuse a new context before it can
+            // admit packets to a round that can never reserve this parent.
+            let reserved: bool = database(tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM disclosure_slots WHERE parent=?1)",
+                [context.parent.id()?.as_slice()],
+                |row| row.get(0),
+            ))?;
+            ensure(!reserved, "parent-already-authorized-other-disclosure")?;
             database(tx.execute(
                 "INSERT INTO rounds(id,context,phase) VALUES (?1,?2,'open')",
                 params![id.as_slice(), encoded(context)?],
@@ -1333,26 +1422,31 @@ impl Ledger {
         c: &Contribution,
         acks: &[Availability],
     ) -> Result<()> {
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_err(|_| ContractError("round-expired"))?
-            .as_secs();
-        ensure(now <= context.expires_at, "round-expired")?;
+        check_admission_deadline(context)?;
         validate_contribution(context, parameters, c)?;
-        ensure(acks.len() == 3, "payload-availability-incomplete")?;
-        for (i, ack) in acks.iter().enumerate() {
-            ensure(
-                ack.recipient as usize == i + 1,
-                "availability-duplicate-order",
-            )?;
-            ack.verify(context, c)?;
-        }
+        check_availability(context, c, acks)?;
+        self.commit_admission(context, c, acks)
+    }
+
+    /// Only a validated job can reach the durable commit path. The transaction
+    /// rechecks writer epoch, expiry, phase, parent, revocation and uniqueness.
+    pub fn commit_verified_admission(&mut self, verified: &VerifiedAdmission) -> Result<()> {
+        self.commit_admission(&verified.context, &verified.contribution, &verified.acks)
+    }
+
+    fn commit_admission(
+        &mut self,
+        context: &Context,
+        c: &Contribution,
+        acks: &[Availability],
+    ) -> Result<()> {
         let id = context.id()?;
         let tx = database(Transaction::new_unchecked(
             &self.connection,
             TransactionBehavior::Immediate,
         ))?;
         self.fence(&tx)?;
+        check_admission_deadline(context)?;
         let existing: Option<Vec<u8>> = database(
             tx.query_row(
                 "SELECT contribution FROM accepted WHERE round=?1 AND serial=?2",

@@ -3,9 +3,10 @@
 Research-only. One host, one user, synthetic inputs, operator-run setup. Process
 separation is not operator independence (DEC-6). Nothing here is a production,
 multi-tenant, hosted or network procedure. Every command below is `fzkml-run`
-(`target/release/fzkml-run`); every refusal prints `{"code", "explanation"}` and
-exits 3, usage errors exit 2. Codes are defined in the rejection registry
-(`specs/rejection-codes-v1.json`, S01).
+(`target/release/fzkml-run`); every refusal exits 3 and prints `{"code",
+"explanation"}`, except `client`, which prints `{"accepted", "code", "serial"}`
+(the explanation is in `status`); usage errors exit 2. Codes are defined in the
+rejection registry (`specs/rejection-codes-v1.json`, S01).
 
 ## 1. Files and directories
 
@@ -13,16 +14,42 @@ exits 3, usage errors exit 2. Codes are defined in the rejection registry
 |---|---|---|
 | `setup/` | Authority-signed `manifest.json` with recipient HPKE certificates bound by Context v2, `keys/<role>.key`, `keys/recipient-<i>-encryption.key`, `proof-keys/` (OS-03 Groth16 files, registry, setup record), `credentials/`, `enrollments/`, `genesis.json`, `anchors.json` | role keys, recipient HPKE keys, and the proving key `0600` |
 | `authority/ledger.sqlite` | the single source of truth: runs, rounds, submissions, rejections, events, releases, outbox, rotations | `0600` |
-| `run/` (sockets dir) | `<role>.sock`, recipient stores, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
+| `run/` (sockets dir) | `<role>.sock`, recipient stores `recipient-N.sqlite` (with `--durable`, plus SQLite `-wal`/`-shm`), `release.go` (trigger, `--wait-trigger`), `coordinator-result.json`, `logs/<role>.log`, `metrics/<role>-<pid>.json` | directory `0700`; refused otherwise (`socket-directory`) |
 | `published/` | `<release_id>.publication.json`, written once by the outbox worker: version, `release_id`, `model_id`, `model` and the roots (`context`, `accepted_root`, `parent_state`, `child_state`) only (DEC-9; `specs/run/run-api-v1.json`, `publication`) | |
 
-Only the authority process opens the ledger for writing. Opening it bumps the
-writer epoch; an older writer is fenced (`stale-writer-fenced`).
+New Ed25519 role files use the OS-03 binary key header with kind 3, backend
+`ed25519`, an empty relation ID, and a role-key epoch of at least one. The key ID
+keeps the existing domain-separated derivation from the public key. The body is
+a compact JSON array of the role, creating run ID (or an empty string), and
+lowercase hex seed. Continue a recovered setup with the same keys. The loader
+also reads existing private JSON signing files without rewriting them. The
+recipient HPKE encryption files keep the OS-28 representation and are loaded by
+a separate command path.
+
+The ledger is written by the authority process and by the operator commands that
+take `--ledger` without `--sockets`: `start`, `cancel`, `resume`, `revoke`,
+`export-revocations`, `rotate-authority`, `checkpoint` and `restore`. Each opens
+it as the exclusive writer and bumps the writer epoch, so a running authority is
+fenced: its next write is refused with `stale-writer-fenced`. Run those commands
+only while the authority is stopped, then restart it with the same command
+(section 6). While the authority runs, use `cancel`/`resume` with `--sockets`.
+`status`, `events`, `backup` and `export-receipt` only read.
 
 ## 2. Set up and start
 
 ```bash
 fzkml-run setup --setup setup --validity 3600
+```
+
+The ledger directory must exist; `run/` must be a real directory with mode `0700`
+(section 1). Neither `start` nor `authority` creates them correctly: without
+`authority/`, `start` is refused (`private-ledger-create`); without `run/`, the
+authority creates it with the default mode and then refuses it
+(`socket-directory`).
+
+```bash
+mkdir -p authority
+install -d -m 0700 run
 ```
 
 ```bash
@@ -55,35 +82,44 @@ fzkml-run client --sockets run --setup setup --index 1
 ```
 
 (repeat for clients 2 and 3). The coordinator freezes once three contributions
-are admitted; with `--wait-trigger` it waits for the file `run/release.go`.
+are admitted; with `--wait-trigger` it waits for the file `run/release.go`. The
+coordinator exits after the release and writes `run/coordinator-result.json`.
 
 ## 3. Inspect: status and events
 
-Both read the ledger read-only (or ask the running authority with `--sockets`).
+`status` reads the ledger file read-only (`--ledger`) or asks the running
+authority (`--sockets run`); when the authority is stopped `--sockets` gives
+`role-unavailable`, so use `--ledger`. `events` reads the ledger file only
+(`--ledger`). Both open it with `SQLITE_OPEN_READ_ONLY`: they never change
+`ledger.sqlite` or its WAL contents. SQLite may create empty
+`ledger.sqlite-wal`/`ledger.sqlite-shm` files next to it and update the `-shm`
+index.
 
 ```bash
 fzkml-run status --setup setup --ledger authority/ledger.sqlite --human
 ```
 
 ```text
-run         a5c1e480d367bf2639255eabe91502c9710af0bd10508faa077fbe753703d005
+run         4e1f1d708536197b051562b2aa456d8fc4fe4b8d24cde29315e7eb2d2e2df2ce
 profile     pilot-a1   view: operator
 phase       released
 terminal    yes   retry_safe: yes
 next action None: released and published.
 disclosure  exposed-clean-sum
-release     599cc2b0…  model 9  (outbox: published)
+release     1e0e4dc9f011f7a8ff23c97a6a0ddb57cd5bd1a2323c39a50e3cecff670a3b4d  model 9  (outbox: published)
 export      none
 evidence    local synthetic round; one host, one user; no independence claimed (DEC-6)
 submissions
   010101010101…  accepted
   020202020202…  accepted
   030303030303…  accepted
-event head  c75b4d04…
+event head  74e1c4dfc2a426f42856f8fd1edb10a7926f2e00933f484deaa54f835257f81b
 ```
 
 Without `--human` the same document is JSON (`specs/run/run-api-v1.json`,
-`status`). `--all` lists every run in the ledger. The fields to act on:
+`status`). The release id and event head are printed in full; only submission
+serials are shortened. `--all` (with `--ledger` only; it is ignored with
+`--sockets`) lists every run in the ledger. The fields to act on:
 
 | Field | Meaning |
 |---|---|
@@ -103,6 +139,13 @@ fzkml-run events --setup setup --ledger authority/ledger.sqlite --human
 Events are hash-chained and written in the same transaction as the state change
 they record; the chain is verified before it is printed. A broken chain is
 refused (`event-chain-broken`): stop and restore (section 8).
+
+`events` lists only this run's events (its context); ledger-wide events such as
+`credential-revoked` and `authority-rotated`, and other runs' events, are not
+listed, although the whole chain is verified. `event head` in `status` is the
+head of the whole ledger, so it can differ from the last listed event. The human
+listing prints no hashes; the JSON output carries each event's `hash` (as a byte
+array).
 
 ## 4. Client refused
 
@@ -206,9 +249,14 @@ fzkml-run cancel --setup setup --sockets run
 after release). If the round had reserved a disclosure, the class
 (`possibly-exposed-clean-sum` or `exposed-clean-sum`) is retained in status and
 events: the clean sum may have been observed although no release exists. Treat
-the inputs of that round as exposed to the coordinator view; start a new run with
-a new session. A parent state consumed by another run's release makes a run
-terminal (`next_action` says so); start a new run from the current head.
+the inputs of that round as exposed to the coordinator view. A reservation
+consumes its parent even when the round aborts. If that parent is still the
+head, stop and escalate the continuation decision. A new context using it
+fails at `start` with `parent-already-authorized-other-disclosure`, including
+one with `supersedes` set. Reopening the already registered context keeps its
+events and observations. This check does not create a successor or choose
+rule D. The remaining decision must name the authority, permitted roster and
+data-binding changes, and the reservation limit before enabling a successor.
 
 ### Forget a round's recipient shares
 
@@ -236,6 +284,15 @@ blocks, swap) are not reached. This command is operator-triggered. Automatic
 expiry and retention periods require a separate DEC-9 decision.
 
 ## 8. Backup, checkpoint, restore
+
+Stop the authority first (section 1): `checkpoint` and `restore` open the ledger
+as writer and would fence a running authority. `restore` fences only after the
+backup reconciles with the checkpoint, so a refused restore leaves a running
+authority alone. Its output adds `previous_writer_fenced` (the replaced ledger was
+opened once as writer before it was moved aside, so an authority still running on
+it gets `stale-writer-fenced` instead of writing, unseen, to the moved-aside file)
+and `fence_refused` (the code, when the replaced ledger could not be opened as this
+authority's writer, for example because it is damaged).
 
 ```bash
 fzkml-run checkpoint --setup setup --ledger authority/ledger.sqlite --out checkpoint.json
@@ -271,6 +328,9 @@ refused (`unknown-ledger-schema`).
 
 ## 9. Keys: revocation and rotation (OS-17)
 
+Stop the authority first (section 1): these commands open the ledger as writer
+and would fence a running authority.
+
 ```bash
 fzkml-run revoke --setup setup --ledger authority/ledger.sqlite --index 2
 ```
@@ -291,15 +351,19 @@ refused (`retired-issuer`). Private key files must be `0600` (`private-file-perm
 
 ## 10. Logs and counters
 
-Each role appends JSON lines to `run/logs/<role>.log` with only the fields `ts,
-role, pid, event, code, phase, release_id, seconds, bytes`. Check them:
+Each role appends JSON lines to `run/logs/<role>.log` with at most the
+allowlisted fields `ts, role, pid, event, code, phase, release_id, seconds,
+bytes`. In practice a line has `ts, role, pid, event` and optionally `code` and
+`release_id`; phase timings appear as events `phase-<name>`, and their durations
+are in the metrics file. Check them:
 
 ```bash
 fzkml-run check-logs --sockets run
 ```
 
-`run/metrics/<role>-<pid>.json` holds peak resident memory, socket bytes and
-per-code counters. No witness, packet, share, key or credential body is logged.
+`run/metrics/<role>-<pid>.json` holds peak resident memory, socket bytes, per-code
+and per-event counters and `phase_seconds`. No witness, packet, share, key or
+credential body is logged.
 
 ## 11. Receipt
 
@@ -314,3 +378,36 @@ fzkml-verify receipt receipt.json --trust setup/anchors.json
 Exit 0 accepted, 3 rejected with a code, 2 usage or I/O. See
 [MULTIPROCESS-DEMO.md](MULTIPROCESS-DEMO.md) and
 [`specs/run/receipt-v1.json`](../specs/run/receipt-v1.json).
+
+## 12. Second-operator rehearsal (#204)
+
+Use a fresh checkout of the reviewed candidate on one host with the pinned
+toolchain. Record the source commit, command exits, and any step that required
+help. Run the linked two-round exercise in a new scratch directory.
+
+```sh
+git rev-parse HEAD
+out="$(mktemp -d)"
+scripts/demo-multiprocess "$out" --rounds 2
+runner=target/release/fzkml-run
+"$runner" status --setup "$out/setup" --ledger "$out/authority/ledger.sqlite" --human
+"$runner" events --setup "$out/setup" --ledger "$out/authority/ledger.sqlite" --human
+"$runner" status --setup "$out/setup-round-2" --ledger "$out/authority/ledger.sqlite" --human
+
+cargo test --release --locked -p fzkml-run --features fault-injection \
+  --test roles resumes_pending_legacy_k5_publication_without_recomputing
+cargo test --release --locked -p fzkml-run --features fault-injection \
+  --test roles restore_fences_a_running_authority
+```
+
+Expect authority exit 86 at K4, a recovered first release of model 9, and a
+second release of model 10. A fresh verifier accepts both receipts as one chain
+and refuses the five broken chains. The K5 test checks for one original release,
+preserved observation history, and a published outbox. The restore test checks
+that subsequent writes by the old authority are fenced.
+
+Report source commit, exit statuses, phase, outbox state, disclosure class, and
+required help. Keep private material in the scratch directory and follow the
+reporting fields in [the incident draft](INCIDENT-ROUTING-PILOT-A1.md). The
+maintainer still names a second operator and records the incident owner,
+approved contact, and route before an outside rehearsal.

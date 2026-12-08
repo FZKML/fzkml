@@ -41,6 +41,12 @@ operations
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
   recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
+  accounting-rows --setup DIR --ledger FILE
+  accounting-ack --setup DIR --ledger FILE --policy FILE --policy-sha256 HEX
+                 --replay FILE --replay-sha256 HEX
+  accounting-attest --ledger FILE --receipt FILE --anchors FILE --policy FILE
+                    --policy-sha256 HEX --replay FILE --replay-sha256 HEX
+                    --accountant-key FILE --accountant-public-key HEX
   check-logs --sockets DIR
   demo --out DIR [--variant a|b] [--rounds 1|2] [--fault K4] [--with-backup-restore]
        [--verifier PATH] [--canary-inputs]
@@ -148,6 +154,15 @@ fn canary_flag(a: &Args, name: &str) -> std::result::Result<(), Failure> {
     Ok(())
 }
 
+fn trusted_replay(a: &Args) -> std::result::Result<fzkml_run::accounting::TrustedReplay, Failure> {
+    Ok(fzkml_run::accounting::ReplayArtifact::checked(
+        &keys::read_private(&a.path("replay")?)?,
+        fzkml_run::hex_id(&a.get("replay-sha256")?)?,
+        &roles::read_file(&a.path("policy")?)?,
+        fzkml_run::hex_id(&a.get("policy-sha256")?)?,
+    )?)
+}
+
 fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
     let setup = || a.path("setup").map(Setup);
     match command {
@@ -165,7 +180,9 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "keygen" => {
             let (_, file) = keys::generate(&a.get("role")?, None, 1)?;
             file.save(&a.path("out")?)?;
-            print_json(&serde_json::json!({"role": file.role, "key_id": file.header.key_id}))?;
+            print_json(&serde_json::json!({
+                "role": file.role, "key_id": file.header.key_id, "public_key": file.public_key,
+            }))?;
         }
         "enroll" => {
             let s = setup()?;
@@ -266,6 +283,54 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 print_json(&events)?;
             }
         }
+        "accounting-rows" | "accounting-ack" => {
+            let setup = setup()?;
+            let path = a.path("ledger")?;
+            let view = LedgerView::open(&path)?;
+            let context = fzkml_run::accounting::context_for_operator(
+                &view,
+                setup.manifest()?.run_id()?,
+                &setup.key("operator")?,
+            )?;
+            let snapshot = fzkml_run::accounting::state(&view, context)?;
+            if command == "accounting-rows" {
+                print_json(&snapshot)?;
+            } else {
+                let replay = trusted_replay(a)?;
+                replay.check_coverage(&snapshot, context)?;
+                drop(view);
+                let mut ledger = writer(&setup, &path)?;
+                print_json(&fzkml_run::accounting::acknowledge(
+                    &mut ledger,
+                    context,
+                    &replay,
+                )?)?;
+            }
+        }
+        "accounting-attest" => {
+            let path = a.path("ledger")?;
+            let view = LedgerView::open(&path)?;
+            let directory = path
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or(std::path::Path::new("."));
+            let replay = trusted_replay(a)?;
+            let key = fzkml_run::accounting::signer(
+                &a.path("accountant-key")?,
+                fzkml_run::hex_id(&a.get("accountant-public-key")?)?,
+            )?;
+            let anchors = serde_json::from_slice(&roles::read_file(&a.path("anchors")?)?)
+                .map_err(|_| ContractError("receipt-encoding"))?;
+            let file = fzkml_run::accounting::attest(
+                &view,
+                &keys::read_private(&a.path("receipt")?)?,
+                &anchors,
+                replay.terminal()?,
+                &key,
+                directory,
+            )?;
+            print_json(&serde_json::json!({"attestation": file}))?;
+        }
         "authority" => roles::run_authority(roles::AuthorityOptions {
             sockets: a.path("sockets")?,
             setup: setup()?,
@@ -312,12 +377,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "restore" => {
             let s = setup()?;
             let checkpoint = ops::Checkpoint::load(&a.path("checkpoint")?)?;
-            let authority = s.key("authority")?.verifying_key().to_bytes();
-            print_json(&ops::restore(
+            print_json(&ops::restore_fencing(
                 &a.path("backup")?,
                 &a.path("ledger")?,
                 &checkpoint,
-                authority,
+                &s.key("authority")?,
+                s.manifest()?.context.issuer,
+                &s.genesis()?,
             )?)?;
         }
         "export-receipt" => {

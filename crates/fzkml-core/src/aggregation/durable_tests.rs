@@ -35,6 +35,61 @@ fn reserved(f: &mut Fixture, ledger: &mut Ledger) -> Reserved {
 }
 
 #[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn verified_admission_rechecks_durable_state_after_worker_returns() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut old_writer = f.ledger(&directory.db());
+    old_writer.begin(&f.context).unwrap();
+    let verifier = Verifier::from_bytes(
+        &f.parameters
+            .verifying_key_file(f.context.relation_id, f.context.key_epoch)
+            .unwrap(),
+    )
+    .unwrap();
+    let mut jobs = Vec::new();
+    for i in 0..2 {
+        let (contribution, packets) = f.contribution(i);
+        let acks = f.deliver(&contribution, packets);
+        jobs.push(
+            VerifiedAdmission::verify(&verifier, f.context.clone(), contribution, acks).unwrap(),
+        );
+    }
+    let mut ledger = Ledger::open_writer(
+        &directory.db(),
+        f.authority.clone(),
+        f.context.issuer,
+        &f.context.parent,
+    )
+    .unwrap();
+    assert_eq!(
+        code(old_writer.commit_verified_admission(&jobs[0])),
+        "stale-writer-fenced"
+    );
+    ledger.commit_verified_admission(&jobs[0]).unwrap();
+    ledger.commit_verified_admission(&jobs[0]).unwrap();
+    ledger
+        .abort(&f.context, [1; 32], "operator-cancel")
+        .unwrap();
+    assert_eq!(
+        code(ledger.commit_verified_admission(&jobs[1])),
+        "closed-or-stale-admission"
+    );
+    assert_eq!(ledger.accepted_count(&f.context).unwrap(), 1);
+    let events = ledger.events(Some(f.context.id().unwrap())).unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .filter(|row| row.kind == "submission-accepted")
+            .count(),
+        1
+    );
+}
+
+#[test]
 fn stale_writer_fenced_after_second_open() {
     let f = Fixture::new();
     let directory = Directory::new();
@@ -399,14 +454,15 @@ fn race_two_contexts_same_parent_one_release() {
     let mut f = Fixture::new();
     let directory = Directory::new();
     let mut ledger = f.ledger(&directory.db());
-    let first = reserved(&mut f, &mut ledger);
     let other_context = {
         let mut c = f.context.clone();
         c.session = [77; 32];
         c
     };
+    // These rounds were already registered before either reserved the shared parent.
+    ledger.begin(&other_context).unwrap();
+    let first = reserved(&mut f, &mut ledger);
     let original = std::mem::replace(&mut f.context, other_context.clone());
-    ledger.begin(&f.context).unwrap();
     for i in 0..3 {
         let (c, packets) = f.contribution(i);
         let acks = f.deliver(&c, packets);
@@ -560,7 +616,7 @@ fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
 fn raw(directory: &Directory) -> rusqlite::Connection {
     rusqlite::Connection::open(directory.db()).unwrap()
 }
-/// Stand-in for the accountant bridge: a deterministic digest of the replayed rows
+/// A deterministic fixture digest of the replayed rows
 /// (status excluded, as the replay reads rows before marking them).
 fn replay_root(rows: &[Observation]) -> Id {
     let replayed: Vec<_> = rows
@@ -790,11 +846,13 @@ fn second_release_id_for_same_parent_rejected() {
     let mut f = Fixture::new();
     let directory = Directory::new();
     let mut ledger = f.ledger(&directory.db());
+    let mut other_context = f.context.clone();
+    other_context.session = [99; 32];
+    ledger.begin(&other_context).unwrap();
     let r = reserved(&mut f, &mut ledger);
     let first = f.context.id().unwrap();
-    f.context.session = [99; 32];
+    f.context = other_context;
     let other = f.context.id().unwrap();
-    ledger.begin(&f.context).unwrap();
     for i in 0..3 {
         let (c, packets) = f.contribution(i);
         let acks = f.deliver(&c, packets);
@@ -1083,30 +1141,120 @@ fn crash_between_ledger_commit_and_accountant_append_recovers_same_root() {
     assert_eq!(receipt_bytes(&ledger), original_receipt);
     assert_eq!(ledger.observations(id).unwrap().len(), 14);
 
-    // Proposed detached attestation, with a test-only accountant key and policy.
+    // Detached attestation, with a test-only accountant key and policy.
     // The existing replay_root helper supplies a test root, not the S02 root codec.
-    let digest = |bytes: &[u8]| hex(&sha2::Sha256::digest(bytes));
-    let mut attestation = serde_json::json!({
-        "accountant_root": hex(&expected),
-        "context_id": hex(&id),
-        "observer_policy_sha256": digest(b"synthetic observer policy"),
-        "receipt_sha256": digest(&original_receipt),
-        "release_id": hex(&r.permit.release_id),
-        "row_count": 14,
-        "version": "fzkml-release-accounting-attestation-v1",
-    });
+    let replay = FinalAccountingReplay {
+        context_id: id,
+        release_id: r.permit.release_id,
+        observer_policy_sha256: Sha256::digest(b"synthetic observer policy").into(),
+        row_count: committed.len().try_into().unwrap(),
+        accountant_root: expected,
+    };
+    let body = AccountingAttestationBody {
+        accountant_root: hex(&expected),
+        context_id: hex(&id),
+        observer_policy_sha256: hex(&replay.observer_policy_sha256),
+        receipt_sha256: hex(&Sha256::digest(&original_receipt)),
+        release_id: hex(&r.permit.release_id),
+        row_count: replay.row_count,
+        version: ACCOUNTING_ATTESTATION_VERSION.into(),
+    };
+    // S02's independent synthetic six-journal signing vector. Its receipt bytes
+    // are only a digest input here; the signed ledger receipt is verified below.
+    let s02_body = AccountingAttestationBody {
+        accountant_root: "340314a40e210f927a78e4e9dee6e25fb2a7860eb3485b68a6609d3ffb44ebea".into(),
+        context_id: hex(&[1; 32]),
+        observer_policy_sha256: "a1bc5a401dd46f4d2bd4b42523945c36cd0a40bc68a231f49efd04ffdd01fc44"
+            .into(),
+        receipt_sha256: "52b6f09905c604e19f96c5dc1cfe8b348ecdcec7982f01ac38ddc0d57cbcacaa".into(),
+        release_id: "3a02b1eac2d08dad423219f9ac4c15e79bc362ff14084eb50c6963b31ddbee55".into(),
+        row_count: 14,
+        version: ACCOUNTING_ATTESTATION_VERSION.into(),
+    };
+    assert_eq!(
+        hex(&s02_body.signing_digest().unwrap()),
+        "bdc64b998aa94f41fefb8e26c188865cfe94d83cce6df4686c25b441e83d380d"
+    );
     let accountant = SigningKey::from_bytes(&[17; 32]);
     let public_key = accountant.verifying_key().to_bytes();
-    let body =
-        |manifest: &serde_json::Value| hash("release-accounting-attestation-v1", manifest).unwrap();
-    let signature = roles::sign(&accountant, body(&attestation));
-    roles::verify_signature(public_key, body(&attestation), &signature).unwrap();
-    for field in ["accountant_root", "receipt_sha256", "release_id"] {
-        let previous =
-            std::mem::replace(&mut attestation[field], serde_json::json!("00".repeat(32)));
-        assert!(roles::verify_signature(public_key, body(&attestation), &signature).is_err());
-        attestation[field] = previous;
-    }
+    let anchors = TrustAnchors {
+        version: "fzkml-anchors-v1".into(),
+        authority: f.context.authority,
+        issuer: f.context.issuer,
+        proof_key: f.context.proof_key,
+        relation_id: f.context.relation_id,
+        profile: "unregistered".into(),
+        key_epoch: f.context.key_epoch,
+        retired_issuers: Vec::new(),
+    };
+    let sign_body = |body: AccountingAttestationBody, key: &SigningKey| {
+        let signature = hex(&roles::sign(key, body.signing_digest().unwrap()));
+        encoded(&AccountingAttestation { body, signature }).unwrap()
+    };
+    let attestation = sign_body(body.clone(), &accountant);
+    let verify = |receipt: &[u8], sidecar: &[u8], replay: &FinalAccountingReplay| {
+        verify_accounting_attestation(receipt, &anchors, sidecar, public_key, replay)
+    };
+    assert_eq!(
+        verify(&original_receipt, &attestation, &replay).unwrap(),
+        r.permit.release_id
+    );
+    assert_eq!(receipt_bytes(&ledger), original_receipt);
+
+    let mut other_bytes = original_receipt.clone();
+    other_bytes.push(b'\n');
+    assert_eq!(
+        code(verify(&other_bytes, &attestation, &replay)),
+        "accounting-attestation-receipt"
+    );
+
+    let mut other_policy = body.clone();
+    other_policy.observer_policy_sha256 = hex(&[1; 32]);
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &sign_body(other_policy, &accountant),
+            &replay
+        )),
+        "accounting-attestation-policy"
+    );
+
+    let mut prefix = body.clone();
+    prefix.row_count = 9;
+    let prefix_attestation = sign_body(prefix, &accountant);
+    assert_eq!(
+        code(verify(&original_receipt, &prefix_attestation, &replay)),
+        "accounting-attestation-final-replay"
+    );
+    let mut provisional_replay = replay.clone();
+    provisional_replay.row_count = 9;
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &prefix_attestation,
+            &provisional_replay
+        )),
+        "accounting-attestation-final-replay"
+    );
+    let mut wrong_root = body.clone();
+    wrong_root.accountant_root = hex(&[1; 32]);
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &sign_body(wrong_root, &accountant),
+            &replay
+        )),
+        "accounting-attestation-final-replay"
+    );
+    let wrong_signer = SigningKey::from_bytes(&[18; 32]);
+    assert_eq!(
+        code(verify(
+            &original_receipt,
+            &sign_body(body, &wrong_signer),
+            &replay
+        )),
+        "authentication-failed"
+    );
     // Recovery from crash 1 reaches the same root.
     let mut recovered = f.ledger(&copy);
     let rows = recovered.observations(id).unwrap();
@@ -1225,6 +1373,67 @@ fn abort_in_observe_sum_gap_adds_no_exposure_row() {
     debug_assertions,
     ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
 )]
+fn observed_sum_stays_accounted_when_aborted_and_reopened() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let context = f.context.id().unwrap();
+
+    ledger
+        .observe_sum(&f.context, &r.permit, &r.shares[..2], [2; 32])
+        .unwrap();
+    let exposed = ledger.observations(context).unwrap();
+    assert_eq!(exposed.len(), 11);
+    assert_eq!(
+        keys(&exposed[9..]),
+        pairs(&[
+            ("authority", "exposed-clean-sum"),
+            ("coordinator", "exposed-clean-sum"),
+        ])
+    );
+    let prefix_root = replay_root(&exposed);
+    ledger.mark_accounted(context, prefix_root, 11).unwrap();
+    let accounted = ledger.observations(context).unwrap();
+    ledger
+        .abort(&f.context, [3; 32], "operator-cancel")
+        .unwrap();
+    drop(ledger);
+
+    let mut reopened = f.ledger(&directory.db());
+    assert_eq!(reopened.round(context).unwrap().unwrap().phase, "aborted");
+    assert_eq!(
+        reopened.disclosure_class(context).unwrap(),
+        "exposed-clean-sum"
+    );
+    assert_eq!(
+        reopened.accountant_root(context).unwrap(),
+        Some(prefix_root)
+    );
+    let observations = reopened.observations(context).unwrap();
+    assert_eq!(&observations[..accounted.len()], accounted.as_slice());
+    assert!(accounted.iter().all(|row| row.status == "accounted"));
+    assert_eq!(
+        keys(&observations[accounted.len()..]),
+        pairs(&[("public", "abort-public-reason")])
+    );
+    assert_eq!(observations[11].status, "recorded");
+    assert_eq!(
+        code(reopened.finish(&f.context, &r.permit, &r.shares[..2], [4; 32])),
+        "unreserved-or-aborted-observation"
+    );
+    assert_eq!(reopened.observations(context).unwrap(), observations);
+    assert!(reopened.release_for(context).unwrap().is_none());
+    assert!(reopened.outbox().unwrap().is_empty());
+    assert_eq!(reopened.current_head().unwrap(), f.context.parent);
+    reopened.verify_events().unwrap();
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
 fn abort_reason_outside_public_list_is_private_reason() {
     let mut f = Fixture::new();
     let directory = Directory::new();
@@ -1248,4 +1457,93 @@ fn abort_reason_outside_public_list_is_private_reason() {
         after[rows.len()].value,
         "{\"reason\":\"aggregate-range-overflow\"}"
     );
+}
+
+/// S6-G1: a round frozen on parent P cannot reserve disclosure once another round has
+/// released from P (the head moved): `stale-disclosure-parent`, nothing recorded.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn reserve_after_parent_consumed_is_stale_disclosure_parent() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let other_context = {
+        let mut c = f.context.clone();
+        c.session = [78; 32];
+        c
+    };
+    ledger.begin(&other_context).unwrap();
+    let first = reserved(&mut f, &mut ledger);
+    let original = std::mem::replace(&mut f.context, other_context.clone());
+    for i in 0..3 {
+        let (c, packets) = f.contribution(i);
+        let acks = f.deliver(&c, packets);
+        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    }
+    // Frozen while the head is still the shared parent.
+    let (root, _) = ledger.freeze(&f.context).unwrap();
+    f.context = original;
+    let released = ledger
+        .finish(&f.context, &first.permit, &first.shares, [4; 32])
+        .unwrap();
+    assert_eq!(ledger.head().unwrap(), released.child);
+    let events = ledger.events(None).unwrap();
+    assert_eq!(
+        ledger.reserve(&other_context, root, [5; 32]),
+        Err(crate::ContractError("stale-disclosure-parent"))
+    );
+    let other = other_context.id().unwrap();
+    assert_eq!(ledger.round(other).unwrap().unwrap().phase, "frozen");
+    assert!(ledger.observations(other).unwrap().is_empty());
+    assert_eq!(ledger.events(None).unwrap(), events);
+    assert_eq!(ledger.release_count().unwrap(), 1);
+    let _ = first.accepted;
+}
+
+/// S6-G1: a reserved round whose parent is no longer the ledger head when it finishes is
+/// refused with `stale-release-parent`. The disclosure slot prevents this in normal
+/// operation, so the head is moved directly in the file.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn finish_after_head_moved_is_stale_release_parent() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    let mut moved = f.context.parent.clone();
+    moved.sequence += 1;
+    moved.model += 5;
+    let connection = rusqlite::Connection::open(directory.db()).unwrap();
+    assert_eq!(
+        connection
+            .execute(
+                "UPDATE meta SET value=?1 WHERE name='head'",
+                [encoded(&moved).unwrap()],
+            )
+            .unwrap(),
+        1
+    );
+    drop(connection);
+    assert_eq!(
+        ledger.finish(&f.context, &r.permit, &r.shares, [6; 32]),
+        Err(crate::ContractError("stale-release-parent"))
+    );
+    assert_eq!(
+        ledger
+            .round(f.context.id().unwrap())
+            .unwrap()
+            .unwrap()
+            .phase,
+        "observing"
+    );
+    assert_eq!(ledger.release_count().unwrap(), 0);
+    assert!(ledger.outbox().unwrap().is_empty());
+    assert_eq!(ledger.head().unwrap(), moved);
+    let _ = (r.root, r.accepted);
 }

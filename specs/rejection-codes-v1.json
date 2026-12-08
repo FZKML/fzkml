@@ -671,6 +671,31 @@
       "description": "mark_accounted named more replayed rows than the round's observation table holds; no row is marked and no root is stored (OS-06)."
     },
     {
+      "code": "accounting-attestation-encoding",
+      "scope": "release-identity",
+      "description": "A detached accounting attestation is oversized or has invalid JSON, fields, or lowercase hexadecimal encodings."
+    },
+    {
+      "code": "accounting-attestation-version",
+      "scope": "release-identity",
+      "description": "The detached accounting attestation does not use the supported body version."
+    },
+    {
+      "code": "accounting-attestation-receipt",
+      "scope": "release-identity",
+      "description": "The detached attestation does not bind the exact independently verified receipt bytes, release, or context."
+    },
+    {
+      "code": "accounting-attestation-policy",
+      "scope": "release-identity",
+      "description": "The detached attestation uses a different observer policy from the independent replay."
+    },
+    {
+      "code": "accounting-attestation-final-replay",
+      "scope": "release-identity",
+      "description": "The replay targets a different release or context, is missing terminal coverage, or disagrees with the attested row count or accountant root."
+    },
+    {
       "code": "authority-rotation-chain",
       "scope": "ledger",
       "description": "An authority rotation record does not continue the chain from the trusted anchor (sequence, old key or previous record), in the ledger or in a receipt (OS-17)."
@@ -804,6 +829,11 @@
       "code": "receipt-chain-parent",
       "scope": "release",
       "description": "Receipt 2's parent state is not receipt 1's released child, or its v2 context does not name receipt 1's release as parent_release (fzkml-verify receipt --chain, OS-29, OS-27)."
+    },
+    {
+      "code": "receipt-chain-authority",
+      "scope": "release",
+      "description": "The two receipts' authority chains disagree, or the release keys are not where the certified rotations place them: certificate 2's rotations must be a contiguous run of the chain starting after release 1's run, with receipt 1's key before it and receipt 2's after it (equal keys when there is no run) (fzkml-verify receipt --chain, OS-29, #234)."
     },
     {
       "code": "receipt-chain-predecessor",
