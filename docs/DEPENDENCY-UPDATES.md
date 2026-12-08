@@ -36,7 +36,8 @@ uv run --locked python scripts/check_governance.py
 ```
 
 Deferred majors are listed as `ignore` rules in `.github/dependabot.yml`
-(`ark-*` >= 0.6.0, `pyo3` >= 0.24.0) until the maintainer schedules the port
+(`ark-*` >= 0.6.0, `pyo3` >= 0.24.0, `sha2` >= 0.11.0, `rusqlite` >= 0.33.0,
+`rand` >= 0.9.0) until the maintainer schedules the port
 (DEC-3). Removing an ignore rule is the signal that a port is scheduled.
 
 ## Dispositions of the open Dependabot PRs (2026-12-04)
@@ -83,3 +84,15 @@ proposal; the maintainer records the final decision on the PR.
 
 The proposed `sha2` rule is in `.github/dependabot.yml` in the same PR; merging
 it is the maintainer's deferral decision, as for `ark-*` and `pyo3`.
+
+## Dispositions of the Dependabot PRs opened on 2026-12-08
+
+Read the same way from the PR head check runs and job logs, and each bump
+tried locally on a branch from `main`. The maintainer decided all four.
+
+| PR | Bump | Failing checks and cause | Disposition |
+| --- | --- | --- | --- |
+| #313 | rusqlite 0.32.1 → 0.43.0 | validate, proof, conformance, required-cpu: `libsqlite3-sys@0.40.0 requires rustc 1.88.0`, and the workspace pins rustc 1.85.1 (rusqlite 0.41 to 0.43 declare 1.89); governance: inventory differs; dco | Closed: not buildable on the pinned toolchain. `ignore` rule `rusqlite` `>=0.33.0` until the toolchain moves to 1.89 or later. 0.33 to 0.40 declare no minimum Rust version and were not tried |
+| #314 | mypy 1.18.2 → 2.4.1 | every job: `uv.lock` not updated (`uv sync --locked`); dco | Superseded by #317: signed-off bump with `uv.lock`, the two new dependencies (librt 0.17.0, ast-serialize 0.13.1) and their licence texts. No source changes; every mypy target passes |
+| #315 | rand 0.8.5 → 0.10.4 | validate, proof, conformance, required-cpu: E0432/E0425/E0599/E0277, because 0.10 removes `rand::RngCore` and `rand::rngs::OsRng` and its `rand_core` traits do not meet the `rand_core` 0.6 bounds of arkworks 0.5 (9 errors in the `fzkml-core` library, 14 in its tests, 1 in `fzkml-models`); governance: inventory differs; dco | Closed: rand 0.9 keeps those paths but already moves to `rand_core` 0.9, which `ed25519-dalek` 2 and arkworks 0.5 (`rand_core` 0.6) cannot use, so any move past 0.8 is a port of the randomness under them and `hpke`: S01 work with #107 review. `ignore` rule `rand` `>=0.9.0` |
+| #316 | maturin 1.8.3 → 1.16.0 | every job: `uv.lock` not updated; dco | Superseded by #318: both pins (`pyproject.toml` dev group, `bindings/pyproject.toml` build-system) with `uv.lock`; licence texts byte-identical. maturin 1.16 adds a CycloneDX SBOM to the wheel; the extension module is byte-identical |

@@ -749,7 +749,14 @@ class PolicyTests(unittest.TestCase):
         cargo = [u for u in config["updates"] if u["package-ecosystem"] == "cargo"][0]
         ignored = {rule["dependency-name"]: rule["versions"] for rule in cargo["ignore"]}
         self.assertEqual(
-            ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"], "sha2": [">=0.11.0"]}
+            ignored,
+            {
+                "ark-*": [">=0.6.0"],
+                "pyo3": [">=0.24.0"],
+                "sha2": [">=0.11.0"],
+                "rusqlite": [">=0.33.0"],
+                "rand": [">=0.9.0"],
+            },
         )
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:
