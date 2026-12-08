@@ -18,7 +18,7 @@
       "verifying key decodes as an OS-03 verifying-key file (key-file-header, key-file-encoding, key-file-digest)",
       "verifying key ID equals anchors.proof_key (wrong-verifying-key)",
       "verifying-key file header names anchors.relation_id and anchors.key_epoch (key-epoch-mismatch)",
-      "context issuer and authority trusted, authority chain from anchors.authority (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
+      "context issuer and authority trusted, authority chain from anchors.authority; the certificate's rotations are a contiguous run of that chain and, when there are any, the last one hands over to the signing key (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
       "certificate signature and binding to profile, relation, key epoch, context (release-certificate-binding)",
       "every accepted contribution: credential, signature, Groth16 proof (invalid-private-transition-proof)",
       "accepted root equals permit and certificate (accepted-set-incomplete)",
@@ -33,6 +33,7 @@
       "receipt 2's context is valid, so receipt 1's released child is a State v2 in [-32,32] (unsupported-complete-state; v2 never releases another)",
       "receipt 2's certificate predecessor is the id of release certificate 1 (receipt-chain-predecessor)",
       "receipt 2's context names receipt 1's release as parent_release (receipt-chain-parent)",
+      "the two authority chains agree (one is a prefix of the other); certificate 2's rotations are a contiguous run starting after release 1's run, with receipt 1's key before it and receipt 2's after it, or both keys equal when there is no run, so a key retired before release 1 cannot sign release 2 (receipt-chain-authority, authority-rotation-chain)",
       "both receipts pass every single-receipt check above",
       "scope: two rounds under one trusted, non-rollbackable authority (OS-29); order only, not global consistency or liveness"
     ]

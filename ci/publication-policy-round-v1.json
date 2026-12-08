@@ -6,18 +6,18 @@
   "producer_files": {
     "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
     "src/fzkml_ci/validate.py": "sha256:3f8df51792becf9c336e8f8e37a9a99941bf4dcc3ea91e38e9671bc7f333dfba",
-    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:2f6039c36f221ee9962d282195be318f5f9ab66c093cf86e14cda1ca08703f83",
+    "crates/fzkml-core/src/aggregation/durable.rs": "sha256:8d05e6c5462122139ca1a5f5c68ef25007609e4be47d7ece6a002448bed5fabd",
     "specifications/protocol-v1.json": "sha256:fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94",
     "src/fzkml_ci/export.py": "sha256:937ac534a9640c0ba446b2450f74f563b2a86efa3050651d099c5e226b11bf7c",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
-    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:5489e92584e588cf9322c9f4f2bd49a019fb2bab1ab6ab84a06b98b448f933f1",
+    "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:4cf9b89fef6792d7416109081d77bce76ec837cdd7502cd096e0b30171d3bab9",
     "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8",
     "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
   },
   "schemas": {
     "specs/aggregation-v1.json": "sha256:7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
     "specs/aggregation-v2.json": "sha256:bd5192eed652219c622aea4f3d840838d0045086e14caf9ffca3819dc6fd12ce",
-    "specs/run/receipt-v1.json": "sha256:18357d31ed436c3220b40e6bd3957e9e1592653e73f567e16149477db34a29a4"
+    "specs/run/receipt-v1.json": "sha256:68e510874f3c97570c1cb17c690dd6ad05f258d2e564028cd1389c11d34e4ba4"
   },
   "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
   "public_fields": [
