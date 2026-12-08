@@ -390,17 +390,57 @@ class DCOMergeTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def test_unsigned_web_merge_is_rejected(self):
+    web = {"GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"}
+
+    def test_clean_unsigned_web_merge_is_accepted(self):
         # GitHub's "Update branch" button writes this message, with the clicking
-        # user as author, GitHub as committer and no Signed-off-by trailer.
-        self.git(
-            "merge", "-q", "--no-ff", "-m", "Merge branch 'main' into topic", "main",
-            env={"GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"},
-        )
+        # user as author, GitHub as committer and no Signed-off-by trailer. A clean
+        # automatic merge adds no content of its own, so it needs no sign-off.
+        self.git("merge", "-q", "--no-ff", "-m", "Merge branch 'main' into topic", "main", env=self.web)
+        result = self.check(self.main, self.git("rev-parse", "HEAD"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("DCO trailers verified for 1 commit(s)", result.stdout)
+        self.assertIn("1 automatic merge commit(s)", result.stdout)
+
+    def test_unsigned_merge_with_own_content_is_rejected(self):
+        # Same message and identities, but the merge also changes a file.
+        self.git("merge", "-q", "--no-ff", "--no-commit", "main", env=self.web)
+        Path(self.directory, "extra.txt").write_text("not from either parent\n")
+        self.git("add", "extra.txt")
+        self.git("commit", "-q", "-m", "Merge branch 'main' into topic", env=self.web)
         head = self.git("rev-parse", "HEAD")
         result = self.check(self.main, head)
         self.assertEqual(result.returncode, 1)
         self.assertIn(head + ": missing Signed-off-by", result.stderr)
+
+    def test_unsigned_conflict_resolution_is_rejected(self):
+        # Both sides change one file; resolving the conflict is authored content.
+        Path(self.directory, "base.txt").write_text("topic side\n")
+        self.git("commit", "-q", "-am", "Topic edit\n\nSigned-off-by: " + self.author)
+        self.git("checkout", "-q", "main")
+        Path(self.directory, "base.txt").write_text("main side\n")
+        self.git("commit", "-q", "-am", "Main edit\n\nSigned-off-by: " + self.author)
+        main = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "topic")
+        subprocess.run(["git", "merge", "-q", "main"], cwd=self.directory, capture_output=True,
+                       env={**__import__("os").environ, "HOME": self.directory, **self.web})
+        Path(self.directory, "base.txt").write_text("resolved\n")
+        self.git("add", "base.txt")
+        self.git("commit", "-q", "-m", "Merge branch 'main' into topic", env=self.web)
+        head = self.git("rev-parse", "HEAD")
+        result = self.check(main, head)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(head + ": missing Signed-off-by", result.stderr)
+
+    def test_unsigned_commit_brought_in_by_clean_merge_is_rejected(self):
+        # The exemption covers the merge commit only, never the commits it brings in.
+        self.git("checkout", "-q", "-b", "side", self.base)
+        unsigned = self.commit("side.txt", "Unsigned side change")
+        self.git("checkout", "-q", "topic")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge branch 'side' into topic", "side", env=self.web)
+        result = self.check(self.main, self.git("rev-parse", "HEAD"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(unsigned + ": missing Signed-off-by", result.stderr)
 
     def test_signed_local_merge_is_accepted(self):
         self.git("merge", "-q", "--no-ff", "--signoff", "-m", "Merge branch 'main' into topic", "main")
