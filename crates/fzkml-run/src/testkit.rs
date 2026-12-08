@@ -265,7 +265,7 @@ impl Kit {
         let (c, acks) = self.contribution(index);
         crate::api::submit(
             ledger,
-            &self.parameters.clone(),
+            &self.verifying(),
             &self.manifest,
             &c,
             &acks,

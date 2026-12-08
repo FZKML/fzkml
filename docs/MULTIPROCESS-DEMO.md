@@ -73,7 +73,14 @@ is not restarted.
 `demo-report.json` records the run id, every process id, the refused client's
 status snapshot, the authority's fault exit code, verifier outputs, per-process
 peak resident memory (`VmHWM`), bytes written and read on sockets, receipt size,
-phase intervals, wall time and the limitations above.
+phase intervals, wall time and the limitations above. It is the coordinator view:
+its weighted sums and denominators come from the coordinator's result and the
+receipt. The operator status it embeds (`final_status`) carries the release id
+and model only; the files in `published/` carry the model, release id and roots
+(version, `release_id`, `model_id`, `model`, and `context`, `accepted_root`,
+`parent_state`, `child_state`; DEC-9, `specs/run/run-api-v1.json`, `publication`).
+Neither carries the weighted sum or the denominator. The CI gate uploads a
+projection without the weighted sums (`src/fzkml_ci/multiprocess.py`).
 
 ## One observed run
 
@@ -177,6 +184,35 @@ other `fzkml-verify` subcommands belong to OS-02.
 once and checks each row above, the verifier on all five mutations, untrusted
 anchors, a receipt missing each certificate field (`receipt-encoding`) and
 variant B. `--test roles` covers the per-role socket behaviour (OS-11).
+
+## Per-run client input canaries (test only)
+
+With a `fault-injection` build, `fzkml-run client --canary-input` proves an input
+derived from the run id and the round's parent model (`crates/fzkml-run/src/canary.rs`)
+instead of the fixture, so the client input itself is a leak canary. `fzkml-run demo
+--canary-inputs` starts every client that way (both rounds and the independent ledger
+with `--rounds 2`), checks each release against the plain computation over those inputs
+in place of `REFERENCE`, and writes them to `client-input-canaries.json` in the output
+directory (per round: run id, parent model, weights, expected weighted sum, denominator
+and model, and per client `x`, `y`, the text forms to search for and the 16-byte i64 LE
+binary form). That file is their only legitimate copy, so a scanner skips it;
+`demo-report.json` names the file and holds no input value. Builds without the feature
+refuse both flags as usage errors (exit 2); the default demo, `FIXTURE` and `REFERENCE`
+are unchanged.
+
+Inputs are bounded to [−32, 32] by the circuit, so the derivation picks two-digit
+values, six distinct per round, a negative value in every pair, a releasable model and a
+weighted sum different from the fixture's (a client that ignored the switch fails the
+oracle). The text forms are `"x":X,"y":Y`, `x:X,y:Y`, `x=X,y=Y`, `[X,Y]`, `(X,Y)`, the
+binary form in hex (both cases), base64 and decimal bytes, and the packed data message
+(x + 32) + 65 (y + 32) as a 32-byte LE scalar in hex and decimal bytes; they are compared
+as is and with ASCII whitespace removed. `--test roles
+canary_client_inputs_release_computed_model_and_never_leak` runs a round with canary
+inputs, checks the release, and finds no form in any file under the run root (setup,
+ledger, recipient stores, logs, metrics, coordinator result, publications, exported
+receipt), in any role's stdout, or in the operator and per-client status views and the
+`status`, `status --human`, `status --all` and `events` outputs. A canary not found is
+evidence about these encodings and these files only.
 
 ## Profiles, keys, and rejection codes
 

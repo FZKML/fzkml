@@ -216,10 +216,15 @@ fn actual_proof_bound_three_client_aggregate_and_adversaries() {
         ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
     }
     let (root, accepted) = ledger.freeze(&f.context).unwrap();
-    assert!(ledger.observation(&f.context).unwrap().is_none());
+    assert!(
+        ledger
+            .observations(f.context.id().unwrap())
+            .unwrap()
+            .is_empty()
+    );
     let permit = ledger.reserve(&f.context, root, [1; 32]).unwrap();
     assert_eq!(
-        ledger.observation(&f.context).unwrap().unwrap().kind,
+        ledger.disclosure_class(f.context.id().unwrap()).unwrap(),
         "possibly-exposed-clean-sum"
     );
     let shares: Vec<_> = f
@@ -281,7 +286,11 @@ fn actual_proof_bound_three_client_aggregate_and_adversaries() {
         result
     );
     assert_eq!(ledger.release_count().unwrap(), 1);
-    assert!(ledger.abort(&f.context, [3; 32]).is_err());
+    assert!(
+        ledger
+            .abort(&f.context, [3; 32], "operator-cancel")
+            .is_err()
+    );
     drop(ledger);
     let recovered = f.ledger(&directory.db());
     assert_eq!(recovered.recovered(&f.context).unwrap(), Some(result));
@@ -294,7 +303,7 @@ fn actual_proof_bound_three_client_aggregate_and_adversaries() {
     replay.parent.sequence = 1;
     assert!(recovered.admit(&replay, &f.parameters, &c0, &acks).is_err());
     assert_eq!(
-        recovered.observation(&f.context).unwrap().unwrap().kind,
+        recovered.disclosure_class(f.context.id().unwrap()).unwrap(),
         "exposed-clean-sum"
     );
     eprintln!(
@@ -349,8 +358,15 @@ fn concurrent_admission_and_abort_accounting() {
         4
     );
     assert_eq!(ledger.accepted_count(&f.context).unwrap(), 1);
-    ledger.abort(&f.context, [4; 32]).unwrap();
-    assert!(ledger.observation(&f.context).unwrap().is_none());
+    ledger
+        .abort(&f.context, [4; 32], "operator-cancel")
+        .unwrap();
+    assert!(
+        ledger
+            .observations(f.context.id().unwrap())
+            .unwrap()
+            .is_empty()
+    );
     // Same session/round cannot be reinterpreted with changed weight/roster metadata.
     let mut different = f.context.clone();
     different.weights = [1, 1, 1];
@@ -379,15 +395,17 @@ fn concurrent_admission_and_abort_accounting() {
             .0,
         36
     );
-    ledger.abort(&f.context, [5; 32]).unwrap();
+    ledger
+        .abort(&f.context, [5; 32], "operator-cancel")
+        .unwrap();
     drop(ledger);
     let mut ledger = f.ledger(&directory.db());
     assert_eq!(
-        ledger.observation(&f.context).unwrap().unwrap().release_id,
+        ledger.observations(f.context.id().unwrap()).unwrap()[0].release_id,
         permit.release_id
     );
     assert_eq!(
-        ledger.observation(&f.context).unwrap().unwrap().kind,
+        ledger.disclosure_class(f.context.id().unwrap()).unwrap(),
         "exposed-clean-sum"
     );
     assert!(ledger.reserve(&f.context, root, [6; 32]).is_err());
@@ -505,7 +523,7 @@ fn actual_process_crash_reservation_and_lost_delivery_recovery() {
     assert_eq!(status.code(), Some(77));
     let mut ledger = f.ledger(&directory.db());
     assert_eq!(
-        ledger.observation(&f.context).unwrap().unwrap().kind,
+        ledger.disclosure_class(f.context.id().unwrap()).unwrap(),
         "possibly-exposed-clean-sum"
     );
     let permit = ledger.reserve(&f.context, root, [21; 32]).unwrap();
@@ -601,18 +619,17 @@ fn conflicting_disclosures_and_lost_recipient_storage() {
     let missing = Recipient::new(1, f.recipient_keys[0].clone()).unwrap();
     assert!(missing.aggregate(&f.context, &permit, &accepted).is_err());
     let old = f.context.clone();
-    ledger.abort(&old, [30; 32]).unwrap();
+    ledger.abort(&old, [30; 32], "operator-cancel").unwrap();
+    let events = ledger.events(None).unwrap();
     f.context.session = [99; 32];
-    ledger.begin(&f.context).unwrap();
-    for i in 0..3 {
-        let (c, packets) = f.contribution(i);
-        let acks = f.deliver(&c, packets);
-        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
-    }
-    let (root, _) = ledger.freeze(&f.context).unwrap();
-    assert!(ledger.reserve(&f.context, root, [31; 32]).is_err());
     assert_eq!(
-        ledger.observation(&old).unwrap().unwrap().kind,
+        ledger.begin(&f.context),
+        Err(ContractError("parent-already-authorized-other-disclosure"))
+    );
+    assert!(ledger.round(f.context.id().unwrap()).unwrap().is_none());
+    assert_eq!(ledger.events(None).unwrap(), events);
+    assert_eq!(
+        ledger.disclosure_class(old.id().unwrap()).unwrap(),
         "possibly-exposed-clean-sum"
     );
     assert_eq!(ledger.release_count().unwrap(), 0);
