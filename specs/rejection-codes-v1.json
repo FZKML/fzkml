@@ -791,6 +791,11 @@
       "description": "Receipt 2's parent state is not receipt 1's released child, or its v2 context does not name receipt 1's release as parent_release (fzkml-verify receipt --chain, OS-29, OS-27)."
     },
     {
+      "code": "receipt-chain-authority",
+      "scope": "release",
+      "description": "The two receipts' authority chains disagree, or the release keys are not where the certified rotations place them: certificate 2's rotations must be a contiguous run of the chain starting after release 1's run, with receipt 1's key before it and receipt 2's after it (equal keys when there is no run) (fzkml-verify receipt --chain, OS-29, #234)."
+    },
+    {
       "code": "receipt-chain-predecessor",
       "scope": "release",
       "description": "Receipt 2's release certificate does not name release certificate 1 as its predecessor (fzkml-verify receipt --chain, OS-29)."
