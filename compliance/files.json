@@ -2978,8 +2978,8 @@
     "compliance/third-party/attrs-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/fc/0f/aafca9af9315aee06a89ffde799a10a582fe8de76c563ee80bbcdc08b3fb/attrs-24.2.0.tar.gz",
-      "version": "24.2.0",
+      "source": "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz",
+      "version": "26.1.0",
       "sha256": "882115c95dfc2af1eeb6714f8ec6d5cbcabf667caff8729f42420da63f714e9f",
       "attribution": "The MIT License (MIT)",
       "modifications": "none; verbatim upstream text",
@@ -3212,8 +3212,8 @@
     "compliance/third-party/jsonschema-specifications-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/10/db/58f950c996c793472e336ff3655b13fbcf1e3b359dcf52dcf3ed3b52c352/jsonschema_specifications-2024.10.1.tar.gz",
-      "version": "2024.10.1",
+      "source": "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz",
+      "version": "2025.9.1",
       "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
       "attribution": "Copyright (c) 2022 Julian Berman",
       "modifications": "none; verbatim upstream text",
@@ -3498,6 +3498,33 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-run/src/accounting.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-run/src/canary.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-run/src/client_retry.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/ADR-001-RUST-PYTHON.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -3556,6 +3583,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/INCIDENT-ROUTING-PILOT-A1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -3885,6 +3921,60 @@
       ],
       "notice_files": []
     },
+    "experiments/s07/process-load/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s07/process-load/cache-comparison.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s07/process-load/measurement.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s07/verifier-queue/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s07/verifier-queue/measurement.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s07/verifier-queue/queue.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/m0/capabilities.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4183,6 +4273,15 @@
       "notice_files": []
     },
     "scripts/release-evidence": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "scripts/replay_native_round.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
@@ -5444,81 +5543,81 @@
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde-1.0.228/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde/serde-1.0.228.crate",
-      "version": "1.0.228",
+      "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
+      "version": "1.0.229",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde-1.0.228/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde-1.0.228/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde/serde-1.0.228.crate",
-      "version": "1.0.228",
+      "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
+      "version": "1.0.229",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde-1.0.228/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-MIT"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.228/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.228.crate",
-      "version": "1.0.228",
+      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
+      "version": "1.0.229",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde_core upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.228/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.228/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.228.crate",
-      "version": "1.0.228",
+      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
+      "version": "1.0.229",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde_core upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.228/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-MIT"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.228/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.228.crate",
-      "version": "1.0.228",
+      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
+      "version": "1.0.229",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde_derive upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.228/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.228/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.228.crate",
-      "version": "1.0.228",
+      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
+      "version": "1.0.229",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde_derive upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.228/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-MIT"
       ],
       "notice_files": []
     },
@@ -5957,6 +6056,15 @@
       ],
       "notice_files": []
     },
+    "src/fzkml_models/matched_outcomes.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "src/fzkml_models/ridge.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -6231,6 +6339,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original model certificate conformance, clean-reproduction tooling or engineering evidence documentation developed with Codex assistance. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/NATIVE-REPLAY-PILOT-A1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
       "license_files": [
         "LICENSE"
       ],
@@ -7766,6 +7883,33 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-run/tests/s07_process_load.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-run/tests/s07_verifier_queue.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/ACCOUNTANT-RECEIPT-ATTESTATION.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-run/tests/demo.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7797,6 +7941,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/S06-MATCHED-OUTCOMES.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -8405,6 +8558,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_s06_matched_outcomes.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/ROUND-COST.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8856,6 +9018,24 @@
       "notice_files": []
     },
     "experiments/s03_industrial_evidence/predictions.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s06_edge_process/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s06_edge_process/run.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",

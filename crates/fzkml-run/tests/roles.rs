@@ -1,8 +1,12 @@
 //! Role processes over authenticated local sockets (OS-11 (#199)). Every test starts
 //! real `fzkml-run` processes; in-process peers speak the same framed protocol.
 use ed25519_dalek::SigningKey;
-use fzkml_core::aggregation::{Client, Credential, Ledger, SealedPacket, Witness, hex};
+use fzkml_core::aggregation::{
+    AggregateShare, Client, Contribution, Credential, Ledger, LedgerRead, LedgerView, Permit,
+    Recipient, Released, SealedPacket, Witness, hex,
+};
 use fzkml_run::api::Hello;
+use fzkml_run::canary::{self, RoundCanary};
 use fzkml_run::demo::Cluster;
 use fzkml_run::keys::{Enrollment, RoleKeyFile, now};
 use fzkml_run::roles::FIXTURE;
@@ -105,6 +109,190 @@ impl Peer {
     }
 }
 
+#[cfg(feature = "fault-injection")]
+#[test]
+fn client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache() {
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+
+    let (_root, mut c) = cluster("client-retry");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let cache = c.sockets.join("client-retry");
+    let client = cache.join("client-1");
+    let material = client.join("material.json");
+    let first_ack = client.join("ack-1.json");
+
+    c.spawn("client-1#c0", &["--index", "1"], &[("FZKML_FAULT", "C0")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c0", LIMIT).unwrap().0, Some(86));
+    let prepared = fs::read(&material).unwrap();
+    assert_eq!(
+        fs::metadata(&cache).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(&client).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(&material).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert!(!first_ack.exists());
+    for recipient in 1..=3 {
+        assert!(!log(&c, &format!("recipient-{recipient}")).contains(r#""event":"packet""#));
+    }
+
+    c.spawn("client-1#c1", &["--index", "1"], &[("FZKML_FAULT", "C1")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c1", LIMIT).unwrap().0, Some(86));
+    let acknowledged = fs::read(&first_ack).unwrap();
+    assert_eq!(
+        fs::metadata(&first_ack).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "prepared material changed"
+    );
+    assert!(!client.join("ack-2.json").exists());
+    assert!(!client.join("ack-3.json").exists());
+    let round = c.setup.manifest().unwrap().context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert!(view.accepted_contributions(round).unwrap().is_empty());
+    drop(view);
+
+    // The first acknowledgment alone is sufficient: retry never contacts recipient 1.
+    c.kill("recipient-1");
+    c.client("client-1#resume", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#resume", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    assert!(!output.contains("material") && !output.contains("frames"));
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "recovery regenerated material"
+    );
+    assert!(
+        fs::read(&first_ack).unwrap() == acknowledged,
+        "recovery replaced the acknowledgment"
+    );
+    assert!(client.join("ack-2.json").exists() && client.join("ack-3.json").exists());
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let accepted = view.accepted_contributions(round).unwrap();
+    assert_eq!(accepted.len(), 1);
+    let stored: serde_json::Value = serde_json::from_slice(&prepared).unwrap();
+    assert!(serde_json::to_value(&accepted[0]).unwrap() == stored["value"]["contribution"]);
+    drop(view);
+    for index in 1..=3 {
+        let role = format!("recipient-{index}");
+        if index > 1 {
+            c.kill(&role);
+        }
+        let store = rusqlite::Connection::open_with_flags(
+            c.sockets.join(format!("{role}.sqlite")),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let delivered: Vec<u8> = store
+            .query_row("SELECT frame FROM packets", [], |row| row.get(0))
+            .unwrap();
+        assert!(
+            serde_json::to_value(delivered).unwrap() == stored["value"]["frames"][index - 1],
+            "recipient persisted different bytes"
+        );
+    }
+
+    // A different client cannot use the cached valid bytes. Both tampering and a
+    // world-readable cache fail closed before the client can open a socket.
+    let foreign = cache.join("client-2");
+    fs::create_dir(&foreign).unwrap();
+    fs::set_permissions(&foreign, fs::Permissions::from_mode(0o700)).unwrap();
+    let foreign_material = foreign.join("material.json");
+    fs::copy(&material, &foreign_material).unwrap();
+    let mut altered = stored;
+    altered["value"]["frames"][0][2] =
+        serde_json::json!(altered["value"]["frames"][0][2].as_u64().unwrap() ^ 1);
+    fs::write(&material, serde_json::to_vec(&altered).unwrap()).unwrap();
+    for (name, index, expected) in [
+        ("client-1#corrupt", 1, "private-file-read"),
+        ("client-2#foreign", 2, "private-file-read"),
+    ] {
+        c.client(name, index, &[]).unwrap();
+        let (exit, output) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(exit, Some(3), "{output}");
+        assert_eq!(client_code(&output).as_deref(), Some(expected));
+    }
+    fs::write(&material, prepared).unwrap();
+    fs::set_permissions(&material, fs::Permissions::from_mode(0o644)).unwrap();
+    c.client("client-1#mode", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#mode", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("private-file-permissions")
+    );
+    assert_eq!(
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .accepted_contributions(round)
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn concurrent_retry_commits_one_exact_body_and_truncation_fails_closed() {
+    use std::fs;
+
+    let (_root, mut c) = cluster("retry-race");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    c.client("client-1#first", 1, &[]).unwrap();
+    c.client("client-1#second", 1, &[]).unwrap();
+    for name in ["client-1#first", "client-1#second"] {
+        let (code, output) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(code, Some(0), "{output}");
+    }
+    let path = c.sockets.join("client-retry/client-1/material.json");
+    let original = fs::read(&path).unwrap();
+    let cached: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    let round = c.setup.manifest().unwrap().context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let accepted = view.accepted_contributions(round).unwrap();
+    assert_eq!(accepted.len(), 1);
+    assert!(serde_json::to_value(&accepted[0]).unwrap() == cached["value"]["contribution"]);
+    assert_eq!(
+        view.events(Some(round))
+            .unwrap()
+            .iter()
+            .filter(|event| event.kind == "submission-accepted")
+            .count(),
+        1,
+    );
+    for index in 1..=3 {
+        c.kill(&format!("recipient-{index}"));
+        let store = rusqlite::Connection::open_with_flags(
+            c.sockets.join(format!("recipient-{index}.sqlite")),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let (count, frame): (usize, Vec<u8>) = store
+            .query_row("SELECT count(*), frame FROM packets", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(count, 1);
+        assert!(serde_json::to_value(frame).unwrap() == cached["value"]["frames"][index - 1]);
+    }
+    fs::write(&path, &original[..original.len() / 2]).unwrap();
+    c.client("client-1#truncated", 1, &[]).unwrap();
+    let (code, output) = c.wait("client-1#truncated", LIMIT).unwrap();
+    assert_eq!(code, Some(3), "{output}");
+    assert_eq!(client_code(&output).as_deref(), Some("private-file-read"));
+    assert!(fs::read(&path).unwrap() == original[..original.len() / 2]);
+    assert_eq!(view.accepted_contributions(round).unwrap().len(), 1);
+}
+
 #[test]
 fn eight_role_processes_distinct_pids_complete_handshake() {
     let (_root, mut c) = cluster("eight");
@@ -128,6 +316,20 @@ fn eight_role_processes_distinct_pids_complete_handshake() {
     let status = c.operator("status").unwrap();
     assert_eq!(status["phase"], "released");
     assert_eq!(status["release"]["model"], 9);
+    // DEC-9 (#234): neither the operator status over the socket nor the published file
+    // carries the weighted sum (36) or the denominator.
+    let mut surfaces = vec![serde_json::to_string(&status).unwrap()];
+    for entry in std::fs::read_dir(&c.publish).unwrap() {
+        surfaces.push(std::fs::read_to_string(entry.unwrap().path()).unwrap());
+    }
+    assert_eq!(surfaces.len(), 2);
+    for text in surfaces {
+        assert!(
+            !text.contains("weighted_sum") && !text.contains("denominator"),
+            "{text}"
+        );
+        assert!(!text.contains(":36,") && !text.contains(":36}"), "{text}");
+    }
 }
 
 #[test]
@@ -383,16 +585,21 @@ fn canary_smoke_absent_from_role_logs() {
     let mut canaries = Vec::new();
     let mut encryption = 0;
     for entry in std::fs::read_dir(c.setup.0.join("keys")).unwrap().flatten() {
-        let text = std::fs::read_to_string(entry.path()).unwrap();
-        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
-        canaries.push(value["secret_key"].as_str().unwrap().to_string());
-        if value["header"]["kind"] == "recipient-encryption" {
-            let _ = RoleKeyFile::load_encryption(&entry.path()).unwrap();
+        let path = entry.path();
+        if entry
+            .file_name()
+            .to_string_lossy()
+            .ends_with("-encryption.key")
+        {
+            let (key, _) = RoleKeyFile::load_encryption(&path).unwrap();
+            canaries.push(hex(&key.to_bytes()));
             encryption += 1;
         } else {
-            let _ = RoleKeyFile::load(&entry.path()).unwrap();
+            let (key, _) = RoleKeyFile::load(&path).unwrap();
+            canaries.push(hex(&key.to_bytes()));
         }
     }
+    assert_eq!(canaries.len(), 13);
     assert_eq!(encryption, 3);
     let mut checked = 0;
     for dir in ["logs", "metrics"] {
@@ -455,6 +662,626 @@ fn recipient_restart_reports_committed_payload_unavailable() {
     // Reserved, not released: the operator sees the disclosure class.
     let status = c.operator("status").unwrap();
     assert_ne!(status["phase"], "released");
+}
+
+// ------------------------------------------------- S03 recovery exercises (processes)
+
+fn store(cluster: &Cluster, index: u8) -> PathBuf {
+    cluster.sockets.join(format!("recipient-{index}.sqlite"))
+}
+
+/// Rows in a stopped durable recipient store, opened read-only.
+fn stored_packets(path: &Path) -> i64 {
+    let db =
+        rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    db.query_row("SELECT count(*) FROM packets", [], |r| r.get(0))
+        .unwrap()
+}
+
+/// Start a second process of `role` (the first was killed or exited) and wait for it.
+fn respawn(cluster: &mut Cluster, role: &str, args: &[&str]) {
+    let _ = std::fs::remove_file(socket_path(&cluster.sockets, role));
+    cluster
+        .spawn(&format!("{role}#restarted"), args, &[])
+        .unwrap();
+    cluster.wait_socket(role).unwrap();
+}
+
+/// The ack an uninterrupted in-memory recipient returns for this peer's packet.
+fn expected_ack(cluster: &Cluster, peer: &Peer, index: u8) -> serde_json::Value {
+    let manifest = cluster.setup.manifest().unwrap();
+    let context = &manifest.context;
+    let packet = peer.frames[usize::from(index) - 1]
+        .open(
+            &cluster.setup.encryption_key(index).unwrap(),
+            context,
+            &peer.contribution,
+            index,
+        )
+        .unwrap();
+    let key = cluster.setup.key(&format!("recipient-{index}")).unwrap();
+    let mut recipient = Recipient::new(index, key).unwrap();
+    let ack = recipient
+        .receive(
+            context,
+            &cluster.setup.parameters().unwrap(),
+            &peer.contribution,
+            packet,
+        )
+        .unwrap();
+    serde_json::to_value(ack).unwrap()
+}
+
+/// JSON log lines of `role` whose event is `event`.
+fn log_events(cluster: &Cluster, role: &str, event: &str) -> Vec<serde_json::Value> {
+    log(cluster, role)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|line| line["event"] == event)
+        .collect()
+}
+
+fn context_id(cluster: &Cluster) -> [u8; 32] {
+    cluster.setup.manifest().unwrap().context.id().unwrap()
+}
+
+fn event_kinds(ledger: &Path) -> Vec<String> {
+    LedgerView::open(ledger)
+        .unwrap()
+        .events(None)
+        .unwrap()
+        .into_iter()
+        .map(|e| e.kind)
+        .collect()
+}
+
+#[test]
+fn durable_recipient_restart_after_ack_resends_same_ack() {
+    let (_root, mut c) = cluster("durable-ack");
+    c.spawn("recipient-1", &["--index", "1", "--durable"], &[])
+        .unwrap();
+    c.wait_socket("recipient-1").unwrap();
+    let peer = Peer::new(&c, 1);
+    let first = peer
+        .open(&c, "recipient-1")
+        .unwrap()
+        .call(&peer.packet(0))
+        .unwrap();
+    assert_eq!(first, expected_ack(&c, &peer, 1));
+    assert_eq!(first["recipient"], 1);
+    c.kill("recipient-1");
+    assert_eq!(stored_packets(&store(&c, 1)), 1);
+    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
+    // First a different body for the same serial: only a process that reloaded the
+    // stored packet can refuse it (an empty store would accept and ack it).
+    let other = Peer::new(&c, 1);
+    assert_ne!(
+        other.contribution.body().unwrap(),
+        peer.contribution.body().unwrap()
+    );
+    assert_eq!(
+        other
+            .open(&c, "recipient-1")
+            .unwrap()
+            .call(&other.packet(0))
+            .unwrap_err()
+            .0,
+        "recipient-equivocation"
+    );
+    // Then the original packet: served from the store with the identical ack, no new row.
+    let again = peer
+        .open(&c, "recipient-1")
+        .unwrap()
+        .call(&peer.packet(0))
+        .unwrap();
+    assert_eq!(again, first);
+    c.kill("recipient-1#restarted");
+    assert_eq!(stored_packets(&store(&c, 1)), 1);
+}
+
+/// Fault point S1: the recipient process exits (86) after the durable store commit and
+/// before the ack is written. The restarted recipient acks the packet as an
+/// uninterrupted recipient would, and the store holds it once.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn durable_recipient_crash_after_store_before_ack_s1() {
+    let (_root, mut c) = cluster("durable-s1");
+    c.spawn(
+        "recipient-1",
+        &["--index", "1", "--durable"],
+        &[("FZKML_FAULT", "S1")],
+    )
+    .unwrap();
+    c.wait_socket("recipient-1").unwrap();
+    let peer = Peer::new(&c, 1);
+    let mut connection = peer.open(&c, "recipient-1").unwrap();
+    let lost = connection.call(&peer.packet(0));
+    assert!(lost.is_err(), "{lost:?}");
+    let (code, _) = c.wait("recipient-1", LIMIT).unwrap();
+    assert_eq!(code, Some(86));
+    assert_eq!(stored_packets(&store(&c, 1)), 1);
+    assert!(log_events(&c, "recipient-1", "packet").is_empty());
+    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
+    let ack = peer
+        .open(&c, "recipient-1")
+        .unwrap()
+        .call(&peer.packet(0))
+        .unwrap();
+    assert_eq!(ack, expected_ack(&c, &peer, 1));
+    c.kill("recipient-1#restarted");
+    assert_eq!(stored_packets(&store(&c, 1)), 1);
+}
+
+/// Durable recipients, three accepted clients, recipients 2 and 3 killed: the
+/// coordinator reserves the disclosure, collects one share and stops with
+/// `threshold-unavailable`. Returns the reserved release id.
+fn reserved_without_threshold(c: &mut Cluster) -> [u8; 32] {
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    c.kill("recipient-2");
+    c.kill("recipient-3");
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("threshold-unavailable"));
+    assert_eq!(log_events(c, "recipient-1", "aggregate").len(), 1);
+    let round = LedgerView::open(&c.ledger)
+        .unwrap()
+        .round(context_id(c))
+        .unwrap()
+        .unwrap();
+    assert_eq!(round.phase, "observing");
+    let release_id = round.permit.unwrap().release_id;
+    let reserved = log_events(c, "authority", "disclosure-reserved");
+    assert_eq!(reserved.len(), 1);
+    assert_eq!(reserved[0]["release_id"], hex(&release_id));
+    release_id
+}
+
+#[test]
+fn consumed_parent_refuses_start_and_unregistered_authority_never_listens() {
+    let (root, mut c) = cluster("unregistered-authority");
+    let reserved = reserved_without_threshold(&mut c);
+    let result = c.operator("cancel").unwrap();
+    assert_eq!(result["phase"], "aborted");
+    c.kill_all();
+
+    let context = c.setup.manifest().unwrap().context;
+    let replacement = fzkml_run::roles::next_round_setup(
+        &c.setup,
+        &root.0.join("second"),
+        &context.parent,
+        context.parent_release,
+    )
+    .unwrap();
+    let ledger = c.ledger.as_os_str();
+    let setup = replacement.0.as_os_str();
+    let (code, out) = cli(&[
+        "start".as_ref(),
+        "--setup".as_ref(),
+        setup,
+        "--ledger".as_ref(),
+        ledger,
+    ]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(
+        client_code(&out).as_deref(),
+        Some("parent-already-authorized-other-disclosure")
+    );
+
+    let before = LedgerView::open(&c.ledger).unwrap();
+    let epoch = before.writer_epoch().unwrap();
+    let rows = before.observations(context.id().unwrap()).unwrap();
+    assert!(rows.iter().all(|row| row.release_id == reserved));
+    drop(before);
+    let sockets = root.0.join("other-sockets");
+    std::fs::create_dir(&sockets).unwrap();
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&sockets, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let (code, out) = cli(&[
+        "authority".as_ref(),
+        "--setup".as_ref(),
+        setup,
+        "--ledger".as_ref(),
+        ledger,
+        "--sockets".as_ref(),
+        sockets.as_os_str(),
+        "--publish".as_ref(),
+        c.publish.as_os_str(),
+    ]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("unknown-run"));
+    assert!(!socket_path(&sockets, "authority").exists());
+    let after = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(after.writer_epoch().unwrap(), epoch);
+    assert_eq!(after.observations(context.id().unwrap()).unwrap(), rows);
+}
+
+/// Kill the authority (SIGKILL) and start a second authority process on its ledger.
+fn restart_authority(c: &mut Cluster) {
+    c.kill("authority");
+    respawn(c, "authority", &[]);
+}
+
+/// S2: an authority killed after the disclosure reservation keeps the exposure class
+/// across the restart, and the round later releases with the reserved release id.
+#[test]
+fn authority_killed_after_reservation_keeps_exposure_and_same_release_id() {
+    let (_root, mut c) = cluster("reserved-restart");
+    let reserved = reserved_without_threshold(&mut c);
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "observing");
+    assert_eq!(status["disclosure_class"], "possibly-exposed-clean-sum");
+    restart_authority(&mut c);
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "observing");
+    assert_eq!(status["disclosure_class"], "possibly-exposed-clean-sum");
+    assert!(status["release"].is_null(), "{status}");
+    // Recipient 2 comes back on its durable store; an in-process coordinator (the
+    // coordinator process exited) re-reserves and finishes against the new authority.
+    respawn(&mut c, "recipient-2", &["--index", "2", "--durable"]);
+    let manifest = c.setup.manifest().unwrap();
+    let key = c.setup.key("coordinator").unwrap();
+    let hello = Hello::new(&manifest, "coordinator", "hello", &key).unwrap();
+    let mut authority = Connection::open(&c.sockets, "authority", &hello, None).unwrap();
+    let (root, accepted): ([u8; 32], Vec<Contribution>) =
+        serde_json::from_value(authority.call(&Message::Freeze).unwrap()).unwrap();
+    assert_eq!(accepted.len(), 3);
+    let attempt = [7; 32];
+    let permit: Permit =
+        serde_json::from_value(authority.call(&Message::Reserve { root, attempt }).unwrap())
+            .unwrap();
+    assert_eq!(permit.release_id, reserved);
+    let mut shares: Vec<AggregateShare> = Vec::new();
+    for role in ["recipient-1", "recipient-2"] {
+        let mut recipient = Connection::open(&c.sockets, role, &hello, None).unwrap();
+        let share = recipient
+            .call(&Message::Aggregate {
+                permit: permit.clone(),
+                accepted: accepted.clone(),
+            })
+            .unwrap();
+        shares.push(serde_json::from_value(share).unwrap());
+    }
+    let released: Released = serde_json::from_value(
+        authority
+            .call(&Message::Finish {
+                permit,
+                shares,
+                attempt,
+            })
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(released.release_id, reserved);
+    assert_eq!((released.weighted_sum, released.model), (36, 9));
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "released");
+    assert_eq!(status["release"]["release_id"], hex(&reserved));
+    assert_eq!(status["disclosure_class"], "exposed-clean-sum");
+    let kinds = event_kinds(&c.ledger);
+    let count = |kind: &str| kinds.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 1, "{kinds:?}");
+    assert_eq!(count("round-released"), 1, "{kinds:?}");
+}
+
+/// S2: an operator cancel after the reservation aborts the round but keeps the
+/// disclosure class, also across an authority restart.
+#[test]
+fn cancel_after_reservation_keeps_disclosure_class_across_authority_restart() {
+    let (_root, mut c) = cluster("reserved-cancel");
+    reserved_without_threshold(&mut c);
+    let cancelled = c.operator("cancel").unwrap();
+    assert_eq!(cancelled["phase"], "aborted");
+    assert_eq!(cancelled["disclosure_class"], "possibly-exposed-clean-sum");
+    assert!(cancelled["release"].is_null(), "{cancelled}");
+    restart_authority(&mut c);
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "aborted");
+    assert_eq!(status["disclosure_class"], "possibly-exposed-clean-sum");
+    assert!(status["release"].is_null(), "{status}");
+    let kinds = event_kinds(&c.ledger);
+    assert_eq!(
+        kinds.iter().filter(|k| *k == "round-aborted").count(),
+        1,
+        "{kinds:?}"
+    );
+    assert!(!kinds.iter().any(|k| k == "round-released"), "{kinds:?}");
+}
+
+/// S4: a second authority process opening the same ledger fences the first; every
+/// write through the first is refused with `stale-writer-fenced` and changes nothing.
+#[test]
+fn second_authority_process_fences_first() {
+    let (root, mut c) = cluster("fence");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let before_epoch = LedgerView::open(&c.ledger).unwrap().writer_epoch().unwrap();
+    // The second authority serves its own sockets directory on the same ledger.
+    let first = c.sockets.clone();
+    let second = root.0.join("run-second");
+    std::fs::create_dir_all(&second).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&second, std::fs::Permissions::from_mode(0o700)).unwrap();
+    c.sockets = second.clone();
+    c.spawn("authority#second", &[], &[]).unwrap();
+    let bound = c.wait_socket("authority");
+    c.sockets = first;
+    bound.unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert!(view.writer_epoch().unwrap() > before_epoch);
+    let head = view.event_head().unwrap();
+    let events = view.events(None).unwrap().len();
+    drop(view);
+    assert_eq!(c.operator("cancel").unwrap_err().0, "stale-writer-fenced");
+    // A client admitted through the first authority is refused the same way.
+    c.client("client-1", 1, &[]).unwrap();
+    let (code, out) = c.wait("client-1", LIMIT).unwrap();
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("stale-writer-fenced"));
+    assert!(
+        log_events(&c, "authority", "operator")
+            .iter()
+            .any(|l| l["code"] == "stale-writer-fenced"),
+        "{}",
+        log(&c, "authority")
+    );
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(view.event_head().unwrap(), head);
+    assert_eq!(view.events(None).unwrap().len(), events);
+    let round = view.round(context_id(&c)).unwrap().unwrap();
+    assert_eq!(round.phase, "open");
+    assert!(view.submissions(context_id(&c)).unwrap().is_empty());
+    // The second authority is the live writer.
+    let status = fzkml_run::roles::operator_request(&second, &c.setup, "status").unwrap();
+    assert_eq!(status["phase"], "open");
+    assert_eq!(status["submissions"][0]["state"], "pending");
+}
+
+/// Run the `fzkml-run` CLI; returns (exit code, stdout).
+fn cli(args: &[&std::ffi::OsStr]) -> (Option<i32>, String) {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+        .args(args)
+        .env_remove("FZKML_FAULT")
+        .output()
+        .unwrap();
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+    )
+}
+
+/// S5: with a signed checkpoint taken after a release, both `fzkml-run restore` of an
+/// older backup and an authority started on a rolled-back ledger refuse with
+/// `stale-ledger` (exit 3); the refused restore leaves the live ledger untouched.
+#[test]
+fn authority_with_checkpoint_refuses_rolled_back_ledger() {
+    let (root, mut c) = cluster("rollback");
+    let old = root.0.join("old.sqlite");
+    let checkpoint = root.0.join("checkpoint.json");
+    let setup = c.setup.0.clone();
+    let (code, out) = cli(&[
+        "backup".as_ref(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--out".as_ref(),
+        old.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let released = c.release_round(LIMIT).unwrap();
+    c.kill_all();
+    let (code, out) = cli(&[
+        "checkpoint".as_ref(),
+        "--setup".as_ref(),
+        setup.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--out".as_ref(),
+        checkpoint.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    // Restore of the older backup is refused before the ledger is moved aside.
+    let snapshot = |path: &Path| {
+        let mut wal = path.as_os_str().to_owned();
+        wal.push("-wal");
+        (
+            std::fs::read(path).unwrap(),
+            std::fs::read(PathBuf::from(wal)).ok(),
+        )
+    };
+    let before = snapshot(&c.ledger);
+    let (code, out) = cli(&[
+        "restore".as_ref(),
+        "--setup".as_ref(),
+        setup.as_os_str(),
+        "--backup".as_ref(),
+        old.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--checkpoint".as_ref(),
+        checkpoint.as_os_str(),
+    ]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("stale-ledger"));
+    assert!(
+        snapshot(&c.ledger) == before,
+        "ledger changed by a refused restore"
+    );
+    let authority_dir = c.ledger.parent().unwrap();
+    for entry in std::fs::read_dir(authority_dir).unwrap().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        assert!(!name.contains("replaced"), "{name}");
+    }
+    // The checkpoint accepts the current ledger: the authority starts and reports it.
+    let checkpoint_arg = checkpoint.to_string_lossy().into_owned();
+    let _ = std::fs::remove_file(socket_path(&c.sockets, "authority"));
+    c.spawn("authority#checked", &["--checkpoint", &checkpoint_arg], &[])
+        .unwrap();
+    c.wait_socket("authority").unwrap();
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+    c.kill("authority#checked");
+    let _ = std::fs::remove_file(socket_path(&c.sockets, "authority"));
+    // Roll the ledger back to the older copy.
+    for suffix in ["", "-wal", "-shm"] {
+        let mut path = c.ledger.as_os_str().to_owned();
+        path.push(suffix);
+        let _ = std::fs::remove_file(PathBuf::from(path));
+    }
+    std::fs::copy(&old, &c.ledger).unwrap();
+    let old_epoch = LedgerView::open(&old).unwrap().writer_epoch().unwrap();
+    c.spawn(
+        "authority#rolled-back",
+        &["--checkpoint", &checkpoint_arg],
+        &[],
+    )
+    .unwrap();
+    let (code, out) = c.wait("authority#rolled-back", LIMIT).unwrap();
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("stale-ledger"));
+    assert!(!socket_path(&c.sockets, "authority").exists());
+    // Refused before the writer opened: no epoch bump, no release on the old copy.
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(view.writer_epoch().unwrap(), old_epoch);
+    assert!(view.releases().unwrap().is_empty());
+}
+
+/// `fzkml-run restore` while the authority still runs: restore fences the running
+/// writer before it moves the ledger aside, so the authority's next write is refused
+/// with `stale-writer-fenced` and nothing is written, unseen, to the moved-aside file.
+#[test]
+fn restore_fences_a_running_authority() {
+    let (root, mut c) = cluster("restore-fence");
+    let backup = root.0.join("backup.sqlite");
+    let checkpoint = root.0.join("checkpoint.json");
+    let setup = c.setup.0.clone();
+    // Checkpoint and backup while no authority runs (`checkpoint` opens the writer).
+    let (code, out) = cli(&[
+        "checkpoint".as_ref(),
+        "--setup".as_ref(),
+        setup.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--out".as_ref(),
+        checkpoint.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = cli(&[
+        "backup".as_ref(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--out".as_ref(),
+        backup.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    c.spawn("authority", &[], &[]).unwrap();
+    c.wait_socket("authority").unwrap();
+    assert_eq!(c.operator("status").unwrap()["phase"], "open");
+    let (code, out) = cli(&[
+        "restore".as_ref(),
+        "--setup".as_ref(),
+        setup.as_os_str(),
+        "--backup".as_ref(),
+        backup.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+        "--checkpoint".as_ref(),
+        checkpoint.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let report: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
+    assert_eq!(report["previous_writer_fenced"], true, "{out}");
+    assert!(report["fence_refused"].is_null(), "{out}");
+    // The running authority holds the moved-aside file; its next write is refused.
+    assert_eq!(c.operator("cancel").unwrap_err().0, "stale-writer-fenced");
+    let aside = std::fs::read_dir(c.ledger.parent().unwrap())
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| p.to_string_lossy().contains("replaced-"))
+        .expect("replaced ledger kept aside");
+    for path in [&aside, &c.ledger] {
+        let view = LedgerView::open(path).unwrap();
+        assert_eq!(
+            view.round(context_id(&c)).unwrap().unwrap().phase,
+            "open",
+            "{}",
+            path.display()
+        );
+        assert!(!event_kinds(path).iter().any(|k| k == "round-aborted"));
+    }
+}
+
+/// S6: a durable recipient restarted on an older copy of its store (missing packets it
+/// acknowledged) refuses its aggregate share with `committed-payload-unavailable`, and
+/// no release happens without that share.
+#[test]
+fn durable_recipient_on_older_store_refuses_share_and_nothing_releases() {
+    let (root, mut c) = cluster("stale-store");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    c.client("client-1", 1, &[]).unwrap();
+    assert_eq!(c.wait("client-1", LIMIT).unwrap().0, Some(0));
+    // A consistent copy of recipient 1's store holding client 1's packet only.
+    c.kill("recipient-1");
+    let old = root.0.join("recipient-1.old.sqlite");
+    {
+        let db = rusqlite::Connection::open_with_flags(
+            store(&c, 1),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        db.execute("VACUUM INTO ?1", [old.to_string_lossy()])
+            .unwrap();
+    }
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&old, std::fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(stored_packets(&old), 1);
+    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
+    for i in 2..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 2..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    c.kill("recipient-1#restarted");
+    assert_eq!(stored_packets(&store(&c, 1)), 3);
+    c.kill("recipient-3");
+    for suffix in ["", "-wal", "-shm"] {
+        let mut path = store(&c, 1).into_os_string();
+        path.push(suffix);
+        let _ = std::fs::remove_file(PathBuf::from(path));
+    }
+    std::fs::copy(&old, store(&c, 1)).unwrap();
+    respawn(&mut c, "recipient-1", &["--index", "1", "--durable"]);
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("threshold-unavailable"));
+    let aggregate = log_events(&c, "recipient-1", "aggregate");
+    assert_eq!(aggregate.len(), 1, "{}", log(&c, "recipient-1"));
+    assert_eq!(aggregate[0]["code"], "committed-payload-unavailable");
+    let unavailable = log_events(&c, "coordinator", "share-unavailable-recipient-1");
+    assert_eq!(unavailable.len(), 1, "{}", log(&c, "coordinator"));
+    assert_eq!(unavailable[0]["code"], "committed-payload-unavailable");
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "observing");
+    assert!(status["release"].is_null(), "{status}");
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert!(view.releases().unwrap().is_empty());
+    assert!(
+        !view
+            .events(None)
+            .unwrap()
+            .iter()
+            .any(|e| e.kind == "round-released")
+    );
 }
 
 /// OS-03 (#192): setup writes Groth16 key files, a key registry and a setup record, and
@@ -522,4 +1349,585 @@ fn proof_key_resolved_through_key_registry() {
             Some("key-file-permissions")
         );
     }
+}
+
+/// `fzkml-run recipient-forget` for this cluster's run on one recipient store.
+fn forget(c: &Cluster, store: &Path, env: &[(&str, &str)]) -> (Option<i32>, serde_json::Value) {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+        .arg("recipient-forget")
+        .arg("--setup")
+        .arg(&c.setup.0)
+        .arg("--ledger")
+        .arg(&c.ledger)
+        .arg("--store")
+        .arg(store)
+        .env_remove("FZKML_FAULT")
+        .envs(env.iter().copied())
+        .output()
+        .unwrap();
+    let value = serde_json::from_slice(&out.stdout).unwrap_or(serde_json::Value::Null);
+    (out.status.code(), value)
+}
+
+/// Raw bytes of a store and its `-wal` and `-shm` files, when present.
+fn store_bytes(store: &Path) -> Vec<Vec<u8>> {
+    ["", "-wal", "-shm"]
+        .iter()
+        .filter_map(|suffix| {
+            let mut path = store.as_os_str().to_owned();
+            path.push(suffix);
+            std::fs::read(PathBuf::from(path)).ok()
+        })
+        .collect()
+}
+fn on_disk(files: &[Vec<u8>], needle: &[u8]) -> bool {
+    files
+        .iter()
+        .any(|f| f.windows(needle.len()).any(|w| w == needle))
+}
+
+#[test]
+fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
+    let (root, mut c) = cluster("forget");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    let store = c.sockets.join("recipient-1.sqlite");
+    // Not terminal yet: refused, nothing deleted.
+    let (code, out) = forget(&c, &store, &[]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(out["code"], "recipient-forget-not-terminal");
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, _) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(0), "{}", log(&c, "coordinator"));
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["version"], "fzkml-run-status-v2");
+    assert_eq!(status["phase"], "released");
+    let result = status["release"].as_object().unwrap();
+    assert_eq!(
+        result.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["model", "release_id"]
+    );
+    let manifest = c.setup.manifest().unwrap();
+    let round = manifest.context.id().unwrap();
+    let ledger = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v3");
+    let original = ledger.observations(round).unwrap();
+    let release = ledger.release_for(round).unwrap().unwrap();
+    assert_eq!(original.len(), 14);
+    assert!(
+        original
+            .iter()
+            .all(|row| row.release_id == release.release_id && row.status == "recorded")
+    );
+    assert_eq!(
+        original
+            .iter()
+            .filter(|row| row.kind == "exposed-clean-sum")
+            .count(),
+        2
+    );
+    assert_eq!(result["release_id"], hex(&release.release_id));
+    let path = fzkml_run::commit::publication_path(&c.publish, release.release_id);
+    let publication: fzkml_core::aggregation::Publication =
+        serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert_eq!(publication.version, "fzkml-release-publication-v2");
+    assert_eq!(publication.release_id, hex(&release.release_id));
+    let wrong = root.0.join("foreign.sqlite");
+    drop(
+        fzkml_core::aggregation::DurableRecipient::open(
+            &wrong,
+            1,
+            SigningKey::generate(&mut rand::rngs::OsRng),
+            fzkml_core::aggregation::RecipientEncryptionKey::generate(),
+            &c.setup.parameters().unwrap(),
+        )
+        .unwrap(),
+    );
+    let before = store_bytes(&wrong);
+    let (code, out) = forget(&c, &wrong, &[]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(out["code"], "recipient-store-key");
+    assert!(before == store_bytes(&wrong), "foreign store was changed");
+    // A live recipient holds its store: refused.
+    let (code, out) = forget(&c, &store, &[]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(out["code"], "recipient-store-in-use");
+    c.kill("recipient-1");
+    // The sealed share and blind of each stored frame (wire.rs offsets), read from a copy
+    // so the store files themselves are left as the killed recipient left them.
+    let copy = root.0.join("store-copy.sqlite");
+    for suffix in ["", "-wal"] {
+        let mut from = store.as_os_str().to_owned();
+        from.push(suffix);
+        let mut to = copy.as_os_str().to_owned();
+        to.push(suffix);
+        let _ = std::fs::copy(PathBuf::from(from), PathBuf::from(to));
+    }
+    let frames: Vec<Vec<u8>> = {
+        let db = rusqlite::Connection::open(&copy).unwrap();
+        let mut query = db.prepare("SELECT frame FROM packets").unwrap();
+        query
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    assert_eq!(frames.len(), 3);
+    let secrets: Vec<&[u8]> = frames
+        .iter()
+        .flat_map(|f| [&f[35..67], &f[67..99]])
+        .collect();
+    let before = store_bytes(&store);
+    assert!(secrets.iter().all(|s| on_disk(&before, s)));
+    let removed = if cfg!(feature = "fault-injection") {
+        // Killed after the delete commits, before the purge: a rerun purges.
+        assert_eq!(forget(&c, &store, &[("FZKML_FAULT", "F1")]).0, Some(86));
+        0
+    } else {
+        3
+    };
+    let (code, out) = forget(&c, &store, &[]);
+    assert_eq!(code, Some(0), "{out}");
+    assert_eq!(
+        (out["removed"].as_u64(), &out["phase"]),
+        (Some(removed), &serde_json::json!("released"))
+    );
+    let (code, output) = forget(&c, &store, &[]);
+    assert_eq!(code, Some(0));
+    assert_eq!(output["removed"], 0);
+    assert!(
+        ledger.observations(round).unwrap() == original,
+        "forget changed observer history"
+    );
+    assert_eq!(
+        ledger.release_for(round).unwrap().unwrap().release_id,
+        release.release_id
+    );
+    let after = store_bytes(&store);
+    assert!(
+        !secrets.iter().any(|s| on_disk(&after, s)),
+        "forgotten sealed material remains on disk"
+    );
+    // The restarted recipient refuses a share request and a packet for the round.
+    let _ = std::fs::remove_file(socket_path(&c.sockets, "recipient-1"));
+    c.spawn("recipient-1#restarted", &["--index", "1", "--durable"], &[])
+        .unwrap();
+    c.wait_socket("recipient-1").unwrap();
+    let manifest = c.setup.manifest().unwrap();
+    let id = manifest.context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let aggregate = Message::Aggregate {
+        permit: view.round(id).unwrap().unwrap().permit.unwrap(),
+        accepted: view.accepted_contributions(id).unwrap(),
+    };
+    let key = c.setup.key("coordinator").unwrap();
+    let hello = Hello::new(&manifest, "coordinator", "hello", &key).unwrap();
+    let mut coordinator = Connection::open(&c.sockets, "recipient-1", &hello, None).unwrap();
+    assert_eq!(
+        coordinator.call(&aggregate).unwrap_err().0,
+        "recipient-context-forgotten"
+    );
+    let peer = Peer::new(&c, 1);
+    let mut to_one = peer.open(&c, "recipient-1").unwrap();
+    assert_eq!(
+        to_one.call(&peer.packet(0)).unwrap_err().0,
+        "recipient-context-forgotten"
+    );
+    c.kill("recipient-1#restarted");
+    let after = store_bytes(&store);
+    assert!(
+        !peer
+            .frames
+            .iter()
+            .any(|f| on_disk(&after, &f.as_bytes()[35..67]))
+    );
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn legacy_k5_publication_writer() {
+    let Ok(root) = std::env::var("FZKML_K5_FIXTURE") else {
+        return;
+    };
+    let root = PathBuf::from(root);
+    let ledger = LedgerView::open(Path::new(&std::env::var("FZKML_K5_LEDGER").unwrap())).unwrap();
+    let row = ledger.outbox().unwrap().pop().unwrap();
+    assert_eq!(row.state, "pending");
+    std::fs::create_dir_all(&root).unwrap();
+    fzkml_run::commit::write_atomic(
+        &fzkml_run::commit::publication_path(&root, row.release_id),
+        &row.payload,
+    )
+    .unwrap();
+    fzkml_core::aggregation::fault_point("K5");
+    panic!("legacy publication writer did not stop before marking the outbox");
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn resumes_pending_legacy_k5_publication_without_recomputing() {
+    use std::ffi::OsStr;
+    use std::fs;
+
+    let (_root, mut c) = cluster("legacy-k5");
+    c.start_roles(&[1, 2, 3], &[("FZKML_FAULT", "K4")]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    assert_eq!(c.wait("authority", LIMIT).unwrap().0, Some(86));
+    c.kill("coordinator");
+
+    let context = c.setup.manifest().unwrap().context.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let round = view.round(context).unwrap().unwrap();
+    assert_eq!(round.phase, "released");
+    let released = round.result.unwrap();
+    let original_records = view.releases().unwrap();
+    let original_observations = view.observations(context).unwrap();
+    let event_count = view.events(Some(context)).unwrap().len();
+    assert_eq!(original_observations.len(), 14);
+    assert_eq!(view.outbox().unwrap()[0].state, "pending");
+    drop(view);
+
+    // Reproduce the exact pre-DEC-9 format on the compatible ledger. The v2
+    // single-observation database itself remains unsupported by the new writer.
+    #[derive(serde::Serialize)]
+    struct Legacy<'a> {
+        certificate: &'a fzkml_core::aggregation::ReleaseCertificate,
+        released: &'a fzkml_core::aggregation::Released,
+    }
+    let old_payload = serde_json::to_vec(&Legacy {
+        certificate: &original_records[0].certificate,
+        released: &released,
+    })
+    .unwrap();
+    let db = rusqlite::Connection::open(&c.ledger).unwrap();
+    db.execute(
+        "UPDATE outbox SET payload=?1 WHERE release_id=?2 AND state='pending'",
+        rusqlite::params![old_payload, released.release_id.as_slice()],
+    )
+    .unwrap();
+    let attempt_count = || {
+        db.query_row("SELECT count(*) FROM attempts", [], |row| {
+            row.get::<_, u64>(0)
+        })
+        .unwrap()
+    };
+    let original_attempts = attempt_count();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "legacy_k5_publication_writer"])
+        .env("FZKML_K5_FIXTURE", &c.publish)
+        .env("FZKML_K5_LEDGER", &c.ledger)
+        .env("FZKML_FAULT", "K5")
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(86));
+    let path = fzkml_run::commit::publication_path(&c.publish, released.release_id);
+    assert!(
+        fs::read(&path).unwrap() == old_payload,
+        "legacy K5 file differs"
+    );
+    let resume = || {
+        run_cli(&[
+            OsStr::new("resume"),
+            OsStr::new("--setup"),
+            c.setup.0.as_os_str(),
+            OsStr::new("--ledger"),
+            c.ledger.as_os_str(),
+            OsStr::new("--publish"),
+            c.publish.as_os_str(),
+        ])
+    };
+    fs::write(&path, b"unexpected").unwrap();
+    let (exit, output) = resume();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("publication-conflict")
+    );
+    assert!(fs::read(&path).unwrap() == b"unexpected");
+    fs::write(&path, &old_payload).unwrap();
+
+    for _ in 0..2 {
+        let (exit, output) = resume();
+        assert_eq!(exit, Some(0), "{output}");
+        let status: serde_json::Value = serde_json::from_str(&output).unwrap();
+        assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+        assert_eq!(status["outbox"], "published");
+    }
+    let public: fzkml_core::aggregation::Publication =
+        serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(
+        public,
+        fzkml_core::aggregation::Publication::of(&released).unwrap()
+    );
+    assert_eq!(fs::read_dir(&c.publish).unwrap().count(), 1);
+    assert_eq!(attempt_count(), original_attempts);
+    let reopened = LedgerView::open(&c.ledger).unwrap();
+    assert!(
+        reopened.releases().unwrap() == original_records,
+        "recovery changed release"
+    );
+    assert!(
+        reopened.observations(context).unwrap() == original_observations,
+        "recovery changed observations"
+    );
+    let events = reopened.events(Some(context)).unwrap();
+    assert_eq!(events.len(), event_count + 1);
+    assert_eq!(events.last().unwrap().kind, "release-published");
+    reopened.verify_events().unwrap();
+}
+
+/// Every regular file under `dir`, recursively (sockets and other special files skipped).
+fn files_under(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(next) = stack.pop() {
+        for entry in std::fs::read_dir(&next).unwrap().flatten() {
+            let kind = entry.file_type().unwrap();
+            if kind.is_dir() {
+                stack.push(entry.path());
+            } else if kind.is_file() {
+                out.push(entry.path());
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// `fzkml-run <args>` with a cleared fault variable; returns (exit code, stdout).
+fn run_cli(args: &[&std::ffi::OsStr]) -> (Option<i32>, String) {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+        .args(args)
+        .env_remove("FZKML_FAULT")
+        .output()
+        .unwrap();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
+}
+
+/// S02 F6: each client proves a per-run input derived from the run id. The release equals
+/// the plain computation over those inputs, and no encoding of any input appears in a
+/// role log or metrics file, a published file, the ledger or recipient stores, a role's
+/// stdout, the coordinator result, the exported receipt (coordinator view) or any
+/// operator or client status view.
+#[test]
+#[cfg_attr(
+    not(feature = "fault-injection"),
+    ignore = "per-run canary inputs need a fault-injection build"
+)]
+fn canary_client_inputs_release_computed_model_and_never_leak() {
+    let (root, mut c) = cluster("input-canary");
+    c.canary_inputs = true;
+    let manifest = c.setup.manifest().unwrap();
+    let context = &manifest.context;
+    let inputs = canary::for_manifest(&manifest).unwrap();
+    let canary = RoundCanary::new(&manifest).unwrap();
+    assert!(inputs.iter().zip(FIXTURE).all(|(a, b)| *a != b));
+    // Positive controls: the scanner finds every client's input in its own record and in
+    // a plain or pretty JSON witness-like rendering.
+    let record = serde_json::to_vec_pretty(&canary).unwrap();
+    let hits = canary.find(&record);
+    for (i, &(x, y)) in inputs.iter().enumerate() {
+        let tag = format!("client-{}:", i + 1);
+        assert!(hits.iter().any(|h| h.starts_with(&tag)), "{hits:?}");
+        let pretty = serde_json::to_vec_pretty(&serde_json::json!({"x": x, "y": y})).unwrap();
+        assert!(canary.find(&pretty).iter().any(|h| h.starts_with(&tag)));
+        assert!(!canary.find(&canary::binary(x, y)).is_empty());
+    }
+
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let mut views: Vec<(String, String)> = Vec::new();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        let (code, out) = c.wait(&format!("client-{i}"), LIMIT).unwrap();
+        assert_eq!(code, Some(0), "{out}");
+        views.push((format!("client-{i} stdout"), out));
+    }
+    views.push((
+        "operator status (accepting)".into(),
+        c.operator("status").unwrap().to_string(),
+    ));
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(0), "{}", log(&c, "coordinator"));
+    views.push(("coordinator stdout".into(), out));
+
+    // The release equals the plain computation over the per-run inputs, which differs
+    // from the fixture's weighted sum by construction.
+    let released = c.released().unwrap();
+    let expected = canary::expected(context.parent.model, context.weights, &inputs).unwrap();
+    assert_eq!(
+        (released.weighted_sum, released.denominator, released.model),
+        expected
+    );
+    assert_eq!(
+        (canary.weighted_sum, canary.denominator, canary.model),
+        expected
+    );
+    let fixture = canary::expected(context.parent.model, context.weights, &FIXTURE).unwrap();
+    assert_ne!(released.weighted_sum, fixture.0);
+    assert_eq!(released.child.model, released.model);
+
+    // Live status views: the operator's and each client's own view over the socket.
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "released");
+    assert_eq!(status["release"]["model"], released.model);
+    views.push(("operator status (released)".into(), status.to_string()));
+    for i in 1..=3 {
+        let key = c.setup.key(&format!("client-{i}")).unwrap();
+        let hello = Hello::new(&manifest, "client", "hello", &key).unwrap();
+        let request = Hello::new(&manifest, "client", "status", &key).unwrap();
+        let mut connection = Connection::open(
+            &c.sockets,
+            "authority",
+            &hello,
+            Some(&c.setup.enrollment(i).unwrap()),
+        )
+        .unwrap();
+        let own = connection
+            .call(&Message::Operator {
+                hello: request,
+                credential: Some(c.setup.credential(i).unwrap()),
+            })
+            .unwrap();
+        assert_eq!(own["submissions"].as_array().map(Vec::len), Some(1));
+        views.push((format!("client-{i} status"), own.to_string()));
+    }
+    c.kill_all();
+
+    // Operator CLI views over the ledger and the exported receipt (coordinator view).
+    let (setup, ledger) = (c.setup.0.as_os_str(), c.ledger.as_os_str());
+    let receipt = root.0.join("receipt.json");
+    let flag = |f: &'static str| std::ffi::OsStr::new(f);
+    for args in [
+        vec![
+            flag("status"),
+            flag("--setup"),
+            setup,
+            flag("--ledger"),
+            ledger,
+        ],
+        vec![
+            flag("status"),
+            flag("--setup"),
+            setup,
+            flag("--ledger"),
+            ledger,
+            flag("--human"),
+        ],
+        vec![
+            flag("status"),
+            flag("--setup"),
+            setup,
+            flag("--ledger"),
+            ledger,
+            flag("--all"),
+        ],
+        vec![
+            flag("events"),
+            flag("--setup"),
+            setup,
+            flag("--ledger"),
+            ledger,
+        ],
+        vec![
+            flag("export-receipt"),
+            flag("--setup"),
+            setup,
+            flag("--ledger"),
+            ledger,
+            flag("--out"),
+            receipt.as_os_str(),
+        ],
+    ] {
+        let (code, out) = run_cli(&args);
+        assert_eq!(code, Some(0), "{args:?}: {out}");
+        views.push((format!("{args:?}"), out));
+    }
+    assert!(receipt.exists());
+
+    // Sweep: every file under the cluster root (setup, ledger, recipient stores, logs,
+    // metrics, coordinator result, published files, receipt) and every captured view.
+    let files = files_under(&root.0);
+    let rel: Vec<String> = files
+        .iter()
+        .map(|p| {
+            p.strip_prefix(&root.0)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    for role in [
+        "authority",
+        "coordinator",
+        "recipient-1",
+        "recipient-2",
+        "recipient-3",
+        "client-1",
+        "client-2",
+        "client-3",
+    ] {
+        assert!(rel.contains(&format!("run/logs/{role}.log")), "{rel:?}");
+    }
+    assert!(rel.iter().any(|r| r.starts_with("published/")), "{rel:?}");
+    assert!(rel.contains(&"run/coordinator-result.json".to_string()));
+    assert!(rel.iter().any(|r| r.starts_with("run/recipient-1.sqlite")));
+    let mut leaks = Vec::new();
+    for (path, name) in files.iter().zip(&rel) {
+        for hit in canary.find(&std::fs::read(path).unwrap()) {
+            leaks.push(format!("{name}: {hit}"));
+        }
+    }
+    for (name, text) in &views {
+        for hit in canary.find(text.as_bytes()) {
+            leaks.push(format!("{name}: {hit}"));
+        }
+    }
+    assert!(leaks.is_empty(), "client input canaries found: {leaks:?}");
+}
+
+/// Without the fault-injection feature the canary switches are usage errors (exit 2)
+/// before any key, ledger or socket is touched.
+#[test]
+#[cfg_attr(
+    feature = "fault-injection",
+    ignore = "checks the refusal of a build without fault-injection"
+)]
+fn canary_input_flags_refused_without_fault_injection_build() {
+    let root = Root::new("canary-flag");
+    let dir = root.0.as_os_str();
+    let flag = |f: &'static str| std::ffi::OsStr::new(f);
+    for args in [
+        vec![
+            flag("client"),
+            flag("--sockets"),
+            dir,
+            flag("--setup"),
+            dir,
+            flag("--index"),
+            flag("1"),
+            flag("--canary-input"),
+        ],
+        vec![flag("demo"), flag("--out"), dir, flag("--canary-inputs")],
+    ] {
+        let (code, out) = run_cli(&args);
+        assert_eq!(code, Some(2), "{args:?}: {out}");
+    }
+    assert!(!root.0.exists());
 }
