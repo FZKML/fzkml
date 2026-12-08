@@ -8621,6 +8621,15 @@
       ],
       "notice_files": []
     },
+    "python/fzkml_math/relay_topology.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_pilot_sensitivity.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9180,6 +9189,15 @@
       "notice_files": []
     },
     "tests/test_s06_industrial_pilot.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s07_relay_topology.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
