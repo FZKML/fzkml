@@ -220,3 +220,147 @@ fn second_round_must_name_the_release_of_its_parent() {
     assert_eq!(code(wrong.validate()), "parent-release-mismatch");
     ledger.begin(&second).unwrap();
 }
+
+/// Receipts, verifier and anchors for the authority-rotation chain tests.
+impl Chain {
+    fn verifier(&self) -> Verifier {
+        Verifier::from_bytes(
+            &self
+                .parameters
+                .verifying_key_file(self.genesis.relation_id, self.genesis.key_epoch)
+                .unwrap(),
+        )
+        .unwrap()
+    }
+    fn anchors(&self) -> TrustAnchors {
+        TrustAnchors {
+            version: "fzkml-anchors-v1".into(),
+            authority: self.genesis.authority,
+            issuer: self.genesis.issuer,
+            proof_key: self.genesis.proof_key,
+            relation_id: self.genesis.relation_id,
+            profile: "unregistered".into(),
+            key_epoch: self.genesis.key_epoch,
+            retired_issuers: Vec::new(),
+        }
+    }
+    fn receipt(&self, ledger: &Ledger, context: &Context) -> Receipt {
+        export_receipt(ledger, context.id().unwrap(), &self.verifier()).unwrap()
+    }
+}
+
+/// A receipt whose certificate claims `rotations` and is re-signed by `key` (a forgery by
+/// that key's holder), with its authority chain cut to `chain` records.
+fn forge(receipt: &Receipt, rotations: Vec<Id>, chain: usize, key: &SigningKey) -> Receipt {
+    let mut forged = receipt.clone();
+    forged.authority_chain.truncate(chain);
+    forged.certificate.rotations = rotations;
+    forged.certificate.signature = vec![];
+    forged.certificate.signature = roles::sign(key, forged.certificate.id().unwrap());
+    forged
+}
+
+/// #234 follow-up to OS-29: a certificate's rotations fix its signing key, and a chain's
+/// release keys sit where the certified rotations place them. Release 1 under K1, rotate
+/// to K2, release 2 under K2, then rotate to K3 and K4; receipts exported before and
+/// after the later rotations all chain.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn certified_rotations_fix_release_keys_in_a_chain() {
+    let mut chain = Chain::new();
+    let directory = Directory::new();
+    let mut ledger = chain.ledger(&directory.db()).unwrap();
+    let anchors = chain.anchors();
+    let first_context = chain.genesis.clone();
+    let first = chain.round(&mut ledger, &first_context, 1);
+    let k2 = SigningKey::generate(&mut OsRng);
+    let rec1 = ledger.rotate_authority(&k2).unwrap();
+    let mut second_context = chain.next(&first);
+    second_context.authority = k2.verifying_key().to_bytes();
+    let second = chain.round(&mut ledger, &second_context, 2);
+    let early = chain.receipt(&ledger, &second_context);
+    assert_eq!(early.certificate.rotations, vec![rec1.id().unwrap()]);
+    let k3 = SigningKey::generate(&mut OsRng);
+    let rec2 = ledger.rotate_authority(&k3).unwrap();
+    let rec3 = ledger
+        .rotate_authority(&SigningKey::generate(&mut OsRng))
+        .unwrap();
+    let one = chain.receipt(&ledger, &first_context);
+    let two = chain.receipt(&ledger, &second_context);
+    assert_eq!(one.authority_chain.len(), 3);
+    let released = [first.release_id, second.release_id];
+    assert_eq!(verify_chain(&one, &two, &anchors).unwrap(), released);
+    // Receipt 1 exported later than receipt 2: the chains still agree.
+    assert_eq!(verify_chain(&one, &early, &anchors).unwrap(), released);
+    assert_eq!(
+        super::receipt::keys_between(&one, &two, &anchors).unwrap(),
+        vec![chain.genesis.authority, k2.verifying_key().to_bytes()]
+    );
+
+    // Single receipt: K2 claiming the K2 -> K3 hand-over too signs for a key it handed
+    // over; a gap in the claimed run is not a chain run. Both were accepted before.
+    let ids = [rec1.id().unwrap(), rec2.id().unwrap(), rec3.id().unwrap()];
+    let past_own_key = forge(&two, ids[..2].to_vec(), 3, &k2);
+    assert_eq!(
+        code(verify_receipt(&past_own_key, &anchors)),
+        "untrusted-round-authority"
+    );
+    let gap = forge(&two, vec![ids[0], ids[2]], 3, &k2);
+    assert_eq!(
+        code(verify_receipt(&gap, &anchors)),
+        "authority-rotation-chain"
+    );
+    // Chains that disagree are refused.
+    let mut other = two.clone();
+    other.authority_chain.swap(1, 2);
+    assert_eq!(
+        code(verify_chain(&one, &other, &anchors)),
+        "receipt-chain-authority"
+    );
+}
+
+/// A rotate-back (K1 -> K2 -> K1) before release 1, which certifies both rotations, puts
+/// K2 between two K1 positions of the chain although it was retired before release 1. A
+/// receipt 2 re-signed by K2 with no new rotations verifies on its own (K2 is in the
+/// chain) but cannot follow release 1: both releases would need the same key.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn key_retired_before_release_one_cannot_sign_release_two() {
+    let mut chain = Chain::new();
+    let directory = Directory::new();
+    let mut ledger = chain.ledger(&directory.db()).unwrap();
+    let anchors = chain.anchors();
+    let k2 = SigningKey::generate(&mut OsRng);
+    ledger.rotate_authority(&k2).unwrap();
+    ledger.rotate_authority(&chain.authority.clone()).unwrap();
+    let first_context = chain.genesis.clone();
+    let first = chain.round(&mut ledger, &first_context, 1);
+    let one = chain.receipt(&ledger, &first_context);
+    assert_eq!(one.certificate.rotations.len(), 2);
+    // An honest release 2 under K2 needs a new hand-over to K2.
+    ledger.rotate_authority(&k2).unwrap();
+    let mut second_context = chain.next(&first);
+    second_context.authority = k2.verifying_key().to_bytes();
+    let second = chain.round(&mut ledger, &second_context, 2);
+    let two = chain.receipt(&ledger, &second_context);
+    assert_eq!(
+        verify_chain(&one, &two, &anchors).unwrap(),
+        [first.release_id, second.release_id]
+    );
+    // The forgery: K2 signs release 2 as if no hand-over followed release 1.
+    let forged = forge(&two, Vec::new(), 2, &k2);
+    assert_eq!(
+        verify_receipt(&forged, &anchors).unwrap(),
+        second.release_id
+    );
+    assert_eq!(
+        code(verify_chain(&one, &forged, &anchors)),
+        "receipt-chain-authority"
+    );
+}
