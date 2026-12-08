@@ -47,23 +47,26 @@ initial upstream commit predates this policy; the check covers new PR commits.
 ### Merge commits and "Update branch"
 
 The `dco` check covers every commit between the PR base and head, including
-merge commits. Do not press GitHub's web **Update branch** button (or resolve
-conflicts in the web editor): it creates a merge commit authored by you with
-no `Signed-off-by` trailer, and `dco` then fails on that commit. Update a branch
-locally instead, with either of:
+merge commits, with one exception: a two-parent merge whose tree is exactly the
+clean automatic merge of its parents (what `git merge-tree` produces with no
+conflicts) carries no content of its own and needs no `Signed-off-by` trailer.
+GitHub's web **Update branch** button produces such a merge when the branch has
+no conflicts, so it no longer fails `dco`. Every commit such a merge brings in
+is still checked.
+
+A merge that resolves conflicts (including in GitHub's web editor) or changes
+anything beyond the automatic result is authored content and must be signed
+off. Resolve conflicts locally:
 
 ```sh
 git fetch origin main
 git merge --signoff origin/main
 ```
 
-```sh
-git fetch origin main
-git rebase --signoff origin/main
-```
+or rebase your own commits with `git rebase --signoff origin/main`.
 
-If a web merge is already on your branch, replace it with a local signed-off
-merge or rebase of your own commits and push with `git push --force-with-lease`.
+If an unsigned merge with its own content is already on your branch, replace it
+with a local signed-off merge or rebase and push with `git push --force-with-lease`.
 Only the author of a commit may add its sign-off; nobody repairs another
 person's commit by signing for them.
 

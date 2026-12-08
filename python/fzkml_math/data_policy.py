@@ -54,7 +54,10 @@ LEDGER_DDL = (
     "availability BLOB NOT NULL, PRIMARY KEY(round,serial), UNIQUE(round,entity), "
     "UNIQUE(round,nullifier));",
     "CREATE TABLE IF NOT EXISTS revoked (serial BLOB PRIMARY KEY);",
-    "CREATE TABLE IF NOT EXISTS observations (round BLOB PRIMARY KEY, value BLOB NOT NULL);",
+    "CREATE TABLE IF NOT EXISTS observations (round BLOB NOT NULL, observer TEXT NOT NULL, "
+    "kind TEXT NOT NULL, release BLOB NOT NULL, ordinal INTEGER NOT NULL, value BLOB NOT NULL, "
+    "status TEXT NOT NULL DEFAULT 'recorded' CHECK(status IN ('recorded','accounted')), "
+    "PRIMARY KEY(round,observer,kind));",
     "CREATE TABLE IF NOT EXISTS attempts (round BLOB NOT NULL, attempt BLOB NOT NULL, "
     "outcome TEXT NOT NULL, PRIMARY KEY(round,attempt,outcome));",
     "CREATE TABLE IF NOT EXISTS session_slots (session BLOB NOT NULL, sequence INTEGER NOT NULL, "
@@ -157,7 +160,7 @@ def make_synthetic_run(root: Path) -> None:
         connection.execute("INSERT INTO meta VALUES ('binding', ?)", (_hex(0xB1),))
         connection.execute("INSERT INTO meta VALUES ('head', ?)", (b'{"synthetic":"head"}',))
         rounds = {"released": _hex(0xA1), "aborted": _hex(0xA2)}
-        for phase, rid in rounds.items():
+        for ordinal, (phase, rid) in enumerate(rounds.items()):
             connection.execute(
                 "INSERT INTO rounds VALUES (?,?,?,?,?,?)",
                 (rid, canonical({"round": phase}), phase, _hex(0xC0), b"{}", None),
@@ -176,8 +179,9 @@ def make_synthetic_run(root: Path) -> None:
                 )
             kind = "exposed-clean-sum" if phase == "released" else "possibly-exposed-clean-sum"
             connection.execute(
-                "INSERT INTO observations VALUES (?,?)",
-                (rid, canonical({"observer": "coordinator", "kind": kind})),
+                "INSERT INTO observations(round,observer,kind,release,ordinal,value) "
+                "VALUES (?,?,?,?,?,?)",
+                (rid, "coordinator", kind, _hex(0xA0), ordinal, canonical({"kind": kind})),
             )
             connection.execute("INSERT INTO attempts VALUES (?,?,?)", (rid, _hex(1), "reserved"))
             connection.execute(

@@ -137,10 +137,16 @@ pub fn verify_receipt(receipt: &Receipt, anchors: &TrustAnchors) -> Result<Id> {
         .iter()
         .map(RotationRecord::id)
         .collect::<Result<Vec<_>>>()?;
-    ensure(
-        certificate.rotations.iter().all(|r| chain_ids.contains(r)),
-        "authority-rotation-chain",
-    )?;
+    // A release certifies every rotation recorded since the previous release, in order,
+    // and is signed by the key the last of them handed over to: a non-empty run is
+    // contiguous in the chain and fixes the signing key (a retired key cannot sign it).
+    if let Some(start) = run_start(&chain_ids, &certificate.rotations)? {
+        let last = &receipt.authority_chain[start + certificate.rotations.len() - 1];
+        ensure(
+            last.new == certificate.authority,
+            "untrusted-round-authority",
+        )?;
+    }
     ensure(
         certificate.relation_id == anchors.relation_id
             && certificate.profile == anchors.profile
@@ -223,8 +229,74 @@ pub fn verify_chain(first: &Receipt, second: &Receipt, anchors: &TrustAnchors) -
         second.context.parent_release == Some(first.certificate.release_id),
         "receipt-chain-parent",
     )?;
+    keys_between(first, second, anchors)?;
     Ok([
         verify_receipt(first, anchors)?,
         verify_receipt(second, anchors)?,
     ])
+}
+
+/// Start of `run` in `ids`, which it must occupy contiguously (`None` for an empty run).
+fn run_start(ids: &[Id], run: &[Id]) -> Result<Option<usize>> {
+    match run.first() {
+        None => Ok(None),
+        Some(head) => ids
+            .iter()
+            .position(|id| id == head)
+            .filter(|&start| ids.get(start..start + run.len()) == Some(run))
+            .map(Some)
+            .ok_or(ContractError("authority-rotation-chain")),
+    }
+}
+
+/// The authority keys in force from receipt 1's release to receipt 2's, in hand-over
+/// order (#234 follow-up to OS-29). Each release certifies every rotation recorded since
+/// the previous release, so certificate 2's signed `rotations` are the hand-overs between
+/// the two releases: a contiguous run of the verified chain that starts where release
+/// 1's own run ends. Receipt 1's key is the key before the run and receipt 2's the key
+/// after it; with no run both keys are equal. Positions come from certified runs, not
+/// from a key search, so a key that recurs after a rotate-back cannot stand in for a key
+/// retired before release 1. The two receipts' chains must agree (one is a prefix of the
+/// other; either may have been exported later).
+pub(crate) fn keys_between(
+    first: &Receipt,
+    second: &Receipt,
+    anchors: &TrustAnchors,
+) -> Result<Vec<[u8; 32]>> {
+    let (a, b) = (&first.authority_chain, &second.authority_chain);
+    let chain = if a.len() >= b.len() { a } else { b };
+    ensure(
+        chain.starts_with(if a.len() >= b.len() { b } else { a }),
+        "receipt-chain-authority",
+    )?;
+    verify_authority_chain(anchors.authority, chain)?;
+    let ids = chain
+        .iter()
+        .map(RotationRecord::id)
+        .collect::<Result<Vec<_>>>()?;
+    let key = |i: usize| match i {
+        0 => anchors.authority,
+        i => chain[i - 1].new,
+    };
+    let (one, two) = (&first.certificate, &second.certificate);
+    let after_one = run_start(&ids, &one.rotations)?.map(|start| start + one.rotations.len());
+    let window: Vec<_> = match run_start(&ids, &two.rotations)? {
+        Some(start) => {
+            ensure(
+                after_one.is_none_or(|p| p == start)
+                    && key(start) == one.authority
+                    && key(start + two.rotations.len()) == two.authority,
+                "receipt-chain-authority",
+            )?;
+            (start..=start + two.rotations.len()).map(key).collect()
+        }
+        None => {
+            ensure(
+                one.authority == two.authority && after_one.is_none_or(|p| key(p) == one.authority),
+                "receipt-chain-authority",
+            )?;
+            vec![one.authority]
+        }
+    };
+    Ok(window)
 }
