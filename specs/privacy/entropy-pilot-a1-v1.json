@@ -1,0 +1,106 @@
+{
+  "version": "entropy-pilot-a1-v1",
+  "issue": "FZK-R028 (#56)",
+  "mechanism_version": "mechanism-pilot-a1-v1",
+  "evidence_class": [
+    "mathematical_derivation",
+    "counterexample",
+    "reference_calculation"
+  ],
+  "status": "reference calculation; not integrated; independent review pending",
+  "assumptions": {
+    "noise_model": "each contributor adds independent discrete Laplace (a, b) noise; colluding shares are known and subtracted; dropped shares are absent",
+    "entropy_policy_fields": [
+      "adversary_fixed_before_honest_seed",
+      "hidden_from_observer",
+      "inclusion_independent_of_noise",
+      "independent_contributions",
+      "independent_of_data",
+      "retry_rule",
+      "source_reference"
+    ]
+  },
+  "rules": [
+    "one draw per reservation; the release decision is a public function of that draw (clamp or one-shot filter), never a redraw",
+    "the noise instance is bound to the reservation and locked context before the adversary's inputs are fixed and is never reused",
+    "the guarantee holds against a coalition only while at least one unknown, honest share survives; its parameter alone sets the pure bound",
+    "unavailable honest entropy (any EntropyPolicy field false or no source reference) blocks the claimed guarantee"
+  ],
+  "results": {
+    "sensitivity_used": 200,
+    "selective_retry": {
+      "profile": {
+        "a": 255,
+        "b": 256,
+        "modulus": 1025
+      },
+      "witness_sums": [
+        -203,
+        -3
+      ],
+      "denominator": 6,
+      "acceptance": [
+        0.421808,
+        0.565762
+      ],
+      "hockey_stick_at_exp_epsilon": 0.009253,
+      "hockey_stick_at_exp_2_epsilon": 0.0,
+      "clamp_hockey_stick_at_exp_epsilon": 0.0
+    },
+    "half_normal_continuous_delta_floor_at_0.1": 0.07965567455405796,
+    "half_laplace_delta_floor": [
+      {
+        "epsilon_cap": "1",
+        "delta_floor_discrete": 0.631146493
+      },
+      {
+        "epsilon_cap": "4",
+        "delta_floor_discrete": 0.980945737
+      },
+      {
+        "epsilon_cap": "16",
+        "delta_floor_discrete": 0.999999793
+      }
+    ],
+    "grinding_epsilon_lower_bound": [
+      {
+        "epsilon_cap": "1",
+        "candidates": 2,
+        "epsilon_at_least": 1.9947
+      },
+      {
+        "epsilon_cap": "1",
+        "candidates": 4,
+        "epsilon_at_least": 3.9894
+      },
+      {
+        "epsilon_cap": "4",
+        "candidates": 2,
+        "epsilon_at_least": 7.9209
+      },
+      {
+        "epsilon_cap": "4",
+        "candidates": 4,
+        "epsilon_at_least": 15.8419
+      },
+      {
+        "epsilon_cap": "16",
+        "candidates": 2,
+        "epsilon_at_least": 30.781
+      },
+      {
+        "epsilon_cap": "16",
+        "candidates": 4,
+        "epsilon_at_least": 61.562
+      }
+    ],
+    "gate": {
+      "selective-retry": "retry_rule",
+      "noise-chosen-after-adversary-sees-it": "adversary_fixed_before_honest_seed",
+      "seed-known-to-observer": "hidden_from_observer",
+      "noise-depends-on-data": "independent_of_data",
+      "correlated-or-reused-shares": "independent_contributions",
+      "dropout-or-inclusion-depends-on-noise": "inclusion_independent_of_noise"
+    }
+  }
+}

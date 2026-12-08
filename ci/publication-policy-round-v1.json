@@ -8,7 +8,7 @@
     "src/fzkml_ci/validate.py": "sha256:3f8df51792becf9c336e8f8e37a9a99941bf4dcc3ea91e38e9671bc7f333dfba",
     "crates/fzkml-core/src/aggregation/durable.rs": "sha256:8dcbe95fec1f72ecd3223606a3a27e4329bd945746fe45e2157b73c4c81c4f90",
     "specifications/protocol-v1.json": "sha256:fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94",
-    "src/fzkml_ci/export.py": "sha256:554a79d6bb0bcddae0061caf6ecd79a04e6ebf39a7d09de4c238fc639d7ffb85",
+    "src/fzkml_ci/export.py": "sha256:937ac534a9640c0ba446b2450f74f563b2a86efa3050651d099c5e226b11bf7c",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
     "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:bb4c7f6768c17e9b7f3a3c2842ab5c1b4487640efb1fe469ca5265dbc0a3fc96",
     "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:fd66591b509b9400a352ad4412b51d55433d1bc417fcf2448429e8938bed9dc4",
