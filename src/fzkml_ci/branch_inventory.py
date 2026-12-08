@@ -27,6 +27,16 @@ from .validate import Invalid, load, require
 SCHEMA = "fzkml-branch-inventory-v1"
 DECISIONS = ("undecided", "land", "re-target-to-main", "retire", "keep-as-research-branch")
 PR_STATES = ("open", "closed", "merged")
+REMOTE_STATES = ("present", "deleted")
+# S04's recommendation, recorded beside and never in place of the maintainer's decision.
+RECOMMENDATIONS = (
+    "retire",
+    "review-open-pr",
+    "land",
+    "keep-as-research-branch",
+    "maintainer-decides",
+)
+RECOMMENDATION_KEYS = frozenset({"value", "reason"})
 MAIN = "main"
 MAX_BRANCHES = 500
 MAX_PRS = 50
@@ -36,7 +46,18 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")
 TOP_KEYS = frozenset({"schema", "main_revision", "recorded_on", "recorded_from", "branches"})
 ROW_KEYS = frozenset(
-    {"branch", "head_sha", "prs", "issues", "decision", "lands_by", "suggested_owner", "note"}
+    {
+        "branch",
+        "head_sha",
+        "remote",
+        "prs",
+        "issues",
+        "recommendation",
+        "decision",
+        "lands_by",
+        "suggested_owner",
+        "note",
+    }
 )
 PR_KEYS = frozenset({"number", "base", "state"})
 # Read-only plumbing only. Lazy fetching from a promisor remote is disabled so a
@@ -84,6 +105,7 @@ def validate_inventory(document: Any) -> None:
         branches.add(row["branch"])
         head = row["head_sha"]
         require(isinstance(head, str) and SHA.fullmatch(head) is not None, "head-sha")
+        require(row["remote"] in REMOTE_STATES, "remote-state")
         prs = row["prs"]
         require(isinstance(prs, list) and len(prs) <= MAX_PRS, "prs-list")
         for pr in prs:
@@ -98,6 +120,17 @@ def validate_inventory(document: Any) -> None:
         require(isinstance(issues, list) and len(issues) <= MAX_ISSUES, "issues-list")
         require(all(_positive_int(issue) for issue in issues), "issue-number")
         require(issues == sorted(set(issues)), "issues-sorted-unique")
+        recommendation = row["recommendation"]
+        require(
+            recommendation is None
+            or (
+                isinstance(recommendation, dict)
+                and set(recommendation) == RECOMMENDATION_KEYS
+                and recommendation["value"] in RECOMMENDATIONS
+                and _text(recommendation["reason"])
+            ),
+            "recommendation",
+        )
         require(row["decision"] in DECISIONS, "decision-not-allowed")
         if row["decision"] == "land":
             require(_text(row["lands_by"]), "land-decision-needs-lands-by")
@@ -150,6 +183,7 @@ class Row:
     branch: str
     head_sha: str
     status: str
+    remote: str = "present"
     absent: list[str] = field(default_factory=list)
     differing: list[str] = field(default_factory=list)
     superseded: list[str] = field(default_factory=list)
@@ -157,6 +191,7 @@ class Row:
     stacked_prs: list[int] = field(default_factory=list)
     base_for: list[int] = field(default_factory=list)
     issues: list[int] = field(default_factory=list)
+    recommendation: dict[str, str] | None = None
     decision: str = "undecided"
     lands_by: str | None = None
     suggested_owner: str | None = None
@@ -167,6 +202,7 @@ class Row:
             "branch": self.branch,
             "head_sha": self.head_sha,
             "status": self.status,
+            "remote": self.remote,
             "absent_from_main": self.absent,
             "differing_from_main": self.differing,
             "superseded_on_main": self.superseded,
@@ -174,6 +210,7 @@ class Row:
             "stacked_prs": self.stacked_prs,
             "base_for_prs": self.base_for,
             "issues": self.issues,
+            "recommendation": self.recommendation,
             "decision": self.decision,
             "lands_by": self.lands_by,
             "suggested_owner": self.suggested_owner,
@@ -246,6 +283,7 @@ def inventory_rows(repository: Path, document: dict[str, Any], revision: str) ->
                 branch=entry["branch"],
                 head_sha=entry["head_sha"],
                 status=status,
+                remote=entry["remote"],
                 absent=absent,
                 differing=differing,
                 superseded=superseded,
@@ -253,6 +291,7 @@ def inventory_rows(repository: Path, document: dict[str, Any], revision: str) ->
                 stacked_prs=[pr["number"] for pr in entry["prs"] if pr["base"] != MAIN],
                 base_for=sorted(base_for.get(entry["branch"], [])),
                 issues=list(entry["issues"]),
+                recommendation=entry["recommendation"],
                 decision=entry["decision"],
                 lands_by=entry["lands_by"],
                 suggested_owner=entry["suggested_owner"],
@@ -273,9 +312,11 @@ def render_table(rows: list[Row], revision: str) -> str:
     lines = [
         f"main {revision}: {len(rows)} branches, content compared by Git object id",
         "",
-        "| branch | head | status | absent | differing | superseded | PRs | base not main "
-        "| base for | issues | decision | lands by | suggested owner |",
-        "| --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- | --- |",
+        "| branch | head | remote | status | absent | differing | superseded | PRs "
+        "| base not main | base for | issues | S04 recommendation | decision | lands by "
+        "| suggested owner |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- "
+        "| --- | --- |",
     ]
     for row in rows:
         prs = ", ".join(f"#{pr['number']} {pr['state']}" for pr in row.prs)
@@ -285,6 +326,7 @@ def render_table(rows: list[Row], revision: str) -> str:
         cells = [
             row.branch,
             row.head_sha[:12],
+            row.remote,
             row.status,
             count(row.absent, row.status),
             count(row.differing, row.status),
@@ -293,6 +335,7 @@ def render_table(rows: list[Row], revision: str) -> str:
             f"yes: {stacked}" if stacked else "no",
             ", ".join(f"#{number}" for number in row.base_for),
             ", ".join(f"#{issue}" for issue in row.issues),
+            row.recommendation["value"] if row.recommendation else "",
             row.decision,
             row.lands_by or "",
             row.suggested_owner or "",
