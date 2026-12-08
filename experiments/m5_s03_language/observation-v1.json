@@ -1,0 +1,147 @@
+{
+  "adaptation": {
+    "federated": {
+      "mean_brier": "14957253/21199360",
+      "rows": 20,
+      "top1_correct": 13
+    },
+    "frozen": {
+      "mean_brier": "50227/66248",
+      "rows": 20,
+      "top1_correct": 10
+    },
+    "max_probability_change": "187/1040",
+    "mean_delta": [
+      "-43/1040",
+      "-43/1040",
+      "-43/1040",
+      "-43/1040",
+      "27/1040",
+      "187/1040",
+      "-43/1040",
+      "-43/1040",
+      "87/1040",
+      "-43/1040"
+    ]
+  },
+  "budget": {
+    "clients": 4,
+    "eligible_ids": [
+      0,
+      1,
+      2
+    ],
+    "frozen_feature_lookup_coordinates": 280,
+    "frozen_parameters": 100,
+    "learning_rate": "1/2",
+    "rank": 1,
+    "records_seen": [
+      4,
+      2,
+      2,
+      2
+    ],
+    "scored_training_pairs": 8,
+    "steps_per_eligible_client": 1,
+    "trainable_parameters": 10
+  },
+  "dataset_license": "Apache-2.0",
+  "fixture_sha256": "e17107c421e71cd4fca170f593f19200a6072335ea6b528a109aff12fcc1759d",
+  "memorization": {
+    "adapted_member_minus_control": "1/8",
+    "frozen_member_minus_control": "0",
+    "probe_context": "hold",
+    "synthetic_member_frequency": 2
+  },
+  "model": "fzkml-s03-original-smoothed-bigram-v1",
+  "model_license": "Apache-2.0",
+  "native_zk_integration": "unsupported",
+  "numeric": "exact Fraction; lexical whitespace tokenizer; add-one bigram; clipped scores",
+  "observers": {
+    "eligible_adapter_updates": "plaintext reference coordinator",
+    "generated_text": "unsupported; only next-token scoring executed",
+    "raw_sequences_and_documents": "synthetic local worker",
+    "retrieval_requests_and_result_ids": "local service and authorized requester",
+    "teacher_targets": "synthetic student; reported in this public evidence"
+  },
+  "peak_traced_python_bytes": 53983,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "privacy_mode": "plaintext-synthetic-reference",
+  "privacy_unit": "one synthetic client for the FL analysis; one synthetic document for ACL",
+  "process_cpu_ns": 6741000,
+  "proof_status": "unproved",
+  "python": "3.11.14",
+  "retrieval": {
+    "allowed": [
+      "alpha-1"
+    ],
+    "cross_owner_match": [],
+    "release": "one authorized synthetic ID; document text stays local",
+    "same_owner_match": [
+      "beta-1"
+    ],
+    "unauthorized_denied": true,
+    "unrecognized_token_rejected": true
+  },
+  "runner_sha256": "ecd1a2dd4e75be102f2b6ff2135e15937da2d8a07e04a29a0f22e29eaae77cd8",
+  "schema_version": "s03-language-experiment-1",
+  "source_commit": "fa057ed67a62c91e8b51aacdfb8135f11f6fe441",
+  "source_dirty": false,
+  "tokenizer": {
+    "tokens": [
+      "east",
+      "west",
+      "solar",
+      "wind",
+      "ok",
+      "alert",
+      "hold",
+      "end",
+      "rosebud",
+      "thimble"
+    ],
+    "version": "space-exact-v1"
+  },
+  "transfer": {
+    "preference_correct": 2,
+    "preference_pairs": 3,
+    "released_teacher_targets": {
+      "solar": [
+        "37/1040",
+        "37/1040",
+        "37/1040",
+        "37/1040",
+        "267/1040",
+        "347/1040",
+        "37/1040",
+        "37/1040",
+        "167/1040",
+        "37/1040"
+      ],
+      "wind": [
+        "37/1040",
+        "37/1040",
+        "37/1040",
+        "37/1040",
+        "267/1040",
+        "347/1040",
+        "37/1040",
+        "37/1040",
+        "167/1040",
+        "37/1040"
+      ]
+    },
+    "student": {
+      "mean_brier": "61409/86528",
+      "rows": 5,
+      "top1_correct": 4
+    },
+    "target_release": "two synthetic distributions",
+    "uniform": {
+      "mean_brier": "9/10",
+      "rows": 5,
+      "top1_correct": 0
+    }
+  },
+  "weights_sha256": "9620c48c2ecd4343acb7e1426d79171fe6ad4b940c07e52694c67aec082ccb93"
+}
