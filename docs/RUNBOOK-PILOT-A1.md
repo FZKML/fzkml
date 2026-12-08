@@ -169,8 +169,8 @@ the code and exits 3 without submitting:
 | Code | Action |
 |---|---|
 | `sealed-packet-authentication` | The frame does not open with the recipient's key for this context, contribution and index: the client sealed to another key or for another round. Check that client and recipient use the same `setup/manifest.json`; the client proves again. |
-| `sealed-packet-recipient`, `private-payload-routing` | The frame is addressed to another recipient; the client sends each frame only to its addressed recipient. |
-| `sealed-packet-size`, `sealed-packet-format`, `sealed-packet-scalar-encoding` | The frame is malformed; a defect in the client. |
+| `private-payload-routing` | The frame is addressed to another recipient; the client sends each frame only to its addressed recipient. |
+| `sealed-packet-size`, `sealed-packet-format`, `sealed-packet-scalar-encoding`, `sealed-packet-recipient` | The frame is malformed (`sealed-packet-recipient`: its header names no recipient 1 to 3); a defect in the client. At the client, `sealed-packet-recipient` means the manifest's certified recipient key cannot be used for sealing: check `setup/manifest.json`. |
 | `recipient-encryption-key` | At recipient start: its `keys/recipient-<i>-encryption.key` is not the key certified for its slot in the manifest. Use the setup's own key file. |
 
 ## 5. Recipient stopped
@@ -316,6 +316,7 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 |---|---|---|
 | `stale-ledger` | the backup predates the checkpoint (fewer events, a different event at the checkpoint's sequence, or an older writer epoch) | restore a newer backup; never edit the checkpoint |
 | `missing-release` | a release named by the checkpoint is not in the backup | restore a newer backup; a release cannot be re-created |
+| `ledger-relation-mismatch` | the backup was not written for this runtime's relation, for example by code before Context v2 (#244), which writes no relation row | restore a backup written by this runtime; an older ledger cannot be restored into it |
 
 An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
 a restore, start the authority: an unpublished release in the restored ledger is
@@ -324,7 +325,8 @@ row, per-observer observation table) migrates it to `fzkml-ledger-v3`. A ledger 
 the single-row observation table (`fzkml-ledger-v2`, or an older v1 file) is not
 migrated in place and is refused (`superseded-ledger-schema`): finish or abandon its
 runs with the binary that wrote it, then start a new ledger. An unknown schema is
-refused (`unknown-ledger-schema`).
+refused (`unknown-ledger-schema`), and so is a ledger for another relation
+(`ledger-relation-mismatch`).
 
 ## 9. Keys: revocation and rotation (OS-17)
 

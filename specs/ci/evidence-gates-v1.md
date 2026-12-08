@@ -100,8 +100,13 @@ authorization, deployment durability and independent review remain open.
 ## #118 · Provenance and leakage
 
 The synthetic candidate includes one dataset and one checkpoint and has an
-explicit synthetic approval flag. Both assets must match their approved inventory license, SHA-256, and explicit
-redistribution decision. Training and evaluation entity IDs are distinct.
+explicit synthetic approval flag. The gate checks each asset's license against
+the approved-license list, hashes its payload, and requires explicit
+redistribution approval. Training and evaluation entity IDs are distinct.
+The fixture checks both altered checkpoint bytes and an altered declared digest.
+An omitted redistribution decision is rejected separately from an explicit
+denial. The CPU script requires the deliberate checkpoint digest mutation to
+exit 1 at the provenance gate before any proof or report is generated.
 The release check consumes only bounded public text and rejects a literal
 synthetic canary case-insensitively. The machine record keeps the rejection
 code instead of reproducing the leaked payload.
