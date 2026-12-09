@@ -55,6 +55,10 @@ def benchmark_row(config: DOC, side: int) -> DOC:
     result["provenance"].update(
         source_commit="1" * 40, workflow_run=1, dependency_digest="sha256:" + "1" * 64
     )
+    # A declared synthetic machine: comparing two "not-run" rows is unmatched.
+    result["provenance"]["hardware"].update(
+        cpu="synthetic-fixture-cpu", memory_bytes=1, os="synthetic-fixture-os"
+    )
     result["metrics"] = []
     result["benchmark"] = {
         "workload_digest": "sha256:" + sha(canonical(config["schedule"])),
@@ -629,6 +633,11 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     warm["repetitions"][-1]["excluded"] = True
     comparison = matched_benchmark(left, warm, ids)
     gate(116, "hidden-setup-or-warmup", "inconclusive", comparison["status"], comparison)
+    unrecorded = [copy.deepcopy(left), copy.deepcopy(right)]
+    for row in unrecorded:
+        row["provenance"]["hardware"].update(cpu="not-run", memory_bytes=0, os="not-run")
+    comparison = matched_benchmark(unrecorded[0], unrecorded[1], ids)
+    gate(116, "unrecorded-hardware", "unmatched", comparison["status"], comparison)
 
     data = fixture["lineage"]
     stream = Lineage(data)
