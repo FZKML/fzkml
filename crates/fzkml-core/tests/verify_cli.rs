@@ -168,6 +168,58 @@ fn envelope_v1_round_rejected_by_v2_verifier() {
     std::fs::remove_dir_all(directory).unwrap();
 }
 
+/// A named edit of a round file's parent state and the code it must produce.
+type RoundEdit = (&'static str, fn(&mut Value), &'static str);
+
+/// OS-33 (#220), #45 consumer check at the verifier: a trusted round file whose parent
+/// state names another model ID, model version, optimizer or initialization digest than
+/// the registered row is refused in a fresh process before the envelope is compared.
+#[test]
+fn envelope_round_with_unregistered_model_identifiers_rejected() {
+    let directory = tempdir();
+    let round: Value =
+        serde_json::from_slice(&std::fs::read(vectors().join("round.json")).unwrap()).unwrap();
+    let edits: [RoundEdit; 4] = [
+        (
+            "model-id",
+            |p| p["model_id"] = "pilot-a1-other".into(),
+            "unregistered-model",
+        ),
+        (
+            "model-version",
+            |p| p["model_version"] = "2".into(),
+            "unregistered-model",
+        ),
+        (
+            "optimizer",
+            |p| p["optimizer"] = "adam-v1".into(),
+            "unsupported-profile",
+        ),
+        (
+            "initialization",
+            |p| p["initialization"][0] = (p["initialization"][0].as_u64().unwrap() ^ 1).into(),
+            "initialization-digest-mismatch",
+        ),
+    ];
+    for (name, edit, expected) in edits {
+        let mut edited = round.clone();
+        edit(&mut edited["context"]["parent"]);
+        let path = directory.join(format!("round-{name}.json"));
+        std::fs::write(&path, serde_json::to_vec(&edited).unwrap()).unwrap();
+        let (code, stdout) = verify_round(&path, &vectors().join("positive-001/envelope.json"));
+        assert_eq!(
+            code,
+            Some(3),
+            "{name}: {}",
+            String::from_utf8_lossy(&stdout)
+        );
+        let value: Value = serde_json::from_slice(&stdout).unwrap();
+        assert_eq!(value["code"], expected, "{name}");
+        assert!(registered(expected));
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
 #[test]
 fn verifier_exit_codes_are_0_3_2() {
     assert_eq!(
