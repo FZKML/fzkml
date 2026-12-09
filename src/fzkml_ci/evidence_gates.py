@@ -21,7 +21,16 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from .benchmark import compare
-from .validate import MAX_FILE, ROOT, Invalid, bounded_file, load, public_tree, require
+from .validate import (
+    MAX_FILE,
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    public_tree,
+    require,
+    validate_result,
+)
 
 FIXTURE = ROOT / "ci/fixtures/evidence-gates-v1.json"
 SCHEMA = ROOT / "specs/ci/evidence-run-v1.schema.json"
@@ -54,6 +63,10 @@ def benchmark_row(config: DOC, side: int) -> DOC:
     )
     result["provenance"].update(
         source_commit="1" * 40, workflow_run=1, dependency_digest="sha256:" + "1" * 64
+    )
+    # A declared synthetic machine: comparing two "not-run" rows is unmatched.
+    result["provenance"]["hardware"].update(
+        cpu="synthetic-fixture-cpu", memory_bytes=1, os="synthetic-fixture-os"
     )
     result["metrics"] = []
     result["benchmark"] = {
@@ -92,6 +105,11 @@ def benchmark_row(config: DOC, side: int) -> DOC:
 def matched_benchmark(left: DOC, right: DOC, expected_ids: list[str]) -> DOC:
     require(len(expected_ids) == len(set(expected_ids)) <= 16, "invalid-benchmark-plan")
     for row in (left, right):
+        # A row that is not a valid CI-04 result is never paired, whatever it holds.
+        try:
+            validate_result(row)
+        except Invalid:
+            return {"status": "inconclusive", "reason": "result-schema-invalid"}
         reps = row["repetitions"]
         if [r["id"] for r in reps] != expected_ids or any(r["attempt"] != 1 for r in reps):
             return {"status": "inconclusive", "reason": "raw-attempt-ledger-incomplete"}
@@ -615,7 +633,7 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     )
     censor = copy.deepcopy(right)
     censor["repetitions"][-1].update(
-        status="failed", timeout=True, quality="unknown", measurements=[]
+        status="failed", timeout=True, quality="not-measured", measurements=[]
     )
     comparison = matched_benchmark(left, censor, ids)
     gate(
@@ -629,6 +647,11 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     warm["repetitions"][-1]["excluded"] = True
     comparison = matched_benchmark(left, warm, ids)
     gate(116, "hidden-setup-or-warmup", "inconclusive", comparison["status"], comparison)
+    unrecorded = [copy.deepcopy(left), copy.deepcopy(right)]
+    for row in unrecorded:
+        row["provenance"]["hardware"].update(cpu="not-run", memory_bytes=0, os="not-run")
+    comparison = matched_benchmark(unrecorded[0], unrecorded[1], ids)
+    gate(116, "unrecorded-hardware", "unmatched", comparison["status"], comparison)
 
     data = fixture["lineage"]
     stream = Lineage(data)
