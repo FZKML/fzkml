@@ -66,7 +66,10 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_as
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_auditor_guide.py -v
 
 if ! git cat-file -e 8eeb3ed371f7dd34df1fb02731c74c741cf3a393^{commit} 2>/dev/null; then
-  git fetch --no-tags --depth=2 origin 8eeb3ed371f7dd34df1fb02731c74c741cf3a393
+  if ! git fetch --no-tags --depth=2 origin 8eeb3ed371f7dd34df1fb02731c74c741cf3a393; then
+    printf '%s\n' 'queue-recovery-history-unavailable: archived revision 8eeb3ed371f7dd34df1fb02731c74c741cf3a393 is not in this clone and origin is unreachable (docs/REPRODUCE.md).' >&2
+    exit 2
+  fi
 fi
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_queue_recovery.py -v
 PYTHONPATH=src uv run --locked python -m fzkml_ci.capability_report >/dev/null
