@@ -3283,29 +3283,29 @@
       ],
       "notice_files": []
     },
-    "compliance/third-party/language-python/maturin-1.8.3/license-apache": {
+    "compliance/third-party/language-python/maturin-1.16.0/license-apache": {
       "license": "MIT OR Apache-2.0",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/30/0b/3fd746cf5cfa3c8d7e20ea08c0dbc2c2c765ae051d0fc43d808a38bc9548/maturin-1.8.3.tar.gz#maturin-1.8.3/license-apache",
-      "version": "1.8.3",
+      "source": "https://files.pythonhosted.org/packages/bd/71/eb078174335ff30bde1be2ad54fb6256db4b160eb3efa81163fa30f8c814/maturin-1.16.0.tar.gz#maturin-1.16.0/license-apache",
+      "version": "1.16.0",
       "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
       "attribution": "maturin copyright and notices retained from upstream package.",
       "modifications": "none; upstream bytes preserved",
       "license_files": [
-        "compliance/third-party/language-python/maturin-1.8.3/license-apache"
+        "compliance/third-party/language-python/maturin-1.16.0/license-apache"
       ],
       "notice_files": []
     },
-    "compliance/third-party/language-python/maturin-1.8.3/license-mit": {
+    "compliance/third-party/language-python/maturin-1.16.0/license-mit": {
       "license": "MIT OR Apache-2.0",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/30/0b/3fd746cf5cfa3c8d7e20ea08c0dbc2c2c765ae051d0fc43d808a38bc9548/maturin-1.8.3.tar.gz#maturin-1.8.3/license-mit",
-      "version": "1.8.3",
+      "source": "https://files.pythonhosted.org/packages/bd/71/eb078174335ff30bde1be2ad54fb6256db4b160eb3efa81163fa30f8c814/maturin-1.16.0.tar.gz#maturin-1.16.0/license-mit",
+      "version": "1.16.0",
       "sha256": "ea7882c559733766ad08343bde1d1ec80a4967c03a738fb8e0058ef6289f7b7c",
       "attribution": "maturin copyright and notices retained from upstream package.",
       "modifications": "none; upstream bytes preserved",
       "license_files": [
-        "compliance/third-party/language-python/maturin-1.8.3/license-mit"
+        "compliance/third-party/language-python/maturin-1.16.0/license-mit"
       ],
       "notice_files": []
     },
