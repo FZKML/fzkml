@@ -16,6 +16,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,11 @@ REPORT = Path("research/demo-a1/demo-report.json")
 # The demo's own output (receipts, keys, ledger, internal report). Ignored by git and
 # never uploaded.
 WORK = Path(".tools/multiprocess-ci")
+# The demo binds Unix sockets under WORK; the longest is this one. Linux limits a
+# socket path to 107 bytes (sun_path is 108 with the terminating NUL), so a checkout
+# path longer than about 50 bytes made every role "unavailable" (#43).
+LONGEST_SOCKET = Path("other-ledger/run/recipient-3.sock")
+SOCKET_PATH_MAX = 107
 # In-process references for each synthetic round (weighted sum, denominator), the
 # values `fzkml-aggregate-demo` and `aggregation/chain_tests.rs` use.
 REFERENCES = [(36, 4), (40, 4)]
@@ -237,6 +243,17 @@ def run_multiprocess(root: Path = ROOT) -> int:
 
     source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     work = root / WORK
+    if len(os.fsencode(work / LONGEST_SOCKET)) > SOCKET_PATH_MAX:
+        # Fail before starting any role, with the cause, rather than "role-unavailable".
+        refused = failed_report(source_sha)
+        refused["limitations"] = [
+            f"The checkout path is too long for the demo's Unix sockets: "
+            f"{len(os.fsencode(work / LONGEST_SOCKET))} > {SOCKET_PATH_MAX} bytes. "
+            "Use a shorter checkout path."
+        ]
+        write(root / REPORT, refused)
+        print(f"multiprocess-work-path-too-long: {refused['limitations'][0]}", file=sys.stderr)
+        raise Invalid("multiprocess-work-path-too-long")
     internal_path = work / "demo-report.json"
     internal_path.unlink(missing_ok=True)
     code = subprocess.call(
