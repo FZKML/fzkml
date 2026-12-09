@@ -206,3 +206,46 @@ reproducible command above is the way to get one.
   and v2 are not a like-for-like before-and-after comparison of #244.
 - In the record, `build_seconds` is 0.2 s because the release binaries were already
   built. It is not a build cost.
+
+## Cross-workload phase map (#42, #63, #236)
+
+The retained measurements cover three different experiments. Compare phases
+within their recorded experiment and denominator.
+
+| Evidence | Source and hardware | Measured scope |
+| --- | --- | --- |
+| Three pilot round repetitions | #253 at `e4f5c4973ba02ba42d73db5fdc10ff7c68184a29`, shared Linux x86-64 container with four Xeon vCPUs | One synthetic round per run, separate native role processes, process lifetimes, client proof timer, fresh receipt verification, application socket counters and release boundaries. The old payload frame was unencrypted. |
+| Packet-function supplement | #216 at `977ff97d73b4cf4d70ceb74b9cd80ec6e6c57575`, macOS arm64 Apple M3 Pro, Rust 1.85.1 | Five batches of 1,000 successful seals and opens of 115-byte frames after warm-up. It excludes key and proof setup, transport and persistent storage. |
+| Complete local arithmetic path | #187 at `abdecd58213527514639efa0499bd359bbe1bf88`, macOS 26.5.2 arm64, pinned native wheel and two Rayon threads | Two fresh process schedules with a cold key, two genuine proofs per schedule, a wrong-output rejection and verification retry, a modeled skip and deadline, and an actual missing-file failure. It measures a public arithmetic relation and local receipt, separate from pilot-a1's protected-transition relation and local roles. |
+
+Retained source records are the [main baseline](../evidence/round-cost-pilot-a1-v1.json),
+[HPKE probe](https://github.com/FZKML/fzkml/issues/216#issuecomment-7445200519),
+and [local arithmetic trials](https://github.com/FZKML/fzkml/blob/c24e932f0c59184129aa0ce53e1f265fb86569a7/experiments/s02-pipeline-unit-cost/README.md).
+
+| Phase | Current coverage | Remaining measurement |
+| --- | --- | --- |
+| Training and held-out evaluation | The pilot executes one fixed synthetic update per client. The local arithmetic trial uses public golden contributions. | An agreed model, train/evaluation split, failure and staleness policy, and time to a reportably certified held-out target under #106. |
+| Cold setup and warm key preparation | Role setup is included in the pilot total. #187 isolates cold key setup and uses a warm key for its second arithmetic proof. | Split fresh key setup from setup-file generation and warm registry resolution for the composed protected relation. |
+| Witness and proof | #253 times the exposed client proof-call phase. #187 reports nested witness and proving clocks under one arithmetic call. | Isolated witness and proving clocks for the protected relation. The combined client call also includes binding and packet preparation. |
+| Verification | #253 measures a fresh receipt-verifier process. #187 includes both a failed verification and a correct retry. | Separate warm admission-verifier service and queue delay on the composed path, with accepted, rejected and coalesced inputs counted separately. |
+| Packet seal and open | The #216 batched probe isolates the packet functions. | Connect seal/open and work counts to a pinned composed run while preserving its own configuration. |
+| Transport | #253 retains per-role application socket counters over one host. | Unique application message bytes, actual network traffic and RTT need separate collection. For a role, send plus receive measures endpoint work. Summing both endpoints can count the same local transfer twice. |
+| Persistence | #253 keeps ledger file sizes and digests. #187 keeps explicit file operations and size counters. | Separate SQLite commit, filesystem checkpoint/restore, and outbox delivery time and I/O across failures. Application file bytes and block-operation counters cannot estimate physical media traffic without calibration. |
+| Release | #253 records reservation-to-finish and finish-to-publication spans. #187 records local receipt persistence after verification and reduction. | Phase-specific resource work, retransmission costs and verified external delivery on the composed runtime. |
+
+Use monotonic elapsed time for end-to-end latency, summed CPU time for
+aggregate work and the disjoint attempt spans for unit costs. Nested witness
+and proof clocks explain an outer call. Retain the outer call once in totals.
+A single-process RSS peak is not the aggregate simultaneous footprint of
+separate role processes. Mark RAM, VRAM, disk, network, energy and spend
+unavailable when the counter or attribution is absent. Keep invalid work,
+failures and deadline outcomes in the attempted-work totals while reporting
+accepted and certified denominators separately. An empty denominator has no
+rate. Shared-runner measurements remain diagnostic pending a reviewed noise
+model and threshold.
+
+The retained ledger hashes identify the original private files. A replacement
+run can reproduce the procedure but will generate different bytes. The DEC-9
+rights owner and authorized retrieval route are prerequisites for transferring
+the retained coordinator ledgers. The public measurement records contain
+sizes and hashes only.
