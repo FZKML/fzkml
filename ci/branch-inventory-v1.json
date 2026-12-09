@@ -1,12 +1,13 @@
 {
   "schema": "fzkml-branch-inventory-v1",
-  "main_revision": "d0d970b9973b52236965438ec5127a79a7c5b46c",
-  "recorded_on": "2026-12-04",
-  "recorded_from": "Branch heads from git ls-remote origin refs/heads/codex/*; PR number, base and state from the GitHub pulls API; issues are issue numbers referenced in each owning PR's description. Recorded once; the command itself makes no network call.",
+  "main_revision": "301d56cbc97da6090a3755f90a954dce71c9e184",
+  "recorded_on": "2026-12-05",
+  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-05. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
   "branches": [
     {
       "branch": "codex/s02/exact-math-references",
-      "head_sha": "aba28ea8009b72f88083c171c933ab4a80b28958",
+      "head_sha": "fe2d27d20a4d069201bc3e14d9dd5e82d6fc70c7",
+      "remote": "present",
       "prs": [
         {
           "number": 124,
@@ -30,14 +31,19 @@
         63,
         85
       ],
+      "recommendation": {
+        "value": "land",
+        "reason": "Five reference topics landed via #225 and the pinned pilot slice via #261. S02 should identify any residual reference paths that still require a main-target port under #197; retirement requires the maintainer disposition."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": "Issue #209 minimum row. Base of open PRs #168, #169, #179, #180, #185. Branch head moved after PR #124 (later stacked merges)."
+      "note": "Issue #209 minimum row. Base of open PRs #168, #169, #179, #180, #185. Branch head moved after PR #124 (later stacked merges). Head moved from aba28ea8009b at the d0d970b pin."
     },
     {
       "branch": "codex/s02/protected-experiments",
-      "head_sha": "45345c6b5b0d222fe43979b90eaa4a8edec651dc",
+      "head_sha": "850c7dca1bd3ed56b62fb9f8d1586c2c38992446",
+      "remote": "present",
       "prs": [
         {
           "number": 126,
@@ -51,14 +57,19 @@
         82,
         83
       ],
+      "recommendation": {
+        "value": "land",
+        "reason": "S02 protected-experiment results: 80 absent and 6 differing paths. Port through OS-09 (#197) by S02."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": "Issue #209 minimum row. Base of open PRs #162."
+      "note": "Issue #209 minimum row. Base of open PRs #162. Head moved from 45345c6b5b0d at the d0d970b pin."
     },
     {
       "branch": "codex/language-contract-bindings",
-      "head_sha": "cacc8d03f43cae2311799417ac80e9f1e1bafa10",
+      "head_sha": "c3f97c016a6af4608075c3cda28072883279eb63",
+      "remote": "present",
       "prs": [
         {
           "number": 72,
@@ -74,14 +85,19 @@
         30,
         31
       ],
+      "recommendation": {
+        "value": "maintainer-decides",
+        "reason": "Mixed S01/S02 base of #158 and #160: 102 absent and 13 differing paths (evidence, Python bindings, scripts, experiments). Split into owner slices (S01 language bindings and neural reproduction, S02 references) before any landing; a single land would bypass per-owner review."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": "Issue #209 minimum row. Base of open PRs #158, #160. Branch head moved after PR #72 (later stacked merges)."
+      "note": "Issue #209 minimum row. Base of open PRs #158, #160. Branch head moved after PR #72 (later stacked merges). Head moved from cacc8d03f43c at the d0d970b pin."
     },
     {
       "branch": "codex/s03/authoritative-research-registry",
       "head_sha": "1ef990362fd4bbc3e894f3faae9348fe5c3a29d2",
+      "remote": "present",
       "prs": [
         {
           "number": 121,
@@ -103,6 +119,10 @@
         24,
         25
       ],
+      "recommendation": {
+        "value": "land",
+        "reason": "S03 research registry: 84 absent and 16 differing paths, mostly specifications/**. S03 lands specifications/ci_assurance/**, S04 adds the workflow step and inventory row. The #148 cell from this branch is ported separately in #244."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; S03 (#148 cell)",
@@ -111,6 +131,7 @@
     {
       "branch": "codex/s03/77-admission-fixtures",
       "head_sha": "8f7ef87051732fd2e96cdf88f9c0a7e835f0d311",
+      "remote": "present",
       "prs": [
         {
           "number": 154,
@@ -125,6 +146,10 @@
         63,
         77
       ],
+      "recommendation": {
+        "value": "land",
+        "reason": "S03 admission fixtures: 52 absent and 14 differing paths under specifications/, docs/, claims/. S03 lands them with the registry row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
@@ -133,6 +158,7 @@
     {
       "branch": "codex/s01/117-s02-lineage",
       "head_sha": "6c69b99aa1fa685b4bf5ffd88888448bd6fdb3e7",
+      "remote": "present",
       "prs": [
         {
           "number": 143,
@@ -145,6 +171,10 @@
         99,
         117
       ],
+      "recommendation": {
+        "value": "maintainer-decides",
+        "reason": "The named #117 lineage landed through #143. Decide whether to port the remaining #118/#119 provenance and outcomes at 6c69b99 before retiring this branch."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) slice (S02) for the negatives under scripts/, specs/ci/, src/fzkml_ci/, tests/; S04 applies the scripts/validate and compliance/files.json lines",
@@ -153,6 +183,7 @@
     {
       "branch": "codex/s04/model-capacity",
       "head_sha": "6d832d6704d4f4956ba5829924e2c50ac7b62b1f",
+      "remote": "present",
       "prs": [
         {
           "number": 127,
@@ -166,6 +197,10 @@
         87,
         88
       ],
+      "recommendation": {
+        "value": "maintainer-decides",
+        "reason": "S04 model-capacity lane (base of #133): 12 absent and 9 differing paths in ci/, src/, .github/. No issue currently asks for it on main; decide land (S04, with a workflow-digest review) or keep as research."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
@@ -174,6 +209,7 @@
     {
       "branch": "codex/ci-foundation",
       "head_sha": "3806d0a997758bb8188f5679e243181b763c7b22",
+      "remote": "present",
       "prs": [
         {
           "number": 67,
@@ -192,6 +228,10 @@
         17,
         18
       ],
+      "recommendation": {
+        "value": "keep-as-research-branch",
+        "reason": "Pre-rewrite CI foundation: 0 absent, 10 differing paths that are earlier versions of files main now holds (cpu.yml, scripts/validate, validate.py, workflow digests). Base of merged #68, #69, #72 history; nothing to port."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
@@ -200,6 +240,7 @@
     {
       "branch": "codex/ci-research-release",
       "head_sha": "71a6af568f418cb86e8e09de10370430d266eecc",
+      "remote": "present",
       "prs": [
         {
           "number": 68,
@@ -216,6 +257,10 @@
         42,
         43
       ],
+      "recommendation": {
+        "value": "keep-as-research-branch",
+        "reason": "Pre-rewrite research/release lane: 15 absent and 16 differing paths; main carries its successors (research.yml, release-evidence). Contains codex/privacy-performance-research. Port only specific files on request."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
@@ -224,6 +269,7 @@
     {
       "branch": "codex/history-witness-dp",
       "head_sha": "859c3128538d2070067ff536b68bffa18b9be147",
+      "remote": "deleted",
       "prs": [
         {
           "number": 70,
@@ -238,14 +284,19 @@
         54,
         55
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/m0-scientific-specifications, which carries all 18 absent and 3 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/m0-governance-foundation",
       "head_sha": "782fa993ad8ec3de9fae3597ebef9441758cbaa0",
+      "remote": "deleted",
       "prs": [
         {
           "number": 66,
@@ -263,14 +314,19 @@
         7,
         8
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (55 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/m0-scientific-specifications",
       "head_sha": "f537ae6c65f230cb7665df9a3fea0fddedd112eb",
+      "remote": "present",
       "prs": [
         {
           "number": 69,
@@ -289,6 +345,10 @@
         22,
         23
       ],
+      "recommendation": {
+        "value": "keep-as-research-branch",
+        "reason": "Pre-rewrite M0 specifications: 18 absent and 3 differing paths; contains codex/history-witness-dp. main holds later versions of the M0 specifications."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
@@ -297,6 +357,7 @@
     {
       "branch": "codex/privacy-performance-research",
       "head_sha": "46161a8a0b82652958a7cf87d6ff0ce94eb425a8",
+      "remote": "deleted",
       "prs": [
         {
           "number": 71,
@@ -316,14 +377,19 @@
         64,
         65
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/ci-research-release, which carries all 15 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/private-transition-proof",
       "head_sha": "9af2c3d46af36e29766e24596b51c54a2fdcc3ba",
+      "remote": "deleted",
       "prs": [
         {
           "number": 75,
@@ -338,14 +404,19 @@
         35,
         36
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 1 absent and 9 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/protected-aggregation",
       "head_sha": "cb3590648f3a6d38c8092e6f24ee3ad1461daef4",
+      "remote": "deleted",
       "prs": [
         {
           "number": 74,
@@ -362,14 +433,19 @@
         49,
         50
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (38 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s01/118-provenance",
       "head_sha": "f1595ea159b6ffe08e766dd2a6dbb3170750fa24",
+      "remote": "deleted",
       "prs": [
         {
           "number": 147,
@@ -383,14 +459,19 @@
         91,
         118
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s01/117-s02-lineage, which carries all 0 absent and 3 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s01/119-matched-outcomes",
       "head_sha": "49fdbf4ec8fb55d18058d9bdeafd70ea1d40b9b6",
+      "remote": "deleted",
       "prs": [
         {
           "number": 150,
@@ -401,50 +482,65 @@
       "issues": [
         119
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s01/117-s02-lineage, which carries all 0 absent and 3 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s01/90-neural-reproduction",
-      "head_sha": "12f9fcfc759fa71f475cc416d0ff18d6104c5647",
+      "head_sha": "766b0710173bdfc992934ac916e3522fa6bea042",
+      "remote": "present",
       "prs": [
         {
           "number": 158,
           "base": "codex/language-contract-bindings",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         90
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 94 absent and 13 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from 12f9fcfc759f at the d0d970b pin."
     },
     {
       "branch": "codex/s01/95-edge-availability",
-      "head_sha": "80f935ec5b4e223bad5b847214221dd2d7b3f361",
+      "head_sha": "f055006ec2ac039ed45ac290206300009d1d5df7",
+      "remote": "present",
       "prs": [
         {
           "number": 160,
           "base": "codex/language-contract-bindings",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         95
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 94 absent and 13 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from 80f935ec5b4e at the d0d970b pin."
     },
     {
       "branch": "codex/s01/ci-evidence-gates",
       "head_sha": "29093c61a6d0747a963bcc6087bb647a7d5db0c1",
+      "remote": "deleted",
       "prs": [
         {
           "number": 130,
@@ -459,14 +555,19 @@
         119,
         120
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (56 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s01/m5-model-workloads",
       "head_sha": "4205c94131dcc364b6482838982c46ff19a6d3a0",
+      "remote": "deleted",
       "prs": [
         {
           "number": 129,
@@ -483,14 +584,19 @@
         94,
         95
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s01/90-neural-reproduction, which carries all 10 absent and 10 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s01/rust-core-zkproofs",
       "head_sha": "b58b43e792bca93dfc6f5eb9323d03a93e99492b",
+      "remote": "deleted",
       "prs": [
         {
           "number": 123,
@@ -510,14 +616,19 @@
         36,
         45
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 1 absent and 6 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/146-coalition-value",
       "head_sha": "1f44f03b788c5928235beaf6f4e9a48c3cfb9756",
+      "remote": "deleted",
       "prs": [
         {
           "number": 186,
@@ -529,70 +640,90 @@
         102,
         146
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 68 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/59-completion-evidence",
-      "head_sha": "4bd71ff5d1cfd39665f68e8a5d05ab44a56a052d",
+      "head_sha": "59e6af971c0b56d205d30a96280968f9d9014e4e",
+      "remote": "present",
       "prs": [
         {
           "number": 168,
           "base": "codex/s02/exact-math-references",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         59,
         81
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/59-matched-completion, which carries all 131 absent and 13 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Head moved from 4bd71ff5d1cf at the d0d970b pin."
     },
     {
       "branch": "codex/s02/59-matched-completion",
-      "head_sha": "ed3721bfb762b4074df51437a7500e5540724be1",
+      "head_sha": "5e5fb21e366fcb80a68f1ab0ccae5bdcfcc1bb6a",
+      "remote": "present",
       "prs": [
         {
           "number": 185,
           "base": "codex/s02/exact-math-references",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         59
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/compression-trajectory, which carries all 136 absent and 13 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Head moved from ed3721bfb762 at the d0d970b pin."
     },
     {
       "branch": "codex/s02/62-fairness-evidence",
-      "head_sha": "ba944eb98bfef2f2018819e26f344868f18015fc",
+      "head_sha": "3ea304585b5decadc8e15538a23b2a5e3bd889b9",
+      "remote": "present",
       "prs": [
         {
           "number": 169,
           "base": "codex/s02/exact-math-references",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         62,
         81
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/59-completion-evidence, which carries all 127 absent and 13 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Head moved from ba944eb98bfe at the d0d970b pin."
     },
     {
       "branch": "codex/s02/63-pipeline-unit-cost",
       "head_sha": "c24e932f0c59184129aa0ce53e1f265fb86569a7",
+      "remote": "deleted",
       "prs": [
         {
           "number": 187,
@@ -603,14 +734,19 @@
       "issues": [
         63
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 111 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/81-collaborative-evidence",
       "head_sha": "c16b6fe1056031a7f59b040005c4cb539353029b",
+      "remote": "deleted",
       "prs": [
         {
           "number": 167,
@@ -623,33 +759,43 @@
         62,
         81
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 117 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/compression-trajectory",
-      "head_sha": "9a8d54c830d56d06aec4a44c944a0ed6e8fba37b",
+      "head_sha": "213c25fa93b26d48e50a1ba22c54e8852045d4bd",
+      "remote": "present",
       "prs": [
         {
           "number": 180,
           "base": "codex/s02/exact-math-references",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         60,
         85
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/exact-math-references, which carries all 138 absent and 13 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Head moved from 9a8d54c830d5 at the d0d970b pin."
     },
     {
       "branch": "codex/s02/data-lineage",
       "head_sha": "22298f4624aa693e9078e1344e1c4555dcfaedae",
+      "remote": "present",
       "prs": [
         {
           "number": 132,
@@ -664,6 +810,10 @@
         99,
         100
       ],
+      "recommendation": {
+        "value": "land",
+        "reason": "S02 data-lineage base (carries #159): 93 absent and 12 differing paths, largely shared with codex/s02/exact-math-references. Port through OS-09 (#197) by S02 together with that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
@@ -672,6 +822,7 @@
     {
       "branch": "codex/s02/four-reference-checks",
       "head_sha": "0645cecce1662eda983800694f9b42137a32e0d4",
+      "remote": "deleted",
       "prs": [
         {
           "number": 164,
@@ -685,32 +836,42 @@
         83,
         96
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 104 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/he-mpc-costs",
-      "head_sha": "1d635f3665eb5ff065b8b47b010c44db0ebc0daa",
+      "head_sha": "ba070e6397b70b44088ec83583386279fe73177a",
+      "remote": "present",
       "prs": [
         {
           "number": 162,
           "base": "codex/s02/protected-experiments",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         82
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/protected-experiments, which carries all 80 absent and 6 differing paths; decide on that row."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Head moved from 1d635f3665eb at the d0d970b pin."
     },
     {
       "branch": "codex/s02/join-exhaustive",
       "head_sha": "cf8ba25c230e442a54ae71586c5f6cd6ffb21a5b",
+      "remote": "deleted",
       "prs": [
         {
           "number": 159,
@@ -721,32 +882,42 @@
       "issues": [
         98
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 93 absent and 12 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/joint-release-observers",
-      "head_sha": "b5dbc1b2503347ec26e94cbfb52dff75b4592f51",
+      "head_sha": "3f33ef93d99a7165b0328835e71a833bd866eb40",
+      "remote": "present",
       "prs": [
         {
           "number": 170,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         58
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded)."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Head moved from b5dbc1b25033 at the d0d970b pin."
     },
     {
       "branch": "codex/s02/multivariate-refinement",
       "head_sha": "cb8c8e714b78a31dca461ae53c831b974befbba3",
+      "remote": "deleted",
       "prs": [
         {
           "number": 151,
@@ -758,19 +929,24 @@
         85,
         100
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 102 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/observer-outcome-evidence",
       "head_sha": "c80e3c3499d467f9f100a8d58bc795f4dc7fc1f5",
+      "remote": "deleted",
       "prs": [
         {
           "number": 179,
           "base": "codex/s02/exact-math-references",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
@@ -778,14 +954,19 @@
         62,
         102
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 123 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/observer-privacy-reference",
       "head_sha": "14cb20ced8e03f21d9694af606fde0b62819e628",
+      "remote": "deleted",
       "prs": [
         {
           "number": 181,
@@ -797,14 +978,19 @@
         54,
         58
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 121 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s02/snapshot-replay",
       "head_sha": "9133b0e0dbbca62414d5a44b066ed2656ef383ec",
+      "remote": "deleted",
       "prs": [
         {
           "number": 142,
@@ -817,14 +1003,19 @@
         99,
         117
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 100 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/101-retained-recompute",
       "head_sha": "72a9b6de950b8ce7435b46f6b500b2cb62c91027",
+      "remote": "deleted",
       "prs": [
         {
           "number": 139,
@@ -842,14 +1033,19 @@
         102,
         105
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/102-shapley-reference",
       "head_sha": "ad1b7c412757fc515f435ab81aab6f952dc020a4",
+      "remote": "deleted",
       "prs": [
         {
           "number": 141,
@@ -867,14 +1063,19 @@
         103,
         105
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/103-factorial-reference",
       "head_sha": "3ecab95dc71affcf02e49fb47bc9ba5751a7bcff",
+      "remote": "deleted",
       "prs": [
         {
           "number": 144,
@@ -896,14 +1097,19 @@
         104,
         105
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/115-matrix-binding",
       "head_sha": "f3a942f58f9c144cd289b5b2423f511b46c313c0",
+      "remote": "deleted",
       "prs": [
         {
           "number": 152,
@@ -918,14 +1124,19 @@
         104,
         115
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/79-topology-fixtures",
       "head_sha": "d5d8ec614b94ee54587fbb75971da91b01b60b15",
+      "remote": "deleted",
       "prs": [
         {
           "number": 155,
@@ -940,14 +1151,19 @@
         63,
         79
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 63 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/assurance-refinement",
       "head_sha": "ca8c0b64b2a663f9dae03e7dcfd20113e595b8e8",
+      "remote": "deleted",
       "prs": [
         {
           "number": 161,
@@ -961,14 +1177,19 @@
         112,
         114
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 52 absent and 14 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/capability-arithmetic-history",
       "head_sha": "df5400cf68db736ec479b3ba2c9bb5bef609fa23",
+      "remote": "deleted",
       "prs": [
         {
           "number": 166,
@@ -981,14 +1202,19 @@
         34,
         51
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 54 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/ci-assurance-contracts",
       "head_sha": "91445ba22f57eaa25ccbdefc074670a7aef08993",
+      "remote": "deleted",
       "prs": [
         {
           "number": 131,
@@ -1003,14 +1229,19 @@
         114,
         115
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/data-outcome-contracts",
       "head_sha": "62404a65f63de8addeb1c351d76bef2a62d1f008",
+      "remote": "deleted",
       "prs": [
         {
           "number": 128,
@@ -1025,14 +1256,19 @@
         104,
         105
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 30 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/industrial-replication-pilot",
       "head_sha": "8e984b47190ceb377bf52356a44e69299f880251",
+      "remote": "deleted",
       "prs": [
         {
           "number": 184,
@@ -1043,14 +1279,19 @@
       "issues": [
         104
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 72 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/m4-scaling-contracts",
       "head_sha": "129f2ad722240e3bb8ecc1c876d2309cea284b63",
+      "remote": "deleted",
       "prs": [
         {
           "number": 125,
@@ -1064,19 +1305,24 @@
         78,
         79
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 12 absent and 13 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/m5-adapter-comparison",
-      "head_sha": "e7bf3431e1a10d77400d18a957fd04876765cc9b",
+      "head_sha": "025eefd9e81b0be19b92f9d825c90a90d3f81bf7",
+      "remote": "present",
       "prs": [
         {
           "number": 176,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
@@ -1084,14 +1330,19 @@
         88,
         89
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (49 superseded)."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from e7bf3431e1a1 at the d0d970b pin."
     },
     {
       "branch": "codex/s03/m5-family-references",
       "head_sha": "a7a7f8b95530062da7006fe4302bb52f5ee9abbc",
+      "remote": "deleted",
       "prs": [
         {
           "number": 177,
@@ -1105,14 +1356,19 @@
         95,
         96
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/m5-language-transfer",
-      "head_sha": "140013d13fa5ddc0c97f782ce83be1926ffab2ce",
+      "head_sha": "cdef70605f1f0ffc2e2213694ea8dc406981e5f7",
+      "remote": "present",
       "prs": [
         {
           "number": 175,
@@ -1124,14 +1380,19 @@
         91,
         92
       ],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "Open PR #175 to main carries 4 absent and 1 differing paths; review and merge or close it there."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from 140013d13fa5 at the d0d970b pin."
     },
     {
       "branch": "codex/s03/paired-outcome-pilot",
       "head_sha": "f2786ab65d1134c0497eadf105577300abffdec2",
+      "remote": "deleted",
       "prs": [
         {
           "number": 183,
@@ -1144,14 +1405,19 @@
         103,
         148
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 67 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/participation-sensitivity",
       "head_sha": "8e660c7dbd7700aac46f711a7867c5551aac2daf",
+      "remote": "deleted",
       "prs": [
         {
           "number": 182,
@@ -1162,14 +1428,19 @@
       "issues": [
         105
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 66 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s03/reference-adoption-review",
       "head_sha": "b8efc7783e7dbd95449742b2df8b862ee5b6e835",
+      "remote": "deleted",
       "prs": [
         {
           "number": 156,
@@ -1188,14 +1459,19 @@
         103,
         105
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 62 absent and 16 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/assurance-readiness",
-      "head_sha": "aee8b98b33c7b41a3143e04dfbd441788ae1f4c9",
+      "head_sha": "a728fd6eb9178753323a8c212ef34b6656a40f08",
+      "remote": "present",
       "prs": [
         {
           "number": 178,
@@ -1209,14 +1485,19 @@
         24,
         25
       ],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "Open PR #178 to main carries 4 absent and 4 differing paths; review and merge or close it there."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from aee8b98b33c7 at the d0d970b pin."
     },
     {
       "branch": "codex/s04/ci-policy-provenance-lane",
       "head_sha": "020c0408005eaf60bae3c0ca3b4fa91dd5360c89",
+      "remote": "deleted",
       "prs": [
         {
           "number": 172,
@@ -1229,14 +1510,19 @@
         41,
         42
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (55 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/claim-evidence-report",
       "head_sha": "960164c10ba7c5e559b81b12cb3a2167ee2f9061",
+      "remote": "deleted",
       "prs": [
         {
           "number": 153,
@@ -1249,19 +1535,24 @@
         108,
         120
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (54 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/cpu-result-summaries",
-      "head_sha": "02ee1636220dd20408f22769333a2b8e8eb53192",
+      "head_sha": "6780c4327edea22cb33dc982addc1abc72d3845d",
+      "remote": "present",
       "prs": [
         {
           "number": 173,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
@@ -1269,14 +1560,19 @@
         17,
         18
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (34 superseded)."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from 02ee1636220d at the d0d970b pin."
     },
     {
       "branch": "codex/s04/crypto-arithmetic-review",
       "head_sha": "d1c13c9308a8589aae064372f1a157172b5e3d6d",
+      "remote": "deleted",
       "prs": [
         {
           "number": 163,
@@ -1287,14 +1583,19 @@
       "issues": [
         107
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/evidence-assurance",
       "head_sha": "468ef1a36a0cc1af7926753a542b675b4aba8814",
+      "remote": "deleted",
       "prs": [
         {
           "number": 133,
@@ -1309,19 +1610,24 @@
         109,
         110
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Its head is an ancestor of live branch codex/s04/model-capacity, which carries all 12 absent and 9 differing paths; decide on that row. Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/evidence-integrity",
-      "head_sha": "7e24d34929a15fa597964c3ce56c427ed8c4607b",
+      "head_sha": "675a9047b9728de248a19ce4b6ca31326fc93065",
+      "remote": "present",
       "prs": [
         {
           "number": 188,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
@@ -1329,33 +1635,43 @@
         41,
         113
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (46 superseded)."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from 7e24d34929a1 at the d0d970b pin."
     },
     {
       "branch": "codex/s04/gate-reachability",
-      "head_sha": "9a0c08e2a02253d654bec223cd93af1643838fab",
+      "head_sha": "9fd13953a3c3ae76caeba35b6562f9a8fc52a778",
+      "remote": "present",
       "prs": [
         {
           "number": 174,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
         120,
         149
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (38 superseded)."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Head moved from 9a0c08e2a022 at the d0d970b pin."
     },
     {
       "branch": "codex/s04/integrate-ci14-ci15",
       "head_sha": "71df3b02d1a52470411ab22e4e0ff017a20400a1",
+      "remote": "deleted",
       "prs": [
         {
           "number": 140,
@@ -1367,14 +1683,19 @@
         109,
         110
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (55 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/model-certificate-followup",
       "head_sha": "52ef76267128a0ca5bfed55b4aae616430b67e58",
+      "remote": "deleted",
       "prs": [
         {
           "number": 171,
@@ -1388,14 +1709,19 @@
         87,
         88
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (53 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/portal-integrity",
       "head_sha": "8eb81fabf38b3ef9febb295e6042e55f625af3f4",
+      "remote": "deleted",
       "prs": [
         {
           "number": 189,
@@ -1412,14 +1738,19 @@
         119,
         120
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/queue-recovery-84",
       "head_sha": "c7092f02ad8f55f7768262fa8df7687b3bb759e3",
+      "remote": "deleted",
       "prs": [
         {
           "number": 165,
@@ -1431,14 +1762,19 @@
         84,
         106
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/s04/research-ci",
       "head_sha": "49a6f96a1b2c03857566eb6e296ca9160c2dfd5f",
+      "remote": "deleted",
       "prs": [
         {
           "number": 122,
@@ -1456,14 +1792,19 @@
         37,
         43
       ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (56 superseded). Already deleted on origin."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": ""
+      "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
     },
     {
       "branch": "codex/transcript-privacy-research",
       "head_sha": "aa66cbdf451376a329d5432b7653d80c078fee1d",
+      "remote": "present",
       "prs": [
         {
           "number": 73,
@@ -1478,10 +1819,77 @@
         59,
         60
       ],
+      "recommendation": {
+        "value": "keep-as-research-branch",
+        "reason": "Base of #121 (registry stack): 2 absent and 13 differing paths in specifications/, claims/. Keep while codex/s03/authoritative-research-registry is undecided."
+      },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Branch head moved after PR #73 (later stacked merges)."
+    },
+    {
+      "branch": "codex/s01/accountant-receipt-attestation",
+      "head_sha": "a02f059f295eb605a7ab10b38e4170d3bbec1fbc",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 265,
+          "base": "claude/s03-s02-requests",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "Session 01",
+      "note": "Added from the current origin codex/* snapshot."
+    },
+    {
+      "branch": "codex/s01/ci22-import-inventory",
+      "head_sha": "1dd8dbec28f254d20cd70f711ef94630f0d9ab9d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 266,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "Session 01",
+      "note": "Added from the current origin codex/* snapshot."
+    },
+    {
+      "branch": "codex/s01/state-v2-rust-conformance",
+      "head_sha": "8a1ce05131584aa11a7efaa4aa900ce369d8a591",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 264,
+          "base": "claude/quirky-maxwell-ozkdap",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "Session 01",
+      "note": "Added from the current origin codex/* snapshot."
     }
   ]
 }
