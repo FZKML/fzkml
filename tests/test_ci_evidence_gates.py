@@ -72,6 +72,23 @@ class EvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(Invalid, "benchmark-censored-repetitions"):
                 compare(left, right)
 
+    def test_schema_invalid_row_is_never_paired(self) -> None:
+        config = self.fixture["benchmark"]
+        left = benchmark_row(config, 0)
+        right = benchmark_row(config, 1)
+        right["repetitions"][-1].update(
+            status="failed", timeout=True, quality="not-measured", measurements=[]
+        )
+        self.assertEqual(
+            matched_benchmark(left, right, config["schedule"]),
+            {"status": "inconclusive", "reason": "failed-or-censored-attempt"},
+        )
+        right["repetitions"][-1]["quality"] = "unknown"
+        self.assertEqual(
+            matched_benchmark(left, right, config["schedule"]),
+            {"status": "inconclusive", "reason": "result-schema-invalid"},
+        )
+
     def test_invalid_lineage_does_not_change_tip(self) -> None:
         config = self.fixture["lineage"]
         stream = Lineage(config)

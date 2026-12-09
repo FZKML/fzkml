@@ -21,7 +21,16 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from .benchmark import compare
-from .validate import MAX_FILE, ROOT, Invalid, bounded_file, load, public_tree, require
+from .validate import (
+    MAX_FILE,
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    public_tree,
+    require,
+    validate_result,
+)
 
 FIXTURE = ROOT / "ci/fixtures/evidence-gates-v1.json"
 SCHEMA = ROOT / "specs/ci/evidence-run-v1.schema.json"
@@ -96,6 +105,11 @@ def benchmark_row(config: DOC, side: int) -> DOC:
 def matched_benchmark(left: DOC, right: DOC, expected_ids: list[str]) -> DOC:
     require(len(expected_ids) == len(set(expected_ids)) <= 16, "invalid-benchmark-plan")
     for row in (left, right):
+        # A row that is not a valid CI-04 result is never paired, whatever it holds.
+        try:
+            validate_result(row)
+        except Invalid:
+            return {"status": "inconclusive", "reason": "result-schema-invalid"}
         reps = row["repetitions"]
         if [r["id"] for r in reps] != expected_ids or any(r["attempt"] != 1 for r in reps):
             return {"status": "inconclusive", "reason": "raw-attempt-ledger-incomplete"}
@@ -619,7 +633,7 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     )
     censor = copy.deepcopy(right)
     censor["repetitions"][-1].update(
-        status="failed", timeout=True, quality="unknown", measurements=[]
+        status="failed", timeout=True, quality="not-measured", measurements=[]
     )
     comparison = matched_benchmark(left, censor, ids)
     gate(
