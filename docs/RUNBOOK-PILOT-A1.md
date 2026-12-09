@@ -383,6 +383,16 @@ Exit 0 accepted, 3 rejected with a code, 2 usage or I/O. See
 
 ## 12. Second-operator rehearsal (#204)
 
+The success test for #204 is a walkthrough by a person who did not write
+`fzkml-run` (the operator), named by the maintainer under DEC-10. The operator
+completes a run from this runbook and diagnoses one deliberately failed
+submission. A facilitator prepares the host, injects the failure, answers
+questions and records every point where the operator needed help. The
+facilitator does not tell the operator the cause of the failure. The evidence is
+the operator's transcript (section 12.4) and the help list, posted on #204.
+
+### 12.1 Automated rehearsal (facilitator check before the walkthrough)
+
 Use a fresh checkout of the reviewed candidate on one host with the pinned
 toolchain. Record the source commit, command exits, and any step that required
 help. Run the linked two-round exercise in a new scratch directory.
@@ -413,3 +423,143 @@ required help. Keep private material in the scratch directory and follow the
 reporting fields in [the incident draft](INCIDENT-ROUTING-PILOT-A1.md). The
 maintainer still names a second operator and records the incident owner,
 approved contact, and route before an outside rehearsal.
+
+### 12.2 Facilitator preparation (do not show to the operator)
+
+Run these from the repository root of a clean checkout of `main`.
+
+1. Record the commit and build the same binaries as `scripts/demo-multiprocess`,
+   with `CARGO_TARGET_DIR` unset so the binaries land in `target/release`.
+   The `fault-injection` feature only arms fault points when `FZKML_FAULT` is
+   set; this walkthrough sets none.
+
+   ```bash
+   git rev-parse HEAD
+   git status --short
+   cargo build --release --locked -p fzkml-run --features fault-injection
+   cargo build --release --locked -p fzkml-core --bin fzkml-verify
+   export PATH="$PWD/target/release:$PATH"
+   ```
+
+   `git status --short` must print nothing. Give the operator the same `PATH`.
+
+2. Create an empty working directory. Every later command, the facilitator's and
+   the operator's, runs in it. The setup it will hold is synthetic; delete the
+   directory after the walkthrough.
+
+   ```bash
+   work="$(mktemp -d)"
+   cd "$work"
+   ```
+
+3. Give the operator a shell for each long-running role (authority, recipients
+   1 to 3, coordinator) and one for commands, or tell them to start roles in the
+   background with their output redirected to a file. A role prints nothing
+   while it runs and does not exit on its own, except the coordinator, which
+   exits after the release.
+
+4. **Inject the failure.** After the operator has run `setup` (section 2) and
+   before they start any client, write an already-expired enrollment for
+   client 2:
+
+   ```bash
+   fzkml-run enroll --setup setup --index 2 --out expired.json --validity 1 --not-before 1000
+   ```
+
+   It exits 0 and prints nothing; `enroll` does not check the window. Tell the
+   operator only: "start client 2 with `--enrollment expired.json`". Expected:
+   the client prints
+   `{"accepted":false,"code":"enrollment-expired","serial":"0202…"}` and exits
+   3. `status` then shows serial `020202020202…` as `rejected  enrollment-expired`
+   with its explanation, and `events` lists `submission-rejected` with subject
+   `0202020202020202…`. The client is refused at hello, so no recipient log gets
+   a line from it.
+
+   A revoked credential (`revoke`, section 9) is not used here: `revoke` opens
+   the ledger as writer, so the authority must be stopped, and a revoked client
+   can never contribute, so a round of three clients cannot release.
+
+5. **Coordinator down.** Section 2 gives the start order but nothing stops a
+   client that starts before the coordinator. That client still proves and
+   caches its contribution in `run/client-retry/client-N/`, then prints
+   `{"accepted":false,"code":"role-unavailable",…}` and exits 3. It contacts no
+   recipient and the ledger records nothing: `status` keeps the serial
+   `pending` with no code, and `events` gains no event. The fix is to start the
+   coordinator and rerun the same client command, which reuses the cached
+   contribution. Do not warn the operator in advance; if they hit it, record it
+   in the help table.
+
+6. **Enrollment window.** `setup --validity 3600` (section 2) makes the
+   setup's own client enrollments valid from 60 seconds before `setup` until
+   59 minutes after it. If the operator starts clients 1 and 3 later than that,
+   they are refused with the same `enrollment-expired` code as the injected
+   failure. Watch the clock; if it happens, record it in the help table and have
+   the operator re-enroll each refused client as for client 2.
+
+7. After the walkthrough, stop the remaining role processes (authority and
+   recipients) and delete `$work`.
+
+### 12.3 Operator tasks
+
+Work only from sections 1 to 11. For the diagnosis, use only
+`fzkml-run status` and `fzkml-run events`; reading `run/logs/<role>.log`
+(section 10) is allowed but goes in the transcript. Note the section used for
+each task. The expected results are for the facilitator.
+
+| # | Task (section) | Expected result |
+|---|---|---|
+| 1 | Set up and start a run: `setup`, `authority/` and a `0700` `run/`, `start`; then the authority, recipients 1 to 3 with `--durable`, and the coordinator, each its own process, in that order (sections 1 and 2) | each command exits 0; `start` prints `"created": true` |
+| 2 | Start client 2 with `--enrollment expired.json` as the facilitator asks (section 2) | the client prints `"code":"enrollment-expired"` and exits 3 |
+| 3 | Diagnose the failed submission with `status --human` and `events --human`; write down the code, the serial, the cause and the fix (sections 3 and 4) | serial `020202020202…` `rejected` with `enrollment-expired`; event `submission-rejected`; fix: issue a new enrollment and resubmit |
+| 4 | Recover: issue a new enrollment for client 2 (`enroll --setup setup --index 2 --out FILE`) and rerun client 2 with `--enrollment FILE`; then start clients 1 and 3 (sections 4 and 2) | each client prints `"accepted":true` and exits 0 (rerunning client 2 without `--enrollment`, which uses the setup's own enrollment, is also a correct fix); the rerun reuses the contribution client 2 cached on its first try (section 5); the coordinator exits; `status`: phase `released`, model 9, outbox `published`, disclosure `exposed-clean-sum`, all three serials `accepted` |
+| 5 | Authority stopped: stop the authority process, read status, restart it with the same command, read status again (sections 6 and 3) | while stopped, `status --sockets run` exits 3 with `role-unavailable` and `status --ledger` still shows `released`; after the restart `status --sockets run` shows the same release id, outbox `published` |
+| 6 | Logs: `check-logs --sockets run` (section 10) | exit 0 with `checked_lines` |
+| 7 | Receipt: `export-receipt`, then `fzkml-verify receipt receipt.json --trust setup/anchors.json` (section 11) | exit 0; `"accepted":true`, `"model":9`, `"weighted_sum":36`, `"denominator":4`, the same release id |
+
+### 12.4 Transcript template
+
+Paste as a reply on #204.
+
+```text
+Operator: <name; TBD under DEC-10>   Facilitator: <name>   Date: <yyyy-mm-dd>
+main commit: <git rev-parse HEAD>   Host: <OS, CPU, RAM>
+Operator time: start <hh:mm>  end <hh:mm>  elapsed <minutes>  (resource budget)
+
+## Commands typed (verbatim, in order; trim long hex)
+| # | Task | Runbook section | Command | Exit | Output (key lines) |
+|---|---|---|---|---|---|
+
+## Diagnosis of the failed submission (operator's own words)
+code: ...   serial: ...   cause: ...   fix applied: ...
+read only status/events: yes/no (list any log file read)
+
+## Help needed (every point, however small)
+| # | Task | Runbook section | What was unclear or wrong | Help given | Minutes lost | Suggested runbook change |
+|---|---|---|---|---|---|---|
+
+## Result
+[ ] completed the run to release   [ ] diagnosed the failure from status/events
+[ ] authority restart handled      [ ] receipt verified
+```
+
+### 12.5 Facilitator dry run (2026-12-09, see #204)
+
+This is a dated record; the full commands and outputs are in the #204 comment.
+On 2026-12-09 the facilitator steps and operator tasks above were run literally
+on `main` at `20f74d5` with this section added, in one scripted pass on a shared
+dev container. Every command gave the exit and output listed in 12.2 and 12.3,
+except that `git status --short` listed this uncommitted section. The diagnosed
+code was `enrollment-expired` for serial `020202020202…`, with event
+`submission-rejected`; the run released model 9 and the receipt was accepted.
+The operator tasks took 10 seconds of machine time; this measures no human time.
+That pass was done by the author of this kit, so it is not the second-operator
+walkthrough.
+
+Candidate runbook changes it found outside this section, left for a later
+change: section 2 does not warn that a client started before the coordinator
+fails with `role-unavailable` and leaves no trace in `status` (12.2, step 5), or
+that the setup's enrollments expire 59 minutes after `setup` (12.2, step 6);
+section 4's `enrollment-expired` action does not say to pass the new file with
+`--enrollment`.
+
+One operator's success is not a usability study.
