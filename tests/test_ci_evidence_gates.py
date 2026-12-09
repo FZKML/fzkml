@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import unittest
 
+from fzkml_ci.benchmark import compare
 from fzkml_ci.evidence_gates import (
     FIXTURE,
     Lineage,
@@ -47,6 +48,46 @@ class EvidenceTests(unittest.TestCase):
         right = benchmark_row(config, 1)
         right["benchmark"]["setup_amortization"] = "100 repetitions"
         self.assertEqual(matched_benchmark(left, right, config["schedule"])["status"], "unmatched")
+
+    def test_unrecorded_hardware_on_both_sides_is_unmatched(self) -> None:
+        config = self.fixture["benchmark"]
+        left = benchmark_row(config, 0)
+        right = benchmark_row(config, 1)
+        for row in (left, right):
+            row["provenance"]["hardware"].update(cpu="not-run", memory_bytes=0, os="not-run")
+        decision = matched_benchmark(left, right, config["schedule"])
+        self.assertEqual(
+            decision, {"status": "unmatched", "reason": "unmatched-hardware-unrecorded"}
+        )
+
+    def test_direct_comparison_refuses_survivor_only_timing(self) -> None:
+        config = self.fixture["benchmark"]
+        left = benchmark_row(config, 0)
+        for change in (
+            dict(status="failed", quality="not-measured", measurements=[]),
+            dict(status="failed", timeout=True, quality="not-measured", measurements=[]),
+        ):
+            right = benchmark_row(config, 1)
+            right["repetitions"][-1].update(change)
+            with self.assertRaisesRegex(Invalid, "benchmark-censored-repetitions"):
+                compare(left, right)
+
+    def test_schema_invalid_row_is_never_paired(self) -> None:
+        config = self.fixture["benchmark"]
+        left = benchmark_row(config, 0)
+        right = benchmark_row(config, 1)
+        right["repetitions"][-1].update(
+            status="failed", timeout=True, quality="not-measured", measurements=[]
+        )
+        self.assertEqual(
+            matched_benchmark(left, right, config["schedule"]),
+            {"status": "inconclusive", "reason": "failed-or-censored-attempt"},
+        )
+        right["repetitions"][-1]["quality"] = "unknown"
+        self.assertEqual(
+            matched_benchmark(left, right, config["schedule"]),
+            {"status": "inconclusive", "reason": "result-schema-invalid"},
+        )
 
     def test_invalid_lineage_does_not_change_tip(self) -> None:
         config = self.fixture["lineage"]
