@@ -322,6 +322,7 @@ mod tests {
     use super::super::tests::{Directory, Fixture};
     use super::*;
     use crate::aggregation::{Ledger, Packet};
+    use ark_ed_on_bn254::Fr;
     use std::path::Path;
 
     /// Fixed test-only HPKE secret of recipient 1.
@@ -800,8 +801,9 @@ mod tests {
         );
     }
 
-    /// S6-G2 (b): a stored frame with one flipped share bit is refused when the store is
-    /// opened (the replay re-checks the payload commitment).
+    /// S6-G2 (b): a tampered stored frame is refused when the store is opened. The replay
+    /// opens every frame again (HPKE, with context, serial, body and recipient index in
+    /// the associated data) and re-checks the payload commitment.
     #[test]
     #[cfg_attr(
         debug_assertions,
@@ -810,49 +812,62 @@ mod tests {
     fn tampered_stored_frame_refused_at_open() {
         let r = Round::new();
         let (c, packets) = r.f.contribution(0);
+        let (_, other) = r.f.contribution(1);
         let p1 = seal1(&packets[0]);
         let mut durable = r.recipient();
         durable
             .receive(&r.f.context, &r.f.parameters, &c, &p1, 1)
             .unwrap();
         drop(durable);
-        let tamper = |at: usize, byte: u8| {
-            let mut frame = p1.as_bytes().to_vec();
-            frame[at] = byte;
+        let reopen = |frame: &[u8]| {
             let connection = Connection::open(&r.store).unwrap();
             assert_eq!(
                 connection
-                    .execute("UPDATE packets SET frame=?1", [frame.as_slice()])
+                    .execute("UPDATE packets SET frame=?1", [frame])
                     .unwrap(),
                 1
             );
-        };
-        // An altered ciphertext fails HPKE authentication on replay.
-        tamper(35, p1.as_bytes()[35] ^ 1);
-        assert_eq!(
+            drop(connection);
             DurableRecipient::open(
                 &r.store,
                 1,
                 r.f.recipient_keys[0].clone(),
                 encryption(),
-                &r.f.parameters
+                &r.f.parameters,
             )
-            .err(),
+            .err()
+        };
+        // A frame that authenticates under the recipient's key but carries another
+        // share fails the payload commitment.
+        let mut substituted = packets[0].clone();
+        substituted.share += Fr::from(1u64);
+        assert_eq!(
+            reopen(seal1(&substituted).as_bytes()),
+            Some(ContractError("proved-payload-substitution"))
+        );
+        // One flipped ciphertext bit fails authentication.
+        let mut flipped = p1.as_bytes().to_vec();
+        let last = flipped.len() - 1;
+        flipped[last] ^= 1;
+        assert_eq!(
+            reopen(&flipped),
             Some(ContractError("sealed-packet-authentication"))
         );
         // The header cannot route recipient 1’s frame to another recipient.
-        tamper(1, 2);
+        let mut rerouted = p1.as_bytes().to_vec();
+        rerouted[1] = 2;
         assert_eq!(
-            DurableRecipient::open(
-                &r.store,
-                1,
-                r.f.recipient_keys[0].clone(),
-                encryption(),
-                &r.f.parameters
-            )
-            .err(),
+            reopen(&rerouted),
             Some(ContractError("sealed-packet-recipient"))
         );
+        // A valid frame of another contribution, moved into this row, fails
+        // authentication: its serial and body are in the associated data.
+        assert_eq!(
+            reopen(seal1(&other[0]).as_bytes()),
+            Some(ContractError("sealed-packet-authentication"))
+        );
+        // The original frame opens again.
+        assert_eq!(reopen(p1.as_bytes()), None);
     }
 
     /// S6-G2 (c): a group/other-readable, hard-linked, symlinked or non-file store is

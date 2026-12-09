@@ -190,6 +190,7 @@ def release_gate(config: DOC, approved: set[str]) -> None:
     )
     for record in assets:
         require(record["license"] in approved, "unknown-asset-license")
+        require("redistributable" in record, "redistribution-approval-missing")
         require(record["redistributable"] is True, "restricted-asset")
         require(sha(record["payload"].encode()) == record["sha256"], "asset-checksum")
     train = config["train_ids"]
@@ -700,7 +701,11 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
 
     release = fixture["release"]
     licenses = set(load(ROOT / "compliance/files.json")["approved_licenses"])
-    release_gate(release, licenses)
+    changed_digest = copy.deepcopy(release)
+    next(asset for asset in changed_digest["assets"] if asset["id"] == "checkpoint")["sha256"] = (
+        "0" * 64
+    )
+    release_gate(changed_digest if mutation == "checkpoint-digest" else release, licenses)
     gate(
         118,
         "cleared-synthetic-candidate",
@@ -727,6 +732,21 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
         checkpoint = next(a for a in altered["assets"] if a["id"] == "checkpoint")
         checkpoint[field] = value
         reject(118, case, code, lambda cfg=altered: release_gate(cfg, licenses))
+    reject(
+        118,
+        "changed-checkpoint-digest",
+        "asset-checksum",
+        lambda: release_gate(changed_digest, licenses),
+    )
+    missing_approval = copy.deepcopy(release)
+    checkpoint = next(asset for asset in missing_approval["assets"] if asset["id"] == "checkpoint")
+    del checkpoint["redistributable"]
+    reject(
+        118,
+        "missing-redistribution-approval",
+        "redistribution-approval-missing",
+        lambda: release_gate(missing_approval, licenses),
+    )
     reject(
         118,
         "memorized-canary",
@@ -895,7 +915,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--mutation", choices=("benchmark-scope", "lineage-source"))
+    parser.add_argument(
+        "--mutation", choices=("benchmark-scope", "lineage-source", "checkpoint-digest")
+    )
     args = parser.parse_args()
     try:
         report, page = build(args.binary.resolve(), args.mutation)
