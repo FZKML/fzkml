@@ -323,11 +323,12 @@ fn receipt2_linking_other_ledger_certificate_rejected() {
 ///
 /// Round 1 releases under the key the ledger was created with. With every round-1
 /// process stopped, the operator runs `fzkml-run rotate-authority` as its own process on
-/// the round-2 setup and the same ledger: the ledger stores a hand-over record signed by
+/// the round-1 setup and the same ledger: the ledger stores a hand-over record signed by
 /// both keys, and the setup's `keys/authority.key` is replaced (the old key file stays as
-/// `keys/authority.retired-<unix>.key`). `next_round_setup` copies `context.authority`
-/// from the round-1 manifest, so the operator re-signs the round-2 manifest naming the
-/// new key; round 2 then runs as separate processes on the same ledger.
+/// `keys/authority.retired-<unix>.key`). The operator then derives round 2 with
+/// `fzkml-run next-round` (#344), also its own process, from the rotated setup and the
+/// ledger head: the round-2 manifest names the new key and is signed by it, with no
+/// manual edit. Round 2 then runs as separate processes on the same ledger.
 ///
 /// The trust anchors do not change: they pin the ledger's first key, and the rotation
 /// reaches the verifier in receipt 2 (`authority_chain`) and certificate 2 (`rotations`).
@@ -336,7 +337,11 @@ fn receipt2_linking_other_ledger_certificate_rejected() {
 /// `untrusted-round-authority`), receipt 2 without its hand-over record
 /// (`authority-rotation-chain`; alone `untrusted-round-authority`), and a round-2
 /// `start` from a setup that still holds the retired key
-/// (`wrong-ledger-authority-or-genesis`).
+/// (`wrong-ledger-authority-or-genesis`). After the rotation, `next-round` from a setup
+/// that still holds the retired key is refused (`wrong-ledger-authority-or-genesis`)
+/// and writes nothing, and a round-2 manifest that names the retired key but is signed
+/// by the new one (what `next_round_setup` produced before #344) fails
+/// `Manifest::check` and `start` (`authentication-failed`).
 #[test]
 fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
     use ed25519_dalek::Signer;
@@ -384,17 +389,20 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
     assert_eq!(anchors.authority, old);
     assert_eq!(first.certificate.authority, old);
     assert!(first.authority_chain.is_empty() && first.certificate.rotations.is_empty());
-    let (child, release) = (&first.released.child, Some(first.released.release_id));
-    let setup =
-        next_round_setup(&cluster.setup, &root.join("setup-round-2"), child, release).unwrap();
-    let stale =
-        next_round_setup(&cluster.setup, &root.join("setup-stale"), child, release).unwrap();
+    let (child, release) = (&first.released.child, first.released.release_id);
+    // A setup derived before the rotation still holds the retired key.
+    let (exit, value) =
+        next_round_cli(&cluster.setup.0, &cluster.ledger, &root.join("setup-stale"));
+    assert_eq!(exit, Some(0), "{value}");
+    assert_eq!(value["authority"], hex(&old));
+    let stale = Setup(root.join("setup-stale"));
 
-    // `fzkml-run rotate-authority` as its own process, between the rounds.
+    // `fzkml-run rotate-authority` as its own process, between the rounds, on the
+    // round-1 setup.
     let output = Command::new(bin())
         .arg("rotate-authority")
         .arg("--setup")
-        .arg(&setup.0)
+        .arg(&cluster.setup.0)
         .arg("--ledger")
         .arg(&cluster.ledger)
         .output()
@@ -407,12 +415,12 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
     );
     let record: RotationRecord = serde_json::from_slice(&output.stdout).unwrap();
     record.verify().unwrap();
-    let new = setup.key("authority").unwrap();
+    let new = cluster.setup.key("authority").unwrap();
     assert_eq!(
         (record.sequence, record.old, record.new),
         (1, old, new.verifying_key().to_bytes())
     );
-    let retired_path = std::fs::read_dir(setup.0.join("keys"))
+    let retired_path = std::fs::read_dir(cluster.setup.0.join("keys"))
         .unwrap()
         .flatten()
         .map(|entry| entry.path())
@@ -428,6 +436,49 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
     assert_eq!(&view.current_head().unwrap(), child);
     drop(view);
 
+    // `fzkml-run next-round` as its own process: round 2 from the rotated setup and the
+    // ledger head, signed by and naming the new key.
+    let (exit, value) = next_round_cli(
+        &cluster.setup.0,
+        &cluster.ledger,
+        &root.join("setup-round-2"),
+    );
+    assert_eq!(exit, Some(0), "{value}");
+    assert_eq!(value["authority"], hex(&record.new));
+    assert_eq!(value["parent_release"], hex(&release));
+    assert_eq!(
+        (
+            value["parent_model"].as_i64(),
+            value["parent_sequence"].as_u64()
+        ),
+        (Some(9), Some(1))
+    );
+    let setup = Setup(root.join("setup-round-2"));
+    let manifest = setup.manifest().unwrap();
+    manifest.check().unwrap();
+    assert_eq!(manifest.context.authority, record.new);
+    assert_eq!(&manifest.context.parent, child);
+    assert_eq!(manifest.context.parent_release, Some(release));
+    assert_eq!(value["run_id"], hex(&manifest.run_id().unwrap()));
+    assert_eq!(
+        std::fs::read(setup.0.join("anchors.json")).unwrap(),
+        std::fs::read(&anchors_path).unwrap()
+    );
+    // An output directory that is not empty is refused.
+    let (exit, value) = next_round_cli(&cluster.setup.0, &cluster.ledger, &setup.0);
+    assert_eq!(
+        (exit, value["code"].as_str()),
+        (Some(3), Some("setup-write")),
+        "{value}"
+    );
+
+    // `next-round` from a setup still holding the retired key is refused; nothing is written.
+    let refused_dir = root.join("setup-retired");
+    let (exit, value) = next_round_cli(&stale.0, &cluster.ledger, &refused_dir);
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "wrong-ledger-authority-or-genesis");
+    assert!(!refused_dir.exists());
+
     // The rotated ledger refuses a round-2 start from a setup with the retired key.
     let copy = scratch("rotation-stale").join("ledger.sqlite");
     fzkml_run::ops::backup(&cluster.ledger, &copy).unwrap();
@@ -435,16 +486,26 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
     assert_eq!(exit, Some(3), "{value}");
     assert_eq!(value["code"], "wrong-ledger-authority-or-genesis");
 
-    // Round 2: the manifest names the new key and is signed by it.
-    let mut manifest = setup.manifest().unwrap();
-    manifest.context.authority = new.verifying_key().to_bytes();
-    manifest.sign(&new).unwrap();
-    manifest.check().unwrap();
-    std::fs::write(setup.0.join("manifest.json"), manifest.encode().unwrap()).unwrap();
-    assert_eq!(
-        std::fs::read(setup.0.join("anchors.json")).unwrap(),
-        std::fs::read(&anchors_path).unwrap()
+    // Negative control for #344: a manifest that copies the previous round's authority
+    // (the retired key) but is signed with the new key fails its own check and `start`.
+    let (exit, value) = next_round_cli(
+        &cluster.setup.0,
+        &cluster.ledger,
+        &root.join("setup-copied"),
     );
+    assert_eq!(exit, Some(0), "{value}");
+    let copied = Setup(root.join("setup-copied"));
+    let mut manifest = copied.manifest().unwrap();
+    manifest.context.authority = stale.manifest().unwrap().context.authority;
+    assert_eq!(manifest.context.authority, old);
+    manifest.sign(&copied.key("authority").unwrap()).unwrap();
+    assert_eq!(manifest.check().unwrap_err().0, "authentication-failed");
+    std::fs::write(copied.0.join("manifest.json"), manifest.encode().unwrap()).unwrap();
+    let (exit, value) = operator_start(&copied.0, &copy);
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "authentication-failed");
+
+    // Round 2 on the setup `next-round` wrote, unchanged.
     cluster.next_round(setup, root.join("run-2")).unwrap();
     let released = cluster.release_round(limit).unwrap();
     cluster.kill_all();
@@ -506,6 +567,105 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
         &anchors_path,
         "authority-rotation-chain",
     );
+}
+
+/// `fzkml-run next-round --setup DIR --ledger FILE --out DIR` as its own process:
+/// (exit code, stdout JSON).
+fn next_round_cli(setup: &Path, ledger: &Path, out: &Path) -> (Option<i32>, serde_json::Value) {
+    let output = Command::new(bin())
+        .arg("next-round")
+        .arg("--setup")
+        .arg(setup)
+        .arg("--ledger")
+        .arg(ledger)
+        .arg("--out")
+        .arg(out)
+        .output()
+        .unwrap();
+    let value = serde_json::from_slice(&output.stdout).unwrap_or(serde_json::Value::Null);
+    (output.status.code(), value)
+}
+
+/// `fzkml-run next-round` without a rotation (#344): on a copy of the two-round demo
+/// ledger, round 3 is derived from the round-2 setup and the head (round 2's child and
+/// release), keeps the same authority key, and its run starts. A ledger whose head no
+/// release produced (genesis) is refused (`parent-release-mismatch`), and so is a setup
+/// whose authority is not the ledger's (`wrong-ledger-authority-or-genesis`); nothing is
+/// written. A source setup with a corrupt manifest is refused while the setup is written
+/// (`manifest-encoding`) and leaves no partial `--out` behind.
+#[test]
+fn next_round_cli_without_rotation_keeps_authority_and_starts() {
+    use fzkml_core::aggregation::hex;
+    let d = demo();
+    let second = d.receipt(1);
+    let ledger = d.ledger_copy("next-round-plain");
+    let from = Setup(d.dir.join("setup-round-2"));
+    let out = scratch("next-round-plain-setup").join("setup-round-3");
+    let (exit, value) = next_round_cli(&from.0, &ledger, &out);
+    assert_eq!(exit, Some(0), "{value}");
+    assert_eq!(value["parent_release"], hex(&second.released.release_id));
+    assert_eq!(
+        (
+            value["parent_model"].as_i64(),
+            value["parent_sequence"].as_u64()
+        ),
+        (Some(10), Some(2))
+    );
+    let previous = from.manifest().unwrap();
+    let manifest = Setup(out.clone()).manifest().unwrap();
+    manifest.check().unwrap();
+    assert_eq!(manifest.context.authority, previous.context.authority);
+    assert_eq!(value["authority"], hex(&previous.context.authority));
+    assert_eq!(manifest.context.parent, second.released.child);
+    assert_eq!(
+        manifest.context.parent_release,
+        Some(second.released.release_id)
+    );
+    assert_ne!(manifest.session, previous.session);
+    let (exit, value) = operator_start(&out, &ledger);
+    assert_eq!(exit, Some(0), "{value}");
+    assert_eq!(value["created"], true);
+
+    let genesis = scratch("next-round-genesis").join("ledger.sqlite");
+    let (exit, value) = operator_start(&d.dir.join("setup"), &genesis);
+    assert_eq!(exit, Some(0), "{value}");
+    let refused = scratch("next-round-genesis-setup").join("out");
+    let (exit, value) = next_round_cli(&d.dir.join("setup"), &genesis, &refused);
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "parent-release-mismatch");
+    assert!(!refused.exists());
+
+    // A fresh setup has its own anchor and authority key and the ledger has no
+    // rotations, so only the head's release certificate signer tells the ledgers apart.
+    let foreign = scratch("next-round-foreign").join("setup");
+    fzkml_run::roles::setup(&foreign, 3600, fzkml_run::keys::now().saturating_sub(60)).unwrap();
+    let refused = scratch("next-round-foreign-out").join("out");
+    let (exit, value) = next_round_cli(&foreign, &ledger, &refused);
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "wrong-ledger-authority-or-genesis");
+    assert!(!refused.exists());
+
+    // A source setup that passes every check but whose manifest does not decode is
+    // refused while the setup is written; the copied keys are removed again.
+    let corrupt = scratch("next-round-corrupt").join("setup");
+    let (exit, value) = next_round_cli(&from.0, &ledger, &corrupt);
+    assert_eq!(exit, Some(0), "{value}");
+    std::fs::write(corrupt.join("manifest.json"), b"{}").unwrap();
+    let refused = scratch("next-round-corrupt-out").join("out");
+    let (exit, value) = next_round_cli(&corrupt, &ledger, &refused);
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "manifest-encoding");
+    assert!(!refused.exists());
+    // An --out that existed empty is left empty, and a retry with a good setup succeeds.
+    std::fs::create_dir_all(&refused).unwrap();
+    let (exit, value) = next_round_cli(&corrupt, &ledger, &refused);
+    assert_eq!(
+        (exit, value["code"].as_str()),
+        (Some(3), Some("manifest-encoding"))
+    );
+    assert_eq!(std::fs::read_dir(&refused).unwrap().count(), 0);
+    let (exit, value) = next_round_cli(&from.0, &ledger, &refused);
+    assert_eq!(exit, Some(0), "{value}");
 }
 
 #[test]
