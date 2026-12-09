@@ -670,6 +670,49 @@
         "date": "2026-12-07",
         "decision": "Original synthetic fixture only; no independent privacy or security approval asserted."
       }
+    },
+    {
+      "id": "s02-multivariate-refinement-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic least-squares refinement fixture (python/fzkml_math/multivariate_refinement.py)",
+      "version": "s02-multivariate-refinement-1.0.0",
+      "path": "tests/vectors/synthetic/multivariate-refinement-v1.json",
+      "sha256": "c1461fce196c8abc51fb8bde627ce24b562bb91cdeda05cda4274e2f51fccbf7",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original literal synthetic inputs (3x2 design, rational targets) and exact final states computed by the repository's own refinement code; no manuscript values or private data.",
+      "intended_use": "Exact numerical conformance fixture for the six-precision quadratic refinement reference; not a benchmark, proof or privacy guarantee.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "expected_final from python/fzkml_math/multivariate_refinement.py experiment(); checked by scripts/run_s02_refinement.py and tests/test_s02_multivariate.py",
+        "configuration": {
+          "seed": "none; fixed literal inputs",
+          "steps": 24,
+          "scales": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ]
+        }
+      },
+      "source_inputs": "none; literal synthetic rational inputs in the fixture itself",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Code Session 03 (automated original-output provenance inspection; submitted for maintainer review)",
+        "date": "2026-12-07",
+        "decision": "Original-output Apache-2.0 terms and integrity metadata only: the fixture's inputs are literal synthetic values and its expected outputs are computed by repository code. Not a scientific, mathematical or security review."
+      }
     }
   ]
 }
