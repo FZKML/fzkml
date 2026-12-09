@@ -4,7 +4,7 @@
   "status": "research draft (OS-02, #191); since Context/State v2 (OS-27, #215) the wrapper repeats what the proved context binds",
   "profile": "specs/profiles/pilot-a1.json",
   "rejection_codes": "specs/rejection-codes-v1.json",
-  "encoding": "One JSON object, UTF-8, at most 65,536 bytes; only JSON whitespace may follow it; unknown fields are rejected.",
+  "encoding": "One JSON object, UTF-8, at most 65,536 bytes; only JSON whitespace may follow it; unknown fields and repeated keys (at any level) are rejected.",
   "fields": {
     "envelope_version": "integer, exactly 1",
     "profile_id": "registry profile ID from specifications/protocol-v1.json (protected-aggregation-v1-candidate)",
@@ -27,7 +27,7 @@
     ["not one JSON object", "envelope-encoding"],
     ["non-whitespace bytes after the object", "envelope-trailing-bytes"],
     ["envelope_version is not 1", "envelope-version"],
-    ["missing, extra or mistyped field", "envelope-encoding"],
+    ["missing, extra, repeated or mistyped field", "envelope-encoding"],
     ["profile file not pinned, or profile_id, profile_sha256 or relation_id differ from it", "unsupported-profile"],
     ["round file outside the profile (counts, features, encoding, rounding, role keys)", "unsupported-profile"],
     ["key_epoch differs from the round's epoch", "key-epoch-mismatch"],

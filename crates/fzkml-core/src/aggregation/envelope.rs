@@ -73,7 +73,8 @@ impl Envelope {
             contribution: c,
         })
     }
-    /// Strict decoding: size, then JSON with no trailing bytes, then version, then fields.
+    /// Strict decoding: size, then JSON with no trailing bytes, then version, then fields
+    /// (missing, unknown, repeated or mistyped).
     pub fn decode(bytes: &[u8]) -> Result<Self> {
         ensure(bytes.len() <= MAX_ENVELOPE_BYTES, "envelope-oversized")?;
         let mut stream = serde_json::Deserializer::from_slice(bytes).into_iter::<Value>();
@@ -81,10 +82,9 @@ impl Envelope {
             Some(Ok(value)) => value,
             _ => return Err(ContractError("envelope-encoding")),
         };
+        let end = stream.byte_offset();
         ensure(
-            bytes[stream.byte_offset()..]
-                .iter()
-                .all(u8::is_ascii_whitespace),
+            bytes[end..].iter().all(u8::is_ascii_whitespace),
             "envelope-trailing-bytes",
         )?;
         ensure(value.is_object(), "envelope-encoding")?;
@@ -92,7 +92,11 @@ impl Envelope {
             value.get("envelope_version").and_then(Value::as_u64) == Some(ENVELOPE_VERSION),
             "envelope-version",
         )?;
-        serde_json::from_value(value).map_err(|_| ContractError("envelope-encoding"))
+        // Fields are decoded from the bytes, not from `value`: a `Value` map keeps only
+        // the last of two equal keys, so another parser keeping the first would read a
+        // different envelope. Decoding into the derived structs refuses a repeated key
+        // at every level (#35, noncanonical encodings).
+        serde_json::from_slice(&bytes[..end]).map_err(|_| ContractError("envelope-encoding"))
     }
 }
 
