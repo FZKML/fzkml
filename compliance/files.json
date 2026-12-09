@@ -9232,6 +9232,15 @@
         "LICENSE"
       ],
       "notice_files": []
+    },
+    "tests/test_s02_coalition_value_independent.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
