@@ -9,11 +9,16 @@ from __future__ import annotations
 
 import copy
 import unittest
+from collections import Counter
+from fractions import Fraction
 from itertools import product
 from typing import Any
+from unittest.mock import patch
 
+from fzkml_protocol.geometric import Geometric, tuple_centered
 from python.fzkml_math import pilot_sensitivity as ps
 from python.fzkml_math.arithmetic import rounded
+from python.fzkml_math.distributions import cyclic_geometric, hockey_stick
 
 RUST_LOCAL_UPDATE_TABLE = "98bbcf9b7b733e0e4314fe144a8bd50ee42c41a9b5f1dbdc4be8b2299abf8fcf"
 RUST_ROUND_EVEN_TABLE = "cb7dcdf2880e60d323203ec7122988bc02d38b727d5787f39888aaa5ac8c2f6c"
@@ -130,6 +135,78 @@ class ExactSensitivity(unittest.TestCase):
         self.assertEqual(record["results"]["declared_cap_weighted_sum_bound"], 640)
 
 
+class PilotFoldedMechanism(unittest.TestCase):
+    """#55: the fixed-cohort pilot model with one separately noised public output.
+
+    Canonne, Kamath and Steinke (2020), Supplement Lemma 29 and Definition 28:
+    https://proceedings.neurips.cc/paper/2020/file/b53b3a3d6ab90ce0268229151c9bde11-Supplemental.pdf#page=27
+    With adjacency replacing one of three fixed client records and public w=8 and
+    weights (1,2,1), the total RNE model query has integer sensitivity 16. Independent
+    discrete Laplace noise at scale 1/ln(2) gives epsilon=16*ln(2), delta=0 before
+    folding. Centering modulo 5 is deterministic post-processing. Exact geometric
+    residues with weights (16,8,4,2,1) are the folds of geometric draws on the
+    nonnegative integers. Subtracting two independent residues yields folded,
+    rather than tail-truncated, two-sided noise.
+
+    The observer receives one centered residue. The theorem requires independent
+    exact draws and no accompanying data-dependent clean output, release gate,
+    retries or timing disclosure. The real pilot publisher has no noise step.
+    """
+
+    def test_exhaustive_public_draws_match_the_exact_law_on_the_pilot_query(self) -> None:
+        mechanism = Geometric(1, 2, 5)
+        self.assertEqual(mechanism.weights(), (16, 8, 4, 2, 1))
+        self.assertEqual(ps.sensitivity(8, (1, 2, 1))["model"], 16)
+        self.assertIsNone(ps.abort_splits(8, (1, 2, 1)))
+        neighbour = (DEMO[0], (0, 0), DEMO[2])
+        models = [ps.release("v2-pr244", 8, (1, 2, 1), data)["model"] for data in (DEMO, neighbour)]
+        self.assertEqual(models, [9, 8])
+
+        conformance: Counter[int] = Counter()
+        for first, second in product(range(31), repeat=2):
+            with patch(
+                "fzkml_protocol.geometric.secrets.randbelow", side_effect=(first, second)
+            ) as source:
+                conformance[mechanism.sample()] += 1
+            self.assertEqual([call.args for call in source.call_args_list], [(31,), (31,)])
+        matched = {r: Fraction(mass, 31**2) for r, mass in conformance.items()}
+        reference = cyclic_geometric(1, 2, 5)
+        self.assertEqual(matched, reference)
+        self.assertEqual(matched, dict(enumerate(mechanism.pmf())))
+
+        def shifted(model: int) -> dict[int, Fraction]:
+            return {
+                tuple_centered((model + noise, 0), 5)[0]: mass for noise, mass in matched.items()
+            }
+
+        left, right = shifted(9), shifted(8)
+        self.assertEqual(left.keys(), {-2, -1, 0, 1, 2})
+        self.assertEqual(max(left[outcome] / right[outcome] for outcome in left), Fraction(11, 6))
+        self.assertEqual(hockey_stick(left, right, Fraction(2**16)), 0)
+        self.assertEqual(hockey_stick(right, left, Fraction(2**16)), 0)
+        self.assertEqual(shifted(-1), shifted(4))
+
+    def test_truncation_mutation_and_wide_integer_boundary(self) -> None:
+        # Truncating the unwrapped law to {0,1} creates neighbor-dependent support.
+        left = {-1: Fraction(2, 3), 0: Fraction(1, 3)}
+        right = {-2: Fraction(2, 3), -1: Fraction(1, 3)}
+        self.assertGreater(hockey_stick(left, right, Fraction(2**16)), 0)
+        self.assertEqual(hockey_stick(right, left, Fraction(2**16)), Fraction(2, 3))
+
+        large = Geometric(255, 256, 257)
+        denominator = sum(large.weights())
+        self.assertGreater(denominator.bit_length(), 64)
+        with patch("fzkml_protocol.geometric.secrets.randbelow", side_effect=(denominator - 1, 0)):
+            self.assertEqual(large.sample(), 256)
+        with patch("fzkml_protocol.geometric.secrets.randbelow", return_value=denominator):
+            with self.assertRaisesRegex(ValueError, "^uniform-source-contract$"):
+                large.sample()
+        with self.assertRaisesRegex(ValueError, "^unsupported-finite-mechanism$"):
+            Geometric(1, 2, 256)
+        with self.assertRaisesRegex(ValueError, "^division-range$"):
+            ps.rne((1 << 20) + 1, 4)
+
+
 class V2AbortIsDataDependent(unittest.TestCase):
     def test_neighbouring_records_split_release_and_abort(self) -> None:
         split = ps.abort_splits(-32, (1, 1, 1))
@@ -142,6 +219,11 @@ class V2AbortIsDataDependent(unittest.TestCase):
             outcomes.append(ps.release("v2-pr244", -32, (1, 1, 1), records)["status"])
             self.assertEqual(ps.release("v1-main", -32, (1, 1, 1), records)["status"], "released")
         self.assertEqual(sorted(outcomes), ["aborted-out-of-range", "released"])
+        # #57: this public status is an output of the exact runtime policy.
+        # No subsequent noise on the model can change its disjoint supports.
+        status_law = [{outcome: Fraction(1)} for outcome in outcomes]
+        self.assertEqual(hockey_stick(status_law[0], status_law[1], Fraction(2**16)), 1)
+        self.assertEqual(hockey_stick(status_law[1], status_law[0], Fraction(2**16)), 1)
 
     def test_v2_released_sensitivity_brute_force(self) -> None:
         for w, weights in ((-32, (1, 1, 4)), (31, (2, 2, 1)), (0, (1, 2, 1))):
