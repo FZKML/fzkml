@@ -31,3 +31,56 @@ also passed both gates. Supply that SHA with
 `--observations ci/gate-observations-7a0f745.json` to inspect the newer run.
 [CI-14 job](https://github.com/FZKML/fzkml/actions/runs/47103069025/job/144241560885),
 [CI-15 job](https://github.com/FZKML/fzkml/actions/runs/47103069025/job/144241561264).
+
+## Execution states and default-branch reachability
+
+Pass `--default-ref origin/main` to also check that the pinned revision is in
+main's history. A revision that is not, such as an open PR head, reports
+`revision_on_default_branch: false` and every gate `not-on-default-branch`,
+whatever receipts are supplied. Without `--default-ref` the report says that
+reachability was not checked.
+
+Each gate's `execution` is one of:
+
+| Value | Meaning |
+| --- | --- |
+| `successful` | A receipt for this exact revision, accepted event and `main` has job and step `success`. |
+| `failed` | The latest exact receipt has a failing job or step. |
+| `cancelled` | The latest exact receipt was cancelled. |
+| `skipped` | The latest exact receipt skipped the job or the gate step. |
+| `waiting` | The latest exact receipt is queued or in progress (`job_status` other than `completed`). |
+| `pending` | A scheduled gate with no receipt for this revision yet. It is never reported as passed. |
+| `mismatched` | Receipts exist but none is for this revision. Each one names why: `source-commit-differs`, `synthetic-merge-checkout`, `event-not-accepted` or `not-default-branch`. |
+| `unavailable` | A push gate with no receipt supplied. |
+| `unverified` | The implementation file or the exact workflow step is missing at this revision. |
+| `not-on-default-branch` | The revision is not in the history of `--default-ref`. |
+
+An inventory row may list `events`. The default is `["push"]`. The OS-31
+multi-process round (#218) runs only on `schedule` and `workflow_dispatch`,
+so a push receipt for it is `mismatched`, and before the next scheduled run a
+new main revision reports it `pending`.
+
+## Main `6bf5c64` (2026-12-08)
+
+```sh
+PYTHONPATH=src uv run --locked python -m fzkml_ci.gate_reachability \
+  --revision 6bf5c64463dd7bc508f8f199e00d532de09d4eb6 \
+  --inventory ci/gate-inventory-v1.json \
+  --observations ci/gate-observations-6bf5c64.json \
+  --default-ref origin/main
+```
+
+All three gates report `successful`. The job logs record the checkout
+`git log -1` as `6bf5c64463dd7bc508f8f199e00d532de09d4eb6` for each job.
+[CI-14 job](https://github.com/FZKML/fzkml/actions/runs/48070260404/job/147490897872)
+and [CI-15 job](https://github.com/FZKML/fzkml/actions/runs/48070260404/job/147490897457)
+ran on the push. The [OS-31 job](https://github.com/FZKML/fzkml/actions/runs/48084056504/job/147539604594)
+ran on the schedule. Its gate step logged `completed
+source_sha=6bf5c64463dd7bc508f8f199e00d532de09d4eb6 rounds=2 models=9,10
+mutations_rejected=10/10 chain_mutations=5` and uploaded artifact
+`demo-report-1` with digest
+`sha256:e675d8f4021f073b26bb3806498fac689eb9b9e0eb84e40d195d698f54cc6996`.
+
+These receipts show that each gate step ran and exited zero on one hosted
+runner at that revision. They are not evidence for a scientific, security or
+privacy claim, and none of these jobs is a required status check.
