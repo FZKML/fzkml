@@ -6659,6 +6659,15 @@
       ],
       "notice_files": []
     },
+    "python/fzkml_math/certificate_structure.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "python/fzkml_math/sensitivity.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -6672,6 +6681,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s07_certificate_structure.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -8049,6 +8067,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original CI integration audit, public operational metadata and controlled fixture outcomes developed with Codex assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "ci/gate-observations-6bf5c64.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Public GitHub Actions metadata for main 6bf5c64 collected with Claude Code assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
