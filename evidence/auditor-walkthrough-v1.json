@@ -37,7 +37,7 @@
   ],
   "signature": null,
   "limitations": [
-    "Template only: no auditor is named (DEC-10); the step 2 receipt comes from a local synthetic multi-process round (OS-13 #201), and the step 4 export bundle is built from a synthetic stand-in round, not from a protocol run.",
+    "Template only: no auditor is named (DEC-10); the step 2 receipt comes from a local synthetic multi-process round (OS-13 #201), and the step 4 export bundle is built from that receipt (synthetic inputs, no participant data).",
     "One auditor is not an audit."
   ]
 }
