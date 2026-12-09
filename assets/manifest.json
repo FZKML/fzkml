@@ -670,6 +670,42 @@
         "date": "2026-12-07",
         "decision": "Original synthetic fixture only; no independent privacy or security approval asserted."
       }
+    },
+    {
+      "id": "s02-lineage-check-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic lineage-check claims derived from pinned S02 fixtures",
+      "version": "s02-lineage-check-1.0.0",
+      "path": "tests/vectors/synthetic/s02-lineage-check-v1.json",
+      "sha256": "15e5362800820a4fc8a0960ae1ee1d1dee8f00187dd046a2637672d20becaebb",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original SHA-256 pins of two committed synthetic fixtures plus honest and deliberately wrong snapshot claims derived from them.",
+      "intended_use": "Bounded lineage CI tests, not production/security/scientific assurance.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Deterministic seed_fixture() in python/fzkml_math/lineage_check.py",
+        "configuration": {
+          "claims": 3,
+          "pinned_inputs": 2,
+          "seed": "none"
+        }
+      },
+      "source_inputs": "tests/vectors/synthetic/snapshot-stream-replay-v1.json and tests/vectors/synthetic/join-exhaustive-v1.json (both already registered).",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Session02 (original synthetic fixture terms only)",
+        "date": "2026-12-09",
+        "decision": "Original Apache-2.0 synthetic fixture; no manuscript numbers or private data. Terms only; independent technical review tracked separately."
+      }
     }
   ]
 }

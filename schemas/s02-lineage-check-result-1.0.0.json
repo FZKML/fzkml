@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/s02-lineage-check-result-1.0.0.json",
+  "type": "object",
+  "required": ["schema_version", "status", "claim_ids", "claim", "expected_failure", "source", "fixture", "implementation_digests", "runtime", "checks", "failures", "proof_status", "DP_guarantee", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "s02-lineage-check-result-1.0.0"},
+    "status": {"enum": ["passed", "failed"]},
+    "claim_ids": {"const": ["FZK-R059", "FZK-R060", "FZK-R061", "CI-22"]},
+    "claim": {"enum": ["honest", "stale-head", "wrong-schema-snapshot"]},
+    "expected_failure": {"type": ["string", "null"]},
+    "source": {
+      "type": "object",
+      "required": ["commit", "ref", "dirty"],
+      "additionalProperties": false,
+      "properties": {
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "ref": {"type": "string"},
+        "dirty": {"type": "boolean"}
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "implementation_digests": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "runtime": {"type": "object"},
+    "checks": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["replay_logical_digest", "replay_heads", "join", "recomputed_initial_snapshot"],
+          "properties": {
+            "replay_logical_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "recomputed_initial_snapshot": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "replay_heads": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+            "join": {"type": "object", "required": ["multiplicity", "entity_bounds", "rejections"]}
+          }
+        }
+      ]
+    },
+    "failures": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "message"],
+        "additionalProperties": false,
+        "properties": {"kind": {"type": "string"}, "message": {"type": "string", "maxLength": 500}}
+      }
+    },
+    "proof_status": {"const": "not-run"},
+    "DP_guarantee": {"const": false},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "passed"}}}, "then": {"properties": {"failures": {"maxItems": 0}, "checks": {"type": "object"}}}},
+    {"if": {"properties": {"status": {"const": "failed"}}}, "then": {"properties": {"failures": {"minItems": 1}, "checks": {"type": "null"}}}}
+  ]
+}
