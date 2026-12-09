@@ -319,6 +319,195 @@ fn receipt2_linking_other_ledger_certificate_rejected() {
     chain_rejects(&a, &b, "receipt-chain-predecessor");
 }
 
+/// Authority rotation between two connected multi-process rounds (OS-29 (#217), OS-17).
+///
+/// Round 1 releases under the key the ledger was created with. With every round-1
+/// process stopped, the operator runs `fzkml-run rotate-authority` as its own process on
+/// the round-2 setup and the same ledger: the ledger stores a hand-over record signed by
+/// both keys, and the setup's `keys/authority.key` is replaced (the old key file stays as
+/// `keys/authority.retired-<unix>.key`). `next_round_setup` copies `context.authority`
+/// from the round-1 manifest, so the operator re-signs the round-2 manifest naming the
+/// new key; round 2 then runs as separate processes on the same ledger.
+///
+/// The trust anchors do not change: they pin the ledger's first key, and the rotation
+/// reaches the verifier in receipt 2 (`authority_chain`) and certificate 2 (`rotations`).
+/// `fzkml-verify receipt --chain` accepts the two rounds (exit 0). Refused with exit 3:
+/// certificate 2 re-signed by the retired key (`receipt-chain-authority`; alone
+/// `untrusted-round-authority`), receipt 2 without its hand-over record
+/// (`authority-rotation-chain`; alone `untrusted-round-authority`), and a round-2
+/// `start` from a setup that still holds the retired key
+/// (`wrong-ledger-authority-or-genesis`).
+#[test]
+fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
+    use ed25519_dalek::Signer;
+    use fzkml_core::aggregation::{
+        Released, RotationRecord, TrustAnchors, export_receipt, hash, hex,
+    };
+    use fzkml_run::demo::Cluster;
+    use fzkml_run::keys::RoleKeyFile;
+    let limit = std::time::Duration::from_secs(180);
+    let root = scratch("rotation");
+    let export = |cluster: &Cluster, released: &Released| -> (Receipt, PathBuf) {
+        let view = LedgerView::open(&cluster.ledger).unwrap();
+        let receipt =
+            export_receipt(&view, released.context, &cluster.setup.verifier().unwrap()).unwrap();
+        let path = root.join(format!("{}.json", hex(&released.release_id)));
+        std::fs::write(&path, serde_json::to_vec_pretty(&receipt).unwrap()).unwrap();
+        (receipt, path)
+    };
+    let write = |name: &str, receipt: &Receipt| -> PathBuf {
+        let path = root.join(name);
+        std::fs::write(&path, serde_json::to_vec_pretty(receipt).unwrap()).unwrap();
+        path
+    };
+    let refused = |receipts: &[&Path], anchors: &Path, code: &str| {
+        let (exit, value) = verify(receipts, anchors);
+        assert_eq!(exit, Some(3), "{code}: {value}");
+        assert_eq!(value["accepted"], false, "{code}");
+        assert_eq!(value["code"], code);
+    };
+
+    // Round 1 under the first authority key; receipt 1 is exported before the rotation.
+    let mut cluster = Cluster::new(&bin(), &root).unwrap();
+    let released = cluster.release_round(limit).unwrap();
+    cluster.kill_all();
+    let (first, first_path) = export(&cluster, &released);
+    let anchors_path = root.join("setup/anchors.json");
+    let anchors: TrustAnchors =
+        serde_json::from_slice(&std::fs::read(&anchors_path).unwrap()).unwrap();
+    let old = cluster
+        .setup
+        .key("authority")
+        .unwrap()
+        .verifying_key()
+        .to_bytes();
+    assert_eq!(anchors.authority, old);
+    assert_eq!(first.certificate.authority, old);
+    assert!(first.authority_chain.is_empty() && first.certificate.rotations.is_empty());
+    let (child, release) = (&first.released.child, Some(first.released.release_id));
+    let setup =
+        next_round_setup(&cluster.setup, &root.join("setup-round-2"), child, release).unwrap();
+    let stale =
+        next_round_setup(&cluster.setup, &root.join("setup-stale"), child, release).unwrap();
+
+    // `fzkml-run rotate-authority` as its own process, between the rounds.
+    let output = Command::new(bin())
+        .arg("rotate-authority")
+        .arg("--setup")
+        .arg(&setup.0)
+        .arg("--ledger")
+        .arg(&cluster.ledger)
+        .output()
+        .unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let record: RotationRecord = serde_json::from_slice(&output.stdout).unwrap();
+    record.verify().unwrap();
+    let new = setup.key("authority").unwrap();
+    assert_eq!(
+        (record.sequence, record.old, record.new),
+        (1, old, new.verifying_key().to_bytes())
+    );
+    let retired_path = std::fs::read_dir(setup.0.join("keys"))
+        .unwrap()
+        .flatten()
+        .map(|entry| entry.path())
+        .find(|path| {
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            name.starts_with("authority.retired-") && name.ends_with(".key")
+        })
+        .expect("the retired authority key file is kept");
+    let (retired, _) = RoleKeyFile::load(&retired_path).unwrap();
+    assert_eq!(retired.verifying_key().to_bytes(), old);
+    let view = LedgerView::open(&cluster.ledger).unwrap();
+    assert_eq!(view.rotations().unwrap(), vec![record.clone()]);
+    assert_eq!(&view.current_head().unwrap(), child);
+    drop(view);
+
+    // The rotated ledger refuses a round-2 start from a setup with the retired key.
+    let copy = scratch("rotation-stale").join("ledger.sqlite");
+    fzkml_run::ops::backup(&cluster.ledger, &copy).unwrap();
+    let (exit, value) = operator_start(&stale.0, &copy);
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "wrong-ledger-authority-or-genesis");
+
+    // Round 2: the manifest names the new key and is signed by it.
+    let mut manifest = setup.manifest().unwrap();
+    manifest.context.authority = new.verifying_key().to_bytes();
+    manifest.sign(&new).unwrap();
+    manifest.check().unwrap();
+    std::fs::write(setup.0.join("manifest.json"), manifest.encode().unwrap()).unwrap();
+    assert_eq!(
+        std::fs::read(setup.0.join("anchors.json")).unwrap(),
+        std::fs::read(&anchors_path).unwrap()
+    );
+    cluster.next_round(setup, root.join("run-2")).unwrap();
+    let released = cluster.release_round(limit).unwrap();
+    cluster.kill_all();
+    let (second, second_path) = export(&cluster, &released);
+    assert_eq!(second.context.parent, first.released.child);
+    assert_eq!(
+        second.certificate.predecessor,
+        Some(first.certificate.id().unwrap())
+    );
+    assert_eq!(
+        (second.context.authority, second.certificate.authority),
+        (record.new, record.new)
+    );
+    assert_eq!(second.certificate.rotations, vec![record.id().unwrap()]);
+    assert_eq!(second.authority_chain, vec![record.clone()]);
+    assert_eq!((first.released.model, second.released.model), (9, 10));
+
+    // Accepted against the unchanged anchors: each receipt alone, and the chain.
+    for path in [&first_path, &second_path] {
+        let (exit, value) = verify(&[path], &anchors_path);
+        assert_eq!(exit, Some(0), "{value}");
+    }
+    let (exit, value) = verify(&[&first_path, &second_path], &anchors_path);
+    assert_eq!(exit, Some(0), "{value}");
+    assert_eq!(value["accepted"], true);
+    assert_eq!(value["chain"][1]["parent_model"], 9);
+    assert_eq!(value["chain"][1]["model"], 10);
+
+    // Certificate 2 re-signed by the retired key: a valid signature by a key that the
+    // certified rotation retired before this release.
+    let mut forged = second.clone();
+    forged.certificate.authority = old;
+    forged.certificate.signature = vec![];
+    let body = hash("release-certificate-v1", &forged.certificate).unwrap();
+    forged.certificate.signature = retired.sign(&body).to_bytes().to_vec();
+    forged.certificate.verify(old).unwrap();
+    let forged_path = write("receipt-2-retired-key.json", &forged);
+    // Checked alone, the proved context still names the new key, so the
+    // context/certificate authority match refuses it first; the chain check below
+    // pins the rotation rule in keys_between.
+    refused(&[&forged_path], &anchors_path, "untrusted-round-authority");
+    refused(
+        &[&first_path, &forged_path],
+        &anchors_path,
+        "receipt-chain-authority",
+    );
+
+    // Receipt 2 without the hand-over record: the anchors alone do not trust the new key.
+    let mut stripped = second.clone();
+    stripped.authority_chain.clear();
+    let stripped_path = write("receipt-2-no-rotation.json", &stripped);
+    refused(
+        &[&stripped_path],
+        &anchors_path,
+        "untrusted-round-authority",
+    );
+    refused(
+        &[&first_path, &stripped_path],
+        &anchors_path,
+        "authority-rotation-chain",
+    );
+}
+
 #[test]
 fn released_model_outside_next_context_range_rejected() {
     let d = demo();
