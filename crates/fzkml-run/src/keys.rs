@@ -421,10 +421,13 @@ pub fn unhex_vec(text: &str) -> Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::api::Hello;
     use crate::testkit::Kit;
     use fzkml_core::aggregation::{
-        Credential, LedgerView, Permit, TrustAnchors, export_receipt, verify_receipt,
+        Credential, LedgerRead, LedgerView, Permit, TrustAnchors, export_receipt, verify_receipt,
     };
+    use std::collections::BTreeSet;
+    use std::path::PathBuf;
 
     #[test]
     fn authority_rotation_chain_verifies_in_receipt() {
@@ -797,5 +800,313 @@ mod tests {
         }
         let anchors: TrustAnchors = kit.anchors(kit.first_authority());
         assert_eq!(anchors.version, "fzkml-anchors-v1");
+    }
+
+    // #346: `rotate-authority` key files. A real operator setup per test, rotated through
+    // `roles::rotate_authority` (the CLI command's body).
+    struct Rotation {
+        setup: crate::roles::Setup,
+        ledger: PathBuf,
+        _kit: Kit,
+    }
+    impl Rotation {
+        fn new() -> Self {
+            let kit = Kit::new();
+            let dir = kit.dir().join("setup");
+            crate::roles::setup(&dir, 3600, now().saturating_sub(60)).unwrap();
+            Self {
+                setup: crate::roles::Setup(dir),
+                ledger: kit.dir().join("rotation-ledger.sqlite"),
+                _kit: kit,
+            }
+        }
+        fn keys(&self, name: &str) -> PathBuf {
+            self.setup.0.join("keys").join(name)
+        }
+        fn bytes(&self, name: &str) -> Vec<u8> {
+            std::fs::read(self.keys(name)).unwrap()
+        }
+        fn exists(&self, name: &str) -> bool {
+            std::fs::symlink_metadata(self.keys(name)).is_ok()
+        }
+        fn public(&self, name: &str) -> [u8; 32] {
+            RoleKeyFile::load(&self.keys(name))
+                .unwrap()
+                .0
+                .verifying_key()
+                .to_bytes()
+        }
+        fn open(&self, name: &str) -> Result<Ledger> {
+            let (key, _) = RoleKeyFile::load(&self.keys(name))?;
+            let manifest = self.setup.manifest()?;
+            Ledger::open(
+                &self.ledger,
+                key,
+                manifest.context.issuer,
+                &self.setup.genesis()?,
+            )
+        }
+        fn rotate(&self) -> Result<RotationRecord> {
+            crate::roles::rotate_authority(&self.setup, &self.ledger)
+        }
+        /// Run the rotation in a child process with `fault` armed; it exits with 86.
+        fn rotate_with_fault(&self, fault: &str) {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "keys::tests::rotation_files_worker",
+                    "--nocapture",
+                ])
+                .env("FZKML_ROTATION_FILES_WORKER", &self.setup.0)
+                .env("FZKML_ROTATION_FILES_LEDGER", &self.ledger)
+                .env("FZKML_FAULT", fault)
+                .status()
+                .unwrap();
+            assert_eq!(status.code(), Some(86), "fault {fault} did not fire");
+        }
+    }
+    const PENDING: &str = crate::roles::PENDING_AUTHORITY_KEY;
+    fn retired(sequence: u64) -> String {
+        crate::roles::retired_authority_key(sequence)
+    }
+    fn abandoned(public: &[u8; 32]) -> String {
+        format!("authority.abandoned-{}.key", hex(public))
+    }
+
+    // Subprocess entry for `Rotation::rotate_with_fault`.
+    #[test]
+    fn rotation_files_worker() {
+        let (Ok(setup), Ok(ledger)) = (
+            std::env::var("FZKML_ROTATION_FILES_WORKER"),
+            std::env::var("FZKML_ROTATION_FILES_LEDGER"),
+        ) else {
+            return;
+        };
+        let _ = crate::roles::rotate_authority(
+            &crate::roles::Setup(PathBuf::from(setup)),
+            Path::new(&ledger),
+        );
+        std::process::exit(1); // only reached if the fault point did not fire
+    }
+
+    #[test]
+    fn two_rotations_in_one_second_keep_both_retired_keys() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        let first = r.rotate().unwrap();
+        let k1 = r.bytes("authority.key");
+        let second = r.rotate().unwrap();
+        assert_eq!((first.sequence, second.sequence), (1, 2));
+        assert_eq!(first.new, second.old);
+        // Each retired file holds the key its rotation replaced, as a loadable 0600 file.
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert_eq!(r.bytes(&retired(2)), k1);
+        assert_eq!(r.public(&retired(1)), first.old);
+        assert_eq!(r.public(&retired(2)), second.old);
+        assert_eq!(r.public("authority.key"), second.new);
+        assert!(!r.exists(PENDING));
+        let authority = r
+            .setup
+            .0
+            .join("keys")
+            .read_dir()
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .filter(|n| n.starts_with("authority"))
+            .collect::<BTreeSet<_>>();
+        assert_eq!(
+            authority,
+            BTreeSet::from(["authority.key".into(), retired(1), retired(2)])
+        );
+        // Only the newest key opens the ledger.
+        assert_eq!(
+            r.open("authority.key").unwrap().rotations().unwrap().len(),
+            2
+        );
+        for old in [retired(1), retired(2)] {
+            assert_eq!(
+                r.open(&old).err(),
+                Some(ContractError("wrong-ledger-authority-or-genesis"))
+            );
+        }
+    }
+
+    #[test]
+    fn rotation_refuses_retired_name_holding_another_key() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        // A different key already sits at the name rotation 1 would use.
+        generate("authority", None, 1)
+            .unwrap()
+            .1
+            .save(&r.keys(&retired(1)))
+            .unwrap();
+        let foreign = r.bytes(&retired(1));
+        assert_eq!(r.rotate().err(), Some(ContractError("setup-write")));
+        // Nothing moved: same files, ledger still under the original key, no rotation.
+        assert_eq!(r.bytes("authority.key"), k0);
+        assert_eq!(r.bytes(&retired(1)), foreign);
+        assert!(!r.exists(PENDING));
+        assert!(
+            r.open("authority.key")
+                .unwrap()
+                .rotations()
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn rotation_refused_by_ledger_leaves_files_unchanged() {
+        let r = Rotation::new();
+        let manifest = r.setup.manifest().unwrap();
+        let mut ledger = Ledger::open_writer(
+            &r.ledger,
+            r.setup.key("authority").unwrap(),
+            manifest.context.issuer,
+            &r.setup.genesis().unwrap(),
+        )
+        .unwrap();
+        let hello = Hello::new(
+            &manifest,
+            "operator",
+            "start",
+            &r.setup.key("operator").unwrap(),
+        )
+        .unwrap();
+        crate::api::start(&mut ledger, &manifest, &hello).unwrap();
+        drop(ledger);
+        let k0 = r.bytes("authority.key");
+        assert_eq!(
+            r.rotate().err(),
+            Some(ContractError("rotation-with-active-round"))
+        );
+        assert_eq!(r.bytes("authority.key"), k0);
+        assert!(!r.exists(PENDING));
+        assert!(!r.exists(&retired(1)));
+    }
+
+    #[test]
+    fn rotation_interrupted_after_commit_is_finished_by_rerun() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        let p0 = r.public("authority.key");
+        r.rotate_with_fault("R2");
+        // The ledger committed: it answers to the pending key only. The old key is still
+        // `authority.key`; the new secret exists only as the pending file.
+        assert_eq!(r.open(PENDING).unwrap().rotations().unwrap().len(), 1);
+        assert_eq!(
+            r.open("authority.key").err(),
+            Some(ContractError("wrong-ledger-authority-or-genesis"))
+        );
+        assert_eq!(r.bytes("authority.key"), k0);
+        let pending = r.bytes(PENDING);
+        let p1 = r.public(PENDING);
+        // The re-run finishes the install and reports the committed record; no second
+        // rotation.
+        let record = r.rotate().unwrap();
+        assert_eq!((record.sequence, record.old, record.new), (1, p0, p1));
+        assert_eq!(r.bytes("authority.key"), pending);
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert!(!r.exists(PENDING));
+        assert_eq!(
+            r.open("authority.key").unwrap().rotations().unwrap().len(),
+            1
+        );
+        // A further run is an ordinary second rotation.
+        assert_eq!(r.rotate().unwrap().sequence, 2);
+        assert_eq!(r.bytes(&retired(2)), pending);
+    }
+
+    #[test]
+    fn rotation_interrupted_before_commit_discards_pending_and_rotates_on_rerun() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        r.rotate_with_fault("R1");
+        // The transaction never committed: the ledger still answers to the old key.
+        assert!(
+            r.open("authority.key")
+                .unwrap()
+                .rotations()
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            r.open(PENDING).err(),
+            Some(ContractError("wrong-ledger-authority-or-genesis"))
+        );
+        assert_eq!(r.bytes("authority.key"), k0);
+        assert!(!r.exists(&retired(1)));
+        let stale = r.public(PENDING);
+        let stale_bytes = r.bytes(PENDING);
+        // The re-run moves the stale pending key aside (never deletes it) and rotates
+        // with a fresh one.
+        let record = r.rotate().unwrap();
+        assert_eq!(record.sequence, 1);
+        assert_ne!(record.new, stale);
+        assert_eq!(r.public("authority.key"), record.new);
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert!(!r.exists(PENDING));
+        assert_eq!(r.bytes(&abandoned(&stale)), stale_bytes);
+    }
+
+    #[test]
+    fn rerun_after_commit_rewrites_a_torn_retired_copy() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        r.rotate_with_fault("R2");
+        // A crash while the retired copy was written leaves a prefix of the old key file
+        // (empty, or cut short).
+        for torn in [&k0[..0], &k0[..k0.len() / 2]] {
+            let _ = std::fs::remove_file(r.keys(&retired(1)));
+            write_private(&r.keys(&retired(1)), torn).unwrap();
+            assert_eq!(r.bytes(&retired(1)), torn);
+        }
+        let record = r.rotate().unwrap();
+        assert_eq!(record.sequence, 1);
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert_eq!(r.public("authority.key"), record.new);
+        assert!(!r.exists(PENDING));
+    }
+
+    #[test]
+    fn rerun_with_another_ledger_never_deletes_the_pending_key() {
+        let r = Rotation::new();
+        r.rotate_with_fault("R2");
+        let pending = r.bytes(PENDING);
+        let committed = r.public(PENDING);
+        // A mistyped, missing ledger path is refused; nothing changes.
+        let missing = r.ledger.with_extension("typo");
+        assert_eq!(
+            crate::roles::rotate_authority(&r.setup, &missing).err(),
+            Some(ContractError("setup-read"))
+        );
+        assert!(!missing.exists());
+        assert_eq!(r.bytes(PENDING), pending);
+        // Another existing ledger still bound to the old key: that ledger rotates, and the
+        // pending key, which the first ledger needs, is kept aside.
+        let other = r.ledger.with_extension("other");
+        let manifest = r.setup.manifest().unwrap();
+        drop(
+            Ledger::open_writer(
+                &other,
+                r.setup.key("authority").unwrap(),
+                manifest.context.issuer,
+                &r.setup.genesis().unwrap(),
+            )
+            .unwrap(),
+        );
+        crate::roles::rotate_authority(&r.setup, &other).unwrap();
+        assert!(!r.exists(PENDING));
+        assert_eq!(r.bytes(&abandoned(&committed)), pending);
+        // The first ledger still opens with the kept key.
+        assert_eq!(
+            r.open(&abandoned(&committed))
+                .unwrap()
+                .rotations()
+                .unwrap()
+                .len(),
+            1
+        );
     }
 }

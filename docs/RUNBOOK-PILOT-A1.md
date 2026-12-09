@@ -348,7 +348,29 @@ fzkml-run rotate-authority --setup setup --ledger authority/ledger.sqlite
 Rotation is refused while a round is active (`rotation-with-active-round`). The
 hand-over record is signed by both keys; receipts carry the chain and verifiers
 check it from the original anchor. The old key file is kept as
-`keys/authority.retired-<time>.key`. An enrollment signed by a retired issuer is
+`keys/authority.retired-<sequence>.key`, where `<sequence>` is the rotation's
+`sequence` in the ledger, so a second rotation never replaces an earlier retired key
+(#346). A name already taken by a different key is refused (`setup-write`) before
+anything is written.
+
+The new key is written to `keys/authority.pending.key` before the ledger commits, and
+moved over `keys/authority.key` only after the old key is copied to its retired name.
+If the command is interrupted and `keys/authority.pending.key` exists, run it again
+with the same `--ledger` before anything else (a ledger path that does not exist is
+refused with `setup-read`):
+
+- the ledger already committed: the re-run finishes the file moves and prints the
+  committed record (same `sequence`); it does not rotate a second time;
+- the ledger did not commit: the re-run moves the pending key aside to
+  `keys/authority.abandoned-<public key>.key` (it is never deleted) and rotates with a
+  fresh key.
+
+If no pending file exists, the rotation either finished or never wrote anything: do not
+re-run just to be sure, because that rotates again. The newest
+`keys/authority.retired-<sequence>.key` shows the last finished rotation.
+
+While a pending file exists, the setup's `authority.key` may not open the ledger
+(`wrong-ledger-authority-or-genesis`). An enrollment signed by a retired issuer is
 refused (`retired-issuer`). Private key files must be `0600` (`private-file-permissions`).
 
 ## 10. Logs and counters
