@@ -9491,6 +9491,24 @@
         "compliance/third-party/ci-ast-serialize-annotate-snippets-LICENSE-MIT"
       ],
       "notice_files": []
+    },
+    "docs/S02-DELETION-EFFECTS.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_deletion_effects.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
     }
   }
 }
