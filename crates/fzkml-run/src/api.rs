@@ -1081,8 +1081,88 @@ mod tests {
     }
 
     /// Every literal code the run crate can return (`ContractError("…")` or the last
-    /// argument of `ensure(…, "…")`, outside test modules) is in the registry or the
-    /// request file, so an operator can always look a refusal up.
+    /// argument of `ensure(…, "…")`, outside test modules) is in the rejection
+    /// registry, so an operator can always look a refusal up.
+    #[test]
+    fn every_code_emitted_by_run_source_is_registered() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let doc: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("specs/rejection-codes-v1.json")).unwrap(),
+        )
+        .unwrap();
+        let known: std::collections::BTreeSet<String> = doc["codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["code"].as_str().unwrap().to_string())
+            .collect();
+        let is_code = |c: &str| {
+            !c.is_empty()
+                && c.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        };
+        let mut emitted = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(root.join("crates/fzkml-run/src")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") || path.ends_with("testkit.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            let text = text.split("#[cfg(test)]").next().unwrap();
+            for part in text.split("ContractError(\"").skip(1) {
+                let code = part.split('"').next().unwrap();
+                if is_code(code) {
+                    emitted.insert(code.to_string());
+                }
+            }
+            // `ensure(cond, "code")`: the last argument, found by matching brackets and
+            // skipping string contents, when it is a string literal.
+            for part in text.split("ensure(").skip(1) {
+                let (mut depth, mut in_string, mut last_arg) = (0i32, false, String::new());
+                let mut current = String::new();
+                for ch in part.chars() {
+                    if in_string {
+                        current.push(ch);
+                        in_string = ch != '"';
+                        continue;
+                    }
+                    match ch {
+                        '"' => {
+                            in_string = true;
+                            current.push(ch);
+                        }
+                        '(' | '[' | '{' => {
+                            depth += 1;
+                            current.push(ch);
+                        }
+                        ')' | ']' | '}' if depth == 0 => {
+                            last_arg = current.clone();
+                            break;
+                        }
+                        ')' | ']' | '}' => {
+                            depth -= 1;
+                            current.push(ch);
+                        }
+                        ',' if depth == 0 => current.clear(),
+                        _ => current.push(ch),
+                    }
+                }
+                let arg = last_arg.trim();
+                if let Some(code) = arg.strip_prefix('"').and_then(|a| a.strip_suffix('"')) {
+                    if is_code(code) {
+                        emitted.insert(code.to_string());
+                    }
+                }
+            }
+        }
+        assert!(emitted.len() > 50, "scan found too few codes: {emitted:?}");
+        let missing: Vec<_> = emitted.iter().filter(|c| !known.contains(*c)).collect();
+        assert!(
+            missing.is_empty(),
+            "codes emitted by fzkml-run but not registered: {missing:?}"
+        );
+    }
+
     #[test]
     fn status_version_matches_run_schema() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

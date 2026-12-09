@@ -16,7 +16,7 @@ from typing import Any
 from unittest.mock import patch
 
 from fzkml_ci import export
-from fzkml_ci.publication import policy_digest
+from fzkml_ci.publication import canonical_digest, policy_digest
 from fzkml_ci.validate import ROOT
 
 FIXTURE = ROOT / "ci/fixtures/export-round-pilot-a1-synthetic-v1"
@@ -45,27 +45,12 @@ def approved_policy(**changes: Any) -> dict[str, Any]:
     return policy
 
 
-class ExportTests(unittest.TestCase):
-    def setUp(self) -> None:
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.tmp = Path(temporary.name)
-        self.round = self.tmp / "round"
-        shutil.copytree(FIXTURE, self.round)
-        self.out = self.tmp / "out"
+class BundleTestCase(unittest.TestCase):
+    """Helpers shared by the stand-in and the protocol-run tests; holds no tests."""
 
-    # Helpers -------------------------------------------------------------------------
-
-    def round_json(self, name: str) -> Any:
-        return json.loads((self.round / name).read_text())
-
-    def set_round_json(self, name: str, value: Any) -> None:
-        (self.round / name).write_text(json.dumps(value, indent=2) + "\n")
-
-    def write_policy(self, policy: dict[str, Any]) -> Path:
-        path = self.tmp / "policy-input.json"
-        path.write_text(json.dumps(policy, indent=2) + "\n")
-        return path
+    tmp: Path
+    round: Path
+    out: Path
 
     def manifest(self, bundle: Path | None = None) -> Any:
         return json.loads(((bundle or self.out) / export.MANIFEST).read_bytes())
@@ -100,6 +85,29 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(export.Rejected) as caught:
             export.verify(bundle or self.out)
         self.assertEqual((caught.exception.code, caught.exception.path), (code, path))
+
+
+class ExportTests(BundleTestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.tmp = Path(temporary.name)
+        self.round = self.tmp / "round"
+        shutil.copytree(FIXTURE, self.round)
+        self.out = self.tmp / "out"
+
+    # Helpers -------------------------------------------------------------------------
+
+    def round_json(self, name: str) -> Any:
+        return json.loads((self.round / name).read_text())
+
+    def set_round_json(self, name: str, value: Any) -> None:
+        (self.round / name).write_text(json.dumps(value, indent=2) + "\n")
+
+    def write_policy(self, policy: dict[str, Any]) -> Path:
+        path = self.tmp / "policy-input.json"
+        path.write_text(json.dumps(policy, indent=2) + "\n")
+        return path
 
     # Tests ---------------------------------------------------------------------------
 
@@ -388,6 +396,56 @@ class ExportTests(unittest.TestCase):
             export.build(self.round, self.out)
         self.assertEqual(caught.exception.code, "export-output-conflict")
 
+    def test_observer_table_public_column_must_equal_allowlist(self) -> None:
+        # A synthetic table in a temporary directory stands in for S02's table on main.
+        table = self.tmp / "observer-views.json"
+
+        def write_table(public: set[str], unresolved: frozenset[str] = frozenset()) -> None:
+            rows = [{"field": name, "public": "yes"} for name in sorted(public)]
+            rows += [{"field": name, "public": "no"} for name in ["weighted_sum", "shares"]]
+            rows += [{"field": name, "public": "?"} for name in sorted(unresolved)]
+            table.write_text(json.dumps({"fields": rows}, indent=2) + "\n")
+
+        with patch.object(export, "OBSERVER_TABLE_PATH", table):
+            write_table(set(export.PROJECTION_FIELDS))
+            export.build(self.round, self.out)
+            rows = {
+                r["id"]: r for r in json.loads((self.out / export.EVIDENCE).read_text())["rows"]
+            }
+            self.assertEqual(rows["observer-table"]["status"], "passed")
+            self.assertEqual(rows["observer-table"]["subject_sha256"], digest(table.read_bytes()))
+            self.assertEqual(export.verify(self.out)["verdict"], "accepted")
+            # The allowlist stays provisional in the manifest until the table is on main.
+            self.assertEqual(
+                self.manifest()["allowlist"]["status"], "provisional-until-observer-table"
+            )
+            mismatches = [
+                set(export.PROJECTION_FIELDS) - {"model_id"},
+                set(export.PROJECTION_FIELDS) | {"accepted_root"},
+            ]
+            for public in mismatches:
+                write_table(public)
+                with self.assertRaises(export.Rejected) as caught:
+                    export.build(self.round, self.tmp / "mismatch")
+                self.assertEqual(
+                    caught.exception.code, "export-allowlist-differs-from-observer-public-column"
+                )
+                self.assertFalse((self.tmp / "mismatch").exists())
+                # A bundle built earlier no longer verifies against the differing table.
+                self.assertRejected(
+                    "export-allowlist-differs-from-observer-public-column",
+                    f"repository:{export.OBSERVER_TABLE}",
+                )
+            write_table(set(export.PROJECTION_FIELDS), frozenset({"run_id"}))
+            other = self.tmp / "unresolved"
+            export.build(self.round, other)
+            rows = {r["id"]: r for r in json.loads((other / export.EVIDENCE).read_text())["rows"]}
+            self.assertEqual(rows["observer-table"]["status"], "unsupported")
+            table.write_text(json.dumps({"fields": [{"field": "format", "public": "maybe"}]}))
+            with self.assertRaises(export.Rejected) as caught:
+                export.build(self.round, self.tmp / "bad-cell")
+            self.assertEqual(caught.exception.code, "export-observer-table-cell")
+
     def test_deleted_payload_leaves_tombstone_and_verify_reports_withdrawn(self) -> None:
         export.build(self.round, self.out)
         old = {e["path"]: e for e in self.manifest()["files"]}[export.PROJECTION]
@@ -436,6 +494,283 @@ class ExportTests(unittest.TestCase):
         self.assertRejected("export-correction-missing", export.PROJECTION)
         self.replace(export.CORRECTIONS, corrections_doc)
         self.assertEqual(export.verify(self.out)["verdict"], "withdrawn")
+
+
+class ProtocolRoundExportTests(BundleTestCase):
+    """#241: a receipt-v1 round of a protocol run with synthetic inputs.
+
+    The receipt holds the aggregate shares and the weighted sum (coordinator view), so it
+    is not checked in: one `scripts/demo-multiprocess` run per class builds the round at
+    test time, together with the `fzkml-verify` release binary. A failed build fails.
+    """
+
+    demo: Path
+    scratch: tempfile.TemporaryDirectory[str]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.scratch = tempfile.TemporaryDirectory()
+        cls.demo = Path(cls.scratch.name) / "demo"
+        process = subprocess.run(
+            [str(ROOT / "scripts/demo-multiprocess"), str(cls.demo)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=3600,
+            check=False,
+        )
+        if process.returncode != 0 or not export.DEFAULT_VERIFIER.is_file():
+            cls.scratch.cleanup()
+            raise AssertionError(f"demo-multiprocess failed:\n{process.stderr[-4000:]}")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.scratch.cleanup()
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.tmp = Path(temporary.name)
+        self.round = self.tmp / "round"
+        self.round.mkdir()
+        for name in ["receipt.json", "anchors.json"]:
+            shutil.copyfile(self.demo / name, self.round / name)
+        self.out = self.tmp / "out"
+
+    # Helpers -------------------------------------------------------------------------
+
+    def receipt(self) -> Any:
+        return json.loads((self.round / "receipt.json").read_text())
+
+    def rows(self, bundle: Path | None = None) -> dict[str, Any]:
+        evidence = json.loads(((bundle or self.out) / export.EVIDENCE).read_text())
+        return {r["id"]: r for r in evidence["rows"]}
+
+    # Tests ---------------------------------------------------------------------------
+
+    def test_real_round_build_and_verify_exit_0(self) -> None:
+        code, stdout, stderr = self.cli("build", str(self.round), "--output", "out")
+        self.assertEqual(code, 0, stdout + stderr)
+        self.assertIn("approval_state=none approved=false", stdout)
+        code, stdout, _ = self.cli("verify", "out")
+        self.assertEqual(code, 0, stdout)
+        self.assertIn("verdict=accepted approved=false", stdout)
+        receipt = self.receipt()
+        self.assertGreater(len(receipt["verifying_key"]), 1000)
+        release_id = bytes(receipt["certificate"]["release_id"]).hex()
+        projection = json.loads((self.out / export.PROJECTION).read_text())
+        self.assertEqual(projection["format"], export.PROTOCOL_PROJECTION_FORMAT)
+        self.assertIs(projection["synthetic"], True)
+        self.assertIsNone(projection["model_id"])
+        self.assertEqual(projection["release_id"], release_id)
+        self.assertEqual(projection["threshold"], 2)
+        self.assertEqual(
+            projection["roots"]["child_state"], bytes(receipt["certificate"]["child"]).hex()
+        )
+        rows = self.rows()
+        check = rows["receipt-verification"]
+        self.assertEqual((check["status"], check["tool"]), ("passed", export.RECEIPT_VERIFIER))
+        self.assertEqual(check["verifier"]["exit_code"], 0)
+        self.assertIsNone(check["verifier"]["code"])
+        self.assertEqual(check["verifier"]["sha256"], digest(export.DEFAULT_VERIFIER.read_bytes()))
+        self.assertRegex(check["verifier"]["source_commit"], r"^[0-9a-f]{40}$")
+        self.assertEqual(
+            check["subject_sha256"], digest((self.round / "receipt.json").read_bytes())
+        )
+        certificate = rows["release-certificate"]
+        self.assertEqual(certificate["status"], "passed")
+        self.assertEqual(certificate["subject_sha256"], canonical_digest(receipt["certificate"]))
+        self.assertEqual(rows["receipt-schema"]["status"], "passed")
+        self.assertEqual(rows["observer-table"]["status"], "unsupported")
+        for client in projection["training_clients"]:
+            self.assertEqual(rows[f"proof-verification:{client}"]["status"], "passed")
+        # Only the projection leaves: no weighted sum, share, envelope, packet or key.
+        files = sorted(p.name for p in self.out.iterdir())
+        self.assertEqual(
+            files,
+            sorted(
+                [
+                    export.EVIDENCE,
+                    export.LIMITATIONS_FILE,
+                    export.MANIFEST,
+                    export.ANCHOR,
+                    export.POLICY,
+                    export.PROJECTION,
+                ]
+            ),
+        )
+        # The manifest and policy name the forbidden fields as values, never as keys.
+        for name in [export.PROJECTION, export.EVIDENCE]:
+            text = (self.out / name).read_text()
+            for word in ["weighted_sum", "shares", "envelope", "blind", "verifying_key"]:
+                self.assertNotIn(word, text, name)
+        secrets = [bytes(s[k]).hex() for s in receipt["shares"] for k in ["share", "blind"]]
+        secrets += [bytes(c["proof"]).hex() for c in receipt["accepted"]]
+        secrets += [bytes(receipt["permit"]["signature"]).hex(), receipt["verifying_key"]]
+        for name in files:
+            data = (self.out / name).read_bytes()
+            if name.endswith(".json"):
+                export.forbidden_keys(json.loads(data), name)
+            for value in secrets:
+                self.assertNotIn(value.encode(), data, name)
+        limitations = (self.out / export.LIMITATIONS_FILE).read_text().splitlines()
+        for notice in export.PROTOCOL_NOTICES:
+            self.assertIn(notice, limitations)
+        self.assertNotIn(export.SYNTHETIC_NOTICE, limitations)
+        # The round policy is proposed with null approval: publication stays refused.
+        policy = json.loads((ROOT / export.ROUND_POLICY).read_text())
+        self.assertEqual((policy["status"], policy["human_approval"]), ("proposed", None))
+        self.assertEqual(self.manifest()["approval_state"], "none")
+        code, stdout, _ = self.cli("verify", "out", "--for-publication")
+        self.assertEqual(code, 3)
+        self.assertIn("code=export-publication-human-review-pending", stdout)
+
+    def test_receipt_rejects_malformed_or_oversized_verifying_key(self) -> None:
+        receipt = self.receipt()
+        key = receipt["verifying_key"]
+        wrong_kind = key[:20] + "01" + key[22:]
+        for invalid in (123, "g" + key[1:], key[:-1], wrong_kind, key + "00", "ab" * 32769):
+            with self.subTest(invalid_type=type(invalid).__name__):
+                receipt["verifying_key"] = invalid
+                (self.round / "receipt.json").write_text(json.dumps(receipt))
+                code, stdout, stderr = self.cli("build", str(self.round), "--output", "out")
+                self.assertEqual(code, 3, stdout + stderr)
+                self.assertIn("export-input-receipt-verifying-key-encoding", stdout)
+                self.assertFalse(self.out.exists())
+
+    def test_receipt_rejects_long_hex_outside_verifying_key(self) -> None:
+        receipt = self.receipt()
+        key = receipt["verifying_key"]
+        for field in ("profile", "verifying_key"):
+            with self.subTest(nested_field=field):
+                receipt["certificate"][field] = key
+                (self.round / "receipt.json").write_text(json.dumps(receipt))
+                code, stdout, stderr = self.cli("build", str(self.round), "--output", "out")
+                self.assertEqual(code, 3, stdout + stderr)
+                self.assertIn("export-input-public-string-policy", stdout)
+                self.assertFalse(self.out.exists())
+                del receipt["certificate"][field]
+
+    def test_receipt_with_released_model_changed_is_not_exported(self) -> None:
+        receipt = self.receipt()
+        receipt["released"]["model"] += 1
+        (self.round / "receipt.json").write_text(json.dumps(receipt))
+        row, printed = export.receipt_verification(
+            self.round / "receipt.json", self.round / "anchors.json", export.DEFAULT_VERIFIER
+        )
+        self.assertEqual(row["status"], "failed")
+        self.assertIsNone(printed)
+        self.assertEqual(row["verifier"]["exit_code"], 3)
+        self.assertEqual(row["verifier"]["code"], "release-certificate-mismatch")
+        with self.assertRaises(export.ReceiptRejected) as caught:
+            export.build(self.round, self.out)
+        self.assertEqual(caught.exception.code, "export-receipt-rejected")
+        self.assertEqual(caught.exception.row["status"], "failed")
+        self.assertFalse(self.out.exists())
+        code, stdout, _ = self.cli("build", str(self.round), "--output", "out")
+        self.assertEqual(code, 3)
+        self.assertIn(
+            "verdict=rejected code=export-receipt-rejected path=round:receipt.json "
+            "verifier_code=release-certificate-mismatch",
+            stdout,
+        )
+        self.assertNotIn("status=exported", stdout)
+        self.assertFalse(self.out.exists())
+
+    def test_substituted_file_in_real_bundle_rejected(self) -> None:
+        self.assertEqual(self.cli("build", str(self.round), "--output", "out")[0], 0)
+        substituted = self.tmp / "substituted"
+        shutil.copytree(self.out, substituted)
+        (substituted / export.PROJECTION).write_text("{}\n")
+        code, stdout, _ = self.cli("verify", "substituted")
+        self.assertEqual(code, 3)
+        self.assertIn(
+            f"verdict=rejected code=export-digest-mismatch path={export.PROJECTION}", stdout
+        )
+        # A rehashed evidence file cannot downgrade or fake the delegated receipt check.
+        evidence = json.loads((self.out / export.EVIDENCE).read_text())
+        record = next(r for r in evidence["rows"] if r["id"] == "receipt-verification")
+        exit_2 = dict(record["verifier"], exit_code=2)
+        for changed, code_name in [
+            (dict(record, status="failed"), "export-receipt-check-claimed"),
+            ({k: v for k, v in record.items() if k != "verifier"}, "export-receipt-check-claimed"),
+            (dict(record, verifier=exit_2), "export-receipt-check-claimed"),
+            (
+                dict(record, status="unsupported", verifier=exit_2),
+                "export-receipt-verification-required",
+            ),
+        ]:
+            bad = copy.deepcopy(evidence)
+            bad["rows"] = [changed if r is record else r for r in evidence["rows"]]
+            self.replace(export.EVIDENCE, bad)
+            self.assertRejected(code_name, export.EVIDENCE)
+        self.replace(export.EVIDENCE, evidence)
+        self.assertEqual(export.verify(self.out)["verdict"], "accepted")
+
+    def test_missing_anchors_or_verifier_exit_2_never_passed(self) -> None:
+        (self.round / "anchors.json").unlink()
+        code, stdout, stderr = self.cli("build", str(self.round), "--output", "out")
+        self.assertEqual(code, 2)
+        self.assertNotIn("verdict", stdout)
+        self.assertIn("error=usage reason=round-input-missing:anchors.json", stderr)
+        self.assertFalse(self.out.exists())
+        shutil.copyfile(self.demo / "anchors.json", self.round / "anchors.json")
+        missing = self.tmp / "no-such-fzkml-verify"
+        code, stdout, stderr = self.cli(
+            "build", str(self.round), "--output", "out", "--verifier", str(missing)
+        )
+        self.assertEqual(code, 2)
+        self.assertIn("receipt-verification-unsupported", stderr)
+        self.assertFalse(self.out.exists())
+        row, _ = export.receipt_verification(
+            self.round / "receipt.json", self.round / "anchors.json", missing
+        )
+        self.assertEqual((row["status"], row["verifier"]["sha256"]), ("unsupported", None))
+        # A verifier exiting 2 (usage or I/O error) gives no verdict, never `passed`.
+        usage = self.tmp / "fzkml-verify-usage"
+        usage.write_text('#!/bin/sh\necho \'{"accepted":true,"release_id":"00"}\'\nexit 2\n')
+        usage.chmod(0o755)
+        row, printed = export.receipt_verification(
+            self.round / "receipt.json", self.round / "anchors.json", usage
+        )
+        self.assertEqual(
+            (row["status"], row["verifier"]["exit_code"], printed), ("unsupported", 2, None)
+        )
+        with self.assertRaises(export.UsageError):
+            export.build(self.round, self.out, verifier=usage)
+        # A receipt that is not a valid receipt-v1 document is refused before delegation.
+        receipt = self.receipt()
+        del receipt["shares"]
+        (self.round / "receipt.json").write_text(json.dumps(receipt))
+        with self.assertRaises(export.Rejected) as caught:
+            export.build(self.round, self.out)
+        self.assertEqual(
+            (caught.exception.code, caught.exception.path),
+            ("export-receipt-schema", "round:receipt.json"),
+        )
+
+    def test_forbidden_field_in_real_projection_rejected(self) -> None:
+        export.build(self.round, self.out)
+        projection = json.loads((self.out / export.PROJECTION).read_text())
+        receipt = self.receipt()
+        for field, value in [
+            ("weighted_sum", receipt["released"]["weighted_sum"]),
+            ("aggregate_shares", receipt["shares"]),
+            ("accepted_envelopes", ["x"]),
+            ("model", receipt["released"]["model"]),
+        ]:
+            with self.assertRaises(export.Rejected) as caught:
+                export.check_projection(dict(projection, **{field: value}))
+            self.assertIn(
+                caught.exception.code,
+                {"export-forbidden-field", "export-projection-field-not-allowlisted"},
+            )
+        self.replace(export.PROJECTION, dict(projection, weighted_sum=36))
+        self.assertRejected("export-forbidden-field", export.PROJECTION)
+        # A protocol-run projection never claims real participant data.
+        with self.assertRaises(export.Rejected) as caught:
+            export.check_projection(dict(projection, synthetic=False))
+        self.assertEqual(caught.exception.code, "export-projection-scope")
 
 
 if __name__ == "__main__":

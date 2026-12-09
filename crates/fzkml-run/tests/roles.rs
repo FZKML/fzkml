@@ -241,6 +241,52 @@ fn client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache() {
     );
 }
 
+/// A client resuming from cached material still resolves its proof key through the
+/// registry: a key revoked after preparation stops the retry before any frame is sent.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn client_retry_rechecks_proof_key_registry() {
+    use fzkml_core::aggregation::KeyRegistry;
+
+    let (_root, mut c) = cluster("client-retry-revoked");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let material = c.sockets.join("client-retry/client-1/material.json");
+    c.spawn("client-1#c0", &["--index", "1"], &[("FZKML_FAULT", "C0")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c0", LIMIT).unwrap().0, Some(86));
+    let prepared = std::fs::read(&material).unwrap();
+
+    let manifest = c.setup.manifest().unwrap();
+    let dir = c.setup.proof_keys();
+    let original = KeyRegistry::load(&dir).unwrap();
+    let mut revoked = original.clone();
+    revoked.revoke(manifest.proof_key).unwrap();
+    revoked.save(&dir).unwrap();
+    c.client("client-1#revoked", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#revoked", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(client_code(&output).as_deref(), Some("revoked-proof-key"));
+    assert!(std::fs::read(&material).unwrap() == prepared);
+    for recipient in 1..=3 {
+        assert!(!log(&c, &format!("recipient-{recipient}")).contains(r#""event":"packet""#));
+    }
+    let round = manifest.context.id().unwrap();
+    assert!(
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .accepted_contributions(round)
+            .unwrap()
+            .is_empty()
+    );
+
+    // Restoring the registry lets the same cached material complete.
+    original.save(&dir).unwrap();
+    c.client("client-1#restored", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#restored", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    assert!(std::fs::read(&material).unwrap() == prepared);
+}
+
 #[test]
 fn concurrent_retry_commits_one_exact_body_and_truncation_fails_closed() {
     use std::fs;
