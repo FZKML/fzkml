@@ -763,7 +763,7 @@
     {
       "code": "unknown-ledger-schema",
       "scope": "ledger",
-      "description": "The ledger schema is neither fzkml-ledger-v1 nor fzkml-ledger-v3 and is not a superseded schema; the ledger is not opened (OS-12)."
+      "description": "The ledger schema is not fzkml-ledger-v1, fzkml-ledger-v3 or fzkml-ledger-v4 and is not a superseded schema; the ledger is not opened (OS-12). A binary that only knows v3 refuses a v4 ledger with this code (#296)."
     },
     {
       "code": "superseded-ledger-schema",

@@ -19,7 +19,15 @@ use std::{fs::OpenOptions, path::Path, time::Duration};
 /// v3 (OS-06, #194) keys observation rows by `(round, observer, kind)`. A ledger written
 /// with the single-row `observations` table (v2, or a pre-OS-12 v1 file) is not migrated
 /// in place: it is refused at open with `superseded-ledger-schema`.
-pub const LEDGER_SCHEMA: &str = "fzkml-ledger-v3";
+///
+/// v4 (#296) adds the `skips` table. A v3 binary would not refuse a ledger holding a skip:
+/// its `abort` would rewrite the skipped round, so the schema changes with the first
+/// binary that can write one. A v3 ledger is upgraded in place on writable open (the
+/// table is added, no row is rewritten); the view reads v3 and v4. A v3 binary refuses a
+/// v4 ledger with `unknown-ledger-schema`.
+pub const LEDGER_SCHEMA: &str = "fzkml-ledger-v4";
+/// The previous schema: same tables without `skips`.
+const PRIOR_SCHEMA: &str = "fzkml-ledger-v3";
 const LEGACY_SCHEMA: &str = "fzkml-ledger-v1";
 /// Schemas this code recognizes but refuses (one observation row per round).
 const SUPERSEDED_SCHEMAS: [&str; 1] = ["fzkml-ledger-v2"];
@@ -1062,7 +1070,7 @@ impl LedgerView {
             "superseded-ledger-schema",
         )?;
         ensure(
-            schema == LEDGER_SCHEMA || schema == LEGACY_SCHEMA,
+            [LEDGER_SCHEMA, PRIOR_SCHEMA, LEGACY_SCHEMA].contains(&schema.as_str()),
             "unknown-ledger-schema",
         )?;
         check_observation_table(&view.connection)?;
@@ -1224,7 +1232,9 @@ impl Ledger {
                 "superseded-ledger-schema",
             )?;
             ensure(
-                schema.as_slice() == LEDGER_SCHEMA.as_bytes(),
+                [LEDGER_SCHEMA, PRIOR_SCHEMA]
+                    .iter()
+                    .any(|s| s.as_bytes() == schema.as_slice()),
                 "unknown-ledger-schema",
             )?;
         }
@@ -1261,9 +1271,12 @@ impl Ledger {
             database(tx.execute_batch("ALTER TABLE rounds ADD COLUMN accountant_root BLOB;"))?;
         }
         if schema.is_none() {
-            // v1 -> v3 migration (a v1 view whose observation table already has the
+            // v1 -> v4 migration (a v1 view whose observation table already has the
             // per-observer shape, checked above): tables added above; backfill releases.
             Self::backfill_releases(&tx, &ledger.authority, epoch_of(&tx)?)?;
+            set_meta(&tx, "schema", LEDGER_SCHEMA.as_bytes())?;
+        } else if schema.as_deref() == Some(PRIOR_SCHEMA.as_bytes()) {
+            // v3 -> v4: `skips` was created above, in this transaction; no row changes.
             set_meta(&tx, "schema", LEDGER_SCHEMA.as_bytes())?;
         }
         let mut epoch = epoch_of(&tx)?;
