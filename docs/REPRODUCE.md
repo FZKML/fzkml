@@ -69,6 +69,68 @@ a maintainer obligation, not a GitHub availability guarantee. Short-lived resear
 diagnostics use 7 days, reconciliation 14 days. No tagged release or independent
 external attestation verification has occurred as part of this implementation.
 
+## Clean-clone prerequisites (#43)
+
+These were measured on 2026-12-09 from fresh clones of `https://github.com/FZKML/fzkml`.
+
+- **Full clone with network access.** `./scripts/claim-evidence-report` unshallows
+  the checkout and fetches four historical revisions: `1a8192fb1552ae4e124ef305841e81f540079d43`,
+  `be22d33427c8e4ff4abaec41467447482668e633`, `ce978906529e6d9307fc9d02dc2565c4ca8a765b`
+  and `9b2550023ec84f68c9ea703f0a7304e4c535830c`. `./scripts/validate` also needs
+  `8eeb3ed371f7dd34df1fb02731c74c741cf3a393` for the archived queue-recovery check.
+  In a shallow clone whose origin cannot be reached, these steps now exit 2 with
+  `claim-evidence-history-unavailable` or `queue-recovery-history-unavailable`.
+  Before, they failed with git's raw `fatal: Could not read from remote repository`
+  (exit 128). `ce978906…` is on no branch, so it is retrievable only while GitHub
+  keeps the object. Preserving it on a protected ref is a maintainer decision.
+- **Python 3.11.14.** This is the pinned interpreter, and results from 3.12 or
+  later are diagnostics. The clean run below used 3.11.18 for the bootstrap
+  `python3.11`, while `uv` selected 3.11.14 for the project environment.
+- **Rust 1.85.1** from `rust-toolchain.toml`.
+- **Leave `CARGO_TARGET_DIR` unset.** `scripts/demo-multiprocess` runs
+  `target/release/fzkml-run` and `fzkml-verify` from the checkout. With the
+  variable pointing elsewhere, the multi-process round failed after 0.4 s, and the
+  lane reported `failed`.
+- **Checkout path of about 50 bytes or less for the multi-process lane.** The demo
+  binds Unix sockets under `<checkout>/.tools/multiprocess-ci`. The longest is
+  `other-ledger/run/recipient-3.sock`, and Linux limits a socket path to 107 bytes.
+  From a 51-byte checkout path the round failed with `role-unavailable`. The lane
+  now refuses before starting any role, with `multiprocess-work-path-too-long` and
+  the byte count in the report's limitation. The hosted checkout
+  `/home/runner/work/fzkml/fzkml` is 29 bytes.
+
+### One bounded run reproduced: the multi-process round at `6bf5c64`
+
+The clean environment was a fresh clone at
+`6bf5c64463dd7bc508f8f199e00d532de09d4eb6`, with an empty `UV_CACHE_DIR` and
+`CARGO_HOME` and a clean tree before and after. It ran on Linux x86_64 with 4 CPUs
+and 16 GB of memory. This is the revision of the hosted scheduled
+[run 48084056504](https://github.com/FZKML/fzkml/actions/runs/48084056504/job/147539604594).
+
+```sh
+./scripts/reproduce --contract-only      # exit 0, 7 s
+./scripts/research init multiprocess-round
+./scripts/research run multiprocess-round
+./scripts/research verify-demo-report
+```
+
+`--contract-only` exited 0. The multi-process round ran three times. The first run
+took 54 s including the release build, and the next two took 21 s each. Every run
+printed the same line as the hosted job:
+`completed source_sha=6bf5c64463dd7bc508f8f199e00d532de09d4eb6 rounds=2 models=9,10 mutations_rejected=10/10 chain_mutations=5`.
+The declared semantic fields of `demo-report.json` were identical across the three
+runs: `status`, `rounds`, `mutations`, `profile`, `source_sha` and `limitations`. Only `processes`
+differs, because it holds measured wall time, peak RSS and socket bytes. That is
+why the report files have different SHA-256 values (`fe369a72…`, `313a1457…`,
+`555cdefb…`), and byte equality is not the criterion. The hosted artifact
+(`demo-report-1`, `sha256:e675d8f4021f073b26bb3806498fac689eb9b9e0eb84e40d195d698f54cc6996`)
+could not be downloaded in that environment, so the comparison with the hosted run
+is of the logged evidence line only.
+
+This shows that the round, its oracle check and its mutation rejections reproduce
+outside the hosted runner. It is not a security, privacy or performance finding,
+and one machine is not a performance study.
+
 ## Round export bundle (OS-24, #241)
 
 `./scripts/export-evidence` exports the public projection of an accepted pilot-a1
