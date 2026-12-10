@@ -81,6 +81,7 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_cl
 
 ./scripts/review-packet verify
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_review_packet.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_review_packet.py -v
 
 # S02 reference port (#197).
 S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py python/fzkml_math/distributions.py tests/test_s02_folded_mechanism.py python/fzkml_math/privacy_reference.py tests/test_s02_privacy_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/join_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py python/fzkml_math/summary_cache.py tests/test_s02_summaries.py python/fzkml_math/pilot_sensitivity.py tests/test_pilot_sensitivity.py python/fzkml_math/pilot_mechanism.py tests/test_pilot_mechanism.py python/fzkml_math/pilot_entropy.py tests/test_pilot_entropy.py python/fzkml_math/pilot_accounting.py tests/test_pilot_accounting.py python/fzkml_math/pilot_dp_gate.py tests/test_pilot_dp_gate.py"
