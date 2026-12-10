@@ -385,7 +385,7 @@
           "type": "string"
         },
         "export": {
-          "description": "Whether OS-24 (#212) recorded an export for the release; approval is not shown. 'none' until OS-24 exists.",
+          "description": "Always 'none': fzkml-run does not read OS-24 (#212) export bundles. The export state of a release's bundle (accepted, rejected or withdrawn, and its approval) is reported by `scripts/export-evidence verify` (docs/REPRODUCE.md, \"Round export bundle\").",
           "type": "string"
         },
         "event_head": {
