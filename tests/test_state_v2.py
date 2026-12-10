@@ -3,6 +3,8 @@
 Known answers were printed by the Rust code of PR #244 (head 83deb2a, `State::new(m).id()`,
 `synthetic_fixture_digests()`, `pilot_consent_policy_digest()`) and taken from its frozen
 vector `specs/vectors/pilot-a1/round.json` + `positive-001/envelope.json` (`context_id`).
+#296 pins consent policy 0.3.0: the policy digest, State ids and `State::new(0)` JSON were
+printed again by `State::new(m)` on that branch; the frozen vector keeps policy 0.2.0.
 They are reference values, not review. Codes are asserted by value; the three v2 codes that
 `specs/rejection-codes-v1.json` on main does not yet list are the ones #244 registers.
 """
@@ -38,12 +40,14 @@ REGISTERED_BY_244 = {
 
 RUST_PREPROCESSING = "c99e42d966131885d57481ef92fcc335bc8a25e2039b6a7f4d71c84b28dffbf3"
 RUST_SNAPSHOT = "3ab7121771b91a3a8e0d2dfd3dc9d9096f7845396dd9c283afdd7da84a9f82f1"
-RUST_POLICY = "89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7"
+RUST_POLICY = "3db65f5c0fa19a56b4c10cf55c386b2b329a4a284088ecf296fc0523fd4a831e"
+# Consent policy 0.2.0, still pinned: the frozen pilot-a1 vectors were made under it (#296).
+VECTOR_POLICY = "89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7"
 RUST_STATE_IDS = {
-    0: "3727786b7f8a05b67297c2da33ee95501408468968ffd756822651d2aae32b01",
-    9: "949a80f44fc97a753faf749508077c96bba5d7817a93f5240801addb0bf9836d",
-    -32: "c65fb74d122e71fc883d5c9fa3c538baa6ff278e95dd5e693fe02b799c892157",
-    8: "59301f868323b5c7bd143060caf613aa8c53e25b65a8d66b0f651297a098ff9d",
+    0: "646eb7ab8b822165ffcd9e67b66f089dd0421d49b1d848c73fc7d93d85cf6b99",
+    9: "75aeb35319d388b505e28325e4c193b429915d32e7bfde2679431411d8596b30",
+    -32: "79f346d097af49d30dc41a828edfa9a03e9b489e8fb460376b3882436fd3b0fe",
+    8: "dc10cd2773c5dd59569472e5bc5ba0c082cd75fbca211f2a64e5ac77b730fd79",
 }
 # Rust `State::new(0)` serialized by serde_json (PR #244 probe).
 RUST_STATE_0_JSON = (
@@ -52,8 +56,8 @@ RUST_STATE_0_JSON = (
     "66,217,102,19,24,133,213,116,129,239,146,252,195,53,188,138,37,226,3,155,106,127,77,113,"
     '200,75,40,223,251,243],"initialization":[32,50,25,94,79,214,175,41,159,94,202,233,31,174,'
     "2,118,216,254,162,104,65,70,243,17,114,142,245,122,17,210,225,112],"
-    '"local_steps":1,"policy":[137,251,110,24,152,209,150,91,244,209,217,252,193,30,62,254,3,'
-    '205,63,106,73,191,102,83,110,15,49,114,146,136,55,215],"snapshot":[58,183,18,23,113,185,'
+    '"local_steps":1,"policy":[61,182,95,92,15,161,154,86,180,193,12,245,92,56,107,43,50,'
+    '154,74,40,64,136,236,242,150,252,5,35,253,74,131,30],"snapshot":[58,183,18,23,113,185,'
     "26,58,142,13,45,253,61,201,217,9,111,120,69,57,109,217,194,131,175,221,125,168,74,159,130,"
     '241],"value_kind":"full-state"}'
 )
@@ -104,6 +108,7 @@ def ids(value: Any) -> Any:
 def vector_context() -> dict[str, Any]:
     context = {k: ids(v) for k, v in VECTOR_CONTEXT.items()}
     context["parent"] = v2.state(8)
+    context["parent"]["policy"] = ids(VECTOR_POLICY)
     return context
 
 
@@ -119,7 +124,7 @@ class StateV2KnownAnswers(unittest.TestCase):
         self.assertEqual(preprocessing.hex(), RUST_PREPROCESSING)
         self.assertEqual(snapshot_digest.hex(), RUST_SNAPSHOT)
         version, digest = v2.latest_policy_digest()
-        self.assertEqual((version, digest.hex()), ("0.2.0", RUST_POLICY))
+        self.assertEqual((version, digest.hex()), ("0.3.0", RUST_POLICY))
 
     def test_policy_chain_document_to_state(self) -> None:
         # consent-policy document -> policy_digest -> history entry -> State.policy

@@ -3507,6 +3507,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/tests/skip_chain_cli.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-python/Cargo.toml": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7640,6 +7649,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/src/aggregation/continuation_tests.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/ADR-003-RUNTIME-SCOPE.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7965,6 +7983,15 @@
       "notice_files": []
     },
     "specs/policy/consent-policy-pilot-a1-0.2.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/policy/consent-policy-pilot-a1-0.3.0.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
