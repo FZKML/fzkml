@@ -11,7 +11,7 @@
     "src/fzkml_ci/export.py": "sha256:937ac534a9640c0ba446b2450f74f563b2a86efa3050651d099c5e226b11bf7c",
     "scripts/export-evidence": "sha256:04d5594c2e33dd4a349faac531f6ce74686a5aa24702f3d3a005551419920a8d",
     "crates/fzkml-core/src/aggregation/receipt.rs": "sha256:4cf9b89fef6792d7416109081d77bce76ec837cdd7502cd096e0b30171d3bab9",
-    "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:acc9f6034aeb6d504849be6b73ecf9a0afa4d549a701e3d19a0bc7589d929fc8",
+    "crates/fzkml-core/src/bin/fzkml-verify.rs": "sha256:9c6280b9c07f65d5859e739fb201b946f3780a8c2778f3e2905081fc4777512e",
     "specs/privacy/observer-views-pilot-a1-v1.json": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
   },
   "schemas": {

@@ -19,7 +19,7 @@
   "verifier_inputs": {
     "--profile": "pinned profile file; any other bytes are unsupported-profile",
     "--keys": "local key registry directory (registry.json plus verifying keys); proving keys are not needed",
-    "--round": "trusted round expectation from the run manifest: {round_version: 1, key_epoch, context}; never taken from the client",
+    "--round": "trusted round expectation from the run manifest: {round_version: 1, key_epoch, context}; never taken from the client; decoded as strictly as the envelope (unknown fields and repeated keys at any level are rejected)",
     "--envelope": "the client's envelope file"
   },
   "check_order": [
@@ -29,7 +29,8 @@
     ["envelope_version is not 1", "envelope-version"],
     ["missing, extra, repeated or mistyped field", "envelope-encoding"],
     ["profile file not pinned, or profile_id, profile_sha256 or relation_id differ from it", "unsupported-profile"],
-    ["round file outside the profile (counts, features, encoding, rounding, role keys)", "unsupported-profile"],
+    ["round file not one JSON object, round_version not the number 1, or a missing, extra, repeated or mistyped field", "unsupported-profile"],
+    ["round file outside the profile (counts, features, encoding, rounding, role keys), or its key_epoch differs from its context's", "unsupported-profile"],
     ["key_epoch differs from the round's epoch", "key-epoch-mismatch"],
     ["proof_key not in the key registry", "unknown-proof-key"],
     ["proof_key revoked", "revoked-proof-key"],
@@ -42,6 +43,7 @@
     "0": "accepted; stdout {\"accepted\":true,...} (deterministic bytes for identical inputs)",
     "3": "rejected; stdout {\"accepted\":false,\"code\":...}",
     "2": "usage or input/output error; no verdict on stdout",
+    "input_limit": "each input file is read whole up to 1 MiB (1,048,576 bytes) and never truncated; a longer envelope is envelope-oversized and a longer profile or round file is unsupported-profile, after the envelope's own checks (exit 3)",
     "other": "defect"
   },
   "command": "fzkml-verify contribution --profile specs/profiles/pilot-a1.json --keys specs/vectors/pilot-a1/keys --round specs/vectors/pilot-a1/round.json --envelope specs/vectors/pilot-a1/positive-001/envelope.json",

@@ -120,22 +120,26 @@ pub fn verify_envelope(
             && envelope.relation_id == hex(&profile.relation_id),
         "unsupported-profile",
     )?;
-    let round: Value =
+    let value: Value =
         serde_json::from_slice(round_bytes).map_err(|_| ContractError("unsupported-profile"))?;
     ensure(
-        round.get("round_version").and_then(Value::as_u64) == Some(1),
+        value.get("round_version").and_then(Value::as_u64) == Some(1),
         "unsupported-profile",
     )?;
+    // Decoded again from the bytes, not from `value`: a `Value` map keeps only the last
+    // of two equal keys, so the trusted round file would be read differently by a parser
+    // keeping the first. The derived structs refuse a repeated key at every level, before
+    // the profile reads the context (#191).
+    let round: Round =
+        serde_json::from_slice(round_bytes).map_err(|_| ContractError("unsupported-profile"))?;
     let context = profile.context_from_json(
         &serde_json::to_vec(
-            round
+            value
                 .get("context")
                 .ok_or(ContractError("unsupported-profile"))?,
         )
         .map_err(|_| ContractError("unsupported-profile"))?,
     )?;
-    let round: Round =
-        serde_json::from_value(round).map_err(|_| ContractError("unsupported-profile"))?;
     ensure(round.context == context, "unsupported-profile")?;
     // The round file's epoch is the one its v2 context binds.
     ensure(round.key_epoch == context.key_epoch, "unsupported-profile")?;

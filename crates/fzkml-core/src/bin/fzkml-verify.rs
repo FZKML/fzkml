@@ -13,7 +13,7 @@
 //!   3 rejected, `{"accepted":false,"code":...}` with a code from specs/rejection-codes-v1.json;
 //!   2 usage or input/output error, no verdict; any other status is a defect.
 use fzkml_core::aggregation::{
-    Receipt, TrustAnchors, hex, verify_chain, verify_envelope, verify_receipt,
+    Envelope, Receipt, TrustAnchors, hex, verify_chain, verify_envelope, verify_receipt,
 };
 use serde_json::json;
 use std::path::PathBuf;
@@ -26,15 +26,18 @@ fn usage(reason: &str) -> ! {
     std::process::exit(2);
 }
 
-fn read(path: &str) -> Vec<u8> {
+/// Reads one input file. `None` means the file is above `LIMIT`: one byte more than the
+/// limit is read, so a longer file is refused as a whole instead of being truncated and
+/// parsed without its tail (#191). The caller turns `None` into the verdict that file's
+/// decoding gives; an oversized input is a verdict, not I/O.
+fn read(path: &str) -> Option<Vec<u8>> {
     use std::io::Read;
     let file = std::fs::File::open(path).unwrap_or_else(|_| usage("input-io"));
     let mut bytes = Vec::new();
-    // Reads at most 1 MiB; anything above the envelope bound is a verdict, not I/O.
-    file.take(LIMIT)
+    file.take(LIMIT + 1)
         .read_to_end(&mut bytes)
         .unwrap_or_else(|_| usage("input-io"));
-    bytes
+    (bytes.len() as u64 <= LIMIT).then_some(bytes)
 }
 
 fn rejected(code: &str) -> ! {
@@ -55,10 +58,10 @@ fn receipt(args: &[String]) {
         usage("unexpected-argument");
     }
     let (receipt, anchors) = (read(receipt), read(anchors));
-    let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
+    let Some(Ok(anchors)) = anchors.map(|a| serde_json::from_slice::<TrustAnchors>(&a)) else {
         rejected("trust-anchor-encoding");
     };
-    let Ok(receipt) = serde_json::from_slice::<Receipt>(&receipt) else {
+    let Some(Ok(receipt)) = receipt.map(|r| serde_json::from_slice::<Receipt>(&r)) else {
         rejected("receipt-encoding");
     };
     match verify_receipt(&receipt, &anchors) {
@@ -90,13 +93,11 @@ fn chain(args: &[String]) {
         usage("unexpected-argument");
     }
     let (first, second, anchors) = (read(first), read(second), read(anchors));
-    let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
+    let Some(Ok(anchors)) = anchors.map(|a| serde_json::from_slice::<TrustAnchors>(&a)) else {
         rejected("trust-anchor-encoding");
     };
-    let (Ok(first), Ok(second)) = (
-        serde_json::from_slice::<Receipt>(&first),
-        serde_json::from_slice::<Receipt>(&second),
-    ) else {
+    let decode = |r: Option<Vec<u8>>| r.map(|r| serde_json::from_slice::<Receipt>(&r));
+    let (Some(Ok(first)), Some(Ok(second))) = (decode(first), decode(second)) else {
         rejected("receipt-encoding");
     };
     match verify_chain(&first, &second, &anchors) {
@@ -160,6 +161,16 @@ fn main() {
         read(&get("--round")),
         read(&get("--envelope")),
     );
+    // Spec order: the envelope's own checks first, then the profile and the round file.
+    let Some(envelope) = envelope else {
+        rejected("envelope-oversized");
+    };
+    let (Some(profile), Some(round)) = (profile, round) else {
+        if let Err(error) = Envelope::decode(&envelope) {
+            rejected(error.0);
+        }
+        rejected("unsupported-profile");
+    };
     match verify_envelope(&profile, &keys, &round, &envelope) {
         Ok(accepted) => match serde_json::to_string(&accepted) {
             Ok(text) => println!("{text}"),
