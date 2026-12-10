@@ -11,11 +11,16 @@ jobs:
   preflight:
     # Unprotected and read-only: decides whether a publication approval exists
     # before the protected environment is requested, so no run waits indefinitely.
+    # A valid proposed policy with null approval and current digests succeeds as
+    # outcome=awaiting-human-review; publish is then skipped (no environment
+    # request, no upload). Malformed, stale or inconsistent policies fail.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
+    outputs:
+      outcome: ${{ steps.decision.outputs.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,16 +30,21 @@ jobs:
           python-version: '3.11.14'
       - name: Install reviewed tools
         run: python -m pip install --require-hashes -r tools-requirements.txt && uv sync --locked
-      - name: Require an approved, current publication policy
-        run: PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight
+      - name: Classify the publication policy (approved or awaiting human review)
+        id: decision
+        run: |
+          set -o pipefail
+          PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight-outcome --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
   publish:
     needs: preflight
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.preflight.outputs.outcome == 'approved'
     environment: public-reports
     env:
       S04_PUBLICATION_CONTEXT: protected-public-reports
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Measured at 2396e00: validate alone took 880 s on the CPU lane; install,
+    # tiny-reference and report generation come on top, so 20 minutes was tight.
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -64,8 +74,12 @@ jobs:
         id: public
         if: always()
         run: ./scripts/s04-report --verify
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Bind the receipt to the agreed outcome and the exact public files
+        id: receipt
         if: always() && steps.public.outcome == 'success'
+        run: PYTHONPATH=src uv run --locked python -m fzkml_ci.publication check-receipt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.receipt.outcome == 'success'
         with:
           name: public-report-${{ github.sha }}
           path: |
