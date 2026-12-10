@@ -22,9 +22,9 @@ The three axes are independent. A run whose proof computation completed can
 still be withheld from publication, and a valid journal says nothing about
 publication.
 
-- `not-applicable`: the tree holds no scientific result files
-  (`proof-results*.json`). Integration and nightly trees are journal-only and
-  are always in this state.
+- `not-applicable`: the tree holds only the operational journal and reproducer
+  files: no result rows (`proof-results*.json`) and no proof receipt
+  (`proof-check.json`). Integration and nightly trees are in this state.
 - `eligible`: every result row has `publication_review.approved: true` **and**
   `python -m fzkml_ci.publication preflight` passes, which means the policy is
   approved by a named human and producer and schema digests have not drifted.
@@ -32,7 +32,10 @@ publication.
 - `withheld:<code>`: the tree is structurally valid, but either a row is not
   approved (`publication-review-pending`) or the policy preflight fails
   (`publication-policy-human-review-pending`, `publication-producer-or-schema-drift`,
-  `publication-policy-approval-drift`, ...).
+  `publication-policy-approval-drift`, ...). A verified proof receipt without
+  result rows beside it, as left when a weekly repetition fails after the
+  receipt was written, has no approval of its own and is withheld as
+  `proof-receipt-review-pending`.
 - `malformed:<code>`: any structural or provenance failure, for example
   `journal-artifact-allowlist` (an unexpected file), `stale-journal-proof-results`
   (a result row bound to another source commit or run), `initial-journal-required`
@@ -75,7 +78,11 @@ as a pass.
 
 `./scripts/research reconcile` reads metadata only. It never downloads or runs
 artifacts. Its inputs are the attempt-scoped jobs list, the run attempt
-(`actions/runs/$RUN_ID/attempts/$ATTEMPT`) and the producer workflow file. The
+(`actions/runs/$RUN_ID/attempts/$ATTEMPT`) and the producer workflow file. Only
+the run fields it reads (id, attempt, head SHA, name, path, event, status,
+conclusion) are kept; free text such as the head commit message is dropped
+before validation, so a long or tab-containing commit message cannot abort
+reconciliation. The
 workflow file is fetched read-only through the contents API at the producer's
 `head_sha` and parsed as data with `yaml.BaseLoader`. The expected run id,
 attempt and SHA come from the `workflow_run` event. The workflow keeps the
@@ -109,16 +116,22 @@ history has never shown. Step-derived axes are as follows.
 
 - Computation comes from the `Execute ...` step: `completed(success)`,
   `completed(failure)`, `cancelled`, `skipped`, `in-progress` or
-  `not-in-metadata`.
+  `not-in-metadata`. For the declared-unavailable job that step succeeds only
+  when the placeholder was not run, so its computation is `unavailable-not-run`
+  (or `declared-unavailable-check-<step state>`), never `completed(success)`.
 - Journal comes from `Validate operational journal separately` plus the journal
   upload: `valid-retained`, `missing` (either step not successful),
   `in-progress` or `not-in-metadata`.
 - Publication comes from `Validate bounded public artifact tree` plus the
   evidence upload: `published`, `withheld` (gate succeeded, upload skipped,
-  outcome record present), `malformed (code in outcome record)`,
-  `gate-failed (code not in metadata)` for runs from before this change, or
-  `in-progress`. For `multiprocess-round` it comes from the demo-report gate
-  plus its upload: `projected-report-published` or `projected-report-missing`.
+  outcome record uploaded), `malformed (code in outcome record)` (gate failed,
+  outcome record uploaded), `gate-failed (code not in metadata)` for runs from
+  before this change, or `in-progress`. Only an `Upload outcome record` step
+  that succeeded counts as a retained record: otherwise a failed gate is
+  `gate-failed (no outcome record)` and a skipped evidence upload is
+  `withheld (outcome record missing)`. For `multiprocess-round` it comes from
+  the demo-report gate plus its upload: `projected-report-published` or
+  `projected-report-missing`.
 
 Upload steps are now named (`Upload initial journal`, `Upload operational
 journal`, `Upload outcome record`, `Upload evidence tree`, `Upload public demo

@@ -229,8 +229,9 @@ def artifact_tree(directory: Path = ROOT / "research", strict: bool = True) -> s
     Every file is allowlisted and size-checked before any is parsed, and result
     files are bound to the journal's source and run before publication is
     considered, so a malformed tree reports its own code. Structural problems
-    raise ``Invalid``. The return value is ``not-applicable`` (no result files),
-    ``eligible`` or ``withheld:<code>``; ``strict`` raises the withholding code.
+    raise ``Invalid``. The return value is ``not-applicable`` (journal and
+    reproducer files only), ``eligible`` or ``withheld:<code>``; ``strict``
+    raises the withholding code.
     """
     from .research import proof_results
 
@@ -250,12 +251,14 @@ def artifact_tree(directory: Path = ROOT / "research", strict: bool = True) -> s
     state = load(directory / "journal.json")
     journal(state)
     results = []
+    receipt = False
     for path in paths:
         value = load(path)
         if path.name == "journal.json":
             journal(value)
         elif path.name == "proof-check.json":
             proof_receipt(value, state["source_sha"])
+            receipt = True
         elif "proof-results" in path.name:
             proof_results(value)
             require(
@@ -269,19 +272,24 @@ def artifact_tree(directory: Path = ROOT / "research", strict: bool = True) -> s
             results.append(value)
         else:
             reproducer(value)
-    eligibility = publication_eligibility(results)
+    eligibility = publication_eligibility(results, receipt)
     require(not strict or not eligibility.startswith("withheld:"), eligibility[len("withheld:") :])
     return eligibility
 
 
-def publication_eligibility(results: list[dict[str, Any]]) -> str:
+def publication_eligibility(results: list[dict[str, Any]], receipt: bool = False) -> str:
     """Decide publication for structurally valid result files only.
 
     A row's own ``approved`` flag is necessary but never sufficient: the
     checked-in policy must also carry a current human approval (OS-23 preflight).
+    Only a tree without result rows and without a proof receipt is
+    ``not-applicable``; a receipt has no approval of its own, so without
+    approved rows beside it the receipt is withheld.
     """
-    if not results:
+    if not results and not receipt:
         return NOT_APPLICABLE
+    if not results:
+        return "withheld:proof-receipt-review-pending"
     try:
         for value in results:
             require_publication(value)

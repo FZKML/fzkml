@@ -25,6 +25,7 @@ from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
 from .validate import (
     ROOT,
     Invalid,
+    _pairs,
     bounded_file,
     load,
     public_tree,
@@ -481,7 +482,10 @@ def outcome_summary(value: dict[str, Any]) -> str:
             "allowed. Every result row is approved and the publication policy preflight passes."
         )
     else:
-        upload = "allowed. The tree holds no scientific result files (operational journal only)."
+        upload = (
+            "allowed. The tree holds no result rows and no proof receipt "
+            "(operational journal and reproducer files only)."
+        )
     lines = [
         f"### Research outcome: {value['profile'] or 'unknown profile'}",
         "",
@@ -643,26 +647,67 @@ def step_axes(steps: Any) -> dict[str, str]:
             published = "projected-report-missing"
     elif "public" in checks:
         gate, upload = step_state(checks["public"]), step_state(uploads.get("public"))
-        recorded = "outcome" in uploads
-        if "in-progress" in {gate, upload}:
+        # New format: the code lives in the outcome record, but only an
+        # outcome upload that succeeded proves the record was retained.
+        record = step_state(uploads.get("outcome"))
+        if "in-progress" in {gate, upload, record}:
             published = "in-progress"
         elif gate == "failure":
-            published = (
-                "malformed (code in outcome record)"
-                if recorded
-                else "gate-failed (code not in metadata)"
-            )
+            if record == "success":
+                published = "malformed (code in outcome record)"
+            elif record is None:
+                published = "gate-failed (code not in metadata)"
+            else:
+                published = "gate-failed (no outcome record)"
         elif gate != "success":
             published = f"gate-{gate}"
         elif upload == "success":
             published = "published"
         elif upload == "skipped":
-            published = "withheld" if recorded else "upload-skipped"
+            if record == "success":
+                published = "withheld"
+            elif record is None:
+                published = "upload-skipped"
+            else:
+                published = "withheld (outcome record missing)"
         else:
             published = f"upload-{upload or 'not-in-metadata'}"
     else:
         published = "not-in-metadata"
     return {"computation": computed, "journal": retained, "publication": published}
+
+
+RUN_FIELDS = (
+    "id",
+    "run_attempt",
+    "head_sha",
+    "name",
+    "path",
+    "event",
+    "status",
+    "conclusion",
+)
+
+
+def run_metadata(path: Path) -> dict[str, Any]:
+    """Load the run-attempt JSON and keep only the fields reconcile reads.
+
+    The full response carries free text (``head_commit.message``,
+    ``display_title``) that reconcile never reads; the public string policy
+    applies to the projection only, so a long commit message cannot abort it.
+    """
+    try:
+        value = json.loads(bounded_file(path), object_pairs_hook=_pairs)
+    except (ValueError, RecursionError, UnicodeError) as error:
+        raise Invalid("invalid-json") from error
+    require(isinstance(value, dict), "workflow-run-shape")
+    projected = {key: value.get(key) for key in RUN_FIELDS}
+    require(
+        all(projected[key] is None or isinstance(projected[key], (str, int)) for key in RUN_FIELDS),
+        "workflow-run-shape",
+    )
+    public_tree(projected)
+    return projected
 
 
 def reconcile_run(
@@ -700,6 +745,15 @@ def reconcile_run(
         timeout = job_timeout(job.get("name"), timeouts)
         ended = termination(job, elapsed, timeout)
         conclusion = job.get("conclusion")
+        axes = step_axes(job.get("steps"))
+        if isinstance(job.get("name"), str) and job["name"].startswith(DECLARED_UNAVAILABLE_JOB):
+            # Its Execute step succeeds when the placeholder was NOT run; never a computation.
+            work = axes["computation"]
+            axes["computation"] = (
+                "unavailable-not-run"
+                if work == "completed(success)"
+                else "declared-unavailable-check-" + re.sub(r"[()]", "-", work).strip("-")
+            )
         records.append(
             {
                 "id": job["id"],
@@ -709,7 +763,7 @@ def reconcile_run(
                 "elapsed_seconds": elapsed,
                 "timeout_minutes": timeout,
                 "termination": ended,
-                **step_axes(job.get("steps")),
+                **axes,
                 "reported_state": reported_state(
                     job.get("name"), conclusion if isinstance(conclusion, str) else ended
                 ),
@@ -876,7 +930,7 @@ def main() -> int:
             )
             value = reconcile_run(
                 load(args.jobs),
-                load(args.run),
+                run_metadata(args.run),
                 bounded_file(args.producer_workflow).decode("utf-8"),
                 args.expected_run_id,
                 args.expected_attempt,

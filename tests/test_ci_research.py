@@ -42,6 +42,7 @@ from fzkml_ci.research import (
     proof_results,
     reconcile,
     reconcile_run,
+    reconcile_summary,
     run,
     write,
 )
@@ -454,8 +455,30 @@ class OutcomeTests(unittest.TestCase):
                 (code, value["publication"], value["upload"]), (0, "not-applicable", True)
             )
             self.assertEqual(output, "publication=not-applicable\nupload=true\n")
-            self.assertIn("no scientific result files", step_summary)
+            self.assertIn("no result rows and no proof receipt", step_summary)
             self.assertEqual(artifact_tree(tree), "not-applicable")
+
+    def test_receipt_without_result_rows_is_withheld_not_applicable(self) -> None:
+        # A failed repetition after the receipt was written leaves a verified
+        # receipt without proof-results; it has no approval and is not uploaded.
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary)
+            for path in tree.glob("*proof-results.json"):
+                path.unlink()
+            state = load(tree / "journal.json")
+            state["status"] = "failed"
+            state["repetitions"][-1].update(status="failed")
+            write(tree / "journal.json", state)
+            code, value, output, step_summary = self.classify_cli(tree)
+            self.assertEqual(code, 0)
+            self.assertEqual(value["publication"], "withheld:proof-receipt-review-pending")
+            self.assertIs(value["upload"], False)
+            self.assertEqual(
+                output, "publication=withheld:proof-receipt-review-pending\nupload=false\n"
+            )
+            self.assertNotIn("operational journal and reproducer files only", step_summary)
+            with self.assertRaisesRegex(Invalid, "^proof-receipt-review-pending$"):
+                artifact_tree(tree)
 
     def test_unavailable_outcome_is_never_reported_as_passed(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -551,6 +574,8 @@ class ReconcileV2Tests(unittest.TestCase):
         skipped = by_name(reconcile_fixture(history("weekly-2026-12-07")))
         placeholder = skipped["declared-unavailable (protocol-invariants, not run, not passed)"]
         self.assertEqual(placeholder["reported_state"], "declared-unavailable-check-skipped")
+        # A skipped job has no steps, so its computation is not in metadata.
+        self.assertEqual(placeholder["computation"], "declared-unavailable-check-not-in-metadata")
 
     def test_nightly_success_is_published(self) -> None:
         value = reconcile_fixture(history("nightly-2026-12-09"))
@@ -600,7 +625,17 @@ class ReconcileV2Tests(unittest.TestCase):
             self.assertEqual(integration[field], "in-progress")
         placeholder = jobs["declared-unavailable (protocol-invariants, not run, not passed)"]
         self.assertEqual(placeholder["reported_state"], "unavailable-not-run-not-passed")
+        # Its Execute step succeeding means the profile was NOT run: never completed(success).
+        self.assertEqual(placeholder["computation"], "unavailable-not-run")
         self.assertIsNone(value["provenance"]["producer"]["conclusion"])
+        rows = [
+            line
+            for line in reconcile_summary(value).splitlines()
+            if line.startswith("| declared-unavailable")
+        ]
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("success", rows[0])
+        self.assertIn(UNAVAILABLE_REPORT, rows[0])
 
     def test_provenance_mismatch_is_refused(self) -> None:
         value = history("weekly-2026-12-07")
@@ -652,6 +687,66 @@ class ReconcileV2Tests(unittest.TestCase):
             by_name(reconcile_fixture(malformed))["weekly"]["publication"],
             "malformed (code in outcome record)",
         )
+
+    def test_outcome_record_counts_only_when_its_upload_succeeded(self) -> None:
+        def outcome_step(value: dict[str, Any]) -> dict[str, Any]:
+            steps = value["jobs"][0]["steps"]
+            step: dict[str, Any] = next(s for s in steps if s["name"] == "Upload outcome record")
+            return step
+
+        for gate, record, expected in [
+            ("failure", "skipped", "gate-failed (no outcome record)"),
+            ("failure", "failure", "gate-failed (no outcome record)"),
+            ("success", "failure", "withheld (outcome record missing)"),
+            ("success", "skipped", "withheld (outcome record missing)"),
+        ]:
+            with self.subTest(gate=gate, record=record):
+                value = self.new_format_weekly("skipped")
+                value["jobs"][0]["steps"][12]["conclusion"] = gate
+                outcome_step(value)["conclusion"] = record
+                weekly = by_name(reconcile_fixture(value))["weekly"]
+                self.assertEqual(weekly["publication"], expected)
+
+    def test_run_free_text_never_aborts_reconcile(self) -> None:
+        # head_commit.message and display_title are never read; a squash-merge body
+        # over 1000 characters with tabs and CRs must not abort reconciliation.
+        value = history("weekly-2026-12-07")
+        with tempfile.TemporaryDirectory() as temporary:
+            scratch = Path(temporary)
+            source = value["run"]
+            message = "Squash merge\r\n\n" + "\t* change line\n" * 90
+            self.assertGreater(len(message), 1000)
+            run = dict(source, display_title=message, head_commit={"message": message})
+            (scratch / "run.json").write_text(json.dumps(run))
+            write(scratch / "jobs.json", {"jobs": value["jobs"]})
+            (scratch / "workflow.yml").write_text(value["producer_workflow"])
+            argv = [
+                "reconcile",
+                "--jobs",
+                str(scratch / "jobs.json"),
+                "--run",
+                str(scratch / "run.json"),
+                "--producer-workflow",
+                str(scratch / "workflow.yml"),
+                "--expected-run-id",
+                str(source["id"]),
+                "--expected-attempt",
+                str(source["run_attempt"]),
+                "--expected-sha",
+                source["head_sha"],
+                "--output",
+                str(scratch / "reconciliation.json"),
+            ]
+            code, _, step_summary = run_cli(argv, scratch)
+            self.assertEqual(code, 0)
+            record = load(scratch / "reconciliation.json")
+            self.assertEqual(record["provenance"]["producer"]["run_id"], source["id"])
+            self.assertNotIn("change line", json.dumps(record) + step_summary)
+            # The projected fields stay under the public string policy.
+            (scratch / "run.json").write_text(json.dumps(dict(source, name="x" * 1001)))
+            self.assertEqual(run_cli(argv, scratch)[0], 1)
+            (scratch / "run.json").write_text("[]")
+            self.assertEqual(run_cli(argv, scratch)[0], 1)
 
     def test_cli_reconciles_every_committed_fixture(self) -> None:
         names = sorted(path.stem for path in FIXTURES.glob("*.json"))
