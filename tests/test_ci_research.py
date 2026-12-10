@@ -797,13 +797,14 @@ class PolicyTests(unittest.TestCase):
         msrv = workspace["workspace"]["package"]["rust-version"]
         self.assertEqual(channel.rsplit(".", 1)[0], msrv)
         install = f"rustup toolchain install {channel} "
-        for path in (
-            "scripts/install-rust-toolchain",
-            ".github/workflows/release.yml",
-            ".github/workflows/research.yml",
-        ):
+        self.assertIn(install, (ROOT / "scripts/install-rust-toolchain").read_text())
+        for path in (".github/workflows/release.yml", ".github/workflows/research.yml"):
+            # A workflow either names the channel or sources the pinned install script.
             with self.subTest(path=path):
-                self.assertIn(install, (ROOT / path).read_text())
+                text = (ROOT / path).read_text()
+                self.assertTrue(
+                    install in text or "source ./scripts/install-rust-toolchain" in text, path
+                )
         self.assertIn(f"= '{channel}' ||", (ROOT / "scripts/validate").read_text())
         self.assertIn(
             f'rust.split()[1] == "{channel}"',
