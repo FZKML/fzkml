@@ -8198,6 +8198,15 @@
       ],
       "notice_files": []
     },
+    "ci/gate-observations-2396e00.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Public GitHub Actions metadata for main 2396e00 collected with Claude Code assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "ci/gate-observations-6bf5c64.json": {
       "license": "Apache-2.0",
       "origin": "original",

@@ -15,7 +15,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .multiprocess import run_multiprocess, verify_demo_report
+from .multiprocess import REPORT as MULTIPROCESS_REPORT
+from .multiprocess import interrupted_report, run_multiprocess, verify_demo_report
 from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
 from .validate import ROOT, Invalid, load, require, schema, validate_result
 
@@ -205,6 +206,10 @@ def run(name: str, output: Path) -> int:
             repetition["status"] = "not-run"
         write(output, state)
         return 1
+    if config["task"] == "multiprocess":
+        # The demo writes its public report only when it finishes; a killed or timed-out
+        # round would otherwise leave an earlier passing report for the gate (#218).
+        (ROOT / MULTIPROCESS_REPORT).unlink(missing_ok=True)
     seconds: float | None
     for repetition in state["repetitions"]:
         state["status"] = "running"
@@ -216,6 +221,8 @@ def run(name: str, output: Path) -> int:
             status, seconds = "failed", None
         repetition.update(status=status, seconds=seconds)
         write(output, state)
+        if config["task"] == "multiprocess" and status == "timed-out":
+            write(ROOT / MULTIPROCESS_REPORT, interrupted_report(state["source_sha"], status))
         if (
             status == "completed"
             and config["task"] == "proof"

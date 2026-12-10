@@ -251,6 +251,45 @@ class MultiprocessCiTests(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "multiprocess-round-timed-out"):
             check_demo_report(value)
 
+    def test_profile_timeout_replaces_stale_report_and_fails_gate(self) -> None:
+        # #218: a round killed at the profile timeout must not leave an earlier passing
+        # report for the gate; the gate fails with the timed-out code instead.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ["ci/profiles/multiprocess-round.json", "assets/public/numeric-v1.json"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            stale = report()
+            stale["source_sha"] = "5" * 40
+            write(root / REPORT, stale)
+            self.assertEqual(check_demo_report(stale), "completed")
+            output = root / "research/journal.json"
+            with (
+                patch.object(research, "ROOT", root),
+                patch("fzkml_ci.research.subprocess.check_output", return_value="5" * 40),
+                patch("fzkml_ci.research.execute", return_value=("timed-out", 900.0)),
+            ):
+                initialize("multiprocess-round", output)
+                self.assertEqual(run("multiprocess-round", output), 1)
+            state = json.loads(output.read_text())
+            self.assertEqual([r["status"] for r in state["repetitions"]], ["timed-out"])
+            written = json.loads((root / REPORT).read_text())
+            self.assertEqual((written["status"], written["source_sha"]), ("timed-out", "5" * 40))
+            with self.assertRaisesRegex(Invalid, "multiprocess-round-timed-out"):
+                verify_demo_report(root, "5" * 40)
+            # A round that fails to start at all leaves no report, which also fails.
+            write(root / REPORT, stale)
+            output.unlink()
+            with (
+                patch.object(research, "ROOT", root),
+                patch("fzkml_ci.research.subprocess.check_output", return_value="5" * 40),
+                patch("fzkml_ci.research.execute", side_effect=OSError("no demo")),
+            ):
+                initialize("multiprocess-round", output)
+                self.assertEqual(run("multiprocess-round", output), 1)
+            with self.assertRaisesRegex(Invalid, "demo-report-missing"):
+                verify_demo_report(root, "5" * 40)
+
     def test_receipt_path_absent_from_upload_list(self) -> None:
         spec = job()
         uploads = [s for s in spec["steps"] if "upload-artifact" in s.get("uses", "")]
