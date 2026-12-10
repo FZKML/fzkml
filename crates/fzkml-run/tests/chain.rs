@@ -616,6 +616,15 @@ fn next_round_cli_without_rotation_keeps_authority_and_starts() {
     manifest.check().unwrap();
     assert_eq!(manifest.context.authority, previous.context.authority);
     assert_eq!(value["authority"], hex(&previous.context.authority));
+    // Every key file copied into the derived setup stays a private key file (0600, one
+    // link), whatever the retired-key custody decision of #346 turns out to be.
+    let keys = std::fs::read_dir(out.join("keys")).unwrap();
+    let mut copied = 0;
+    for entry in keys {
+        fzkml_run::keys::read_private(&entry.unwrap().path()).unwrap();
+        copied += 1;
+    }
+    assert!(copied > 0);
     assert_eq!(manifest.context.parent, second.released.child);
     assert_eq!(
         manifest.context.parent_release,
