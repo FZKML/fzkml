@@ -4,8 +4,10 @@ Local foundation checks use `./scripts/validate`. The mandatory CPU workflow
 has foundation, genuine public/private/model proof, independent conformance and
 registry jobs. `required-cpu` runs after any upstream outcome and requires every
 mandatory job to succeed; skipped/cancelled/failed/timed-out jobs cannot satisfy
-it. CPU jobs are bounded to 15 minutes. This describes the workflow gate, not
-activation of that check in branch-protection settings.
+it. CPU jobs are bounded to 25 minutes (validate, proof) or 15 minutes
+(conformance, registry); docs/CPU-LANES.md lists which job runs each part of
+`./scripts/validate`. This describes the workflow gate, not activation of that
+check in branch-protection settings.
 
 The reviewed public-arithmetic adapter is available in `ci/proof-adapter.json`;
 `./scripts/research proof` generates fresh CI-04 proof/conformance/negative

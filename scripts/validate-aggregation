@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/validate-timing
 cargo test --release --locked -p fzkml-core
 cargo test --release --locked -p fzkml-run --features fault-injection
 cargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo
