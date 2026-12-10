@@ -731,6 +731,46 @@ fn envelope_round_epoch_disagreement_rejected() {
     std::fs::remove_dir_all(directory).unwrap();
 }
 
+/// #190 (S01-014): a profile mismatch is refused before the key registry is read. With a
+/// malformed `registry.json`, the wrong-profile vector still gets `unsupported-profile`
+/// and the positive vector gets `key-registry-encoding`, so the registry is read only after
+/// the profile and round checks.
+#[test]
+fn envelope_profile_refused_before_registry_read() {
+    let directory = tempdir();
+    let keys = directory.join("keys");
+    std::fs::create_dir(&keys).unwrap();
+    std::fs::write(keys.join("registry.json"), b"{not json").unwrap();
+    let run = |envelope: &str| {
+        let out = Command::new(env!("CARGO_BIN_EXE_fzkml-verify"))
+            .arg("contribution")
+            .arg("--profile")
+            .arg(root().join("specs/profiles/pilot-a1.json"))
+            .arg("--keys")
+            .arg(&keys)
+            .arg("--round")
+            .arg(vectors().join("round.json"))
+            .arg("--envelope")
+            .arg(vectors().join(envelope).join("envelope.json"))
+            .output()
+            .unwrap();
+        let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+        (
+            out.status.code(),
+            value["code"].as_str().unwrap().to_owned(),
+        )
+    };
+    assert_eq!(
+        run("wrong-profile-001"),
+        (Some(3), "unsupported-profile".into())
+    );
+    assert_eq!(
+        run("positive-001"),
+        (Some(3), "key-registry-encoding".into())
+    );
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
 fn tempdir() -> PathBuf {
     let mut id = [0u8; 16];
     rand::RngCore::fill_bytes(&mut OsRng, &mut id);
