@@ -6,19 +6,32 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from .multiprocess import REPORT as MULTIPROCESS_REPORT
 from .multiprocess import interrupted_report, run_multiprocess, verify_demo_report
 from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
-from .validate import ROOT, Invalid, load, require, schema, validate_result
+from .validate import (
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    public_tree,
+    require,
+    schema,
+    validate_result,
+)
 
 PROFILES = {
     "contract",
@@ -276,27 +289,28 @@ def declared_unavailable(name: str, exit_code: int, state: Any) -> None:
     )
 
 
+def reported_state(name: Any, conclusion: str) -> str:
+    # A successful declared-unavailable job only confirms the placeholder did not run.
+    if isinstance(name, str) and name.startswith(DECLARED_UNAVAILABLE_JOB):
+        if conclusion == "success":
+            return "unavailable-not-run-not-passed"
+        return "declared-unavailable-check-" + conclusion
+    # Never upgraded: a cancelled job stays cancelled even if every step succeeded.
+    return conclusion
+
+
 def reconcile(jobs: Any, journal: Any | None) -> dict[str, Any]:
     require(isinstance(jobs, dict) and isinstance(jobs.get("jobs"), list), "workflow-jobs-shape")
     records = []
     for job in jobs["jobs"]:
         conclusion = job.get("conclusion")
-        name = job.get("name")
-        declared = isinstance(name, str) and name.startswith(DECLARED_UNAVAILABLE_JOB)
-        # A successful declared-unavailable job only confirms the placeholder did not run.
-        if declared and conclusion == "success":
-            reported = "unavailable-not-run-not-passed"
-        elif declared:
-            reported = "declared-unavailable-check-" + str(conclusion)
-        else:
-            reported = str(conclusion)
         records.append(
             {
                 "id": job["id"],
-                "name": name,
+                "name": job.get("name"),
                 "status": job["status"],
                 "conclusion": conclusion,
-                "reported_state": reported,
+                "reported_state": reported_state(job.get("name"), str(conclusion)),
                 "repetitions": "unknown-without-journal" if journal is None else "see-journal",
             }
         )
@@ -310,6 +324,470 @@ def reconcile(jobs: Any, journal: Any | None) -> dict[str, Any]:
             "Cancelled/timed-out/missing journals retain unknown repetitions.",
         ],
     }
+
+
+OUTCOME_FIELDS = {
+    "version",
+    "profile",
+    "source_sha",
+    "workflow_run",
+    "attempt",
+    "computation",
+    "journal",
+    "publication",
+    "upload",
+    "limitations",
+}
+CODE = r"[a-z0-9]+(?:-[a-z0-9]+)*"
+WITHHELD = "withheld:"
+MALFORMED = "malformed:"
+OUTCOME_LIMITATIONS = [
+    "Operational outcome record: bounded codes only, never record contents.",
+    "Computation, journal validity and publication eligibility are separate axes.",
+    "Withheld evidence is structurally valid but not approved; it is not uploaded.",
+    "No scientific, security or privacy claim is made by this record.",
+]
+
+
+def computation(state: dict[str, Any] | None) -> dict[str, Any]:
+    if state is None:
+        return {"status": "unknown-without-journal", "repetitions": []}
+    return {
+        "status": state["status"],
+        "repetitions": [r["status"] for r in state["repetitions"]],
+    }
+
+
+def classify(directory: Path) -> dict[str, Any]:
+    """Classify a research tree on three separate axes; never raises ``Invalid``.
+
+    Computation and journal validity come from the journal; publication is
+    ``eligible``, ``withheld:<code>``, ``not-applicable`` or ``malformed:<code>``.
+    Only ``eligible`` and ``not-applicable`` trees may be uploaded.
+    """
+    path = directory / "journal.json"
+    state: dict[str, Any] | None = None
+    if not path.exists() and not path.is_symlink():
+        validity = "missing"
+    else:
+        try:
+            value = load(path)
+            journal(value)
+            state = value
+            validity = "valid"
+        except Invalid as error:
+            validity = f"invalid:{error}"
+        except (OSError, ValueError, KeyError, TypeError):
+            validity = "invalid:journal-unreadable"
+    try:
+        publication = artifact_tree(directory, strict=False)
+    except Invalid as error:
+        publication = f"{MALFORMED}{error}"
+    except (OSError, ValueError, KeyError, TypeError):
+        publication = f"{MALFORMED}artifact-unreadable"
+    outcome = {
+        "version": 1,
+        "profile": None if state is None else state["profile"],
+        "source_sha": None if state is None else state["source_sha"],
+        "workflow_run": os.environ.get("GITHUB_RUN_ID", "local"),
+        "attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
+        "computation": computation(state),
+        "journal": validity,
+        "publication": publication,
+        "upload": publication in {"eligible", "not-applicable"},
+        "limitations": list(OUTCOME_LIMITATIONS),
+    }
+    check_outcome(outcome)
+    return outcome
+
+
+def check_outcome(value: Any) -> None:
+    """Shape of research-outcome.json; upload follows publication eligibility only."""
+    public_tree(value)
+    require(isinstance(value, dict) and set(value) == OUTCOME_FIELDS, "outcome-fields")
+    require(value["version"] == 1, "outcome-version")
+    require(value["profile"] is None or value["profile"] in PROFILES, "outcome-profile")
+    require(
+        value["source_sha"] is None
+        or (
+            isinstance(value["source_sha"], str)
+            and re.fullmatch(r"[a-f0-9]{40}", value["source_sha"]) is not None
+        ),
+        "outcome-source",
+    )
+    for key in ["workflow_run", "attempt"]:
+        require(
+            isinstance(value[key], str)
+            and re.fullmatch(r"local|[0-9]{1,20}", value[key]) is not None,
+            "outcome-run-identity",
+        )
+    work = value["computation"]
+    require(
+        isinstance(work, dict)
+        and set(work) == {"status", "repetitions"}
+        and isinstance(work["status"], str)
+        and re.fullmatch(CODE, work["status"]) is not None
+        and isinstance(work["repetitions"], list)
+        and len(work["repetitions"]) <= 5
+        and all(isinstance(r, str) and re.fullmatch(CODE, r) for r in work["repetitions"]),
+        "outcome-computation",
+    )
+    require(
+        isinstance(value["journal"], str)
+        and re.fullmatch(rf"valid|missing|invalid:{CODE}", value["journal"]) is not None,
+        "outcome-journal",
+    )
+    publication = value["publication"]
+    require(
+        isinstance(publication, str)
+        and len(publication) <= 120
+        and re.fullmatch(rf"eligible|not-applicable|(?:withheld|malformed):{CODE}", publication)
+        is not None,
+        "outcome-publication",
+    )
+    require(
+        value["upload"] is (publication in {"eligible", "not-applicable"}),
+        "outcome-upload-requires-eligibility",
+    )
+    require(
+        value["journal"] == "valid" or publication.startswith(MALFORMED),
+        "outcome-invalid-journal-not-malformed",
+    )
+    require(
+        isinstance(value["limitations"], list)
+        and bool(value["limitations"])
+        and all(isinstance(x, str) for x in value["limitations"]),
+        "outcome-limitations",
+    )
+
+
+def outcome_summary(value: dict[str, Any]) -> str:
+    work = value["computation"]
+    status = UNAVAILABLE_REPORT if work["status"] == "unavailable" else work["status"]
+    repetitions = ", ".join(work["repetitions"]) or "none recorded"
+    publication = value["publication"]
+    if publication.startswith(MALFORMED):
+        upload = (
+            f"refused. The tree is malformed (`{publication[len(MALFORMED) :]}`); "
+            "nothing is uploaded and this step fails."
+        )
+    elif publication.startswith(WITHHELD):
+        upload = (
+            f"withheld. The tree is valid but not approved for publication "
+            f"(`{publication[len(WITHHELD) :]}`); it is not uploaded and this step succeeds."
+        )
+    elif publication == "eligible":
+        upload = (
+            "allowed. Every result row is approved and the publication policy preflight passes."
+        )
+    else:
+        upload = "allowed. The tree holds no scientific result files (operational journal only)."
+    lines = [
+        f"### Research outcome: {value['profile'] or 'unknown profile'}",
+        "",
+        "| Axis | State |",
+        "| --- | --- |",
+        f"| Computation | {status} (repetitions: {repetitions}) |",
+        f"| Journal validity | {value['journal']} |",
+        f"| Publication eligibility | {publication} |",
+        "",
+        f"Evidence upload: {upload}",
+        "Operational record only; no scientific, security or privacy claim.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def append(path: str | None, text: str) -> None:
+    if path:
+        with open(path, "a", encoding="utf-8") as stream:
+            stream.write(text)
+
+
+# Reconcile v2 (metadata only). Step names are the reviewed workflow step names.
+EXECUTE_PREFIX = "Execute "
+UNNAMED_UPLOAD = "Run actions/upload-artifact@"
+ANCHOR_STEPS = {
+    "Initialize bounded manifest": "initial",
+    "Validate operational journal separately": "journal",
+    "Validate bounded public artifact tree": "public",
+    "Gate on the public demo report; a missing report fails": "demo",
+}
+UPLOAD_STEPS = {
+    "Upload initial journal": "initial",
+    "Upload operational journal": "journal",
+    "Upload outcome record": "outcome",
+    "Upload evidence tree": "public",
+    "Upload public demo report": "demo",
+}
+RECONCILE_LIMITATIONS = [
+    "Metadata only: no run artifact was downloaded or executed.",
+    "Never infer successful repetitions from a job or step conclusion.",
+    "A cancelled job is never reported as success, even when every step succeeded.",
+    "timed-out-inferred compares elapsed time with the producer workflow's timeout-minutes; "
+    "confirmation needs check-run annotations (checks: read), which this job does not hold.",
+    "A declared-unavailable job reports a placeholder that was not run, never a pass.",
+    "Before outcome records, the public-tree gate code is only in the job log, not in metadata.",
+]
+
+
+def producer_timeouts(text: str) -> dict[str, int | None]:
+    """Job key and ``name:`` to timeout-minutes; YAML is parsed as data only."""
+    try:
+        workflow = yaml.load(text, Loader=yaml.BaseLoader)
+    except yaml.YAMLError as error:
+        raise Invalid("producer-workflow-yaml") from error
+    require(
+        isinstance(workflow, dict) and isinstance(workflow.get("jobs"), dict),
+        "producer-workflow-shape",
+    )
+    timeouts: dict[str, int | None] = {}
+    for key, job in workflow["jobs"].items():
+        require(isinstance(job, dict), "producer-workflow-shape")
+        raw = job.get("timeout-minutes")
+        minutes = int(raw) if isinstance(raw, str) and raw.isdigit() else None
+        timeouts[key] = minutes
+        if isinstance(job.get("name"), str) and "${{" not in job["name"]:
+            timeouts[job["name"]] = minutes
+    return timeouts
+
+
+def job_timeout(name: Any, timeouts: dict[str, int | None]) -> int | None:
+    if not isinstance(name, str):
+        return None
+    if name in timeouts:
+        return timeouts[name]
+    return timeouts.get(re.sub(r" \([^()]*\)$", "", name))
+
+
+def elapsed_seconds(job: dict[str, Any]) -> int | None:
+    try:
+        start = datetime.fromisoformat(str(job["started_at"]).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(job["completed_at"]).replace("Z", "+00:00"))
+    except (KeyError, ValueError):
+        return None
+    return max(0, int((end - start).total_seconds()))
+
+
+def termination(job: dict[str, Any], elapsed: int | None, timeout: int | None) -> str:
+    if job.get("status") != "completed":
+        return "in-progress"
+    conclusion = job.get("conclusion")
+    if conclusion == "cancelled":
+        if elapsed is not None and timeout is not None and elapsed >= timeout * 60:
+            return "timed-out-inferred"
+        return "cancelled"
+    if conclusion == "timed_out":
+        return "timed-out-reported"
+    if conclusion == "skipped":
+        return "skipped"
+    if conclusion in {"success", "failure", "neutral"}:
+        return "completed"
+    return "unknown"
+
+
+def step_state(step: dict[str, Any] | None) -> str | None:
+    if step is None:
+        return None
+    if step.get("status") != "completed":
+        return "in-progress"
+    conclusion = step.get("conclusion")
+    return conclusion if isinstance(conclusion, str) and conclusion else "unknown"
+
+
+def step_axes(steps: Any) -> dict[str, str]:
+    """Derive the three axes from step metadata.
+
+    Unnamed historic upload steps ("Run actions/upload-artifact@...") belong to
+    the closest preceding validation step; named uploads map by name.
+    """
+    candidates = [s for s in steps if isinstance(s, dict)] if isinstance(steps, list) else []
+    ordered = sorted(candidates, key=lambda s: s["number"] if type(s.get("number")) is int else 0)
+    checks: dict[str, dict[str, Any]] = {}
+    uploads: dict[str, dict[str, Any]] = {}
+    anchor = None
+    for step in ordered:
+        name = step.get("name")
+        if not isinstance(name, str):
+            continue
+        if name in ANCHOR_STEPS:
+            anchor = ANCHOR_STEPS[name]
+            checks.setdefault(anchor, step)
+        elif name.startswith(EXECUTE_PREFIX):
+            anchor = "computation"
+            checks.setdefault(anchor, step)
+        elif name in UPLOAD_STEPS:
+            uploads.setdefault(UPLOAD_STEPS[name], step)
+        elif name.startswith(UNNAMED_UPLOAD) and anchor is not None:
+            uploads.setdefault(anchor, step)
+    work = step_state(checks.get("computation"))
+    if work is None:
+        computed = "not-in-metadata"
+    elif work in {"success", "failure"}:
+        computed = f"completed({work})"
+    else:
+        computed = work
+    check, upload = step_state(checks.get("journal")), step_state(uploads.get("journal"))
+    if check is None:
+        retained = "not-in-metadata"
+    elif "in-progress" in {check, upload}:
+        retained = "in-progress"
+    else:
+        retained = "valid-retained" if check == upload == "success" else "missing"
+    if "demo" in checks:
+        gate, upload = step_state(checks["demo"]), step_state(uploads.get("demo"))
+        if "in-progress" in {gate, upload}:
+            published = "in-progress"
+        elif gate == upload == "success":
+            published = "projected-report-published"
+        else:
+            published = "projected-report-missing"
+    elif "public" in checks:
+        gate, upload = step_state(checks["public"]), step_state(uploads.get("public"))
+        recorded = "outcome" in uploads
+        if "in-progress" in {gate, upload}:
+            published = "in-progress"
+        elif gate == "failure":
+            published = (
+                "malformed (code in outcome record)"
+                if recorded
+                else "gate-failed (code not in metadata)"
+            )
+        elif gate != "success":
+            published = f"gate-{gate}"
+        elif upload == "success":
+            published = "published"
+        elif upload == "skipped":
+            published = "withheld" if recorded else "upload-skipped"
+        else:
+            published = f"upload-{upload or 'not-in-metadata'}"
+    else:
+        published = "not-in-metadata"
+    return {"computation": computed, "journal": retained, "publication": published}
+
+
+def reconcile_run(
+    jobs: Any,
+    run: Any,
+    producer_workflow: str,
+    expected_run_id: str,
+    expected_attempt: str,
+    expected_sha: str,
+) -> dict[str, Any]:
+    """Reconcile v2: metadata of one attempt, bound to the triggering run."""
+    require(isinstance(jobs, dict) and isinstance(jobs.get("jobs"), list), "workflow-jobs-shape")
+    require(isinstance(run, dict), "workflow-run-shape")
+    require(
+        expected_run_id.isdigit()
+        and expected_attempt.isdigit()
+        and re.fullmatch(r"[a-f0-9]{40}", expected_sha) is not None,
+        "reconcile-expected-identity",
+    )
+    expected = (expected_run_id, expected_attempt, expected_sha)
+    require(
+        (str(run.get("id")), str(run.get("run_attempt")), run.get("head_sha")) == expected
+        and all(
+            isinstance(job, dict)
+            and (str(job.get("run_id")), str(job.get("run_attempt")), job.get("head_sha"))
+            == expected
+            for job in jobs["jobs"]
+        ),
+        "reconcile-provenance-mismatch",
+    )
+    timeouts = producer_timeouts(producer_workflow)
+    records = []
+    for job in jobs["jobs"]:
+        elapsed = elapsed_seconds(job)
+        timeout = job_timeout(job.get("name"), timeouts)
+        ended = termination(job, elapsed, timeout)
+        conclusion = job.get("conclusion")
+        records.append(
+            {
+                "id": job["id"],
+                "name": job.get("name"),
+                "status": job.get("status"),
+                "conclusion": job.get("conclusion"),
+                "elapsed_seconds": elapsed,
+                "timeout_minutes": timeout,
+                "termination": ended,
+                **step_axes(job.get("steps")),
+                "reported_state": reported_state(
+                    job.get("name"), conclusion if isinstance(conclusion, str) else ended
+                ),
+                "repetitions": "unknown-without-journal",
+            }
+        )
+    by_termination: dict[str, int] = {}
+    for record in records:
+        by_termination[record["termination"]] = by_termination.get(record["termination"], 0) + 1
+    value = {
+        "version": 2,
+        "provenance": {
+            "producer": {
+                "workflow": run.get("name"),
+                "path": run.get("path"),
+                "event": run.get("event"),
+                "run_id": run.get("id"),
+                "run_attempt": run.get("run_attempt"),
+                "head_sha": run.get("head_sha"),
+                "status": run.get("status"),
+                "conclusion": run.get("conclusion"),
+            },
+            "reconciliation": {
+                "revision": subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+                ).strip(),
+                "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
+                "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
+            },
+        },
+        "jobs": records,
+        "status": "inconclusive",
+        "producer_outcome": {
+            "run_status": run.get("status"),
+            "run_conclusion": run.get("conclusion"),
+            "jobs": len(records),
+            "by_termination": dict(sorted(by_termination.items())),
+            "failed_jobs": sorted(str(r["name"]) for r in records if r["conclusion"] == "failure"),
+        },
+        "limitations": list(RECONCILE_LIMITATIONS),
+    }
+    public_tree(value)
+    return value
+
+
+def reconcile_summary(value: dict[str, Any]) -> str:
+    producer = value["provenance"]["producer"]
+    reconciliation = value["provenance"]["reconciliation"]
+    outcome = value["producer_outcome"]
+    lines = [
+        f"### Reconciliation: {producer['workflow']} run {producer['run_id']} "
+        f"attempt {producer['run_attempt']}",
+        "",
+        f"Producer: `{producer['path']}` ({producer['event']}) at `{producer['head_sha']}`; "
+        f"run status {producer['status']}, conclusion {producer['conclusion']}.",
+        f"Reconciled at revision `{reconciliation['revision']}` "
+        f"(run {reconciliation['run_id']}, attempt {reconciliation['run_attempt']}). "
+        f"Status: {value['status']} (metadata only; repetitions unknown without a journal).",
+        f"Failed producer jobs: {', '.join(outcome['failed_jobs']) or 'none'}.",
+        "",
+        "| Job | Termination | Reported state | Computation | Journal | Publication "
+        "| Elapsed s | Timeout min |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for job in value["jobs"]:
+        reported = (
+            UNAVAILABLE_REPORT
+            if job["reported_state"] == "unavailable-not-run-not-passed"
+            else job["reported_state"]
+        )
+        name = str(job["name"]).replace("|", "\\|")
+        lines.append(
+            f"| {name} | {job['termination']} | {reported} | {job['computation']} "
+            f"| {job['journal']} | {job['publication']} | {job['elapsed_seconds']} "
+            f"| {job['timeout_minutes']} |"
+        )
+    lines += [""] + [f"- {item}" for item in value["limitations"]]
+    return "\n".join(lines) + "\n"
 
 
 def main() -> int:
@@ -327,18 +805,45 @@ def main() -> int:
             "verify-demo-report",
             "multiprocess-demo",
             "declared-unavailable",
+            "classify-artifacts",
         ],
     )
     parser.add_argument("profile", nargs="?", default="contract")
     parser.add_argument("--output", type=Path, default=Path("research/journal.json"))
     parser.add_argument("--jobs", type=Path)
     parser.add_argument("--run-exit", type=int)
+    parser.add_argument("--outcome", type=Path, default=Path("research-outcome.json"))
+    parser.add_argument("--run", type=Path)
+    parser.add_argument("--producer-workflow", type=Path)
+    parser.add_argument("--expected-run-id")
+    parser.add_argument("--expected-attempt")
+    parser.add_argument("--expected-sha")
     args = parser.parse_args()
     try:
         if args.operation == "verify-journal":
             journal(load(args.output))
         elif args.operation == "verify-artifacts":
             artifact_tree(args.output.parent)
+        elif args.operation == "classify-artifacts":
+            outcome = classify(args.output.parent)
+            write(args.outcome, outcome)
+            append(os.environ.get("GITHUB_STEP_SUMMARY"), outcome_summary(outcome))
+            append(
+                os.environ.get("GITHUB_OUTPUT"),
+                f"publication={outcome['publication']}\n"
+                f"upload={'true' if outcome['upload'] else 'false'}\n",
+            )
+            print(
+                f"research outcome: computation={outcome['computation']['status']} "
+                f"journal={outcome['journal']} publication={outcome['publication']} "
+                f"upload={'true' if outcome['upload'] else 'false'}"
+            )
+            if outcome["publication"].startswith(MALFORMED):
+                print(
+                    f"research gate failed: {outcome['publication'][len(MALFORMED) :]}",
+                    file=sys.stderr,
+                )
+                return 1
         elif args.operation == "verify-demo-report":
             print(verify_demo_report(ROOT))
         elif args.operation == "multiprocess-demo":
@@ -357,8 +862,29 @@ def main() -> int:
             declared_unavailable(args.profile, args.run_exit, load(args.output))
             print(f"{args.profile}: {UNAVAILABLE_REPORT}")
         elif args.operation == "reconcile":
-            require(args.jobs is not None, "jobs-metadata-required")
-            write(args.output, reconcile(load(args.jobs), None))
+            require(
+                None
+                not in {
+                    args.jobs,
+                    args.run,
+                    args.producer_workflow,
+                    args.expected_run_id,
+                    args.expected_attempt,
+                    args.expected_sha,
+                },
+                "reconcile-inputs-required",
+            )
+            value = reconcile_run(
+                load(args.jobs),
+                load(args.run),
+                bounded_file(args.producer_workflow).decode("utf-8"),
+                args.expected_run_id,
+                args.expected_attempt,
+                args.expected_sha,
+            )
+            write(args.output, value)
+            append(os.environ.get("GITHUB_STEP_SUMMARY"), reconcile_summary(value))
+            print(f"reconciliation: {value['status']}; {len(value['jobs'])} jobs (metadata only)")
         else:
             command = proof_command()
             (ROOT / "research" / "proof-results.json").unlink(missing_ok=True)

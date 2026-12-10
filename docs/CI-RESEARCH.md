@@ -58,14 +58,15 @@ authorize anything. Until a policy approver is named (DEC-10), every main push
 therefore ends with a failed `preflight` and a skipped `publish`: an expected,
 named red, not a regression.
 
-The weekly lane (`language.yml/weekly`) fails for the same underlying reason.
-Its `Validate bounded public artifact tree` step rejects the proof results the
-run produced because they carry no publication approval; `verify-artifacts` now
-prints the specific code (`research gate failed: publication-review-pending`)
-instead of a generic message. This is confirmed by a unit test on the same
-artifact shape; the hosted confirmation is the first weekly run after this
-change. The weekly run of 2026-11-30 (46458551274) failed at that step under the
-old generic message.
+The weekly lane (`language.yml/weekly`) produced the same underlying result.
+On 2026-11-30 (46458551274) and 2026-12-07 (47863780256), its `Validate bounded
+public artifact tree` step rejected the proof results with
+`publication-review-pending` because they carry no publication approval. That
+step now runs `classify-artifacts`. The step stays red for malformed evidence.
+Valid but unapproved evidence is withheld: it is not uploaded, the step
+succeeds, and the summary states the withholding. See
+[research lane outcomes](CI-RESEARCH-OUTCOMES.md) for the three axes
+(computation, journal validity, publication eligibility) and the codes.
 
 Each run uploads an initial operational journal before execution. Journals are
 atomically persisted with fsync after each transition. Raw command stdout is
@@ -79,9 +80,10 @@ The default-branch workflow_run reconciler has a 5-minute timeout, contents/acti
 read permissions and no artifact execution/download. It records success, failure,
 cancellation, timeout and skip conclusions without fabricating repetition data.
 Without a journal it returns inconclusive/unknown even when the upstream job
-succeeded. Join via upstream run/attempt artifact name, API job identity, source
-SHA and journal profile. The current reconciliation JSON does not itself repeat
-all of those binding fields; missing join metadata remains an evidence gap.
+succeeded. Reconcile v2 records the producer's run id, attempt, head SHA,
+workflow and event, and the reconciling revision. It refuses metadata from
+another run or attempt. Cancellation and an inferred timeout are reported as
+separate terminations; see [research lane outcomes](CI-RESEARCH-OUTCOMES.md).
 Diagnostics expire after 7 days; reconciliation after 14. Those durations are not
 archival scientific retention. See [the integration audit](CI-INTEGRATION-AUDIT.md)
 for actual hosted run IDs, artifact digests and remaining dependencies.
