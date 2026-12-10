@@ -1213,6 +1213,77 @@ fn abort_before_reservation_reports_no_disclosure_across_authority_restarts() {
     assert_eq!(count("round-released"), 0, "{:?}", aborted.events);
 }
 
+/// #195 (`specs/privacy/aborted-reservation-v1.md`, abort before reservation): an
+/// operator cancel before any disclosure reservation leaves the parent unconsumed. A
+/// new context with a new session on the same parent starts on the same ledger and
+/// releases; the head moves from the parent to the new child. Contrast
+/// `consumed_parent_refuses_start_and_unregistered_authority_never_listens`, where
+/// the reservation consumed the parent.
+#[test]
+fn unexposed_abort_leaves_parent_free_for_new_session_release() {
+    let (root, mut c) = cluster("unexposed-abort-continue");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    // No release trigger: the coordinator never asked for a reservation.
+    let before = c.operator("status").unwrap();
+    assert_eq!(before["phase"], "open", "{before}");
+    assert_eq!(before["disclosure_class"], "none", "{before}");
+    let cancelled = c.operator("cancel").unwrap();
+    assert_eq!(cancelled["phase"], "aborted");
+    assert_eq!(cancelled["disclosure_class"], "none");
+    assert!(cancelled["release"].is_null(), "{cancelled}");
+    c.kill_all();
+
+    let old = c.setup.manifest().unwrap().context;
+    let old_id = old.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(view.current_head().unwrap(), old.parent);
+    assert!(view.observations(old_id).unwrap().is_empty());
+    drop(view);
+    let kinds = event_kinds(&c.ledger);
+    assert!(
+        !kinds.iter().any(|k| k == "disclosure-reserved"),
+        "{kinds:?}"
+    );
+
+    let next = fzkml_run::roles::next_round_setup(
+        &c.setup,
+        &root.0.join("second"),
+        &old.parent,
+        old.parent_release,
+    )
+    .unwrap();
+    let new = next.manifest().unwrap().context;
+    assert_ne!(new.session, old.session);
+    let started = c.next_round(next, root.0.join("second-run")).unwrap();
+    assert_eq!(started.phase, "open");
+    assert_eq!(started.disclosure_class, "none");
+    let released = c.release_round(LIMIT).unwrap();
+    assert_eq!(released.context, new.id().unwrap());
+    assert_eq!(released.parent, old.parent.id().unwrap());
+    assert_eq!((released.weighted_sum, released.model), (36, 9));
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "released");
+    assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+
+    let view = LedgerView::open(&c.ledger).unwrap();
+    view.verify_events().unwrap();
+    assert_ne!(released.child, old.parent);
+    assert_eq!(view.current_head().unwrap(), released.child);
+    assert_eq!(view.releases().unwrap().len(), 1);
+    // The cancelled round stays aborted with no disclosure.
+    let round = view.round(old_id).unwrap().unwrap();
+    assert_eq!(round.phase, "aborted");
+    assert!(round.permit.is_none());
+    assert_eq!(view.disclosure_class(old_id).unwrap(), "none");
+    assert!(view.observations(old_id).unwrap().is_empty());
+}
+
 /// S4: a second authority process opening the same ledger fences the first; every
 /// write through the first is refused with `stale-writer-fenced` and changes nothing.
 #[test]
