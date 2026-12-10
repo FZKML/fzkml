@@ -26,11 +26,17 @@ What remains:
   `python/fzkml_math/data_binding.py` still models the v1 wrapper (`docs/DATA-BINDING.md`).
 - Recipient encryption keys are generated, certified and bound, but packets are not yet
   encrypted with them (OS-28, #216).
-- `supersedes` is checked against aborted reservations of the same ledger; the OS-07
-  (#195) continuation rule D (when a successor may release after a possibly exposed
-  reservation) is not implemented: the ledger's one-disclosure-per-parent rule still
-  refuses a reservation by the superseding round
-  (`parent-already-authorized-other-disclosure`).
+- OS-07 (#195) continuation rule D is implemented in the ledger, not in the relation
+  (S01, stacked on #272). `Ledger::skip` ends an aborted round that reserved disclosure:
+  it signs a `SkipCertificate` and moves the head to the parent with `sequence + 1`. The
+  reservation stays counted, and one public `no-release-successor` row is added. The
+  next round names the skipped release as both `parent_release` and `supersedes`:
+  `supersedes` is set exactly then (`supersedes-lineage-mismatch`). A new round on the
+  consumed parent is refused at `begin` (`parent-already-authorized-other-disclosure`
+  before the skip, `stale-parent` after it). `fzkml-verify receipt --chain ... --skip`
+  checks two receipts across one skip. `specs/aggregation-v2.json` still lists the
+  no-release successor as unsupported. Its bytes are the relation ID, so correcting
+  that line needs a new relation ID and key epoch.
 - `fzkml-keys setup` refuses epochs 1 and 2; there is no v1 build in this tree.
 - Independent review (DEC-10).
 

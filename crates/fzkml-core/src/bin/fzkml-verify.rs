@@ -7,18 +7,21 @@
 //!                           --envelope <envelope.json>
 //! fzkml-verify receipt <receipt.json> --trust <anchors.json>
 //! fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>
+//! fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json>
+//!                      --trust <anchors.json>
 //!
 //! Exit convention (also used by OS-13 and OS-24):
 //!   0 accepted, `{"accepted":true,...}` on stdout;
 //!   3 rejected, `{"accepted":false,"code":...}` with a code from specs/rejection-codes-v1.json;
 //!   2 usage or input/output error, no verdict; any other status is a defect.
 use fzkml_core::aggregation::{
-    Receipt, TrustAnchors, hex, verify_chain, verify_envelope, verify_receipt,
+    Receipt, SkipCertificate, TrustAnchors, hex, verify_chain, verify_chain_across_skip,
+    verify_envelope, verify_receipt,
 };
 use serde_json::json;
 use std::path::PathBuf;
 
-const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>";
+const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json> --trust <anchors.json>";
 const LIMIT: u64 = 1 << 20;
 
 fn usage(reason: &str) -> ! {
@@ -82,13 +85,22 @@ fn receipt(args: &[String]) {
 /// (#217)): receipt 2's round follows receipt 1's, its parent is receipt 1's released
 /// child, that child is in the next context's range, its certificate names release
 /// certificate 1 as predecessor, and both receipts verify in full.
+///
+/// With `--skip <skip.json>` (OS-07 rule D, #195) the round between the two receipts
+/// was aborted after reservation and skipped: the skip certificate is the middle link
+/// (`verify_chain_across_skip`). A skip file that does not decode is
+/// `skip-certificate-encoding`.
 fn chain(args: &[String]) {
-    let [first, second, flag, anchors] = args else {
-        usage("unexpected-argument");
+    let (first, second, skip, anchors) = match args {
+        [first, second, flag, anchors] if flag == "--trust" => (first, second, None, anchors),
+        [first, second, skip_flag, skip, flag, anchors]
+            if skip_flag == "--skip" && flag == "--trust" =>
+        {
+            (first, second, Some(skip), anchors)
+        }
+        _ => usage("unexpected-argument"),
     };
-    if flag != "--trust" {
-        usage("unexpected-argument");
-    }
+    let skip = skip.map(|path| read(path));
     let (first, second, anchors) = (read(first), read(second), read(anchors));
     let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
         rejected("trust-anchor-encoding");
@@ -99,7 +111,16 @@ fn chain(args: &[String]) {
     ) else {
         rejected("receipt-encoding");
     };
-    match verify_chain(&first, &second, &anchors) {
+    let skip = match skip.map(|bytes| serde_json::from_slice::<SkipCertificate>(&bytes)) {
+        None => None,
+        Some(Ok(skip)) => Some(skip),
+        Some(Err(_)) => rejected("skip-certificate-encoding"),
+    };
+    let verdict = match &skip {
+        None => verify_chain(&first, &second, &anchors),
+        Some(skip) => verify_chain_across_skip(&first, skip, &second, &anchors),
+    };
+    match verdict {
         Ok(_) => {
             let link = |r: &Receipt| {
                 json!({
@@ -113,14 +134,21 @@ fn chain(args: &[String]) {
                     "run_id": hex(&r.certificate.run_id),
                 })
             };
-            println!(
-                "{}",
-                json!({
-                    "accepted": true,
-                    "profile": second.certificate.profile,
-                    "chain": [link(&first), link(&second)],
-                })
-            );
+            let mut verdict = json!({
+                "accepted": true,
+                "profile": second.certificate.profile,
+                "chain": [link(&first), link(&second)],
+            });
+            if let Some(skip) = &skip {
+                verdict["skip"] = json!({
+                    "release_id": hex(&skip.release_id),
+                    "certificate_id": skip.id().map(|id| hex(&id)).unwrap_or_default(),
+                    "round": skip.round,
+                    "parent": hex(&skip.parent),
+                    "child": hex(&skip.child),
+                });
+            }
+            println!("{verdict}");
         }
         Err(error) => rejected(error.0),
     }
