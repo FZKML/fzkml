@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "candidate_sha": "69378c0797e6f249aaacdeede034381c8b14fa37",
+  "historical_packet": {
+    "candidate_sha": "b602197104d810bc1a41a2ea24085b25484272b7",
+    "origin_sha": "468ef1a36a0cc1af7926753a542b675b4aba8814"
+  },
+  "configuration": {
+    "profile": "pilot-a1",
+    "relation": "protected-aggregation-v1-candidate",
+    "receipt": "fzkml-receipt-v1",
+    "setup": "operator-generated, one-host synthetic research",
+    "role_boundary": "three training clients, three aggregation recipients, threshold two",
+    "observer_evidence": "declared-view reference checker and synthetic fixture from PR #249",
+    "excluded": "protocol v2 drafts, independent disposition, field data, production availability and whole-stack privacy"
+  },
+  "artifacts": {
+    "Cargo.lock": "764db47dd9bc78ac3d5fe41c9a9bf9406d12ba7446dfd9bbe5052a799e1aada5",
+    "crates/fzkml-core/src/aggregation/crypto.rs": "9e99e97591512512ff64035f6d1b28ff3a51a79f3d930ec7b93b39fb8f9c4d1d",
+    "crates/fzkml-core/src/aggregation/durable.rs": "e2a10200f3dc6dd1e9f1a1d8ddc5c91530c9f9ed8155c0e769e43f5e4a573b38",
+    "crates/fzkml-core/src/aggregation/keys.rs": "a2a90a46e6ff7d6c5f8ac735c69ab0ebe720865cff3d904624c10fdca707eb76",
+    "crates/fzkml-core/src/aggregation/receipt.rs": "0dece0370b0f10a2a8c13b55f196e67e780c4a25d0b746caa30079027a72ee52",
+    "crates/fzkml-core/src/aggregation/roles.rs": "b8d3fc558f9a2112eeb8e484cf3dc90310ea2ed328dc334bcc71e8af8a8986a4",
+    "crates/fzkml-run/src/transport.rs": "c275f73e2d7fec51586d05df374dd6b1b654e90dd56f794f149f96b3f9b0f845",
+    "rust-toolchain.toml": "b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
+    "specs/aggregation-v1.json": "7f0dd95e86275f3979ef72fd951d6aec77df366b76d6aa1af985b2d7a425a107",
+    "specs/privacy/observer-views-pilot-a1-v1.json": "e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1",
+    "specs/privacy/release-identity-v1.md": "870e971bf50622bcaf0038a008608aafd90b3b466bc567fc20c7f1627704c662",
+    "specs/profiles/pilot-a1.json": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+    "specs/run/receipt-v1.json": "f112ae3200ff79b4c55af4d6ee733d4c829b085d7a1637296cdeaaaa1eecdf2a"
+  },
+  "open_obligations": {
+    "arithmetic": "Review input encoding, field bounds, rounding and the extraction scope of the selected relation.",
+    "setup": "Review the exact proof key custody, parameter generation, rotation, and trusted verifier inputs.",
+    "binding": "Review credential/context admission, duplicate handling, accepted roster, delivered shares and release receipt as one composition.",
+    "observer": "Review authorized leakage, all role views, retention rights and observed format against the scoped disclosure contract.",
+    "recovery": "Review operator role separation, durable release state, crash recovery, and rollback across the particular deployment assumptions."
+  },
+  "review_status": "pending",
+  "reviewer": null,
+  "functional_receipts": []
+}
