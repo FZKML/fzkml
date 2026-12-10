@@ -1293,6 +1293,34 @@ fn duplicate_finish_releases_once(fault: &str) {
     assert_eq!(status["phase"], "released");
     assert_eq!(status["release"]["release_id"], hex(&released.release_id));
     assert_eq!(status["outbox"], "published");
+
+    // Operator log, across the crashed and the restarted authority process: one
+    // `round-released` line for the one release; every redelivered or duplicate
+    // Finish logs `finish-redelivered` with the same release id.
+    let released_lines = log_events(&c, "authority", "round-released");
+    assert_eq!(released_lines.len(), 1, "{}", log(&c, "authority"));
+    // At least the coordinator's redelivery and the three duplicate frames above.
+    let redelivered_lines = log_events(&c, "authority", "finish-redelivered");
+    assert!(redelivered_lines.len() >= 4, "{}", log(&c, "authority"));
+    for line in released_lines.iter().chain(&redelivered_lines) {
+        assert_eq!(line["release_id"], hex(&released.release_id));
+    }
+    let pids: std::collections::BTreeSet<u64> = released_lines
+        .iter()
+        .chain(&redelivered_lines)
+        .map(|line| line["pid"].as_u64().unwrap())
+        .collect();
+    assert_eq!(pids.len(), 2, "{}", log(&c, "authority"));
+    // The release line comes from the crashed process; the restarted one only
+    // re-delivers.
+    let released_pid = released_lines[0]["pid"].as_u64().unwrap();
+    assert!(
+        redelivered_lines
+            .iter()
+            .all(|line| line["pid"].as_u64() != Some(released_pid)),
+        "{}",
+        log(&c, "authority")
+    );
 }
 
 #[cfg(feature = "fault-injection")]

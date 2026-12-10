@@ -535,16 +535,20 @@ fn authority_handle(
             shares,
             attempt,
         } if coordinator => {
+            // A redelivered Finish (coordinator retry after a lost acknowledgement,
+            // or a duplicate frame) is served from the committed release: log it as
+            // such so the operator log shows one `round-released` per release.
+            let redelivered = s.ledger.recovered(&context)?.is_some();
             let released = s.ledger.finish(&context, &permit, &shares, attempt)?;
-            if let Some(at) = s.reserved_at {
-                ops::phase("reserve-to-finish", at.elapsed().as_secs_f64());
-            }
-            ops::log(
-                "authority",
-                "round-released",
-                None,
-                Some(released.release_id),
-            );
+            let event = if redelivered {
+                "finish-redelivered"
+            } else {
+                if let Some(at) = s.reserved_at {
+                    ops::phase("reserve-to-finish", at.elapsed().as_secs_f64());
+                }
+                "round-released"
+            };
+            ops::log("authority", event, None, Some(released.release_id));
             ops::record_metrics();
             let start = std::time::Instant::now();
             crate::commit::publish_pending(&mut s.ledger, &s.publish)?;
