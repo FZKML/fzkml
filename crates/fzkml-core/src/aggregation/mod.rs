@@ -25,6 +25,8 @@ pub use demo::{DemoReport, demo};
 pub use profile::{PILOT_A1, Profile, hex};
 #[cfg(test)]
 mod durable_tests;
+#[cfg(test)]
+mod forward_version_tests;
 mod receipt;
 mod recipient_store;
 mod roles;
