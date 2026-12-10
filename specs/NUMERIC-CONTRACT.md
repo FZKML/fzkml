@@ -59,6 +59,42 @@ no field bytes are accepted as an alternate signed wire encoding. Public proof
 inputs are domain, w, interleaved (x_i,y_i,count_i), then output. Compressed proof
 decoding is exact-length (128 bytes), canonical and subgroup-checked by arkworks.
 
+Any other 8-byte tag at offset 0, including a later `FZKNUMnn` such as `FZKNUM02`,
+`FZKNUM00` or the lower-case `fzknum01`, is refused with `canonical-length-or-header`
+by the oracle, the Rust decoder, the CLI and the binding. Decoders never fall back to
+another contract version.
+
+## Rejection codes
+
+The contract fixes which inputs are refused, not a shared code vocabulary. The table
+records the codes each entry point returns today, measured on the examples in
+`tests/test_numeric_edges.py`: the reference oracle `reference/numeric.py` (the
+`ValueError` text), the Rust CLI `fzkml-contract` (stderr, exit status 2) and the
+Python binding `fzkml_native._native.evaluate_batch` (the `ValueError` text). The
+test checks the oracle and CLI columns, and the binding column where the wheel is
+installed. These numeric codes are not entries of `rejection-codes-v1.json`.
+
+| Failure class | Oracle | CLI | Binding |
+| --- | --- | --- | --- |
+| Length other than 84 bytes | `canonical-length-or-header` | `canonical-hex` | `canonical-length` |
+| Header tag other than `FZKNUM01` | `canonical-length-or-header` | `canonical-length-or-header` | `canonical-length-or-header` |
+| Features, clients or scale other than 1, 3, 16 | `canonical-length-or-header` | `canonical-length-or-header` | `canonical-length-or-header` |
+| Weight or input outside [-32, 32] | `integer-range` | `input-range` | `input-range` |
+| Count outside 1..4 | `integer-range` | `count-range` | `count-range` |
+| CLI stdin not 168 lowercase hex digits | not applicable | `canonical-hex` | not applicable |
+| CLI stdin not UTF-8 | not applicable | `input-encoding` | not applicable |
+| CLI `round` divisor outside 1..16 or numerator outside ±2^20 | not applicable | `division-range` | not applicable |
+| Non-integer CLI argument | not applicable | `integer` | not applicable |
+
+Entry-point framing comes before decoding: the CLI accepts exactly 168 lowercase hex
+digits with one optional final `\n`, so a wrong byte length reports `canonical-hex`;
+the binding checks the 84-byte length first and reports `canonical-length`. Both then
+call the Rust decoder, which reports `canonical-length-or-header`, then `input-range`
+if any signed field is out of range, then `count-range`. The oracle reports
+`integer-range` for either range class. A non-`bytes` argument raises `TypeError` in
+the binding. The Rust codes `canonical-integer`, `canonical-count` and `overflow` are
+not reachable for inputs that pass the length check and the range checks.
+
 ## Range ledger and no-wrap argument
 
 | Quantity | Sufficient integer bounds |
