@@ -53,6 +53,13 @@ inputs. The test checks that the committed file regenerates byte for byte.
      the maximum replacement change is 3/2. Neither exceeds its bound.
    - Refusals: a duplicate source key, an unauthorised recipient, and a request
      for private PSI, which is unavailable.
+   - Cross-partition duplication: the source key is (organisation, row id), so
+     a copy of a row placed in another organisation's partition is accepted as
+     a new row. The per-entity cap still bounds its effect: one copy moves the
+     output from 3/8 to 3/4, and three copies give 4 matched pairs, 2 dropped,
+     and the same 3/4. Both stay within the 3/4 add/remove bound. Detecting
+     the copy needs a cross-organisation key, which this reference does not
+     have (`CrossPartitionDuplication` in `tests/test_s02_lineage_check.py`).
 4. **Claim.** The claimed initial identity must equal the one recomputed from
    the replay fixture's partitions and policy. Each claimed head must equal the
    replayed head, and the claim must name exactly the replayed cases.

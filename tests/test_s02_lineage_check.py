@@ -10,11 +10,15 @@ import sys
 import tempfile
 import unittest
 from collections.abc import Callable
+from dataclasses import replace
+from fractions import Fraction as F
 from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from python.fzkml_math.data_lineage import ORGS
+from python.fzkml_math.join_exhaustive import ALIASES, POLICY, join, rows_for
 from python.fzkml_math.lineage_check import (
     CHECK_FIXTURE,
     RESULT_SCHEMA,
@@ -133,6 +137,36 @@ class LineageCheck(unittest.TestCase):
             fixture()["expected_failures"]["wrong-schema-snapshot"],
         )
         self.assertFalse(retained["source"]["dirty"])
+
+
+class CrossPartitionDuplication(unittest.TestCase):
+    """#98: the join deduplicates on (organization, row id), not on row id alone."""
+
+    def test_copy_in_another_partition_is_a_new_row_bounded_by_the_entity_cap(self) -> None:
+        rows = rows_for(((1,), (1,), (1,)))
+        base = F(join(rows)["public_output"]["value"])
+        # The same row id copied into organization B's partition (B's alias of the person).
+        copy = replace(rows[0], org=ORGS[1], entity=ALIASES[1])
+        one = join((*rows, copy), operator=True)
+        copies = tuple(replace(copy, id=f"{copy.id}-{k}") for k in range(3))
+        many = join((*rows, *copies), operator=True)
+        self.assertEqual(base, F(3, 8))
+        diagnostics = one["privileged_synthetic_diagnostics"]
+        self.assertEqual(
+            (diagnostics["matched_pairs"]["synthetic:p0"], diagnostics["dropped_by_cap"]), (2, 0)
+        )
+        self.assertEqual(F(one["public_output"]["value"]), F(3, 4))
+        diagnostics = many["privileged_synthetic_diagnostics"]
+        self.assertEqual(
+            (diagnostics["matched_pairs"]["synthetic:p0"], diagnostics["dropped_by_cap"]), (4, 2)
+        )
+        self.assertEqual(F(many["public_output"]["value"]), F(3, 4))
+        bound = POLICY.sensitivity("add-remove-entity")
+        for result in (one, many):
+            self.assertLessEqual(abs(F(result["public_output"]["value"]) - base), bound)
+        # Within one partition the same id is still refused.
+        with self.assertRaisesRegex(ValueError, "duplicate-source-row-identity"):
+            join((*rows, rows[0]))
 
 
 if __name__ == "__main__":
