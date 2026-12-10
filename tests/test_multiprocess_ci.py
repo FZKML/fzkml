@@ -383,6 +383,26 @@ class MultiprocessCiTests(unittest.TestCase):
             with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
                 verify_demo_report(root)
 
+    def test_long_checkout_path_fails_before_the_demo_starts(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / ("d" * 60)
+            root.mkdir()
+            calls: list[list[str]] = []
+            with (
+                patch("fzkml_ci.multiprocess.subprocess.check_output", return_value="4" * 40),
+                patch("fzkml_ci.multiprocess.subprocess.call", side_effect=calls.append),
+            ):
+                from fzkml_ci.multiprocess import run_multiprocess
+
+                with self.assertRaisesRegex(Invalid, "multiprocess-work-path-too-long"):
+                    run_multiprocess(root)
+            self.assertEqual(calls, [])
+            written = json.loads((root / REPORT).read_text())
+            self.assertEqual(written["status"], "failed")
+            self.assertIn("too long", written["limitations"][0])
+            with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
+                verify_demo_report(root, "4" * 40)
+
     def test_demo_success_writes_projected_report(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

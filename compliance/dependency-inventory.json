@@ -719,7 +719,7 @@
   "lock_digests": {
     "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    "uv.lock": "3af9c7377fa3e1ed57bd2e105d77a7ef736beb840e60d31f455cd16ddb3f8857"
+    "uv.lock": "f54f87a10ac95c7d33a42d99af139a217e8e3d074b417ae2dee12d658f845086"
   },
   "sbom": {
     "SPDXID": "SPDXRef-DOCUMENT",
@@ -730,9 +730,26 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/97cf916e715f0f6c0b036a85013fcca112e34e9fd7a4975e6702cbba0cc9fb4e",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/3a0b9c5d8c41bef7008b6f1972983954e502d6fd1001cce5ff4cb52ead361e75",
     "name": "fzkml-locked-dependencies",
     "packages": [
+      {
+        "SPDXID": "SPDXRef-pypi-ast-serialize",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://files.pythonhosted.org/packages/21/d5/5dc1ee8a80c3b20a0b63c61b43ba6bc53517faecd1def47bcd752d22268e/ast_serialize-0.13.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:pypi/ast-serialize@0.13.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "name": "ast-serialize",
+        "versionInfo": "0.13.1"
+      },
       {
         "SPDXID": "SPDXRef-pypi-attrs",
         "copyrightText": "NOASSERTION",
@@ -853,6 +870,23 @@
         "versionInfo": "2025.9.1"
       },
       {
+        "SPDXID": "SPDXRef-pypi-librt",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://files.pythonhosted.org/packages/ed/82/9b31a8cd0fe33fde43132f43d2dab766976afc0d3d0763ea6082c4385b22/librt-0.17.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:pypi/librt@0.17.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "name": "librt",
+        "versionInfo": "0.17.0"
+      },
+      {
         "SPDXID": "SPDXRef-pypi-markupsafe",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz",
@@ -906,11 +940,11 @@
       {
         "SPDXID": "SPDXRef-pypi-mypy",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/c0/77/8f0d0001ffad290cef2f7f216f96c814866248a0b92a722365ed54648e7e/mypy-1.18.2.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/4a/3c/78ecece71ee4b5445389a4ccd11627cfb9c69e4de554d11060171f376305/mypy-2.4.1.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/mypy@1.18.2",
+            "referenceLocator": "pkg:pypi/mypy@2.4.1",
             "referenceType": "purl"
           }
         ],
@@ -918,7 +952,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "MIT",
         "name": "mypy",
-        "versionInfo": "1.18.2"
+        "versionInfo": "2.4.1"
       },
       {
         "SPDXID": "SPDXRef-pypi-mypy-extensions",
@@ -3643,6 +3677,11 @@
     ],
     "relationships": [
       {
+        "relatedSpdxElement": "SPDXRef-pypi-ast-serialize",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-pypi-attrs",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3674,6 +3713,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-pypi-jsonschema-specifications",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-pypi-librt",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
