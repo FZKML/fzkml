@@ -1048,6 +1048,8 @@ mod tests {
         assert_eq!(r.bytes(&retired(1)), k0);
         assert!(!r.exists(PENDING));
         assert_eq!(r.bytes(&abandoned(&stale)), stale_bytes);
+        // The kept-aside key is a private key file like the others (0600, one link).
+        read_private(&r.keys(&abandoned(&stale))).unwrap();
     }
 
     #[test]
@@ -1099,6 +1101,7 @@ mod tests {
         crate::roles::rotate_authority(&r.setup, &other).unwrap();
         assert!(!r.exists(PENDING));
         assert_eq!(r.bytes(&abandoned(&committed)), pending);
+        read_private(&r.keys(&abandoned(&committed))).unwrap();
         // The first ledger still opens with the kept key.
         assert_eq!(
             r.open(&abandoned(&committed))
