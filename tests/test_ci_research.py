@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -782,7 +783,31 @@ class PolicyTests(unittest.TestCase):
                 "sha2": [">=0.11.0"],
                 "rusqlite": [">=0.33.0"],
                 "rand": [">=0.9.0"],
+                "hpke": [">=0.14.0"],
             },
+        )
+
+    def test_rust_toolchain_pins_agree(self) -> None:
+        # Every place that names the Rust toolchain must move together (#208): a
+        # bump in one file alone passes Python tests and fails only in hosted jobs.
+        toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())
+        channel = toolchain["toolchain"]["channel"]
+        self.assertRegex(channel, r"^\d+\.\d+\.\d+$")
+        workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())
+        msrv = workspace["workspace"]["package"]["rust-version"]
+        self.assertEqual(channel.rsplit(".", 1)[0], msrv)
+        install = f"rustup toolchain install {channel} "
+        for path in (
+            "scripts/install-rust-toolchain",
+            ".github/workflows/release.yml",
+            ".github/workflows/research.yml",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(install, (ROOT / path).read_text())
+        self.assertIn(f"= '{channel}' ||", (ROOT / "scripts/validate").read_text())
+        self.assertIn(
+            f'rust.split()[1] == "{channel}"',
+            (ROOT / "src/fzkml_ci/review_packet.py").read_text(),
         )
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:

@@ -25,6 +25,10 @@ updates:
       # rand::rngs::OsRng (#315). Porting is S01 work with #107 review.
       - dependency-name: "rand"
         versions: [">=0.9.0"]
+      # hpke 0.14+ needs rustc 1.87 and pulls sha2 0.11 (rustc 1.88; pinned: 1.85.1)
+      # (#299; proposed, maintainer decides as for sha2).
+      - dependency-name: "hpke"
+        versions: [">=0.14.0"]
   - package-ecosystem: pip
     directory: /
     schedule:

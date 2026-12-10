@@ -37,8 +37,36 @@ uv run --locked python scripts/check_governance.py
 
 Deferred majors are listed as `ignore` rules in `.github/dependabot.yml`
 (`ark-*` >= 0.6.0, `pyo3` >= 0.24.0, `sha2` >= 0.11.0, `rusqlite` >= 0.33.0,
-`rand` >= 0.9.0) until the maintainer schedules the port
-(DEC-3). Removing an ignore rule is the signal that a port is scheduled.
+`rand` >= 0.9.0, and the proposed `hpke` >= 0.14.0) until the maintainer
+schedules the port (DEC-3). Removing an ignore rule is the signal that a port
+is scheduled.
+
+The Rust toolchain is pinned in seven places that move together:
+`rust-toolchain.toml`, `rust-version` in `Cargo.toml`,
+`scripts/install-rust-toolchain`, `scripts/validate`, `release.yml`,
+`research.yml` and `src/fzkml_ci/review_packet.py`.
+`tests/test_ci_research.py::PolicyTests::test_rust_toolchain_pins_agree` fails
+when one of them changes alone. A dependency whose `rust-version` is above the
+pin fails `validate`, `proof` and `conformance` at build time (as #232, #299 and
+#313 did); there is no separate MSRV job.
+
+## Security updates
+
+An `ignore` rule also suppresses Dependabot security updates for the ignored
+range. Before an `ignore` rule is added or kept, the maintainer reads the
+repository's Dependabot alerts (Security tab, or
+`gh api repos/FZKML/fzkml/dependabot/alerts`). An advisory against an ignored
+range is handled by a patch-level exception to the rule or by a written reason
+in this file, dated, naming the advisory and whether the affected API is
+called.
+
+Open item (2026-12-10): the `pyo3` >= 0.24.0 rule keeps pyo3 at 0.23.5. Advisory
+RUSTSEC-2025-0020 is reported against pyo3 < 0.24.1 (`PyString::from_object`).
+`grep -rn 'from_object\|PyString' crates bindings` finds no use in this
+repository. `dependabot/alerts` returned 0 alerts on 2026-12-10, but the
+advisory database could not be read from the session that wrote this, so the
+maintainer confirms or rejects the advisory and records the outcome here
+(DEC-3). No security-scanning tool for Cargo or pip runs in CI.
 
 ## Dispositions of the open Dependabot PRs (2026-12-04)
 
@@ -84,6 +112,17 @@ proposal; the maintainer records the final decision on the PR.
 
 The proposed `sha2` rule is in `.github/dependabot.yml` in the same PR; merging
 it is the maintainer's deferral decision, as for `ark-*` and `pyo3`.
+
+## Dispositions of the Dependabot PRs opened on 2026-12-06
+
+Read the same way from the PR head check runs and job logs. All three were
+closed on 2026-12-07.
+
+| PR | Bump | Outcome |
+| --- | --- | --- |
+| #297 | jsonschema-specifications 2024.10.1 → 2025.9.1 | Superseded by #304 (signed-off, with `uv.lock` and the inventories); on `main` |
+| #298 | attrs 24.2.0 → 26.1.0 | Superseded by #303; on `main` |
+| #299 | hpke 0.13.0 → 0.15.2 | Closed: hpke 0.15 declares rustc 1.87 and pulls sha2 0.11.3, which needs 1.88, and the workspace pins 1.85.1. Proposed `ignore` rule `hpke` `>=0.14.0` until the toolchain moves to 1.88 or later; merging the rule is the maintainer's deferral decision (DEC-3) |
 
 ## Dispositions of the Dependabot PRs opened on 2026-12-08
 
