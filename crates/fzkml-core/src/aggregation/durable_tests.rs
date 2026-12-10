@@ -594,6 +594,55 @@ fn migration_from_v1_view_keeps_release_ids_and_certificates() {
     assert_eq!(ledger.recovered(&f.context).unwrap(), Some(released));
 }
 
+/// #296: a v3 ledger (no `skips` table) is upgraded to v4 on writable open, in the open
+/// transaction, without rewriting a row; the view reads it before and after. A binary
+/// that only knows v3 refuses the result, as it refuses any schema it does not know.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn v3_ledger_is_upgraded_to_v4_without_rewriting_rows() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    ledger
+        .finish(&f.context, &r.permit, &r.shares, [2; 32])
+        .unwrap();
+    let round = ledger.round(f.context.id().unwrap()).unwrap();
+    let releases = ledger.releases().unwrap();
+    let head = ledger.current_head().unwrap();
+    let events = ledger.verify_events().unwrap();
+    drop(ledger);
+    // The file a v3 binary leaves: same tables without `skips`, schema row v3.
+    let connection = rusqlite::Connection::open(directory.db()).unwrap();
+    connection
+        .execute_batch(
+            "DROP TABLE skips; UPDATE meta SET value=CAST('fzkml-ledger-v3' AS BLOB) WHERE name='schema';",
+        )
+        .unwrap();
+    drop(connection);
+    let view = LedgerView::open(&directory.db()).unwrap();
+    assert_eq!(view.schema().unwrap(), "fzkml-ledger-v3");
+    assert_eq!(view.skips().unwrap(), vec![]);
+    drop(view);
+
+    let ledger = f.ledger(&directory.db());
+    assert_eq!(LEDGER_SCHEMA, "fzkml-ledger-v4");
+    assert_eq!(ledger.schema().unwrap(), LEDGER_SCHEMA);
+    assert_eq!(ledger.round(f.context.id().unwrap()).unwrap(), round);
+    assert_eq!(ledger.releases().unwrap(), releases);
+    assert_eq!(ledger.current_head().unwrap(), head);
+    assert_eq!(ledger.verify_events().unwrap(), events);
+    assert_eq!(ledger.skips().unwrap(), vec![]);
+    drop(ledger);
+    let view = LedgerView::open(&directory.db()).unwrap();
+    assert_eq!(view.schema().unwrap(), LEDGER_SCHEMA);
+    // The schema check a v3 binary runs (`schema == "fzkml-ledger-v3"`) now fails.
+    assert_ne!(view.schema().unwrap(), "fzkml-ledger-v3");
+}
+
 // OS-06 (#194) release identity: per-observer observation rows
 // (`specs/privacy/release-identity-v1.md`, change request to S03). Codes by value.
 
