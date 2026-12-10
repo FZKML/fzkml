@@ -64,6 +64,11 @@ class ClaimReportTests(unittest.TestCase):
                 check = cr.receipt_check(e)
                 self.assertEqual(check["status"], "verified-historical-test")
                 self.assertEqual(check["configuration"]["runner_image_revision"], "20261116.133.1")
+                # #120: the portal keeps the exact command that reproduces the attested test.
+                self.assertIn(
+                    "-p test_transcript_privacy.py",
+                    check["configuration"]["reproduction_command"],
+                )
                 self.assertEqual(
                     check["data_provenance"]["checkout"], check["actual_checkout_commit"]
                 )
