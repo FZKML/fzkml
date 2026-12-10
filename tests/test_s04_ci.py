@@ -275,7 +275,8 @@ class WorkflowTierTests(unittest.TestCase):
         self.assertIn("refs/heads/main", main["jobs"]["integration"]["if"])
         gpu = yaml.load((ROOT / ".github/workflows/gpu.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(set(gpu["on"]), {"workflow_dispatch"})
-        self.assertEqual(gpu["jobs"]["disabled"]["environment"], "gpu-research")
+        # Disabled without requesting an environment (no approval wait, no secrets).
+        self.assertNotIn("environment", gpu["jobs"]["disabled"])
         self.assertIn("exit 1", gpu["jobs"]["disabled"]["steps"][0]["run"])
 
     def test_nightly_weekly_and_safe_upload_separation(self) -> None:
@@ -379,10 +380,22 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"preflight", "publish"})
         self.assertEqual(jobs["publish"]["needs"], "preflight")
         self.assertEqual(jobs["publish"]["environment"], "public-reports")
-        self.assertEqual(jobs["preflight"]["if"], jobs["publish"]["if"])
+        # The environment is requested only for the approved outcome; awaiting
+        # human review skips publish entirely.
         self.assertEqual(
-            jobs["preflight"]["steps"][-1]["run"],
-            "PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight",
+            jobs["publish"]["if"],
+            jobs["preflight"]["if"] + " && needs.preflight.outputs.outcome == 'approved'",
+        )
+        self.assertEqual(
+            jobs["preflight"]["outputs"], {"outcome": "${{ steps.decision.outputs.outcome }}"}
+        )
+        decision = jobs["preflight"]["steps"][-1]
+        self.assertEqual(decision["id"], "decision")
+        self.assertIn("set -o pipefail", decision["run"])
+        self.assertIn(
+            "PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight-outcome "
+            '--github-output "$GITHUB_OUTPUT"',
+            decision["run"],
         )
 
     def test_preflight_never_reads_environment_secrets(self) -> None:

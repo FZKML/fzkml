@@ -4,7 +4,7 @@
   "status": "proposed",
   "scope": "Accepted-round evidence of the synthetic pilot-a1 profile (protected-aggregation-v1-candidate): only the fields in the Public / verifier column of the pilot observer table. No private, manuscript or participant inputs.",
   "producer_files": {
-    "src/fzkml_ci/publication.py": "sha256:398dab2dbb57ce23f93782e8b8721148555bdf33e5ec3fdd9e92057d37b5e325",
+    "src/fzkml_ci/publication.py": "sha256:d69124cd1662e91a41f7bc43b866cb9477c2e7f3d6dd995814ba0c9b2b3684e9",
     "src/fzkml_ci/validate.py": "sha256:3f8df51792becf9c336e8f8e37a9a99941bf4dcc3ea91e38e9671bc7f333dfba",
     "crates/fzkml-core/src/aggregation/durable.rs": "sha256:8d05e6c5462122139ca1a5f5c68ef25007609e4be47d7ece6a002448bed5fabd",
     "specifications/protocol-v1.json": "sha256:fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94",
