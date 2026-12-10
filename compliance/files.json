@@ -3516,19 +3516,19 @@
       ],
       "notice_files": []
     },
-    "crates/fzkml-core/src/proof.rs": {
+    "crates/fzkml-core/tests/private_expected_state.rs": {
       "license": "Apache-2.0",
       "origin": "original",
-      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
       "notice_files": []
     },
-    "crates/fzkml-core/tests/private_expected_state.rs": {
+    "crates/fzkml-core/src/proof.rs": {
       "license": "Apache-2.0",
       "origin": "original",
-      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
       "license_files": [
         "LICENSE"
       ],
