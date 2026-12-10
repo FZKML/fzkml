@@ -74,7 +74,22 @@ Hosted baseline, eight push runs on main (48297115192 to 48442879786):
 `validate` took 740 to 1280 s. Five runs took 740–880 s and three took 1267–1280 s.
 Its `./scripts/validate` step took 521–939 s and `validate-aggregation`
 169–270 s. `registry` took 21–30 s, `proof` 138–223 s and `conformance` 123–136 s.
-Hosted after-timings come from this branch's own pull-request runs; see the PR.
+The first hosted run of this branch, run 48559155712, tested the pull-request
+merge with main 0ed9153. That merge includes #364 and #296, so `fzkml-core` has
+71 debug tests, 42 of them ignored. It is one sample:
+
+| Job | Main run 48442879786 (2396e00) | Run 48559155712 (this branch) |
+| --- | ---: | ---: |
+| `validate` | 880 (`./scripts/validate` 630, `validate-aggregation` 192) | 396 (`./scripts/validate` 323) |
+| `proof` | 178 | 448 (`validate-release` 62, `validate-aggregation` 205) |
+| `conformance` | 124 | 136 |
+| `registry` | 21 | 38 |
+| `required-cpu` | 3 | 3 |
+| Workflow elapsed | 888 | 457 |
+| Runner time (sum of jobs) | 1206 | 1021 |
+
+Hosted regressions: `proof` +270 s and `registry` +17 s. The total runner time
+of 1021 s is below every one of the eight main runs (1094 to 1655 s).
 
 ## Failure and duration visibility
 
@@ -112,10 +127,12 @@ Test files added by open pull requests at the time of writing:
 - **Covered by existing patterns.** `test_s02_*.py` files in #321, #323, #326, #348
   and #349 match `test_s02_*.py`. #276's `test_s07_certified_frontier.py` matches
   `test_s07_*.py`.
-- **Not covered.** `test_locked_build.py` (#355), `test_packet_vectors.py` (#357)
-  and `test_private_negatives.py` (#359) are run by no entry point.
-  `test_numeric_edges.py` (#356) runs only in the main-push language tier. Each
-  needs a wiring line, or a `main_only` reason, before it can pass this check.
+- **Wired in their own pull requests.** `test_locked_build.py` (#355),
+  `test_numeric_edges.py` (#356), `test_packet_vectors.py` (#357) and
+  `test_private_negatives.py` (#359) were run by no pull-request entry point
+  (#356's only in the main-push language tier). Each of those pull requests now
+  adds its own `./scripts/validate` line, at a distinct anchor. Merged together
+  with this branch, #352, #353 and #323, the check passes.
 
 ## Rollout (maintainer only)
 
