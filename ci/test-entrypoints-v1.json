@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "entry_points": [
+    {"path": "scripts/validate", "lane": "validate", "gate": "pull-request", "workflow": ".github/workflows/cpu.yml", "job": "validate", "aggregate": "required-cpu"},
+    {"path": "scripts/ci-evidence", "lane": "validate", "gate": "pull-request", "workflow": ".github/workflows/cpu.yml", "job": "validate", "aggregate": "required-cpu"},
+    {"path": "scripts/validate-release", "lane": "proof", "gate": "pull-request", "workflow": ".github/workflows/cpu.yml", "job": "proof", "aggregate": "required-cpu"},
+    {"path": "scripts/validate-aggregation", "lane": "proof", "gate": "pull-request", "workflow": ".github/workflows/cpu.yml", "job": "proof", "aggregate": "required-cpu"},
+    {"path": "scripts/validate-registry", "lane": "registry", "gate": "pull-request", "workflow": ".github/workflows/cpu.yml", "job": "registry", "aggregate": "required-cpu"},
+    {"path": ".github/workflows/governance.yml", "lane": "governance", "gate": "pull-request", "workflow": ".github/workflows/governance.yml", "job": "governance"},
+    {"path": "scripts/validate-language", "lane": "language", "gate": "main-push", "via": "src/fzkml_ci/s04.py"}
+  ],
+  "main_only": {
+    "test_language.py": "Needs the ml dependency group (torch); runs in the main-push language integration tier.",
+    "test_private_transcript.py": "Runs after the release fzkml-private build in the main-push language integration tier."
+  }
+}
