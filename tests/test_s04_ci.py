@@ -605,6 +605,34 @@ class PublicationTests(unittest.TestCase):
                 validate_bundle(failed, load(ROOT / "claims/registry.json"))
         self.assertEqual(base["schema_version"], "1.0.0")
 
+    def test_cancelled_attempt_is_never_successful(self) -> None:
+        # #17: a cancelled attempt renders as inconclusive with its timing, or not-run
+        # without it; it is never a successful repetition.
+        report = script_module("s04_report")
+        with tempfile.TemporaryDirectory() as temporary:
+            state = initialize("protocol-invariants", Path(temporary) / "journal.json")
+            state["status"] = "failed"
+            actual_load = report.load
+
+            def injected(path: Path) -> Any:
+                return state if path.name == "journal.json" else actual_load(path)
+
+            with (
+                patch.dict("os.environ", {"GITHUB_RUN_ID": "1"}),
+                patch.object(report, "load", side_effect=injected),
+            ):
+                state["repetitions"][0].update(status="cancelled", seconds=5.0)
+                timed = report.bundle()["results"][0]
+                self.assertEqual(timed["outcome"]["status"], "inconclusive")
+                self.assertEqual([r["status"] for r in timed["repetitions"]], ["inconclusive"])
+                self.assertIn("cancelled", timed["repetitions"][0]["reason"])
+                state["repetitions"][0].update(status="cancelled", seconds=None)
+                untimed = report.bundle()["results"][0]
+                self.assertEqual(untimed["outcome"]["status"], "not-run")
+            for row in (timed, untimed):
+                self.assertNotIn("successful", [r["status"] for r in row["repetitions"]])
+                self.assertNotEqual(row["outcome"]["status"], "successful")
+
 
 if __name__ == "__main__":
     unittest.main()

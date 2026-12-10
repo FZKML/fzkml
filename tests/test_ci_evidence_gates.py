@@ -49,6 +49,45 @@ class EvidenceTests(unittest.TestCase):
         right["benchmark"]["setup_amortization"] = "100 repetitions"
         self.assertEqual(matched_benchmark(left, right, config["schedule"])["status"], "unmatched")
 
+    def test_warm_versus_cold_and_exclusion_ledger(self) -> None:
+        # #42/#116: warm-ups are part of the declared policy, excluded attempts must be
+        # declared, and a retried attempt leaves the raw ledger incomplete.
+        config = self.fixture["benchmark"]
+        schedule = config["schedule"]
+        left, right = benchmark_row(config, 0), benchmark_row(config, 1)
+        decision = matched_benchmark(left, right, schedule)
+        self.assertEqual([len(d["raw_seconds"]) for d in decision["distributions"]], [3, 3])
+        right["benchmark"]["warmups"] = 0
+        right["repetitions"][0]["excluded"] = False
+        self.assertEqual(
+            matched_benchmark(left, right, schedule),
+            {"status": "unmatched", "reason": "unmatched-benchmark-policy"},
+        )
+        right = benchmark_row(config, 1)
+        right["repetitions"][1]["excluded"] = True
+        self.assertEqual(
+            matched_benchmark(left, right, schedule),
+            {"status": "inconclusive", "reason": "undeclared-exclusion"},
+        )
+        right = benchmark_row(config, 1)
+        right["repetitions"][1]["attempt"] = 2
+        self.assertEqual(
+            matched_benchmark(left, right, schedule),
+            {"status": "inconclusive", "reason": "raw-attempt-ledger-incomplete"},
+        )
+
+    def test_placeholder_hardware_values_are_unrecorded(self) -> None:
+        config = self.fixture["benchmark"]
+        for value in ["unknown", "any", "UNKNOWN"]:
+            left, right = benchmark_row(config, 0), benchmark_row(config, 1)
+            for row in (left, right):
+                row["provenance"]["hardware"]["cpu"] = value
+            with self.subTest(cpu=value):
+                self.assertEqual(
+                    matched_benchmark(left, right, config["schedule"]),
+                    {"status": "unmatched", "reason": "unmatched-hardware-unrecorded"},
+                )
+
     def test_unrecorded_hardware_on_both_sides_is_unmatched(self) -> None:
         config = self.fixture["benchmark"]
         left = benchmark_row(config, 0)
