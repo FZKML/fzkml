@@ -1,0 +1,52 @@
+{
+  "schema_version": "s02-lineage-check-result-1.0.0",
+  "status": "failed",
+  "claim_ids": [
+    "FZK-R059",
+    "FZK-R060",
+    "FZK-R061",
+    "CI-22"
+  ],
+  "claim": "wrong-schema-snapshot",
+  "expected_failure": "claimed-initial-snapshot-identity-mismatch",
+  "source": {
+    "commit": "2e0b6ca9daaab03745fd7370e1299eb6b48e6019",
+    "ref": "claude/laughing-planck-edjamg-s02-lineage-check-117",
+    "dirty": false
+  },
+  "fixture": {
+    "path": "tests/vectors/synthetic/s02-lineage-check-v1.json",
+    "sha256": "15e5362800820a4fc8a0960ae1ee1d1dee8f00187dd046a2637672d20becaebb"
+  },
+  "implementation_digests": {
+    "python/fzkml_math/lineage_check.py": "4884a96a5d96e6db4afa5031510072d1e496116158b680920c966ce22732a153",
+    "python/fzkml_math/data_lineage.py": "3871d0c1fb77fd42249f13e396bcf88e3ddf7deef779882e420b928a1db2e0ea",
+    "python/fzkml_math/streaming_data.py": "053ed8c19658117cd563b626f701f255a67ef9a8c82945ddde93230875fc2d88",
+    "python/fzkml_math/snapshot_replay.py": "0a6e72c67b4af3b254d6bc02679d3307e5d264d36623140b40278a2ebdfe6719",
+    "python/fzkml_math/join_reference.py": "234cc8d1cf28d28d9dd28b5c92974b27337004616a94074ef97a89b380b21dae",
+    "python/fzkml_math/join_exhaustive.py": "aa0d0b4d274856a84a5d312345fa3c84cd6eada8788bb007223ff94d2e7580e0",
+    "scripts/s02_lineage_check.py": "9de20429514eecf8874cc0fefa13e44013fabd1a2b7eb7aa2c6485c13d5441c7",
+    "schemas/s02-lineage-check-result-1.0.0.json": "34e9dcdb69ed2df38a0159d6b354034e12722814784dfcbbd910a279af32156f"
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "os": "Linux",
+    "machine": "x86_64",
+    "GPU": "not-used"
+  },
+  "checks": null,
+  "failures": [
+    {
+      "kind": "ValueError",
+      "message": "claimed-initial-snapshot-identity-mismatch"
+    }
+  ],
+  "proof_status": "not-run",
+  "DP_guarantee": false,
+  "limitations": [
+    "Trusted plaintext synthetic reference; no ZK proof, PSI or authenticated source.",
+    "Snapshot completeness is relative to the fixture inventory, not a real population.",
+    "Join is the ideal plaintext join; entity bounds assume the fixed entity map.",
+    "Exact releases are explicitly unprotected; no DP budget is spent or checked."
+  ]
+}
