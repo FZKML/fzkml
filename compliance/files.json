@@ -4929,6 +4929,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_s07_certified_frontier.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_specification_registry.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4942,6 +4951,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original synthetic observer geometry checks, preserving the historical evidence test artifact.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/vectors/book/progress-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
@@ -6672,6 +6690,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/progress.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
       "license_files": [
         "LICENSE"
       ],
