@@ -1596,3 +1596,90 @@ fn finish_after_head_moved_is_stale_release_parent() {
     assert_eq!(ledger.head().unwrap(), moved);
     let _ = (r.root, r.accepted);
 }
+
+/// CI-17 (#112) illegal phase: each phase-guarded ledger call made in the wrong
+/// phase is refused with its named code and appends no event; the phase is unchanged.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn illegal_phase_calls_refused_with_named_codes_and_no_event() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let id = f.context.id().unwrap();
+    let count = |l: &Ledger| l.events(Some(id)).unwrap().len();
+    let phase = |l: &Ledger| l.round(id).unwrap().unwrap().phase;
+    ledger.begin(&f.context).unwrap();
+    let n = count(&ledger);
+    // Observed on main: the open round has a NULL root, so the typed read fails first.
+    assert_eq!(
+        code(ledger.reserve(&f.context, [9; 32], [1; 32])),
+        "durable-ledger-operation"
+    );
+    assert_eq!((count(&ledger), phase(&ledger).as_str()), (n, "open"));
+    for i in 0..3 {
+        let (c, packets) = f.contribution(i);
+        let acks = f.deliver(&c, packets);
+        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    }
+    let (root, accepted) = ledger.freeze(&f.context).unwrap();
+    let n = count(&ledger);
+    assert_eq!(code(ledger.freeze(&f.context)), "round-already-frozen");
+    assert_eq!(
+        code(ledger.reserve(&f.context, [9; 32], [1; 32])),
+        "reserve-round-state"
+    );
+    assert_eq!((count(&ledger), phase(&ledger).as_str()), (n, "frozen"));
+    let permit = ledger.reserve(&f.context, root, [1; 32]).unwrap();
+    let shares: Vec<AggregateShare> = f
+        .recipients
+        .iter()
+        .map(|r| r.aggregate(&f.context, &permit, &accepted).unwrap())
+        .collect();
+    ledger
+        .abort(&f.context, [2; 32], "operator-cancel")
+        .unwrap();
+    let n = count(&ledger);
+    assert_eq!(
+        code(ledger.finish(&f.context, &permit, &shares, [3; 32])),
+        "unreserved-or-aborted-observation"
+    );
+    assert_eq!(
+        code(ledger.reserve(&f.context, root, [4; 32])),
+        "reserve-round-state"
+    );
+    assert_eq!(code(ledger.freeze(&f.context)), "round-already-frozen");
+    assert_eq!((count(&ledger), phase(&ledger).as_str()), (n, "aborted"));
+    assert!(ledger.releases().unwrap().is_empty());
+}
+
+// #46 (S03-074): the reconstructed aggregate must decode inside the declared range
+// without field wrap. Proof-bound shares never produce an out-of-range sum, so this
+// pins the arithmetic boundary directly. Says nothing about output privacy (S02).
+#[test]
+fn decode_sum_rejects_out_of_range_and_wrapped_aggregate() {
+    use super::durable::decode_sum;
+    use ark_ed_on_bn254::Fr as Scalar;
+    let context = super::tests::context_v2(State::new(8), [[0; 32]; 3], [0; 32], [0; 32], [0; 32]);
+    // Weights [1, 2, 1]: denominator 4; each weighted value is offset by 80.
+    assert_eq!(context.weights, [1, 2, 1]);
+    assert_eq!(
+        decode_sum(&context, Scalar::from(640u64)).unwrap(),
+        (320, 4, 80)
+    );
+    assert_eq!(
+        decode_sum(&context, Scalar::from(0u64)).unwrap(),
+        (-320, 4, -80)
+    );
+    assert_eq!(
+        code(decode_sum(&context, Scalar::from(641u64))),
+        "aggregate-range-overflow"
+    );
+    // A sum that wrapped below zero in the field is refused, not read as a large value.
+    assert_eq!(
+        code(decode_sum(&context, -Scalar::from(1u64))),
+        "aggregate-range-overflow"
+    );
+}
