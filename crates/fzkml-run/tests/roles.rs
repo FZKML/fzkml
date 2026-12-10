@@ -339,6 +339,115 @@ fn concurrent_retry_commits_one_exact_body_and_truncation_fails_closed() {
     assert_eq!(view.accepted_contributions(round).unwrap().len(), 1);
 }
 
+/// Runbook section 2 (#204): a client started before the coordinator listens exits 3
+/// with `role-unavailable`, leaves nothing in status, events or any recipient store, and
+/// keeps its cached proof; rerunning the same command once the coordinator is up
+/// submits without proving again, and the round releases with clients 2 and 3.
+#[test]
+fn client_before_coordinator_refused_without_trace_and_rerun_reuses_proof() {
+    use std::fs;
+
+    let (_root, mut c) = cluster("client-early");
+    c.spawn("authority", &[], &[]).unwrap();
+    c.wait_socket("authority").unwrap();
+    for index in 1..=3u8 {
+        let role = format!("recipient-{index}");
+        let index = index.to_string();
+        c.spawn(&role, &["--index", &index, "--durable"], &[])
+            .unwrap();
+        c.wait_socket(&role).unwrap();
+    }
+    assert!(!socket_path(&c.sockets, "coordinator").exists());
+    // Every recipient store file (database and WAL), by path and content. The `-shm`
+    // index is left out: SQLite may rewrite it without any logical change.
+    let stores = |c: &Cluster| -> Vec<(PathBuf, Vec<u8>)> {
+        let mut files: Vec<_> = fs::read_dir(&c.sockets)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| {
+                let name = path.file_name().unwrap().to_string_lossy();
+                name.starts_with("recipient-")
+                    && name.contains(".sqlite")
+                    && !name.ends_with("-shm")
+            })
+            .map(|path| {
+                let bytes = fs::read(&path).unwrap();
+                (path, bytes)
+            })
+            .collect();
+        files.sort();
+        files
+    };
+    let round = context_id(&c);
+    let status = c.operator("status").unwrap();
+    let events = LedgerView::open(&c.ledger).unwrap().events(None).unwrap();
+    let before = stores(&c);
+    for index in 1..=3 {
+        assert!(before.iter().any(|(path, _)| *path == store(&c, index)));
+    }
+
+    c.client("client-1#early", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#early", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(client_code(&output).as_deref(), Some("role-unavailable"));
+    assert_eq!(c.operator("status").unwrap(), status);
+    assert_eq!(
+        LedgerView::open(&c.ledger).unwrap().events(None).unwrap(),
+        events
+    );
+    assert!(stores(&c) == before, "a recipient store changed");
+    for recipient in 1..=3 {
+        assert!(!log(&c, &format!("recipient-{recipient}")).contains(r#""event":"packet""#));
+    }
+    // The proof was made and cached before the coordinator hello; nothing was acknowledged.
+    assert_eq!(log_events(&c, "client-1", "phase-prove").len(), 1);
+    let cache = c.sockets.join("client-retry/client-1");
+    let material = fs::read(cache.join("material.json")).unwrap();
+    for ack in 1..=3 {
+        assert!(!cache.join(format!("ack-{ack}.json")).exists());
+    }
+
+    c.spawn("coordinator", &["--wait-trigger"], &[]).unwrap();
+    c.wait_socket("coordinator").unwrap();
+    c.client("client-1", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    assert_eq!(
+        log_events(&c, "client-1", "phase-prove").len(),
+        1,
+        "the rerun proved again"
+    );
+    assert!(fs::read(cache.join("material.json")).unwrap() == material);
+    let accepted = LedgerView::open(&c.ledger)
+        .unwrap()
+        .accepted_contributions(round)
+        .unwrap();
+    assert_eq!(accepted.len(), 1);
+    let cached: serde_json::Value = serde_json::from_slice(&material).unwrap();
+    assert!(serde_json::to_value(&accepted[0]).unwrap() == cached["value"]["contribution"]);
+
+    for index in 2..=3 {
+        c.client(&format!("client-{index}"), index, &[]).unwrap();
+    }
+    for index in 2..=3 {
+        let (exit, output) = c.wait(&format!("client-{index}"), LIMIT).unwrap();
+        assert_eq!(exit, Some(0), "{output}");
+    }
+    fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (exit, output) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    c.released().unwrap();
+    assert_eq!(c.operator("status").unwrap()["phase"], "released");
+    assert_eq!(
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .accepted_contributions(round)
+            .unwrap()
+            .len(),
+        3
+    );
+}
+
 #[test]
 fn eight_role_processes_distinct_pids_complete_handshake() {
     let (_root, mut c) = cluster("eight");
