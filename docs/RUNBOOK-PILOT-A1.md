@@ -321,7 +321,8 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
 a restore, start the authority: an unpublished release in the restored ledger is
 republished with the same release id. Restoring a `fzkml-ledger-v1` view (no schema
-row, per-observer observation table) migrates it to `fzkml-ledger-v3`. A ledger with
+row, per-observer observation table) migrates it to `fzkml-ledger-v4`; a `fzkml-ledger-v3`
+backup is upgraded to v4 in place (the `skips` table is added, #296). A ledger with
 the single-row observation table (`fzkml-ledger-v2`, or an older v1 file) is not
 migrated in place and is refused (`superseded-ledger-schema`): finish or abandon its
 runs with the binary that wrote it, then start a new ledger. An unknown schema is
