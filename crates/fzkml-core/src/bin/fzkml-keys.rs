@@ -60,11 +60,11 @@ fn show(dir: &Path) -> Result<serde_json::Value, Failure> {
     let mut keys = Vec::new();
     for record in &registry.keys {
         let verifier = Verifier::load(&dir.join(&record.verifying_key))?;
+        // The same row-to-file checks as resolution, then the setup record (audit only).
+        record.check_file(&verifier)?;
         let bytes = std::fs::read(dir.join(&record.setup_record))
             .map_err(|_| Failure::Usage("key-file-io"))?;
-        if hex(&Sha256::digest(&bytes)) != record.setup_record_sha256
-            || hex(&verifier.key_id()) != record.key_id
-        {
+        if hex(&Sha256::digest(&bytes)) != record.setup_record_sha256 {
             return Err(Failure::Rejected(ContractError("key-file-digest")));
         }
         keys.push(json!({

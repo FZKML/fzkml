@@ -298,3 +298,107 @@ fn keys_resolve_by_relation_and_epoch_across_processes() {
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
+
+/// A named edit of the registry rows, and the expected (exit, code) from `fzkml-verify`
+/// and from `fzkml-keys show`.
+type StaleRow = (
+    &'static str,
+    fn(&mut [Value]),
+    (Option<i32>, &'static str),
+    (Option<i32>, &'static str),
+);
+
+/// #192 (S01-007): a stale registry row is refused with the same code by
+/// `fzkml-verify` (resolution) and `fzkml-keys show`, as `specs/key-file-v1.md` lists.
+/// Audit-only fields (`parameters_id`, `setup_record`, `setup_record_sha256`) are not read
+/// by resolution; `show` checks the setup-record digest. Edits a copy of the checked-in,
+/// verifier-only pilot-a1 key directory; the epoch-3 row is the one `positive-001` uses.
+#[test]
+fn registry_stale_row_refused_consistently() {
+    let vectors = root().join("specs/vectors/pilot-a1");
+    let source = vectors.join("keys");
+    let directory = tempdir();
+    let dir = directory.join("keys");
+    let cases: [StaleRow; 7] = [
+        ("unchanged", |_| {}, (Some(0), "accepted"), (Some(0), "ok")),
+        (
+            "row names the e4 verifying file",
+            |k| k[0]["verifying_key"] = k[1]["verifying_key"].clone(),
+            (Some(3), "key-file-digest"),
+            (Some(3), "key-file-digest"),
+        ),
+        (
+            "epochs swapped between rows",
+            |k| {
+                k[0]["key_epoch"] = 4.into();
+                k[1]["key_epoch"] = 3.into();
+            },
+            (Some(3), "key-epoch-mismatch"),
+            (Some(3), "key-epoch-mismatch"),
+        ),
+        (
+            "backend stale",
+            |k| k[0]["backend"] = "groth16-bn254-arkworks-0.6".into(),
+            (Some(3), "key-epoch-mismatch"),
+            (Some(3), "key-epoch-mismatch"),
+        ),
+        (
+            "setup record digest stale",
+            |k| k[0]["setup_record_sha256"] = "00".repeat(32).into(),
+            (Some(0), "accepted"),
+            (Some(3), "key-file-digest"),
+        ),
+        (
+            "parameters_id stale",
+            |k| k[0]["parameters_id"] = "00".repeat(32).into(),
+            (Some(0), "accepted"),
+            (Some(0), "ok"),
+        ),
+        (
+            "setup record names a missing file",
+            |k| k[0]["setup_record"] = "setup-missing.json".into(),
+            (Some(0), "accepted"),
+            (Some(2), "no verdict"),
+        ),
+    ];
+    for (name, edit, verify_expected, show_expected) in cases {
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        for entry in std::fs::read_dir(&source).unwrap() {
+            let entry = entry.unwrap();
+            std::fs::copy(entry.path(), dir.join(entry.file_name())).unwrap();
+        }
+        let mut registry: Value =
+            serde_json::from_slice(&std::fs::read(dir.join("registry.json")).unwrap()).unwrap();
+        let rows = registry["keys"].as_array_mut().unwrap();
+        assert_eq!(
+            (rows[0]["key_epoch"].as_u64(), rows[1]["key_epoch"].as_u64()),
+            (Some(3), Some(4))
+        );
+        edit(rows);
+        std::fs::write(
+            dir.join("registry.json"),
+            serde_json::to_vec(&registry).unwrap(),
+        )
+        .unwrap();
+        let verified = verify(
+            &dir,
+            &vectors.join("round.json"),
+            &vectors.join("positive-001/envelope.json"),
+        );
+        let verdict = match &verified {
+            (Some(0), _) => "accepted",
+            (_, Value::Null) => "no verdict",
+            (_, value) => value["code"].as_str().unwrap(),
+        };
+        assert_eq!((verified.0, verdict), verify_expected, "verify: {name}");
+        let shown = keys(&["show", dir.to_str().unwrap()]);
+        let verdict = match &shown {
+            (Some(0), _) => "ok",
+            (_, Value::Null) => "no verdict",
+            (_, value) => value["code"].as_str().unwrap(),
+        };
+        assert_eq!((shown.0, verdict), show_expected, "show: {name}");
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
