@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.util
 import json
 import os
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -428,6 +430,50 @@ class MultiprocessCiTests(unittest.TestCase):
         result = reconcile(lost, None)
         self.assertEqual(result["status"], "inconclusive")
         self.assertEqual(result["jobs"][0]["repetitions"], "unknown-without-journal")
+
+
+class NativeReplaySourceTests(unittest.TestCase):
+    """#111: the native replay report names its checkout and the binaries it ran."""
+
+    def test_source_records_commit_dirty_flag_and_binary_digests(self) -> None:
+        path = ROOT / "scripts/replay_native_round.py"
+        spec = importlib.util.spec_from_file_location("replay_native_round", path)
+        assert spec is not None and spec.loader is not None
+        replay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory) / "fzkml-run"
+            verifier = Path(directory) / "fzkml-verify"
+            runtime.write_bytes(b"synthetic runtime\x00" * 4096)
+            verifier.write_bytes(b"synthetic verifier")
+            source = replay.source(runtime, verifier)
+            without_verifier = replay.source(runtime, None)
+            # A bare --runtime name is hashed from PATH, the file subprocess runs.
+            runtime.chmod(0o755)
+            with patch.dict(os.environ, {"PATH": directory}):
+                on_path = replay.source(Path("fzkml-run"), None)
+        self.assertEqual(set(source), {"commit", "dirty", "runtime_sha256", "verifier_sha256"})
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True
+        )
+        if head.returncode == 0:
+            self.assertEqual(source["commit"], head.stdout.strip())
+            porcelain = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)
+            self.assertIs(source["dirty"], bool(porcelain.strip()))
+        else:
+            self.assertIsNone(source["commit"])
+            self.assertIsNone(source["dirty"])
+        self.assertEqual(
+            source["runtime_sha256"],
+            hashlib.sha256(b"synthetic runtime\x00" * 4096).hexdigest(),
+        )
+        self.assertEqual(
+            source["verifier_sha256"], hashlib.sha256(b"synthetic verifier").hexdigest()
+        )
+        self.assertNotEqual(source["runtime_sha256"], source["verifier_sha256"])
+        self.assertIsNone(without_verifier["verifier_sha256"])
+        self.assertEqual(without_verifier["runtime_sha256"], source["runtime_sha256"])
+        self.assertEqual(on_path["runtime_sha256"], source["runtime_sha256"])
 
 
 if __name__ == "__main__":
