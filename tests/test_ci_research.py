@@ -21,26 +21,32 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import yaml
-from test_s04_ci import fake_receipt
+from test_s04_ci import fake_receipt, synthetic_policy
 
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
-from fzkml_ci.publication import authorize, policy_digest
+from fzkml_ci.publication import authorize, policy_digest, preflight
 from fzkml_ci.release import build, inventory, sha, source_archive, verify
 from fzkml_ci.release_input import REPORT_WORKFLOW, digest, read_evidence, retrieve, verify_approval
 from fzkml_ci.report import render
 from fzkml_ci.research import (
     UNAVAILABLE_REPORT,
+    check_outcome,
+    classify,
     declared_unavailable,
     execute,
     initialize,
+    main,
     profile,
     proof_command,
     proof_results,
     reconcile,
+    reconcile_run,
+    reconcile_summary,
     run,
+    write,
 )
-from fzkml_ci.s04 import summary
+from fzkml_ci.s04 import artifact_tree, summary
 from fzkml_ci.validate import ROOT, Invalid, load
 from fzkml_ci.workflow import check_research_workflow
 
@@ -267,6 +273,514 @@ class JournalTests(unittest.TestCase):
         ):
             with self.assertRaises(Invalid):
                 profile("contract")
+
+
+def weekly_tree(directory: Path, approved: bool = False) -> None:
+    """A structurally valid synthetic weekly-proof tree; no proof is executed."""
+    with patch.dict(os.environ, {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1"}):
+        state = initialize("weekly-proof", directory / "journal.json")
+    state["source_sha"] = "1" * 40
+    state["status"] = "completed"
+    for repetition in state["repetitions"]:
+        repetition.update(status="completed", seconds=1.0)
+    write(directory / "journal.json", state)
+    receipt = fake_receipt()
+    receipt["workflow_run"] = 1
+    write(directory / "proof-check.json", receipt)
+    results = proof_fixture()
+    # Schema 1.1.0 is what the hosted producer writes; it allows an unapproved row.
+    results["schema_version"] = "1.1.0"
+    for row in results["results"]:
+        row["schema_version"] = "1.1.0"
+        row["provenance"].update(
+            execution_kind="github-actions", workflow_path=".github/workflows/language.yml"
+        )
+        row["publication_review"] = {"approved": approved, "review_id": "synthetic:unit-fixture"}
+    for name in ["proof-results.json"] + [f"rep-{i}-proof-results.json" for i in range(3)]:
+        write(directory / name, results)
+
+
+def run_cli(argv: list[str], scratch: Path, run_id: str = "1") -> tuple[int, str, str]:
+    """Run the research CLI with private GITHUB_OUTPUT/GITHUB_STEP_SUMMARY files."""
+    output, step_summary = scratch / "github-output", scratch / "step-summary.md"
+    output.write_text("")
+    step_summary.write_text("")
+    environment = {
+        "GITHUB_OUTPUT": str(output),
+        "GITHUB_STEP_SUMMARY": str(step_summary),
+        "GITHUB_RUN_ID": run_id,
+        "GITHUB_RUN_ATTEMPT": "1",
+    }
+    with (
+        patch.dict(os.environ, environment),
+        patch("sys.argv", ["research", *argv]),
+        patch("sys.stdout", new_callable=io.StringIO),
+        patch("sys.stderr", new_callable=io.StringIO),
+    ):
+        code = main()
+    return code, output.read_text(), step_summary.read_text()
+
+
+class OutcomeTests(unittest.TestCase):
+    """Computation, journal validity and publication eligibility stay separate axes."""
+
+    def classify_cli(self, tree: Path) -> tuple[int, dict[str, Any], str, str]:
+        scratch = tree.parent / "scratch"
+        scratch.mkdir(exist_ok=True)
+        outcome = scratch / "research-outcome.json"
+        argv = ["classify-artifacts", "--output", str(tree / "journal.json")]
+        code, output, step_summary = run_cli([*argv, "--outcome", str(outcome)], scratch)
+        value = load(outcome)
+        check_outcome(value)
+        return code, value, output, step_summary
+
+    def tree(self, temporary: str, approved: bool = False) -> Path:
+        directory = Path(temporary) / "research"
+        directory.mkdir()
+        weekly_tree(directory, approved)
+        return directory
+
+    def test_valid_unapproved_tree_is_withheld_and_succeeds(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary)
+            code, value, output, step_summary = self.classify_cli(tree)
+            self.assertEqual(code, 0)
+            self.assertEqual(value["publication"], "withheld:publication-review-pending")
+            self.assertIs(value["upload"], False)
+            self.assertEqual(value["journal"], "valid")
+            self.assertEqual(
+                value["computation"],
+                {"status": "completed", "repetitions": ["completed"] * 3},
+            )
+            self.assertEqual(
+                (value["profile"], value["source_sha"], value["workflow_run"], value["attempt"]),
+                ("weekly-proof", "1" * 40, "1", "1"),
+            )
+            self.assertTrue(value["limitations"])
+            self.assertEqual(
+                output, "publication=withheld:publication-review-pending\nupload=false\n"
+            )
+            self.assertIn(
+                "| Publication eligibility | withheld:publication-review-pending |", step_summary
+            )
+            self.assertIn("it is not uploaded and this step succeeds", step_summary)
+            # The strict check keeps refusing the same tree, with the same code.
+            with self.assertRaisesRegex(Invalid, "^publication-review-pending$"):
+                artifact_tree(tree)
+
+    def test_bare_approved_rows_without_policy_approval_are_withheld(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary, approved=True)
+            code, value, output, _ = self.classify_cli(tree)
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                value["publication"], "withheld:publication-policy-human-review-pending"
+            )
+            self.assertIs(value["upload"], False)
+            self.assertIn("upload=false", output)
+            # Strict verify-artifacts no longer accepts a bare approved=true row.
+            with self.assertRaisesRegex(Invalid, "^publication-policy-human-review-pending$"):
+                artifact_tree(tree)
+            code, _, _ = run_cli(
+                ["verify-artifacts", "--output", str(tree / "journal.json")], Path(temporary)
+            )
+            self.assertEqual(code, 1)
+
+    def test_approved_rows_under_approved_policy_are_eligible(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary, approved=True)
+            policy_root = Path(temporary) / "policy"
+            policy_root.mkdir()
+            policy = synthetic_policy(policy_root)
+            # Synthetic approval in the test process only; the checked-in policy stays proposed.
+            with patch(
+                "fzkml_ci.s04.preflight", side_effect=lambda: preflight(policy, policy_root)
+            ):
+                code, value, output, step_summary = self.classify_cli(tree)
+                self.assertEqual(artifact_tree(tree), "eligible")
+            self.assertEqual((code, value["publication"], value["upload"]), (0, "eligible", True))
+            self.assertEqual(output, "publication=eligible\nupload=true\n")
+            self.assertIn("Evidence upload: allowed", step_summary)
+
+    def test_wrong_source_commit_is_malformed_not_review_pending(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary)
+            stale = load(tree / "rep-1-proof-results.json")
+            stale["results"][0]["provenance"]["source_commit"] = "2" * 40
+            write(tree / "rep-1-proof-results.json", stale)
+            code, value, output, step_summary = self.classify_cli(tree)
+            self.assertEqual(code, 1)
+            self.assertEqual(value["publication"], "malformed:stale-journal-proof-results")
+            self.assertEqual(value["journal"], "valid")
+            self.assertIs(value["upload"], False)
+            self.assertIn("upload=false", output)
+            self.assertIn("this step fails", step_summary)
+
+    def test_extra_file_is_malformed_whatever_its_name_sorts_to(self) -> None:
+        for name in ["aaa-extra.json", "zzz-extra.json"]:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                tree = self.tree(temporary)
+                (tree / name).write_text("{}")
+                code, value, _, _ = self.classify_cli(tree)
+                self.assertEqual(code, 1)
+                self.assertEqual(value["publication"], "malformed:journal-artifact-allowlist")
+
+    def test_missing_or_invalid_journal_is_malformed(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary)
+            (tree / "journal.json").unlink()
+            code, value, _, _ = self.classify_cli(tree)
+            self.assertEqual(code, 1)
+            self.assertEqual(value["journal"], "missing")
+            self.assertEqual(value["publication"], "malformed:initial-journal-required")
+            self.assertEqual(value["computation"]["status"], "unknown-without-journal")
+            self.assertIsNone(value["profile"])
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary)
+            state = load(tree / "journal.json")
+            state["status"] = "passed"
+            write(tree / "journal.json", state)
+            code, value, _, _ = self.classify_cli(tree)
+            self.assertEqual(code, 1)
+            # The schema rejects the status before the field-level check does.
+            self.assertEqual(value["journal"], "invalid:ci-run-schema-invalid")
+            self.assertEqual(value["publication"], "malformed:ci-run-schema-invalid")
+
+    def test_tree_without_result_files_is_not_applicable(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = Path(temporary) / "research"
+            initialize("integration", tree / "journal.json")
+            code, value, output, step_summary = self.classify_cli(tree)
+            self.assertEqual(
+                (code, value["publication"], value["upload"]), (0, "not-applicable", True)
+            )
+            self.assertEqual(output, "publication=not-applicable\nupload=true\n")
+            self.assertIn("no result rows and no proof receipt", step_summary)
+            self.assertEqual(artifact_tree(tree), "not-applicable")
+
+    def test_receipt_without_result_rows_is_withheld_not_applicable(self) -> None:
+        # A failed repetition after the receipt was written leaves a verified
+        # receipt without proof-results; it has no approval and is not uploaded.
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = self.tree(temporary)
+            for path in tree.glob("*proof-results.json"):
+                path.unlink()
+            state = load(tree / "journal.json")
+            state["status"] = "failed"
+            state["repetitions"][-1].update(status="failed")
+            write(tree / "journal.json", state)
+            code, value, output, step_summary = self.classify_cli(tree)
+            self.assertEqual(code, 0)
+            self.assertEqual(value["publication"], "withheld:proof-receipt-review-pending")
+            self.assertIs(value["upload"], False)
+            self.assertEqual(
+                output, "publication=withheld:proof-receipt-review-pending\nupload=false\n"
+            )
+            self.assertNotIn("operational journal and reproducer files only", step_summary)
+            with self.assertRaisesRegex(Invalid, "^proof-receipt-review-pending$"):
+                artifact_tree(tree)
+
+    def test_unavailable_outcome_is_never_reported_as_passed(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            tree = Path(temporary) / "research"
+            initialize("protocol-invariants", tree / "journal.json")
+            self.assertEqual(run("protocol-invariants", tree / "journal.json"), 1)
+            code, value, _, step_summary = self.classify_cli(tree)
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                value["computation"], {"status": "unavailable", "repetitions": ["not-run"]}
+            )
+            self.assertIn(UNAVAILABLE_REPORT, step_summary)
+            self.assertNotIn("passed", step_summary.replace("not passed", ""))
+
+    def test_outcome_checker_rejects_upload_without_eligibility(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            value = classify(self.tree(temporary))
+        check_outcome(value)
+        for field, replacement in [
+            ("upload", True),
+            ("publication", "withheld:Free text from a record"),
+            ("publication", "published"),
+            ("journal", "valid; trust me"),
+            ("workflow_run", "1; rm"),
+        ]:
+            bad = copy.deepcopy(value)
+            bad[field] = replacement
+            with self.subTest(field=field, replacement=replacement), self.assertRaises(Invalid):
+                check_outcome(bad)
+        with self.assertRaises(Invalid):
+            check_outcome(dict(value, extra="field"))
+
+
+FIXTURES = ROOT / "tests/fixtures/ci_research"
+
+
+def history(name: str) -> dict[str, Any]:
+    value: dict[str, Any] = load(FIXTURES / f"{name}.json")
+    return value
+
+
+def reconcile_fixture(
+    value: dict[str, Any], run_id: Any = None, attempt: Any = None, sha: Any = None
+) -> dict[str, Any]:
+    source = value["run"]
+    return reconcile_run(
+        {"jobs": value["jobs"]},
+        source,
+        value["producer_workflow"],
+        str(source["id"] if run_id is None else run_id),
+        str(source["run_attempt"] if attempt is None else attempt),
+        source["head_sha"] if sha is None else sha,
+    )
+
+
+def by_name(value: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {job["name"]: job for job in value["jobs"]}
+
+
+class ReconcileV2Tests(unittest.TestCase):
+    """Committed public jobs metadata from real runs, trimmed; never artifacts."""
+
+    def test_weekly_failures_keep_computation_and_journal_apart_from_the_gate(self) -> None:
+        for name, head in [
+            ("weekly-2026-12-07", "585f7400f6e9d65bcab9cf5f52e8602305f3824a"),
+            ("weekly-2026-11-30", "1a8192fb1552ae4e124ef305841e81f540079d43"),
+        ]:
+            with self.subTest(name=name):
+                value = reconcile_fixture(history(name))
+                self.assertEqual((value["version"], value["status"]), (2, "inconclusive"))
+                weekly = by_name(value)["weekly"]
+                self.assertEqual(weekly["termination"], "completed")
+                self.assertEqual(weekly["reported_state"], "failure")
+                self.assertEqual(weekly["computation"], "completed(success)")
+                self.assertEqual(weekly["journal"], "valid-retained")
+                self.assertEqual(weekly["publication"], "gate-failed (code not in metadata)")
+                self.assertEqual(weekly["timeout_minutes"], 15)
+                self.assertEqual(weekly["repetitions"], "unknown-without-journal")
+                producer = value["provenance"]["producer"]
+                self.assertEqual(
+                    (producer["head_sha"], producer["path"], producer["event"]),
+                    (head, ".github/workflows/language.yml", "schedule"),
+                )
+                self.assertEqual(producer["conclusion"], "failure")
+                self.assertEqual(value["producer_outcome"]["failed_jobs"], ["weekly"])
+                revision = value["provenance"]["reconciliation"]["revision"]
+                self.assertEqual(
+                    revision,
+                    subprocess.check_output(
+                        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+                    ).strip(),
+                )
+        skipped = by_name(reconcile_fixture(history("weekly-2026-12-07")))
+        placeholder = skipped["declared-unavailable (protocol-invariants, not run, not passed)"]
+        self.assertEqual(placeholder["reported_state"], "declared-unavailable-check-skipped")
+        # A skipped job has no steps, so its computation is not in metadata.
+        self.assertEqual(placeholder["computation"], "declared-unavailable-check-not-in-metadata")
+
+    def test_nightly_success_is_published(self) -> None:
+        value = reconcile_fixture(history("nightly-2026-12-09"))
+        jobs = by_name(value)
+        self.assertEqual(jobs["nightly"]["computation"], "completed(success)")
+        self.assertEqual(jobs["nightly"]["journal"], "valid-retained")
+        self.assertEqual(jobs["nightly"]["publication"], "published")
+        self.assertEqual(jobs["multiprocess-round"]["publication"], "projected-report-published")
+        self.assertEqual({j["termination"] for j in value["jobs"]}, {"completed"})
+        self.assertEqual(value["producer_outcome"]["failed_jobs"], [])
+
+    def test_timeout_is_inferred_and_concurrency_cancel_is_not(self) -> None:
+        timed_out = by_name(reconcile_fixture(history("timed-out-step-cancelled")))["validate"]
+        self.assertEqual(
+            (timed_out["termination"], timed_out["timeout_minutes"]), ("timed-out-inferred", 15)
+        )
+        self.assertGreaterEqual(timed_out["elapsed_seconds"], 15 * 60)
+        self.assertEqual(timed_out["reported_state"], "cancelled")
+        cancelled = reconcile_fixture(history("cancelled-concurrency"))
+        for name in ["validate", "proof", "conformance"]:
+            self.assertEqual(by_name(cancelled)[name]["termination"], "cancelled")
+            self.assertEqual(by_name(cancelled)[name]["reported_state"], "cancelled")
+        # Every step succeeded, yet the job hit its 25-minute limit: never upgraded.
+        first = by_name(reconcile_fixture(history("rerun-attempt2-attempt1")))["validate"]
+        self.assertEqual(first["termination"], "timed-out-inferred")
+        self.assertEqual(first["reported_state"], "cancelled")
+
+    def test_rerun_attempts_are_bound_to_their_own_attempt(self) -> None:
+        first, second = history("rerun-attempt2-attempt1"), history("rerun-attempt2-attempt2")
+        self.assertEqual(reconcile_fixture(first)["provenance"]["producer"]["run_attempt"], 1)
+        value = reconcile_fixture(second)
+        self.assertEqual(value["provenance"]["producer"]["run_attempt"], 2)
+        self.assertEqual(by_name(value)["validate"]["reported_state"], "success")
+        with self.assertRaisesRegex(Invalid, "reconcile-provenance-mismatch"):
+            reconcile_fixture(first, attempt=2)
+        mixed = copy.deepcopy(second)
+        mixed["jobs"].append(first["jobs"][1])
+        with self.assertRaisesRegex(Invalid, "reconcile-provenance-mismatch"):
+            reconcile_fixture(mixed)
+
+    def test_in_progress_and_declared_unavailable(self) -> None:
+        value = reconcile_fixture(history("in-progress-null-conclusions"))
+        jobs = by_name(value)
+        integration = jobs["integration (integration)"]
+        self.assertEqual(integration["timeout_minutes"], 30)
+        for field in ["termination", "reported_state", "computation", "journal", "publication"]:
+            self.assertEqual(integration[field], "in-progress")
+        placeholder = jobs["declared-unavailable (protocol-invariants, not run, not passed)"]
+        self.assertEqual(placeholder["reported_state"], "unavailable-not-run-not-passed")
+        # Its Execute step succeeding means the profile was NOT run: never completed(success).
+        self.assertEqual(placeholder["computation"], "unavailable-not-run")
+        self.assertIsNone(value["provenance"]["producer"]["conclusion"])
+        rows = [
+            line
+            for line in reconcile_summary(value).splitlines()
+            if line.startswith("| declared-unavailable")
+        ]
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("success", rows[0])
+        self.assertIn(UNAVAILABLE_REPORT, rows[0])
+
+    def test_provenance_mismatch_is_refused(self) -> None:
+        value = history("weekly-2026-12-07")
+        cases: list[dict[str, Any]] = [{"sha": "0" * 40}, {"attempt": 2}, {"run_id": 1}]
+        for case in cases:
+            with (
+                self.subTest(case=case),
+                self.assertRaisesRegex(Invalid, "reconcile-provenance-mismatch"),
+            ):
+                reconcile_fixture(value, **case)
+        foreign = copy.deepcopy(value)
+        foreign["jobs"][1]["run_id"] = 46458551274
+        with self.assertRaisesRegex(Invalid, "reconcile-provenance-mismatch"):
+            reconcile_fixture(foreign)
+        moved = copy.deepcopy(value)
+        moved["jobs"][0]["head_sha"] = "1a8192fb1552ae4e124ef305841e81f540079d43"
+        with self.assertRaisesRegex(Invalid, "reconcile-provenance-mismatch"):
+            reconcile_fixture(moved)
+
+    def new_format_weekly(self, evidence: str, journal: str = "success") -> dict[str, Any]:
+        """Synthetic step metadata in the named-upload format; derived from Dec 7."""
+        value = copy.deepcopy(history("weekly-2026-12-07"))
+        steps = value["jobs"][0]["steps"]
+        names = {8: "Upload initial journal", 12: "Upload operational journal"}
+        for step in steps:
+            step["name"] = names.get(step["number"], step["name"])
+            if step["number"] == 12:
+                step["conclusion"] = journal
+            if step["number"] == 13:
+                step["conclusion"] = "success"
+            if step["number"] == 14:
+                step.update(name="Upload evidence tree", number=16, conclusion=evidence)
+        steps.append(
+            {"number": 15, "name": "Upload outcome record", "status": "completed"}
+            | {"conclusion": "success"}
+        )
+        return value
+
+    def test_new_format_withheld_published_and_missing_journal(self) -> None:
+        for evidence, expected in [("skipped", "withheld"), ("success", "published")]:
+            weekly = by_name(reconcile_fixture(self.new_format_weekly(evidence)))["weekly"]
+            self.assertEqual(weekly["publication"], expected)
+            self.assertEqual(weekly["journal"], "valid-retained")
+        missing = by_name(reconcile_fixture(self.new_format_weekly("skipped", "failure")))
+        self.assertEqual(missing["weekly"]["journal"], "missing")
+        malformed = self.new_format_weekly("skipped")
+        malformed["jobs"][0]["steps"][12]["conclusion"] = "failure"
+        self.assertEqual(
+            by_name(reconcile_fixture(malformed))["weekly"]["publication"],
+            "malformed (code in outcome record)",
+        )
+
+    def test_outcome_record_counts_only_when_its_upload_succeeded(self) -> None:
+        def outcome_step(value: dict[str, Any]) -> dict[str, Any]:
+            steps = value["jobs"][0]["steps"]
+            step: dict[str, Any] = next(s for s in steps if s["name"] == "Upload outcome record")
+            return step
+
+        for gate, record, expected in [
+            ("failure", "skipped", "gate-failed (no outcome record)"),
+            ("failure", "failure", "gate-failed (no outcome record)"),
+            ("success", "failure", "withheld (outcome record missing)"),
+            ("success", "skipped", "withheld (outcome record missing)"),
+        ]:
+            with self.subTest(gate=gate, record=record):
+                value = self.new_format_weekly("skipped")
+                value["jobs"][0]["steps"][12]["conclusion"] = gate
+                outcome_step(value)["conclusion"] = record
+                weekly = by_name(reconcile_fixture(value))["weekly"]
+                self.assertEqual(weekly["publication"], expected)
+
+    def test_run_free_text_never_aborts_reconcile(self) -> None:
+        # head_commit.message and display_title are never read; a squash-merge body
+        # over 1000 characters with tabs and CRs must not abort reconciliation.
+        value = history("weekly-2026-12-07")
+        with tempfile.TemporaryDirectory() as temporary:
+            scratch = Path(temporary)
+            source = value["run"]
+            message = "Squash merge\r\n\n" + "\t* change line\n" * 90
+            self.assertGreater(len(message), 1000)
+            run = dict(source, display_title=message, head_commit={"message": message})
+            (scratch / "run.json").write_text(json.dumps(run))
+            write(scratch / "jobs.json", {"jobs": value["jobs"]})
+            (scratch / "workflow.yml").write_text(value["producer_workflow"])
+            argv = [
+                "reconcile",
+                "--jobs",
+                str(scratch / "jobs.json"),
+                "--run",
+                str(scratch / "run.json"),
+                "--producer-workflow",
+                str(scratch / "workflow.yml"),
+                "--expected-run-id",
+                str(source["id"]),
+                "--expected-attempt",
+                str(source["run_attempt"]),
+                "--expected-sha",
+                source["head_sha"],
+                "--output",
+                str(scratch / "reconciliation.json"),
+            ]
+            code, _, step_summary = run_cli(argv, scratch)
+            self.assertEqual(code, 0)
+            record = load(scratch / "reconciliation.json")
+            self.assertEqual(record["provenance"]["producer"]["run_id"], source["id"])
+            self.assertNotIn("change line", json.dumps(record) + step_summary)
+            # The projected fields stay under the public string policy.
+            (scratch / "run.json").write_text(json.dumps(dict(source, name="x" * 1001)))
+            self.assertEqual(run_cli(argv, scratch)[0], 1)
+            (scratch / "run.json").write_text("[]")
+            self.assertEqual(run_cli(argv, scratch)[0], 1)
+
+    def test_cli_reconciles_every_committed_fixture(self) -> None:
+        names = sorted(path.stem for path in FIXTURES.glob("*.json"))
+        self.assertEqual(len(names), 8)
+        for name in names:
+            value = history(name)
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                scratch = Path(temporary)
+                write(scratch / "jobs.json", {"jobs": value["jobs"]})
+                write(scratch / "run.json", value["run"])
+                (scratch / "workflow.yml").write_text(value["producer_workflow"])
+                source = value["run"]
+                argv = [
+                    "reconcile",
+                    "--jobs",
+                    str(scratch / "jobs.json"),
+                    "--run",
+                    str(scratch / "run.json"),
+                    "--producer-workflow",
+                    str(scratch / "workflow.yml"),
+                    "--expected-run-id",
+                    str(source["id"]),
+                    "--expected-attempt",
+                    str(source["run_attempt"]),
+                    "--expected-sha",
+                    source["head_sha"],
+                    "--output",
+                    str(scratch / "reconciliation.json"),
+                ]
+                code, _, step_summary = run_cli(argv, scratch)
+                self.assertEqual(code, 0)
+                self.assertEqual(load(scratch / "reconciliation.json")["version"], 2)
+                self.assertIn(f"run {source['id']} attempt {source['run_attempt']}", step_summary)
+                self.assertEqual(run_cli(argv[:3] + argv[-2:], scratch)[0], 1)
 
 
 class ReleaseTests(unittest.TestCase):

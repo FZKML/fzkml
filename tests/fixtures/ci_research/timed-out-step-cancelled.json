@@ -1,0 +1,394 @@
+{
+  "jobs": [
+    {
+      "completed_at": "2026-12-05T23:30:56Z",
+      "conclusion": "success",
+      "head_sha": "ccc19b3385bcd2673b0609f77dacee634e7128ab",
+      "id": 145870869995,
+      "name": "registry",
+      "run_attempt": 1,
+      "run_id": 47582785925,
+      "started_at": "2026-12-05T23:30:30Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install reviewed tools",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record hosted image revision",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Validate Session 03 registry and scientific references",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 13,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-05T23:33:05Z",
+      "conclusion": "success",
+      "head_sha": "ccc19b3385bcd2673b0609f77dacee634e7128ab",
+      "id": 145870870282,
+      "name": "conformance",
+      "run_attempt": 1,
+      "run_id": 47582785925,
+      "started_at": "2026-12-05T23:30:30Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install reviewed tools",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record hosted image revision",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run ./scripts/research init conformance",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run ./scripts/research run conformance",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Require CI-14 independent numerical goldens and mutation rejection",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Independent oracle and serialization outcome",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 17,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 18,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-05T23:45:46Z",
+      "conclusion": "cancelled",
+      "head_sha": "ccc19b3385bcd2673b0609f77dacee634e7128ab",
+      "id": 145870870309,
+      "name": "validate",
+      "run_attempt": 1,
+      "run_id": 47582785925,
+      "started_at": "2026-12-05T23:30:30Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install reviewed tools",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record hosted image revision",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run ./scripts/validate",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check bounded research evidence and render the claim preview",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "cancelled",
+          "name": "Run ./scripts/validate-aggregation",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run ./scripts/build-public-report",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run ./scripts/reproduce --contract-only",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run PYTHONPATH=src uv run --locked python -m fzkml_ci.job_summary >> \"$GITHUB_STEP_SUMMARY\"",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 21,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 22,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-05T23:33:33Z",
+      "conclusion": "success",
+      "head_sha": "ccc19b3385bcd2673b0609f77dacee634e7128ab",
+      "id": 145870870329,
+      "name": "proof",
+      "run_attempt": 1,
+      "run_id": 47582785925,
+      "started_at": "2026-12-05T23:30:31Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install reviewed tools",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record hosted image revision",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run ./scripts/research init tiny-reference",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run ./scripts/research run tiny-reference",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Require Session 01 genuine private transition proof",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Require genuine ridge and fixed-factor research proofs",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Require CI-15 genuine proof and zero-exit invalid-receipt rejection",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Genuine-proof result and assurance boundary",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 21,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 22,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-05T23:45:54Z",
+      "conclusion": "failure",
+      "head_sha": "ccc19b3385bcd2673b0609f77dacee634e7128ab",
+      "id": 145875132997,
+      "name": "required-cpu",
+      "run_attempt": 1,
+      "run_id": 47582785925,
+      "started_at": "2026-12-05T23:45:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "name": "Require all mandatory jobs, including genuine proof",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 3,
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "note": "validate job exceeded timeout-minutes 15: job conclusion 'cancelled', running step 'cancelled', later steps 'skipped'; run conclusion 'cancelled'",
+  "producer_workflow": "# Trimmed from .github/workflows/cpu.yml at ccc19b3385bcd2673b0609f77dacee634e7128ab: job keys, names and timeouts only.\nname: CPU validation\njobs:\n  validate:\n    timeout-minutes: 15\n  proof:\n    timeout-minutes: 15\n  conformance:\n    timeout-minutes: 15\n  registry:\n    timeout-minutes: 15\n  required-cpu:\n    timeout-minutes: 1\n",
+  "run": {
+    "conclusion": "cancelled",
+    "event": "pull_request",
+    "head_sha": "ccc19b3385bcd2673b0609f77dacee634e7128ab",
+    "id": 47582785925,
+    "name": "CPU validation",
+    "path": ".github/workflows/cpu.yml",
+    "run_attempt": 1,
+    "status": "completed"
+  },
+  "source": "GitHub REST API metadata (runs/<id>/attempts/<n>, its jobs, and the producer workflow at head_sha), trimmed to the fields reconcile reads; public operational metadata only."
+}

@@ -29,11 +29,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_PATH: ${{ github.event.workflow_run.path }}
         run: |
+          set -o pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$WORKFLOW_PATH" =~ ^\.github/workflows/[a-z-]+\.yml$ ]]
           gh api --paginate "repos/FZKML/fzkml/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" --slurp > /tmp/jobs-pages.json
           python -c 'import json; p=json.load(open("/tmp/jobs-pages.json")); json.dump({"jobs":[j for page in p for j in page["jobs"]]},open("/tmp/jobs.json","w"))'
-          ./scripts/research reconcile --jobs /tmp/jobs.json --output research/reconciliation.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          gh api "repos/FZKML/fzkml/actions/runs/$RUN_ID/attempts/$ATTEMPT" > /tmp/run.json
+          gh api "repos/FZKML/fzkml/contents/$WORKFLOW_PATH?ref=$HEAD_SHA" --jq .content | base64 -d > /tmp/producer-workflow.yml
+          ./scripts/research reconcile --jobs /tmp/jobs.json --run /tmp/run.json --producer-workflow /tmp/producer-workflow.yml --expected-run-id "$RUN_ID" --expected-attempt "$ATTEMPT" --expected-sha "$HEAD_SHA" --output research/reconciliation.json
+      - name: Upload reconciliation record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: reconciliation-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
           path: research/reconciliation.json

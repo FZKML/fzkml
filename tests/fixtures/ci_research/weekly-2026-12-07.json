@@ -1,0 +1,156 @@
+{
+  "jobs": [
+    {
+      "completed_at": "2026-12-07T16:15:46Z",
+      "conclusion": "failure",
+      "head_sha": "585f7400f6e9d65bcab9cf5f52e8602305f3824a",
+      "id": 146784539666,
+      "name": "weekly",
+      "run_attempt": 1,
+      "run_id": 47863780256,
+      "started_at": "2026-12-07T16:13:42Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install reviewed tools",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record hosted image revision",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Initialize bounded manifest",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run ./scripts/research verify-artifacts",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Execute reviewed profile",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Retain every attempt outcome in job summary",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Validate operational journal separately",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "name": "Validate bounded public artifact tree",
+          "number": 13,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 14,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 27,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 28,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 29,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-07T16:13:40Z",
+      "conclusion": "skipped",
+      "head_sha": "585f7400f6e9d65bcab9cf5f52e8602305f3824a",
+      "id": 146784541926,
+      "name": "integration",
+      "run_attempt": 1,
+      "run_id": 47863780256,
+      "started_at": "2026-12-07T16:13:40Z",
+      "status": "completed",
+      "steps": []
+    },
+    {
+      "completed_at": "2026-12-07T16:13:40Z",
+      "conclusion": "skipped",
+      "head_sha": "585f7400f6e9d65bcab9cf5f52e8602305f3824a",
+      "id": 146784543231,
+      "name": "declared-unavailable (protocol-invariants, not run, not passed)",
+      "run_attempt": 1,
+      "run_id": 47863780256,
+      "started_at": "2026-12-07T16:13:41Z",
+      "status": "completed",
+      "steps": []
+    }
+  ],
+  "note": "Dec 7 scheduled weekly; failed at step 13 'Validate bounded public artifact tree'; reconcile run 47864252274 -> artifact reconciliation-47863780256-1",
+  "producer_workflow": "# Trimmed from .github/workflows/language.yml at 585f7400f6e9d65bcab9cf5f52e8602305f3824a: job keys, names and timeouts only.\nname: Main integration and CPU adapter\njobs:\n  integration:\n    timeout-minutes: 30\n  declared-unavailable:\n    name: \"declared-unavailable (protocol-invariants, not run, not passed)\"\n    timeout-minutes: 30\n  weekly:\n    timeout-minutes: 15\n",
+  "run": {
+    "conclusion": "failure",
+    "event": "schedule",
+    "head_sha": "585f7400f6e9d65bcab9cf5f52e8602305f3824a",
+    "id": 47863780256,
+    "name": "Main integration and CPU adapter",
+    "path": ".github/workflows/language.yml",
+    "run_attempt": 1,
+    "status": "completed"
+  },
+  "source": "GitHub REST API metadata (runs/<id>/attempts/<n>, its jobs, and the producer workflow at head_sha), trimmed to the fields reconcile reads; public operational metadata only."
+}
