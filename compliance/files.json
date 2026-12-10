@@ -3606,6 +3606,15 @@
       ],
       "notice_files": []
     },
+    "docs/CI-RESEARCH-OUTCOMES.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original CI research-lane outcome contract: public operational metadata only. No scientific, security or privacy claim and no publication approval is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/CREDIT.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8225,6 +8234,15 @@
       ],
       "notice_files": []
     },
+    "ci/gate-observations-2396e00.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Public GitHub Actions metadata for main 2396e00 collected with Claude Code assistance. No independent review, scientific publication approval or release is asserted. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "ci/gate-observations-6bf5c64.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9246,6 +9264,78 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/cancelled-concurrency.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/in-progress-null-conclusions.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/nightly-2026-12-09.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/rerun-attempt2-attempt1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/rerun-attempt2-attempt2.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/timed-out-step-cancelled.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/weekly-2026-11-30.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/fixtures/ci_research/weekly-2026-12-07.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],

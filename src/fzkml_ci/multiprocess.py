@@ -237,11 +237,25 @@ def failed_report(source_sha: str) -> dict[str, Any]:
     }
 
 
+def interrupted_report(source_sha: str, status: str) -> dict[str, Any]:
+    """Public report for a round the research runner stopped (#218): never a pass."""
+    value = failed_report(source_sha)
+    value["status"] = status
+    value["rounds"][0]["status"] = status
+    value["limitations"] = [
+        f"The research runner recorded the round as {status} before the demo wrote its "
+        "report; see the journal and the job log."
+    ]
+    return value
+
+
 def run_multiprocess(root: Path = ROOT) -> int:
     """Run the demo, write the public report and return the demo's exit code."""
     from .research import write  # research imports this module at load time
 
     source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    # A report left by an earlier round must never stand in for this one.
+    (root / REPORT).unlink(missing_ok=True)
     work = root / WORK
     if len(os.fsencode(work / LONGEST_SOCKET)) > SOCKET_PATH_MAX:
         # Fail before starting any role, with the cause, rather than "role-unavailable".
