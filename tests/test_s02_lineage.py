@@ -101,6 +101,25 @@ class SnapshotIdentity(unittest.TestCase):
             "cutoff": snapshot(parts, replace(base, cutoff=base.cutoff - 1))["identity"],
         }
         self.assertEqual(len(set(identities.values())), len(identities), identities)
+        # Each change moves its own manifest field, not only the policy digest.
+        before = snapshot(parts, base)["manifest"]
+        own_field = {
+            "partition_inventory": snapshot(new_partition, base),
+            "preprocessing_digest": snapshot(
+                parts, replace(base, preprocessing_version="exact-cm-mm-v2")
+            ),
+            "schema_digest": snapshot(parts, replace(base, schema_version="raw-row-2")),
+            "dag": snapshot(parts, replace(base, cutoff=base.cutoff - 1)),
+        }
+        for field, changed in own_field.items():
+            with self.subTest(field=field):
+                self.assertNotEqual(changed["manifest"][field], before[field])
+        self.assertNotEqual(
+            snapshot(
+                (partition(changed_rows, ORGS[0], source_version="source-2"), *parts[1:]), base
+            )["manifest"]["partition_inventory"],
+            before["partition_inventory"],
+        )
         # Deterministic: the same inputs give the same identity.
         self.assertEqual(snapshot(synthetic_parts(), Policy())["identity"], identities["base"])
 
