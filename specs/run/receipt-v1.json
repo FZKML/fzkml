@@ -36,6 +36,16 @@
       "the two authority chains agree (one is a prefix of the other); certificate 2's rotations are a contiguous run starting after release 1's run, with receipt 1's key before it and receipt 2's after it, or both keys equal when there is no run, so a key retired before release 1 cannot sign release 2 (receipt-chain-authority, authority-rotation-chain)",
       "both receipts pass every single-receipt check above",
       "scope: two rounds under one trusted, non-rollbackable authority (OS-29); order only, not global consistency or liveness"
+    ],
+    "skip_command": "fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json> --trust <anchors.json>",
+    "skip_checks": [
+      "OS-07 rule D (#195): the skip file is a fzkml-skip-certificate-v1 with no unknown fields (skip-certificate-encoding)",
+      "the skipped round is receipt 1's round + 1, receipt 2's round is receipt 1's + 2, and receipt 2's child sequence is receipt 1's + 2 (receipt-chain-order)",
+      "the authority window of the plain chain check (receipt-chain-authority, authority-rotation-chain, rotation-record-scope, authentication-failed); a skip certifies no rotation, so certificate 2's rotations are the hand-overs between the releases, and the skip key must be one of the keys from receipt 1's to receipt 2's along them; then signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
+      "the skip's parent is certificate 1's child, its child is that state with sequence + 1, and receipt 2's parent is that child (receipt-chain-parent)",
+      "the skip's predecessor is release certificate 1 and certificate 2's predecessor is the skip certificate (receipt-chain-predecessor)",
+      "receipt 2's context names the skipped release as both parent_release and supersedes (receipt-chain-parent)",
+      "both receipts pass every single-receipt check above"
     ]
   },
   "type": "object",
@@ -269,7 +279,7 @@
               "$ref": "#/$defs/id"
             }
           ],
-          "description": "Required; null for the first release of a ledger."
+          "description": "Required; null for the first certificate of a ledger, otherwise the id of the previous release or skip certificate (OS-07 rule D)."
         },
         "writer_epoch": {
           "type": "integer",

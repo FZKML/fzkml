@@ -52,6 +52,11 @@ mkdir -p authority
 install -d -m 0700 run
 ```
 
+Start the authority only after `start`: started first, it exits 3 with
+`private-ledger-metadata` (no ledger file yet) and, if `run/` did not exist,
+leaves it with the default mode (`0755` under umask 022), so run `start`, then
+`chmod 0700 run`, then the same authority command.
+
 ```bash
 fzkml-run start --setup setup --ledger authority/ledger.sqlite
 ```
@@ -321,7 +326,8 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
 a restore, start the authority: an unpublished release in the restored ledger is
 republished with the same release id. Restoring a `fzkml-ledger-v1` view (no schema
-row, per-observer observation table) migrates it to `fzkml-ledger-v3`. A ledger with
+row, per-observer observation table) migrates it to `fzkml-ledger-v4`; a `fzkml-ledger-v3`
+backup is upgraded to v4 in place (the `skips` table is added, #296). A ledger with
 the single-row observation table (`fzkml-ledger-v2`, or an older v1 file) is not
 migrated in place and is refused (`superseded-ledger-schema`): finish or abandon its
 runs with the binary that wrote it, then start a new ledger. An unknown schema is
@@ -403,6 +409,16 @@ Exit 0 accepted, 3 rejected with a code, 2 usage or I/O. See
 [MULTIPROCESS-DEMO.md](MULTIPROCESS-DEMO.md) and
 [`specs/run/receipt-v1.json`](../specs/run/receipt-v1.json).
 
+`status` always shows `export none`: `fzkml-run` does not read OS-24 export
+bundles. Build the public export bundle from the receipt and its anchors, and read
+its state from `verify` ([REPRODUCE.md](REPRODUCE.md), "Round export bundle"):
+
+```bash
+mkdir -p round && cp receipt.json setup/anchors.json round/
+scripts/export-evidence build round --output out
+scripts/export-evidence verify out
+```
+
 ## 12. Second-operator rehearsal (#204)
 
 Use a fresh checkout of the reviewed candidate on one host with the pinned
@@ -435,3 +451,49 @@ required help. Keep private material in the scratch directory and follow the
 reporting fields in [the incident draft](INCIDENT-ROUTING-PILOT-A1.md). The
 maintainer still names a second operator and records the incident owner,
 approved contact, and route before an outside rehearsal.
+
+## 13. Pilot rollback plan (#213)
+
+Operator procedure, not a reviewed claim. It orders commands documented above and
+adds no security, privacy or availability claim; export-bundle steps follow
+[REPRODUCE.md](REPRODUCE.md). The `rollback_plan` entry in
+`governance/pilot-readiness-v1.json` stays empty until the maintainer records it
+(#213).
+
+A released round cannot be withdrawn from readers who already have it. A release
+in the ledger is final (`cancel` is refused with `immutable-release-decision`; a
+backup without a release the checkpoint names is refused with `missing-release`),
+and a publication file, receipt or export bundle already handed over stays with
+its readers. These steps stop further rounds and remove what this host still
+holds; they do not recall a disclosed clean sum.
+
+1. **Stop clients.** Stop every `fzkml-run client` process (section 2). Do not
+   rerun an interrupted client; its cache stays in `run/client-retry/` (section 5,
+   "Interrupted client delivery").
+2. **Cancel an unreleased round** with `fzkml-run cancel --setup setup --sockets
+   run` while the authority runs, or with `fzkml-run cancel --setup setup
+   --ledger authority/ledger.sqlite` once it is stopped (section 1). A reserved
+   disclosure stays in `status`; treat that round's inputs as exposed (section 7).
+3. **Forget recipient shares** of the released or aborted round with
+   `fzkml-run recipient-forget` on each durable recipient store, each recipient
+   stopped first (section 7, "Forget a round's recipient shares").
+4. **Restore the ledger and fence the old authority** when the ledger is suspect.
+   Stop the authority and run `fzkml-run restore` with a backup that reconciles
+   with the signed checkpoint (section 8); check `previous_writer_fenced` in its
+   output. A refused restore leaves the ledger in place ("Ledger restore refused").
+5. **Revoke or rotate keys** with the authority stopped: `fzkml-run revoke`,
+   `fzkml-run export-revocations`, `fzkml-run rotate-authority` (section 9).
+   Rotation is refused while a round is active (`rotation-with-active-round`), so
+   cancel first (step 2).
+6. **Withdraw exported payloads** from each export bundle this host holds, using
+   `scripts/export-evidence` from the repository checkout (it is not installed
+   with `fzkml-run`):
+   `scripts/export-evidence withdraw out receipt-projection.json --reason REASON
+   --date YYYY-MM-DD`; `scripts/export-evidence verify out` then exits 3 with
+   `export-payload-withdrawn` ([REPRODUCE.md](REPRODUCE.md), "Round export
+   bundle"). This tombstones the payload in that bundle only. No `fzkml-run`
+   command withdraws `published/<release_id>.publication.json`.
+7. **Route prior exposure** through
+   [INCIDENT-ROUTING-PILOT-A1.md](INCIDENT-ROUTING-PILOT-A1.md) (draft, pending
+   DEC-5): a round aborted after a disclosure reservation is SEV-2, a key exposure
+   SEV-1.

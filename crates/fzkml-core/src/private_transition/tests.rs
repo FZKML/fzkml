@@ -1,12 +1,12 @@
 use super::*;
 use crate::proof::rounded;
 use ark_bn254::{Fq2, G1Affine, G2Affine};
-use ark_ff::UniformRand;
+use ark_ff::{Field, UniformRand};
 use ark_r1cs_std::R1CSVar;
 use ark_relations::r1cs::ConstraintSystem;
 use rand::{SeedableRng, rngs::StdRng};
 
-fn fixture() -> Batch {
+pub(super) fn fixture() -> Batch {
     Batch {
         w: 8,
         x: [16, -8, 24],
@@ -14,7 +14,7 @@ fn fixture() -> Batch {
         counts: [1, 2, 1],
     }
 }
-fn opening(batch: Batch) -> Opening {
+pub(super) fn opening(batch: Batch) -> Opening {
     Opening {
         batch,
         model_blinding: [11; 32],
@@ -198,4 +198,118 @@ fn on_curve_but_wrong_subgroup_point_is_rejected() {
     }
     .encode();
     assert!(Envelope::decode(&bytes).is_err());
+}
+
+/// RNE arithmetic without the host input/count checks, for adversarial out-of-range
+/// witnesses only. `crate::round_even` still bounds the division operands.
+pub(super) fn unchecked_witness(b: &Batch) -> Witness {
+    let round = |n: i128, d: i128| crate::round_even(n, d).expect("bounded division operands");
+    let mut witness = Witness {
+        predictions: [0; 3],
+        gradients: [0; 3],
+        updates: [0; 3],
+        output: 0,
+    };
+    let (mut numerator, mut denominator) = (0_i128, 0_i128);
+    for i in 0..3 {
+        let prediction = round(i128::from(b.w) * i128::from(b.x[i]), 16);
+        let gradient = round((prediction - i128::from(b.y[i])) * i128::from(b.x[i]), 16);
+        let update = i128::from(b.w) - round(gradient, 4);
+        witness.predictions[i] = prediction as i64;
+        witness.gradients[i] = gradient as i64;
+        witness.updates[i] = update as i64;
+        numerator += update * i128::from(b.counts[i]);
+        denominator += i128::from(b.counts[i]);
+    }
+    witness.output = round(numerator, denominator) as i64;
+    witness
+}
+
+/// The circuit assigns, under matching commitments, the RNE result of `batch`
+/// computed without the host range checks.
+pub(super) fn unchecked_circuit(batch: Batch) -> PrivateCircuit {
+    let witness = unchecked_witness(&batch);
+    let statement =
+        opening(batch).statement(Context::synthetic([5; 32], batch.counts), witness.output);
+    PrivateCircuit::new(opening(batch), witness, statement)
+}
+
+#[test]
+fn private_witness_values_are_not_public_inputs() {
+    // S01-068: the instance vector is exactly [1] ++ public_inputs(statement), which is
+    // derived from the Statement alone; w, x, y and the blindings stay witnesses.
+    let b = fixture();
+    let statement = opening(b).statement(Context::synthetic([5; 32], b.counts), 9);
+    let cs = ConstraintSystem::new_ref();
+    PrivateCircuit::new(opening(b), evaluate(&b).expect("eval"), statement.clone())
+        .generate_constraints(cs.clone())
+        .expect("synthesize");
+    assert!(cs.is_satisfied().expect("check"));
+    let mut expected = vec![Fr::ONE];
+    expected.extend(public_inputs(&statement));
+    assert_eq!(
+        expected.len(),
+        102,
+        "one constant plus 101 public field elements"
+    );
+    let inner = cs.borrow().expect("constraint system");
+    assert_eq!(inner.num_instance_variables, 102);
+    assert_eq!(inner.instance_assignment, expected);
+    // Tail order: counts then output, as in specs/private-transition-v1.json.
+    assert_eq!(
+        inner.instance_assignment[98..],
+        [field(1), field(2), field(1), field(9)]
+    );
+}
+
+#[test]
+fn private_circuit_rejects_out_of_range_private_witness() {
+    // S01-074: the in-circuit bounds on the private w, x and y reject +/-33 even when the
+    // commitments and every intermediate relation are consistent with that value.
+    let ok = fixture();
+    assert!(satisfied(unchecked_circuit(ok)));
+    let probes = [
+        Batch { w: 33, ..ok },
+        Batch { w: -33, ..ok },
+        Batch {
+            x: [16, -33, 24],
+            ..ok
+        },
+        Batch {
+            x: [16, 33, 24],
+            ..ok
+        },
+        Batch {
+            y: [16, -16, 33],
+            ..ok
+        },
+        Batch {
+            y: [-33, -16, 8],
+            ..ok
+        },
+    ];
+    for bad in probes {
+        assert_eq!(evaluate(&bad).unwrap_err(), ContractError("input-range"));
+        assert!(
+            !satisfied(unchecked_circuit(bad)),
+            "out-of-range witness accepted"
+        );
+    }
+    // The boundary itself stays admissible: the bound is inclusive.
+    for edge in [Batch { w: 32, ..ok }, Batch { w: -32, ..ok }] {
+        assert!(evaluate(&edge).is_ok());
+        assert!(satisfied(unchecked_circuit(edge)));
+    }
+    let mut statement = opening(ok).statement(Context::synthetic([5; 32], ok.counts), 9);
+    for output in [81_i64, -81] {
+        statement.output = output;
+        assert_eq!(
+            Statement::decode(&statement.encode()).unwrap_err(),
+            ContractError("output-range")
+        );
+    }
+    for output in [80_i64, -80] {
+        statement.output = output;
+        assert!(Statement::decode(&statement.encode()).is_ok());
+    }
 }
