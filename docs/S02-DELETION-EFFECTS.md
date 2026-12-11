@@ -9,8 +9,10 @@ main. It follows one synthetic deletion (a tombstone) through:
 
 Test: `tests/test_s02_deletion_effects.py`. Run-artifact deletion for pilot
 runs (recipient packets, ledger tables) is covered separately in
-`docs/DATA-POLICY.md` (OS-08, #196). Retained-set model removal is covered by
-the S03 reference (PR #128 and PR #139).
+`docs/DATA-POLICY.md` (OS-08, #196). Retained-set model removal uses the S03
+reference `specifications/data_outcomes/reference.py`. Its own tests (PR #128
+and PR #139) merged into an S03 session branch, not main; on main it is tested
+by `tests/test_s02_retained_removal_boundary.py`.
 
 This document reports what the references do. Retention periods, erasure
 duties and who may request deletion are policy decisions, and are not made
@@ -45,10 +47,14 @@ Each mutant makes the test fail.
   computed with exact fractions, so the numerical error is zero.
 - **Authorised dataset.** This is relative to the stream's own event log and
   roster. Whether the deletion request was authorised is only a flag
-  (assumption A6 in `docs/S02-LINEAGE-ASSUMPTIONS.md`, PR #321).
+  (assumption A6 in `docs/S02-LINEAGE-ASSUMPTIONS.md`, added by PR #321 and
+  not yet on main).
 - **Undeleted records.** The old snapshot, the event body and the old cache
   entry still hold the record. Removing them needs an explicit purge step, which
-  this reference does not perform.
+  this reference does not perform. Whether and when to purge is the retention
+  decision DEC-9 (#196). For a trained model, `check_lifecycle` in the S03
+  reference refuses a record that omits a known downstream cache, and accepts
+  `quarantined-not-erased` as that cache's action.
 - **Unobserved copies.** Nothing is claimed about copies outside these files:
   backups, other parties, OS caches or physical storage.
 - **Already released outputs.** A release made before the deletion stays

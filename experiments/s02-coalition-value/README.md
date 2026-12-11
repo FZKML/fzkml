@@ -24,3 +24,10 @@ The report contains both exact tables and both allocations. The controlled
 counterexample shows that false intermediate inputs can redistribute even a
 fixed total. Detecting misreporting requires independent utility provenance and
 authorization. Observable exact allocations can reveal utility information.
+
+The AB report raises a coalition's joint value, so it models A and B colluding:
+each gains 1/36 and C loses 1/18. This fixture does not detect or prevent
+collusion. Doing so needs credential and ownership semantics (#47), and
+replicated identities are a separate limitation of exact Shapley values
+(`valuation_examples` in `specifications/data_outcomes/reference.py`: one
+entity split into two players moves from 1/2 to 2/3).

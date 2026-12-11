@@ -239,6 +239,19 @@ contaminate it. No per-role memory, learning quality or scaling claim follows.
 Publication review stays pending and public report rendering rejects these
 records; schema changes do not manufacture approval.
 
+Hash-body known answers for `specs/vectors/pilot-a1/positive-001` are pinned in
+Rust (`aggregation::admission_tests::vector_hash_bodies_known_answers`) and
+recomputed by a Python model (`tests/test_packet_vectors.py`): the signed
+contribution body, the admission nullifier, the sealed-packet associated data of
+recipients 1–3 and recipient 1's availability body. Struct and tuple fields hash
+in Rust declaration order, not in the alphabetical key order of the vector
+files; hashing the files' key order gives a different body. These are
+conformance pins, not an independent review. `specs/aggregation-v2.json` still
+lists packet encryption to the recipient encryption keys (OS-28, #216) as
+unsupported. That file is hashed into the relation ID, so the entry is left
+as it is; `specs/packet-encoding-v1.json` describes the sealed packet form that
+`aggregation::wire` implements.
+
 | Issues | Executable evidence | Pending review/limit |
 | --- | --- | --- |
 | #44 | Real private proof, substituted payload/output/data rejection, wrong context/key/encoding tests, R1CS checks, and addressed HPKE packets in v2 | Independent hiding/binding/composition and parameter review; dense scalar only |
