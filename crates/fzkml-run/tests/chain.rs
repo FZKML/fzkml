@@ -320,6 +320,34 @@ fn receipt2_linking_other_ledger_certificate_rejected() {
 }
 
 #[test]
+fn receipt2_with_other_parent_release_rejected() {
+    // v2 `parent_release` link of `verify_chain` (checked after the certificate
+    // predecessor). Only that field of receipt 2 changes; not one of the demo's five
+    // chain mutations.
+    let d = demo();
+    let dir = scratch("other-parent-release");
+    let mutate = |parent_release, name: &str| {
+        let mut second = d.receipt(1);
+        second.context.parent_release = parent_release;
+        let path = dir.join(name);
+        std::fs::write(&path, serde_json::to_vec(&second).unwrap()).unwrap();
+        path
+    };
+    // Another release: the chain link names it; alone the certificate no longer matches.
+    let other = mutate(Some([7; 32]), "other.json");
+    chain_rejects(&d.path(0), &other, "receipt-chain-parent");
+    let (exit, value) = verify(&[&other], &d.anchors());
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "release-certificate-mismatch");
+    // No parent release for a sequence-1 parent: the v2 context itself is invalid.
+    let none = mutate(None, "none.json");
+    chain_rejects(&d.path(0), &none, "parent-release-mismatch");
+    let (exit, value) = verify(&[&none], &d.anchors());
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "parent-release-mismatch");
+}
+
+#[test]
 fn released_model_outside_next_context_range_rejected() {
     let d = demo();
     // v2 (OS-27, DEC-7 option A): a state outside +-32 is not a valid state at all and

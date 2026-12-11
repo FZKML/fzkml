@@ -316,9 +316,18 @@ impl ResearchSession {
         if !(-80..=80).contains(&output) || proof.len() != 128 {
             return Err(ContractError("proof-or-output-range"));
         }
-        let proof = Proof::<Bn254>::deserialize_compressed(proof)
-            .map_err(|_| ContractError("invalid-proof-encoding"))?;
-        Groth16::<Bn254>::verify_proof(&self.vk, &proof, &public_inputs(&batch, output))
+        // The decoder alone accepts some noncanonical encodings (an infinity flag on a
+        // point); re-encode and compare, as the private-transition envelope decoder does.
+        let parsed = Proof::<Bn254>::deserialize_compressed(proof)
+            .map_err(|_| ContractError("proof-canonical-encoding"))?;
+        let mut canonical = Vec::with_capacity(128);
+        parsed
+            .serialize_compressed(&mut canonical)
+            .map_err(|_| ContractError("proof-canonical-encoding"))?;
+        if canonical != proof {
+            return Err(ContractError("proof-canonical-encoding"));
+        }
+        Groth16::<Bn254>::verify_proof(&self.vk, &parsed, &public_inputs(&batch, output))
             .map_err(|_| ContractError("verification-failed"))
     }
 }
@@ -326,6 +335,7 @@ impl ResearchSession {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ark_ff::BigInteger;
     use ark_relations::r1cs::ConstraintSystem;
     #[test]
     fn constraints_reject_changed_output_and_witness() {
@@ -389,5 +399,216 @@ mod tests {
                 .expect("verify")
         );
         assert!(session.verify(&input, 0, &[0; 129]).is_err());
+    }
+
+    fn le_hex(value: Fr) -> String {
+        let mut bytes = Vec::new();
+        value.serialize_compressed(&mut bytes).expect("field bytes");
+        bytes.iter().fold(String::new(), |mut hex, b| {
+            hex.push_str(&format!("{b:02x}"));
+            hex
+        })
+    }
+
+    /// S01-034: a 128-byte proof whose point flags are not the canonical encoding is
+    /// refused before pairing (`NUMERIC-CONTRACT.md`, wire format), not reported as a
+    /// failed verification.
+    #[test]
+    fn noncanonical_proof_flags_are_refused() {
+        let session = ResearchSession::setup().expect("research setup");
+        let input = Batch::default().encode().expect("encode");
+        let proved = session.prove(&input).expect("prove");
+        assert!(
+            session
+                .verify(&input, proved.output, &proved.proof)
+                .expect("verify")
+        );
+        // The last byte of A (G1), B (G2) and C (G1) carries the point flags.
+        for flag_byte in [31, 95, 127] {
+            // Infinity flag alone: the decoder accepts it, so only re-encoding catches it.
+            let mut infinity = proved.proof.clone();
+            infinity[flag_byte] = (infinity[flag_byte] & 0x7f) | 0x40;
+            assert_ne!(infinity, proved.proof);
+            assert!(Proof::<Bn254>::deserialize_compressed(&infinity[..]).is_ok());
+            assert_eq!(
+                session.verify(&input, proved.output, &infinity),
+                Err(ContractError("proof-canonical-encoding")),
+                "infinity flag on byte {flag_byte}"
+            );
+            // Both flags: not decodable at all; the same refusal code.
+            let mut both = proved.proof.clone();
+            both[flag_byte] |= 0xc0;
+            assert_eq!(
+                session.verify(&input, proved.output, &both),
+                Err(ContractError("proof-canonical-encoding")),
+                "both flags on byte {flag_byte}"
+            );
+        }
+    }
+
+    /// S01-043: the first public input is the contract field domain, distinct from the
+    /// private-transition domain, and a proof does not verify under another domain.
+    #[test]
+    fn domain_public_input_is_the_contract_tag() {
+        // Computed in Python, independently of Rust:
+        // int.from_bytes(hashlib.sha256(open(path, "rb").read()).digest()[:31], "little")
+        // for specs/numeric-contract-v1.json and specs/private-transition-v1.json.
+        let numeric = "142308242127857160228290559467682918073712679589230179095705081789044740231";
+        let private = "63265888849916506977543139742498723656656257715695327593066962626619568606";
+        assert_eq!(domain().into_bigint().to_string(), numeric);
+        let private_domain = Fr::from_le_bytes_mod_order(&crate::private::contract_id()[..31]);
+        assert_eq!(private_domain.into_bigint().to_string(), private);
+        assert_ne!(domain(), private_domain);
+
+        let session = ResearchSession::setup().expect("research setup");
+        let input = Batch::default().encode().expect("encode");
+        let proved = session.prove(&input).expect("prove");
+        let mut inputs = public_inputs(&Batch::decode(&input).expect("decode"), proved.output);
+        assert_eq!(inputs[0], domain());
+        let proof = Proof::<Bn254>::deserialize_compressed(&proved.proof[..]).expect("proof");
+        assert!(Groth16::<Bn254>::verify_proof(&session.vk, &proof, &inputs).expect("verify"));
+        for other in [domain() + Fr::ONE, private_domain] {
+            inputs[0] = other;
+            assert!(!Groth16::<Bn254>::verify_proof(&session.vk, &proof, &inputs).expect("verify"));
+        }
+    }
+
+    /// S01-053: public inputs embed signed integers as z or p-|z| (residues computed in
+    /// Python as `v % p`), in the documented order.
+    #[test]
+    fn public_inputs_use_signed_residue_embedding() {
+        let batch = Batch {
+            w: 8,
+            x: [16, -8, 24],
+            y: [16, -16, 8],
+            counts: [1, 2, 1],
+        };
+        let inputs = public_inputs(&batch, 9);
+        assert_eq!(inputs.len(), 12);
+        assert_eq!(inputs[0], domain());
+        let got: Vec<String> = inputs[1..]
+            .iter()
+            .map(|f| f.into_bigint().to_string())
+            .collect();
+        // [v % p for v in (8, 16, 16, 1, -8, -16, 2, 24, 8, 1, 9)]
+        let p_minus_8 =
+            "21888242871839275222246405745257275088548364400416034343698204186575808495609";
+        let p_minus_16 =
+            "21888242871839275222246405745257275088548364400416034343698204186575808495601";
+        assert_eq!(
+            got,
+            [
+                "8", "16", "16", "1", p_minus_8, p_minus_16, "2", "24", "8", "1", "9"
+            ]
+        );
+        assert_eq!(
+            field(-1).into_bigint().to_string(),
+            "21888242871839275222246405745257275088548364400416034343698204186575808495616"
+        );
+    }
+
+    /// S01-032: the core embedding used by the circuit and public inputs gives the bytes
+    /// of the CI-14 golden `signed_vectors` (generated in Python), not only the copy in
+    /// `fzkml-assurance`.
+    #[test]
+    fn field_embedding_matches_ci14_signed_vectors() {
+        let golden: serde_json::Value =
+            serde_json::from_str(include_str!("../../../assets/public/ci14-golden-v1.json"))
+                .expect("ci14 golden json");
+        assert_eq!(golden["field_encoding"], "canonical-32-byte-little-endian");
+        let vectors = golden["signed_vectors"].as_array().expect("signed_vectors");
+        assert!(vectors.len() >= 7);
+        for vector in vectors {
+            let integer = vector["integer"].as_i64().expect("i64 integer");
+            let value = field(integer.into());
+            assert_eq!(
+                le_hex(value),
+                vector["field_le_hex"].as_str().expect("hex"),
+                "{integer}"
+            );
+            assert_eq!(
+                value.into_bigint().to_string(),
+                vector["field_decimal"].as_str().expect("decimal"),
+                "{integer}"
+            );
+        }
+    }
+
+    /// S01-039: the contract modulus is the compiled field's, and the documented no-wrap
+    /// margins hold: domain below 2^248, equality-side magnitudes below 2^17 < p.
+    #[test]
+    fn contract_field_modulus_and_no_wrap_margin() {
+        let contract: serde_json::Value =
+            serde_json::from_str(include_str!("../../../specs/numeric-contract-v1.json"))
+                .expect("contract json");
+        assert_eq!(contract["field"], "BN254 scalar Fr");
+        assert_eq!(
+            contract["field_modulus"].as_str().expect("modulus"),
+            Fr::MODULUS.to_string()
+        );
+        assert_eq!(Fr::MODULUS_BIT_SIZE, 254);
+        assert!(domain().into_bigint().num_bits() <= 248);
+        // Ledger: every bound decomposition is at most 12 bits, and the largest equality
+        // side is the quotient product d*q + r with d <= 16, |q| <= 1024, r < d.
+        for (low, high) in [
+            (-32_i128, 32),
+            (1, 4),
+            (-64, 64),
+            (-96, 96),
+            (-192, 192),
+            (-80, 80),
+            (-1024, 1024),
+            (0, 15),
+            (0, 11),
+        ] {
+            assert!(128 - (high - low).leading_zeros() <= 12, "[{low},{high}]");
+        }
+        let margin = 1_i128 << 17;
+        assert!(16 * 1024 + 15 < margin);
+        // No nonzero integer of magnitude below 2^17 embeds to zero, and negation commutes
+        // with the embedding, so a field equality of such values is an integer equality.
+        for v in 1..margin {
+            assert!(field(v) != Fr::ZERO && field(-v) != Fr::ZERO, "{v}");
+            assert_eq!(field(-v), -field(v), "{v}");
+        }
+    }
+
+    /// S01-038: the range-ledger extremes (gradients +-192, counts 4) satisfy the circuit
+    /// with the oracle outputs, and the bound gadget refuses one past the update and
+    /// gradient bounds. An over-bound update or gradient cannot arise from in-range
+    /// inputs: those values are fixed by the earlier constrained steps.
+    #[test]
+    fn range_ledger_extremes_and_one_past_bounds() {
+        // (w, x, y, counts, output); outputs from reference/numeric.py.
+        for (w, x, y, counts, output) in [
+            (-32, [-32, 32, -32], [32, -32, -32], [4, 4, 4], -5),
+            (32, [32, -32, 32], [-32, 32, 32], [1, 4, 1], -11),
+            (32, [32; 3], [-32; 3], [4; 3], -16),
+            (-32, [32; 3], [32; 3], [4; 3], 16),
+        ] {
+            let batch = Batch { w, x, y, counts };
+            let witness = evaluate(&batch).expect("valid extreme batch");
+            assert_eq!(witness.gradients.iter().map(|g| g.abs()).max(), Some(192));
+            let input = batch.encode().expect("encode");
+            assert_eq!(check_constraints(&input, output), Ok(true), "{batch:?}");
+            assert_eq!(check_constraints(&input, output + 1), Ok(false));
+        }
+        for (low, high) in [(-80, 80), (-192, 192)] {
+            for (value, inside) in [
+                (low - 1, false),
+                (low, true),
+                (high, true),
+                (high + 1, false),
+            ] {
+                let cs = ConstraintSystem::<Fr>::new_ref();
+                let v = FpVar::new_witness(cs.clone(), || Ok(field(value))).expect("witness");
+                bound(cs.clone(), &v, value, low, high).expect("bound");
+                assert_eq!(
+                    cs.is_satisfied().expect("check"),
+                    inside,
+                    "{value} in [{low},{high}]"
+                );
+            }
+        }
     }
 }

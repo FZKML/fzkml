@@ -1,9 +1,10 @@
 # ADR-002: Pilot profile pilot-a1 = protected-aggregation-v1-candidate
 
 Status: proposed research decision (OS-01, #190). Open: DEC-1 (profile and privacy
-label), DEC-6 (recipient operators) and DEC-7 (which relation digest is the
-identifier) await the repository maintainer. This ADR records the defaults the
-issue proposes; merging it does not record those decisions as taken.
+label) and DEC-6 (recipient operators) await the repository maintainer. DEC-7 (which
+relation digest is the identifier) was decided on 2026-12-04; see "Relation
+identifier" below. This ADR records the defaults the issue proposes; merging it does
+not record DEC-1 or DEC-6 as taken.
 Parent: #13. Overlaps #23 and #46 without changing their criteria.
 
 ## Decision
@@ -27,7 +28,8 @@ stays a separate registry profile with stage `specified`.
 
 ## Rejection before work
 
-`Profile::check(&Context)` covers what `Context` holds: version 1, three clients,
+`Profile::check(&Context)` covers what `Context` holds: Context version 2 and State
+version 2 (OS-27, `CONTEXT_VERSION`, `STATE_VERSION`), three clients,
 three recipients, one feature, `dense-rne-offset80-v1`, `sgd-rne-v1` (ties-to-even),
 one local step, full state, no momentum or error feedback, parent model and
 weights in range, collusion and unavailability bounds of one, and pairwise
@@ -37,11 +39,36 @@ authority keys (client keys are not in `Context`; they arrive in `Credential`).
 `Profile::context_from_json` rejects wrong role or feature counts before decoding.
 
 All of these return `unsupported-profile` (registered in
-`specs/rejection-codes-v1.json`). `Client::contribute` runs the check before any
+`specs/rejection-codes-v1.json`). The v2 identifiers that `Profile::check` also binds
+through `Context::validate` keep their own codes (`relation-mismatch`,
+`key-epoch-mismatch`, `unregistered-model`, `initialization-digest-mismatch`). `Client::contribute` runs the check before any
 proof, and `validate_contribution` runs it before any proof verification. These
 two points are the only role-key reuse checks: the run manifest lists client
 serials, not client keys. If S03 adds enrolled client keys to the manifest
 (OS-10, #198), it calls the same function and returns the same code.
+
+### Which code an unregistered optimizer gets
+
+The model registry (`specs/models/model-registry-v1.json`) has one row, with optimizer
+`sgd-rne-v1`, and the profile fixes the same optimizer. An unregistered optimizer is
+therefore refused by the first check that reads it, and the code depends on the
+consumer. Each consumer refuses; only the code differs:
+
+| Consumer | First check | Code |
+| --- | --- | --- |
+| `fzkml-verify contribution` (round file) | `Profile::check`, `parent.optimizer` | `unsupported-profile` |
+| relation, prover and receipt (`Context::validate`) | `State::validate`, `optimizer == "sgd-rne-v1"` | `unsupported-complete-state` |
+| run manifest (`fzkml-run`, S03) | manifest model row | `unregistered-model` |
+
+The promotion checker (`scripts/check_promotion.py`) checks the registry file itself: a
+registry row whose optimizer is not in the registry's `optimizers` list is refused with
+the message `registry-rejects-unregistered-optimizer-id`, which is not a code in
+`specs/rejection-codes-v1.json`.
+
+The optimizer branch of `State::registered_model` (`unregistered-model`) runs only after
+`State::validate` has refused every optimizer other than `sgd-rne-v1`, so while that
+check is fixed no input reaches it. Removing either check is a code change for a later
+decision; this ADR only records the precedence.
 
 ## Relation identifier (DEC-7, decided 2026-12-04)
 
