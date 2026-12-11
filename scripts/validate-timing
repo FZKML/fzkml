@@ -1,0 +1,82 @@
+# Sourced (never executed) by scripts/validate, its lanes and scripts/validate-aggregation.
+# Times every top-level command, keeps the first one that fails, and on exit prints
+# the result, the first failure and the slowest commands: to the GitHub step summary
+# when the job provides one, and always to stderr. Command text is the script's own
+# line, before expansion, so no variable values are printed.
+__fzkml_now() {
+  local now=${EPOCHREALTIME:-}
+  if [[ -z $now ]]; then now="$(date +%s).000000"; fi
+  printf '%s' "${now//[.,]/}"
+}
+__fzkml_script=${BASH_SOURCE[1]:-$0}
+__fzkml_script=scripts/${__fzkml_script##*/}
+__fzkml_start=$(__fzkml_now)
+__fzkml_mark=$__fzkml_start
+__fzkml_command=''
+__fzkml_line=0
+__fzkml_rows=()
+__fzkml_failure=''
+__fzkml_debug() {
+  local now
+  now=$(__fzkml_now)
+  if [[ -n $__fzkml_command ]]; then
+    __fzkml_rows+=("$((now - __fzkml_mark))|$__fzkml_line|$__fzkml_command")
+  fi
+  __fzkml_mark=$now
+  __fzkml_command=$2
+  __fzkml_line=$1
+  # This file's own trap lines are not the caller's work.
+  if [[ $2 == "trap '__fzkml_"* ]]; then __fzkml_command=''; fi
+}
+__fzkml_error() {
+  if [[ -z $__fzkml_failure ]]; then
+    __fzkml_failure="line $2 exited $1: $3"
+  fi
+}
+__fzkml_seconds() { printf '%d.%01d' "$(($1 / 1000000))" "$(($1 % 1000000 / 100000))"; }
+__fzkml_clean() {
+  local text=${1//$'\n'/ }
+  text=${text//|/\\|}
+  text=${text//\`/}
+  printf '%.140s' "$text"
+}
+__fzkml_report() {
+  local status=$1 now total result
+  now=$(__fzkml_now)
+  if [[ -n $__fzkml_command ]]; then
+    __fzkml_rows+=("$((now - __fzkml_mark))|$__fzkml_line|$__fzkml_command")
+  fi
+  total=$((now - __fzkml_start))
+  if [[ $status -eq 0 ]]; then
+    result="passed in $(__fzkml_seconds "$total")s"
+  else
+    if [[ -z $__fzkml_failure ]]; then
+      __fzkml_failure="line $__fzkml_line exited $status: $__fzkml_command"
+    fi
+    result="FAILED after $(__fzkml_seconds "$total")s; first failure: $(__fzkml_clean "$__fzkml_failure")"
+  fi
+  printf '%s: %s\n' "$__fzkml_script" "$result" >&2
+  # Write to the open stderr descriptor, never a reopened /dev/stderr: reopening a
+  # log file resets the offset and overwrites a parent script's output.
+  if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+    __fzkml_table "$result" >> "$GITHUB_STEP_SUMMARY"
+  else
+    __fzkml_table "$result" >&2
+  fi
+}
+__fzkml_table() {
+  local row duration line command
+  {
+    printf '### %s\n\n%s\n\n| Seconds | Line | Command |\n| ---: | ---: | --- |\n' \
+      "$__fzkml_script" "$1"
+    for row in "${__fzkml_rows[@]}"; do
+      printf '%s\n' "$row"
+    done | sort -t'|' -k1,1nr | head -n 12 | while IFS='|' read -r duration line command; do
+      printf '| %s | %s | `%s` |\n' "$(__fzkml_seconds "$duration")" "$line" "$(__fzkml_clean "$command")"
+    done
+    printf '\n'
+  }
+}
+trap '__fzkml_debug "$LINENO" "$BASH_COMMAND"' DEBUG
+trap '__fzkml_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
+trap '__fzkml_report "$?"' EXIT
