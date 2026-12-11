@@ -29,6 +29,8 @@ pub use profile::{PILOT_A1, Profile, hex};
 mod admission_tests;
 #[cfg(test)]
 mod durable_tests;
+#[cfg(test)]
+mod forward_version_tests;
 mod receipt;
 mod recipient_store;
 mod roles;

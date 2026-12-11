@@ -57,7 +57,9 @@ range signed values, counts outside 1..4, other shapes/order/scale and alternate
 encodings. Signed-to-field embedding is z for nonnegative z, p-|z| otherwise;
 no field bytes are accepted as an alternate signed wire encoding. Public proof
 inputs are domain, w, interleaved (x_i,y_i,count_i), then output. Compressed proof
-decoding is exact-length (128 bytes), canonical and subgroup-checked by arkworks.
+decoding is exact-length (128 bytes) and subgroup-checked by arkworks; the verifier
+re-encodes the decoded proof and refuses, with `proof-canonical-encoding`, a proof
+that does not decode or whose bytes differ (for example an infinity flag on a point).
 
 ## Range ledger and no-wrap argument
 
@@ -79,7 +81,9 @@ decoding is exact-length (128 bytes), canonical and subgroup-checked by arkworks
 | 2r-d, comparison gap | [-16,14], [0,15] |
 
 Rust uses i128 intermediates and fallible conversions; these permitted products and
-sums are far below its bounds in debug and release. The circuit constrains every
+sums are far below its bounds in debug and release. Its rounding helper refuses
+operands outside |n| <= 2^20 or 1 <= d <= 16 with `division-range`; that guard
+contains every division in this ledger. The circuit constrains every
 public scalar range, each intermediate range, quotient/remainder, one-hot comparison
 branch, quotient parity, and output. A bound is enforced by Boolean decompositions
 of both v-low and high-v. At most 12 bits are needed for any such decomposition.
