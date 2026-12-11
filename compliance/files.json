@@ -7721,6 +7721,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/src/aggregation/admission_tests.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/src/aggregation/chain_tests.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8913,6 +8922,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_packet_vectors.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
