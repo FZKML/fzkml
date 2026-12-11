@@ -1265,6 +1265,308 @@ fn restore_fences_a_running_authority() {
     }
 }
 
+// ------------------------- S03 read-only status while the authority is down (#204, #259)
+
+/// The ledger file and its WAL, byte for byte (an absent WAL reads as empty). The `-shm`
+/// index is left out: a read-only SQLite reader may rebuild it (runbook section 3).
+#[cfg(feature = "fault-injection")]
+fn ledger_bytes(ledger: &Path) -> (Vec<u8>, Vec<u8>) {
+    let mut wal = ledger.as_os_str().to_owned();
+    wal.push("-wal");
+    (
+        std::fs::read(ledger).unwrap(),
+        std::fs::read(PathBuf::from(wal)).unwrap_or_default(),
+    )
+}
+
+/// Every regular file under the publish directory (none while it does not exist).
+#[cfg(feature = "fault-injection")]
+fn published_files(c: &Cluster) -> Vec<PathBuf> {
+    if c.publish.exists() {
+        files_under(&c.publish)
+    } else {
+        Vec::new()
+    }
+}
+
+/// With the authority process stopped, run every read-only operator command on its
+/// ledger: `status` (JSON, `--human`, `--all`, `--all --human`), `events` (JSON,
+/// `--human`) and `status --sockets` (refused: no authority listens). Each answers, and
+/// none changes the ledger, its WAL, the event head, the authority directory or the
+/// publish directory. Returns the JSON status.
+#[cfg(feature = "fault-injection")]
+fn read_only_inspection(c: &Cluster) -> serde_json::Value {
+    use std::ffi::OsStr;
+    let authority_dir = c.ledger.parent().unwrap();
+    let names = || -> std::collections::BTreeSet<String> {
+        std::fs::read_dir(authority_dir)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect()
+    };
+    let bytes = ledger_bytes(&c.ledger);
+    let head = hex(&LedgerView::open(&c.ledger).unwrap().event_head().unwrap());
+    let before_names = names();
+    let published = published_files(c);
+    let ledger = c.ledger.as_os_str();
+    let setup = c.setup.0.as_os_str();
+    let read = |extra: &[&str]| {
+        let mut args: Vec<&OsStr> = extra.iter().map(OsStr::new).collect();
+        args.splice(
+            1..1,
+            [OsStr::new("--setup"), setup, OsStr::new("--ledger"), ledger],
+        );
+        let (code, out) = run_cli(&args);
+        assert_eq!(code, Some(0), "{extra:?}: {out}");
+        out
+    };
+    let status: serde_json::Value = serde_json::from_str(&read(&["status"])).unwrap();
+    assert_eq!(status["event_head"], head.as_str(), "{status}");
+    let human = read(&["status", "--human"]);
+    assert!(
+        human.contains(&format!(
+            "phase       {}\n",
+            status["phase"].as_str().unwrap()
+        )),
+        "{human}"
+    );
+    assert!(human.contains(&format!("event head  {head}")), "{human}");
+    let all: Vec<serde_json::Value> = serde_json::from_str(&read(&["status", "--all"])).unwrap();
+    assert_eq!(all, [status.clone()]);
+    let all_human = read(&["status", "--all", "--human"]);
+    assert_eq!(all_human.trim_end(), human.trim_end());
+    let events: Vec<serde_json::Value> = serde_json::from_str(&read(&["events"])).unwrap();
+    let kinds: Vec<&str> = events.iter().map(|e| e["kind"].as_str().unwrap()).collect();
+    let stored: Vec<String> = LedgerView::open(&c.ledger)
+        .unwrap()
+        .events(Some(context_id(c)))
+        .unwrap()
+        .into_iter()
+        .map(|e| e.kind)
+        .collect();
+    assert_eq!(kinds, stored);
+    let listed = read(&["events", "--human"]);
+    assert_eq!(listed.lines().count(), events.len() + 1, "{listed}");
+    let (code, out) = run_cli(&[
+        OsStr::new("status"),
+        OsStr::new("--setup"),
+        setup,
+        OsStr::new("--sockets"),
+        c.sockets.as_os_str(),
+    ]);
+    assert_eq!(code, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("role-unavailable"));
+    // Nothing changed: identical ledger bytes, head, files and publications.
+    assert!(
+        ledger_bytes(&c.ledger) == bytes,
+        "read-only inspection changed the ledger or its WAL"
+    );
+    assert_eq!(
+        hex(&LedgerView::open(&c.ledger).unwrap().event_head().unwrap()),
+        head
+    );
+    let after_names = names();
+    let side = ["ledger.sqlite-wal", "ledger.sqlite-shm"];
+    assert!(
+        after_names
+            .iter()
+            .all(|n| before_names.contains(n) || side.contains(&n.as_str())),
+        "{before_names:?} -> {after_names:?}"
+    );
+    assert_eq!(published_files(c), published);
+    status
+}
+
+/// An in-process coordinator against the (restarted) authority: freeze, reserve,
+/// collect shares from recipients 1 and 2, finish and publish.
+#[cfg(feature = "fault-injection")]
+fn finish_in_process(c: &Cluster, attempt: [u8; 32]) -> Released {
+    let manifest = c.setup.manifest().unwrap();
+    let key = c.setup.key("coordinator").unwrap();
+    let hello = Hello::new(&manifest, "coordinator", "hello", &key).unwrap();
+    let mut authority = Connection::open(&c.sockets, "authority", &hello, None).unwrap();
+    let (root, accepted): ([u8; 32], Vec<Contribution>) =
+        serde_json::from_value(authority.call(&Message::Freeze).unwrap()).unwrap();
+    let permit: Permit =
+        serde_json::from_value(authority.call(&Message::Reserve { root, attempt }).unwrap())
+            .unwrap();
+    let mut shares: Vec<AggregateShare> = Vec::new();
+    for role in ["recipient-1", "recipient-2"] {
+        let mut recipient = Connection::open(&c.sockets, role, &hello, None).unwrap();
+        let share = recipient
+            .call(&Message::Aggregate {
+                permit: permit.clone(),
+                accepted: accepted.clone(),
+            })
+            .unwrap();
+        shares.push(serde_json::from_value(share).unwrap());
+    }
+    let released: Released = serde_json::from_value(
+        authority
+            .call(&Message::Finish {
+                permit,
+                shares,
+                attempt,
+            })
+            .unwrap(),
+    )
+    .unwrap();
+    authority.call(&Message::Publish).unwrap();
+    released
+}
+
+/// Run the authority with `FZKML_FAULT=<point>`, admit the three fixture clients and
+/// trigger the release; the authority exits 86 at the fault point and the coordinator
+/// (which lost its call) is stopped, so no process writes the ledger.
+#[cfg(feature = "fault-injection")]
+fn crash_authority_at(c: &mut Cluster, point: &str) {
+    c.start_roles(&[1, 2, 3], &[("FZKML_FAULT", point)])
+        .unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    assert_eq!(c.wait("authority", LIMIT).unwrap().0, Some(86), "{point}");
+    c.kill("coordinator");
+}
+
+/// `count(*)` of `table` rows for this cluster's round (column `round`), read-only.
+#[cfg(feature = "fault-injection")]
+fn round_rows(c: &Cluster, table: &str) -> i64 {
+    let db = rusqlite::Connection::open_with_flags(
+        &c.ledger,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap();
+    db.query_row(
+        &format!("SELECT count(*) FROM {table} WHERE round=?1"),
+        [context_id(c).as_slice()],
+        |r| r.get(0),
+    )
+    .unwrap()
+}
+
+/// #259 / #204: the authority exits at K0, inside the disclosure reservation before its
+/// commit. With the authority down, `status` and `events` read the ledger and change
+/// nothing: the round is still `frozen` with no permit, slot, attempt, observation,
+/// release, outbox row or publication. The restarted authority then releases exactly
+/// once.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn read_only_status_after_k0_crash_changes_nothing_and_restart_releases_once() {
+    let (_root, mut c) = cluster("k0-read-only");
+    crash_authority_at(&mut c, "K0");
+    let context = context_id(&c);
+    let check_unreserved = |c: &Cluster| {
+        let view = LedgerView::open(&c.ledger).unwrap();
+        let round = view.round(context).unwrap().unwrap();
+        assert_eq!(round.phase, "frozen");
+        assert!(round.permit.is_none());
+        assert!(round.result.is_none());
+        assert!(view.observations(context).unwrap().is_empty());
+        assert!(view.releases().unwrap().is_empty());
+        assert!(view.outbox().unwrap().is_empty());
+        assert_eq!(view.disclosure_class(context).unwrap(), "none");
+        drop(view);
+        assert_eq!(round_rows(c, "disclosure_slots"), 0);
+        assert_eq!(round_rows(c, "attempts"), 0);
+        let kinds = event_kinds(&c.ledger);
+        assert!(
+            !kinds.iter().any(|k| k == "disclosure-reserved"),
+            "{kinds:?}"
+        );
+        assert!(published_files(c).is_empty());
+    };
+    check_unreserved(&c);
+    let status = read_only_inspection(&c);
+    assert_eq!(status["phase"], "frozen", "{status}");
+    assert_eq!(status["disclosure_class"], "none", "{status}");
+    assert_eq!(status["outbox"], "none", "{status}");
+    assert!(status["release"].is_null(), "{status}");
+    check_unreserved(&c);
+
+    restart_authority(&mut c);
+    let released = finish_in_process(&c, [9; 32]);
+    assert_eq!((released.weighted_sum, released.model), (36, 9));
+    let kinds = event_kinds(&c.ledger);
+    let count = |kind: &str| kinds.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 1, "{kinds:?}");
+    assert_eq!(count("round-released"), 1, "{kinds:?}");
+    assert_eq!(count("release-published"), 1, "{kinds:?}");
+    assert_eq!(round_rows(&c, "disclosure_slots"), 1);
+    let path = fzkml_run::commit::publication_path(&c.publish, released.release_id);
+    assert_eq!(published_files(&c), [path]);
+    c.kill_all();
+    let status = read_only_inspection(&c);
+    assert_eq!(status["phase"], "released", "{status}");
+    assert_eq!(status["outbox"], "published", "{status}");
+    assert_eq!(status["disclosure_class"], "exposed-clean-sum", "{status}");
+    assert_eq!(
+        status["release"]["release_id"],
+        hex(&released.release_id),
+        "{status}"
+    );
+}
+
+/// #204: the authority exits at K4, after the release commits and before the
+/// publication file is written. With the authority down, `status` and `events` report
+/// the pending outbox and publish nothing; the restarted authority publishes the same
+/// release once.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn read_only_status_after_k4_crash_does_not_publish_and_restart_publishes_once() {
+    let (_root, mut c) = cluster("k4-read-only");
+    crash_authority_at(&mut c, "K4");
+    let context = context_id(&c);
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let round = view.round(context).unwrap().unwrap();
+    assert_eq!(round.phase, "released");
+    let released = round.result.unwrap();
+    assert_eq!(view.outbox().unwrap()[0].state, "pending");
+    drop(view);
+    assert!(published_files(&c).is_empty());
+    let status = read_only_inspection(&c);
+    assert_eq!(status["phase"], "released", "{status}");
+    assert_eq!(status["outbox"], "pending", "{status}");
+    assert_eq!(
+        status["release"]["release_id"],
+        hex(&released.release_id),
+        "{status}"
+    );
+    assert!(published_files(&c).is_empty());
+    assert!(
+        !event_kinds(&c.ledger)
+            .iter()
+            .any(|k| k == "release-published")
+    );
+    assert_eq!(
+        LedgerView::open(&c.ledger).unwrap().outbox().unwrap()[0].state,
+        "pending"
+    );
+
+    restart_authority(&mut c);
+    // The restarted authority republishes before it listens.
+    let path = fzkml_run::commit::publication_path(&c.publish, released.release_id);
+    assert_eq!(published_files(&c), [path]);
+    c.kill_all();
+    let kinds = event_kinds(&c.ledger);
+    let count = |kind: &str| kinds.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 1, "{kinds:?}");
+    assert_eq!(count("round-released"), 1, "{kinds:?}");
+    assert_eq!(count("release-published"), 1, "{kinds:?}");
+    let status = read_only_inspection(&c);
+    assert_eq!(status["outbox"], "published", "{status}");
+    assert_eq!(
+        status["release"]["release_id"],
+        hex(&released.release_id),
+        "{status}"
+    );
+}
+
 /// S6: a durable recipient restarted on an older copy of its store (missing packets it
 /// acknowledged) refuses its aggregate share with `committed-payload-unavailable`, and
 /// no release happens without that share.
