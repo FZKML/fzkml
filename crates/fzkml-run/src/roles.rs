@@ -16,8 +16,8 @@ use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
     DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, LedgerView,
-    Parameters, Profile, Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors,
-    Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex,
+    Parameters, Profile, Recipient, RecipientEncryptionKey, RotationRecord, SealedPacket, State,
+    TrustAnchors, Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -293,6 +293,180 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
             .map(|(r, k)| (r.to_string(), hex(&k.verifying_key().to_bytes())))
             .collect(),
     })
+}
+
+/// Current authority key file in `keys/`.
+const AUTHORITY_KEY: &str = "authority.key";
+/// New authority key written before the ledger commit of a rotation (#346).
+pub const PENDING_AUTHORITY_KEY: &str = "authority.pending.key";
+
+/// File name of the key retired by rotation `sequence` (#346): the ledger's rotation
+/// sequence, so two rotations never share a name, also within one second.
+pub fn retired_authority_key(sequence: u64) -> String {
+    format!("authority.retired-{sequence}.key")
+}
+
+fn sync_dir(dir: &Path) -> Result<()> {
+    std::fs::File::open(dir)
+        .and_then(|d| d.sync_all())
+        .map_err(|_| ContractError("setup-write"))
+}
+
+/// What a file at a key name holds compared with the key file bytes `old` (#346).
+#[derive(PartialEq)]
+enum Existing {
+    Absent,
+    Same,
+    /// A strict prefix of `old` (also empty): left by a crash while it was written.
+    Torn,
+    Other,
+}
+fn existing(path: &Path, old: &[u8]) -> Existing {
+    match std::fs::symlink_metadata(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Existing::Absent,
+        Ok(info) if info.is_file() => match std::fs::read(path) {
+            Ok(bytes) if bytes == old => Existing::Same,
+            Ok(bytes) if old.starts_with(&bytes) => Existing::Torn,
+            _ => Existing::Other,
+        },
+        _ => Existing::Other,
+    }
+}
+
+/// Write the key file bytes `old` at `path` without replacing another key: an existing
+/// identical file is kept, a torn copy of `old` is rewritten, anything else is refused
+/// (`setup-write`). Synced.
+fn keep_copy(keys: &Path, path: &Path, old: &[u8]) -> Result<()> {
+    match existing(path, old) {
+        Existing::Same => return sync_dir(keys),
+        Existing::Torn => {
+            std::fs::remove_file(path).map_err(|_| ContractError("setup-write"))?;
+        }
+        Existing::Other => return Err(ContractError("setup-write")),
+        Existing::Absent => {}
+    }
+    match crate::keys::write_private(path, old) {
+        Ok(()) => sync_dir(keys),
+        Err(ContractError("private-file-write")) => {
+            let _ = std::fs::remove_file(path);
+            Err(ContractError("setup-write"))
+        }
+        Err(_) => Err(ContractError("setup-write")),
+    }
+}
+
+/// Rotate the authority key of `ledger` and of the setup's key files (OS-17, #346).
+///
+/// Order, so that every private key stays on disk at any interruption:
+/// 1. write the new key to `keys/authority.pending.key` (create-new, synced);
+/// 2. commit the rotation in the ledger (fault point `R1` is inside that transaction);
+/// 3. copy the old key to `keys/authority.retired-<sequence>.key` (fault point `R2` is
+///    just before it), then rename the pending file over `keys/authority.key`.
+///
+/// Until 3 ends, `keys/authority.key` still holds the old key. Before 1, a retired file
+/// name that is taken by a different key is refused (`setup-write`) and nothing is
+/// written. A re-run while `keys/authority.pending.key` exists repairs the files first,
+/// and needs the same, existing `--ledger` (`setup-read` otherwise). If the ledger
+/// already answers to the pending key (stopped after 2), step 3 is finished and the
+/// committed record is returned; no second rotation happens. If the ledger still
+/// answers to the current key (stopped before 2), the pending key is moved aside to
+/// `keys/authority.abandoned-<public key>.key`, never deleted, and the rotation runs
+/// afresh. A refusal by the ledger before its commit (for example
+/// `rotation-with-active-round`) deletes the pending file this call wrote.
+pub fn rotate_authority(setup: &Setup, ledger: &Path) -> Result<RotationRecord> {
+    let keys = setup.0.join("keys");
+    let current = keys.join(AUTHORITY_KEY);
+    let pending = keys.join(PENDING_AUTHORITY_KEY);
+    let issuer = setup.manifest()?.context.issuer;
+    let genesis = setup.genesis()?;
+    let has_pending = std::fs::symlink_metadata(&pending).is_ok();
+    // Repairing an interrupted rotation never creates a ledger: a mistyped path would
+    // otherwise open, bound to the current key.
+    ensure(
+        !has_pending || std::fs::symlink_metadata(ledger).is_ok_and(|m| m.is_file()),
+        "setup-read",
+    )?;
+    let mut writer = match Ledger::open_writer(ledger, setup.key("authority")?, issuer, &genesis) {
+        Ok(writer) => writer,
+        Err(ContractError("wrong-ledger-authority-or-genesis")) if has_pending => {
+            // Stopped after the ledger commit: finish step 3 for the committed record.
+            let (key, file) = RoleKeyFile::load(&pending)?;
+            ensure(file.role == "authority", "key-file-mismatch")?;
+            let public = key.verifying_key().to_bytes();
+            let writer = Ledger::open_writer(ledger, key, issuer, &genesis)?;
+            let record = writer
+                .rotations()?
+                .pop()
+                .filter(|r| r.new == public)
+                .ok_or(ContractError("authority-rotation-chain"))?;
+            drop(writer);
+            install(&keys, &current, &pending, record.sequence)?;
+            return Ok(record);
+        }
+        Err(e) => return Err(e),
+    };
+    if has_pending {
+        // Stopped before the ledger commit: this ledger still answers to the current key.
+        // The pending key is kept aside (it may belong to another ledger), never deleted.
+        let (key, _) = RoleKeyFile::load(&pending)?;
+        let aside = keys.join(format!(
+            "authority.abandoned-{}.key",
+            hex(&key.verifying_key().to_bytes())
+        ));
+        keep_copy(&keys, &aside, &crate::keys::read_private(&pending)?)?;
+        std::fs::remove_file(&pending).map_err(|_| ContractError("setup-write"))?;
+        sync_dir(&keys)?;
+    }
+    let sequence = writer.rotations()?.len() as u64 + 1;
+    let retired = keys.join(retired_authority_key(sequence));
+    let old = crate::keys::read_private(&current)?;
+    ensure(existing(&retired, &old) != Existing::Other, "setup-write")?;
+    let (new, file) = crate::keys::generate("authority", None, 1)?;
+    match file.save(&pending) {
+        Ok(()) => sync_dir(&keys)?,
+        Err(ContractError("private-file-write")) => {
+            let _ = std::fs::remove_file(&pending);
+            return Err(ContractError("setup-write"));
+        }
+        // Another file already holds the name: leave it alone.
+        Err(_) => return Err(ContractError("setup-write")),
+    }
+    let record = match writer.rotate_authority(&new) {
+        Ok(record) => record,
+        Err(e) => {
+            drop(writer);
+            // Delete the pending key only after a refusal before the commit (not a
+            // database error, whose commit outcome is unknown), while the ledger still
+            // answers to the current key, and only the file written here.
+            let refused = e != ContractError("durable-ledger-operation");
+            let still_current = setup
+                .key("authority")
+                .and_then(|key| Ledger::open(ledger, key, issuer, &genesis))
+                .is_ok();
+            let ours = RoleKeyFile::load(&pending)
+                .is_ok_and(|(key, _)| key.verifying_key() == new.verifying_key());
+            if refused && still_current && ours {
+                let _ = std::fs::remove_file(&pending);
+                let _ = sync_dir(&keys);
+            }
+            return Err(e);
+        }
+    };
+    drop(writer);
+    fzkml_core::aggregation::fault_point("R2");
+    install(&keys, &current, &pending, record.sequence)?;
+    Ok(record)
+}
+
+/// Step 3 of `rotate_authority`: keep the old key under its retired name, then move the
+/// pending key over `authority.key`. Once the rename is done the rotation is complete,
+/// so a later directory sync error is not reported (a re-run would rotate again).
+fn install(keys: &Path, current: &Path, pending: &Path, sequence: u64) -> Result<()> {
+    let old = crate::keys::read_private(current)?;
+    keep_copy(keys, &keys.join(retired_authority_key(sequence)), &old)?;
+    std::fs::rename(pending, current).map_err(|_| ContractError("setup-write"))?;
+    let _ = sync_dir(keys);
+    Ok(())
 }
 
 /// Operator setup for round 2 of a chain (OS-29 (#217)) in a new directory: the same

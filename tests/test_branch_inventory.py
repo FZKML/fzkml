@@ -260,6 +260,33 @@ class BranchInventoryTests(unittest.TestCase):
             document(self.main, [row("codex/a", self.session, decision="land", lands_by="S03")])
         )
 
+    def test_review_open_pr_recommendation_requires_an_open_pr(self) -> None:
+        # #240: a snapshot whose PR has since merged or closed must be re-recorded,
+        # not keep recommending review of a PR that no longer exists.
+        review = {"value": "review-open-pr", "reason": "PR #9 is open against main"}
+        for state in ["merged", "closed"]:
+            pr = {"number": 9, "base": "main", "state": state}
+            with (
+                self.subTest(state=state),
+                self.assertRaisesRegex(Invalid, "review-open-pr-needs-open-pr"),
+            ):
+                bi.validate_inventory(
+                    document(
+                        self.main,
+                        [row("codex/a", self.session, prs=[pr], recommendation=review)],
+                    )
+                )
+        with self.assertRaisesRegex(Invalid, "review-open-pr-needs-open-pr"):
+            bi.validate_inventory(
+                document(self.main, [row("codex/a", self.session, prs=[], recommendation=review)])
+            )
+        open_pr = {"number": 9, "base": "main", "state": "open"}
+        bi.validate_inventory(
+            document(
+                self.main, [row("codex/a", self.session, prs=[open_pr], recommendation=review)]
+            )
+        )
+
     def test_malformed_inventory_rows_reject(self) -> None:
         good = document(self.main, [row("codex/a", self.session)])
         bi.validate_inventory(good)
@@ -376,7 +403,7 @@ class BranchInventoryTests(unittest.TestCase):
         for entry in inventory["branches"]:
             with self.subTest(branch=entry["branch"]):
                 cells = documented[entry["branch"]]
-                prs = ", ".join(f"#{pr['number']} {pr['state']}" for pr in entry["prs"])
+                prs = ", ".join(f"#{pr['number']} {pr['state']}" for pr in entry["prs"]) or "-"
                 recommendation = entry["recommendation"]["value"]
                 self.assertEqual(
                     (cells[1], cells[2], cells[7], cells[11], cells[12]),

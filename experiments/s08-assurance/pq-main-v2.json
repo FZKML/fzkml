@@ -1,0 +1,120 @@
+{
+  "schema_version": "s08-pq-inventory-2.0.0",
+  "retained_inventory": {
+    "path": "experiments/s02-protected/pq-inventory-v1.json",
+    "source_commit": "45345c6b5b0d222fe43979b90eaa4a8edec651dc",
+    "sha256": "1d77f0839ab98b87f6a6258c605a72b5c23c5cb808ed8be5f0b59fd68d424983"
+  },
+  "configurations": [
+    {
+      "id": "pilot-a1-main-receipt-v1",
+      "source_commit": "69378c0797e6f249aaacdeede034381c8b14fa37",
+      "implemented": true,
+      "claimed_full_stack_pq": false,
+      "independent_review": false,
+      "review_reference": null,
+      "field_modulus_bits": 254,
+      "measurement_receipt": null,
+      "performance_scope": "Inventory of source and declared formats. No new measurement or replacement backend.",
+      "threat_model": "Quantum-capable adversary who retains proofs, traffic, credentials and receipts. The runnable profile uses one host and its declared role views.",
+      "primitives": [
+        {
+          "role": "proof",
+          "algorithm": "Groth16 over BN254",
+          "quantum_status": "vulnerable",
+          "assumption": "Pairing-group discrete logarithm assumptions and the declared circuit relation.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/crypto.rs",
+          "source_sha256": "9e99e97591512512ff64035f6d1b28ff3a51a79f3d930ec7b93b39fb8f9c4d1d",
+          "replacement": "Select and review a different proof stack, statement, and verifier.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "commitment",
+          "algorithm": "Two-generator Edwards commitment over BN254",
+          "quantum_status": "vulnerable",
+          "assumption": "Discrete logarithm and generator independence for binding, with separate randomness requirements.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/crypto.rs",
+          "source_sha256": "9e99e97591512512ff64035f6d1b28ff3a51a79f3d930ec7b93b39fb8f9c4d1d",
+          "replacement": "Review a replacement commitment and bind both the encrypted or shared payload and context.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "credential",
+          "algorithm": "Issuer-signed finite-round credential",
+          "quantum_status": "vulnerable",
+          "assumption": "Ed25519 issuer authentication, expected registry and declared validity window.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/roles.rs",
+          "source_sha256": "b8d3fc558f9a2112eeb8e484cf3dc90310ea2ed328dc334bcc71e8af8a8986a4",
+          "replacement": "Review credential formation, registry, revocation and quantum authentication together.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "signature",
+          "algorithm": "Ed25519 strict verification",
+          "quantum_status": "vulnerable",
+          "assumption": "Curve discrete logarithm and trusted role keys. The static signature format is 64 bytes.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/roles.rs",
+          "source_sha256": "b8d3fc558f9a2112eeb8e484cf3dc90310ea2ed328dc334bcc71e8af8a8986a4",
+          "replacement": "Replace authentication across roles and check downgrade and key rotation behavior.",
+          "serialized_size_bytes": 64,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "transport",
+          "algorithm": "Local Unix socket frames",
+          "quantum_status": "unknown",
+          "assumption": "The one-host OS/socket boundary does not establish confidentiality for deployed traffic. The adjacent HPKE candidate belongs to PR #244.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-run/src/transport.rs",
+          "source_sha256": "c275f73e2d7fec51586d05df374dd6b1b654e90dd56f794f149f96b3f9b0f845",
+          "replacement": "Review host isolation and a deployed authenticated private channel with a fixed profile.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "setup",
+          "algorithm": "Groth16 circuit-specific parameter generation",
+          "quantum_status": "vulnerable",
+          "assumption": "Operator-generated random parameters. A reviewed ceremony or secret destruction evidence is unavailable.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/crypto.rs",
+          "source_sha256": "9e99e97591512512ff64035f6d1b28ff3a51a79f3d930ec7b93b39fb8f9c4d1d",
+          "replacement": "Review the setup lifecycle under a selected replacement proof and key format.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "transcript",
+          "algorithm": "Domain-encoded SHA-256 identifiers",
+          "quantum_status": "candidate",
+          "assumption": "Canonical encoding, domain separation, and the relevant preimage and collision assumptions remain separate.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/mod.rs",
+          "source_sha256": "c9316b9bc5f8c7dae2d6da05392c894c512ff407084ca255f41c6af432e92463",
+          "replacement": "Assess hash use under the precise quantum threat and replay policy.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        },
+        {
+          "role": "artifact",
+          "algorithm": "Receipt v1, authority chain and OS-03 verification keys",
+          "quantum_status": "vulnerable",
+          "assumption": "Caller trust anchors and authority signatures remain necessary for verification and historical identity.",
+          "source": "https://github.com/FZKML/fzkml/blob/69378c0797e6f249aaacdeede034381c8b14fa37/crates/fzkml-core/src/aggregation/receipt.rs",
+          "source_sha256": "0dece0370b0f10a2a8c13b55f196e67e780c4a25d0b746caa30079027a72ee52",
+          "replacement": "Review artifact signing and retention, trust roots, migration, and historical verification rules.",
+          "serialized_size_bytes": null,
+          "security_bits": null,
+          "security_level_note": "Field width and wire lengths do not establish a security level."
+        }
+      ]
+    }
+  ]
+}
