@@ -859,6 +859,142 @@ fn durable_recipient_crash_after_store_before_ack_s1() {
     assert_eq!(stored_packets(&store(&c, 1)), 1);
 }
 
+/// Issue #259 criterion 1: a client the authority fully accepted (all three acks
+/// cached) runs again, sequentially and with the same runtime directory, after every
+/// durable recipient was killed and restarted. The retry cache is reused: the rerun
+/// proves nothing, resubmits the identical contribution and is accepted without a
+/// second `submission-accepted` event. With the acks of recipients 2 and 3 removed, the
+/// cached frames go to the restarted recipients, which answer from their stores with
+/// byte-identical acks. Negative control: without the cache the client proves a fresh
+/// randomized contribution, and recipient 1 (only because it reloaded its stored packet)
+/// refuses it with `recipient-equivocation`; no store row or ledger event changes.
+///
+/// Validity boundary: every run here stays inside the round's admission window
+/// (`expires_at`, one day after setup). An exact rerun after that deadline is refused
+/// by the authority with `round-expired`, not accepted; this test does not cover it.
+#[test]
+fn accepted_client_rerun_after_durable_recipient_restart_reuses_cache() {
+    use std::fs;
+
+    let (_root, mut c) = cluster("accepted-rerun");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let client = c.sockets.join("client-retry/client-1");
+    let material = client.join("material.json");
+    let ack = |n: u8| client.join(format!("ack-{n}.json"));
+    let round = context_id(&c);
+    let serial = c.setup.credential(1).unwrap().serial;
+    let accepted_events = |c: &Cluster| {
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .events(Some(round))
+            .unwrap()
+            .iter()
+            .filter(|e| e.kind == "submission-accepted" && e.subject == serial)
+            .count()
+    };
+    let accepted = |c: &mut Cluster, name: &str| {
+        c.client(name, 1, &[]).unwrap();
+        let (exit, output) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(exit, Some(0), "{output}");
+        let outcome: serde_json::Value =
+            serde_json::from_str(output.lines().next().unwrap()).unwrap();
+        assert_eq!(outcome["accepted"], true, "{output}");
+        assert_eq!(outcome["serial"], hex(&serial));
+    };
+
+    accepted(&mut c, "client-1");
+    let prepared = fs::read(&material).unwrap();
+    let cached: serde_json::Value = serde_json::from_slice(&prepared).unwrap();
+    let frames: Vec<Vec<u8>> = serde_json::from_value(cached["value"]["frames"].clone()).unwrap();
+    let acknowledged: Vec<Vec<u8>> = (1..=3).map(|n| fs::read(ack(n)).unwrap()).collect();
+    assert_eq!(accepted_events(&c), 1);
+    // Exactly one row per stopped recipient store, holding the cached sealed frame.
+    let stores_hold_cached_frames = |c: &Cluster| {
+        for index in 1..=3u8 {
+            let db = rusqlite::Connection::open_with_flags(
+                store(c, index),
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )
+            .unwrap();
+            let (rows, frame): (i64, Vec<u8>) = db
+                .query_row("SELECT count(*), frame FROM packets", [], |r| {
+                    Ok((r.get(0)?, r.get(1)?))
+                })
+                .unwrap();
+            assert_eq!(rows, 1, "recipient-{index}");
+            assert!(
+                frame == frames[usize::from(index) - 1],
+                "recipient-{index} stored other bytes"
+            );
+        }
+    };
+    for index in 1..=3u8 {
+        c.kill(&format!("recipient-{index}"));
+    }
+    stores_hold_cached_frames(&c);
+    for index in 1..=3u8 {
+        let i = index.to_string();
+        respawn(
+            &mut c,
+            &format!("recipient-{index}"),
+            &["--index", &i, "--durable"],
+        );
+    }
+
+    // Exact rerun: every ack is cached, so only the coordinator is contacted.
+    accepted(&mut c, "client-1#rerun");
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "rerun regenerated material"
+    );
+    for n in 1..=3u8 {
+        assert!(fs::read(ack(n)).unwrap() == acknowledged[usize::from(n) - 1]);
+    }
+    assert_eq!(accepted_events(&c), 1);
+
+    // Rerun with two acks forgotten: the cached frames reach the restarted recipients.
+    fs::remove_file(ack(2)).unwrap();
+    fs::remove_file(ack(3)).unwrap();
+    accepted(&mut c, "client-1#redeliver");
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "redelivery regenerated material"
+    );
+    for n in 1..=3u8 {
+        assert!(
+            fs::read(ack(n)).unwrap() == acknowledged[usize::from(n) - 1],
+            "restarted recipient-{n} returned a different ack"
+        );
+    }
+    assert_eq!(accepted_events(&c), 1);
+
+    // Negative control: without its cache the client re-proves with fresh randomness,
+    // and the restarted recipient 1 refuses the different body for the same serial.
+    fs::remove_dir_all(&client).unwrap();
+    c.client("client-1#fresh", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#fresh", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("recipient-equivocation")
+    );
+    let fresh: serde_json::Value = serde_json::from_slice(&fs::read(&material).unwrap()).unwrap();
+    assert!(fresh["value"]["contribution"] != cached["value"]["contribution"]);
+    // Refused by recipient 1 itself: an in-memory restart would have acked here and
+    // the refusal would come from recipient 2, which got the original frame above.
+    assert!(!ack(1).exists());
+    assert_eq!(accepted_events(&c), 1);
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let contributions = view.accepted_contributions(round).unwrap();
+    assert_eq!(contributions.len(), 1);
+    assert!(serde_json::to_value(&contributions[0]).unwrap() == cached["value"]["contribution"]);
+    drop(view);
+    for index in 1..=3u8 {
+        c.kill(&format!("recipient-{index}#restarted"));
+    }
+    stores_hold_cached_frames(&c);
+}
+
 /// Durable recipients, three accepted clients, recipients 2 and 3 killed: the
 /// coordinator reserves the disclosure, collects one share and stops with
 /// `threshold-unavailable`. Returns the reserved release id.
