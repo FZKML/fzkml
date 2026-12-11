@@ -1600,3 +1600,50 @@ fn redelivered_sealed_packet_acknowledged_once_after_recipient_restart() {
     );
     assert_eq!(durable.stored(id).unwrap(), 1);
 }
+
+/// #35 criterion 1 for relation C: the proof and the output/data points are accepted
+/// only in the canonical compressed encoding. A G1/G2 element carrying the infinity flag
+/// decodes to the identity whatever its x bits, and the Edwards identity decodes with
+/// either sign bit; both are refused before any pairing, with the registered codes.
+#[test]
+fn noncanonical_proof_and_point_encodings_are_refused() {
+    let f = Fixture::new();
+    let (c, _) = f.contribution(0);
+    assert!(f.parameters.verify(&f.context, &c).unwrap());
+    // Proof layout: A (G1, 32 bytes), B (G2, 64 bytes), C (G1, 32 bytes); the infinity
+    // flag is bit 6 of each element's last byte.
+    for last in [31usize, 95, 127] {
+        let mut altered = c.clone();
+        altered.proof[last] |= 0x40;
+        assert_eq!(
+            f.parameters.verify(&f.context, &altered).unwrap_err().0,
+            "proof-canonical-encoding",
+            "infinity flag on the element ending at byte {last}"
+        );
+    }
+    // The Edwards identity: canonical encoding accepted, sign-bit variant refused.
+    let identity =
+        crypto::encode_point(crypto::commit(Scalar::from(0u64), Scalar::from(0u64))).unwrap();
+    assert!(crypto::decode_point(&identity).is_ok());
+    let mut flagged = identity.clone();
+    flagged[31] |= 0x80;
+    assert_eq!(
+        crypto::decode_point(&flagged).unwrap_err().0,
+        "point-subgroup-encoding"
+    );
+    // A contribution whose output point is re-encoded noncanonically is refused before
+    // verification, so its body cannot differ from the canonical one for the same point.
+    let mut altered = c.clone();
+    altered.output = flagged;
+    assert_eq!(
+        f.parameters.verify(&f.context, &altered).unwrap_err().0,
+        "point-subgroup-encoding"
+    );
+    // Every canonical encoding still round-trips.
+    for point in [&c.output, &c.data] {
+        assert_eq!(
+            &crypto::encode_point(crypto::decode_point(point).unwrap()).unwrap(),
+            point
+        );
+    }
+}
