@@ -1043,6 +1043,247 @@ fn cancel_after_reservation_keeps_disclosure_class_across_authority_restart() {
     assert!(!kinds.iter().any(|k| k == "round-released"), "{kinds:?}");
 }
 
+/// Ledger state of one aborted round, read around an authority crash and cancel.
+#[cfg(feature = "fault-injection")]
+struct CrashedAbort {
+    /// Round phase and observation `(observer, kind)` rows right after the crash.
+    crash_phase: String,
+    crash_rows: Vec<(String, String)>,
+    /// Operator status after the authority restart (equal to the cancel output).
+    status: serde_json::Value,
+    rows: Vec<(String, String)>,
+    events: Vec<String>,
+    /// `aggregate` log lines of the three recipients: shares handed out before the crash.
+    shares: usize,
+}
+
+/// #49 C2 (processes): the authority process exits at fault point `fault` (exit 86)
+/// while the coordinator drives the release. The authority is down, so the operator
+/// cancels on the ledger (`fzkml-run cancel --setup --ledger`, runbook sections 1 and
+/// 7); then the authority restarts. Asserts that nothing released or published, and
+/// that a second authority restart changes neither the status nor the ledger.
+#[cfg(feature = "fault-injection")]
+fn crash_then_cancel(c: &mut Cluster, fault: &str) -> CrashedAbort {
+    c.start_roles(&[1, 2, 3], &[("FZKML_FAULT", fault)])
+        .unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, out) = c.wait("authority", LIMIT).unwrap();
+    assert_eq!(code, Some(86), "{fault} did not fire: {out}");
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_ne!(code, Some(0), "{out}");
+    let id = context_id(c);
+    let rows_of = |view: &LedgerView| -> Vec<(String, String)> {
+        let rows = view.observations(id).unwrap();
+        assert!(
+            rows.windows(2).all(|w| w[0].release_id == w[1].release_id),
+            "one release id per round"
+        );
+        rows.into_iter().map(|o| (o.observer, o.kind)).collect()
+    };
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let crash_phase = view.round(id).unwrap().unwrap().phase;
+    let crash_rows = rows_of(&view);
+    drop(view);
+
+    let (code, out) = cli(&[
+        "cancel".as_ref(),
+        "--setup".as_ref(),
+        c.setup.0.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let cancelled: serde_json::Value = serde_json::from_str(&out).unwrap();
+    respawn(c, "authority", &[]);
+    let status = c.operator("status").unwrap();
+    assert_eq!(status, cancelled);
+    assert_eq!(status["phase"], "aborted");
+    assert_eq!(
+        (&status["terminal"], &status["retry_safe"]),
+        (&true.into(), &false.into())
+    );
+    assert!(status["release"].is_null(), "{status}");
+    assert_eq!(status["outbox"], "none");
+
+    let (ledger, publish) = (c.ledger.clone(), c.publish.clone());
+    let ledger_state = || {
+        let view = LedgerView::open(&ledger).unwrap();
+        view.verify_events().unwrap();
+        assert!(view.releases().unwrap().is_empty(), "release row");
+        assert!(view.outbox().unwrap().is_empty(), "outbox row");
+        let events: Vec<String> = view
+            .events(Some(id))
+            .unwrap()
+            .into_iter()
+            .map(|e| e.kind)
+            .collect();
+        (rows_of(&view), events, view.event_head().unwrap())
+    };
+    let (rows, events, head) = ledger_state();
+    let published = || {
+        if publish.exists() {
+            files_under(&publish)
+        } else {
+            Vec::new()
+        }
+    };
+    assert!(published().is_empty(), "{:?}", published());
+
+    // Restarting the authority again changes nothing.
+    c.kill("authority#restarted");
+    respawn(c, "authority", &[]);
+    assert_eq!(c.operator("status").unwrap(), status);
+    assert_eq!(ledger_state(), (rows.clone(), events.clone(), head));
+    assert!(published().is_empty(), "{:?}", published());
+
+    let shares = (1..=3)
+        .map(|i| log_events(c, &format!("recipient-{i}"), "aggregate").len())
+        .sum();
+    CrashedAbort {
+        crash_phase,
+        crash_rows,
+        status,
+        rows,
+        events,
+        shares,
+    }
+}
+
+#[cfg(feature = "fault-injection")]
+fn kind_count(rows: &[(String, String)], kind: &str) -> usize {
+    rows.iter().filter(|(_, k)| k == kind).count()
+}
+
+/// #49 C2: an abort after the clean sum was observed keeps `exposed-clean-sum`. The
+/// authority process runs `finish` as one call: its `observe_sum` transaction commits
+/// the two clean-sum rows, then K3 exits inside the release transaction before commit.
+/// The durable state at that exit is the K2 state of `commit.rs` (phase `observing`,
+/// 11 rows, no release, outbox or file); K2 itself is a point of the in-process
+/// `drive_release` worker and is not reached by the authority process.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn abort_after_observed_clean_sum_keeps_exposed_class_across_authority_restarts() {
+    let (_root, mut c) = cluster("k3-exposed-cancel");
+    let aborted = crash_then_cancel(&mut c, "K3");
+    assert_eq!(aborted.crash_phase, "observing");
+    assert_eq!(aborted.crash_rows.len(), 11, "{:?}", aborted.crash_rows);
+    let exposed: Vec<_> = aborted
+        .crash_rows
+        .iter()
+        .filter(|(_, kind)| kind == "exposed-clean-sum")
+        .map(|(observer, _)| observer.as_str())
+        .collect();
+    assert_eq!(exposed, ["authority", "coordinator"]);
+    assert_eq!(aborted.shares, 3);
+    assert_eq!(aborted.status["disclosure_class"], "exposed-clean-sum");
+    // The cancel kept every row and added the public abort reason.
+    assert_eq!(aborted.rows[..11], aborted.crash_rows[..]);
+    assert_eq!(aborted.rows.len(), 12);
+    assert_eq!(kind_count(&aborted.rows, "abort-public-reason"), 1);
+    let count = |kind: &str| aborted.events.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 1, "{:?}", aborted.events);
+    assert_eq!(count("clean-sum-observed"), 1, "{:?}", aborted.events);
+    assert_eq!(count("round-aborted"), 1, "{:?}", aborted.events);
+    assert_eq!(count("round-released"), 0, "{:?}", aborted.events);
+}
+
+/// #49 C2 contrast: an abort before any disclosure reports `none`. K0 exits inside
+/// the reservation transaction before commit, so the round stays `frozen` with no
+/// observation row and no share requested; the cancel adds no row.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn abort_before_reservation_reports_no_disclosure_across_authority_restarts() {
+    let (_root, mut c) = cluster("k0-unexposed-cancel");
+    let aborted = crash_then_cancel(&mut c, "K0");
+    assert_eq!(aborted.crash_phase, "frozen");
+    assert!(aborted.crash_rows.is_empty(), "{:?}", aborted.crash_rows);
+    assert_eq!(aborted.shares, 0);
+    assert_eq!(aborted.status["disclosure_class"], "none");
+    assert!(aborted.rows.is_empty(), "{:?}", aborted.rows);
+    let count = |kind: &str| aborted.events.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 0, "{:?}", aborted.events);
+    assert_eq!(count("clean-sum-observed"), 0, "{:?}", aborted.events);
+    assert_eq!(count("round-aborted"), 1, "{:?}", aborted.events);
+    assert_eq!(count("round-released"), 0, "{:?}", aborted.events);
+}
+
+/// #195 (`specs/privacy/aborted-reservation-v1.md`, abort before reservation): an
+/// operator cancel before any disclosure reservation leaves the parent unconsumed. A
+/// new context with a new session on the same parent starts on the same ledger and
+/// releases; the head moves from the parent to the new child. Contrast
+/// `consumed_parent_refuses_start_and_unregistered_authority_never_listens`, where
+/// the reservation consumed the parent.
+#[test]
+fn unexposed_abort_leaves_parent_free_for_new_session_release() {
+    let (root, mut c) = cluster("unexposed-abort-continue");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    // No release trigger: the coordinator never asked for a reservation.
+    let before = c.operator("status").unwrap();
+    assert_eq!(before["phase"], "open", "{before}");
+    assert_eq!(before["disclosure_class"], "none", "{before}");
+    let cancelled = c.operator("cancel").unwrap();
+    assert_eq!(cancelled["phase"], "aborted");
+    assert_eq!(cancelled["disclosure_class"], "none");
+    assert!(cancelled["release"].is_null(), "{cancelled}");
+    c.kill_all();
+
+    let old = c.setup.manifest().unwrap().context;
+    let old_id = old.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(view.current_head().unwrap(), old.parent);
+    assert!(view.observations(old_id).unwrap().is_empty());
+    drop(view);
+    let kinds = event_kinds(&c.ledger);
+    assert!(
+        !kinds.iter().any(|k| k == "disclosure-reserved"),
+        "{kinds:?}"
+    );
+
+    let next = fzkml_run::roles::next_round_setup(
+        &c.setup,
+        &root.0.join("second"),
+        &old.parent,
+        old.parent_release,
+    )
+    .unwrap();
+    let new = next.manifest().unwrap().context;
+    assert_ne!(new.session, old.session);
+    let started = c.next_round(next, root.0.join("second-run")).unwrap();
+    assert_eq!(started.phase, "open");
+    assert_eq!(started.disclosure_class, "none");
+    let released = c.release_round(LIMIT).unwrap();
+    assert_eq!(released.context, new.id().unwrap());
+    assert_eq!(released.parent, old.parent.id().unwrap());
+    assert_eq!((released.weighted_sum, released.model), (36, 9));
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "released");
+    assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+
+    let view = LedgerView::open(&c.ledger).unwrap();
+    view.verify_events().unwrap();
+    assert_ne!(released.child, old.parent);
+    assert_eq!(view.current_head().unwrap(), released.child);
+    assert_eq!(view.releases().unwrap().len(), 1);
+    // The cancelled round stays aborted with no disclosure.
+    let round = view.round(old_id).unwrap().unwrap();
+    assert_eq!(round.phase, "aborted");
+    assert!(round.permit.is_none());
+    assert_eq!(view.disclosure_class(old_id).unwrap(), "none");
+    assert!(view.observations(old_id).unwrap().is_empty());
+}
+
 /// S4: a second authority process opening the same ledger fences the first; every
 /// write through the first is refused with `stale-writer-fenced` and changes nothing.
 #[test]
