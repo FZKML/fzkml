@@ -8,6 +8,8 @@
 //! for v1 only and is refused here.
 #[cfg(test)]
 mod chain_tests;
+#[cfg(test)]
+mod continuation_tests;
 mod crypto;
 mod demo;
 mod durable;
@@ -25,6 +27,8 @@ pub use demo::{DemoReport, demo};
 pub use profile::{PILOT_A1, Profile, hex};
 #[cfg(test)]
 mod durable_tests;
+#[cfg(test)]
+mod forward_version_tests;
 mod receipt;
 mod recipient_store;
 mod roles;
@@ -41,11 +45,12 @@ pub use durable::{
     OBSERVERS, Observation, ObservationMetadata, OutboxRecord, PUBLIC_ABORT_REASONS,
     PUBLICATION_VERSION, Publication, PublicationRoots, RESERVATION_ROWS, ReleaseBinding,
     ReleaseCertificate, ReleaseRecord, Released, RotationRecord, RoundRecord, RunRecord,
-    Submission, VerifiedAdmission, fault_point, observation_class, verify_authority_chain,
-    verify_event_chain,
+    SKIP_CERTIFICATE_VERSION, SKIP_OBSERVATION, SkipCertificate, Submission, VerifiedAdmission,
+    fault_point, observation_class, skip_successor, verify_authority_chain, verify_event_chain,
 };
 pub use receipt::{
-    RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, unhex, verify_chain, verify_receipt,
+    RECEIPT_VERSION, Receipt, TrustAnchors, export_receipt, unhex, verify_chain,
+    verify_chain_across_skip, verify_receipt,
 };
 pub use recipient_store::DurableRecipient;
 pub use roles::{AggregateShare, Availability, Client, Credential, Packet, Permit, Recipient};
