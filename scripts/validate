@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Prints the first failing command and the slowest commands on exit.
+source scripts/validate-timing
+# A lane is a scripts/validate-<lane> file that another required job also runs:
+# governance (governance.yml) and registry and release (cpu.yml). This script runs
+# every lane unless FZKML_VALIDATE_SKIP names it; only CI's validate job sets it.
+lane() {
+  case " ${FZKML_VALIDATE_SKIP:-} " in
+    *" $1 "*) printf 'lane %s: skipped here; its own required job runs ./scripts/validate-%s\n' "$1" "$1" >&2 ;;
+    *) "./scripts/validate-$1" ;;
+  esac
+}
+for skipped in ${FZKML_VALIDATE_SKIP:-}; do
+  case $skipped in governance | registry | release) ;; *) printf 'unknown-validate-lane: %s\n' "$skipped" >&2; exit 1 ;; esac
+done
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 test "$(uv --version | cut -d' ' -f1-2)" = 'uv 0.9.11' || fail unsupported-uv-version
 test "$(rustc --version | cut -d' ' -f2)" = '1.85.1' || fail unsupported-rust-version
@@ -10,31 +24,32 @@ cargo metadata --locked --no-deps --format-version 1 >/dev/null
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 # fzkml-run proves with Groth16 in every test; run in release by validate-aggregation.
-cargo test --workspace --locked --exclude fzkml-run
+# Optimization level 1 keeps debug assertions and overflow checks (the dev profile
+# still sets both) and runs the same cfg(debug_assertions) test set as level 0,
+# but runs the debug Groth16 tests about ten times faster (docs/CPU-LANES.md).
+CARGO_PROFILE_DEV_OPT_LEVEL=1 cargo test --workspace --locked --exclude fzkml-run
 uv run --locked ruff check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py experiments/s03_paired_cell/paired_cell.py tests/test_paired_cell.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
 uv run --locked ruff format --check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py experiments/s03_paired_cell/paired_cell.py tests/test_paired_cell.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
 MYPYPATH=bindings/python uv run --locked mypy src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py experiments/s03_paired_cell/paired_cell.py tests/test_paired_cell.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
-uv run --locked python scripts/check_governance.py
-uv run --locked python scripts/check_citation.py
-PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_governance.py -v
+lane governance
 uv run --locked python scripts/check_os_epic.py
 uv run --locked python scripts/check_promotion.py specs/models promotions
 uv run --locked python scripts/check_auditor_guide.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_epic.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_private_negatives.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_promotion.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_paired_cell.py -v
 PYTHONPATH=src uv run --locked python experiments/s03_paired_cell/paired_cell.py check
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_publication.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_packet_vectors.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_edges.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
-PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_research.py -v
-PYTHONPATH=src uv run --locked python scripts/check_research.py --check-report
-PYTHONPATH=src uv run --locked python specifications/validate.py
+lane registry
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_transcript_privacy*.py' -v
-PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_specification_registry.py -v
 # OS-01..OS-08: pilot-a1 profile, keys, envelope, data binding and policy, release identity.
 OS_TESTS="tests/test_rejection_codes.py tests/test_release_identity.py tests/test_observer_views.py src/fzkml_transcript/run_privacy.py src/fzkml_transcript/canary_harness.py tests/test_canary_harness.py"
 uv run --locked ruff check $OS_TESTS
@@ -57,13 +72,10 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory validate --inventory ci/branch-inventory-v1.json
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_branch_inventory.py -v
-PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_export.py -v
 git diff --exit-code -- Cargo.lock uv.lock
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_models.py -v
 
-cargo build --release --locked -p fzkml-assurance -p fzkml-core --bin fzkml-assurance --bin fzkml-contract
-PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_assurance.py -v
-PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_auditor_guide.py -v
+lane release
 
 if ! git cat-file -e 8eeb3ed371f7dd34df1fb02731c74c741cf3a393^{commit} 2>/dev/null; then
   if ! git fetch --no-tags --depth=2 origin 8eeb3ed371f7dd34df1fb02731c74c741cf3a393; then
@@ -109,3 +121,17 @@ uv run --locked ruff check $READINESS
 uv run --locked ruff format --check $READINESS
 MYPYPATH=bindings/python uv run --locked mypy $READINESS
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_readiness_status.py -v
+
+# Every tests/test_*.py file runs in a required entry point (ci/test-entrypoints-v1.json).
+ENTRYPOINTS="scripts/check_test_entrypoints.py tests/test_test_entrypoints.py tests/test_cpu_lanes.py"
+uv run --locked ruff check $ENTRYPOINTS
+uv run --locked ruff format --check $ENTRYPOINTS
+MYPYPATH=bindings/python uv run --locked mypy $ENTRYPOINTS
+uv run --locked python scripts/check_test_entrypoints.py
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_test_entrypoints.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_cpu_lanes.py -v
+# Tests that no entry point ran before the entry-point check (S06, S07, S08 and report context).
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pq_audit.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_report_context.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v
