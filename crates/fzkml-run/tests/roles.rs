@@ -1091,6 +1091,250 @@ fn second_authority_process_fences_first() {
     assert_eq!(status["submissions"][0]["state"], "pending");
 }
 
+/// Ledger rows a duplicate Finish must leave unchanged.
+#[cfg(feature = "fault-injection")]
+#[derive(Debug, PartialEq)]
+struct ReleaseSnapshot {
+    head: [u8; 32],
+    events: Vec<fzkml_core::aggregation::Event>,
+    round: fzkml_core::aggregation::RoundRecord,
+    releases: Vec<fzkml_core::aggregation::ReleaseRecord>,
+    outbox: Vec<(String, Vec<u8>)>,
+    observations: usize,
+    published: Vec<(PathBuf, Vec<u8>)>,
+}
+#[cfg(feature = "fault-injection")]
+impl ReleaseSnapshot {
+    fn take(c: &Cluster) -> Self {
+        let view = LedgerView::open(&c.ledger).unwrap();
+        view.verify_events().unwrap();
+        let context = context_id(c);
+        let published = match std::fs::read_dir(&c.publish) {
+            Ok(dir) => {
+                let mut files: Vec<_> = dir
+                    .map(|e| {
+                        let path = e.unwrap().path();
+                        let bytes = std::fs::read(&path).unwrap();
+                        (path, bytes)
+                    })
+                    .collect();
+                files.sort();
+                files
+            }
+            Err(_) => Vec::new(),
+        };
+        Self {
+            head: view.event_head().unwrap(),
+            events: view.events(None).unwrap(),
+            round: view.round(context).unwrap().unwrap(),
+            releases: view.releases().unwrap(),
+            outbox: view
+                .outbox()
+                .unwrap()
+                .into_iter()
+                .map(|o| (o.state, o.release_id.to_vec()))
+                .collect(),
+            observations: view.observations(context).unwrap().len(),
+            published,
+        }
+    }
+    fn count(&self, kind: &str) -> usize {
+        self.events.iter().filter(|e| e.kind == kind).count()
+    }
+}
+
+/// `(attempt, outcome)` rows of the ledger's attempts table, sorted.
+#[cfg(feature = "fault-injection")]
+fn attempt_rows(ledger: &Path) -> Vec<(Vec<u8>, String)> {
+    let db =
+        rusqlite::Connection::open_with_flags(ledger, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let mut query = db
+        .prepare("SELECT attempt,outcome FROM attempts ORDER BY outcome,attempt")
+        .unwrap();
+    query
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+/// #49 criterion 1, coordinator -> authority Finish path. The authority exits at
+/// `fault` (K4: release committed, nothing published; K5: publication file written,
+/// outbox row still pending) while serving the coordinator's Finish. A restarted
+/// authority republishes once; the coordinator process reconnects and redelivers the
+/// same Finish, which is served from the committed release. Three further Finish frames
+/// (same attempt, a fresh attempt as from a re-run coordinator, and a two-share subset)
+/// return the same release and change no event, release, outbox or publication row.
+#[cfg(feature = "fault-injection")]
+fn duplicate_finish_releases_once(fault: &str) {
+    let (_root, mut c) = cluster(&format!("dup-finish-{fault}"));
+    c.start_roles(&[1, 2, 3], &[("FZKML_FAULT", fault)])
+        .unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        let (code, out) = c.wait(&format!("client-{i}"), LIMIT).unwrap();
+        assert_eq!(code, Some(0), "{out}");
+    }
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    assert_eq!(c.wait("authority", LIMIT).unwrap().0, Some(86));
+
+    // The crash left one committed release and one pending outbox row.
+    let crashed = ReleaseSnapshot::take(&c);
+    assert_eq!(crashed.round.phase, "released");
+    let released = crashed.round.result.clone().unwrap();
+    assert_eq!(crashed.releases.len(), 1);
+    assert_eq!(crashed.releases[0].release_id, released.release_id);
+    assert_eq!(
+        crashed.outbox,
+        [("pending".to_string(), released.release_id.to_vec())]
+    );
+    assert_eq!(crashed.count("round-released"), 1);
+    assert_eq!(crashed.count("release-published"), 0);
+    let path = fzkml_run::commit::publication_path(&c.publish, released.release_id);
+    assert_eq!(path.exists(), fault == "K5", "{:?}", crashed.published);
+    assert_eq!(crashed.published.len(), usize::from(fault == "K5"));
+
+    // Restart: republish once, then the coordinator process redelivers its Finish.
+    c.spawn("authority#restarted", &[], &[]).unwrap();
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(0), "{out}\n{}", log(&c, "coordinator"));
+    assert!(
+        c.released().unwrap() == released,
+        "coordinator result differs"
+    );
+    assert!(
+        !log_events(&c, "coordinator", "authority-reconnect").is_empty(),
+        "{}",
+        log(&c, "coordinator")
+    );
+    assert_eq!(
+        log_events(&c, "authority", "release-republished").len(),
+        1,
+        "{}",
+        log(&c, "authority")
+    );
+    let attempts = attempt_rows(&c.ledger);
+    let outcomes: Vec<&str> = attempts.iter().map(|(_, o)| o.as_str()).collect();
+    assert_eq!(outcomes, ["redelivered", "released", "reserved"]);
+    assert_eq!(
+        attempts[0].0, attempts[1].0,
+        "redelivery used another attempt"
+    );
+    let attempt: [u8; 32] = attempts[1].0.clone().try_into().unwrap();
+
+    let settled = ReleaseSnapshot::take(&c);
+    assert_eq!(settled.releases, crashed.releases, "release row changed");
+    assert_eq!(settled.round, crashed.round);
+    assert_eq!(settled.count("round-released"), 1);
+    assert_eq!(settled.count("release-published"), 1);
+    assert_eq!(
+        settled.outbox,
+        [("published".to_string(), released.release_id.to_vec())]
+    );
+    assert_eq!(settled.published.len(), 1, "{:?}", settled.published);
+    assert_eq!(settled.published[0].0, path);
+    if fault == "K5" {
+        assert_eq!(settled.published, crashed.published, "K5 file rewritten");
+    }
+    // Only the publication event was added after the crash.
+    assert_eq!(settled.events.len(), crashed.events.len() + 1);
+    assert_eq!(settled.events.last().unwrap().kind, "release-published");
+
+    // Duplicate Finish frames over the authority socket, as the coordinator role.
+    let manifest = c.setup.manifest().unwrap();
+    let key = c.setup.key("coordinator").unwrap();
+    let hello = Hello::new(&manifest, "coordinator", "hello", &key).unwrap();
+    let permit = settled.round.permit.clone().unwrap();
+    let shares = settled.releases[0].shares.clone();
+    assert_eq!(shares.len(), 3);
+    let mut authority = Connection::open(&c.sockets, "authority", &hello, None).unwrap();
+    for (attempt, shares) in [
+        (attempt, shares.clone()),
+        ([9; 32], shares.clone()),
+        ([10; 32], shares[1..].to_vec()),
+    ] {
+        let again: Released = serde_json::from_value(
+            authority
+                .call(&Message::Finish {
+                    permit: permit.clone(),
+                    shares,
+                    attempt,
+                })
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(
+            again == released,
+            "duplicate Finish returned another release"
+        );
+        let ids: Vec<serde_json::Value> =
+            serde_json::from_value(authority.call(&Message::Publish).unwrap()).unwrap();
+        assert!(ids.is_empty(), "duplicate published again: {ids:?}");
+        assert_eq!(
+            ReleaseSnapshot::take(&c),
+            settled,
+            "duplicate changed the ledger"
+        );
+    }
+    drop(authority);
+    let mut attempts = attempt_rows(&c.ledger);
+    attempts.retain(|(a, _)| a[..] == [9; 32] || a[..] == [10; 32]);
+    assert_eq!(
+        attempts,
+        [
+            (vec![9; 32], "redelivered".to_string()),
+            (vec![10; 32], "redelivered".to_string())
+        ]
+    );
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "released");
+    assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+    assert_eq!(status["outbox"], "published");
+
+    // Operator log, across the crashed and the restarted authority process: one
+    // `round-released` line for the one release; every redelivered or duplicate
+    // Finish logs `finish-redelivered` with the same release id.
+    let released_lines = log_events(&c, "authority", "round-released");
+    assert_eq!(released_lines.len(), 1, "{}", log(&c, "authority"));
+    // At least the coordinator's redelivery and the three duplicate frames above.
+    let redelivered_lines = log_events(&c, "authority", "finish-redelivered");
+    assert!(redelivered_lines.len() >= 4, "{}", log(&c, "authority"));
+    for line in released_lines.iter().chain(&redelivered_lines) {
+        assert_eq!(line["release_id"], hex(&released.release_id));
+    }
+    let pids: std::collections::BTreeSet<u64> = released_lines
+        .iter()
+        .chain(&redelivered_lines)
+        .map(|line| line["pid"].as_u64().unwrap())
+        .collect();
+    assert_eq!(pids.len(), 2, "{}", log(&c, "authority"));
+    // The release line comes from the crashed process; the restarted one only
+    // re-delivers.
+    let released_pid = released_lines[0]["pid"].as_u64().unwrap();
+    assert!(
+        redelivered_lines
+            .iter()
+            .all(|line| line["pid"].as_u64() != Some(released_pid)),
+        "{}",
+        log(&c, "authority")
+    );
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn duplicate_finish_after_k4_restart_releases_once() {
+    duplicate_finish_releases_once("K4");
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn duplicate_finish_after_k5_restart_releases_once() {
+    duplicate_finish_releases_once("K5");
+}
+
 /// Run the `fzkml-run` CLI; returns (exit code, stdout).
 fn cli(args: &[&std::ffi::OsStr]) -> (Option<i32>, String) {
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))

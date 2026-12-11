@@ -244,6 +244,11 @@ history-preserving migration.
 If two authority processes run, the later one fences the earlier: the earlier
 one's next write is refused with `stale-writer-fenced`. Stop it.
 
+Count releases from the ledger's `round-released` event, not from
+`run/logs/authority.log`: a Finish re-delivered after a restart or a lost acknowledgement
+returns the committed release and logs `finish-redelivered`, not a second
+`round-released`.
+
 ## 7. Disclosure reserved, round aborted
 
 ```bash
