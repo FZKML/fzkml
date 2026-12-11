@@ -46,6 +46,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_roun
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_packet_vectors.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_edges.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
