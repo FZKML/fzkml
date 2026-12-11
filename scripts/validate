@@ -23,6 +23,8 @@ uv lock --check
 cargo metadata --locked --no-deps --format-version 1 >/dev/null
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
+# Runs after Clippy has fetched the locked crates, so the offline resolution is real (#355).
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_locked_build.py -v
 # fzkml-run proves with Groth16 in every test; run in release by validate-aggregation.
 # Optimization level 1 keeps debug assertions and overflow checks (the dev profile
 # still sets both) and runs the same cfg(debug_assertions) test set as level 0,
