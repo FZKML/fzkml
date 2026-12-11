@@ -118,6 +118,30 @@ class AuthenticityTests(unittest.TestCase):
 
 
 class WorkflowIntegrationTests(unittest.TestCase):
+    def test_required_cpu_shell_rejects_every_non_success(self) -> None:
+        # #37: run the aggregate's own shell line; any non-success result fails it.
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/cpu.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        required = workflow["jobs"]["required-cpu"]
+        self.assertEqual(required["if"], "always()")
+        (step,) = required["steps"]
+        names = sorted(step["env"])
+        self.assertEqual(names, ["CONFORMANCE", "FOUNDATION", "PROOF", "REGISTRY"])
+
+        def result(values: dict[str, str]) -> int:
+            return subprocess.run(
+                ["bash", "-c", step["run"]], env={"PATH": "/usr/bin:/bin", **values}
+            ).returncode
+
+        self.assertEqual(result({name: "success" for name in names}), 0)
+        for name in names:
+            for value in ["failure", "skipped", "cancelled", ""]:
+                with self.subTest(job=name, result=value):
+                    values = {other: "success" for other in names}
+                    values[name] = value
+                    self.assertNotEqual(result(values), 0)
+
     def test_both_gates_are_mandatory_and_s01_evidence_check_is_preserved(self) -> None:
         workflow = yaml.load(
             (ROOT / ".github/workflows/cpu.yml").read_text(), Loader=yaml.BaseLoader
