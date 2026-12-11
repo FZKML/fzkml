@@ -105,7 +105,7 @@ carries the context):
 | per-client hiding snapshot commitment | `snapshot` | synthetic declaration | one public SHA-256 of the fixture plaintext `[(16,16),(-8,-16),(24,8)]` under `pilot-a1-synthetic-snapshot-v1`; not per client and not hiding |
 | `schema_digest` | none | not in proved state | no State or Context field |
 | `preprocessing_digest` | `preprocessing` | synthetic declaration | fixed string under `pilot-a1-synthetic-preprocessing-v1`; `data_lineage` DAG digest (`FZK-S02-DATA-01`) is a different construction |
-| `consent_policy_digest` | `policy` | bound | policy document 0.2.0 → `policy_digest` → `consent-policy-history.json` 0.2.0 → `State.policy`, all `89fb6e18…` |
+| `consent_policy_digest` | `policy` | bound | policy document 0.3.0 → `policy_digest` → `consent-policy-history.json` 0.3.0 → `State.policy`, all `3db65f5c…`; the frozen `pilot-a1` vectors keep 0.2.0 (`89fb6e18…`, still pinned) |
 | `model_state_id` | whole State | bound by version | `make_binding` computes the v2 ID for v2 input. The v1 wrapper still uses the v1 ID. |
 
 Two items now match real declared inputs. The preprocessing and snapshot

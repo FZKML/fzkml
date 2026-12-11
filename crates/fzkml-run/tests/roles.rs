@@ -1461,7 +1461,7 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
     let manifest = c.setup.manifest().unwrap();
     let round = manifest.context.id().unwrap();
     let ledger = LedgerView::open(&c.ledger).unwrap();
-    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v3");
+    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v4");
     let original = ledger.observations(round).unwrap();
     let release = ledger.release_for(round).unwrap().unwrap();
     assert_eq!(original.len(), 14);

@@ -1,0 +1,30 @@
+{
+  "version": "fzkml-s06-robust-neural-vectors-v1",
+  "retained_proof_source": "4205c94131dcc364b6482838982c46ff19a6d3a0",
+  "median": {
+    "coordinates": [[1, 0], [1, 1], [0, 1], [1, 0], [-4, 0]],
+    "output": [1, 0],
+    "same_sum": [[-2, -2, 0, 2, 2], [-2, -2, -2, 2, 4]],
+    "different_medians": [0, -2],
+    "adjacent_axis": [[-4, -4, -4, 4, 4], [-4, -4, 4, 4, 4]],
+    "l2_sensitivity_squared": 64,
+    "geometric_scalar": [-1, 0, 1, 1, 100],
+    "geometric_distance_bound": "8/3"
+  },
+  "neural": [
+    {
+      "id": "retained-proof-input",
+      "input": [1, 1, -2, 1, 2, 1],
+      "score": -2,
+      "gradient": [12, -6, -6, -6],
+      "weights_after": [-2, 3, 0, 3]
+    },
+    {
+      "id": "zero-relu-and-half-to-even",
+      "input": [0, 1, 2, 1, 2, 1],
+      "score": 2,
+      "gradient": [0, 2, 0, 2],
+      "weights_after": [0, 1, 2, 1]
+    }
+  ]
+}
