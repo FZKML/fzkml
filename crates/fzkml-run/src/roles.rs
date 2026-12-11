@@ -17,7 +17,7 @@ use fzkml_core::aggregation::{
     AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
     DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, LedgerView,
     Parameters, Profile, Recipient, RecipientEncryptionKey, SealedPacket, State, TrustAnchors,
-    Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex,
+    Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex, verify_authority_chain,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -300,8 +300,12 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
 /// session; a context whose parent is `parent` (the previous round's released child)
 /// at round `parent.sequence` and whose `parent_release` names the release that
 /// produced it (v2); a new deadline; recipient encryption keys re-certified for the new
-/// session; enrollments for the new session; and a manifest signed by the same
-/// authority. One run per round: the ledger refuses a parent that is not its head
+/// session; enrollments for the new session; and a manifest whose `context.authority`
+/// is the key in `from`'s `keys/authority.key`, signed by that key (#344). Without a
+/// rotation that is the previous manifest's authority; after `rotate-authority` on
+/// `from` it is the new key, so the manifest passes `Manifest::check` and the rotated
+/// ledger. The trust anchors are copied unchanged: they keep the ledger's first key.
+/// One run per round: the ledger refuses a parent that is not its head
 /// (`stale-parent`) or a `parent_release` that did not produce it
 /// (`parent-release-mismatch`) when the round begins.
 pub fn next_round_setup(
@@ -333,11 +337,13 @@ pub fn next_round_setup(
     for i in 1..=3 {
         copy(Path::new(&format!("credentials/client-{i}.json")))?;
     }
+    let authority = from.key("authority")?;
     let mut manifest = from.manifest()?;
     let mut session = [0u8; 32];
     rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut session);
     manifest.session = session;
     manifest.context.session = session;
+    manifest.context.authority = authority.verifying_key().to_bytes();
     manifest.context.round = parent.sequence;
     manifest.context.parent = parent.clone();
     manifest.context.parent_release = parent_release;
@@ -345,7 +351,7 @@ pub fn next_round_setup(
     manifest.context.expires_at = now().saturating_add(ROUND_LIFETIME_SECONDS);
     manifest.recipient_encryption_certificates =
         certify_recipients(&manifest.context, |i| from.key(&format!("recipient-{i}")))?;
-    manifest.sign(&from.key("authority")?)?;
+    manifest.sign(&authority)?;
     manifest.check()?;
     std::fs::write(dir.join("manifest.json"), manifest.encode()?)
         .map_err(|_| ContractError("setup-write"))?;
@@ -367,6 +373,96 @@ pub fn next_round_setup(
         .map_err(|_| ContractError("setup-write"))?;
     }
     Ok(Setup(dir.into()))
+}
+
+/// What `fzkml-run next-round` prints.
+#[derive(Debug, Serialize)]
+pub struct NextRoundReport {
+    pub setup: String,
+    pub run_id: String,
+    pub parent_model: i64,
+    pub parent_sequence: u32,
+    pub parent_release: String,
+    pub authority: String,
+}
+
+/// `fzkml-run next-round` (#344): the next round's setup in `dir`, derived from `from`
+/// and the ledger head with `next_round_setup`. The ledger is opened read-only. The
+/// parent is the head and `parent_release` the release that produced it; a head no
+/// release produced (genesis) is refused (`parent-release-mismatch`). The key in
+/// `from`'s `keys/authority.key` must be the ledger's current authority: the hand-over
+/// records followed from the setup's trust anchor (`verify_authority_chain`), and the
+/// head's release certificate must be signed by a key on that chain; otherwise
+/// `wrong-ledger-authority-or-genesis`. A `dir` that exists and is not empty is refused
+/// (`setup-write`). These checks come before anything is written. A refusal while the
+/// setup is written (a source setup with an unreadable manifest, key or credential)
+/// removes what was written: `dir` is removed if it did not exist, or emptied again
+/// if it existed empty, so no partial setup or copied private key is left behind.
+pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundReport> {
+    let existed = match std::fs::read_dir(dir) {
+        Ok(mut entries) => {
+            ensure(entries.next().is_none(), "setup-write")?;
+            true
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(_) => return Err(ContractError("setup-write")),
+    };
+    let anchors: TrustAnchors = serde_json::from_slice(&read_file(&from.0.join("anchors.json"))?)
+        .map_err(|_| ContractError("setup-read"))?;
+    let authority = from.key("authority")?.verifying_key().to_bytes();
+    let view = LedgerView::open(ledger)?;
+    let rotations = view.rotations()?;
+    let current = verify_authority_chain(anchors.authority, &rotations)
+        .map_err(|_| ContractError("wrong-ledger-authority-or-genesis"))?;
+    ensure(authority == current, "wrong-ledger-authority-or-genesis")?;
+    let parent = view.current_head()?;
+    let child = parent.id()?;
+    let release = view
+        .releases()?
+        .into_iter()
+        .rev()
+        .find(|r| r.certificate.child == child)
+        .ok_or(ContractError("parent-release-mismatch"))?;
+    let signer = release.certificate.authority;
+    ensure(
+        (signer == anchors.authority || rotations.iter().any(|r| r.new == signer))
+            && release.certificate.verify(signer).is_ok(),
+        "wrong-ledger-authority-or-genesis",
+    )?;
+    drop(view);
+    let derived = next_round_setup(from, dir, &parent, Some(release.release_id))
+        .and_then(|setup| setup.manifest()?.run_id());
+    let run_id = match derived {
+        Ok(run_id) => run_id,
+        Err(e) => {
+            remove_written(dir, existed);
+            return Err(e);
+        }
+    };
+    Ok(NextRoundReport {
+        setup: dir.display().to_string(),
+        run_id: hex(&run_id),
+        parent_model: parent.model,
+        parent_sequence: parent.sequence,
+        parent_release: hex(&release.release_id),
+        authority: hex(&authority),
+    })
+}
+
+/// Best-effort removal of a partly written `next-round` setup: `dir` itself if it did
+/// not exist before, otherwise everything in it (it was checked empty before).
+fn remove_written(dir: &Path, existed: bool) {
+    if !existed {
+        let _ = std::fs::remove_dir_all(dir);
+        return;
+    }
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        let _ = match entry.file_type() {
+            Ok(kind) if kind.is_dir() => std::fs::remove_dir_all(&path),
+            _ => std::fs::remove_file(&path),
+        };
+    }
 }
 
 fn role_name(role: &str) -> &'static str {

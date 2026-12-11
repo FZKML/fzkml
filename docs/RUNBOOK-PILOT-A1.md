@@ -33,7 +33,7 @@ it as the exclusive writer and bumps the writer epoch, so a running authority is
 fenced: its next write is refused with `stale-writer-fenced`. Run those commands
 only while the authority is stopped, then restart it with the same command
 (section 6). While the authority runs, use `cancel`/`resume` with `--sockets`.
-`status`, `events`, `backup` and `export-receipt` only read.
+`status`, `events`, `backup`, `export-receipt` and `next-round` only read.
 
 ## 2. Set up and start
 
@@ -350,6 +350,32 @@ hand-over record is signed by both keys; receipts carry the chain and verifiers
 check it from the original anchor. The old key file is kept as
 `keys/authority.retired-<time>.key`. An enrollment signed by a retired issuer is
 refused (`retired-issuer`). Private key files must be `0600` (`private-file-permissions`).
+
+### Next round, with or without a rotation (#344)
+
+After a round is released, derive the next round's setup from the setup that holds
+the current authority key and the ledger head:
+
+```bash
+fzkml-run next-round --setup setup --ledger authority/ledger.sqlite --out setup-round-2
+```
+
+It reads the ledger only, takes the head as parent and the release that produced it
+as `parent_release`, and prints the parent model and sequence, `parent_release` and the
+authority key. The new manifest names `keys/authority.key` and is signed by it. With a
+rotation, run `rotate-authority` first on the same setup, then `next-round`: the next
+round carries the new key, and `anchors.json` is copied unchanged, so verifiers keep the
+original anchors (receipts carry the hand-over chain). Start the round with `start
+--setup setup-round-2` (section 2). Refused before anything is written: a key that
+is not the ledger's current authority, such as a setup still holding the retired key
+(`wrong-ledger-authority-or-genesis`); a head no release produced
+(`parent-release-mismatch`); an `--out` directory that is not empty (`setup-write`).
+A source setup whose manifest, keys or credentials cannot be read is refused while
+`--out` is written (for example `manifest-encoding`), and what was written is removed.
+`--ledger` must be the round's own ledger: the check identifies the authority, not the
+ledger, so another ledger under the same authority is accepted. `next-round` does not
+check for an active round: run it once per released head, and start only one derived
+setup per head.
 
 ## 10. Logs and counters
 

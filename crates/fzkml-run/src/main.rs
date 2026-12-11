@@ -21,6 +21,7 @@ operator setup and keys
   revoke --setup DIR --ledger FILE --index N
   export-revocations --setup DIR --ledger FILE --out FILE
   rotate-authority --setup DIR --ledger FILE
+  next-round --setup DIR --ledger FILE --out DIR
 
 run API (ledger directly, or a running authority with --sockets)
   start   --setup DIR --ledger FILE
@@ -232,6 +233,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             std::fs::rename(&path, &retired).map_err(|_| ContractError("setup-write"))?;
             file.save(&path)?;
             print_json(&record)?;
+        }
+        "next-round" => {
+            print_json(&roles::next_round(
+                &setup()?,
+                &a.path("ledger")?,
+                &a.path("out")?,
+            )?)?;
         }
         "start" => {
             let s = setup()?;
