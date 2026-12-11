@@ -39,6 +39,11 @@ python3 scripts/replay_native_round.py --runtime target/release/fzkml-run \
   --role-logs "$demo/run/logs"
 ```
 
+The report's `source` object records the checkout `commit`, a `dirty` flag
+from `git status --porcelain` (both null outside a Git checkout) and the
+SHA-256 of the `--runtime` and `--verifier` binaries as `runtime_sha256` and
+`verifier_sha256` (a bare name is resolved on `PATH`; null without a verifier).
+
 The optional role-log input checks that the coordinator reports the verified
 release ID and each receipt share has a successful aggregate event at the
 corresponding recipient. The report retains per-role input order and refusal
