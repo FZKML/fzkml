@@ -364,3 +364,106 @@ fn key_retired_before_release_one_cannot_sign_release_two() {
         "receipt-chain-authority"
     );
 }
+
+/// An edit of a state and the code a receipt carrying it must produce.
+type StateEdit = (fn(&mut State), &'static str);
+
+/// OS-33 (#220), #45 consumer check at the receipt: a receipt whose released child state
+/// or round context names another model ID, model version, optimizer or initialization
+/// digest than the registered row is refused by `verify_receipt`, whether the change is
+/// in the released child or in the context's parent.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn receipt_refuses_altered_model_identifiers() {
+    let directory = Directory::new();
+    let mut chain = Chain::new();
+    let mut ledger = chain.ledger(&directory.db()).unwrap();
+    let genesis = chain.genesis.clone();
+    chain.round(&mut ledger, &genesis, 1);
+    let receipt = chain.receipt(&ledger, &genesis);
+    let anchors = chain.anchors();
+    verify_receipt(&receipt, &anchors).unwrap();
+    // Registry row → context parent → released child: the same identifiers throughout.
+    let registered = genesis.parent.registered_model().unwrap();
+    for state in [&receipt.context.parent, &receipt.released.child] {
+        assert_eq!(
+            (
+                state.model_id.as_str(),
+                state.model_version.as_str(),
+                state.optimizer.as_str(),
+                state.initialization,
+            ),
+            (
+                registered.model_id.as_str(),
+                registered.version.as_str(),
+                registered.optimizer.as_str(),
+                registered.initialization,
+            )
+        );
+    }
+    let edits: [StateEdit; 4] = [
+        (
+            |s| s.model_id = "pilot-a1-other".into(),
+            "unregistered-model",
+        ),
+        (|s| s.model_version = "2".into(), "unregistered-model"),
+        (
+            |s| s.optimizer = "adam-v1".into(),
+            "unsupported-complete-state",
+        ),
+        (
+            |s| s.initialization[0] ^= 1,
+            "initialization-digest-mismatch",
+        ),
+    ];
+    for (edit, expected) in edits {
+        let mut altered = receipt.clone();
+        edit(&mut altered.released.child);
+        assert_eq!(code(verify_receipt(&altered, &anchors)), expected);
+        let mut altered = receipt.clone();
+        edit(&mut altered.context.parent);
+        assert_eq!(code(verify_receipt(&altered, &anchors)), expected);
+    }
+}
+
+/// #45 ("the accepted transition links exactly to the declared parent and authorized
+/// output") at the receipt: a well-formed released child that is not the parent's
+/// successor under the reconstructed model is refused even when the round's own
+/// authority re-signs the certificate over it (a faulty authority, not a forgery).
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn receipt_refuses_resigned_child_that_is_not_the_parents_successor() {
+    let directory = Directory::new();
+    let mut chain = Chain::new();
+    let mut ledger = chain.ledger(&directory.db()).unwrap();
+    let genesis = chain.genesis.clone();
+    chain.round(&mut ledger, &genesis, 1);
+    let receipt = chain.receipt(&ledger, &genesis);
+    let anchors = chain.anchors();
+    let edits: [fn(&mut State); 3] = [|s| s.sequence += 1, |s| s.model += 1, |s| s.sequence -= 1];
+    for edit in edits {
+        let mut faulty = receipt.clone();
+        edit(&mut faulty.released.child);
+        // Without re-signing, the certificate no longer matches.
+        assert_eq!(
+            code(verify_receipt(&faulty, &anchors)),
+            "release-certificate-mismatch"
+        );
+        faulty.certificate.child = faulty.released.child.id().unwrap();
+        faulty.certificate.model = faulty.released.child.model;
+        faulty.released.model = faulty.released.child.model;
+        faulty.certificate.signature = vec![];
+        faulty.certificate.signature =
+            roles::sign(&chain.authority, faulty.certificate.id().unwrap());
+        assert_eq!(
+            code(verify_receipt(&faulty, &anchors)),
+            "release-decision-substitution"
+        );
+    }
+}
