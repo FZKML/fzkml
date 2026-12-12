@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Release-build lane of ./scripts/validate. The proof job of .github/workflows/cpu.yml runs it
+# after its own release builds of the same fzkml-core dependencies, so CI compiles them once.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/validate-timing
+cargo build --release --locked -p fzkml-assurance -p fzkml-core --bin fzkml-assurance --bin fzkml-contract
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_assurance.py -v
+# Builds the release fzkml-run and fzkml-verify binaries through scripts/demo-multiprocess.
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_export.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_auditor_guide.py -v
