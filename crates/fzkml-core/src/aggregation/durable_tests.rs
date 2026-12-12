@@ -594,6 +594,55 @@ fn migration_from_v1_view_keeps_release_ids_and_certificates() {
     assert_eq!(ledger.recovered(&f.context).unwrap(), Some(released));
 }
 
+/// #296: a v3 ledger (no `skips` table) is upgraded to v4 on writable open, in the open
+/// transaction, without rewriting a row; the view reads it before and after. A binary
+/// that only knows v3 refuses the result, as it refuses any schema it does not know.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn v3_ledger_is_upgraded_to_v4_without_rewriting_rows() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let r = reserved(&mut f, &mut ledger);
+    ledger
+        .finish(&f.context, &r.permit, &r.shares, [2; 32])
+        .unwrap();
+    let round = ledger.round(f.context.id().unwrap()).unwrap();
+    let releases = ledger.releases().unwrap();
+    let head = ledger.current_head().unwrap();
+    let events = ledger.verify_events().unwrap();
+    drop(ledger);
+    // The file a v3 binary leaves: same tables without `skips`, schema row v3.
+    let connection = rusqlite::Connection::open(directory.db()).unwrap();
+    connection
+        .execute_batch(
+            "DROP TABLE skips; UPDATE meta SET value=CAST('fzkml-ledger-v3' AS BLOB) WHERE name='schema';",
+        )
+        .unwrap();
+    drop(connection);
+    let view = LedgerView::open(&directory.db()).unwrap();
+    assert_eq!(view.schema().unwrap(), "fzkml-ledger-v3");
+    assert_eq!(view.skips().unwrap(), vec![]);
+    drop(view);
+
+    let ledger = f.ledger(&directory.db());
+    assert_eq!(LEDGER_SCHEMA, "fzkml-ledger-v4");
+    assert_eq!(ledger.schema().unwrap(), LEDGER_SCHEMA);
+    assert_eq!(ledger.round(f.context.id().unwrap()).unwrap(), round);
+    assert_eq!(ledger.releases().unwrap(), releases);
+    assert_eq!(ledger.current_head().unwrap(), head);
+    assert_eq!(ledger.verify_events().unwrap(), events);
+    assert_eq!(ledger.skips().unwrap(), vec![]);
+    drop(ledger);
+    let view = LedgerView::open(&directory.db()).unwrap();
+    assert_eq!(view.schema().unwrap(), LEDGER_SCHEMA);
+    // The schema check a v3 binary runs (`schema == "fzkml-ledger-v3"`) now fails.
+    assert_ne!(view.schema().unwrap(), "fzkml-ledger-v3");
+}
+
 // OS-06 (#194) release identity: per-observer observation rows
 // (`specs/privacy/release-identity-v1.md`, change request to S03). Codes by value.
 
@@ -1546,4 +1595,91 @@ fn finish_after_head_moved_is_stale_release_parent() {
     assert!(ledger.outbox().unwrap().is_empty());
     assert_eq!(ledger.head().unwrap(), moved);
     let _ = (r.root, r.accepted);
+}
+
+/// CI-17 (#112) illegal phase: each phase-guarded ledger call made in the wrong
+/// phase is refused with its named code and appends no event; the phase is unchanged.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn illegal_phase_calls_refused_with_named_codes_and_no_event() {
+    let mut f = Fixture::new();
+    let directory = Directory::new();
+    let mut ledger = f.ledger(&directory.db());
+    let id = f.context.id().unwrap();
+    let count = |l: &Ledger| l.events(Some(id)).unwrap().len();
+    let phase = |l: &Ledger| l.round(id).unwrap().unwrap().phase;
+    ledger.begin(&f.context).unwrap();
+    let n = count(&ledger);
+    // Observed on main: the open round has a NULL root, so the typed read fails first.
+    assert_eq!(
+        code(ledger.reserve(&f.context, [9; 32], [1; 32])),
+        "durable-ledger-operation"
+    );
+    assert_eq!((count(&ledger), phase(&ledger).as_str()), (n, "open"));
+    for i in 0..3 {
+        let (c, packets) = f.contribution(i);
+        let acks = f.deliver(&c, packets);
+        ledger.admit(&f.context, &f.parameters, &c, &acks).unwrap();
+    }
+    let (root, accepted) = ledger.freeze(&f.context).unwrap();
+    let n = count(&ledger);
+    assert_eq!(code(ledger.freeze(&f.context)), "round-already-frozen");
+    assert_eq!(
+        code(ledger.reserve(&f.context, [9; 32], [1; 32])),
+        "reserve-round-state"
+    );
+    assert_eq!((count(&ledger), phase(&ledger).as_str()), (n, "frozen"));
+    let permit = ledger.reserve(&f.context, root, [1; 32]).unwrap();
+    let shares: Vec<AggregateShare> = f
+        .recipients
+        .iter()
+        .map(|r| r.aggregate(&f.context, &permit, &accepted).unwrap())
+        .collect();
+    ledger
+        .abort(&f.context, [2; 32], "operator-cancel")
+        .unwrap();
+    let n = count(&ledger);
+    assert_eq!(
+        code(ledger.finish(&f.context, &permit, &shares, [3; 32])),
+        "unreserved-or-aborted-observation"
+    );
+    assert_eq!(
+        code(ledger.reserve(&f.context, root, [4; 32])),
+        "reserve-round-state"
+    );
+    assert_eq!(code(ledger.freeze(&f.context)), "round-already-frozen");
+    assert_eq!((count(&ledger), phase(&ledger).as_str()), (n, "aborted"));
+    assert!(ledger.releases().unwrap().is_empty());
+}
+
+// #46 (S03-074): the reconstructed aggregate must decode inside the declared range
+// without field wrap. Proof-bound shares never produce an out-of-range sum, so this
+// pins the arithmetic boundary directly. Says nothing about output privacy (S02).
+#[test]
+fn decode_sum_rejects_out_of_range_and_wrapped_aggregate() {
+    use super::durable::decode_sum;
+    use ark_ed_on_bn254::Fr as Scalar;
+    let context = super::tests::context_v2(State::new(8), [[0; 32]; 3], [0; 32], [0; 32], [0; 32]);
+    // Weights [1, 2, 1]: denominator 4; each weighted value is offset by 80.
+    assert_eq!(context.weights, [1, 2, 1]);
+    assert_eq!(
+        decode_sum(&context, Scalar::from(640u64)).unwrap(),
+        (320, 4, 80)
+    );
+    assert_eq!(
+        decode_sum(&context, Scalar::from(0u64)).unwrap(),
+        (-320, 4, -80)
+    );
+    assert_eq!(
+        code(decode_sum(&context, Scalar::from(641u64))),
+        "aggregate-range-overflow"
+    );
+    // A sum that wrapped below zero in the field is refused, not read as a large value.
+    assert_eq!(
+        code(decode_sum(&context, -Scalar::from(1u64))),
+        "aggregate-range-overflow"
+    );
 }

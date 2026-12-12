@@ -416,14 +416,16 @@ fn supersedes_unknown_release_rejected() {
     let observations = ledger.observations(original).unwrap();
     let events = ledger.events(None).unwrap();
     let head = ledger.head().unwrap();
-    // Both a plain new context and one naming the aborted release fail at admission.
-    for supersedes in [None, Some(permit.release_id)] {
+    // A plain new context fails at the consumed slot. One naming the aborted release
+    // fails earlier, at lineage: under OS-07 rule D `supersedes` is set only for the
+    // round after a skip (`continuation_tests`), whose parent is the skip successor.
+    for (supersedes, expected) in [
+        (None, "parent-already-authorized-other-disclosure"),
+        (Some(permit.release_id), "supersedes-lineage-mismatch"),
+    ] {
         continuing.supersedes = supersedes;
         let context = continuing.id().unwrap();
-        assert_eq!(
-            code(ledger.begin(&continuing)),
-            "parent-already-authorized-other-disclosure"
-        );
+        assert_eq!(code(ledger.begin(&continuing)), expected);
         let binding = ReleaseBinding {
             profile: "pilot-a1".into(),
             relation_id: continuing.relation_id,
@@ -432,7 +434,7 @@ fn supersedes_unknown_release_rejected() {
         };
         assert_eq!(
             code(ledger.register_run(b"validated candidate", &binding, &continuing)),
-            "parent-already-authorized-other-disclosure"
+            expected
         );
         assert!(ledger.run(binding.run_id).unwrap().is_none());
         assert!(ledger.round(context).unwrap().is_none());
