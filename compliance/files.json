@@ -3489,6 +3489,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/tests/numeric_vectors.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/src/private.rs": {
       "license": "Apache-2.0",
       "origin": "original",
