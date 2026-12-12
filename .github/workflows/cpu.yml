@@ -27,16 +27,19 @@ jobs:
           uv sync --locked
       - name: Record hosted image revision
         run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
+      # The proof job runs the release lane and the registry job the registry lane;
+      # the required governance check runs the governance lane (docs/CPU-LANES.md).
       - run: ./scripts/validate
+        env:
+          FZKML_VALIDATE_SKIP: governance registry release
       - name: Check bounded research evidence and render the claim preview
         run: ./scripts/ci-evidence --output "$RUNNER_TEMP/fzkml-ci-evidence" >> "$GITHUB_STEP_SUMMARY"
-      - run: ./scripts/validate-aggregation
       - run: ./scripts/build-public-report
       - run: ./scripts/reproduce --contract-only
       - run: PYTHONPATH=src uv run --locked python -m fzkml_ci.job_summary >> "$GITHUB_STEP_SUMMARY"
   proof:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -61,6 +64,8 @@ jobs:
         run: ./scripts/models
       - name: Require CI-15 genuine proof and zero-exit invalid-receipt rejection
         run: ./scripts/assurance proof
+      - run: ./scripts/validate-release
+      - run: ./scripts/validate-aggregation
       - name: Genuine-proof result and assurance boundary
         if: always()
         run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
@@ -110,9 +115,7 @@ jobs:
       - name: Record hosted image revision
         run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
       - name: Validate Session 03 registry and scientific references
-        run: |
-          PYTHONPATH=src uv run --locked python scripts/check_research.py
-          PYTHONPATH=src uv run --locked python specifications/validate.py
+        run: ./scripts/validate-registry
   required-cpu:
     if: always()
     needs: [validate, proof, conformance, registry]
@@ -127,4 +130,23 @@ jobs:
           PROOF: ${{ needs.proof.result }}
           CONFORMANCE: ${{ needs.conformance.result }}
           REGISTRY: ${{ needs.registry.result }}
-        run: test "$FOUNDATION" = success && test "$PROOF" = success && test "$CONFORMANCE" = success && test "$REGISTRY" = success
+        # Lists every job's result and names each one that did not succeed; any
+        # result other than success (failure, cancelled, skipped, empty) fails.
+        run: |
+          status=0
+          if test -n "${GITHUB_STEP_SUMMARY:-}"; then exec 3>> "$GITHUB_STEP_SUMMARY"; else exec 3>&2; fi
+          printf '### Required CPU jobs\n\n| Job | Result |\n| --- | --- |\n' >&3
+          for job in validate proof conformance registry; do
+            case $job in
+              validate) result=$FOUNDATION ;;
+              proof) result=$PROOF ;;
+              conformance) result=$CONFORMANCE ;;
+              registry) result=$REGISTRY ;;
+            esac
+            printf '| %s | %s |\n' "$job" "${result:-missing}" >&3
+            if test "$result" != success; then
+              printf 'required-cpu: job %s did not succeed: %s\n' "$job" "${result:-missing}" >&2
+              status=1
+            fi
+          done
+          exit "$status"

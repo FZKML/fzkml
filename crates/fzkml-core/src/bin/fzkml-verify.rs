@@ -7,18 +7,21 @@
 //!                           --envelope <envelope.json>
 //! fzkml-verify receipt <receipt.json> --trust <anchors.json>
 //! fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>
+//! fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json>
+//!                      --trust <anchors.json>
 //!
 //! Exit convention (also used by OS-13 and OS-24):
 //!   0 accepted, `{"accepted":true,...}` on stdout;
 //!   3 rejected, `{"accepted":false,"code":...}` with a code from specs/rejection-codes-v1.json;
 //!   2 usage or input/output error, no verdict; any other status is a defect.
 use fzkml_core::aggregation::{
-    Receipt, TrustAnchors, hex, verify_chain, verify_envelope, verify_receipt,
+    Envelope, Receipt, SkipCertificate, TrustAnchors, hex, verify_chain, verify_chain_across_skip,
+    verify_envelope, verify_receipt,
 };
 use serde_json::json;
 use std::path::PathBuf;
 
-const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>";
+const USAGE: &str = "usage: fzkml-verify contribution --profile <file> --keys <dir> --round <file> --envelope <file>\n       fzkml-verify receipt <receipt.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --trust <anchors.json>\n       fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json> --trust <anchors.json>";
 const LIMIT: u64 = 1 << 20;
 
 fn usage(reason: &str) -> ! {
@@ -26,15 +29,18 @@ fn usage(reason: &str) -> ! {
     std::process::exit(2);
 }
 
-fn read(path: &str) -> Vec<u8> {
+/// Reads one input file. `None` means the file is above `LIMIT`: one byte more than the
+/// limit is read, so a longer file is refused as a whole instead of being truncated and
+/// parsed without its tail (#191). The caller turns `None` into the verdict that file's
+/// decoding gives; an oversized input is a verdict, not I/O.
+fn read(path: &str) -> Option<Vec<u8>> {
     use std::io::Read;
     let file = std::fs::File::open(path).unwrap_or_else(|_| usage("input-io"));
     let mut bytes = Vec::new();
-    // Reads at most 1 MiB; anything above the envelope bound is a verdict, not I/O.
-    file.take(LIMIT)
+    file.take(LIMIT + 1)
         .read_to_end(&mut bytes)
         .unwrap_or_else(|_| usage("input-io"));
-    bytes
+    (bytes.len() as u64 <= LIMIT).then_some(bytes)
 }
 
 fn rejected(code: &str) -> ! {
@@ -55,10 +61,10 @@ fn receipt(args: &[String]) {
         usage("unexpected-argument");
     }
     let (receipt, anchors) = (read(receipt), read(anchors));
-    let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
+    let Some(Ok(anchors)) = anchors.map(|a| serde_json::from_slice::<TrustAnchors>(&a)) else {
         rejected("trust-anchor-encoding");
     };
-    let Ok(receipt) = serde_json::from_slice::<Receipt>(&receipt) else {
+    let Some(Ok(receipt)) = receipt.map(|r| serde_json::from_slice::<Receipt>(&r)) else {
         rejected("receipt-encoding");
     };
     match verify_receipt(&receipt, &anchors) {
@@ -82,24 +88,41 @@ fn receipt(args: &[String]) {
 /// (#217)): receipt 2's round follows receipt 1's, its parent is receipt 1's released
 /// child, that child is in the next context's range, its certificate names release
 /// certificate 1 as predecessor, and both receipts verify in full.
+///
+/// With `--skip <skip.json>` (OS-07 rule D, #195) the round between the two receipts
+/// was aborted after reservation and skipped: the skip certificate is the middle link
+/// (`verify_chain_across_skip`). A skip file that does not decode is
+/// `skip-certificate-encoding`.
 fn chain(args: &[String]) {
-    let [first, second, flag, anchors] = args else {
-        usage("unexpected-argument");
+    let (first, second, skip, anchors) = match args {
+        [first, second, flag, anchors] if flag == "--trust" => (first, second, None, anchors),
+        [first, second, skip_flag, skip, flag, anchors]
+            if skip_flag == "--skip" && flag == "--trust" =>
+        {
+            (first, second, Some(skip), anchors)
+        }
+        _ => usage("unexpected-argument"),
     };
-    if flag != "--trust" {
-        usage("unexpected-argument");
-    }
+    let skip = skip.map(|path| read(path));
     let (first, second, anchors) = (read(first), read(second), read(anchors));
-    let Ok(anchors) = serde_json::from_slice::<TrustAnchors>(&anchors) else {
+    let Some(Ok(anchors)) = anchors.map(|a| serde_json::from_slice::<TrustAnchors>(&a)) else {
         rejected("trust-anchor-encoding");
     };
-    let (Ok(first), Ok(second)) = (
-        serde_json::from_slice::<Receipt>(&first),
-        serde_json::from_slice::<Receipt>(&second),
-    ) else {
+    let decode = |r: Option<Vec<u8>>| r.map(|r| serde_json::from_slice::<Receipt>(&r));
+    let (Some(Ok(first)), Some(Ok(second))) = (decode(first), decode(second)) else {
         rejected("receipt-encoding");
     };
-    match verify_chain(&first, &second, &anchors) {
+    let skip = match skip.map(|bytes| bytes.map(|b| serde_json::from_slice::<SkipCertificate>(&b)))
+    {
+        None => None,
+        Some(Some(Ok(skip))) => Some(skip),
+        Some(_) => rejected("skip-certificate-encoding"),
+    };
+    let verdict = match &skip {
+        None => verify_chain(&first, &second, &anchors),
+        Some(skip) => verify_chain_across_skip(&first, skip, &second, &anchors),
+    };
+    match verdict {
         Ok(_) => {
             let link = |r: &Receipt| {
                 json!({
@@ -113,14 +136,21 @@ fn chain(args: &[String]) {
                     "run_id": hex(&r.certificate.run_id),
                 })
             };
-            println!(
-                "{}",
-                json!({
-                    "accepted": true,
-                    "profile": second.certificate.profile,
-                    "chain": [link(&first), link(&second)],
-                })
-            );
+            let mut verdict = json!({
+                "accepted": true,
+                "profile": second.certificate.profile,
+                "chain": [link(&first), link(&second)],
+            });
+            if let Some(skip) = &skip {
+                verdict["skip"] = json!({
+                    "release_id": hex(&skip.release_id),
+                    "certificate_id": skip.id().map(|id| hex(&id)).unwrap_or_default(),
+                    "round": skip.round,
+                    "parent": hex(&skip.parent),
+                    "child": hex(&skip.child),
+                });
+            }
+            println!("{verdict}");
         }
         Err(error) => rejected(error.0),
     }
@@ -160,6 +190,16 @@ fn main() {
         read(&get("--round")),
         read(&get("--envelope")),
     );
+    // Spec order: the envelope's own checks first, then the profile and the round file.
+    let Some(envelope) = envelope else {
+        rejected("envelope-oversized");
+    };
+    let (Some(profile), Some(round)) = (profile, round) else {
+        if let Err(error) = Envelope::decode(&envelope) {
+            rejected(error.0);
+        }
+        rejected("unsupported-profile");
+    };
     match verify_envelope(&profile, &keys, &round, &envelope) {
         Ok(accepted) => match serde_json::to_string(&accepted) {
             Ok(text) => println!("{text}"),
