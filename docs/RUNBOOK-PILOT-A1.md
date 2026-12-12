@@ -41,6 +41,10 @@ only while the authority is stopped, then restart it with the same command
 fzkml-run setup --setup setup --validity 3600
 ```
 
+`--validity N` also sets the window of the setup's own client enrollments
+(`setup/enrollments/client-<i>.json`): valid from 60 s before `setup` until
+N-60 s after it. A client run after that is refused `enrollment-expired` (section 4).
+
 The ledger directory must exist; `run/` must be a real directory with mode `0700`
 (section 1). Neither `start` nor `authority` creates them correctly: without
 `authority/`, `start` is refused (`private-ledger-create`); without `run/`, the
@@ -86,9 +90,13 @@ fzkml-run coordinator --sockets run --setup setup
 fzkml-run client --sockets run --setup setup --index 1
 ```
 
-(repeat for clients 2 and 3). The coordinator freezes once three contributions
-are admitted; with `--wait-trigger` it waits for the file `run/release.go`. The
-coordinator exits after the release and writes `run/coordinator-result.json`.
+(repeat for clients 2 and 3). A client started before the coordinator is
+listening exits 3 with `role-unavailable` and leaves nothing in `status` or
+`events`; it has already proved and cached its contribution in
+`run/client-retry/client-N/`, so rerun the same command once the coordinator is
+up. The coordinator freezes once three contributions are admitted; with
+`--wait-trigger` it waits for the file `run/release.go`. The coordinator exits
+after the release and writes `run/coordinator-result.json`.
 
 ## 3. Inspect: status and events
 
@@ -158,7 +166,7 @@ array).
 
 | Code | Action |
 |---|---|
-| `enrollment-expired` | Issue a new enrollment (`fzkml-run enroll --setup setup --index N --out FILE`); the client resubmits. |
+| `enrollment-expired` | Issue a new enrollment (`fzkml-run enroll --setup setup --index N --out FILE`); the client resubmits with `--enrollment FILE`. |
 | `enrollment-out-of-scope` | The enrollment names another run or role; enroll for this run. |
 | `revoked-credential` | None; the credential cannot contribute. |
 | `credential-expired` | The credential's round range excludes this round; the issuer re-issues. |
