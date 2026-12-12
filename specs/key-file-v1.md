@@ -57,8 +57,17 @@ Resolution by `(proof_key, relation_id, key_epoch)`:
 | --- | --- |
 | key ID not in the registry | `unknown-proof-key` |
 | entry marked revoked | `revoked-proof-key` |
-| entry or file header names another relation or epoch than the round's | `key-epoch-mismatch` |
+| entry names another relation or epoch than the round's | `key-epoch-mismatch` |
+| verifying-key file carries another key ID than its entry (stale or swapped file) | `key-file-digest` |
+| verifying-key file header names another relation, epoch or backend than its entry | `key-epoch-mismatch` |
 | prover key differs from `Context.proof_key` (prover side, kept) | `unregistered-proof-key` |
+
+`fzkml-keys show` applies the same entry-to-file checks to every entry, then checks
+`setup_record_sha256` against the setup record (`key-file-digest`; a missing record is
+`key-file-io`, exit 2). `parameters_id`, `setup_record` and `setup_record_sha256` are
+audit fields: resolution does not read them, so a verifier-only copy needs only the
+registry and the verifying keys. Neither command checks `parameters_id`, which needs
+the proving key.
 
 Rotation means a new epoch between runs, never inside a round
 (`deployment-v0.1.md:68`, `protocol-v1.md`). A contribution proved under epoch 3

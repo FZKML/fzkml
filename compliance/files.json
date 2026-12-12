@@ -7550,6 +7550,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/tests/keys_cli.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/tests/verify_cli.rs": {
       "license": "Apache-2.0",
       "origin": "original",

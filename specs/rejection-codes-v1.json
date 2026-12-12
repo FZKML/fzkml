@@ -223,7 +223,7 @@
     {
       "code": "key-file-digest",
       "scope": "keys",
-      "description": "A key file's body does not hash to the key ID in its header (OS-03)."
+      "description": "A key file's body does not hash to the key ID in its header, a registry entry names a verifying-key file with another key ID, or a setup record does not match its entry's digest (OS-03)."
     },
     {
       "code": "key-file-permissions",
