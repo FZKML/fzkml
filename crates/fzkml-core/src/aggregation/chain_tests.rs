@@ -249,6 +249,142 @@ impl Chain {
     }
 }
 
+/// `receipt` with its certificate re-signed by the round's authority after a test changed it:
+/// a faulty authority, not a forgery.
+fn resign(chain: &Chain, receipt: &Receipt) -> Receipt {
+    let mut faulty = receipt.clone();
+    faulty.certificate.signature = vec![];
+    faulty.certificate.signature = roles::sign(&chain.authority, faulty.certificate.id().unwrap());
+    faulty
+}
+
+/// A named edit to an exported receipt and the code the receipt verifier must refuse it with.
+type ReceiptEdit = (&'static str, fn(&mut Receipt), &'static str);
+
+/// #48 at the receipt verifier: the accepted set, its weights, the decryption shares and the
+/// released aggregate are conserved from the certified round. Dropping, duplicating or
+/// reordering an accepted contribution, changing a weight or the context, withholding or
+/// duplicating a share, or changing the released sum or denominator is refused, including
+/// when the round's own authority re-signs the altered sum or denominator. Share order is
+/// not part of the statement (shares are a keyed set), so reordering them is accepted.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn receipt_refuses_unconserved_accepted_set_and_aggregate() {
+    let directory = Directory::new();
+    let mut chain = Chain::new();
+    let mut ledger = chain.ledger(&directory.db()).unwrap();
+    let genesis = chain.genesis.clone();
+    chain.round(&mut ledger, &genesis, 1);
+    let receipt = chain.receipt(&ledger, &genesis);
+    let anchors = chain.anchors();
+    verify_receipt(&receipt, &anchors).unwrap();
+    assert_eq!((receipt.accepted.len(), receipt.shares.len()), (3, 2));
+    let code = |r: &Receipt| verify_receipt(r, &anchors).unwrap_err().0;
+
+    let edits: [ReceiptEdit; 11] = [
+        (
+            "omit last",
+            |r| drop(r.accepted.pop()),
+            "accepted-set-incomplete",
+        ),
+        (
+            "omit first",
+            |r| drop(r.accepted.remove(0)),
+            "accepted-set-incomplete",
+        ),
+        (
+            "duplicate",
+            |r| r.accepted.push(r.accepted[0].clone()),
+            "accepted-set-incomplete",
+        ),
+        (
+            "reorder",
+            |r| r.accepted.swap(0, 1),
+            "accepted-set-order-weight-or-duplicate",
+        ),
+        (
+            "weight",
+            |r| r.accepted[1].weight += 1,
+            "contribution-lineage-weight",
+        ),
+        (
+            "session",
+            |r| r.context.session = [9; 32],
+            "release-certificate-mismatch",
+        ),
+        (
+            "context weights",
+            |r| r.context.weights = [2, 1, 1],
+            "release-certificate-mismatch",
+        ),
+        (
+            "withheld share",
+            |r| r.shares.truncate(1),
+            "threshold-unavailable",
+        ),
+        (
+            "duplicate share",
+            |r| r.shares[1] = r.shares[0].clone(),
+            "duplicate-recipient",
+        ),
+        (
+            "extra share",
+            |r| r.shares.push(r.shares[0].clone()),
+            "duplicate-recipient",
+        ),
+        (
+            "denominator",
+            |r| r.released.denominator += 1,
+            "release-certificate-mismatch",
+        ),
+    ];
+    for (name, edit, expected) in edits {
+        let mut altered = receipt.clone();
+        edit(&mut altered);
+        assert_eq!(code(&altered), expected, "{name}");
+    }
+
+    let resigned: [ReceiptEdit; 3] = [
+        (
+            "denominator",
+            |r| {
+                r.released.denominator += 1;
+                r.certificate.denominator += 1;
+            },
+            "release-decision-substitution",
+        ),
+        (
+            "weighted sum",
+            |r| {
+                r.released.weighted_sum += 1;
+                r.certificate.weighted_sum += 1;
+            },
+            "release-decision-substitution",
+        ),
+        (
+            "omit last",
+            |r| drop(r.accepted.pop()),
+            "accepted-set-incomplete",
+        ),
+    ];
+    for (name, edit, expected) in resigned {
+        let mut altered = receipt.clone();
+        edit(&mut altered);
+        assert_eq!(
+            code(&resign(&chain, &altered)),
+            expected,
+            "re-signed {name}"
+        );
+    }
+
+    let mut reordered = receipt.clone();
+    reordered.shares.swap(0, 1);
+    verify_receipt(&reordered, &anchors).unwrap();
+}
+
 /// A receipt whose certificate claims `rotations` and is re-signed by `key` (a forgery by
 /// that key's holder), with its authority chain cut to `chain` records.
 fn forge(receipt: &Receipt, rotations: Vec<Id>, chain: usize, key: &SigningKey) -> Receipt {
