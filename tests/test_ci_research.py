@@ -669,6 +669,7 @@ class BenchmarkTests(unittest.TestCase):
             },
         }
         row["benchmark"]["phases"]["total"] = "measured"
+        row["provenance"]["hardware"].update(cpu="unit-fixture-cpu", memory_bytes=1, os="unit")
         row["repetitions"] *= 2
         row["repetitions"] = [copy.deepcopy(r) for r in row["repetitions"]]
         for i, rep in enumerate(row["repetitions"]):
@@ -697,6 +698,31 @@ class BenchmarkTests(unittest.TestCase):
             mutation(bad)
             with self.assertRaises(Invalid):
                 compare(row, bad)
+
+    def test_censored_or_unrecorded_pairs_are_refused_on_both_sides(self) -> None:
+        cases: list[tuple[str, Callable[[dict[str, Any]], None]]] = [
+            (
+                "benchmark-censored-repetitions",
+                lambda r: r["repetitions"][-1].update(status="failed", timeout=True),
+            ),
+            (
+                "benchmark-censored-repetitions",
+                lambda r: r["repetitions"][-1].update(status="failed"),
+            ),
+            (
+                "unmatched-hardware-unrecorded",
+                lambda r: r["provenance"]["hardware"].update(cpu="not-run"),
+            ),
+            (
+                "unmatched-hardware-unrecorded",
+                lambda r: r["provenance"]["hardware"].update(memory_bytes=0),
+            ),
+        ]
+        for code, mutation in cases:
+            bad = self.fixture()
+            mutation(bad)
+            with self.subTest(code), self.assertRaisesRegex(Invalid, code):
+                compare(bad, copy.deepcopy(bad))
 
 
 class PolicyTests(unittest.TestCase):

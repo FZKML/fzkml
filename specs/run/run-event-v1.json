@@ -33,6 +33,7 @@
         "round-released",
         "release-published",
         "round-aborted",
+        "round-skipped",
         "authority-rotated"
       ]
     },
@@ -42,7 +43,7 @@
     },
     "subject": {
       "$ref": "run-api-v1.json#/$defs/id",
-      "description": "run-started: run_id; round-opened: session; submission-*: credential serial; round-frozen: accepted root; disclosure-reserved, clean-sum-observed, round-released, release-published: release_id; round-aborted: attempt id; credential-revoked: serial; authority-rotated: rotation record id."
+      "description": "run-started: run_id; round-opened: session; submission-*: credential serial; round-frozen: accepted root; disclosure-reserved, clean-sum-observed, round-released, release-published: release_id; round-aborted: attempt id; round-skipped: skipped release_id; credential-revoked: serial; authority-rotated: rotation record id."
     },
     "previous": {
       "$ref": "run-api-v1.json#/$defs/id",

@@ -1570,7 +1570,7 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
     let manifest = c.setup.manifest().unwrap();
     let round = manifest.context.id().unwrap();
     let ledger = LedgerView::open(&c.ledger).unwrap();
-    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v3");
+    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v4");
     let original = ledger.observations(round).unwrap();
     let release = ledger.release_for(round).unwrap().unwrap();
     assert_eq!(original.len(), 14);
@@ -2085,4 +2085,270 @@ fn canary_input_flags_refused_without_fault_injection_build() {
         assert_eq!(code, Some(2), "{args:?}: {out}");
     }
     assert!(!root.0.exists());
+}
+
+/// The `code` strings of specs/rejection-codes-v1.json (OS-03 (#243)).
+fn registry_codes() -> std::collections::BTreeSet<String> {
+    let registry: serde_json::Value =
+        serde_json::from_str(include_str!("../../../specs/rejection-codes-v1.json")).unwrap();
+    registry["codes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["code"].as_str().unwrap().to_string())
+        .collect()
+}
+
+/// Observed codes that are `unknown-code` or absent from `registry`.
+fn unregistered<'a>(
+    registry: &std::collections::BTreeSet<String>,
+    observed: &'a std::collections::BTreeSet<String>,
+) -> Vec<&'a str> {
+    observed
+        .iter()
+        .filter(|code| *code == "unknown-code" || !registry.contains(*code))
+        .map(String::as_str)
+        .collect()
+}
+
+/// Every `code` field of every role log in this cluster.
+fn logged_codes(cluster: &Cluster) -> Vec<String> {
+    let mut codes = Vec::new();
+    for entry in std::fs::read_dir(cluster.sockets.join("logs")).unwrap() {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap_or_default();
+        let lines = text
+            .lines()
+            .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok());
+        for line in lines {
+            if let Some(code) = line["code"].as_str() {
+                codes.push(code.to_string());
+            }
+        }
+    }
+    codes
+}
+
+#[test]
+fn registry_membership_flags_unregistered_and_unknown_codes() {
+    let registry = registry_codes();
+    assert!(registry.len() > 100, "{}", registry.len());
+    let observed = ["revoked-credential", "oversized-frame"]
+        .map(String::from)
+        .into();
+    assert!(unregistered(&registry, &observed).is_empty());
+    // Negative control: a fake code and `unknown-code` (which the registry lists, as the
+    // receive-side fallback) are both reported.
+    let observed = [
+        "revoked-credential",
+        "not-a-registered-code",
+        "unknown-code",
+    ]
+    .map(String::from)
+    .into();
+    assert_eq!(
+        unregistered(&registry, &observed),
+        ["not-a-registered-code", "unknown-code"]
+    );
+}
+
+/// Refusals from real role processes (exit-3 JSON, wire rejections, log `code` fields and
+/// operator status) only carry codes listed in the rejection registry.
+#[test]
+fn refusal_codes_emitted_by_role_processes_are_registered() {
+    let (_root, mut c) = cluster("codes");
+    let mut observed = std::collections::BTreeSet::new();
+    let manifest = c.setup.manifest().unwrap();
+    // Before start: revoke client 1's credential and re-issue client 2's for later rounds.
+    let mut ledger = Ledger::open_writer(
+        &c.ledger,
+        c.setup.key("authority").unwrap(),
+        manifest.context.issuer,
+        &c.setup.genesis().unwrap(),
+    )
+    .unwrap();
+    ledger
+        .revoke(c.setup.credential(1).unwrap().serial)
+        .unwrap();
+    drop(ledger);
+    let old = c.setup.credential(2).unwrap();
+    let round = manifest.context.round;
+    let later = Credential::issue(
+        &c.setup.key("issuer").unwrap(),
+        old.serial,
+        old.entity,
+        old.public_key,
+        round + 1,
+        round + 2,
+    )
+    .unwrap();
+    std::fs::write(
+        c.setup.0.join("credentials/client-2.json"),
+        serde_json::to_vec(&later).unwrap(),
+    )
+    .unwrap();
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+
+    // Wire refusals to an in-process peer (client 3, whose credential is untouched).
+    let mut wire = |code: &str| observed.insert(code.to_string());
+    let stranger = SigningKey::generate(&mut rand::rngs::OsRng);
+    let wrong = Hello::new(&manifest, "coordinator", "hello", &stranger).unwrap();
+    wire(
+        Connection::open(&c.sockets, "authority", &wrong, None)
+            .err()
+            .unwrap()
+            .0,
+    );
+    let mut stream = UnixStream::connect(socket_path(&c.sockets, "authority")).unwrap();
+    fzkml_run::transport::write_frame(&mut stream, &Message::Freeze).unwrap();
+    let Some(Message::Rejected { code }) = read_frame(&mut stream).unwrap() else {
+        panic!("expected rejection");
+    };
+    wire(&code);
+    let mut stream = UnixStream::connect(socket_path(&c.sockets, "recipient-1")).unwrap();
+    let length = u32::try_from(MAX_FRAME + 1).unwrap();
+    stream.write_all(&length.to_be_bytes()).unwrap();
+    let Some(Message::Rejected { code }) = read_frame(&mut stream).unwrap() else {
+        panic!("expected rejection");
+    };
+    wire(&code);
+    let mut peer = Peer::new(&c, 3);
+    let mut to_coordinator = peer.open(&c, "coordinator").unwrap();
+    wire(to_coordinator.call(&peer.packet(0)).unwrap_err().0);
+    let mut to_two = peer.open(&c, "recipient-2").unwrap();
+    wire(to_two.call(&peer.packet(0)).unwrap_err().0);
+    let misaddressed = Message::Packet {
+        contribution: peer.contribution.clone(),
+        frame: hex(peer.misaddressed.as_bytes()),
+    };
+    let mut to_one = peer.open(&c, "recipient-1").unwrap();
+    wire(to_one.call(&misaddressed).unwrap_err().0);
+    let credential = c.setup.credential(3).unwrap();
+    let issuer = c.setup.key("issuer").unwrap();
+    let issue = |role: &str, run: [u8; 32], from: u64, seconds: u64| {
+        Enrollment::issue(&issuer, role, credential.public_key, run, from, seconds).unwrap()
+    };
+    for enrollment in [
+        issue("client", manifest.session, now() - 7200, 60),
+        issue("client", [9; 32], now() - 60, 3600),
+        issue("recipient", manifest.session, now() - 60, 3600),
+    ] {
+        peer.enrollment = enrollment;
+        wire(peer.open(&c, "coordinator").err().unwrap().0);
+    }
+
+    // Exit-3 refusals of client processes.
+    for (name, index) in [("client-1", 1), ("client-2", 2)] {
+        c.client(name, index, &[]).unwrap();
+        let (code, out) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(code, Some(3), "{name}: {out}");
+        observed.insert(client_code(&out).unwrap_or_else(|| panic!("{name}: {out}")));
+    }
+    let status = c.operator("status").unwrap();
+    for submission in status["submissions"].as_array().unwrap() {
+        if let Some(code) = submission["code"].as_str() {
+            observed.insert(code.to_string());
+        }
+    }
+
+    // Exit-3 refusals of recipient processes started with keys the context does not bind.
+    let replace = |path: PathBuf, save: &dyn Fn(&Path)| {
+        std::fs::remove_file(&path).unwrap();
+        save(&path);
+    };
+    replace(c.setup.0.join("keys/recipient-1.key"), &|path| {
+        let (_, file) = fzkml_run::keys::generate("recipient-1", None, 1).unwrap();
+        file.save(path).unwrap();
+    });
+    replace(c.setup.0.join("keys/recipient-2-encryption.key"), &|path| {
+        let (_, file) = fzkml_run::keys::generate_encryption("recipient-2", None, 1).unwrap();
+        file.save(path).unwrap();
+    });
+    for (role, index) in [("recipient-1", "1"), ("recipient-2", "2")] {
+        c.kill(role);
+        let _ = std::fs::remove_file(socket_path(&c.sockets, role));
+        let name = format!("{role}#rekeyed");
+        c.spawn(&name, &["--index", index], &[]).unwrap();
+        let (code, out) = c.wait(&name, LIMIT).unwrap();
+        assert_eq!(code, Some(3), "{name}: {out}");
+        observed.insert(client_code(&out).unwrap_or_else(|| panic!("{name}: {out}")));
+    }
+    observed.extend(logged_codes(&c));
+
+    let registry = registry_codes();
+    assert_eq!(
+        unregistered(&registry, &observed),
+        Vec::<&str>::new(),
+        "{observed:?}"
+    );
+    for expected in [
+        "unknown-role-key",
+        "hello-required",
+        "oversized-frame",
+        "packet-frame-at-coordinator",
+        "private-payload-routing",
+        "sealed-packet-authentication",
+        "enrollment-expired",
+        "enrollment-out-of-scope",
+        "revoked-credential",
+        "credential-expired",
+        "recipient-encryption-key",
+    ] {
+        assert!(observed.contains(expected), "{expected}: {observed:?}");
+    }
+}
+
+/// `transport::intern` keeps registered codes as static text. These checks live here, not
+/// in transport.rs: `intern` searches the quoted strings of transport.rs itself, so a probe
+/// written there would turn into an accepted code.
+#[test]
+fn intern_maps_registered_codes_to_a_static_copy_of_themselves() {
+    let registry = registry_codes();
+    for code in [
+        "revoked-credential",
+        "oversized-frame",
+        "hello-required",
+        "enrollment-expired",
+    ] {
+        assert!(registry.contains(code), "{code} not in the registry");
+        // A heap copy, so a returned pointer equal to the input's would be a borrow, not
+        // the static text.
+        let received = String::from(code);
+        let interned = fzkml_run::transport::intern(&received);
+        assert_eq!(interned, code);
+        assert_ne!(interned.as_ptr(), received.as_ptr(), "{code}");
+        assert_eq!(
+            interned.as_ptr(),
+            fzkml_run::transport::intern(&String::from(code)).as_ptr(),
+            "{code}: not the same static on a second call"
+        );
+    }
+}
+
+#[test]
+fn intern_maps_unregistered_text_to_unknown_code() {
+    let code = "revoked-credential";
+    let probes = [
+        "not-a-registered-code".to_string(),
+        String::new(),
+        "a".repeat(64),
+        format!("{code}-{}", "x".repeat(100)),
+        code.to_uppercase(),
+        ["R", &code[1..]].concat(),
+        // A strict prefix and a strict extension of a registered code.
+        code[..code.len() - 4].to_string(),
+        format!("{code}-x"),
+        // Quotes, whitespace and JSON syntax around a registered code.
+        format!("{code}\""),
+        format!("\"{code}\""),
+        format!(" {code}"),
+        format!("{code}\n"),
+        format!("code\": \"{code}"),
+    ];
+    for probe in &probes {
+        assert_eq!(
+            fzkml_run::transport::intern(probe),
+            "unknown-code",
+            "{probe:?}"
+        );
+    }
 }

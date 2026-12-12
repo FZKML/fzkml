@@ -79,6 +79,43 @@
       }
     },
     {
+      "id": "numeric-v1-edges",
+      "kind": "synthetic-fixture",
+      "source": "https://github.com/FZKML/fzkml/blob/main/scripts/generate_numeric_edge_vectors.py",
+      "version": "numeric-v1-edges; exact-byte sha256 plus embedded contract_sha256",
+      "path": "assets/public/numeric-v1-edges.json",
+      "sha256": "8965afc7987c6d0775b25f4eb75ea449c4b77f801d739a8c0edaa4b3489d937a",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original FZKML contribution; no external dataset/model or private manuscript inputs.",
+      "intended_use": "Public exact arithmetic/interface conformance only; supplements numeric-v1 with count, roster and header edges; not a learning benchmark.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "scripts/generate_numeric_edge_vectors.py using the independent standard-library Fraction oracle in reference/numeric.py",
+        "configuration": {
+          "seed": "not applicable; literal batches, no randomness",
+          "valid_cases": 7,
+          "invalid_cases": 20,
+          "source_inputs": "none"
+        }
+      },
+      "source_inputs": "none; literal synthetic integer domain only",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Code Session 01 (automated original-output provenance inspection, terms and integrity only; submitted for maintainer review)",
+        "date": "2026-12-10",
+        "decision": "Original-output Apache-2.0 terms and integrity metadata only: literal synthetic integer batches with expected results from reference/numeric.py. Not a scientific, numeric-correctness or security review."
+      }
+    },
+    {
       "id": "synthetic-cross-silo-v1",
       "kind": "synthetic-fixture",
       "source": "https://github.com/FZKML/fzkml/blob/codex/m0-scientific-specifications/scripts/research_fixtures.py",
@@ -669,6 +706,49 @@
         "reviewer": "original synthetic contribution submitted for maintainer PR review",
         "date": "2026-12-07",
         "decision": "Original synthetic fixture only; no independent privacy or security approval asserted."
+      }
+    },
+    {
+      "id": "s02-multivariate-refinement-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic least-squares refinement fixture (python/fzkml_math/multivariate_refinement.py)",
+      "version": "s02-multivariate-refinement-1.0.0",
+      "path": "tests/vectors/synthetic/multivariate-refinement-v1.json",
+      "sha256": "c1461fce196c8abc51fb8bde627ce24b562bb91cdeda05cda4274e2f51fccbf7",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original literal synthetic inputs (3x2 design, rational targets) and exact final states computed by the repository's own refinement code; no manuscript values or private data.",
+      "intended_use": "Exact numerical conformance fixture for the six-precision quadratic refinement reference; not a benchmark, proof or privacy guarantee.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "expected_final from python/fzkml_math/multivariate_refinement.py experiment(); checked by scripts/run_s02_refinement.py and tests/test_s02_multivariate.py",
+        "configuration": {
+          "seed": "none; fixed literal inputs",
+          "steps": 24,
+          "scales": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ]
+        }
+      },
+      "source_inputs": "none; literal synthetic rational inputs in the fixture itself",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Code Session 03 (automated original-output provenance inspection; submitted for maintainer review)",
+        "date": "2026-12-07",
+        "decision": "Original-output Apache-2.0 terms and integrity metadata only: the fixture's inputs are literal synthetic values and its expected outputs are computed by repository code. Not a scientific, mathematical or security review."
       }
     }
   ]
