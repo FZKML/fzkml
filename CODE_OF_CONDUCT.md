@@ -4,7 +4,7 @@ Be respectful and constructive. Critique evidence and ideas, avoid harassment,
 discrimination, threats, sexualized attention, doxxing, and retaliation. These
 expectations apply in project issues, reviews, discussions, and project events.
 
-Report concerns privately to **Guillaume Lauzier at guillaumelauzier@gmail.com**,
+Report concerns privately to **Guillaume Lauzier ([@guillaumelauzier](https://github.com/guillaumelauzier), 55703540+guillaumelauzier@users.noreply.github.com)**,
 the monitored enforcement route supplied by the founding maintainer. Include only
 information needed for handling the concern. Do not publish private reports in
 issues. For a conflict involving this maintainer, use

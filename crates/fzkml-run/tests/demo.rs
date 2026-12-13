@@ -151,6 +151,27 @@ fn verifier_rejects_foreign_permit() {
     rejects("foreign_permit", "authentication-failed");
 }
 
+/// A receipt whose second aggregate share is a verbatim copy of the first: every share
+/// still carries a valid recipient signature, so only the verifier's distinct-recipient
+/// check stands between it and a reconstruction from one recipient (#50). Built here, not
+/// in `mutations/`, so the demo's five-mutation set stays as specified.
+#[test]
+fn verifier_rejects_duplicate_share() {
+    let d = demo();
+    let mut receipt: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(d.receipt()).unwrap()).unwrap();
+    let shares = receipt["shares"].as_array_mut().unwrap();
+    assert!(shares.len() >= 2, "{shares:?}");
+    // The released receipt names distinct recipients; only the copy makes a duplicate.
+    assert_ne!(shares[0]["recipient"], shares[1]["recipient"]);
+    shares[1] = shares[0].clone();
+    let path = d.dir.join("duplicate_share.json");
+    std::fs::write(&path, serde_json::to_vec(&receipt).unwrap()).unwrap();
+    let (exit, value) = verify(&path, &d.dir.join("anchors.json"));
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "duplicate-recipient", "{value}");
+}
+
 #[test]
 fn verifier_rejects_untrusted_anchors() {
     let d = demo();
