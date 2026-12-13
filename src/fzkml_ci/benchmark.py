@@ -8,6 +8,8 @@ from typing import Any
 from .validate import require, validate_result
 
 PHASES = {"setup", "witness", "prove", "aggregate", "verify", "transfer", "total"}
+# Placeholder hardware values. Two rows that both say "not-run" are not a matched pair.
+UNRECORDED = {"", "not-run", "unknown", "any", "*"}
 
 
 def compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
@@ -15,6 +17,19 @@ def compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
         validate_result(row)
         require("benchmark" in row, "benchmark-declarations-required")
         require(row["outcome"]["status"] == "successful", "benchmark-outcome")
+        # A failed or timed-out repetition censors the distribution: timing only the
+        # survivors would bias it, so the comparison is refused rather than summarized.
+        require(
+            all(r["status"] == "successful" and not r["timeout"] for r in row["repetitions"]),
+            "benchmark-censored-repetitions",
+        )
+        hardware = row["provenance"]["hardware"]
+        require(
+            str(hardware.get("cpu", "")).strip().lower() not in UNRECORDED
+            and str(hardware.get("os", "")).strip().lower() not in UNRECORDED
+            and hardware.get("memory_bytes", 0) > 0,
+            "unmatched-hardware-unrecorded",
+        )
         plan = row["benchmark"]
         require(set(plan["phases"]) == PHASES, "benchmark-phase-coverage")
         require(
