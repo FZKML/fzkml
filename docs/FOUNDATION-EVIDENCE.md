@@ -27,9 +27,11 @@ The authenticated GitHub CLI independently verified `guillaumelauzier` has the
 repository `admin` role on 2026-11-24, satisfying CODEOWNERS write eligibility.
 GitHub private reporting was initially disabled, was enabled through the API, and
 was read back as `enabled: true`. The maintainer consented to the documented roles
-and software credit and supplied guillaumelauzier@gmail.com as the monitored private
-route. A benign private-report delivery/access test has not been performed. No
-vulnerability or conduct report was sent.
+and software credit. On 2026-12-10 the maintainer replaced the personal address in
+the contact files with the GitHub account address
+55703540+guillaumelauzier@users.noreply.github.com; private vulnerability reports
+go through the GitHub private report form. A benign private-report delivery/access
+test has not been performed. No vulnerability or conduct report was sent.
 
 The GitHub connector rejected mutations with HTTP 403. After the maintainer
 authenticated the CLI, all eight issues were assigned to `guillaumelauzier` and

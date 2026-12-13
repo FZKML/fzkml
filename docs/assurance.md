@@ -42,3 +42,11 @@ by `GOVERNANCE.md`; no merge or audit approval follows from this statement.
 The [capability and release readiness inventory](ASSURANCE-READINESS.md)
 records scoped implementation, main inclusion, CI execution and review
 status separately.
+
+The current-main status is pinned there separately from historical receipts.
+At `69378c0797e6f249aaacdeede034381c8b14fa37`, the observer-table integration
+provides scoped synthetic evidence for declared views. The protocol v2
+composition and its reviewer dispositions remain outside that main snapshot.
+The independent review packet on main covers only its own pinned candidate.
+[Observer integration](https://github.com/FZKML/fzkml/pull/249),
+[Historical review packet](https://github.com/FZKML/fzkml/pull/163).

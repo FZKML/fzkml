@@ -189,4 +189,45 @@ mod tests {
         );
         assert!(round_even(1, 0).is_err());
     }
+    /// S01-033: the implementation guard of `round_even` is |n| <= 2^20 and 1 <= d <= 16,
+    /// a superset of the range ledger (|n| <= 3072, d <= 16).
+    #[test]
+    fn round_even_domain_boundaries() {
+        let limit = 1_i128 << 20;
+        assert_eq!(round_even(limit, 1), Ok(limit));
+        assert_eq!(round_even(-limit, 1), Ok(-limit));
+        assert_eq!(round_even(limit, 16), Ok(limit / 16));
+        assert_eq!(round_even(-3072, 16), Ok(-192));
+        for (n, d) in [
+            (limit + 1, 1),
+            (-limit - 1, 1),
+            (i128::MAX, 1),
+            (i128::MIN, 1),
+            (5, 17),
+            (5, 0),
+            (5, -4),
+        ] {
+            assert_eq!(
+                round_even(n, d),
+                Err(ContractError("division-range")),
+                "{n}/{d}"
+            );
+        }
+    }
+    /// S01-048: a negative-update tie case whose per-client updates separate RNE from
+    /// truncation, half-up, half-away and floor (values from reference/numeric.py).
+    #[test]
+    fn negative_update_ties_to_even() {
+        let result = evaluate(&Batch {
+            w: -8,
+            x: [-32; 3],
+            y: [13, 11, 17],
+            counts: [1; 3],
+        })
+        .expect("valid batch");
+        assert_eq!(result.predictions, [16, 16, 16]);
+        assert_eq!(result.gradients, [-6, -10, 2]);
+        assert_eq!(result.updates, [-6, -6, -8]);
+        assert_eq!(result.output, -7);
+    }
 }
