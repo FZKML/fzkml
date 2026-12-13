@@ -124,37 +124,68 @@ fn operator_start(setup: &Path, ledger: &Path) -> (Option<i32>, serde_json::Valu
     (output.status.code(), value)
 }
 
-/// Python exact oracle: the sgd-rne-v1 local update of `reference/numeric.py` with
-/// `fractions.Fraction` (Python's `round` is round-half-to-even), weights 1, 2, 1 and
-/// the fixture inputs, for two rounds from parent 8. Lines: parent, sum, denominator, model.
-fn python_oracle() -> Vec<(i64, i64, u32, i64)> {
+/// One round's (parent model, weighted sum, denominator, released model).
+type RoundValues = (i64, i64, u32, i64);
+
+/// Python exact oracle: `evaluate` of the repository's `reference/numeric.py` (the
+/// sgd-rne-v1 local update and weighted round-half-to-even average, in
+/// `fractions.Fraction`) on the fixture inputs and weights 1, 2, 1, for two rounds from
+/// parent 8. The snippet only encodes each round's input with `numeric.encode`, calls
+/// `numeric.evaluate`, and feeds its `output` to the next round as the parent; it does
+/// no arithmetic of its own. Python runs isolated (`-I`) with the reference directory,
+/// taken from `CARGO_MANIFEST_DIR`, put on `sys.path` explicitly; the first line it
+/// prints is the imported module's path, checked here so no other `numeric` is used.
+/// Other lines: parent, sum, denominator, model.
+fn python_oracle() -> Vec<RoundValues> {
     const ORACLE: &str = "
-from fractions import Fraction
-inputs, weights, w = [(16, 16), (-8, -16), (24, 8)], [1, 2, 1], 8
+import sys
+sys.path.insert(0, sys.argv[1])
+import numeric
+x, y, counts, w = [16, -8, 24], [16, -16, 8], [1, 2, 1], 8
+print(numeric.__file__)
 for _ in range(2):
-    local = []
-    for x, y in inputs:
-        p = round(Fraction(w * x, 16))
-        g = round(Fraction((p - y) * x, 16))
-        local.append(w - round(Fraction(g, 4)))
-    total = sum(c * v for c, v in zip(weights, local))
-    model = round(Fraction(total, sum(weights)))
-    print(w, total, sum(weights), model)
-    w = model
+    r = numeric.evaluate(numeric.encode(w, x, y, counts))
+    print(w, r['numerator'], r['denominator'], r['output'])
+    w = r['output']
 ";
+    let reference = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reference");
+    let reference = reference
+        .canonicalize()
+        .expect("reference directory exists");
     let output = Command::new("python3")
         .args(["-I", "-c", ORACLE])
+        .arg(&reference)
         .output()
         .expect("python3 runs the exact oracle");
-    assert!(output.status.success());
-    String::from_utf8(output.stdout)
-        .unwrap()
-        .lines()
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let mut lines = stdout.lines();
+    let module = Path::new(lines.next().unwrap()).canonicalize().unwrap();
+    assert_eq!(module, reference.join("numeric.py"));
+    lines
         .map(|line| {
             let v: Vec<i64> = line.split(' ').map(|n| n.parse().unwrap()).collect();
             (v[0], v[1], v[2] as u32, v[3])
         })
         .collect()
+}
+
+/// The demo's per-round values in oracle order.
+fn observed(report: &DemoReport) -> Vec<RoundValues> {
+    report
+        .rounds
+        .iter()
+        .map(|r| (r.parent_model, r.weighted_sum, r.denominator, r.model))
+        .collect()
+}
+
+/// Whether the demo's rounds are exactly the oracle's, round for round.
+fn matches_oracle(oracle: &[RoundValues], rounds: &[RoundValues]) -> bool {
+    oracle == rounds
 }
 
 fn authority_pids(round: &fzkml_run::demo::RoundReport) -> Vec<u64> {
@@ -174,16 +205,9 @@ fn two_round_chain_multiprocess_releases_twice() {
     assert_eq!(r.rounds.len(), 2);
     let oracle = python_oracle();
     assert_eq!(oracle, vec![(8, 36, 4, 9), (9, 40, 4, 10)]);
-    for (round, expected) in r.rounds.iter().zip(&oracle) {
-        assert_eq!(
-            (
-                round.parent_model,
-                round.weighted_sum,
-                round.denominator,
-                round.model
-            ),
-            *expected
-        );
+    let rounds = observed(r);
+    assert!(matches_oracle(&oracle, &rounds), "{rounds:?} != {oracle:?}");
+    for round in &r.rounds {
         assert!(round.oracle_match);
         assert!(round.wall_seconds > 0.0 && round.socket_bytes > 0);
         assert!(round.per_process.iter().all(|p| {
@@ -218,6 +242,29 @@ fn two_round_chain_multiprocess_releases_twice() {
         let (exit, value) = verify(&[&d.path(round)], &d.anchors());
         assert_eq!(exit, Some(0), "{value}");
     }
+}
+
+/// Negative control for the oracle comparison: the demo's rounds match, and a
+/// one-unit change to either round's model, a wrong round's model, swapped rounds or a
+/// missing round do not.
+#[test]
+fn oracle_comparison_rejects_perturbed_models() {
+    let oracle = python_oracle();
+    let rounds = observed(&demo().report);
+    assert!(matches_oracle(&oracle, &rounds), "{rounds:?} != {oracle:?}");
+    for i in 0..rounds.len() {
+        for delta in [-1, 1] {
+            let mut perturbed = rounds.clone();
+            perturbed[i].3 += delta;
+            assert!(!matches_oracle(&oracle, &perturbed), "round {i} {delta:+}");
+        }
+    }
+    let mut wrong_round = rounds.clone();
+    wrong_round[1].3 = rounds[0].3;
+    assert!(!matches_oracle(&oracle, &wrong_round));
+    let swapped: Vec<RoundValues> = rounds.iter().rev().copied().collect();
+    assert!(!matches_oracle(&oracle, &swapped));
+    assert!(!matches_oracle(&oracle, &rounds[..1]));
 }
 
 #[test]
