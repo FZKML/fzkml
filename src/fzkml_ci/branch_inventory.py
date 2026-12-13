@@ -131,6 +131,9 @@ def validate_inventory(document: Any) -> None:
             ),
             "recommendation",
         )
+        # A stale snapshot must not keep asking for review of a PR that already closed.
+        if recommendation is not None and recommendation["value"] == "review-open-pr":
+            require(any(pr["state"] == "open" for pr in prs), "review-open-pr-needs-open-pr")
         require(row["decision"] in DECISIONS, "decision-not-allowed")
         if row["decision"] == "land":
             require(_text(row["lands_by"]), "land-decision-needs-lands-by")

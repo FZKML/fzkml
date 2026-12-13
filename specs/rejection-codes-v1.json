@@ -223,7 +223,7 @@
     {
       "code": "key-file-digest",
       "scope": "keys",
-      "description": "A key file's body does not hash to the key ID in its header (OS-03)."
+      "description": "A key file's body does not hash to the key ID in its header, a registry entry names a verifying-key file with another key ID, or a setup record does not match its entry's digest (OS-03)."
     },
     {
       "code": "key-file-permissions",
@@ -278,12 +278,12 @@
     {
       "code": "parent-release-mismatch",
       "scope": "ledger",
-      "description": "The context's parent_release is absent for a non-genesis parent, present for genesis, or not the release that produced the parent on this ledger (OS-27)."
+      "description": "The context's parent_release is absent for a non-genesis parent, present for genesis, or not the release or no-release successor (skip, OS-07 rule D) that produced the parent on this ledger (OS-27)."
     },
     {
       "code": "supersedes-unknown-release",
       "scope": "ledger",
-      "description": "The context's supersedes names no aborted disclosure reservation of this ledger (OS-27)."
+      "description": "The context's supersedes names no aborted or skipped disclosure reservation of this ledger (OS-27, OS-07)."
     },
     {
       "code": "round-expired",
@@ -508,7 +508,7 @@
     {
       "code": "parent-already-authorized-other-disclosure",
       "scope": "ledger",
-      "description": "Another round already reserved disclosure for this parent."
+      "description": "Another round already reserved disclosure for this parent; refused when a new context begins on that parent and again at reservation."
     },
     {
       "code": "unreserved-or-aborted-observation",
@@ -528,7 +528,7 @@
     {
       "code": "immutable-abort-decision",
       "scope": "ledger",
-      "description": "A release was attempted after the round was aborted."
+      "description": "A release was attempted after the round was aborted, or an abort was attempted after the round was skipped (OS-07 rule D)."
     },
     {
       "code": "immutable-release-decision",
@@ -653,7 +653,7 @@
     {
       "code": "no-release-successor-state",
       "scope": "release-identity",
-      "description": "A no-release successor was requested for a round that is not aborted after reservation, or is already final (OS-07)."
+      "description": "A no-release successor (Ledger::skip) was requested for a round that is not aborted after reservation, or is already final: released or already skipped (OS-07 rule D)."
     },
     {
       "code": "unclassified-observation",
@@ -763,7 +763,7 @@
     {
       "code": "unknown-ledger-schema",
       "scope": "ledger",
-      "description": "The ledger schema is neither fzkml-ledger-v1 nor fzkml-ledger-v3 and is not a superseded schema; the ledger is not opened (OS-12)."
+      "description": "The ledger schema is not fzkml-ledger-v1, fzkml-ledger-v3 or fzkml-ledger-v4 and is not a superseded schema; the ledger is not opened (OS-12). A binary that only knows v3 refuses a v4 ledger with this code (#296)."
     },
     {
       "code": "superseded-ledger-schema",
@@ -1239,6 +1239,21 @@
       "code": "setup-write",
       "scope": "run-storage",
       "description": "A setup or demo directory or control file could not be created with the required mode (OS-11, OS-13)."
+    },
+    {
+      "code": "supersedes-lineage-mismatch",
+      "scope": "ledger",
+      "description": "The context's supersedes is set although its parent is not a skip successor, is null although it is, or differs from parent_release (OS-07 rule D: supersedes is set exactly for the round after a skip and then names the skipped release)."
+    },
+    {
+      "code": "skip-certificate-scope",
+      "scope": "release",
+      "description": "A skip certificate has the wrong version, observation or authority, a release ID that is not the one-release ID of its context and root, a child equal to its parent, or does not describe the skipped context and its successor (OS-07 rule D)."
+    },
+    {
+      "code": "skip-certificate-encoding",
+      "scope": "release",
+      "description": "The skip certificate file does not decode (fzkml-verify receipt --chain --skip, OS-07 rule D)."
     }
   ]
 }

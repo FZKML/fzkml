@@ -318,6 +318,27 @@ pub struct KeyRecord {
     pub setup_record_sha256: String,
 }
 
+impl KeyRecord {
+    /// Ties a registry row to the verifying-key file it names. Resolution and
+    /// `fzkml-keys show` both apply it, so a stale row gets one code whichever command
+    /// reads it (#192): a file whose key ID is not the row's is `key-file-digest`; a file
+    /// header naming another relation, epoch or backend than the row is
+    /// `key-epoch-mismatch`. `parameters_id`, `setup_record` and `setup_record_sha256` are
+    /// audit fields that resolution does not read (`specs/key-file-v1.md`).
+    pub fn check_file(&self, verifier: &Verifier) -> Result<()> {
+        ensure(
+            hex(&verifier.header.key_id) == self.key_id,
+            "key-file-digest",
+        )?;
+        ensure(
+            hex(&verifier.header.relation_id) == self.relation_id
+                && verifier.header.key_epoch == self.key_epoch
+                && verifier.header.backend == self.backend,
+            "key-epoch-mismatch",
+        )
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct KeyRegistry {
@@ -416,13 +437,7 @@ impl KeyRegistry {
             "key-epoch-mismatch",
         )?;
         let verifier = Verifier::load(&dir.join(local_name(&record.verifying_key)?))?;
-        ensure(
-            verifier.header.key_id == key_id
-                && verifier.header.relation_id == relation_id
-                && verifier.header.key_epoch == key_epoch
-                && record.backend == verifier.header.backend,
-            "key-epoch-mismatch",
-        )?;
+        record.check_file(&verifier)?;
         Ok(verifier)
     }
     pub fn revoke(&mut self, key_id: Id) -> Result<()> {

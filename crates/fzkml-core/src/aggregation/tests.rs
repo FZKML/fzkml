@@ -312,6 +312,214 @@ fn actual_proof_bound_three_client_aggregate_and_adversaries() {
     );
 }
 
+/// #44 (FZK-R016), D.2 and the binding relation, pinned code by code. A recipient acks a
+/// delivered packet only if its share and blind open the proved output commitment at the
+/// recipient's evaluation point, and only if the packet is routed to this context,
+/// contribution and recipient. A malicious client that re-signs an edited contribution
+/// cannot move its proof to another value, context, session, weight or roster: the
+/// verifier-only key and the recipient refuse it with the same code. The VSS coefficient is
+/// the client's own randomness and is not a proof input; the recipient's share check is
+/// what binds the shares to it.
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "Groth16 proofs; runs in release (scripts/validate-aggregation)"
+)]
+fn proved_contribution_is_bound_to_the_delivered_payload() {
+    let mut f = Fixture::new();
+    // Client 0 keeps its signing key so the test can act as that client re-signing edits.
+    let key = SigningKey::generate(&mut OsRng);
+    let credential = Credential::issue(
+        &f.issuer,
+        [1; 32],
+        [11; 32],
+        key.verifying_key().to_bytes(),
+        0,
+        1000,
+    )
+    .unwrap();
+    f.clients[0] = Client::new(key.clone(), credential).unwrap();
+    let (c0, p0) = f.contribution(0);
+    let (c1, p1) = f.contribution(1);
+    let verifier = keys::Verifier::from_bytes(
+        &f.parameters
+            .verifying_key_file(f.context.relation_id, f.context.key_epoch)
+            .unwrap(),
+    )
+    .unwrap();
+
+    // The proved contribution is unchanged; only the delivered packet differs.
+    let packet = |edit: fn(&mut Packet, &Packet, &Contribution)| {
+        let mut p = p0[0].clone();
+        edit(&mut p, &p1[0], &c1);
+        p
+    };
+    let packets = [
+        (
+            "share",
+            packet(|p, _, _| p.share += Scalar::ONE),
+            "proved-payload-substitution",
+        ),
+        (
+            "blind",
+            packet(|p, _, _| p.blind += Scalar::ONE),
+            "proved-payload-substitution",
+        ),
+        (
+            "recipient 2's packet relabelled for recipient 1",
+            {
+                let mut p = p0[1].clone();
+                p.recipient = 1;
+                p
+            },
+            "proved-payload-substitution",
+        ),
+        (
+            "another contribution's packet relabelled to this one (D.2)",
+            packet(|p, other, _| {
+                p.share = other.share;
+                p.blind = other.blind;
+            }),
+            "proved-payload-substitution",
+        ),
+        (
+            "recipient 2's packet",
+            p0[1].clone(),
+            "private-payload-routing",
+        ),
+        (
+            "another contribution's packet",
+            p1[0].clone(),
+            "private-payload-routing",
+        ),
+        (
+            "context",
+            packet(|p, _, _| p.context = [7; 32]),
+            "private-payload-routing",
+        ),
+        (
+            "serial",
+            packet(|p, _, c1| p.serial = c1.credential.serial),
+            "private-payload-routing",
+        ),
+        (
+            "body",
+            packet(|p, _, c1| p.body = c1.body().unwrap()),
+            "private-payload-routing",
+        ),
+    ];
+    for (name, p, expected) in packets {
+        let refused = f.recipients[0].receive(&f.context, &f.parameters, &c0, p);
+        assert_eq!(refused.unwrap_err().0, expected, "{name}");
+    }
+
+    // A malicious client edits and re-signs its contribution, keeping the lineage
+    // consistent, and delivers its original packet relabelled to the new body.
+    let resigned = |mut c: Contribution, context: &Context| {
+        if let Ok(child) = c.child(context) {
+            c.child_state = child;
+        }
+        c.signature = roles::sign(&key, c.body().unwrap());
+        let mut p = p0[0].clone();
+        p.body = c.body().unwrap();
+        (c, p)
+    };
+    let edited = |edit: fn(&mut Context, &mut Contribution, &Contribution)| {
+        let mut context = f.context.clone();
+        let mut c = c0.clone();
+        edit(&mut context, &mut c, &c1);
+        if let Ok(id) = context.id() {
+            c.context = id;
+        }
+        (context, c)
+    };
+    let edits = [
+        (
+            "output is the data commitment",
+            edited(|_, c, _| c.output = c.data.clone()),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "another client's output",
+            edited(|_, c, other| c.output = other.output.clone()),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "another client's data",
+            edited(|_, c, other| c.data = other.data.clone()),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "another client's proof",
+            edited(|_, c, other| c.proof = other.proof.clone()),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "weight",
+            edited(|_, c, _| c.weight += 1),
+            "contribution-lineage-weight",
+        ),
+        (
+            "session",
+            edited(|x, _, _| x.session = [9; 32]),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "round weights",
+            edited(|x, c, _| {
+                x.weights = [2, 1, 1];
+                c.weight = 2;
+            }),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "recipient roster",
+            edited(|x, _, _| x.recipients.swap(1, 2)),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "parent model",
+            edited(|x, _, _| x.parent.model += 1),
+            "invalid-private-transition-proof",
+        ),
+        (
+            "dimensions",
+            edited(|x, _, _| x.dimensions += 1),
+            "unsupported-aggregation-model",
+        ),
+        (
+            "low-rank norm claim in place of the dense payload",
+            edited(|x, _, _| x.encoding = "low-rank-norm-only".into()),
+            "unsupported-aggregation-model",
+        ),
+    ];
+    for (name, (context, c), expected) in edits {
+        let (c, p) = resigned(c, &context);
+        let at_verifier = verifier.validate_contribution(&context, &c);
+        assert_eq!(at_verifier.unwrap_err().0, expected, "verifier: {name}");
+        let at_recipient = f.recipients[0].receive(&context, &f.parameters, &c, p);
+        assert_eq!(at_recipient.unwrap_err().0, expected, "recipient: {name}");
+    }
+
+    // The coefficient is not a proof input: a re-signed contribution with another
+    // coefficient verifies, but no share of the proved value opens against it.
+    let (c, p) = resigned(
+        Contribution {
+            coefficient: c1.coefficient.clone(),
+            ..c0.clone()
+        },
+        &f.context,
+    );
+    verifier.validate_contribution(&f.context, &c).unwrap();
+    let refused = f.recipients[0].receive(&f.context, &f.parameters, &c, p);
+    assert_eq!(refused.unwrap_err().0, "proved-payload-substitution");
+
+    // Nothing above was stored: the exact delivery is still acknowledged.
+    f.recipients[0]
+        .receive(&f.context, &f.parameters, &c0, p0[0].clone())
+        .unwrap();
+}
+
 #[test]
 fn concurrent_admission_and_abort_accounting() {
     let mut f = Fixture::new();
@@ -1391,4 +1599,51 @@ fn redelivered_sealed_packet_acknowledged_once_after_recipient_restart() {
         Some(ContractError("sealed-packet-recipient"))
     );
     assert_eq!(durable.stored(id).unwrap(), 1);
+}
+
+/// #35 criterion 1 for relation C: the proof and the output/data points are accepted
+/// only in the canonical compressed encoding. A G1/G2 element carrying the infinity flag
+/// decodes to the identity whatever its x bits, and the Edwards identity decodes with
+/// either sign bit; both are refused before any pairing, with the registered codes.
+#[test]
+fn noncanonical_proof_and_point_encodings_are_refused() {
+    let f = Fixture::new();
+    let (c, _) = f.contribution(0);
+    assert!(f.parameters.verify(&f.context, &c).unwrap());
+    // Proof layout: A (G1, 32 bytes), B (G2, 64 bytes), C (G1, 32 bytes); the infinity
+    // flag is bit 6 of each element's last byte.
+    for last in [31usize, 95, 127] {
+        let mut altered = c.clone();
+        altered.proof[last] |= 0x40;
+        assert_eq!(
+            f.parameters.verify(&f.context, &altered).unwrap_err().0,
+            "proof-canonical-encoding",
+            "infinity flag on the element ending at byte {last}"
+        );
+    }
+    // The Edwards identity: canonical encoding accepted, sign-bit variant refused.
+    let identity =
+        crypto::encode_point(crypto::commit(Scalar::from(0u64), Scalar::from(0u64))).unwrap();
+    assert!(crypto::decode_point(&identity).is_ok());
+    let mut flagged = identity.clone();
+    flagged[31] |= 0x80;
+    assert_eq!(
+        crypto::decode_point(&flagged).unwrap_err().0,
+        "point-subgroup-encoding"
+    );
+    // A contribution whose output point is re-encoded noncanonically is refused before
+    // verification, so its body cannot differ from the canonical one for the same point.
+    let mut altered = c.clone();
+    altered.output = flagged;
+    assert_eq!(
+        f.parameters.verify(&f.context, &altered).unwrap_err().0,
+        "point-subgroup-encoding"
+    );
+    // Every canonical encoding still round-trips.
+    for point in [&c.output, &c.data] {
+        assert_eq!(
+            &crypto::encode_point(crypto::decode_point(point).unwrap()).unwrap(),
+            point
+        );
+    }
 }
