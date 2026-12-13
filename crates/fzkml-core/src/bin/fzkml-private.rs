@@ -164,8 +164,9 @@ fn smoke(fuzz_cases: usize) -> Result<(), ContractError> {
     }
     let validation_s = start.elapsed().as_secs_f64();
     println!(
-        "{{\"contract_version\":\"fzk-private-1.0.0\",\"numeric_contract\":\"fzknum-1.0.0\",\"verified\":true,\"output\":9,\"proof_bytes\":128,\"envelope_bytes\":576,\"constraints\":{},\"public_field_count\":101,\"setup_seconds\":{},\"witness_seconds\":{},\"proving_seconds\":{},\"verification_seconds\":{},\"validation_seconds\":{},\"key_id\":\"{}\",\"parameters_id\":\"{}\",\"statement_digest\":\"{}\",\"substitutions_rejected\":{},\"fuzz_cases\":{},\"fresh_allowed_proof_verified\":true,\"wrong_expected_rejected\":true,\"replay_rejected\":true}}",
+        "{{\"contract_version\":\"fzk-private-1.0.0\",\"numeric_contract\":\"fzknum-1.0.0\",\"verified\":true,\"output\":9,\"proof_bytes\":128,\"envelope_bytes\":576,\"constraints\":{},\"public_field_count\":{},\"setup_seconds\":{},\"witness_seconds\":{},\"proving_seconds\":{},\"verification_seconds\":{},\"validation_seconds\":{},\"key_id\":\"{}\",\"parameters_id\":\"{}\",\"statement_digest\":\"{}\",\"substitutions_rejected\":{},\"fuzz_cases\":{},\"fresh_allowed_proof_verified\":true,\"wrong_expected_rejected\":true,\"replay_rejected\":true}}",
         session.constraints(),
+        session.public_field_count(),
         setup_s,
         proved.witness_seconds,
         proved.proving_seconds,
