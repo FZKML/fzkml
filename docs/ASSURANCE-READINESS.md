@@ -23,6 +23,21 @@ support level of an entire family.
 [PR #166](https://github.com/FZKML/fzkml/pull/166),
 [Main CPU run](https://github.com/FZKML/fzkml/actions/runs/47098090522).
 
+## Published status
+
+The reachability audit used main `69378c0797e6f249aaacdeede034381c8b14fa37`.
+This pin records repository content. The capability catalog and job receipts
+retain their original tested revisions and timestamps.
+
+| Change | Reachable main merge | Evidence boundary |
+| --- | --- | --- |
+| Claim-linked renderer (#153) | `9b2550023ec84f68c9ea703f0a7304e4c535830c` | The renderer is available on main. Independent claim review and publication authorization remain pending. |
+| CI job summary (#173) | `3c1402659b89128a98a1a4d7658e1d46390be1dd` | Reports retain successful and non-success outcomes with their original run identity. |
+| Offline reachability reporter (#174) | `ee7b661b13bb5df8ca2d9420dec004a1bda2abe0` | It checks the retained observations from `167d1c3` and `7a0f745`. |
+| Readiness validator and catalog (#178) | `d09f9d54cf502c07e517cec61a3e43f4c216cf69` | The original scope, evidence classifications and independent review requirements still apply. |
+
+[Main audit revision](https://github.com/FZKML/fzkml/commit/69378c0797e6f249aaacdeede034381c8b14fa37)
+
 ## Conditional argument and obligations
 
 | Component | Argument within the tested boundary | Open obligation |
@@ -42,6 +57,35 @@ disposition templates. It still needs an independent reviewer and
 same-revision written disposition.
 [Review packet PR #163](https://github.com/FZKML/fzkml/pull/163).
 
+The [pilot review packet v3](../reviews/fzk-r069-v3/README.md) separately
+pins current main, its receipt-v1 implementation and its declared observer
+contract. The packet preserves the original review scope and traces.
+The final v2 runtime composition needs its own selected source pin.
+
+## Post-quantum inventory
+
+The [retained inventory](../experiments/s02-protected/pq-inventory-v1.json)
+preserves the Session 02 snapshot from `45345c6`. The
+[current-main assessment](../experiments/s08-assurance/pq-main-v2.json)
+adds the OS-03 keys, role credentials and signatures, Unix socket boundary,
+the proof and commitments, the setup, transcript hashes and receipt chain.
+Its source links identify the exact configuration. Groth16, the group
+commitments and Ed25519 remain classical assumptions. The transport entry
+records the actual one-host scope. On this snapshot there is no reviewed
+whole-stack post-quantum configuration or replacement-backend measurement.
+
+Run the bounded inventory checks with
+`PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pq_audit.py`.
+
+## Governance decisions
+
+| Issue | Evidence to record before closure |
+| --- | --- |
+| #5 | Maintainer confirmation of real contact routes, monitored conduct enforcement and protected review behavior, including Code Owner access. |
+| #6 | Authorized maintainers verify private advisory receipt and handling using a controlled exercise. Record that check without report contents. |
+| #13 and #23 | The protocol and assurance docs state the candidate profile. Independent domain reviewers still need to record setup, arithmetic, observer, recovery and composition dispositions. |
+| #40 | Any GPU execution needs its own approved budget and profile, exact source pin, actual cancellation and cleanup evidence, and an authorized operator. CPU validation remains the normal gate. |
+
 ## Publication and reproduction
 
 The manifest gate for [release evidence](REPRODUCE.md) has been exercised
@@ -57,7 +101,7 @@ The [model reproduction record](MODEL-CERTIFICATE-FOLLOWUP.md) documents a
 fresh checkout and locked proof verification. The main CPU workflow
 exercises the metadata-only reproduction path. The model command remains
 a separate local CPU workload. The claim-linked preview and CI job summary
-have their own proposed integrations in #153 and #173.
+are on main through #153 and #173.
 [Release and scheduled-lane audit](CI-INTEGRATION-AUDIT.md),
 [Claim report PR #153](https://github.com/FZKML/fzkml/pull/153),
 [Job summary PR #173](https://github.com/FZKML/fzkml/pull/173).
@@ -70,9 +114,9 @@ have their own proposed integrations in #153 and #173.
 | #23 | Versioned threat contract and named relation/observer boundaries. | Independent review of concrete setup, composition, arithmetic, authentication and recovery obligations. |
 | #24 | Public assurance statement with registry and scope links. | Reviewed release-specific assurance statement and independently recorded disposition. |
 | #25 | Proposed release policy, digest guard and protected workflows. | Identified authorization, exact approved bundle and actual hosted publication verification. |
-| #107 | Candidate implementation and functional tests. | PR #163 and actual independent appointment, findings and remediation verification. |
-| #108 and #120 | CI-25 synthetic gate and claim preview code. | Integrate the pinned evidence renderer, review exact manuscript mappings and retain approved artifacts. Eighteen of 23 historical claims still lack execution evidence. All 23 await independent review. |
-| #149 | Both named gates entered main in #140 and passed on the audited SHA. | Land the offline reachability reporter in #174. The audited required-check policy lists governance and DCO. |
+| #107 | PR #163 landed the historical packet and functional reproduction. | Independent appointment, written findings and same-scope remediation verification. |
+| #108 and #120 | CI-25 synthetic gate and landed claim preview. | Review exact manuscript mappings and retain approved artifacts. Eighteen of 23 historical claims still lack execution evidence. All 23 await independent review. |
+| #149 | #174 landed the offline reporter. Both named gates entered main in #140 and passed on the audited SHA. | Record the applicable review disposition. The audited required-check policy lists governance and DCO. |
 | #41 | Synthetic source and digest verification, including missing-artifact rejection. | Protected tag and approved evidence with signed attestations and independent retrieval. |
 | #43 | Fresh-checkout model reproducer and local verification receipt in merged #171. | Hosted fresh model reproduction and approved long-term retention of release evidence. |
 
@@ -120,10 +164,12 @@ security and proof checks remain admission requirements.
 [arkworks CI](https://github.com/FZKML/fzkml/actions/runs/47094289616/job/144211019742),
 [ark-bn254 dependency manifest](https://docs.rs/crate/ark-bn254/0.6.0/source/Cargo.toml).
 
-The other open updates cover the CodeQL action (#157), the release
-attestation action (#137), and Python type stubs (#134 and #135). Their
-observed PR checks include failures. A workflow action update also needs
-an exact workflow review and digest refresh. An attestation update needs
-the actual hosted signing and verification path. Type-stub updates need
-locked dependency inventory and static checking. The proof migration
-results above do not certify any of these candidates.
+The historical PyO3 and arkworks proposals (#136 and #138) closed without
+merging. Main records the deferrals through #223. The initial CodeQL (#157),
+attestation (#137) and type-stub (#134 and #135) proposals also closed
+without merging. The current successors are #230 for CodeQL and #239 for
+the attestation action and type stubs, with the CodeQL disposition in #248.
+They still need applicable provenance and review checks before integration.
+The Rust 1.85.1 decision still blocks the Rust 1.88 requirement in #232.
+[Dependency deferrals](https://github.com/FZKML/fzkml/pull/223),
+[Current dependency review](https://github.com/FZKML/fzkml/issues/208#issuecomment-7447556929).

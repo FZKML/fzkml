@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fzkml.org/schemas/s02-refinement-run-1.0.0.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "source_commit",
+    "source_dirty",
+    "result",
+    "digests",
+    "proof_circuit_cost",
+    "privacy_claim"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "s02-refinement-run-1.0.0"
+    },
+    "status": {
+      "const": "completed"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "source_dirty": {
+      "type": "boolean"
+    },
+    "proof_circuit_cost": {
+      "type": "null"
+    },
+    "privacy_claim": {
+      "const": false
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "derived",
+        "runs"
+      ],
+      "properties": {
+        "runs": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6
+        }
+      }
+    }
+  }
+}

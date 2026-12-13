@@ -10,7 +10,7 @@ claim. Issue: OS-08 (#196). Parents: #25, #101.
 
 | Item | File |
 | --- | --- |
-| Consent-policy document (machine-readable, versioned) | `specs/policy/consent-policy-pilot-a1-0.2.0.json` (current; 0.1.0 kept) |
+| Consent-policy document (machine-readable, versioned) | `specs/policy/consent-policy-pilot-a1-0.3.0.json` (current; 0.1.0 and 0.2.0 kept) |
 | Its schema | `schemas/consent-policy-1.0.0.json` |
 | Version → digest pins | `specs/policy/consent-policy-history.json` |
 | Digest, inventory and deletion code | `python/fzkml_math/data_policy.py` |
@@ -26,7 +26,11 @@ The `consent_policy_digest` that OS-05 (#193) binds into a round is
 pins to `89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7`; it adds
 the `fzkml-ledger-v2` tables (`runs`, `events`, `rejections`, `releases`, `outbox`,
 `rotations`, OS-10/OS-12/OS-17) as receipt evidence and names the durable
-recipient store (OS-14).
+recipient store (OS-14). Version 0.3.0 pins to
+`3db65f5c0fa19a56b4c10cf55c386b2b329a4a284088ecf296fc0523fd4a831e`; it adds the
+`skips` table (authority-signed skip certificates for aborted reservations, #296) as
+receipt evidence. State v2 binds the digest of the highest pinned version, so every
+State and Context id changes with it.
 
 ## Versioning rule
 
@@ -71,6 +75,7 @@ Periods for every class: `PLACEHOLDER-DEC-9`.
 | `ledger-releases` | authority | SQLite `releases` | signed release certificate and shares used | receipt-evidence |
 | `ledger-outbox` | authority | SQLite `outbox` | publication payload and state | receipt-evidence |
 | `ledger-rotations` | authority | SQLite `rotations` | authority rotation records and hand-over certificates | receipt-evidence |
+| `ledger-skips` | authority | SQLite `skips` | authority-signed skip certificates for aborted reservations | receipt-evidence |
 | `observer-journal` | observer accountant | `ReferenceAccountant` journal | hash-chained declared observations | observation-permanent |
 | `verifying-key` | setup party | key directory (OS-03) | verifying key and registry entry | receipt-evidence |
 | `run-report` | operator | report file | timings, byte counts, public IDs | operational-deletable |
