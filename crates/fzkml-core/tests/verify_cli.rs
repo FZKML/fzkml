@@ -137,6 +137,285 @@ fn envelope_oversized_rejected() {
     std::fs::remove_dir_all(directory).unwrap();
 }
 
+/// An edit of the positive envelope's parsed form, its name and the expected code.
+type Edit = (&'static str, Box<dyn FnOnce(&mut Value)>, &'static str);
+
+/// Runs the verifier on synthesized envelope bytes; returns the exit code and the code.
+fn verdict(directory: &Path, name: &str, bytes: &[u8]) -> (Option<i32>, String) {
+    let path = directory.join(format!("{name}.json"));
+    std::fs::write(&path, bytes).unwrap();
+    let (code, stdout) = verify(&path);
+    let value: Value = serde_json::from_slice(&stdout)
+        .unwrap_or_else(|_| panic!("{name}: {}", String::from_utf8_lossy(&stdout)));
+    (
+        code,
+        value["code"].as_str().unwrap_or("accepted").to_owned(),
+    )
+}
+
+/// The positive envelope with `edit` applied to its parsed form, re-encoded compactly.
+fn edited(edit: impl FnOnce(&mut Value)) -> Vec<u8> {
+    let mut value: Value = serde_json::from_slice(
+        &std::fs::read(vectors().join("positive-001/envelope.json")).unwrap(),
+    )
+    .unwrap();
+    edit(&mut value);
+    serde_json::to_vec(&value).unwrap()
+}
+
+/// The positive envelope's compact text with `field` written a second time, before
+/// (`first`) or after the original, carrying `json`.
+fn repeated(path: &[&str], field: &str, json: &str, first: bool) -> Vec<u8> {
+    repeat_key(
+        String::from_utf8(edited(|_| {})).unwrap(),
+        path,
+        field,
+        json,
+        first,
+    )
+}
+
+/// Compact JSON `text` with `field` written a second time in the object along `path`.
+fn repeat_key(mut text: String, path: &[&str], field: &str, json: &str, first: bool) -> Vec<u8> {
+    // Locate the object that holds `field`: the n-th '{' along `path`.
+    let mut at = 0;
+    for key in path {
+        at += text[at..].find(&format!("\"{key}\":{{")).unwrap() + key.len() + 3;
+    }
+    let object_start = if path.is_empty() { 0 } else { at - 1 };
+    let entry = format!("\"{field}\":{json}");
+    if first {
+        text.insert_str(object_start + 1, &format!("{entry},"));
+    } else {
+        // Before the matching closing brace of that object.
+        let (mut depth, mut close) = (0i32, None);
+        for (i, ch) in text[object_start..].char_indices() {
+            match ch {
+                '{' => depth += 1,
+                '}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        close = Some(object_start + i);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        text.insert_str(close.unwrap(), &format!(",{entry}"));
+    }
+    text.into_bytes()
+}
+
+/// #35 criterion 1 applied to the envelope (OS-02 boundary): malformed, truncated,
+/// noncanonical and repeated-key envelopes are refused by the separate verifier process
+/// with exit 3 and a registered code, before any key lookup. A repeated key is refused
+/// whichever copy holds the valid value, so no JSON parser can read a different envelope
+/// from the same bytes.
+#[test]
+fn envelope_malformed_or_noncanonical_rejected() {
+    let directory = tempdir();
+    let positive = std::fs::read(vectors().join("positive-001/envelope.json")).unwrap();
+    let compact = edited(|_| {});
+    assert_eq!(verdict(&directory, "compact", &compact).1, "accepted");
+    let mut cases: Vec<(&str, Vec<u8>, &str)> = vec![
+        ("empty", Vec::new(), "envelope-encoding"),
+        (
+            "truncated",
+            positive[..positive.len() / 2].to_vec(),
+            "envelope-encoding",
+        ),
+        (
+            "array",
+            [b"[", &compact[..], b"]"].concat(),
+            "envelope-encoding",
+        ),
+        (
+            "bom",
+            [&b"\xef\xbb\xbf"[..], &compact[..]].concat(),
+            "envelope-encoding",
+        ),
+        (
+            "non-utf8",
+            String::from_utf8(compact.clone())
+                .unwrap()
+                .replacen("\"parent\"", "\"par\u{1}ent\"", 1)
+                .into_bytes(),
+            "envelope-encoding",
+        ),
+    ];
+    let field_cases: Vec<Edit> = vec![
+        (
+            "missing-field",
+            Box::new(|e| {
+                e.as_object_mut().unwrap().remove("context_id");
+            }),
+            "envelope-encoding",
+        ),
+        (
+            "unknown-field",
+            Box::new(|e| e["note"] = "x".into()),
+            "envelope-encoding",
+        ),
+        (
+            "unknown-nested-field",
+            Box::new(|e| e["contribution"]["note"] = "x".into()),
+            "envelope-encoding",
+        ),
+        (
+            "mistyped-epoch",
+            Box::new(|e| e["key_epoch"] = "3".into()),
+            "envelope-encoding",
+        ),
+        (
+            "negative-epoch",
+            Box::new(|e| e["key_epoch"] = (-3).into()),
+            "envelope-encoding",
+        ),
+        (
+            "float-version",
+            Box::new(|e| e["envelope_version"] = 1.5.into()),
+            "envelope-version",
+        ),
+        (
+            "uppercase-proof-key",
+            Box::new(|e| e["proof_key"] = e["proof_key"].as_str().unwrap().to_uppercase().into()),
+            "envelope-encoding",
+        ),
+        (
+            "uppercase-parent",
+            Box::new(|e| e["parent"] = e["parent"].as_str().unwrap().to_uppercase().into()),
+            "envelope-encoding",
+        ),
+        (
+            "uppercase-context-id",
+            Box::new(|e| e["context_id"] = e["context_id"].as_str().unwrap().to_uppercase().into()),
+            "envelope-encoding",
+        ),
+        (
+            "short-proof-key",
+            Box::new(|e| e["proof_key"] = e["proof_key"].as_str().unwrap()[2..].into()),
+            "envelope-encoding",
+        ),
+        (
+            "proof-byte-256",
+            Box::new(|e| e["contribution"]["proof"][0] = 256.into()),
+            "envelope-encoding",
+        ),
+        (
+            "proof-byte-negative",
+            Box::new(|e| e["contribution"]["proof"][0] = (-1).into()),
+            "envelope-encoding",
+        ),
+        (
+            "proof-127-bytes",
+            Box::new(|e| {
+                e["contribution"]["proof"].as_array_mut().unwrap().pop();
+            }),
+            "contribution-size",
+        ),
+        (
+            "proof-129-bytes",
+            Box::new(|e| {
+                e["contribution"]["proof"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(0.into())
+            }),
+            "contribution-size",
+        ),
+    ];
+    for (name, edit, code) in field_cases {
+        cases.push((name, edited(edit), code));
+    }
+    // Repeated keys, valid copy last and first, at the top level and in nested objects.
+    for first in [false, true] {
+        cases.push((
+            "repeated-epoch",
+            repeated(&[], "key_epoch", "4", first),
+            "envelope-encoding",
+        ));
+        cases.push((
+            "repeated-version",
+            repeated(&[], "envelope_version", "1", first),
+            "envelope-encoding",
+        ));
+        cases.push((
+            "repeated-weight",
+            repeated(&["contribution"], "weight", "2", first),
+            "envelope-encoding",
+        ));
+        cases.push((
+            "repeated-first-round",
+            repeated(&["contribution", "credential"], "first_round", "0", first),
+            "envelope-encoding",
+        ));
+    }
+    for (name, bytes, code) in cases {
+        let (exit, got) = verdict(&directory, name, &bytes);
+        assert_eq!((exit, got.as_str()), (Some(3), code), "{name}");
+        assert!(registered(code), "{code}");
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// A well-formed envelope whose signed contribution was altered after signing is refused
+/// by the contribution checks; none of these reaches acceptance.
+#[test]
+fn envelope_tampered_contribution_rejected() {
+    let directory = tempdir();
+    let cases: Vec<Edit> = vec![
+        (
+            "proof-bit-0",
+            Box::new(|e| {
+                e["contribution"]["proof"][0] =
+                    (e["contribution"]["proof"][0].as_u64().unwrap() ^ 1).into()
+            }),
+            "authentication-failed",
+        ),
+        (
+            "proof-bit-127",
+            Box::new(|e| {
+                e["contribution"]["proof"][127] =
+                    (e["contribution"]["proof"][127].as_u64().unwrap() ^ 1).into()
+            }),
+            "authentication-failed",
+        ),
+        (
+            "proof-zero",
+            Box::new(|e| e["contribution"]["proof"] = Value::Array(vec![Value::from(0); 128])),
+            "authentication-failed",
+        ),
+        (
+            "signature-bit",
+            Box::new(|e| {
+                e["contribution"]["signature"][0] =
+                    (e["contribution"]["signature"][0].as_u64().unwrap() ^ 1).into()
+            }),
+            "authentication-failed",
+        ),
+        (
+            "data-bit",
+            Box::new(|e| {
+                e["contribution"]["data"][0] =
+                    (e["contribution"]["data"][0].as_u64().unwrap() ^ 1).into()
+            }),
+            "authentication-failed",
+        ),
+        (
+            "weight",
+            Box::new(|e| e["contribution"]["weight"] = 2.into()),
+            "contribution-lineage-weight",
+        ),
+    ];
+    for (name, edit, code) in cases {
+        let (exit, got) = verdict(&directory, name, &edited(edit));
+        assert_eq!((exit, got.as_str()), (Some(3), code), "{name}");
+        assert!(registered(code), "{code}");
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
 /// OS-27 (#215): a round file in the Context/State v1 layout (what the superseded
 /// vectors used) is refused by the v2 verifier in a fresh process, before any key lookup.
 #[test]
@@ -201,6 +480,295 @@ fn vector_manifest_digests_match_files() {
     }
     let registry = KeyRegistry::load(&vectors().join("keys")).unwrap();
     assert!(registry.keys.iter().all(|k| k.proving_key.is_none()));
+}
+
+/// The checked-in round file, parsed, with `edit` applied, written compactly to `name`.
+fn round_file(directory: &Path, name: &str, edit: impl FnOnce(&mut Value)) -> PathBuf {
+    let mut round: Value =
+        serde_json::from_slice(&std::fs::read(vectors().join("round.json")).unwrap()).unwrap();
+    edit(&mut round);
+    let path = directory.join(name);
+    std::fs::write(&path, serde_json::to_vec(&round).unwrap()).unwrap();
+    path
+}
+
+/// Runs the verifier on a round file and an envelope file; returns exit and code.
+fn round_verdict(round: &Path, envelope: &Path) -> (Option<i32>, String) {
+    let (code, stdout) = verify_round(round, envelope);
+    let value: Value = serde_json::from_slice(&stdout)
+        .unwrap_or_else(|_| panic!("{round:?}: {}", String::from_utf8_lossy(&stdout)));
+    (
+        code,
+        value["code"].as_str().unwrap_or("accepted").to_owned(),
+    )
+}
+
+/// #191 (S01-002): the trusted round file is decoded as strictly as the envelope. A
+/// repeated key is refused whichever copy holds the checked-in value, so a parser that
+/// keeps the first copy cannot read a different round from the same bytes.
+#[test]
+fn envelope_round_with_repeated_key_rejected() {
+    let directory = tempdir();
+    let positive = vectors().join("positive-001/envelope.json");
+    let compact = round_file(&directory, "compact.json", |_| {});
+    assert_eq!(
+        round_verdict(&compact, &positive),
+        (Some(0), "accepted".into())
+    );
+    let text = String::from_utf8(std::fs::read(&compact).unwrap()).unwrap();
+    for (path, field, json) in [
+        (&[][..], "round_version", "1"),
+        (&[][..], "key_epoch", "4"),
+        (&["context"][..], "round", "7"),
+        (&["context", "parent"][..], "model", "9"),
+        (&["context", "parent"][..], "model_id", "\"other\""),
+    ] {
+        for first in [true, false] {
+            let path_name = format!("{}-{field}-{first}.json", path.join("-"));
+            let round = directory.join(&path_name);
+            std::fs::write(&round, repeat_key(text.clone(), path, field, json, first)).unwrap();
+            assert_eq!(
+                round_verdict(&round, &positive),
+                (Some(3), "unsupported-profile".into()),
+                "{path_name}"
+            );
+        }
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// #191 (S01-003): every input is read whole up to 1 MiB and refused above it, never
+/// truncated. Bytes past the read limit used to be dropped unparsed, so a round file with
+/// a non-JSON tail after 1 MiB was accepted. Each oversized input gives the verdict its
+/// decoding gives (exit 3), not an I/O error.
+#[test]
+fn verifier_input_over_read_limit_is_not_truncated() {
+    const LIMIT: usize = 1 << 20;
+    let directory = tempdir();
+    let positive = vectors().join("positive-001/envelope.json");
+    let mut round = std::fs::read(round_file(&directory, "round.json", |_| {})).unwrap();
+    round.resize(LIMIT, b' ');
+    let path = directory.join("round-limit.json");
+    std::fs::write(&path, &round).unwrap();
+    assert_eq!(
+        round_verdict(&path, &positive),
+        (Some(0), "accepted".into()),
+        "1 MiB of round file, trailing whitespace included, is within the limit"
+    );
+    for tail in [&b" "[..], b"GARBAGE-AFTER-1MiB"] {
+        let mut bytes = round.clone();
+        bytes.extend_from_slice(tail);
+        std::fs::write(&path, &bytes).unwrap();
+        assert_eq!(
+            round_verdict(&path, &positive),
+            (Some(3), "unsupported-profile".into()),
+            "{}",
+            String::from_utf8_lossy(tail)
+        );
+    }
+    // The envelope's own bound comes first, also when the round file is oversized.
+    let mut envelope = std::fs::read(&positive).unwrap();
+    envelope.resize(LIMIT + 1, b' ');
+    let big_envelope = directory.join("envelope-big.json");
+    std::fs::write(&big_envelope, &envelope).unwrap();
+    assert_eq!(
+        round_verdict(&path, &big_envelope),
+        (Some(3), "envelope-oversized".into())
+    );
+    // A malformed envelope is reported before an oversized round file (spec order).
+    let malformed = directory.join("envelope-malformed.json");
+    std::fs::write(&malformed, b"[]").unwrap();
+    assert_eq!(
+        round_verdict(&path, &malformed),
+        (Some(3), "envelope-encoding".into())
+    );
+    // Receipts and trust anchors: above the limit is the encoding verdict, exit 3.
+    let bin = env!("CARGO_BIN_EXE_fzkml-verify");
+    let big = directory.join("big.json");
+    std::fs::write(&big, vec![b' '; LIMIT + 1]).unwrap();
+    for (args, code) in [
+        (
+            vec!["receipt", "BIG", "--trust", "BIG"],
+            "trust-anchor-encoding",
+        ),
+        (
+            vec!["receipt", "--chain", "BIG", "BIG", "--trust", "BIG"],
+            "trust-anchor-encoding",
+        ),
+    ] {
+        let args: Vec<&str> = args
+            .iter()
+            .map(|a| {
+                if *a == "BIG" {
+                    big.to_str().unwrap()
+                } else {
+                    a
+                }
+            })
+            .collect();
+        let out = Command::new(bin).args(&args).output().unwrap();
+        assert_eq!(out.status.code(), Some(3), "{args:?}");
+        let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(value["code"], code, "{args:?}");
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// #191 (S01-004): `envelope_version` must be the number 1, and the trusted round file's
+/// `round_version` must be the number 1; a missing or mistyped version is refused with the
+/// version's own code, never read as 1.
+#[test]
+fn envelope_and_round_version_missing_or_mistyped_rejected() {
+    let directory = tempdir();
+    let edits: Vec<Edit> = vec![
+        (
+            "missing",
+            Box::new(|v| drop(v.as_object_mut().unwrap().remove("envelope_version"))),
+            "envelope-version",
+        ),
+        (
+            "string",
+            Box::new(|v| v["envelope_version"] = "1".into()),
+            "envelope-version",
+        ),
+        (
+            "null",
+            Box::new(|v| v["envelope_version"] = Value::Null),
+            "envelope-version",
+        ),
+        (
+            "zero",
+            Box::new(|v| v["envelope_version"] = 0.into()),
+            "envelope-version",
+        ),
+    ];
+    for (name, edit, code) in edits {
+        assert_eq!(
+            verdict(&directory, name, &edited(edit)),
+            (Some(3), code.into()),
+            "{name}"
+        );
+        assert!(registered(code));
+    }
+    let positive = vectors().join("positive-001/envelope.json");
+    let round_edits: Vec<Edit> = vec![
+        (
+            "round-missing",
+            Box::new(|v| drop(v.as_object_mut().unwrap().remove("round_version"))),
+            "unsupported-profile",
+        ),
+        (
+            "round-string",
+            Box::new(|v| v["round_version"] = "1".into()),
+            "unsupported-profile",
+        ),
+        (
+            "round-two",
+            Box::new(|v| v["round_version"] = 2.into()),
+            "unsupported-profile",
+        ),
+    ];
+    for (name, edit, code) in round_edits {
+        let round = round_file(&directory, &format!("{name}.json"), edit);
+        assert_eq!(
+            round_verdict(&round, &positive),
+            (Some(3), code.into()),
+            "{name}"
+        );
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// #192 (S01-012): a relation mismatch is refused in a fresh process wherever it sits.
+/// In the envelope wrapper it is a profile mismatch (`unsupported-profile`); in the
+/// trusted round's context it is `relation-mismatch` from the profile check.
+#[test]
+fn envelope_wrong_relation_rejected() {
+    const V1_RELATION: &str = "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6";
+    let directory = tempdir();
+    let envelope = edited(|v| v["relation_id"] = V1_RELATION.into());
+    assert_eq!(
+        verdict(&directory, "envelope-relation", &envelope),
+        (Some(3), "unsupported-profile".into())
+    );
+    let v1: Vec<Value> = (0..32)
+        .map(|i| {
+            u8::from_str_radix(&V1_RELATION[2 * i..2 * i + 2], 16)
+                .unwrap()
+                .into()
+        })
+        .collect();
+    let round = round_file(&directory, "round-relation.json", |v| {
+        v["context"]["relation_id"] = Value::Array(v1)
+    });
+    assert_eq!(
+        round_verdict(&round, &vectors().join("positive-001/envelope.json")),
+        (Some(3), "relation-mismatch".into())
+    );
+    assert!(registered("relation-mismatch") && registered("unsupported-profile"));
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// #192 (S01-013): the trusted round file's epoch must be the one its v2 context binds
+/// (`unsupported-profile`), and an envelope claiming another epoch than the round's is
+/// `key-epoch-mismatch`, before any key lookup.
+#[test]
+fn envelope_round_epoch_disagreement_rejected() {
+    let directory = tempdir();
+    let positive = vectors().join("positive-001/envelope.json");
+    let round = round_file(&directory, "round-context-e4.json", |v| {
+        v["context"]["key_epoch"] = 4.into()
+    });
+    assert_eq!(
+        round_verdict(&round, &positive),
+        (Some(3), "unsupported-profile".into())
+    );
+    let envelope = edited(|v| v["key_epoch"] = 4.into());
+    assert_eq!(
+        verdict(&directory, "envelope-e4", &envelope),
+        (Some(3), "key-epoch-mismatch".into())
+    );
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// #190 (S01-014): a profile mismatch is refused before the key registry is read. With a
+/// malformed `registry.json`, the wrong-profile vector still gets `unsupported-profile`
+/// and the positive vector gets `key-registry-encoding`, so the registry is read only after
+/// the profile and round checks.
+#[test]
+fn envelope_profile_refused_before_registry_read() {
+    let directory = tempdir();
+    let keys = directory.join("keys");
+    std::fs::create_dir(&keys).unwrap();
+    std::fs::write(keys.join("registry.json"), b"{not json").unwrap();
+    let run = |envelope: &str| {
+        let out = Command::new(env!("CARGO_BIN_EXE_fzkml-verify"))
+            .arg("contribution")
+            .arg("--profile")
+            .arg(root().join("specs/profiles/pilot-a1.json"))
+            .arg("--keys")
+            .arg(&keys)
+            .arg("--round")
+            .arg(vectors().join("round.json"))
+            .arg("--envelope")
+            .arg(vectors().join(envelope).join("envelope.json"))
+            .output()
+            .unwrap();
+        let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+        (
+            out.status.code(),
+            value["code"].as_str().unwrap().to_owned(),
+        )
+    };
+    assert_eq!(
+        run("wrong-profile-001"),
+        (Some(3), "unsupported-profile".into())
+    );
+    assert_eq!(
+        run("positive-001"),
+        (Some(3), "key-registry-encoding".into())
+    );
+    std::fs::remove_dir_all(directory).unwrap();
 }
 
 fn tempdir() -> PathBuf {

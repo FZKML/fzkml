@@ -8,16 +8,18 @@ production-ready or externally audited by default; no security support SLA appli
 
 ## Private reporting
 
-Report vulnerabilities privately to **guillaumelauzier@gmail.com**, monitored by
-founding maintainer Guillaume Lauzier. Describe the affected commit, reproduction,
-impact, and assumptions. Email is not an end-to-end encrypted channel; do not send
-credentials or private datasets. Request a suitable transfer arrangement for
-sensitive reproduction inputs. Do not open a public issue containing vulnerability
-details, exploit inputs, or affected users' data.
+Report vulnerabilities privately through GitHub's
+[private report form](https://github.com/FZKML/fzkml/security/advisories/new),
+which reaches founding maintainer Guillaume Lauzier
+([@guillaumelauzier](https://github.com/guillaumelauzier), 55703540+guillaumelauzier@users.noreply.github.com).
+Describe the affected commit, reproduction, impact, and assumptions. The form is
+not an end-to-end encrypted channel; do not send credentials or private datasets.
+Request a suitable transfer arrangement for sensitive reproduction inputs. Do not
+open a public issue containing vulnerability details, exploit inputs, or affected
+users' data.
 
-GitHub's [private report form](https://github.com/FZKML/fzkml/security/advisories/new)
-is enabled as an additional route (verified through GitHub's API on 2026-11-24).
-Maintainer receipt/access testing is still pending, as recorded in
+The form was enabled and verified through GitHub's API on 2026-11-24. Maintainer
+receipt/access testing is still pending, as recorded in
 docs/FOUNDATION-EVIDENCE.md; enabling the setting alone does not prove delivery.
 
 ## Handling and disclosure
