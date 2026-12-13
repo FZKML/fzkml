@@ -11,12 +11,15 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
+import shutil
 import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_SHA = "91445ba22f57eaa25ccbdefc074670a7aef08993"
 REFINEMENT_SHA = "ca8c0b64b2a663f9dae03e7dcfd20113e595b8e8"
 REFERENCE_DIGEST = "b87cbb6debd5ff217b5d9b1e9cd0d45378e8d3d01eb6194118438537059f7490"
@@ -67,6 +70,43 @@ def reference(path: Path) -> Any:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def source(runtime: Path, verifier: Path | None) -> dict[str, Any]:
+    """Record the checkout and the exact binaries behind this replay."""
+
+    def git(*args: str) -> str | None:
+        try:
+            result = subprocess.run(
+                ("git", "-C", str(ROOT), *args),
+                capture_output=True,
+                text=True,
+                timeout=45,
+                check=True,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return result.stdout
+
+    def digest(path: Path | None) -> str | None:
+        if path is None:
+            return None
+        # A bare name runs from PATH (as subprocess does), so hash that file.
+        if os.sep not in str(path):
+            found = shutil.which(str(path))
+            if found is not None:
+                path = Path(found)
+        with path.open("rb") as handle:
+            return hashlib.file_digest(handle, "sha256").hexdigest()
+
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain") if commit is not None else None
+    return {
+        "commit": commit.strip() if commit is not None else None,
+        "dirty": bool(status.strip()) if status is not None else None,
+        "runtime_sha256": digest(runtime),
+        "verifier_sha256": digest(verifier),
+    }
 
 
 def invoke(*args: str) -> Any:
@@ -209,6 +249,7 @@ def main() -> None:
     for name in ("verifier", "receipt", "anchors", "role-logs"):
         parser.add_argument(f"--{name}", type=Path)
     args = parser.parse_args()
+    provenance = source(args.runtime, args.verifier)
     model = reference(args.reference)
     common = ("--setup", str(args.setup), "--ledger", str(args.ledger))
     status = invoke(str(args.runtime), "status", *common)
@@ -325,6 +366,7 @@ def main() -> None:
             {
                 "reference_commit": REFERENCE_SHA,
                 "refinement_contract_commit": REFINEMENT_SHA,
+                "source": provenance,
                 "ledger_context": context.hex(),
                 "trace": events,
                 "outcome": outcome,

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Governance lane of ./scripts/validate: the same three checks as the governance job of
+# .github/workflows/governance.yml (tests/test_cpu_lanes.py keeps them equal).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/validate-timing
+uv run --locked python scripts/check_governance.py
+uv run --locked python scripts/check_citation.py
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_governance.py -v
