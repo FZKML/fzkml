@@ -38,6 +38,65 @@ receipt (`unsupported-complete-state`). Round 2's v2 context also names round 1'
 verifier checks it after the certificate predecessor (`receipt-chain-parent`). Local commit `c5b4fff8` cited on #46 and #51 is not on the remote
 and nothing here depends on it (DEC-3).
 
+## Local validity, global consistency and liveness (#51)
+
+What follows are protocol-conformance facts on main plus stated assumptions. It is
+not a reviewed security claim; the cryptographic argument still needs the
+independent review that #51 lists in its EXTERNAL_REVIEW tier.
+
+| Property | Status on main |
+| --- | --- |
+| (a) Local validity of two receipts | Checked by `verify_receipt` and `verify_chain` |
+| (b) Global consistency of one ledger's history | **Not provided**; holds only under the assumptions below |
+| (c) Liveness and certificate availability | **Not addressed** |
+
+**(a) Local validity.** `verify_receipt` checks one receipt against the trust
+anchors. `verify_chain` (`crates/fzkml-core/src/aggregation/receipt.rs`) checks the
+links of exactly two receipts first, in this order, so each broken variant names its
+rule: round and sequence follow (`receipt-chain-order`); receipt 2's parent is receipt
+1's released child (`receipt-chain-parent`); round 2's context is valid
+(`unsupported-complete-state`, `parent-release-mismatch`); certificate 2 names
+certificate 1 as predecessor (`receipt-chain-predecessor`); round 2's v2
+`parent_release` is release 1 (`receipt-chain-parent`); the authority keys of both
+releases follow the certified rotation chain (`receipt-chain-authority`,
+`authority-rotation-chain`). Then both receipts must verify in full. Tests:
+`crates/fzkml-run/tests/chain.rs` `two_round_chain_multiprocess_releases_twice`,
+`round2_with_stale_parent_rejected`, `reordered_receipts_rejected`,
+`receipt2_without_certificate1_rejected`,
+`receipt2_linking_other_ledger_certificate_rejected`,
+`receipt2_with_other_parent_release_rejected`,
+`released_model_outside_next_context_range_rejected`; and, as related ledger and
+context checks (not `verify_chain` itself), in
+`crates/fzkml-core/src/aggregation/chain_tests.rs`
+`second_round_must_name_the_release_of_its_parent`,
+`certified_rotations_fix_release_keys_in_a_chain`,
+`key_retired_before_release_one_cannot_sign_release_two`.
+
+**(b) Global consistency: not provided.** A valid chain says that one authority key
+signed two linked releases. It does not say that this is the only history signed
+under that key. It is consistent only if (1) one authority key signs for exactly one
+ledger, (2) that ledger is never rolled back, and (3) the verifier trusts that
+authority: there is no consensus, quorum, witness or transparency log. Counterexample
+on main: `receipt2_linking_other_ledger_certificate_rejected` releases the same child
+state on an independent ledger with a different certificate, each receipt valid on its
+own; only a chain check that pairs the other ledger's receipt 1 with receipt 2
+rejects it (`receipt-chain-predecessor`). Two
+complete, individually accepted chains under one key (equivocation) are reproduced
+only in open PR #339, not on main. Rollback: the signed checkpoint of
+`crates/fzkml-run/src/ops.rs` lets an authority refuse a rolled-back ledger
+(`authority_with_checkpoint_refuses_rolled_back_ledger`, `stale-ledger`), but the
+checkpoint holder is the operator until DEC-5 names one, and an attacker holding both
+the ledger and the checkpoint defeats it. A receipt verifier never sees the
+checkpoint.
+
+**(c) Liveness and availability: not addressed.** Nothing makes the authority or a
+predecessor certificate available. A withheld or missing predecessor certificate is
+refused, not tolerated: `receipt2_without_certificate1_rejected` (exit 3,
+`receipt-chain-predecessor`), and `--chain` with one receipt is a usage error (exit
+2). A stopped authority answers nothing: `status --sockets` gives `role-unavailable`
+([`RUNBOOK-PILOT-A1.md`](RUNBOOK-PILOT-A1.md) section 3). The verifier takes exactly
+two receipts; there is no N-round history check.
+
 ## Limitations
 
 One authority, one host, synthetic inputs. A chain shows order under one trusted

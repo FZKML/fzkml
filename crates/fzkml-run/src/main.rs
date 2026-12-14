@@ -221,17 +221,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             write_json(&a.path("out")?, &list)?;
         }
         "rotate-authority" => {
-            let s = setup()?;
-            let mut ledger = writer(&s, &a.path("ledger")?)?;
-            let (new, file) = keys::generate("authority", None, 1)?;
-            let record = keys::rotate_authority(&mut ledger, &new)?;
-            drop(ledger);
-            let path = s.0.join("keys/authority.key");
-            let retired =
-                s.0.join(format!("keys/authority.retired-{}.key", keys::now()));
-            std::fs::rename(&path, &retired).map_err(|_| ContractError("setup-write"))?;
-            file.save(&path)?;
-            print_json(&record)?;
+            print_json(&roles::rotate_authority(&setup()?, &a.path("ledger")?)?)?;
         }
         "start" => {
             let s = setup()?;

@@ -253,6 +253,18 @@ class MultiprocessCiTests(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "multiprocess-round-timed-out"):
             check_demo_report(value)
 
+    def test_failed_attempts_are_kept_in_the_job_summary(self) -> None:
+        # #38: a failed round uploads no report, so the summary step is its only
+        # retained record and must run whatever the earlier steps did.
+        summary = [
+            step
+            for step in job()["steps"]
+            if step.get("name") == "Retain every attempt outcome in job summary"
+        ]
+        self.assertEqual(len(summary), 1)
+        self.assertEqual(summary[0].get("if"), "always()")
+        self.assertEqual(summary[0]["run"], './scripts/research summary >> "$GITHUB_STEP_SUMMARY"')
+
     def test_receipt_path_absent_from_upload_list(self) -> None:
         spec = job()
         uploads = [s for s in spec["steps"] if "upload-artifact" in s.get("uses", "")]
