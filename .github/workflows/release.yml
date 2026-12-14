@@ -7,15 +7,104 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  release:
+  build:
+    # Verification, build and attestation. No contents: write here: this job runs
+    # the build toolchain and third-party crates, so it must not be able to
+    # create or change releases. It holds the protected environment and the
+    # reviewed evidence lock (environment variable RELEASE_EVIDENCE_LOCK).
     if: github.repository == 'FZKML/fzkml' && github.ref_protected && startsWith(github.ref, 'refs/tags/v')
     environment: release-evidence
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Locally: cold release build of both pilot binaries 106 s on 4 cores; the
+    # old 15-minute job also ran validate (880 s on the CPU lane at 2396e00).
+    # Validation and proof now come from main and the locked reports artifact.
+    timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
+      actions: read
       id-token: write
       attestations: write
+    outputs:
+      manifest-sha256: ${{ steps.handoff.outputs.manifest-sha256 }}
+      artifact-name: ${{ steps.handoff.outputs.artifact-name }}
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+      SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          # Full history: ancestry on main cannot be proven from a shallow clone.
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.14'
+      - name: Install locked tools
+        run: |
+          python -m pip install --require-hashes -r tools-requirements.txt
+          source ./scripts/install-rust-toolchain
+          uv sync --locked
+      - name: Require tag source on protected default branch
+        run: PYTHONPATH=src uv run --locked python -m fzkml_ci.release_source --tag "$RELEASE_TAG" --commit "$SOURCE_SHA" --default-branch-ref refs/remotes/origin/main --record "$RUNNER_TEMP/release-source.json"
+      - name: Load the independently reviewed evidence lock
+        env:
+          REVIEWED_LOCK: ${{ vars.RELEASE_EVIDENCE_LOCK }}
+        run: |
+          if [ -z "$REVIEWED_LOCK" ]; then
+            echo 'release-evidence-lock-missing: no reviewed lock in the release-evidence environment' >&2
+            exit 1
+          fi
+          printf '%s' "$REVIEWED_LOCK" > "$RUNNER_TEMP/evidence-lock.json"
+      - name: Retrieve the locked reports artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release-evidence retrieve "$RUNNER_TEMP/approved-evidence.zip" --commit "$SOURCE_SHA" --evidence-lock "$RUNNER_TEMP/evidence-lock.json"
+      - name: Build the pilot binaries
+        run: |
+          cargo build --locked --release -p fzkml-run --bin fzkml-run
+          cargo build --locked --release -p fzkml-core --bin fzkml-verify
+      - name: Build inventory and evidence bundle
+        run: |
+          PYTHONPATH=src uv run --locked python -m fzkml_ci.inventory
+          ./scripts/release-evidence build release-bundle --tag "$RELEASE_TAG" --commit "$SOURCE_SHA" --evidence-lock "$RUNNER_TEMP/evidence-lock.json" --evidence-archive "$RUNNER_TEMP/approved-evidence.zip"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release-bundle/manifest.json
+            release-bundle/fzkml-pilot.tar.gz
+      - name: Independently verify provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release-evidence verify release-bundle --tag "$RELEASE_TAG" --commit "$SOURCE_SHA" --evidence-lock "$RUNNER_TEMP/evidence-lock.json"
+      - name: Hand over the verified manifest digest
+        id: handoff
+        run: |
+          printf 'manifest-sha256=sha256:%s\n' "$(sha256sum release-bundle/manifest.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          printf 'artifact-name=release-bundle-%s-a%s\n' "$SOURCE_SHA" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.handoff.outputs.artifact-name }}
+          path: release-bundle/
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+  publish:
+    # Publication only: contents: write and artifact read, no id-token, no
+    # toolchain, no environment lock. It publishes only the bundle the build job
+    # verified and is safe to re-run (see src/fzkml_ci/release_publish.py).
+    needs: build
+    if: github.repository == 'FZKML/fzkml' && github.ref_protected && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+      MANIFEST_SHA256: ${{ needs.build.outputs.manifest-sha256 }}
+      ARTIFACT_NAME: ${{ needs.build.outputs.artifact-name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -24,33 +113,8 @@ jobs:
         with:
           python-version: '3.11.14'
       - name: Install locked tools
-        run: |
-          python -m pip install --require-hashes -r tools-requirements.txt
-          rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
-          uv sync --locked
-      - name: Require tag source on protected default branch
-        run: |
-          git fetch --no-tags origin main
-          git merge-base --is-ancestor HEAD FETCH_HEAD
-      - run: ./scripts/validate
-      - run: ./scripts/research proof
-      - run: cargo build --release --locked
-      - name: Build inventory and evidence bundle
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          PYTHONPATH=src uv run --locked python -m fzkml_ci.inventory
-          ./scripts/release-evidence build release-bundle --tag "$RELEASE_TAG"
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: |
-            release-bundle/libfzkml_core.rlib
-            release-bundle/manifest.json
-      - name: Independently verify provenance and publish tagged evidence
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          ./scripts/release-evidence verify release-bundle --tag "$RELEASE_TAG" --commit "$SOURCE_SHA"
-          gh release create "$RELEASE_TAG" release-bundle/* --verify-tag --title "$RELEASE_TAG (experimental)" --notes-file docs/RELEASE-LIMITATIONS.md
+        run: python -m pip install --require-hashes -r tools-requirements.txt && uv sync --locked
+      - name: Download the verified bundle from this run
+        run: gh run download "$GITHUB_RUN_ID" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/release-bundle"
+      - name: Publish tagged evidence (create, resume a draft, or confirm identical)
+        run: PYTHONPATH=src uv run --locked python -m fzkml_ci.release_publish "$RUNNER_TEMP/release-bundle" --tag "$RELEASE_TAG" --manifest-sha256 "$MANIFEST_SHA256" --notes-file docs/RELEASE-LIMITATIONS.md

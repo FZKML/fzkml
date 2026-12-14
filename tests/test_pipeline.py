@@ -203,6 +203,52 @@ class ResultTests(unittest.TestCase):
                 with self.assertRaises(Invalid):
                     validate_result(r)
 
+    def test_schema_refusals_are_named(self) -> None:
+        # #15: each refusal is an Invalid with a stable code, never a crash or a pass.
+        def failed_with_success(r: dict[str, Any]) -> None:
+            r["outcome"] = {"status": "failed", "reason": "synthetic failure"}
+            r["repetitions"][0]["status"] = "failed"
+
+        cases: list[tuple[str, Any, str]] = [
+            ("missing-outcome", lambda r: r.pop("outcome"), "result-schema-invalid"),
+            (
+                "missing-outcome-status",
+                lambda r: r["outcome"].pop("status"),
+                "result-schema-invalid",
+            ),
+            (
+                "cancelled-outcome",
+                lambda r: r["outcome"].update(status="cancelled"),
+                "result-schema-invalid",
+            ),
+            ("failed-with-success", failed_with_success, "failure-status-conflict"),
+            (
+                "short-commit",
+                lambda r: r["provenance"].update(source_commit="abc123"),
+                "result-schema-invalid",
+            ),
+            (
+                "unknown-version",
+                lambda r: r.update(schema_version="1.2.0"),
+                "result-schema-version",
+            ),
+        ]
+        for name, change, code in cases:
+            with self.subTest(case=name):
+                r = measured()
+                change(r)
+                with self.assertRaisesRegex(Invalid, code):
+                    validate_result(r)
+
+        def all_failed(r: dict[str, Any]) -> None:
+            r["outcome"] = {"status": "failed", "reason": "synthetic deadline"}
+            for repetition in r["repetitions"]:
+                repetition.update(status="failed", timeout=True)
+
+        r = measured()
+        all_failed(r)
+        validate_result(r)
+
     def test_forbidden_fields_and_licenses(self) -> None:
         for field in [
             "witness",
@@ -371,6 +417,11 @@ class ReportTests(unittest.TestCase):
         self.assertIn("not-run", first["report.md"])
         self.assertIn("pending R001", first["report.md"])
         self.assertIn("raw repetitions", first["report.md"])
+        # #17: a result without timing says so; nothing is plotted or inferred.
+        self.assertIn(
+            "Costs/quality: not measured. No plotted values are inferred.", first["report.md"]
+        )
+        self.assertIn("No measured metrics; experiments not run.", first["plots.svg"])
 
     def test_escape_html_markdown_and_separate_groups(self) -> None:
         bundle: dict[str, Any] = {"schema_version": "1.0.0", "results": [measured()]}
