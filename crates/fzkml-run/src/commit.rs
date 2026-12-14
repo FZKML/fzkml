@@ -220,6 +220,35 @@ mod tests {
         std::process::exit(1); // reached only if the fault point did not fire
     }
 
+    /// `(attempt, outcome)` rows of the attempts table for `round`, read-only.
+    fn attempts(ledger: &Path, round: Id) -> Vec<(Id, String)> {
+        let db = rusqlite::Connection::open_with_flags(
+            ledger,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let mut query = db
+            .prepare("SELECT attempt,outcome FROM attempts WHERE round=?1 ORDER BY outcome,attempt")
+            .unwrap();
+        query
+            .query_map([round.as_slice()], |row| {
+                let attempt: Vec<u8> = row.get(0)?;
+                Ok((attempt.try_into().unwrap(), row.get(1)?))
+            })
+            .unwrap()
+            .collect::<std::result::Result<_, _>>()
+            .unwrap()
+    }
+
+    /// Events of `kind` in the whole event log.
+    fn event_count(view: &impl LedgerRead, kind: &str) -> usize {
+        view.events(None)
+            .unwrap()
+            .iter()
+            .filter(|e| e.kind == kind)
+            .count()
+    }
+
     struct After {
         phase: &'static str,
         releases: usize,
@@ -269,6 +298,15 @@ mod tests {
         drop(durable);
         let (root, _) = ledger.freeze(&kit.context).unwrap();
         drop(ledger);
+        let context_id = kit.context.id().unwrap();
+        // The ledger before the worker reserves: no attempt row, no reservation event.
+        let pre_attempts = attempts(&kit.ledger_path(), context_id);
+        assert!(pre_attempts.is_empty(), "{point} {pre_attempts:?}");
+        let pre_events = LedgerView::open(&kit.ledger_path())
+            .unwrap()
+            .events(None)
+            .unwrap();
+        assert!(!pre_events.iter().any(|e| e.kind == "disclosure-reserved"));
         // The worker process loads the OS-03 (#192) proving-key file.
         let files = params
             .write(&dir, Parameters::relation_id().unwrap(), 1)
@@ -289,7 +327,30 @@ mod tests {
             .status()
             .unwrap();
         assert_eq!(status.code(), Some(86), "{point} did not fire");
-        let context_id = kit.context.id().unwrap();
+        // Before any recovery: K0 exits inside the reservation transaction, so neither
+        // its attempt row nor its `disclosure-reserved` event is durable; every later
+        // point holds the committed reservation (and, from K4, the release) once.
+        let reserved = after.rows > 0;
+        let crashed_attempts = attempts(&kit.ledger_path(), context_id);
+        assert_eq!(
+            crashed_attempts.len(),
+            pre_attempts.len() + usize::from(reserved) + after.releases,
+            "{point} attempts {crashed_attempts:?}"
+        );
+        let crashed = LedgerView::open(&kit.ledger_path()).unwrap();
+        assert_eq!(
+            event_count(&crashed, "disclosure-reserved"),
+            usize::from(reserved),
+            "{point} disclosure-reserved events before recovery"
+        );
+        if !reserved {
+            assert_eq!(
+                crashed.events(None).unwrap(),
+                pre_events,
+                "{point} event log changed"
+            );
+        }
+        drop(crashed);
         let release_id = hash("one-release-v1", &(context_id, root)).unwrap();
         let published = dir.join("published");
         // State observed immediately after the crash.
@@ -320,7 +381,6 @@ mod tests {
         );
         let rows = view.observations(context_id).unwrap();
         assert_eq!(rows.len(), after.rows, "{point} rows");
-        let reserved = after.rows > 0;
         assert_eq!(
             round.permit.as_ref().map(|permit| permit.release_id),
             reserved.then_some(release_id),
@@ -411,6 +471,15 @@ mod tests {
             kinds.iter().filter(|k| *k == "disclosure-reserved").count(),
             1
         );
+        assert_eq!(event_count(&ledger, "disclosure-reserved"), 1, "{point}");
+        if !reserved {
+            // The recovery attempt is the only one the ledger knows.
+            assert_eq!(
+                attempts(&kit.ledger_path(), context_id),
+                [([8; 32], "released".into()), ([8; 32], "reserved".into())],
+                "{point} attempts after recovery"
+            );
+        }
         assert_eq!(kinds.iter().filter(|k| *k == "round-released").count(), 1);
         assert_eq!(
             kinds.iter().filter(|k| *k == "release-published").count(),

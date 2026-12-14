@@ -240,6 +240,35 @@ class JournalBoundaryTests(unittest.TestCase):
 
 
 class WorkflowTierTests(unittest.TestCase):
+    def test_artifact_retention_days_are_bounded(self) -> None:
+        # #43: research artifacts keep 7 days and reconciliation 14; a longer or
+        # missing retention fails here, not only through the workflow digest.
+        for name, days in [("research.yml", "7"), ("research-reconcile.yml", "14")]:
+            workflow = yaml.load(
+                (ROOT / ".github/workflows" / name).read_text(), Loader=yaml.BaseLoader
+            )
+            uploads = [
+                step
+                for job in workflow["jobs"].values()
+                for step in job["steps"]
+                if "upload-artifact" in step.get("uses", "")
+            ]
+            self.assertTrue(uploads)
+            for step in uploads:
+                with self.subTest(workflow=name, path=step["with"]["path"]):
+                    self.assertEqual(step["with"].get("retention-days"), days)
+
+    def test_cpu_concurrency_cancels_obsolete_runs_per_ref(self) -> None:
+        # #37: a newer push to the same ref cancels the older CPU run; different
+        # refs never share a group.
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/cpu.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        self.assertEqual(
+            workflow["concurrency"],
+            {"group": "cpu-${{ github.ref }}", "cancel-in-progress": "true"},
+        )
+
     def test_exact_workflows_and_unknown_registration(self) -> None:
         check_repository()
         with tempfile.TemporaryDirectory() as temporary:
@@ -275,7 +304,8 @@ class WorkflowTierTests(unittest.TestCase):
         self.assertIn("refs/heads/main", main["jobs"]["integration"]["if"])
         gpu = yaml.load((ROOT / ".github/workflows/gpu.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(set(gpu["on"]), {"workflow_dispatch"})
-        self.assertEqual(gpu["jobs"]["disabled"]["environment"], "gpu-research")
+        # Disabled without requesting an environment (no approval wait, no secrets).
+        self.assertNotIn("environment", gpu["jobs"]["disabled"])
         self.assertIn("exit 1", gpu["jobs"]["disabled"]["steps"][0]["run"])
 
     def test_nightly_weekly_and_safe_upload_separation(self) -> None:
@@ -379,10 +409,22 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"preflight", "publish"})
         self.assertEqual(jobs["publish"]["needs"], "preflight")
         self.assertEqual(jobs["publish"]["environment"], "public-reports")
-        self.assertEqual(jobs["preflight"]["if"], jobs["publish"]["if"])
+        # The environment is requested only for the approved outcome; awaiting
+        # human review skips publish entirely.
         self.assertEqual(
-            jobs["preflight"]["steps"][-1]["run"],
-            "PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight",
+            jobs["publish"]["if"],
+            jobs["preflight"]["if"] + " && needs.preflight.outputs.outcome == 'approved'",
+        )
+        self.assertEqual(
+            jobs["preflight"]["outputs"], {"outcome": "${{ steps.decision.outputs.outcome }}"}
+        )
+        decision = jobs["preflight"]["steps"][-1]
+        self.assertEqual(decision["id"], "decision")
+        self.assertIn("set -o pipefail", decision["run"])
+        self.assertIn(
+            "PYTHONPATH=src uv run --locked python -m fzkml_ci.publication preflight-outcome "
+            '--github-output "$GITHUB_OUTPUT"',
+            decision["run"],
         )
 
     def test_preflight_never_reads_environment_secrets(self) -> None:
@@ -604,6 +646,34 @@ class PublicationTests(unittest.TestCase):
                 self.assertTrue(failed["results"][0]["repetitions"][0]["timeout"])
                 validate_bundle(failed, load(ROOT / "claims/registry.json"))
         self.assertEqual(base["schema_version"], "1.0.0")
+
+    def test_cancelled_attempt_is_never_successful(self) -> None:
+        # #17: a cancelled attempt renders as inconclusive with its timing, or not-run
+        # without it; it is never a successful repetition.
+        report = script_module("s04_report")
+        with tempfile.TemporaryDirectory() as temporary:
+            state = initialize("protocol-invariants", Path(temporary) / "journal.json")
+            state["status"] = "failed"
+            actual_load = report.load
+
+            def injected(path: Path) -> Any:
+                return state if path.name == "journal.json" else actual_load(path)
+
+            with (
+                patch.dict("os.environ", {"GITHUB_RUN_ID": "1"}),
+                patch.object(report, "load", side_effect=injected),
+            ):
+                state["repetitions"][0].update(status="cancelled", seconds=5.0)
+                timed = report.bundle()["results"][0]
+                self.assertEqual(timed["outcome"]["status"], "inconclusive")
+                self.assertEqual([r["status"] for r in timed["repetitions"]], ["inconclusive"])
+                self.assertIn("cancelled", timed["repetitions"][0]["reason"])
+                state["repetitions"][0].update(status="cancelled", seconds=None)
+                untimed = report.bundle()["results"][0]
+                self.assertEqual(untimed["outcome"]["status"], "not-run")
+            for row in (timed, untimed):
+                self.assertNotIn("successful", [r["status"] for r in row["repetitions"]])
+                self.assertNotEqual(row["outcome"]["status"], "successful")
 
 
 if __name__ == "__main__":
