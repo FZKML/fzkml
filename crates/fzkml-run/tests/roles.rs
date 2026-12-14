@@ -339,6 +339,115 @@ fn concurrent_retry_commits_one_exact_body_and_truncation_fails_closed() {
     assert_eq!(view.accepted_contributions(round).unwrap().len(), 1);
 }
 
+/// Runbook section 2 (#204): a client started before the coordinator listens exits 3
+/// with `role-unavailable`, leaves nothing in status, events or any recipient store, and
+/// keeps its cached proof; rerunning the same command once the coordinator is up
+/// submits without proving again, and the round releases with clients 2 and 3.
+#[test]
+fn client_before_coordinator_refused_without_trace_and_rerun_reuses_proof() {
+    use std::fs;
+
+    let (_root, mut c) = cluster("client-early");
+    c.spawn("authority", &[], &[]).unwrap();
+    c.wait_socket("authority").unwrap();
+    for index in 1..=3u8 {
+        let role = format!("recipient-{index}");
+        let index = index.to_string();
+        c.spawn(&role, &["--index", &index, "--durable"], &[])
+            .unwrap();
+        c.wait_socket(&role).unwrap();
+    }
+    assert!(!socket_path(&c.sockets, "coordinator").exists());
+    // Every recipient store file (database and WAL), by path and content. The `-shm`
+    // index is left out: SQLite may rewrite it without any logical change.
+    let stores = |c: &Cluster| -> Vec<(PathBuf, Vec<u8>)> {
+        let mut files: Vec<_> = fs::read_dir(&c.sockets)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| {
+                let name = path.file_name().unwrap().to_string_lossy();
+                name.starts_with("recipient-")
+                    && name.contains(".sqlite")
+                    && !name.ends_with("-shm")
+            })
+            .map(|path| {
+                let bytes = fs::read(&path).unwrap();
+                (path, bytes)
+            })
+            .collect();
+        files.sort();
+        files
+    };
+    let round = context_id(&c);
+    let status = c.operator("status").unwrap();
+    let events = LedgerView::open(&c.ledger).unwrap().events(None).unwrap();
+    let before = stores(&c);
+    for index in 1..=3 {
+        assert!(before.iter().any(|(path, _)| *path == store(&c, index)));
+    }
+
+    c.client("client-1#early", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#early", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(client_code(&output).as_deref(), Some("role-unavailable"));
+    assert_eq!(c.operator("status").unwrap(), status);
+    assert_eq!(
+        LedgerView::open(&c.ledger).unwrap().events(None).unwrap(),
+        events
+    );
+    assert!(stores(&c) == before, "a recipient store changed");
+    for recipient in 1..=3 {
+        assert!(!log(&c, &format!("recipient-{recipient}")).contains(r#""event":"packet""#));
+    }
+    // The proof was made and cached before the coordinator hello; nothing was acknowledged.
+    assert_eq!(log_events(&c, "client-1", "phase-prove").len(), 1);
+    let cache = c.sockets.join("client-retry/client-1");
+    let material = fs::read(cache.join("material.json")).unwrap();
+    for ack in 1..=3 {
+        assert!(!cache.join(format!("ack-{ack}.json")).exists());
+    }
+
+    c.spawn("coordinator", &["--wait-trigger"], &[]).unwrap();
+    c.wait_socket("coordinator").unwrap();
+    c.client("client-1", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    assert_eq!(
+        log_events(&c, "client-1", "phase-prove").len(),
+        1,
+        "the rerun proved again"
+    );
+    assert!(fs::read(cache.join("material.json")).unwrap() == material);
+    let accepted = LedgerView::open(&c.ledger)
+        .unwrap()
+        .accepted_contributions(round)
+        .unwrap();
+    assert_eq!(accepted.len(), 1);
+    let cached: serde_json::Value = serde_json::from_slice(&material).unwrap();
+    assert!(serde_json::to_value(&accepted[0]).unwrap() == cached["value"]["contribution"]);
+
+    for index in 2..=3 {
+        c.client(&format!("client-{index}"), index, &[]).unwrap();
+    }
+    for index in 2..=3 {
+        let (exit, output) = c.wait(&format!("client-{index}"), LIMIT).unwrap();
+        assert_eq!(exit, Some(0), "{output}");
+    }
+    fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (exit, output) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(exit, Some(0), "{output}");
+    c.released().unwrap();
+    assert_eq!(c.operator("status").unwrap()["phase"], "released");
+    assert_eq!(
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .accepted_contributions(round)
+            .unwrap()
+            .len(),
+        3
+    );
+}
+
 #[test]
 fn eight_role_processes_distinct_pids_complete_handshake() {
     let (_root, mut c) = cluster("eight");
@@ -859,6 +968,142 @@ fn durable_recipient_crash_after_store_before_ack_s1() {
     assert_eq!(stored_packets(&store(&c, 1)), 1);
 }
 
+/// Issue #259 criterion 1: a client the authority fully accepted (all three acks
+/// cached) runs again, sequentially and with the same runtime directory, after every
+/// durable recipient was killed and restarted. The retry cache is reused: the rerun
+/// proves nothing, resubmits the identical contribution and is accepted without a
+/// second `submission-accepted` event. With the acks of recipients 2 and 3 removed, the
+/// cached frames go to the restarted recipients, which answer from their stores with
+/// byte-identical acks. Negative control: without the cache the client proves a fresh
+/// randomized contribution, and recipient 1 (only because it reloaded its stored packet)
+/// refuses it with `recipient-equivocation`; no store row or ledger event changes.
+///
+/// Validity boundary: every run here stays inside the round's admission window
+/// (`expires_at`, one day after setup). An exact rerun after that deadline is refused
+/// by the authority with `round-expired`, not accepted; this test does not cover it.
+#[test]
+fn accepted_client_rerun_after_durable_recipient_restart_reuses_cache() {
+    use std::fs;
+
+    let (_root, mut c) = cluster("accepted-rerun");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let client = c.sockets.join("client-retry/client-1");
+    let material = client.join("material.json");
+    let ack = |n: u8| client.join(format!("ack-{n}.json"));
+    let round = context_id(&c);
+    let serial = c.setup.credential(1).unwrap().serial;
+    let accepted_events = |c: &Cluster| {
+        LedgerView::open(&c.ledger)
+            .unwrap()
+            .events(Some(round))
+            .unwrap()
+            .iter()
+            .filter(|e| e.kind == "submission-accepted" && e.subject == serial)
+            .count()
+    };
+    let accepted = |c: &mut Cluster, name: &str| {
+        c.client(name, 1, &[]).unwrap();
+        let (exit, output) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(exit, Some(0), "{output}");
+        let outcome: serde_json::Value =
+            serde_json::from_str(output.lines().next().unwrap()).unwrap();
+        assert_eq!(outcome["accepted"], true, "{output}");
+        assert_eq!(outcome["serial"], hex(&serial));
+    };
+
+    accepted(&mut c, "client-1");
+    let prepared = fs::read(&material).unwrap();
+    let cached: serde_json::Value = serde_json::from_slice(&prepared).unwrap();
+    let frames: Vec<Vec<u8>> = serde_json::from_value(cached["value"]["frames"].clone()).unwrap();
+    let acknowledged: Vec<Vec<u8>> = (1..=3).map(|n| fs::read(ack(n)).unwrap()).collect();
+    assert_eq!(accepted_events(&c), 1);
+    // Exactly one row per stopped recipient store, holding the cached sealed frame.
+    let stores_hold_cached_frames = |c: &Cluster| {
+        for index in 1..=3u8 {
+            let db = rusqlite::Connection::open_with_flags(
+                store(c, index),
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )
+            .unwrap();
+            let (rows, frame): (i64, Vec<u8>) = db
+                .query_row("SELECT count(*), frame FROM packets", [], |r| {
+                    Ok((r.get(0)?, r.get(1)?))
+                })
+                .unwrap();
+            assert_eq!(rows, 1, "recipient-{index}");
+            assert!(
+                frame == frames[usize::from(index) - 1],
+                "recipient-{index} stored other bytes"
+            );
+        }
+    };
+    for index in 1..=3u8 {
+        c.kill(&format!("recipient-{index}"));
+    }
+    stores_hold_cached_frames(&c);
+    for index in 1..=3u8 {
+        let i = index.to_string();
+        respawn(
+            &mut c,
+            &format!("recipient-{index}"),
+            &["--index", &i, "--durable"],
+        );
+    }
+
+    // Exact rerun: every ack is cached, so only the coordinator is contacted.
+    accepted(&mut c, "client-1#rerun");
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "rerun regenerated material"
+    );
+    for n in 1..=3u8 {
+        assert!(fs::read(ack(n)).unwrap() == acknowledged[usize::from(n) - 1]);
+    }
+    assert_eq!(accepted_events(&c), 1);
+
+    // Rerun with two acks forgotten: the cached frames reach the restarted recipients.
+    fs::remove_file(ack(2)).unwrap();
+    fs::remove_file(ack(3)).unwrap();
+    accepted(&mut c, "client-1#redeliver");
+    assert!(
+        fs::read(&material).unwrap() == prepared,
+        "redelivery regenerated material"
+    );
+    for n in 1..=3u8 {
+        assert!(
+            fs::read(ack(n)).unwrap() == acknowledged[usize::from(n) - 1],
+            "restarted recipient-{n} returned a different ack"
+        );
+    }
+    assert_eq!(accepted_events(&c), 1);
+
+    // Negative control: without its cache the client re-proves with fresh randomness,
+    // and the restarted recipient 1 refuses the different body for the same serial.
+    fs::remove_dir_all(&client).unwrap();
+    c.client("client-1#fresh", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#fresh", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("recipient-equivocation")
+    );
+    let fresh: serde_json::Value = serde_json::from_slice(&fs::read(&material).unwrap()).unwrap();
+    assert!(fresh["value"]["contribution"] != cached["value"]["contribution"]);
+    // Refused by recipient 1 itself: an in-memory restart would have acked here and
+    // the refusal would come from recipient 2, which got the original frame above.
+    assert!(!ack(1).exists());
+    assert_eq!(accepted_events(&c), 1);
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let contributions = view.accepted_contributions(round).unwrap();
+    assert_eq!(contributions.len(), 1);
+    assert!(serde_json::to_value(&contributions[0]).unwrap() == cached["value"]["contribution"]);
+    drop(view);
+    for index in 1..=3u8 {
+        c.kill(&format!("recipient-{index}#restarted"));
+    }
+    stores_hold_cached_frames(&c);
+}
+
 /// Durable recipients, three accepted clients, recipients 2 and 3 killed: the
 /// coordinator reserves the disclosure, collects one share and stops with
 /// `threshold-unavailable`. Returns the reserved release id.
@@ -1041,6 +1286,247 @@ fn cancel_after_reservation_keeps_disclosure_class_across_authority_restart() {
         "{kinds:?}"
     );
     assert!(!kinds.iter().any(|k| k == "round-released"), "{kinds:?}");
+}
+
+/// Ledger state of one aborted round, read around an authority crash and cancel.
+#[cfg(feature = "fault-injection")]
+struct CrashedAbort {
+    /// Round phase and observation `(observer, kind)` rows right after the crash.
+    crash_phase: String,
+    crash_rows: Vec<(String, String)>,
+    /// Operator status after the authority restart (equal to the cancel output).
+    status: serde_json::Value,
+    rows: Vec<(String, String)>,
+    events: Vec<String>,
+    /// `aggregate` log lines of the three recipients: shares handed out before the crash.
+    shares: usize,
+}
+
+/// #49 C2 (processes): the authority process exits at fault point `fault` (exit 86)
+/// while the coordinator drives the release. The authority is down, so the operator
+/// cancels on the ledger (`fzkml-run cancel --setup --ledger`, runbook sections 1 and
+/// 7); then the authority restarts. Asserts that nothing released or published, and
+/// that a second authority restart changes neither the status nor the ledger.
+#[cfg(feature = "fault-injection")]
+fn crash_then_cancel(c: &mut Cluster, fault: &str) -> CrashedAbort {
+    c.start_roles(&[1, 2, 3], &[("FZKML_FAULT", fault)])
+        .unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, out) = c.wait("authority", LIMIT).unwrap();
+    assert_eq!(code, Some(86), "{fault} did not fire: {out}");
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_ne!(code, Some(0), "{out}");
+    let id = context_id(c);
+    let rows_of = |view: &LedgerView| -> Vec<(String, String)> {
+        let rows = view.observations(id).unwrap();
+        assert!(
+            rows.windows(2).all(|w| w[0].release_id == w[1].release_id),
+            "one release id per round"
+        );
+        rows.into_iter().map(|o| (o.observer, o.kind)).collect()
+    };
+    let view = LedgerView::open(&c.ledger).unwrap();
+    let crash_phase = view.round(id).unwrap().unwrap().phase;
+    let crash_rows = rows_of(&view);
+    drop(view);
+
+    let (code, out) = cli(&[
+        "cancel".as_ref(),
+        "--setup".as_ref(),
+        c.setup.0.as_os_str(),
+        "--ledger".as_ref(),
+        c.ledger.as_os_str(),
+    ]);
+    assert_eq!(code, Some(0), "{out}");
+    let cancelled: serde_json::Value = serde_json::from_str(&out).unwrap();
+    respawn(c, "authority", &[]);
+    let status = c.operator("status").unwrap();
+    assert_eq!(status, cancelled);
+    assert_eq!(status["phase"], "aborted");
+    assert_eq!(
+        (&status["terminal"], &status["retry_safe"]),
+        (&true.into(), &false.into())
+    );
+    assert!(status["release"].is_null(), "{status}");
+    assert_eq!(status["outbox"], "none");
+
+    let (ledger, publish) = (c.ledger.clone(), c.publish.clone());
+    let ledger_state = || {
+        let view = LedgerView::open(&ledger).unwrap();
+        view.verify_events().unwrap();
+        assert!(view.releases().unwrap().is_empty(), "release row");
+        assert!(view.outbox().unwrap().is_empty(), "outbox row");
+        let events: Vec<String> = view
+            .events(Some(id))
+            .unwrap()
+            .into_iter()
+            .map(|e| e.kind)
+            .collect();
+        (rows_of(&view), events, view.event_head().unwrap())
+    };
+    let (rows, events, head) = ledger_state();
+    let published = || {
+        if publish.exists() {
+            files_under(&publish)
+        } else {
+            Vec::new()
+        }
+    };
+    assert!(published().is_empty(), "{:?}", published());
+
+    // Restarting the authority again changes nothing.
+    c.kill("authority#restarted");
+    respawn(c, "authority", &[]);
+    assert_eq!(c.operator("status").unwrap(), status);
+    assert_eq!(ledger_state(), (rows.clone(), events.clone(), head));
+    assert!(published().is_empty(), "{:?}", published());
+
+    let shares = (1..=3)
+        .map(|i| log_events(c, &format!("recipient-{i}"), "aggregate").len())
+        .sum();
+    CrashedAbort {
+        crash_phase,
+        crash_rows,
+        status,
+        rows,
+        events,
+        shares,
+    }
+}
+
+#[cfg(feature = "fault-injection")]
+fn kind_count(rows: &[(String, String)], kind: &str) -> usize {
+    rows.iter().filter(|(_, k)| k == kind).count()
+}
+
+/// #49 C2: an abort after the clean sum was observed keeps `exposed-clean-sum`. The
+/// authority process runs `finish` as one call: its `observe_sum` transaction commits
+/// the two clean-sum rows, then K3 exits inside the release transaction before commit.
+/// The durable state at that exit is the K2 state of `commit.rs` (phase `observing`,
+/// 11 rows, no release, outbox or file); K2 itself is a point of the in-process
+/// `drive_release` worker and is not reached by the authority process.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn abort_after_observed_clean_sum_keeps_exposed_class_across_authority_restarts() {
+    let (_root, mut c) = cluster("k3-exposed-cancel");
+    let aborted = crash_then_cancel(&mut c, "K3");
+    assert_eq!(aborted.crash_phase, "observing");
+    assert_eq!(aborted.crash_rows.len(), 11, "{:?}", aborted.crash_rows);
+    let exposed: Vec<_> = aborted
+        .crash_rows
+        .iter()
+        .filter(|(_, kind)| kind == "exposed-clean-sum")
+        .map(|(observer, _)| observer.as_str())
+        .collect();
+    assert_eq!(exposed, ["authority", "coordinator"]);
+    assert_eq!(aborted.shares, 3);
+    assert_eq!(aborted.status["disclosure_class"], "exposed-clean-sum");
+    // The cancel kept every row and added the public abort reason.
+    assert_eq!(aborted.rows[..11], aborted.crash_rows[..]);
+    assert_eq!(aborted.rows.len(), 12);
+    assert_eq!(kind_count(&aborted.rows, "abort-public-reason"), 1);
+    let count = |kind: &str| aborted.events.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 1, "{:?}", aborted.events);
+    assert_eq!(count("clean-sum-observed"), 1, "{:?}", aborted.events);
+    assert_eq!(count("round-aborted"), 1, "{:?}", aborted.events);
+    assert_eq!(count("round-released"), 0, "{:?}", aborted.events);
+}
+
+/// #49 C2 contrast: an abort before any disclosure reports `none`. K0 exits inside
+/// the reservation transaction before commit, so the round stays `frozen` with no
+/// observation row and no share requested; the cancel adds no row.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn abort_before_reservation_reports_no_disclosure_across_authority_restarts() {
+    let (_root, mut c) = cluster("k0-unexposed-cancel");
+    let aborted = crash_then_cancel(&mut c, "K0");
+    assert_eq!(aborted.crash_phase, "frozen");
+    assert!(aborted.crash_rows.is_empty(), "{:?}", aborted.crash_rows);
+    assert_eq!(aborted.shares, 0);
+    assert_eq!(aborted.status["disclosure_class"], "none");
+    assert!(aborted.rows.is_empty(), "{:?}", aborted.rows);
+    let count = |kind: &str| aborted.events.iter().filter(|k| *k == kind).count();
+    assert_eq!(count("disclosure-reserved"), 0, "{:?}", aborted.events);
+    assert_eq!(count("clean-sum-observed"), 0, "{:?}", aborted.events);
+    assert_eq!(count("round-aborted"), 1, "{:?}", aborted.events);
+    assert_eq!(count("round-released"), 0, "{:?}", aborted.events);
+}
+
+/// #195 (`specs/privacy/aborted-reservation-v1.md`, abort before reservation): an
+/// operator cancel before any disclosure reservation leaves the parent unconsumed. A
+/// new context with a new session on the same parent starts on the same ledger and
+/// releases; the head moves from the parent to the new child. Contrast
+/// `consumed_parent_refuses_start_and_unregistered_authority_never_listens`, where
+/// the reservation consumed the parent.
+#[test]
+fn unexposed_abort_leaves_parent_free_for_new_session_release() {
+    let (root, mut c) = cluster("unexposed-abort-continue");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    // No release trigger: the coordinator never asked for a reservation.
+    let before = c.operator("status").unwrap();
+    assert_eq!(before["phase"], "open", "{before}");
+    assert_eq!(before["disclosure_class"], "none", "{before}");
+    let cancelled = c.operator("cancel").unwrap();
+    assert_eq!(cancelled["phase"], "aborted");
+    assert_eq!(cancelled["disclosure_class"], "none");
+    assert!(cancelled["release"].is_null(), "{cancelled}");
+    c.kill_all();
+
+    let old = c.setup.manifest().unwrap().context;
+    let old_id = old.id().unwrap();
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(view.current_head().unwrap(), old.parent);
+    assert!(view.observations(old_id).unwrap().is_empty());
+    drop(view);
+    let kinds = event_kinds(&c.ledger);
+    assert!(
+        !kinds.iter().any(|k| k == "disclosure-reserved"),
+        "{kinds:?}"
+    );
+
+    let next = fzkml_run::roles::next_round_setup(
+        &c.setup,
+        &root.0.join("second"),
+        &old.parent,
+        old.parent_release,
+    )
+    .unwrap();
+    let new = next.manifest().unwrap().context;
+    assert_ne!(new.session, old.session);
+    let started = c.next_round(next, root.0.join("second-run")).unwrap();
+    assert_eq!(started.phase, "open");
+    assert_eq!(started.disclosure_class, "none");
+    let released = c.release_round(LIMIT).unwrap();
+    assert_eq!(released.context, new.id().unwrap());
+    assert_eq!(released.parent, old.parent.id().unwrap());
+    assert_eq!((released.weighted_sum, released.model), (36, 9));
+    let status = c.operator("status").unwrap();
+    assert_eq!(status["phase"], "released");
+    assert_eq!(status["release"]["release_id"], hex(&released.release_id));
+
+    let view = LedgerView::open(&c.ledger).unwrap();
+    view.verify_events().unwrap();
+    assert_ne!(released.child, old.parent);
+    assert_eq!(view.current_head().unwrap(), released.child);
+    assert_eq!(view.releases().unwrap().len(), 1);
+    // The cancelled round stays aborted with no disclosure.
+    let round = view.round(old_id).unwrap().unwrap();
+    assert_eq!(round.phase, "aborted");
+    assert!(round.permit.is_none());
+    assert_eq!(view.disclosure_class(old_id).unwrap(), "none");
+    assert!(view.observations(old_id).unwrap().is_empty());
 }
 
 /// S4: a second authority process opening the same ledger fences the first; every
@@ -1763,7 +2249,7 @@ fn recipient_forget_after_release_purges_store_and_refuses_later_requests() {
     let manifest = c.setup.manifest().unwrap();
     let round = manifest.context.id().unwrap();
     let ledger = LedgerView::open(&c.ledger).unwrap();
-    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v3");
+    assert_eq!(ledger.schema().unwrap(), "fzkml-ledger-v4");
     let original = ledger.observations(round).unwrap();
     let release = ledger.release_for(round).unwrap().unwrap();
     assert_eq!(original.len(), 14);
@@ -2278,4 +2764,270 @@ fn canary_input_flags_refused_without_fault_injection_build() {
         assert_eq!(code, Some(2), "{args:?}: {out}");
     }
     assert!(!root.0.exists());
+}
+
+/// The `code` strings of specs/rejection-codes-v1.json (OS-03 (#243)).
+fn registry_codes() -> std::collections::BTreeSet<String> {
+    let registry: serde_json::Value =
+        serde_json::from_str(include_str!("../../../specs/rejection-codes-v1.json")).unwrap();
+    registry["codes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["code"].as_str().unwrap().to_string())
+        .collect()
+}
+
+/// Observed codes that are `unknown-code` or absent from `registry`.
+fn unregistered<'a>(
+    registry: &std::collections::BTreeSet<String>,
+    observed: &'a std::collections::BTreeSet<String>,
+) -> Vec<&'a str> {
+    observed
+        .iter()
+        .filter(|code| *code == "unknown-code" || !registry.contains(*code))
+        .map(String::as_str)
+        .collect()
+}
+
+/// Every `code` field of every role log in this cluster.
+fn logged_codes(cluster: &Cluster) -> Vec<String> {
+    let mut codes = Vec::new();
+    for entry in std::fs::read_dir(cluster.sockets.join("logs")).unwrap() {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap_or_default();
+        let lines = text
+            .lines()
+            .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok());
+        for line in lines {
+            if let Some(code) = line["code"].as_str() {
+                codes.push(code.to_string());
+            }
+        }
+    }
+    codes
+}
+
+#[test]
+fn registry_membership_flags_unregistered_and_unknown_codes() {
+    let registry = registry_codes();
+    assert!(registry.len() > 100, "{}", registry.len());
+    let observed = ["revoked-credential", "oversized-frame"]
+        .map(String::from)
+        .into();
+    assert!(unregistered(&registry, &observed).is_empty());
+    // Negative control: a fake code and `unknown-code` (which the registry lists, as the
+    // receive-side fallback) are both reported.
+    let observed = [
+        "revoked-credential",
+        "not-a-registered-code",
+        "unknown-code",
+    ]
+    .map(String::from)
+    .into();
+    assert_eq!(
+        unregistered(&registry, &observed),
+        ["not-a-registered-code", "unknown-code"]
+    );
+}
+
+/// Refusals from real role processes (exit-3 JSON, wire rejections, log `code` fields and
+/// operator status) only carry codes listed in the rejection registry.
+#[test]
+fn refusal_codes_emitted_by_role_processes_are_registered() {
+    let (_root, mut c) = cluster("codes");
+    let mut observed = std::collections::BTreeSet::new();
+    let manifest = c.setup.manifest().unwrap();
+    // Before start: revoke client 1's credential and re-issue client 2's for later rounds.
+    let mut ledger = Ledger::open_writer(
+        &c.ledger,
+        c.setup.key("authority").unwrap(),
+        manifest.context.issuer,
+        &c.setup.genesis().unwrap(),
+    )
+    .unwrap();
+    ledger
+        .revoke(c.setup.credential(1).unwrap().serial)
+        .unwrap();
+    drop(ledger);
+    let old = c.setup.credential(2).unwrap();
+    let round = manifest.context.round;
+    let later = Credential::issue(
+        &c.setup.key("issuer").unwrap(),
+        old.serial,
+        old.entity,
+        old.public_key,
+        round + 1,
+        round + 2,
+    )
+    .unwrap();
+    std::fs::write(
+        c.setup.0.join("credentials/client-2.json"),
+        serde_json::to_vec(&later).unwrap(),
+    )
+    .unwrap();
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+
+    // Wire refusals to an in-process peer (client 3, whose credential is untouched).
+    let mut wire = |code: &str| observed.insert(code.to_string());
+    let stranger = SigningKey::generate(&mut rand::rngs::OsRng);
+    let wrong = Hello::new(&manifest, "coordinator", "hello", &stranger).unwrap();
+    wire(
+        Connection::open(&c.sockets, "authority", &wrong, None)
+            .err()
+            .unwrap()
+            .0,
+    );
+    let mut stream = UnixStream::connect(socket_path(&c.sockets, "authority")).unwrap();
+    fzkml_run::transport::write_frame(&mut stream, &Message::Freeze).unwrap();
+    let Some(Message::Rejected { code }) = read_frame(&mut stream).unwrap() else {
+        panic!("expected rejection");
+    };
+    wire(&code);
+    let mut stream = UnixStream::connect(socket_path(&c.sockets, "recipient-1")).unwrap();
+    let length = u32::try_from(MAX_FRAME + 1).unwrap();
+    stream.write_all(&length.to_be_bytes()).unwrap();
+    let Some(Message::Rejected { code }) = read_frame(&mut stream).unwrap() else {
+        panic!("expected rejection");
+    };
+    wire(&code);
+    let mut peer = Peer::new(&c, 3);
+    let mut to_coordinator = peer.open(&c, "coordinator").unwrap();
+    wire(to_coordinator.call(&peer.packet(0)).unwrap_err().0);
+    let mut to_two = peer.open(&c, "recipient-2").unwrap();
+    wire(to_two.call(&peer.packet(0)).unwrap_err().0);
+    let misaddressed = Message::Packet {
+        contribution: peer.contribution.clone(),
+        frame: hex(peer.misaddressed.as_bytes()),
+    };
+    let mut to_one = peer.open(&c, "recipient-1").unwrap();
+    wire(to_one.call(&misaddressed).unwrap_err().0);
+    let credential = c.setup.credential(3).unwrap();
+    let issuer = c.setup.key("issuer").unwrap();
+    let issue = |role: &str, run: [u8; 32], from: u64, seconds: u64| {
+        Enrollment::issue(&issuer, role, credential.public_key, run, from, seconds).unwrap()
+    };
+    for enrollment in [
+        issue("client", manifest.session, now() - 7200, 60),
+        issue("client", [9; 32], now() - 60, 3600),
+        issue("recipient", manifest.session, now() - 60, 3600),
+    ] {
+        peer.enrollment = enrollment;
+        wire(peer.open(&c, "coordinator").err().unwrap().0);
+    }
+
+    // Exit-3 refusals of client processes.
+    for (name, index) in [("client-1", 1), ("client-2", 2)] {
+        c.client(name, index, &[]).unwrap();
+        let (code, out) = c.wait(name, LIMIT).unwrap();
+        assert_eq!(code, Some(3), "{name}: {out}");
+        observed.insert(client_code(&out).unwrap_or_else(|| panic!("{name}: {out}")));
+    }
+    let status = c.operator("status").unwrap();
+    for submission in status["submissions"].as_array().unwrap() {
+        if let Some(code) = submission["code"].as_str() {
+            observed.insert(code.to_string());
+        }
+    }
+
+    // Exit-3 refusals of recipient processes started with keys the context does not bind.
+    let replace = |path: PathBuf, save: &dyn Fn(&Path)| {
+        std::fs::remove_file(&path).unwrap();
+        save(&path);
+    };
+    replace(c.setup.0.join("keys/recipient-1.key"), &|path| {
+        let (_, file) = fzkml_run::keys::generate("recipient-1", None, 1).unwrap();
+        file.save(path).unwrap();
+    });
+    replace(c.setup.0.join("keys/recipient-2-encryption.key"), &|path| {
+        let (_, file) = fzkml_run::keys::generate_encryption("recipient-2", None, 1).unwrap();
+        file.save(path).unwrap();
+    });
+    for (role, index) in [("recipient-1", "1"), ("recipient-2", "2")] {
+        c.kill(role);
+        let _ = std::fs::remove_file(socket_path(&c.sockets, role));
+        let name = format!("{role}#rekeyed");
+        c.spawn(&name, &["--index", index], &[]).unwrap();
+        let (code, out) = c.wait(&name, LIMIT).unwrap();
+        assert_eq!(code, Some(3), "{name}: {out}");
+        observed.insert(client_code(&out).unwrap_or_else(|| panic!("{name}: {out}")));
+    }
+    observed.extend(logged_codes(&c));
+
+    let registry = registry_codes();
+    assert_eq!(
+        unregistered(&registry, &observed),
+        Vec::<&str>::new(),
+        "{observed:?}"
+    );
+    for expected in [
+        "unknown-role-key",
+        "hello-required",
+        "oversized-frame",
+        "packet-frame-at-coordinator",
+        "private-payload-routing",
+        "sealed-packet-authentication",
+        "enrollment-expired",
+        "enrollment-out-of-scope",
+        "revoked-credential",
+        "credential-expired",
+        "recipient-encryption-key",
+    ] {
+        assert!(observed.contains(expected), "{expected}: {observed:?}");
+    }
+}
+
+/// `transport::intern` keeps registered codes as static text. These checks live here, not
+/// in transport.rs: `intern` searches the quoted strings of transport.rs itself, so a probe
+/// written there would turn into an accepted code.
+#[test]
+fn intern_maps_registered_codes_to_a_static_copy_of_themselves() {
+    let registry = registry_codes();
+    for code in [
+        "revoked-credential",
+        "oversized-frame",
+        "hello-required",
+        "enrollment-expired",
+    ] {
+        assert!(registry.contains(code), "{code} not in the registry");
+        // A heap copy, so a returned pointer equal to the input's would be a borrow, not
+        // the static text.
+        let received = String::from(code);
+        let interned = fzkml_run::transport::intern(&received);
+        assert_eq!(interned, code);
+        assert_ne!(interned.as_ptr(), received.as_ptr(), "{code}");
+        assert_eq!(
+            interned.as_ptr(),
+            fzkml_run::transport::intern(&String::from(code)).as_ptr(),
+            "{code}: not the same static on a second call"
+        );
+    }
+}
+
+#[test]
+fn intern_maps_unregistered_text_to_unknown_code() {
+    let code = "revoked-credential";
+    let probes = [
+        "not-a-registered-code".to_string(),
+        String::new(),
+        "a".repeat(64),
+        format!("{code}-{}", "x".repeat(100)),
+        code.to_uppercase(),
+        ["R", &code[1..]].concat(),
+        // A strict prefix and a strict extension of a registered code.
+        code[..code.len() - 4].to_string(),
+        format!("{code}-x"),
+        // Quotes, whitespace and JSON syntax around a registered code.
+        format!("{code}\""),
+        format!("\"{code}\""),
+        format!(" {code}"),
+        format!("{code}\n"),
+        format!("code\": \"{code}"),
+    ];
+    for probe in &probes {
+        assert_eq!(
+            fzkml_run::transport::intern(probe),
+            "unknown-code",
+            "{probe:?}"
+        );
+    }
 }
