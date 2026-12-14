@@ -163,6 +163,25 @@ lock, the archive, the approval receipt and the attestation refusals.
   absent, publication fails closed (`release-asset-digest-unavailable`).
 - Hosted timings for the new jobs are estimates from local timings.
 
+**GitHub behaviour the publisher relies on.** This was checked against
+GitHub's documentation and the gh CLI source on 2026-12-14. The check was a
+documentation review supplied to this audit, not a hosted run.
+
+| Assumption | Result | Source |
+| --- | --- | --- |
+| Release assets report `digest` as `sha256:<hex>` in both the list and by-tag responses, computed server-side on upload (including `gh release upload`) | Yes, since 2025-06-03. No documented backfill for older assets, so they fail closed (`release-asset-digest-unavailable`). | [List releases](https://docs.github.com/en/rest/releases/releases#list-releases), [Get by tag](https://docs.github.com/en/rest/releases/releases#get-a-release-by-tag-name), [Upload asset](https://docs.github.com/en/rest/releases/assets#upload-a-release-asset), [changelog](https://blog.github.com/changelog/2025-06-03-releases-now-expose-digests-for-release-assets/) |
+| The by-tag endpoint returns only published releases; the list endpoint includes drafts for callers with push access | Yes. This is why `find_release` lists releases. The publish job's token has `contents: write`. | [List releases](https://docs.github.com/en/rest/releases/releases#list-releases), [Get by tag](https://docs.github.com/en/rest/releases/releases#get-a-release-by-tag-name) |
+| `gh release upload <tag>` acts on a draft by tag | Yes in the current CLI source, through its shared draft lookup. The manual does not state it. | [gh release upload](https://cli.github.com/manual/gh_release_upload), [upload.go](https://github.com/cli/cli/blob/trunk/pkg/cmd/release/upload/upload.go), [fetch.go](https://github.com/cli/cli/blob/trunk/pkg/cmd/release/shared/fetch.go) |
+| `gh release edit <tag> --draft=false` publishes a draft | Yes. It is the documented pattern. | [gh release edit](https://cli.github.com/manual/gh_release_edit) |
+| `gh release create --draft --verify-tag` aborts when the tag is not on the remote | Yes | [gh release create](https://cli.github.com/manual/gh_release_create) |
+| Re-running only the failed `publish` job keeps `needs.build.outputs` from the earlier attempt | Yes | [Re-run workflows and jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) |
+| `gh run download <run_id> --name <artifact>` reaches an artifact from an earlier attempt of the same run | Yes, while it is retained under that name. The run ID is stable, and the name comes from the build output, not the re-run's attempt number. | [gh run download](https://cli.github.com/manual/gh_run_download), [List run artifacts](https://docs.github.com/en/rest/actions/artifacts#list-workflow-run-artifacts) |
+| Immutable releases allow uploads to a draft but block additions, replacements and deletions once published | Yes. This matches the order draft → upload → check digests → publish, and the refusal to touch a published release. | [Editing a release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#editing-a-release), [Prevent release changes](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes) |
+
+Residual limits:
+- Draft lookup by `gh release upload` rests on the CLI source, not the manual.
+- GitHub does not promise how long an earlier attempt's artifact survives. Re-running `publish` after the 7-day retention fails at download, before any write.
+
 ## Disabled GPU (`gpu.yml`)
 
 **Change.**
