@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator
 from .data_lineage import canonical, digest, synthetic_parts
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY_PATH = ROOT / "specs/policy/consent-policy-pilot-a1-0.2.0.json"
+POLICY_PATH = ROOT / "specs/policy/consent-policy-pilot-a1-0.3.0.json"
 HISTORY_PATH = ROOT / "specs/policy/consent-policy-history.json"
 POLICY_SCHEMA_PATH = ROOT / "schemas/consent-policy-1.0.0.json"
 REPORT_SCHEMA_PATH = ROOT / "schemas/data-policy-exercise-report-1.0.0.json"
@@ -46,6 +46,8 @@ LEDGER_DDL = (
     "payload BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS rotations (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL, "
     "certificate BLOB);",
+    "CREATE TABLE IF NOT EXISTS skips (release_id BLOB PRIMARY KEY, round BLOB NOT NULL UNIQUE, "
+    "parent BLOB NOT NULL UNIQUE, child BLOB NOT NULL UNIQUE, certificate BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS rounds (id BLOB PRIMARY KEY, context BLOB NOT NULL, "
     "phase TEXT NOT NULL, root BLOB, permit BLOB, result BLOB);",
@@ -80,6 +82,7 @@ LEDGER_TABLES = {
     "ledger-releases": "releases",
     "ledger-outbox": "outbox",
     "ledger-rotations": "rotations",
+    "ledger-skips": "skips",
 }
 
 
@@ -225,6 +228,10 @@ def make_synthetic_run(root: Path) -> None:
         connection.execute(
             "INSERT INTO rotations VALUES (?,?,?)",
             (0, canonical({"rotation": "synthetic"}), canonical({"handover": "synthetic"})),
+        )
+        connection.execute(
+            "INSERT INTO skips VALUES (?,?,?,?,?)",
+            (_hex(0xE1), _hex(0xE2), _hex(0xE3), _hex(0xE4), canonical({"skip": "synthetic"})),
         )
         connection.commit()
     finally:

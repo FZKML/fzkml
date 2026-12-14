@@ -520,6 +520,10 @@ impl PrivateSession {
     pub fn constraints(&self) -> usize {
         self.constraints
     }
+    /// Public field elements the verifying key expects (excluding the constant one).
+    pub fn public_field_count(&self) -> usize {
+        self.vk.vk.gamma_abc_g1.len().saturating_sub(1)
+    }
     pub fn setup() -> Result<Self, ContractError> {
         let opening = Opening {
             batch: Batch::default(),
@@ -708,5 +712,11 @@ enum TestFault {
 }
 
 #[cfg(test)]
+#[path = "private_transition/gadget_mutants.rs"]
+mod gadget_mutants;
+#[cfg(test)]
 #[path = "private_transition/tests.rs"]
 mod tests;
+#[cfg(test)]
+#[path = "private_transition/transcript_vector.rs"]
+mod transcript_vector;
