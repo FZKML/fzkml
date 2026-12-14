@@ -5,8 +5,11 @@ from __future__ import annotations
 import copy
 import json
 import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import yaml
 
@@ -55,6 +58,49 @@ class GoldenTests(unittest.TestCase):
         for value in [dict(gv.generate(), unexpected=True), {"result": float("nan")}]:
             with self.assertRaises(ValueError):
                 check_schema(value, "golden")
+
+
+class GoldenDriftTests(unittest.TestCase):
+    """CI-14 fails closed when the sidecar digest or the generator drifts (#109)."""
+
+    def run_gate(self, sidecar: str, generate: Any = None) -> tuple[int, list[Any]]:
+        saved: list[Any] = []
+
+        def native(value: Any) -> dict[str, int]:
+            # Accept the committed fixture; every mutation disagrees with zero exit.
+            if gv.encoded(value) != (ROOT / gv.FIXTURE).read_bytes():
+                raise gv.ConformanceFailure("round", "synthetic", 0, "a", "b")
+            return {"rounding": 1}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "golden.sha256"
+            path.write_text(sidecar + "\n")
+            with (
+                patch.object(gv, "SIDECAR", str(path)),
+                patch.object(gv, "cross_check", side_effect=native),
+                patch.object(gv, "provenance", return_value={}),
+                patch.object(gv, "save", side_effect=lambda _, v: saved.append(copy.deepcopy(v))),
+                patch.object(gv, "generate", generate or gv.generate),
+            ):
+                return gv.run(), saved
+
+    def test_sidecar_and_generator_drift_fail_closed(self) -> None:
+        good = file_sha(gv.FIXTURE)
+        code, saved = self.run_gate(good)
+        self.assertEqual((code, saved[-1]["status"]), (0, "completed"))
+        code, saved = self.run_gate("0" * 64)
+        self.assertEqual((code, saved[-1]["status"]), (1, "failed"))
+        self.assertEqual(saved[-1]["failure"], {"code": "execution-or-determinism-failure"})
+
+        original = gv.generate
+
+        def drifted() -> dict[str, Any]:
+            value = original()
+            value["rounding_vectors"] = value["rounding_vectors"][:-1]
+            return value
+
+        code, saved = self.run_gate(good, drifted)
+        self.assertEqual((code, saved[-1]["status"]), (1, "failed"))
 
 
 class AuthenticityTests(unittest.TestCase):
@@ -112,6 +158,11 @@ class AuthenticityTests(unittest.TestCase):
         bad = copy.deepcopy(self.actual)
         bad["cases"][-1]["accepted"] = True
         mutations.append(bad)
+        for status in ["failed", "skipped", "canceled"]:
+            # #110: a positive case that did not complete is never authentic evidence.
+            bad = copy.deepcopy(self.actual)
+            bad["cases"][0]["status"] = status
+            mutations.append(bad)
         for bad in mutations:
             with self.assertRaises(ValueError):
                 au.validate_native(bad)
