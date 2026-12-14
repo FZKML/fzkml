@@ -17,7 +17,16 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .validate import ROOT, Invalid, bounded_file, load, public_tree, require, validate_bundle
+from .validate import (
+    ARTIFACTS,
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    public_tree,
+    require,
+    validate_bundle,
+)
 
 
 def canonical_digest(value: Any) -> str:
@@ -69,6 +78,20 @@ def load_policy(policy_id: str, root: Path = ROOT) -> dict[str, Any]:
     return policy
 
 
+def check_policy_structure(
+    policy: dict[str, Any],
+    policy_id: str = FIXTURE_POLICY_ID,
+    fields: set[str] | None = None,
+) -> None:
+    fields = FIXTURE_FIELDS if fields is None else fields
+    public_tree(policy)
+    require(set(policy) == fields, "publication-policy-fields")
+    require(
+        policy["version"] == 1 and policy["id"] == policy_id,
+        "publication-policy-version",
+    )
+
+
 def check_policy(
     policy: dict[str, Any],
     root: Path = ROOT,
@@ -80,13 +103,7 @@ def check_policy(
     Reads only checked-in files; needs no environment, secret or workflow context.
     Returns the human approval record. ``policy_id`` selects which policy this must be.
     """
-    fields = FIXTURE_FIELDS if fields is None else fields
-    public_tree(policy)
-    require(set(policy) == fields, "publication-policy-fields")
-    require(
-        policy["version"] == 1 and policy["id"] == policy_id,
-        "publication-policy-version",
-    )
+    check_policy_structure(policy, policy_id, fields)
     approval = policy["human_approval"]
     require(
         policy["status"] == "approved" and isinstance(approval, dict),
@@ -134,6 +151,107 @@ def preflight(policy: dict[str, Any] | None = None, root: Path = ROOT) -> None:
     """OS-23 (#211): decide before the protected environment is requested."""
     policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
     check_policy(policy, root)
+
+
+APPROVED = "approved"
+AWAITING_HUMAN_REVIEW = "awaiting-human-review"
+
+
+def preflight_outcome(policy: dict[str, Any] | None = None, root: Path = ROOT) -> str:
+    """Classify the checked-in policy before any protected environment is requested.
+
+    ``awaiting-human-review`` is returned only for the intended pending state: a
+    structurally valid proposal with ``status == "proposed"``, a literal null
+    ``human_approval`` and current producer and schema digests. It authorizes
+    nothing: the caller must neither request the environment nor upload. Any
+    other state is either a fully checked approval or an ``Invalid`` failure.
+    """
+    policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
+    check_policy_structure(policy)
+    status, approval = policy["status"], policy["human_approval"]
+    require(status in {"proposed", "approved"}, "publication-policy-status")
+    if status == "proposed":
+        require(approval is None, "publication-policy-status-approval-mismatch")
+        require(
+            isinstance(policy["limitations"], list)
+            and bool(policy["limitations"])
+            and all(isinstance(note, str) and note.strip() for note in policy["limitations"]),
+            "publication-policy-limitations",
+        )
+        check_allowlists(policy, root)
+        return AWAITING_HUMAN_REVIEW
+    check_policy(policy, root)
+    return APPROVED
+
+
+def check_receipt(
+    receipt: Any,
+    results: Any,
+    directory: Path,
+    policy: dict[str, Any] | None = None,
+    root: Path = ROOT,
+) -> None:
+    """Upload gate: the receipt binds the agreed outcome to these exact public files.
+
+    Re-derives everything from the current approved policy, the workflow context
+    and the bytes on disk; nothing in the receipt is trusted on its own.
+    """
+    policy = load_policy(FIXTURE_POLICY_ID, root) if policy is None else policy
+    approval = check_policy(policy, root)
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
+    require(
+        isinstance(receipt, dict)
+        and receipt.get("version") == 1
+        and receipt.get("status") == "authorized-under-reviewed-policy"
+        and receipt.get("automated_verifier") == "fzkml-s04-policy-v1"
+        and receipt.get("policy_digest") == policy_digest(policy)
+        and receipt.get("scope") == policy["scope"]
+        and receipt.get("human_policy_approver") == approval["reviewer"]
+        and receipt.get("human_policy_approval_date") == approval["date"]
+        and receipt.get("approval_evidence") == approval["evidence_url"]
+        and receipt.get("producer_digests") == policy["producer_files"]
+        and receipt.get("schema_digests") == policy["schemas"],
+        "publication-receipt-policy",
+    )
+    require(
+        type(receipt.get("workflow_run")) is int
+        and receipt["workflow_run"] == int(run)
+        and receipt.get("source_commit") == os.environ.get("GITHUB_SHA"),
+        "publication-receipt-run",
+    )
+    digests = receipt.get("artifact_digests")
+    require(isinstance(digests, dict) and set(digests) == ARTIFACTS, "publication-receipt-files")
+    assert isinstance(digests, dict)
+    require(
+        {p.name for p in directory.iterdir()} == ARTIFACTS
+        and all(
+            not (directory / name).is_symlink()
+            and digests[name]
+            == "sha256:" + hashlib.sha256(bounded_file(directory / name)).hexdigest()
+            for name in ARTIFACTS
+        ),
+        "publication-receipt-artifact-digest",
+    )
+    require(
+        isinstance(results, dict)
+        and receipt.get("authorized_results_digest") == canonical_digest(results),
+        "publication-receipt-results-digest",
+    )
+    rows = results.get("results")
+    require(isinstance(rows, list) and 1 <= len(rows) <= 3, "publication-scoped-bundle-required")
+    assert isinstance(rows, list)
+    require(
+        all(
+            isinstance(row, dict)
+            and row.get("outcome", {}).get("status") in policy["allowed_outcomes"]
+            and row.get("scenario", {}).get("id") in policy["allowed_scenarios"]
+            and row.get("publication_review")
+            == {"approved": True, "review_id": f"public:{FIXTURE_POLICY_ID}"}
+            for row in rows
+        ),
+        "publication-receipt-outcome",
+    )
 
 
 def authorize(
@@ -299,14 +417,42 @@ def authorize_round(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Read-only publication policy checks.")
-    parser.add_argument("operation", choices=["preflight"])
-    parser.parse_args(argv)
+    parser.add_argument("operation", choices=["preflight", "preflight-outcome", "check-receipt"])
+    parser.add_argument("--github-output", type=Path)
+    parser.add_argument("--directory", type=Path, default=Path("dist"))
+    parser.add_argument(
+        "--receipt", type=Path, default=ROOT / "reports/s04-publication-receipt.json"
+    )
+    args = parser.parse_args(argv)
     try:
-        preflight()
+        if args.operation == "preflight":
+            preflight()
+        elif args.operation == "check-receipt":
+            check_receipt(load(args.receipt), load(args.directory / "results.json"), args.directory)
+        else:
+            outcome = preflight_outcome()
+            if args.github_output is not None:
+                with args.github_output.open("a", encoding="utf-8") as stream:
+                    stream.write(f"outcome={outcome}\n")
+            if outcome == AWAITING_HUMAN_REVIEW:
+                print(
+                    "publication preflight outcome: awaiting-human-review "
+                    "(valid proposed policy, current digests; no environment request or upload)"
+                )
+                return 0
     except Invalid as error:
-        print(f"publication preflight failed: {error}", file=sys.stderr)
+        print(f"publication {args.operation} failed: {error}", file=sys.stderr)
         return 1
-    print("publication preflight passed: policy approved and producer digests current")
+    except (OSError, ValueError, KeyError, TypeError):
+        print(f"publication {args.operation} failed", file=sys.stderr)
+        return 1
+    print(
+        {
+            "preflight": "publication preflight passed: policy approved and digests current",
+            "preflight-outcome": "publication preflight outcome: approved",
+            "check-receipt": "publication receipt bound to the agreed outcome and public files",
+        }[args.operation]
+    )
     return 0
 
 
