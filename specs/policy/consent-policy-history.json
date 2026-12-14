@@ -3,6 +3,7 @@
   "rule": "A pinned version maps to exactly one consent_policy_digest. Any change to the document requires a new, higher version entry; old entries are never edited or removed.",
   "versions": {
     "0.1.0": "e259a477787151d51b78e06afedadadb11020637713830c1a76ca5a8e92c6121",
-    "0.2.0": "89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7"
+    "0.2.0": "89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7",
+    "0.3.0": "3db65f5c0fa19a56b4c10cf55c386b2b329a4a284088ecf296fc0523fd4a831e"
   }
 }

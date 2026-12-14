@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -669,6 +670,7 @@ class BenchmarkTests(unittest.TestCase):
             },
         }
         row["benchmark"]["phases"]["total"] = "measured"
+        row["provenance"]["hardware"].update(cpu="unit-fixture-cpu", memory_bytes=1, os="unit")
         row["repetitions"] *= 2
         row["repetitions"] = [copy.deepcopy(r) for r in row["repetitions"]]
         for i, rep in enumerate(row["repetitions"]):
@@ -697,6 +699,31 @@ class BenchmarkTests(unittest.TestCase):
             mutation(bad)
             with self.assertRaises(Invalid):
                 compare(row, bad)
+
+    def test_censored_or_unrecorded_pairs_are_refused_on_both_sides(self) -> None:
+        cases: list[tuple[str, Callable[[dict[str, Any]], None]]] = [
+            (
+                "benchmark-censored-repetitions",
+                lambda r: r["repetitions"][-1].update(status="failed", timeout=True),
+            ),
+            (
+                "benchmark-censored-repetitions",
+                lambda r: r["repetitions"][-1].update(status="failed"),
+            ),
+            (
+                "unmatched-hardware-unrecorded",
+                lambda r: r["provenance"]["hardware"].update(cpu="not-run"),
+            ),
+            (
+                "unmatched-hardware-unrecorded",
+                lambda r: r["provenance"]["hardware"].update(memory_bytes=0),
+            ),
+        ]
+        for code, mutation in cases:
+            bad = self.fixture()
+            mutation(bad)
+            with self.subTest(code), self.assertRaisesRegex(Invalid, code):
+                compare(bad, copy.deepcopy(bad))
 
 
 class PolicyTests(unittest.TestCase):
@@ -749,7 +776,39 @@ class PolicyTests(unittest.TestCase):
         cargo = [u for u in config["updates"] if u["package-ecosystem"] == "cargo"][0]
         ignored = {rule["dependency-name"]: rule["versions"] for rule in cargo["ignore"]}
         self.assertEqual(
-            ignored, {"ark-*": [">=0.6.0"], "pyo3": [">=0.24.0"], "sha2": [">=0.11.0"]}
+            ignored,
+            {
+                "ark-*": [">=0.6.0"],
+                "pyo3": [">=0.24.0"],
+                "sha2": [">=0.11.0"],
+                "rusqlite": [">=0.33.0"],
+                "rand": [">=0.9.0"],
+                "hpke": [">=0.14.0"],
+            },
+        )
+
+    def test_rust_toolchain_pins_agree(self) -> None:
+        # Every place that names the Rust toolchain must move together (#208): a
+        # bump in one file alone passes Python tests and fails only in hosted jobs.
+        toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())
+        channel = toolchain["toolchain"]["channel"]
+        self.assertRegex(channel, r"^\d+\.\d+\.\d+$")
+        workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())
+        msrv = workspace["workspace"]["package"]["rust-version"]
+        self.assertEqual(channel.rsplit(".", 1)[0], msrv)
+        install = f"rustup toolchain install {channel} "
+        self.assertIn(install, (ROOT / "scripts/install-rust-toolchain").read_text())
+        for path in (".github/workflows/release.yml", ".github/workflows/research.yml"):
+            # A workflow either names the channel or sources the pinned install script.
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                self.assertTrue(
+                    install in text or "source ./scripts/install-rust-toolchain" in text, path
+                )
+        self.assertIn(f"= '{channel}' ||", (ROOT / "scripts/validate").read_text())
+        self.assertIn(
+            f'rust.split()[1] == "{channel}"',
+            (ROOT / "src/fzkml_ci/review_packet.py").read_text(),
         )
 
     def test_inventory_includes_transitive_and_tooling(self) -> None:

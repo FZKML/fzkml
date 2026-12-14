@@ -164,7 +164,10 @@ separate, later step under SECURITY.md "Handling and disclosure" and DEC-9.
   `recipient-<i>-encryption.key`, the proving key), credential or
   enrollment body, or any credential, token or password (SECURITY.md, "Private
   reporting");
-- the ledger file, a backup, a recipient store or a key directory as an attachment;
+- the ledger file, a backup, a recipient store, a key directory,
+  `run/coordinator-result.json` (it carries `weighted_sum` and `denominator`) or
+  the client retry cache `run/client-retry/` (signed contributions, sealed frames
+  and acknowledgments) as an attachment;
   if the owner needs one, agree a transfer arrangement first (SECURITY.md,
   "Private reporting");
 - exploit inputs or vulnerability details in a public issue, PR, branch, fixture or

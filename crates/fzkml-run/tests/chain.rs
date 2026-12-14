@@ -124,37 +124,68 @@ fn operator_start(setup: &Path, ledger: &Path) -> (Option<i32>, serde_json::Valu
     (output.status.code(), value)
 }
 
-/// Python exact oracle: the sgd-rne-v1 local update of `reference/numeric.py` with
-/// `fractions.Fraction` (Python's `round` is round-half-to-even), weights 1, 2, 1 and
-/// the fixture inputs, for two rounds from parent 8. Lines: parent, sum, denominator, model.
-fn python_oracle() -> Vec<(i64, i64, u32, i64)> {
+/// One round's (parent model, weighted sum, denominator, released model).
+type RoundValues = (i64, i64, u32, i64);
+
+/// Python exact oracle: `evaluate` of the repository's `reference/numeric.py` (the
+/// sgd-rne-v1 local update and weighted round-half-to-even average, in
+/// `fractions.Fraction`) on the fixture inputs and weights 1, 2, 1, for two rounds from
+/// parent 8. The snippet only encodes each round's input with `numeric.encode`, calls
+/// `numeric.evaluate`, and feeds its `output` to the next round as the parent; it does
+/// no arithmetic of its own. Python runs isolated (`-I`) with the reference directory,
+/// taken from `CARGO_MANIFEST_DIR`, put on `sys.path` explicitly; the first line it
+/// prints is the imported module's path, checked here so no other `numeric` is used.
+/// Other lines: parent, sum, denominator, model.
+fn python_oracle() -> Vec<RoundValues> {
     const ORACLE: &str = "
-from fractions import Fraction
-inputs, weights, w = [(16, 16), (-8, -16), (24, 8)], [1, 2, 1], 8
+import sys
+sys.path.insert(0, sys.argv[1])
+import numeric
+x, y, counts, w = [16, -8, 24], [16, -16, 8], [1, 2, 1], 8
+print(numeric.__file__)
 for _ in range(2):
-    local = []
-    for x, y in inputs:
-        p = round(Fraction(w * x, 16))
-        g = round(Fraction((p - y) * x, 16))
-        local.append(w - round(Fraction(g, 4)))
-    total = sum(c * v for c, v in zip(weights, local))
-    model = round(Fraction(total, sum(weights)))
-    print(w, total, sum(weights), model)
-    w = model
+    r = numeric.evaluate(numeric.encode(w, x, y, counts))
+    print(w, r['numerator'], r['denominator'], r['output'])
+    w = r['output']
 ";
+    let reference = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reference");
+    let reference = reference
+        .canonicalize()
+        .expect("reference directory exists");
     let output = Command::new("python3")
         .args(["-I", "-c", ORACLE])
+        .arg(&reference)
         .output()
         .expect("python3 runs the exact oracle");
-    assert!(output.status.success());
-    String::from_utf8(output.stdout)
-        .unwrap()
-        .lines()
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let mut lines = stdout.lines();
+    let module = Path::new(lines.next().unwrap()).canonicalize().unwrap();
+    assert_eq!(module, reference.join("numeric.py"));
+    lines
         .map(|line| {
             let v: Vec<i64> = line.split(' ').map(|n| n.parse().unwrap()).collect();
             (v[0], v[1], v[2] as u32, v[3])
         })
         .collect()
+}
+
+/// The demo's per-round values in oracle order.
+fn observed(report: &DemoReport) -> Vec<RoundValues> {
+    report
+        .rounds
+        .iter()
+        .map(|r| (r.parent_model, r.weighted_sum, r.denominator, r.model))
+        .collect()
+}
+
+/// Whether the demo's rounds are exactly the oracle's, round for round.
+fn matches_oracle(oracle: &[RoundValues], rounds: &[RoundValues]) -> bool {
+    oracle == rounds
 }
 
 fn authority_pids(round: &fzkml_run::demo::RoundReport) -> Vec<u64> {
@@ -174,16 +205,9 @@ fn two_round_chain_multiprocess_releases_twice() {
     assert_eq!(r.rounds.len(), 2);
     let oracle = python_oracle();
     assert_eq!(oracle, vec![(8, 36, 4, 9), (9, 40, 4, 10)]);
-    for (round, expected) in r.rounds.iter().zip(&oracle) {
-        assert_eq!(
-            (
-                round.parent_model,
-                round.weighted_sum,
-                round.denominator,
-                round.model
-            ),
-            *expected
-        );
+    let rounds = observed(r);
+    assert!(matches_oracle(&oracle, &rounds), "{rounds:?} != {oracle:?}");
+    for round in &r.rounds {
         assert!(round.oracle_match);
         assert!(round.wall_seconds > 0.0 && round.socket_bytes > 0);
         assert!(round.per_process.iter().all(|p| {
@@ -218,6 +242,29 @@ fn two_round_chain_multiprocess_releases_twice() {
         let (exit, value) = verify(&[&d.path(round)], &d.anchors());
         assert_eq!(exit, Some(0), "{value}");
     }
+}
+
+/// Negative control for the oracle comparison: the demo's rounds match, and a
+/// one-unit change to either round's model, a wrong round's model, swapped rounds or a
+/// missing round do not.
+#[test]
+fn oracle_comparison_rejects_perturbed_models() {
+    let oracle = python_oracle();
+    let rounds = observed(&demo().report);
+    assert!(matches_oracle(&oracle, &rounds), "{rounds:?} != {oracle:?}");
+    for i in 0..rounds.len() {
+        for delta in [-1, 1] {
+            let mut perturbed = rounds.clone();
+            perturbed[i].3 += delta;
+            assert!(!matches_oracle(&oracle, &perturbed), "round {i} {delta:+}");
+        }
+    }
+    let mut wrong_round = rounds.clone();
+    wrong_round[1].3 = rounds[0].3;
+    assert!(!matches_oracle(&oracle, &wrong_round));
+    let swapped: Vec<RoundValues> = rounds.iter().rev().copied().collect();
+    assert!(!matches_oracle(&oracle, &swapped));
+    assert!(!matches_oracle(&oracle, &rounds[..1]));
 }
 
 #[test]
@@ -320,6 +367,34 @@ fn receipt2_linking_other_ledger_certificate_rejected() {
 }
 
 #[test]
+fn receipt2_with_other_parent_release_rejected() {
+    // v2 `parent_release` link of `verify_chain` (checked after the certificate
+    // predecessor). Only that field of receipt 2 changes; not one of the demo's five
+    // chain mutations.
+    let d = demo();
+    let dir = scratch("other-parent-release");
+    let mutate = |parent_release, name: &str| {
+        let mut second = d.receipt(1);
+        second.context.parent_release = parent_release;
+        let path = dir.join(name);
+        std::fs::write(&path, serde_json::to_vec(&second).unwrap()).unwrap();
+        path
+    };
+    // Another release: the chain link names it; alone the certificate no longer matches.
+    let other = mutate(Some([7; 32]), "other.json");
+    chain_rejects(&d.path(0), &other, "receipt-chain-parent");
+    let (exit, value) = verify(&[&other], &d.anchors());
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "release-certificate-mismatch");
+    // No parent release for a sequence-1 parent: the v2 context itself is invalid.
+    let none = mutate(None, "none.json");
+    chain_rejects(&d.path(0), &none, "parent-release-mismatch");
+    let (exit, value) = verify(&[&none], &d.anchors());
+    assert_eq!(exit, Some(3), "{value}");
+    assert_eq!(value["code"], "parent-release-mismatch");
+}
+
+#[test]
 fn released_model_outside_next_context_range_rejected() {
     let d = demo();
     // v2 (OS-27, DEC-7 option A): a state outside +-32 is not a valid state at all and
@@ -408,4 +483,102 @@ fn authority_restart_between_rounds_keeps_head_and_chain() {
     );
     let (exit, value) = verify(&[&d.path(0), &d.path(1)], &d.anchors());
     assert_eq!(exit, Some(0), "{value}");
+}
+
+/// Equivocation under one authority key (#51 C2): local validity is not global
+/// consistency.
+///
+/// Explicit conditions. The verifier trusts a single authority signing key (the trust
+/// anchors) and checks each receipt, and the link between two receipts, against it.
+/// It sees no other ledger, so it relies on three assumptions it cannot check:
+/// - one trusted authority key signs for one ledger only (no equivocation);
+/// - that ledger is never rolled back or restored to fork it (no rollback);
+/// - there is no consensus, quorum, witness or transparency log, so nothing compares
+///   two ledgers' histories.
+///
+/// Here the same authority key and trust anchors back two ledgers: the demo's ledger A
+/// and the demo's independent `other-ledger` B, both started from the same setup and run
+/// with the same genesis (round-1 parent model 8). Each releases round 1 (model 9) and
+/// then round 2 (model 10) from its own round-1 release. Each two-round chain is accepted
+/// by `fzkml-verify receipt --chain` on its own (the positive equivocation case a local
+/// verifier cannot detect); only a mixed pair, round 1 of one ledger with round 2 of the
+/// other, is refused (`receipt-chain-predecessor`), because the certificates differ while
+/// the released states are equal.
+#[test]
+fn equivocating_ledgers_under_one_authority_key_each_verify_alone() {
+    use fzkml_core::aggregation::{export_receipt, hex};
+    use fzkml_run::demo::Cluster;
+    let d = demo();
+    let read =
+        |path: &Path| -> Receipt { serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap() };
+    let chain = d.report.chain.as_ref().unwrap();
+    let other = d.dir.join("other-ledger");
+    let (a1_path, a2_path) = (d.path(0), d.path(1));
+    let b1_path = other.join(format!("{}.json", chain.other_ledger_release_id));
+    let (a1, a2, b1) = (d.receipt(0), d.receipt(1), read(&b1_path));
+
+    // Round 2 on ledger B: a copy of B after its round 1 (the demo stays read-only),
+    // a round-2 setup derived from the same operator setup and authority key, with B's
+    // round-1 release as parent, and the role processes run as separate processes.
+    let root = scratch("equivocation");
+    let authority = root.join("authority");
+    std::fs::create_dir_all(&authority).unwrap();
+    fzkml_run::ops::backup(
+        &other.join("authority/ledger.sqlite"),
+        &authority.join("ledger.sqlite"),
+    )
+    .unwrap();
+    let setup = next_round_setup(
+        &Setup(d.dir.join("setup")),
+        &root.join("setup-round-2"),
+        &b1.released.child,
+        Some(b1.released.release_id),
+    )
+    .unwrap();
+    let mut cluster = Cluster::with_setup(&bin(), &root, setup).unwrap();
+    let released = cluster
+        .release_round(std::time::Duration::from_secs(180))
+        .unwrap();
+    cluster.kill_all();
+    let view = LedgerView::open(&cluster.ledger).unwrap();
+    let b2 = export_receipt(&view, released.context, &cluster.setup.verifier().unwrap()).unwrap();
+    let b2_path = root.join(format!("{}.json", hex(&released.release_id)));
+    std::fs::write(&b2_path, serde_json::to_vec_pretty(&b2).unwrap()).unwrap();
+
+    // Round 1: same run and genesis. Both rounds: same released child states under
+    // one authority key, but different release and certificate ids (and different
+    // round-2 run ids), so there are two histories.
+    assert_eq!(a1.certificate.run_id, b1.certificate.run_id);
+    assert_eq!(a1.context.parent, b1.context.parent);
+    assert_eq!(a1.context.parent.model, 8);
+    for (a, b, model) in [(&a1, &b1, 9), (&a2, &b2, 10)] {
+        assert_eq!(a.released.child, b.released.child);
+        assert_eq!((a.released.model, b.released.model), (model, model));
+        assert_ne!(a.released.release_id, b.released.release_id);
+        assert_ne!(a.certificate.id().unwrap(), b.certificate.id().unwrap());
+    }
+    assert_eq!(b2.context.parent, b1.released.child);
+    assert_eq!(b2.context.parent_release, Some(b1.released.release_id));
+    assert_eq!(
+        b2.certificate.predecessor,
+        Some(b1.certificate.id().unwrap())
+    );
+    assert_ne!(a2.certificate.run_id, b2.certificate.run_id);
+    // Both ledgers now hold a sequence-2 head for the same state under the same key.
+    assert_eq!(view.current_head().unwrap(), b2.released.child);
+    assert_eq!(view.releases().unwrap().len(), 2);
+    view.verify_events().unwrap();
+    let view_a = LedgerView::open(&d.dir.join("authority/ledger.sqlite")).unwrap();
+    assert_eq!(view_a.current_head().unwrap(), a2.released.child);
+
+    // Each chain verifies on its own against the same trust anchors (exit 0).
+    for (name, first, second) in [("A", &a1_path, &a2_path), ("B", &b1_path, &b2_path)] {
+        let (exit, value) = verify(&[first, second], &d.anchors());
+        assert_eq!(exit, Some(0), "chain {name}: {value}");
+        assert_eq!(value["accepted"], true, "chain {name}");
+        assert_eq!(value["chain"][1]["model"], 10, "chain {name}");
+    }
+    // A mixed pair is refused by the certificate link, in both directions.
+    chain_rejects(&a1_path, &b2_path, "receipt-chain-predecessor");
+    chain_rejects(&b1_path, &a2_path, "receipt-chain-predecessor");
 }

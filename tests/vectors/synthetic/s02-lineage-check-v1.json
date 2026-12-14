@@ -1,0 +1,47 @@
+{
+  "schema_version": "s02-lineage-check-1.0.0",
+  "provenance": "original public synthetic inputs; not manuscript or real data",
+  "inputs": {
+    "replay": {
+      "path": "tests/vectors/synthetic/snapshot-stream-replay-v1.json",
+      "sha256": "2a887e567df73eee306b7c82870b83942285de81a3fde2361135c6bfed679d29"
+    },
+    "join": {
+      "path": "tests/vectors/synthetic/join-exhaustive-v1.json",
+      "sha256": "7cc1f8feb3d036800c1bfddcef16339fe7acc06ffa29245f68e1d32a301dd133"
+    }
+  },
+  "claims": {
+    "honest": {
+      "initial_snapshot": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+      "heads": {
+        "canonical": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "transport-retries": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "reordered-bootstrap": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "correction-before-late-arrival": "5016c72b14be4d7247bc6557346cd19a4a335902c82942b533723163462c8e08"
+      }
+    },
+    "stale-head": {
+      "initial_snapshot": "2f9cc3bb5898820d85992809ff6116c06a79ba1f79668a811e0b70d6a15375f7",
+      "heads": {
+        "canonical": "80e9a5f45ad54b74dc1f28c75c9eed23d98520094271f592becfb21e7b623ce8",
+        "transport-retries": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "reordered-bootstrap": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "correction-before-late-arrival": "5016c72b14be4d7247bc6557346cd19a4a335902c82942b533723163462c8e08"
+      }
+    },
+    "wrong-schema-snapshot": {
+      "initial_snapshot": "f667e55fe948eb6b131807eed3992e00ed4071c2a4f4b3340a243c36f365cbb8",
+      "heads": {
+        "canonical": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "transport-retries": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "reordered-bootstrap": "213ae0d02a25b3a90ab9393b7a453b60192b85c93afbe7b93a576091b3d24020",
+        "correction-before-late-arrival": "5016c72b14be4d7247bc6557346cd19a4a335902c82942b533723163462c8e08"
+      }
+    }
+  },
+  "expected_failures": {
+    "stale-head": "claimed-stream-head-mismatch:canonical",
+    "wrong-schema-snapshot": "claimed-initial-snapshot-identity-mismatch"
+  }
+}
