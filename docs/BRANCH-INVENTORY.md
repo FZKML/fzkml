@@ -17,11 +17,11 @@ and Git object id of every path with the pinned `main` tree.
 ```sh
 git fetch --no-tags origin   # once, by hand: makes the pinned heads available locally
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory branches \
-  --revision 301d56cbc97da6090a3755f90a954dce71c9e184 \
+  --revision 2396e0062305105eb61f170100f7de9fa0845972 \
   --inventory ci/branch-inventory-v1.json
 # full path lists per branch:
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory branches \
-  --revision 301d56cbc97da6090a3755f90a954dce71c9e184 \
+  --revision 2396e0062305105eb61f170100f7de9fa0845972 \
   --inventory ci/branch-inventory-v1.json --json
 # schema check only (needs no Git objects):
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory validate \
@@ -39,7 +39,8 @@ inventory's `main_revision`, or a `main` revision that is not available locally.
 The issue was written against `main` = `3ee01dd3972cb64d42e02a248655d9e7db48d968`.
 It was first recorded at `d0d970b9973b52236965438ec5127a79a7c5b46c` (#209) and
 re-pinned for #240 first to `ffebb22ae0a69234b146324c8c61b5311553e716` (merge of #242) and
-then to `301d56cbc97da6090a3755f90a954dce71c9e184` (merge of #250).
+then to `301d56cbc97da6090a3755f90a954dce71c9e184` (merge of #250), and on
+2026-12-10 to `2396e0062305105eb61f170100f7de9fa0845972` (merge of #293).
 
 ## Columns
 
@@ -77,7 +78,9 @@ only echoes them. Allowed values:
 Validation (in `fzkml_ci.branch_inventory.validate_inventory`) rejects any other
 value, a `land` row without `lands_by`, and `lands_by` on a row that is not
 `land`, as well as unknown keys, duplicate branches or PR numbers, malformed
-SHAs, unsorted or duplicate issue numbers and a PR whose base is its own head.
+SHAs, unsorted or duplicate issue numbers, a PR whose base is its own head, and
+a `review-open-pr` recommendation on a row with no open PR
+(`review-open-pr-needs-open-pr`), so a stale snapshot fails until re-recorded.
 
 Suggested owners recorded from the issue text: `specifications/ci_assurance/**`
 → S03, with the workflow step, digest refresh and gate-inventory row by S04
@@ -134,94 +137,144 @@ holds) or `maintainer-decides` (mixed-owner or unrequested content). They are S0
 recommendations only. Every `decision` stays `undecided`, and nothing is merged,
 re-targeted, closed or deleted by this record.
 
+### Re-pin for #240 (2026-12-10)
+
+Pinned `main` = `2396e0062305105eb61f170100f7de9fa0845972`, 531 commits after
+the 2026-12-05 pin. Heads came from `git ls-remote origin 'refs/heads/codex/*'`
+(42 heads), PR number, base and state from the pulls API
+(`state=all&head=FZKML:<branch>`), and issue numbers for new rows from their
+PRs' descriptions with pull request numbers removed; existing rows keep their
+issue numbers. Since the 2026-12-05 snapshot:
+
+- 20 `codex/*` branches were new and are added (S01 two, S02 two, S03 one, S04
+  one, S05 one, S06 six, S07 five, S08 two). Every one has a single PR; all but
+  #276 are merged, and `codex/s01/protocol-v2-baseline` has none.
+- 7 rows recorded `present` were deleted on origin and keep their pinned heads:
+  `codex/s02/62-fairness-evidence`, `codex/s02/compression-trajectory`,
+  `codex/s02/he-mpc-costs`, `codex/s04/assurance-readiness`,
+  `codex/s04/cpu-result-summaries`, `codex/s04/gate-reachability` and
+  `codex/s01/ci22-import-inventory`.
+- 3 heads moved (`codex/s03/m5-language-transfer`,
+  `codex/s01/accountant-receipt-attestation`,
+  `codex/s01/state-v2-rust-conformance`); the `note` field records the earlier head.
+- 5 PRs recorded open are now merged: #175, #178 and #266 into main, #265 into
+  `claude/s03-s02-requests`, #264 into `codex/s01/protocol-v2-baseline`. Their
+  `review-open-pr` recommendations were replaced under the rules above: four
+  rows have no absent or differing content (`retire`); the #264 head is an
+  ancestor of the live `codex/s01/protocol-v2-baseline` (`retire`, decide on
+  the carrier).
+- `codex/s01/protocol-v2-baseline` carries #264, #270 and #271 and has no PR to
+  main; two paths are absent from main and seven differ, so it is
+  `maintainer-decides`. #276 is open against main, so
+  `codex/s07/certified-frontier-reference` is `review-open-pr`.
+
+Recommendations on unchanged rows are carried over. Every `decision` stays
+`undecided`; nothing was merged, re-targeted, closed or deleted.
+
 ## Current result
 
-The 2026-12-05 snapshot adds three S01 branches and updates two existing
-heads. It contains 29 live origin branches and 43 retained deleted heads.
-The comparison finds 17 superseded heads and 55 with content off main.
-All 72 decisions are undecided. The four residual lineage paths are from
-#118/#119; the named #117 lineage already reached main via #143. The
-five #197 reference topics reached main in #225, with the pilot sensitivity
-slice in #261. The inventory keeps other residual source paths visible.
+The 2026-12-10 snapshot contains 42 live origin branches and 50 retained
+deleted heads. The comparison finds 1 head with all content on main, 39
+superseded heads and 52 with content off main. All 92 decisions are undecided.
 
-main 301d56cbc97da6090a3755f90a954dce71c9e184: 72 branches, content compared by Git object id
+main 2396e0062305105eb61f170100f7de9fa0845972: 92 branches, content compared by Git object id
 
 | branch | head | remote | status | absent | differing | superseded | PRs | base not main | base for | issues | S04 recommendation | decision | lands by | suggested owner |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| codex/s02/exact-math-references | fe2d27d20a4d | present | content-not-on-main | 128 | 13 | 37 | #124 merged | yes: #124 -> codex/language-contract-bindings | #126, #132, #142, #164, #167, #168, #169, #179, #180, #181, #185, #187 | #20, #28, #29, #54, #55, #56, #57, #58, #59, #60, #61, #62, #63, #85 | land | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/protected-experiments | 850c7dca1bd3 | present | content-not-on-main | 74 | 6 | 33 | #126 merged | yes: #126 -> codex/s02/exact-math-references | #162 | #80, #81, #82, #83 | land | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/language-contract-bindings | c3f97c016a6a | present | content-not-on-main | 94 | 13 | 37 | #72 merged | yes: #72 -> codex/ci-foundation | #74, #75, #124, #129, #151, #158, #160 | #9, #26, #27, #29, #30, #31 | maintainer-decides | undecided | - | - |
-| codex/s03/authoritative-research-registry | 1ef990362fd4 | present | content-not-on-main | 84 | 16 | 33 | #121 merged | yes: #121 -> codex/transcript-privacy-research | #125, #128, #131, #139, #141, #152, #154, #155, #156, #166, #182, #183, #184, #186 | #1, #12, #13, #14, #15, #16, #19, #21, #22, #23, #24, #25 | land | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; S03 (#148 cell) |
-| codex/s03/77-admission-fixtures | 8f7ef8705173 | present | content-not-on-main | 52 | 14 | 35 | #154 merged | yes: #154 -> codex/s03/authoritative-research-registry | #161 | #35, #48, #49, #63, #77 | land | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s01/117-s02-lineage | 6c69b99aa1fa | present | content-not-on-main | 0 | 4 | 49 | #143 merged | no | #147, #150 | #97, #99, #117 | maintainer-decides | undecided | - | OS-09 (#197) slice (S02) for the negatives under scripts/, specs/ci/, src/fzkml_ci/, tests/; S04 applies the scripts/validate and compliance/files.json lines |
-| codex/s04/model-capacity | 6d832d6704d4 | present | content-not-on-main | 12 | 9 | 48 | #127 merged | yes: #127 -> codex/s04/research-ci | #133 | #84, #86, #87, #88 | maintainer-decides | undecided | - | - |
-| codex/ci-foundation | 3806d0a99775 | present | content-not-on-main | 0 | 10 | 49 | #67 merged | yes: #67 -> codex/m0-governance-foundation | #68, #69, #72 | #9, #10, #11, #12, #14, #15, #16, #17, #18 | keep-as-research-branch | undecided | - | - |
-| codex/ci-research-release | 71a6af568f41 | present | content-not-on-main | 15 | 16 | 45 | #68 merged | yes: #68 -> codex/ci-foundation | #71 | #37, #38, #39, #40, #41, #42, #43 | keep-as-research-branch | undecided | - | - |
-| codex/history-witness-dp | 859c3128538d | deleted | content-not-on-main | 15 | 3 | 39 | #70 merged | yes: #70 -> codex/m0-scientific-specifications | - | #51, #52, #53, #54, #55 | retire | undecided | - | - |
-| codex/m0-governance-foundation | 782fa993ad8e | deleted | superseded-on-main | 0 | 0 | 55 | #66 merged | no | #67 | #1, #2, #3, #4, #5, #6, #7, #8 | retire | undecided | - | - |
-| codex/m0-scientific-specifications | f537ae6c65f2 | present | content-not-on-main | 15 | 3 | 39 | #69 merged | yes: #69 -> codex/ci-foundation | #70, #73 | #12, #13, #14, #15, #19, #20, #21, #22, #23 | keep-as-research-branch | undecided | - | - |
-| codex/privacy-performance-research | 46161a8a0b82 | deleted | content-not-on-main | 15 | 16 | 45 | #71 merged | yes: #71 -> codex/ci-research-release | - | #21, #26, #33, #55, #60, #61, #62, #63, #64, #65 | retire | undecided | - | - |
-| codex/private-transition-proof | 9af2c3d46af3 | deleted | content-not-on-main | 1 | 9 | 37 | #75 merged | yes: #75 -> codex/language-contract-bindings | #123 | #32, #33, #34, #35, #36 | retire | undecided | - | - |
-| codex/protected-aggregation | cb3590648f3a | deleted | superseded-on-main | 0 | 0 | 38 | #74 merged | yes: #74 -> codex/language-contract-bindings | - | #44, #45, #46, #47, #48, #49, #50 | retire | undecided | - | - |
-| codex/s01/118-provenance | f1595ea159b6 | deleted | content-not-on-main | 0 | 3 | 52 | #147 merged | yes: #147 -> codex/s01/117-s02-lineage | - | #7, #18, #91, #118 | retire | undecided | - | - |
-| codex/s01/119-matched-outcomes | 49fdbf4ec8fb | deleted | content-not-on-main | 0 | 3 | 52 | #150 merged | yes: #150 -> codex/s01/117-s02-lineage | - | #119 | retire | undecided | - | - |
-| codex/s01/90-neural-reproduction | 766b0710173b | present | content-not-on-main | 86 | 13 | 37 | #158 merged | yes: #158 -> codex/language-contract-bindings | - | #90 | retire | undecided | - | - |
-| codex/s01/95-edge-availability | f055006ec2ac | present | content-not-on-main | 86 | 13 | 37 | #160 merged | yes: #160 -> codex/language-contract-bindings | - | #95 | retire | undecided | - | - |
-| codex/s01/ci-evidence-gates | 29093c61a6d0 | deleted | superseded-on-main | 0 | 0 | 56 | #130 merged | yes: #130 -> codex/s04/research-ci | - | #116, #117, #118, #119, #120 | retire | undecided | - | - |
-| codex/s01/m5-model-workloads | 4205c94131dc | deleted | content-not-on-main | 10 | 10 | 37 | #129 merged | yes: #129 -> codex/language-contract-bindings | - | #89, #90, #91, #92, #93, #94, #95 | retire | undecided | - | - |
-| codex/s01/rust-core-zkproofs | b58b43e792bc | deleted | content-not-on-main | 1 | 6 | 32 | #123 merged | yes: #123 -> codex/private-transition-proof | - | #9, #26, #27, #29, #32, #33, #34, #35, #36, #45 | retire | undecided | - | - |
-| codex/s02/146-coalition-value | 1f44f03b788c | deleted | content-not-on-main | 68 | 16 | 33 | #186 merged | yes: #186 -> codex/s03/authoritative-research-registry | - | #102, #146 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; OS-09 (#197) for S02 mathematics |
-| codex/s02/59-completion-evidence | 59e6af971c0b | present | content-not-on-main | 121 | 13 | 37 | #168 merged | yes: #168 -> codex/s02/exact-math-references | - | #59, #81 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/59-matched-completion | 5e5fb21e366f | present | content-not-on-main | 126 | 13 | 37 | #185 merged | yes: #185 -> codex/s02/exact-math-references | - | #59 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/62-fairness-evidence | 3ea304585b5d | present | content-not-on-main | 117 | 13 | 37 | #169 merged | yes: #169 -> codex/s02/exact-math-references | - | #62, #81 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/63-pipeline-unit-cost | c24e932f0c59 | deleted | content-not-on-main | 103 | 13 | 37 | #187 merged | yes: #187 -> codex/s02/exact-math-references | - | #63 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/81-collaborative-evidence | c16b6fe10560 | deleted | content-not-on-main | 109 | 13 | 37 | #167 merged | yes: #167 -> codex/s02/exact-math-references | - | #59, #62, #81 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/compression-trajectory | 213c25fa93b2 | present | content-not-on-main | 128 | 13 | 37 | #180 merged | yes: #180 -> codex/s02/exact-math-references | - | #60, #85 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/data-lineage | 22298f4624aa | present | content-not-on-main | 82 | 12 | 37 | #132 merged | yes: #132 -> codex/s02/exact-math-references | #159 | #96, #97, #98, #99, #100 | land | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/four-reference-checks | 0645cecce166 | deleted | content-not-on-main | 96 | 13 | 37 | #164 merged | yes: #164 -> codex/s02/exact-math-references | - | #60, #80, #83, #96 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/he-mpc-costs | ba070e6397b7 | present | content-not-on-main | 74 | 6 | 33 | #162 merged | yes: #162 -> codex/s02/protected-experiments | - | #82 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/join-exhaustive | cf8ba25c230e | deleted | content-not-on-main | 82 | 12 | 37 | #159 merged | yes: #159 -> codex/s02/data-lineage | - | #98 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/joint-release-observers | 3f33ef93d99a | present | superseded-on-main | 0 | 0 | 53 | #170 merged | no | - | #58 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/multivariate-refinement | cb8c8e714b78 | deleted | content-not-on-main | 94 | 13 | 37 | #151 merged | yes: #151 -> codex/language-contract-bindings | - | #85, #100 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/observer-outcome-evidence | c80e3c3499d4 | deleted | content-not-on-main | 113 | 13 | 37 | #179 merged | yes: #179 -> codex/s02/exact-math-references | - | #61, #62, #102 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/observer-privacy-reference | 14cb20ced8e0 | deleted | content-not-on-main | 111 | 13 | 37 | #181 merged | yes: #181 -> codex/s02/exact-math-references | - | #54, #58 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s02/snapshot-replay | 9133b0e0dbbc | deleted | content-not-on-main | 92 | 13 | 37 | #142 merged | yes: #142 -> codex/s02/exact-math-references | - | #97, #99, #117 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
-| codex/s03/101-retained-recompute | 72a9b6de950b | deleted | content-not-on-main | 49 | 14 | 35 | #139 merged | yes: #139 -> codex/s03/authoritative-research-registry | - | #45, #57, #86, #97, #99, #101, #102, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/102-shapley-reference | ad1b7c412757 | deleted | content-not-on-main | 49 | 14 | 35 | #141 merged | yes: #141 -> codex/s03/authoritative-research-registry | #144 | #13, #47, #54, #57, #62, #102, #103, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/103-factorial-reference | 3ecab95dc71a | deleted | content-not-on-main | 49 | 14 | 35 | #144 merged | yes: #144 -> codex/s03/102-shapley-reference | - | #19, #20, #22, #59, #62, #63, #97, #98, #102, #103, #104, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/115-matrix-binding | f3a942f58f9c | deleted | content-not-on-main | 49 | 14 | 35 | #152 merged | yes: #152 -> codex/s03/authoritative-research-registry | - | #15, #38, #40, #104, #115 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/79-topology-fixtures | d5d8ec614b94 | deleted | content-not-on-main | 63 | 16 | 33 | #155 merged | yes: #155 -> codex/s03/authoritative-research-registry | - | #46, #48, #54, #63, #79 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/assurance-refinement | ca8c0b64b2a6 | deleted | content-not-on-main | 52 | 14 | 35 | #161 merged | yes: #161 -> codex/s03/77-admission-fixtures | - | #46, #111, #112, #114 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/capability-arithmetic-history | df5400cf68db | deleted | content-not-on-main | 54 | 16 | 33 | #166 merged | yes: #166 -> codex/s03/authoritative-research-registry | - | #21, #34, #51 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/ci-assurance-contracts | 91445ba22f57 | deleted | content-not-on-main | 49 | 14 | 35 | #131 merged | yes: #131 -> codex/s03/authoritative-research-registry | - | #111, #112, #113, #114, #115 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/data-outcome-contracts | 62404a65f63d | deleted | content-not-on-main | 30 | 13 | 35 | #128 merged | yes: #128 -> codex/s03/authoritative-research-registry | - | #101, #102, #103, #104, #105 | retire | undecided | - | - |
-| codex/s03/industrial-replication-pilot | 8e984b47190c | deleted | content-not-on-main | 72 | 16 | 33 | #184 merged | yes: #184 -> codex/s03/authoritative-research-registry | - | #104 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/m4-scaling-contracts | 129f2ad72224 | deleted | content-not-on-main | 12 | 13 | 35 | #125 merged | yes: #125 -> codex/s03/authoritative-research-registry | - | #76, #77, #78, #79 | retire | undecided | - | - |
-| codex/s03/m5-adapter-comparison | 025eefd9e81b | present | superseded-on-main | 0 | 0 | 51 | #176 merged | no | - | #87, #88, #89 | retire | undecided | - | - |
-| codex/s03/m5-family-references | a7a7f8b95530 | deleted | superseded-on-main | 0 | 0 | 53 | #177 merged | no | - | #93, #94, #95, #96 | retire | undecided | - | - |
-| codex/s03/m5-language-transfer | cdef70605f1f | present | content-not-on-main | 4 | 1 | 46 | #175 open | no | - | #91, #92 | review-open-pr | undecided | - | - |
-| codex/s03/paired-outcome-pilot | f2786ab65d11 | deleted | content-not-on-main | 67 | 16 | 33 | #183 merged | yes: #183 -> codex/s03/authoritative-research-registry | - | #15, #103, #148 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/participation-sensitivity | 8e660c7dbd77 | deleted | content-not-on-main | 66 | 16 | 33 | #182 merged | yes: #182 -> codex/s03/authoritative-research-registry | - | #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s03/reference-adoption-review | b8efc7783e7d | deleted | content-not-on-main | 62 | 16 | 33 | #156 merged | yes: #156 -> codex/s03/authoritative-research-registry | - | #13, #23, #33, #52, #76, #78, #102, #103, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
-| codex/s04/assurance-readiness | a728fd6eb917 | present | content-not-on-main | 4 | 4 | 0 | #178 open | no | - | #21, #23, #24, #25 | review-open-pr | undecided | - | - |
-| codex/s04/ci-policy-provenance-lane | 020c0408005e | deleted | superseded-on-main | 0 | 0 | 55 | #172 merged | no | - | #38, #41, #42 | retire | undecided | - | - |
-| codex/s04/claim-evidence-report | 960164c10ba7 | deleted | superseded-on-main | 0 | 0 | 55 | #153 merged | no | - | #106, #108, #120 | retire | undecided | - | - |
-| codex/s04/cpu-result-summaries | 6780c4327ede | present | superseded-on-main | 0 | 0 | 47 | #173 merged | no | - | #15, #17, #18 | retire | undecided | - | - |
-| codex/s04/crypto-arithmetic-review | d1c13c9308a8 | deleted | superseded-on-main | 0 | 0 | 53 | #163 merged | no | - | #107 | retire | undecided | - | - |
-| codex/s04/evidence-assurance | 468ef1a36a0c | deleted | content-not-on-main | 12 | 9 | 48 | #133 merged | yes: #133 -> codex/s04/model-capacity | - | #106, #107, #108, #109, #110 | retire | undecided | - | - |
-| codex/s04/evidence-integrity | 675a9047b972 | present | superseded-on-main | 0 | 0 | 48 | #188 merged | no | - | #18, #41, #113 | retire | undecided | - | - |
-| codex/s04/gate-reachability | 9fd13953a3c3 | present | superseded-on-main | 0 | 0 | 51 | #174 merged | no | - | #120, #149 | retire | undecided | - | - |
-| codex/s04/integrate-ci14-ci15 | 71df3b02d1a5 | deleted | superseded-on-main | 0 | 0 | 55 | #140 merged | no | - | #109, #110 | retire | undecided | - | - |
-| codex/s04/model-certificate-followup | 52ef76267128 | deleted | superseded-on-main | 0 | 0 | 53 | #171 merged | no | - | #43, #86, #87, #88 | retire | undecided | - | - |
-| codex/s04/portal-integrity | 8eb81fabf38b | deleted | superseded-on-main | 0 | 0 | 53 | #189 merged | no | - | #18, #41, #43, #113, #118, #119, #120 | retire | undecided | - | - |
-| codex/s04/queue-recovery-84 | c7092f02ad8f | deleted | superseded-on-main | 0 | 0 | 52 | #165 merged | no | - | #84, #106 | retire | undecided | - | - |
-| codex/s04/research-ci | 49a6f96a1b2c | deleted | superseded-on-main | 0 | 0 | 56 | #122 merged | no | #127, #130 | #10, #11, #15, #16, #17, #18, #37, #43 | retire | undecided | - | - |
-| codex/transcript-privacy-research | aa66cbdf4513 | present | content-not-on-main | 2 | 13 | 35 | #73 merged | yes: #73 -> codex/m0-scientific-specifications | #121 | #56, #57, #58, #59, #60 | keep-as-research-branch | undecided | - | - |
-| codex/s01/accountant-receipt-attestation | a02f059f295e | present | content-not-on-main | 37 | 89 | 23 | #265 open | yes: #265 -> claude/s03-s02-requests | - | - | review-open-pr | undecided | - | Session 01 |
-| codex/s01/ci22-import-inventory | 1dd8dbec28f2 | present | content-not-on-main | 2 | 2 | 0 | #266 open | no | - | - | review-open-pr | undecided | - | Session 01 |
-| codex/s01/state-v2-rust-conformance | 8a1ce0513158 | present | content-not-on-main | 37 | 83 | 23 | #264 open | yes: #264 -> claude/quirky-maxwell-ozkdap | - | - | review-open-pr | undecided | - | Session 01 |
+| codex/s02/exact-math-references | fe2d27d20a4d | present | content-not-on-main | 125 | 14 | 56 | #124 merged | yes: #124 -> codex/language-contract-bindings | #126, #132, #142, #164, #167, #168, #169, #179, #180, #181, #185, #187 | #20, #28, #29, #54, #55, #56, #57, #58, #59, #60, #61, #62, #63, #85 | land | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/protected-experiments | 850c7dca1bd3 | present | content-not-on-main | 71 | 7 | 41 | #126 merged | yes: #126 -> codex/s02/exact-math-references | #162 | #80, #81, #82, #83 | land | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/language-contract-bindings | c3f97c016a6a | present | content-not-on-main | 85 | 15 | 56 | #72 merged | yes: #72 -> codex/ci-foundation | #74, #75, #124, #129, #151, #158, #160 | #9, #26, #27, #29, #30, #31 | maintainer-decides | undecided | - | - |
+| codex/s03/authoritative-research-registry | 1ef990362fd4 | present | content-not-on-main | 63 | 17 | 39 | #121 merged | yes: #121 -> codex/transcript-privacy-research | #125, #128, #131, #139, #141, #152, #154, #155, #156, #166, #182, #183, #184, #186 | #1, #12, #13, #14, #15, #16, #19, #21, #22, #23, #24, #25 | land | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; S03 (#148 cell) |
+| codex/s03/77-admission-fixtures | 8f7ef8705173 | present | content-not-on-main | 45 | 16 | 41 | #154 merged | yes: #154 -> codex/s03/authoritative-research-registry | #161 | #35, #48, #49, #63, #77 | land | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s01/117-s02-lineage | 6c69b99aa1fa | present | content-not-on-main | 0 | 3 | 75 | #143 merged | no | #147, #150 | #97, #99, #117 | maintainer-decides | undecided | - | OS-09 (#197) slice (S02) for the negatives under scripts/, specs/ci/, src/fzkml_ci/, tests/; S04 applies the scripts/validate and compliance/files.json lines |
+| codex/s04/model-capacity | 6d832d6704d4 | present | content-not-on-main | 12 | 9 | 72 | #127 merged | yes: #127 -> codex/s04/research-ci | #133 | #84, #86, #87, #88 | maintainer-decides | undecided | - | - |
+| codex/ci-foundation | 3806d0a99775 | present | content-not-on-main | 0 | 10 | 71 | #67 merged | yes: #67 -> codex/m0-governance-foundation | #68, #69, #72 | #9, #10, #11, #12, #14, #15, #16, #17, #18 | keep-as-research-branch | undecided | - | - |
+| codex/ci-research-release | 71a6af568f41 | present | content-not-on-main | 15 | 16 | 65 | #68 merged | yes: #68 -> codex/ci-foundation | #71 | #37, #38, #39, #40, #41, #42, #43 | keep-as-research-branch | undecided | - | - |
+| codex/history-witness-dp | 859c3128538d | deleted | content-not-on-main | 15 | 3 | 43 | #70 merged | yes: #70 -> codex/m0-scientific-specifications | - | #51, #52, #53, #54, #55 | retire | undecided | - | - |
+| codex/m0-governance-foundation | 782fa993ad8e | deleted | superseded-on-main | 0 | 0 | 80 | #66 merged | no | #67 | #1, #2, #3, #4, #5, #6, #7, #8 | retire | undecided | - | - |
+| codex/m0-scientific-specifications | f537ae6c65f2 | present | content-not-on-main | 15 | 3 | 43 | #69 merged | yes: #69 -> codex/ci-foundation | #70, #73 | #12, #13, #14, #15, #19, #20, #21, #22, #23 | keep-as-research-branch | undecided | - | - |
+| codex/privacy-performance-research | 46161a8a0b82 | deleted | content-not-on-main | 15 | 16 | 65 | #71 merged | yes: #71 -> codex/ci-research-release | - | #21, #26, #33, #55, #60, #61, #62, #63, #64, #65 | retire | undecided | - | - |
+| codex/private-transition-proof | 9af2c3d46af3 | deleted | content-not-on-main | 1 | 9 | 56 | #75 merged | yes: #75 -> codex/language-contract-bindings | #123 | #32, #33, #34, #35, #36 | retire | undecided | - | - |
+| codex/protected-aggregation | cb3590648f3a | deleted | superseded-on-main | 0 | 0 | 57 | #74 merged | yes: #74 -> codex/language-contract-bindings | - | #44, #45, #46, #47, #48, #49, #50 | retire | undecided | - | - |
+| codex/s01/118-provenance | f1595ea159b6 | deleted | superseded-on-main | 0 | 0 | 79 | #147 merged | yes: #147 -> codex/s01/117-s02-lineage | - | #7, #18, #91, #118 | retire | undecided | - | - |
+| codex/s01/119-matched-outcomes | 49fdbf4ec8fb | deleted | content-not-on-main | 0 | 3 | 77 | #150 merged | yes: #150 -> codex/s01/117-s02-lineage | - | #119 | retire | undecided | - | - |
+| codex/s01/90-neural-reproduction | 766b0710173b | present | content-not-on-main | 83 | 14 | 56 | #158 merged | yes: #158 -> codex/language-contract-bindings | - | #90 | retire | undecided | - | - |
+| codex/s01/95-edge-availability | f055006ec2ac | present | content-not-on-main | 83 | 14 | 56 | #160 merged | yes: #160 -> codex/language-contract-bindings | - | #95 | retire | undecided | - | - |
+| codex/s01/ci-evidence-gates | 29093c61a6d0 | deleted | superseded-on-main | 0 | 0 | 81 | #130 merged | yes: #130 -> codex/s04/research-ci | - | #116, #117, #118, #119, #120 | retire | undecided | - | - |
+| codex/s01/m5-model-workloads | 4205c94131dc | deleted | content-not-on-main | 10 | 10 | 56 | #129 merged | yes: #129 -> codex/language-contract-bindings | - | #89, #90, #91, #92, #93, #94, #95 | retire | undecided | - | - |
+| codex/s01/rust-core-zkproofs | b58b43e792bc | deleted | content-not-on-main | 1 | 6 | 40 | #123 merged | yes: #123 -> codex/private-transition-proof | - | #9, #26, #27, #29, #32, #33, #34, #35, #36, #45 | retire | undecided | - | - |
+| codex/s02/146-coalition-value | 1f44f03b788c | deleted | content-not-on-main | 56 | 17 | 39 | #186 merged | yes: #186 -> codex/s03/authoritative-research-registry | - | #102, #146 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; OS-09 (#197) for S02 mathematics |
+| codex/s02/59-completion-evidence | 59e6af971c0b | present | content-not-on-main | 118 | 14 | 56 | #168 merged | yes: #168 -> codex/s02/exact-math-references | - | #59, #81 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/59-matched-completion | 5e5fb21e366f | present | content-not-on-main | 123 | 14 | 56 | #185 merged | yes: #185 -> codex/s02/exact-math-references | - | #59 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/62-fairness-evidence | 3ea304585b5d | deleted | content-not-on-main | 114 | 14 | 56 | #169 merged | yes: #169 -> codex/s02/exact-math-references | - | #62, #81 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/63-pipeline-unit-cost | c24e932f0c59 | deleted | content-not-on-main | 100 | 14 | 56 | #187 merged | yes: #187 -> codex/s02/exact-math-references | - | #63 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/81-collaborative-evidence | c16b6fe10560 | deleted | content-not-on-main | 106 | 14 | 56 | #167 merged | yes: #167 -> codex/s02/exact-math-references | - | #59, #62, #81 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/compression-trajectory | 213c25fa93b2 | deleted | content-not-on-main | 125 | 14 | 56 | #180 merged | yes: #180 -> codex/s02/exact-math-references | - | #60, #85 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/data-lineage | 22298f4624aa | present | content-not-on-main | 79 | 13 | 56 | #132 merged | yes: #132 -> codex/s02/exact-math-references | #159 | #96, #97, #98, #99, #100 | land | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/four-reference-checks | 0645cecce166 | deleted | content-not-on-main | 93 | 14 | 56 | #164 merged | yes: #164 -> codex/s02/exact-math-references | - | #60, #80, #83, #96 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/he-mpc-costs | ba070e6397b7 | deleted | content-not-on-main | 71 | 7 | 41 | #162 merged | yes: #162 -> codex/s02/protected-experiments | - | #82 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/join-exhaustive | cf8ba25c230e | deleted | content-not-on-main | 79 | 13 | 56 | #159 merged | yes: #159 -> codex/s02/data-lineage | - | #98 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/joint-release-observers | 3f33ef93d99a | present | superseded-on-main | 0 | 0 | 84 | #170 merged | no | - | #58 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/multivariate-refinement | cb8c8e714b78 | deleted | content-not-on-main | 85 | 15 | 56 | #151 merged | yes: #151 -> codex/language-contract-bindings | - | #85, #100 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/observer-outcome-evidence | c80e3c3499d4 | deleted | content-not-on-main | 110 | 14 | 56 | #179 merged | yes: #179 -> codex/s02/exact-math-references | - | #61, #62, #102 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/observer-privacy-reference | 14cb20ced8e0 | deleted | content-not-on-main | 108 | 14 | 56 | #181 merged | yes: #181 -> codex/s02/exact-math-references | - | #54, #58 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s02/snapshot-replay | 9133b0e0dbbc | deleted | content-not-on-main | 89 | 14 | 56 | #142 merged | yes: #142 -> codex/s02/exact-math-references | - | #97, #99, #117 | retire | undecided | - | OS-09 (#197) for S02 mathematics |
+| codex/s03/101-retained-recompute | 72a9b6de950b | deleted | content-not-on-main | 42 | 16 | 41 | #139 merged | yes: #139 -> codex/s03/authoritative-research-registry | - | #45, #57, #86, #97, #99, #101, #102, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/102-shapley-reference | ad1b7c412757 | deleted | content-not-on-main | 42 | 16 | 41 | #141 merged | yes: #141 -> codex/s03/authoritative-research-registry | #144 | #13, #47, #54, #57, #62, #102, #103, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/103-factorial-reference | 3ecab95dc71a | deleted | content-not-on-main | 42 | 16 | 41 | #144 merged | yes: #144 -> codex/s03/102-shapley-reference | - | #19, #20, #22, #59, #62, #63, #97, #98, #102, #103, #104, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/115-matrix-binding | f3a942f58f9c | deleted | content-not-on-main | 42 | 16 | 41 | #152 merged | yes: #152 -> codex/s03/authoritative-research-registry | - | #15, #38, #40, #104, #115 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/79-topology-fixtures | d5d8ec614b94 | deleted | content-not-on-main | 56 | 17 | 39 | #155 merged | yes: #155 -> codex/s03/authoritative-research-registry | - | #46, #48, #54, #63, #79 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/assurance-refinement | ca8c0b64b2a6 | deleted | content-not-on-main | 45 | 16 | 41 | #161 merged | yes: #161 -> codex/s03/77-admission-fixtures | - | #46, #111, #112, #114 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/capability-arithmetic-history | df5400cf68db | deleted | content-not-on-main | 47 | 18 | 39 | #166 merged | yes: #166 -> codex/s03/authoritative-research-registry | - | #21, #34, #51 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/ci-assurance-contracts | 91445ba22f57 | deleted | content-not-on-main | 42 | 16 | 41 | #131 merged | yes: #131 -> codex/s03/authoritative-research-registry | - | #111, #112, #113, #114, #115 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/data-outcome-contracts | 62404a65f63d | deleted | content-not-on-main | 23 | 15 | 41 | #128 merged | yes: #128 -> codex/s03/authoritative-research-registry | - | #101, #102, #103, #104, #105 | retire | undecided | - | - |
+| codex/s03/industrial-replication-pilot | 8e984b47190c | deleted | content-not-on-main | 56 | 17 | 39 | #184 merged | yes: #184 -> codex/s03/authoritative-research-registry | - | #104 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/m4-scaling-contracts | 129f2ad72224 | deleted | content-not-on-main | 12 | 13 | 41 | #125 merged | yes: #125 -> codex/s03/authoritative-research-registry | - | #76, #77, #78, #79 | retire | undecided | - | - |
+| codex/s03/m5-adapter-comparison | 025eefd9e81b | present | superseded-on-main | 0 | 0 | 142 | #176 merged | no | - | #87, #88, #89 | retire | undecided | - | - |
+| codex/s03/m5-family-references | a7a7f8b95530 | deleted | superseded-on-main | 0 | 0 | 84 | #177 merged | no | - | #93, #94, #95, #96 | retire | undecided | - | - |
+| codex/s03/m5-language-transfer | f2f8486d78cf | present | superseded-on-main | 0 | 0 | 46 | #175 merged | no | - | #91, #92 | retire | undecided | - | - |
+| codex/s03/paired-outcome-pilot | f2786ab65d11 | deleted | content-not-on-main | 60 | 17 | 39 | #183 merged | yes: #183 -> codex/s03/authoritative-research-registry | - | #15, #103, #148 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/participation-sensitivity | 8e660c7dbd77 | deleted | content-not-on-main | 59 | 17 | 39 | #182 merged | yes: #182 -> codex/s03/authoritative-research-registry | - | #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s03/reference-adoption-review | b8efc7783e7d | deleted | content-not-on-main | 55 | 17 | 39 | #156 merged | yes: #156 -> codex/s03/authoritative-research-registry | - | #13, #23, #33, #52, #76, #78, #102, #103, #105 | retire | undecided | - | S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row |
+| codex/s04/assurance-readiness | a728fd6eb917 | deleted | superseded-on-main | 0 | 0 | 158 | #178 merged | no | - | #21, #23, #24, #25 | retire | undecided | - | - |
+| codex/s04/ci-policy-provenance-lane | 020c0408005e | deleted | superseded-on-main | 0 | 0 | 80 | #172 merged | no | - | #38, #41, #42 | retire | undecided | - | - |
+| codex/s04/claim-evidence-report | 960164c10ba7 | deleted | superseded-on-main | 0 | 0 | 85 | #153 merged | no | - | #106, #108, #120 | retire | undecided | - | - |
+| codex/s04/cpu-result-summaries | 6780c4327ede | deleted | superseded-on-main | 0 | 0 | 163 | #173 merged | no | - | #15, #17, #18 | retire | undecided | - | - |
+| codex/s04/crypto-arithmetic-review | d1c13c9308a8 | deleted | superseded-on-main | 0 | 0 | 84 | #163 merged | no | - | #107 | retire | undecided | - | - |
+| codex/s04/evidence-assurance | 468ef1a36a0c | deleted | content-not-on-main | 12 | 9 | 72 | #133 merged | yes: #133 -> codex/s04/model-capacity | - | #106, #107, #108, #109, #110 | retire | undecided | - | - |
+| codex/s04/evidence-integrity | 675a9047b972 | present | superseded-on-main | 0 | 0 | 142 | #188 merged | no | - | #18, #41, #113 | retire | undecided | - | - |
+| codex/s04/gate-reachability | 9fd13953a3c3 | deleted | superseded-on-main | 0 | 0 | 166 | #174 merged | no | - | #120, #149 | retire | undecided | - | - |
+| codex/s04/integrate-ci14-ci15 | 71df3b02d1a5 | deleted | superseded-on-main | 0 | 0 | 80 | #140 merged | no | - | #109, #110 | retire | undecided | - | - |
+| codex/s04/model-certificate-followup | 52ef76267128 | deleted | superseded-on-main | 0 | 0 | 78 | #171 merged | no | - | #43, #86, #87, #88 | retire | undecided | - | - |
+| codex/s04/portal-integrity | 8eb81fabf38b | deleted | superseded-on-main | 0 | 0 | 84 | #189 merged | no | - | #18, #41, #43, #113, #118, #119, #120 | retire | undecided | - | - |
+| codex/s04/queue-recovery-84 | c7092f02ad8f | deleted | superseded-on-main | 0 | 0 | 79 | #165 merged | no | - | #84, #106 | retire | undecided | - | - |
+| codex/s04/research-ci | 49a6f96a1b2c | deleted | superseded-on-main | 0 | 0 | 81 | #122 merged | no | #127, #130 | #10, #11, #15, #16, #17, #18, #37, #43 | retire | undecided | - | - |
+| codex/transcript-privacy-research | aa66cbdf4513 | present | content-not-on-main | 2 | 13 | 41 | #73 merged | yes: #73 -> codex/m0-scientific-specifications | #121 | #56, #57, #58, #59, #60 | keep-as-research-branch | undecided | - | - |
+| codex/s01/accountant-receipt-attestation | 5e6da8fe918d | present | superseded-on-main | 0 | 0 | 109 | #265 merged | yes: #265 -> claude/s03-s02-requests | #269 | - | retire | undecided | - | Session 01 |
+| codex/s01/ci22-import-inventory | 1dd8dbec28f2 | deleted | superseded-on-main | 0 | 0 | 157 | #266 merged | no | - | - | retire | undecided | - | Session 01 |
+| codex/s01/state-v2-rust-conformance | c2a9cdd29a28 | present | content-not-on-main | 2 | 2 | 110 | #264 merged | yes: #264 -> codex/s01/protocol-v2-baseline | - | - | retire | undecided | - | Session 01 |
+| codex/s01/detached-accounting-verifier | 59b34abdc771 | present | superseded-on-main | 0 | 0 | 109 | #269 merged | yes: #269 -> codex/s01/accountant-receipt-attestation | - | #194 | retire | undecided | - | - |
+| codex/s01/protocol-v2-baseline | aa33cbf6ddd4 | present | content-not-on-main | 2 | 7 | 107 | - | no | #264 | - | maintainer-decides | undecided | - | - |
+| codex/s02/os09-port-reconciliation | 5e3c3ff8c3c0 | present | superseded-on-main | 0 | 0 | 30 | #267 merged | no | - | #54, #117, #118, #119, #197, #234, #240 | retire | undecided | - | - |
+| codex/s02/pilot-folded-conformance | 630e742161db | present | superseded-on-main | 0 | 0 | 29 | #268 merged | no | - | #55, #57, #234 | retire | undecided | - | - |
+| codex/s03/runtime-v2-composition | 2614308f5bc4 | present | superseded-on-main | 0 | 0 | 46 | #272 merged | no | - | #49, #111, #112, #195, #204, #217, #237, #243, #259 | retire | undecided | - | - |
+| codex/s04/ci23-provenance-port | 5150b3f5e49d | present | superseded-on-main | 0 | 0 | 27 | #275 merged | no | - | #118, #234 | retire | undecided | - | - |
+| codex/s05/numerical-conformance-evidence | adf698bf4137 | present | superseded-on-main | 0 | 0 | 12 | #284 merged | no | - | #26, #27, #28, #29, #30, #31, #34, #109, #110 | retire | undecided | - | - |
+| codex/s06/coalition-value | 5605aa169077 | present | superseded-on-main | 0 | 0 | 86 | #285 merged | no | - | #102, #146 | retire | undecided | - | - |
+| codex/s06/edge-process | c676a9bde72c | present | superseded-on-main | 0 | 0 | 68 | #290 merged | no | - | #95 | retire | undecided | - | - |
+| codex/s06/numerical-refinement | 49ae44125a87 | present | superseded-on-main | 0 | 0 | 10 | #287 merged | no | - | #85 | retire | undecided | - | - |
+| codex/s06/outcome-semantics | 39ae6a6aff4a | present | superseded-on-main | 0 | 0 | 68 | #289 merged | no | - | #119, #148 | retire | undecided | - | - |
+| codex/s06/robust-neural-vectors | 4cb9b698c0c2 | present | superseded-on-main | 0 | 0 | 10 | #288 merged | no | - | #89, #90 | retire | undecided | - | - |
+| codex/s06/study-feasibility | 0f764957f5ba | present | superseded-on-main | 0 | 0 | 4 | #291 merged | no | - | #105 | retire | undecided | - | - |
+| codex/s07/certificate-structure-reference | 2f162a5228b6 | present | superseded-on-main | 0 | 0 | 22 | #282 merged | no | - | #78 | retire | undecided | - | - |
+| codex/s07/certified-frontier-reference | 29e2ba541598 | present | content-not-on-main | 3 | 1 | 157 | #276 open | no | - | #80 | review-open-pr | undecided | - | - |
+| codex/s07/measurement-map | fc41c8530b3b | present | superseded-on-main | 0 | 0 | 26 | #277 merged | no | - | #42, #63, #216, #236 | retire | undecided | - | - |
+| codex/s07/relay-topology-reference | a1907dd6ef1d | present | superseded-on-main | 0 | 0 | 26 | #280 merged | no | - | #79 | retire | undecided | - | - |
+| codex/s07/witness-checkpoint-reference | db53b988c25a | present | superseded-on-main | 0 | 0 | 13 | #281 merged | no | - | #76 | retire | undecided | - | - |
+| codex/s08/assurance-review-pq | 116d735be60f | present | content-on-main | 0 | 0 | 0 | #293 merged | no | - | #21, #24, #83, #107, #234 | retire | undecided | - | - |
+| codex/s08/release-evidence-handoff | 57b22270629f | present | superseded-on-main | 0 | 0 | 96 | #292 merged | no | - | #25, #41, #43, #234 | retire | undecided | - | - |
 
-missing-head: 0; decisions undecided: 72
+missing-head: 0; decisions undecided: 92
 
 ## Limitations
 
@@ -234,7 +287,7 @@ missing-head: 0; decisions undecided: 72
 - `differing` does not say which side is newer: a branch that predates later
   edits on main shows those paths as differing when its version never landed.
 - Heads, PR states and issue references are a snapshot recorded on
-  2026-12-05 for #240; a branch that moves after that
+  2026-12-10 for #240; a branch that moves after that
   is compared at its pinned head until the inventory is re-recorded. The command
   never refreshes them.
 - A recommendation is S04's reading of the comparison, not a decision; the
