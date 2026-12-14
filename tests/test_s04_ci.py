@@ -240,6 +240,35 @@ class JournalBoundaryTests(unittest.TestCase):
 
 
 class WorkflowTierTests(unittest.TestCase):
+    def test_artifact_retention_days_are_bounded(self) -> None:
+        # #43: research artifacts keep 7 days and reconciliation 14; a longer or
+        # missing retention fails here, not only through the workflow digest.
+        for name, days in [("research.yml", "7"), ("research-reconcile.yml", "14")]:
+            workflow = yaml.load(
+                (ROOT / ".github/workflows" / name).read_text(), Loader=yaml.BaseLoader
+            )
+            uploads = [
+                step
+                for job in workflow["jobs"].values()
+                for step in job["steps"]
+                if "upload-artifact" in step.get("uses", "")
+            ]
+            self.assertTrue(uploads)
+            for step in uploads:
+                with self.subTest(workflow=name, path=step["with"]["path"]):
+                    self.assertEqual(step["with"].get("retention-days"), days)
+
+    def test_cpu_concurrency_cancels_obsolete_runs_per_ref(self) -> None:
+        # #37: a newer push to the same ref cancels the older CPU run; different
+        # refs never share a group.
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/cpu.yml").read_text(), Loader=yaml.BaseLoader
+        )
+        self.assertEqual(
+            workflow["concurrency"],
+            {"group": "cpu-${{ github.ref }}", "cancel-in-progress": "true"},
+        )
+
     def test_exact_workflows_and_unknown_registration(self) -> None:
         check_repository()
         with tempfile.TemporaryDirectory() as temporary:

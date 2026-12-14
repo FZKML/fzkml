@@ -1,4 +1,4 @@
-"""Build three deliberately broken Rust variants and require conformance failure."""
+"""Build six deliberately broken Rust variants and require conformance failure."""
 
 import json
 import shutil
@@ -19,6 +19,12 @@ mutations = {
     "rounding": ("2 * r > d || (2 * r == d && q.rem_euclid(2) == 1)", "2 * r >= d"),
     "endianness": ("i64::from_le_bytes", "i64::from_be_bytes"),
     "range": ("!(-32..=32).contains(v)", "!(-33..=33).contains(v)"),
+    # Accepts count 0; the count-0 invalid vector at client 0 must be refused.
+    "count-range": ("!(1..=4).contains(v)", "!(0..=4).contains(v)"),
+    # Reads counts big-endian; every valid count then exceeds 4 and is refused.
+    "count-endianness": ("u32::from_le_bytes", "u32::from_be_bytes"),
+    # Refuses divisor 16, which every prediction and gradient uses.
+    "divisor-bound": ("!(1..=16).contains(&d)", "!(1..=15).contains(&d)"),
 }
 results = []
 try:

@@ -1,8 +1,8 @@
 {
   "schema": "fzkml-branch-inventory-v1",
-  "main_revision": "301d56cbc97da6090a3755f90a954dce71c9e184",
-  "recorded_on": "2026-12-05",
-  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-05. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
+  "main_revision": "2396e0062305105eb61f170100f7de9fa0845972",
+  "recorded_on": "2026-12-10",
+  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-10. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
   "branches": [
     {
       "branch": "codex/s02/exact-math-references",
@@ -699,7 +699,7 @@
     {
       "branch": "codex/s02/62-fairness-evidence",
       "head_sha": "3ea304585b5decadc8e15538a23b2a5e3bd889b9",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 169,
@@ -771,7 +771,7 @@
     {
       "branch": "codex/s02/compression-trajectory",
       "head_sha": "213c25fa93b26d48e50a1ba22c54e8852045d4bd",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 180,
@@ -848,7 +848,7 @@
     {
       "branch": "codex/s02/he-mpc-costs",
       "head_sha": "ba070e6397b70b44088ec83583386279fe73177a",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 162,
@@ -1367,13 +1367,13 @@
     },
     {
       "branch": "codex/s03/m5-language-transfer",
-      "head_sha": "cdef70605f1f0ffc2e2213694ea8dc406981e5f7",
+      "head_sha": "f2f8486d78cf1afffa4355a94742d9627f5aaefd",
       "remote": "present",
       "prs": [
         {
           "number": 175,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
@@ -1381,13 +1381,13 @@
         92
       ],
       "recommendation": {
-        "value": "review-open-pr",
-        "reason": "Open PR #175 to main carries 4 absent and 1 differing paths; review and merge or close it there."
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #175 merged into main on 2026-12-08."
       },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": "Head moved from 140013d13fa5 at the d0d970b pin."
+      "note": "Head moved from 140013d13fa5 at the d0d970b pin. Head moved from cdef70605f1f at the 301d56c pin."
     },
     {
       "branch": "codex/s03/paired-outcome-pilot",
@@ -1471,12 +1471,12 @@
     {
       "branch": "codex/s04/assurance-readiness",
       "head_sha": "a728fd6eb9178753323a8c212ef34b6656a40f08",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 178,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [
@@ -1486,8 +1486,8 @@
         25
       ],
       "recommendation": {
-        "value": "review-open-pr",
-        "reason": "Open PR #178 to main carries 4 absent and 4 differing paths; review and merge or close it there."
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #178 merged into main on 2026-12-05."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1547,7 +1547,7 @@
     {
       "branch": "codex/s04/cpu-result-summaries",
       "head_sha": "6780c4327edea22cb33dc982addc1abc72d3845d",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 173,
@@ -1647,7 +1647,7 @@
     {
       "branch": "codex/s04/gate-reachability",
       "head_sha": "9fd13953a3c3ae76caeba35b6562f9a8fc52a778",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 174,
@@ -1830,40 +1830,40 @@
     },
     {
       "branch": "codex/s01/accountant-receipt-attestation",
-      "head_sha": "a02f059f295eb605a7ab10b38e4170d3bbec1fbc",
+      "head_sha": "5e6da8fe918de19a3d656cb2c182063f0a26efef",
       "remote": "present",
       "prs": [
         {
           "number": 265,
           "base": "claude/s03-s02-requests",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [],
       "recommendation": {
-        "value": "review-open-pr",
-        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #265 merged into claude/s03-s02-requests on 2026-12-05."
       },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "Session 01",
-      "note": "Added from the current origin codex/* snapshot."
+      "note": "Added from the current origin codex/* snapshot. Head moved from a02f059f295e at the 301d56c pin."
     },
     {
       "branch": "codex/s01/ci22-import-inventory",
       "head_sha": "1dd8dbec28f254d20cd70f711ef94630f0d9ab9d",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 266,
           "base": "main",
-          "state": "open"
+          "state": "merged"
         }
       ],
       "issues": [],
       "recommendation": {
-        "value": "review-open-pr",
-        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #266 merged into main on 2026-12-07."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1872,24 +1872,514 @@
     },
     {
       "branch": "codex/s01/state-v2-rust-conformance",
-      "head_sha": "8a1ce05131584aa11a7efaa4aa900ce369d8a591",
+      "head_sha": "c2a9cdd29a2893b87fdef67d7beda0bd38427cdc",
       "remote": "present",
       "prs": [
         {
           "number": 264,
-          "base": "claude/quirky-maxwell-ozkdap",
-          "state": "open"
+          "base": "codex/s01/protocol-v2-baseline",
+          "state": "merged"
         }
       ],
       "issues": [],
       "recommendation": {
-        "value": "review-open-pr",
-        "reason": "New since the previous pin. Confirm the S01 change and disposition against the protocol integration."
+        "value": "retire",
+        "reason": "#264 merged into codex/s01/protocol-v2-baseline (not main) on 2026-12-06; this head is an ancestor of that live branch, which carries the same two absent and two differing paths. Decide on codex/s01/protocol-v2-baseline."
       },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": "Session 01",
-      "note": "Added from the current origin codex/* snapshot."
+      "note": "Added from the current origin codex/* snapshot. Head moved from 8a1ce0513158 at the 301d56c pin."
+    },
+    {
+      "branch": "codex/s01/detached-accounting-verifier",
+      "head_sha": "59b34abdc7715f1678257299eecd1c6a7098cd92",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 269,
+          "base": "codex/s01/accountant-receipt-attestation",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        194
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #269 merged into codex/s01/accountant-receipt-attestation on 2026-12-06."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s01/protocol-v2-baseline",
+      "head_sha": "aa33cbf6ddd43d9e13682e5cb42ce8f597a610d2",
+      "remote": "present",
+      "prs": [],
+      "issues": [],
+      "recommendation": {
+        "value": "maintainer-decides",
+        "reason": "No pull request targets main from this branch. It carries #264, #270 and #271 (merged into it on 2026-12-06), and at the 2396e00 pin two paths are absent from main (crates/fzkml-core/tests/state_v2_conformance.rs, docs/STATE-V2-CONFORMANCE.md) and seven differ. S01 content; whether it lands, is re-targeted or is kept is a maintainer decision."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s02/os09-port-reconciliation",
+      "head_sha": "5e3c3ff8c3c01a20a14191a7f26da63955fa58aa",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 267,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        117,
+        118,
+        119,
+        197,
+        234,
+        240
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #267 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s02/pilot-folded-conformance",
+      "head_sha": "630e742161dbc5f1882b9afc36a12aa76aff7ccb",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 268,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        55,
+        57,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #268 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s03/runtime-v2-composition",
+      "head_sha": "2614308f5bc42d4eb61bd054159d2377d6b83ba6",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 272,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        49,
+        111,
+        112,
+        195,
+        204,
+        217,
+        237,
+        243,
+        259
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #272 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s04/ci23-provenance-port",
+      "head_sha": "5150b3f5e49de924b46ac8f8382a3155fd845e76",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 275,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        118,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #275 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s05/numerical-conformance-evidence",
+      "head_sha": "adf698bf4137d2e23aa0a659e68c409b5f830fec",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 284,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        34,
+        109,
+        110
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #284 merged into main on 2026-12-09."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s06/coalition-value",
+      "head_sha": "5605aa16907781357a4ce34be1f6c08a9e5f5112",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 285,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        102,
+        146
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #285 merged into main on 2026-12-07."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s06/edge-process",
+      "head_sha": "c676a9bde72c263c60e4fb4d69d863b7194ce05e",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 290,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        95
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #290 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s06/numerical-refinement",
+      "head_sha": "49ae44125a87f915561cda7a649a1271c3f3745b",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 287,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        85
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #287 merged into main on 2026-12-09."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s06/outcome-semantics",
+      "head_sha": "39ae6a6aff4acfe16ce1deb7b3d16da0a7446db5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 289,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        119,
+        148
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #289 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s06/robust-neural-vectors",
+      "head_sha": "4cb9b698c0c29cbd951420b8835892a1f145ac50",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 288,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        89,
+        90
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #288 merged into main on 2026-12-09."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s06/study-feasibility",
+      "head_sha": "0f764957f5ba355b74c513425297c7c839675ff5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 291,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        105
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #291 merged into main on 2026-12-09."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s07/certificate-structure-reference",
+      "head_sha": "2f162a5228b6da3193d5aedd4273239888a76236",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 282,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        78
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #282 merged into main on 2026-12-09."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s07/certified-frontier-reference",
+      "head_sha": "29e2ba541598975d022b71c1b2f9a069154ef339",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 276,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [
+        80
+      ],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "#276 is open against main. At the 2396e00 pin it is far behind main with governance, validate and required-cpu red; three paths are absent from main and compliance/files.json differs."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s07/measurement-map",
+      "head_sha": "fc41c8530b3b5e93f0ea51277a17a6cfcdf9b909",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 277,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        42,
+        63,
+        216,
+        236
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #277 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s07/relay-topology-reference",
+      "head_sha": "a1907dd6ef1da72c4e34ae235892e4de80d8f401",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 280,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        79
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #280 merged into main on 2026-12-08."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s07/witness-checkpoint-reference",
+      "head_sha": "db53b988c25ac144d00c48765bbdb9576d17324d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 281,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        76
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #281 merged into main on 2026-12-09."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s08/assurance-review-pq",
+      "head_sha": "116d735be60fd977565c9571636940037edc22dc",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 293,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        21,
+        24,
+        83,
+        107,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (content-on-main); #293 merged into main on 2026-12-10."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "codex/s08/release-evidence-handoff",
+      "head_sha": "57b22270629f66f1c44ac023e286c4ff9f5067f1",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 292,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        25,
+        41,
+        43,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #292 merged into main on 2026-12-07."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 2396e00 re-pin (2026-12-10)."
     }
   ]
 }

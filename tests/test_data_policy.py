@@ -117,7 +117,7 @@ class DataPolicyTests(unittest.TestCase):
         self.assertCode("consent-policy-version", dp.check_history, changed, history)
         changed["version"] = "0.0.9"
         self.assertCode("consent-policy-version", dp.check_history, changed, history)
-        changed["version"] = "0.3.0"
+        changed["version"] = "0.4.0"
         self.assertEqual(dp.check_history(changed, history), "new-version")
         self.assertNotEqual(dp.policy_digest(changed), dp.policy_digest(self.policy))
 
