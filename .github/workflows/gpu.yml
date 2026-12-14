@@ -7,8 +7,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   disabled:
+    # Explicitly disabled. No environment is requested, so a dispatch cannot wait
+    # for approval or expose environment secrets; the hosted runner only refuses.
     if: github.repository == 'FZKML/fzkml' && github.ref == 'refs/heads/main'
-    environment: gpu-research
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     permissions:
