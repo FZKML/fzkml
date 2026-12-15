@@ -25,7 +25,7 @@ use a separate target directory and cannot replace the actual CLI or wheel.
 Failure records include a minimal rounding case or a greedily shrunk canonical
 batch; this is a counterexample reducer, not a proof of global minimality.
 
-The language command then builds a wheel with maturin 1.8.3, checks its Rust
+The language command then builds a wheel with maturin 1.16.0, checks its Rust
 dependency notices, installs it in a clean virtual environment without dependencies,
 runs a synthetic smoke case, installs it in the locked ML environment, and runs
 eight binding/oracle/PyTorch tests and the phase profile. Linux is the initial CI
