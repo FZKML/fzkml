@@ -1,0 +1,32 @@
+[
+  {
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "conformance",
+    "step": "Require CI-14 independent numerical goldens and mutation rejection",
+    "source_commit": "2396e0062305105eb61f170100f7de9fa0845972",
+    "checkout_commit": "2396e0062305105eb61f170100f7de9fa0845972",
+    "event": "push",
+    "head_branch": "main",
+    "run_id": 48442879786,
+    "run_attempt": 1,
+    "job_id": 148798891356,
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "step_conclusion": "success"
+  },
+  {
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require CI-15 genuine proof and zero-exit invalid-receipt rejection",
+    "source_commit": "2396e0062305105eb61f170100f7de9fa0845972",
+    "checkout_commit": "2396e0062305105eb61f170100f7de9fa0845972",
+    "event": "push",
+    "head_branch": "main",
+    "run_id": 48442879786,
+    "run_attempt": 1,
+    "job_id": 148798891223,
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "step_conclusion": "success"
+  }
+]

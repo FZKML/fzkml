@@ -84,3 +84,23 @@ mutations_rejected=10/10 chain_mutations=5` and uploaded artifact
 These receipts show that each gate step ran and exited zero on one hosted
 runner at that revision. They are not evidence for a scientific, security or
 privacy claim, and none of these jobs is a required status check.
+
+## Main `2396e00` (2026-12-10)
+
+```sh
+PYTHONPATH=src uv run --locked python -m fzkml_ci.gate_reachability \
+  --revision 2396e0062305105eb61f170100f7de9fa0845972 \
+  --inventory ci/gate-inventory-v1.json \
+  --observations ci/gate-observations-2396e00.json \
+  --default-ref origin/main
+```
+
+CI-14 and CI-15 report `successful` from the push run
+[48442879786](https://github.com/FZKML/fzkml/actions/runs/48442879786)
+([CI-14 job](https://github.com/FZKML/fzkml/actions/runs/48442879786/job/148798891356),
+[CI-15 job](https://github.com/FZKML/fzkml/actions/runs/48442879786/job/148798891223));
+both job logs fetch exactly `2396e0062305105eb61f170100f7de9fa0845972`. OS-31
+reports `pending`: no scheduled research run had started at that revision when
+this was recorded, and a push receipt cannot stand in for it. The `6bf5c64`
+observations checked against this revision report every gate `mismatched` with
+`source-commit-differs`, as designed. The same limits apply as above.

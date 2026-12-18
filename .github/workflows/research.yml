@@ -27,7 +27,7 @@ jobs:
       - name: Install reviewed tools
         run: |
           python -m pip install --require-hashes -r tools-requirements.txt
-          rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+          source ./scripts/install-rust-toolchain
           uv sync --locked
       - name: Record hosted image revision
         run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
@@ -36,7 +36,8 @@ jobs:
           PROFILE: nightly-adversarial
         run: ./scripts/research init "$PROFILE"
       - run: ./scripts/research verify-artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload initial journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: initial-nightly-${{ github.run_attempt }}
           path: research/journal.json
@@ -57,7 +58,8 @@ jobs:
         id: journal
         if: always()
         run: ./scripts/research verify-journal
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload operational journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && steps.journal.outcome == 'success'
         with:
           name: journal-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
@@ -68,9 +70,19 @@ jobs:
       - name: Validate bounded public artifact tree
         id: public
         if: always()
-        run: ./scripts/research verify-artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && steps.public.outcome == 'success'
+        run: ./scripts/research classify-artifacts --outcome research-outcome.json
+      - name: Upload outcome record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('research-outcome.json') != ''
+        with:
+          name: outcome-nightly-${{ github.run_attempt }}
+          path: research-outcome.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+      - name: Upload evidence tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.public.outcome == 'success' && steps.public.outputs.upload == 'true'
         with:
           name: evidence-nightly-${{ github.run_attempt }}
           path: research/
@@ -118,7 +130,8 @@ jobs:
         id: public
         if: always()
         run: ./scripts/research verify-demo-report
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload public demo report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && steps.public.outcome == 'success'
         with:
           name: demo-report-${{ github.run_attempt }}

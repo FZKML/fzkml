@@ -46,7 +46,8 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: ./scripts/research init "$PROFILE"
       - run: ./scripts/research verify-artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload initial journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: initial-${{ matrix.profile }}-${{ github.run_attempt }}
           path: research/journal.json
@@ -64,7 +65,8 @@ jobs:
         id: journal
         if: always()
         run: ./scripts/research verify-journal
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload operational journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && steps.journal.outcome == 'success'
         with:
           name: journal-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
@@ -75,9 +77,19 @@ jobs:
       - name: Validate bounded public artifact tree
         id: public
         if: always()
-        run: ./scripts/research verify-artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && steps.public.outcome == 'success'
+        run: ./scripts/research classify-artifacts --outcome research-outcome.json
+      - name: Upload outcome record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('research-outcome.json') != ''
+        with:
+          name: outcome-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: research-outcome.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+      - name: Upload evidence tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.public.outcome == 'success' && steps.public.outputs.upload == 'true'
         with:
           name: evidence-${{ matrix.profile }}-${{ github.run_attempt }}
           path: research/
@@ -123,7 +135,8 @@ jobs:
         id: journal
         if: always()
         run: ./scripts/research verify-journal
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload operational journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && steps.journal.outcome == 'success'
         with:
           name: journal-${{ github.job }}-0-${{ github.run_attempt }}
@@ -159,7 +172,8 @@ jobs:
           PROFILE: weekly-proof
         run: ./scripts/research init "$PROFILE"
       - run: ./scripts/research verify-artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload initial journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: initial-weekly-${{ github.run_attempt }}
           path: research/journal.json
@@ -177,7 +191,8 @@ jobs:
         id: journal
         if: always()
         run: ./scripts/research verify-journal
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload operational journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && steps.journal.outcome == 'success'
         with:
           name: journal-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
@@ -188,9 +203,19 @@ jobs:
       - name: Validate bounded public artifact tree
         id: public
         if: always()
-        run: ./scripts/research verify-artifacts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && steps.public.outcome == 'success'
+        run: ./scripts/research classify-artifacts --outcome research-outcome.json
+      - name: Upload outcome record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('research-outcome.json') != ''
+        with:
+          name: outcome-weekly-${{ github.run_attempt }}
+          path: research-outcome.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+      - name: Upload evidence tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.public.outcome == 'success' && steps.public.outputs.upload == 'true'
         with:
           name: evidence-weekly-${{ github.run_attempt }}
           path: research/
