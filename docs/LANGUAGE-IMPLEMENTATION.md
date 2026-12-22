@@ -202,70 +202,27 @@ interval. With only that interval omitted at prediction, the resulting model
 can be `(5,5)` or `(7,4)` instead of `(6,5)`. At the interval's own edges,
 `(v,q,r)=(7,0,15)` and `(8,1,0)` pass, and `(7,1,-1)` and `(8,0,16)` fail.
 
-Run from the repository root with a standard Python interpreter:
+The checks run in `scripts/validate` (registry lane):
 
 ```sh
-python3 - <<'PY'
-import json
-from fractions import Fraction
-from math import floor
-from pathlib import Path
-
-source = json.loads(Path('specifications/source-inputs-v1.json').read_text())
-vector = next(v for v in source['vectors'] if v['id'] == 'chapter40-worked-step')
-fixture = vector['input']
-assert fixture['scale'] == 16 and fixture['features'] == 2
-assert fixture['selected_records'] == 1 and fixture['learning_rate'] == 1
-assert fixture['bias'] is False
-assert vector['rounding'] == 'nearest-ties-toward-positive-infinity'
-
-def rounded(n):
-    return floor(Fraction(n, 16) + Fraction(1, 2))
-
-def check_input(values):
-    return all(type(z) is int and -16 <= z <= 16 for z in values)
-
-def remainder_ok(n, q, r):
-    return 0 <= r < 16 and n + 8 == 16 * q + r
-
-def downstream(x, y, w, q):
-    e = q - y
-    g = [rounded(e * xi) for xi in x]
-    return e, g, [wi - gi for wi, gi in zip(w, g)]
-
-x, y, w = fixture['X'], fixture['Y'], fixture['W']
-assert check_input([*x, y, *w])
-a = sum(wi * xi for wi, xi in zip(w, x))
-q = rounded(a)
-e, g, next_w = downstream(x, y, w, q)
-trace = dict(A=a, Q=q, E=e, G=g, W_next=next_w)
-assert trace == vector['expected_trace']
-assert remainder_ok(a, q, 8)
-assert a + 8 == 16 * 7 - 8 == 16 * 5 + 24
-assert not remainder_ok(a, 7, -8) and not remainder_ok(a, 5, 24)
-assert downstream(x, y, w, 7)[2] == [5, 5]
-assert downstream(x, y, w, 5)[2] == [7, 4]
-assert remainder_ok(7, 0, 15) and remainder_ok(8, 1, 0)
-assert not remainder_ok(7, 1, -1) and not remainder_ok(8, 0, 16)
-assert [rounded(n) for n in (-24, -8, 8, 24)] == [-1, 0, 1, 2]
-assert [round(Fraction(n, 16)) for n in (-24, -8, 8, 24)] == [-2, 0, 0, 2]
-for n in range(-768, 769):
-    q = rounded(n)
-    assert remainder_ok(n, q, n + 8 - 16 * q)
-
-assert check_input([-16, 16])
-assert all(not check_input([z]) for z in (-17, 17, 1.0, float('nan'), float('inf')))
-e, g, next_w = downstream([16, 16], -16, [16, 16], rounded(512))
-assert (e, g, next_w) == (48, [48, 48], [-32, -32])
-assert sum((wi - 16)**2 for wi in next_w) == 4608
-alias_residual = 1 + 8 - 16 * (-1) - 8
-assert alias_residual == 17 and alias_residual % 17 == 0
-assert not remainder_ok(1, -1, 8)
-print(trace)
-print('rejected remainder -8/24 and -1/16; checked 1537 rescale numerators')
-print('signed ties, input bounds, norm endpoint 4608 and small-field alias checked')
-PY
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_m0_range_ledger.py -v
 ```
+
+`tests/test_m0_range_ledger.py` reproduces the trace and both alternative models, and
+checks that every rescale input in `[-768,768]` has exactly one admissible pair. It
+derives the witness ranges, the residual table and the threshold 16382 above by integer
+interval arithmetic and fails if this table, the M0 range contract or the
+[scalar ledger](../specs/NUMERIC-CONTRACT.md#range-ledger-and-no-wrap-argument) states
+something else. It also covers signed ties, zero and negative denominators, noninteger
+and out-of-domain inputs, and field-encoding boundaries.
+
+Two observations from the derivation:
+
+- Range checks do not replace the modulus condition. With `A=512`, `Q=-32` and `r=1`,
+  all in range, the rescale residual is 1031, which is prime: modulo 1031 the equality
+  holds with a prediction of the wrong sign.
+- The norm cap `4608` equals the largest squared norm that `|delta_j| <= 48` allows. It
+  is reached, so for in-domain inputs that predicate never rejects.
 
 This example uses the two-feature rate-1 relation. The deployed bounded
 `fzknum-1.0.0` reference and circuit use one feature, rate `1/4` and nearest

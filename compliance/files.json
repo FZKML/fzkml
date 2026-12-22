@@ -5005,6 +5005,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_m0_range_ledger.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_pipeline.py": {
       "license": "Apache-2.0",
       "origin": "original",
