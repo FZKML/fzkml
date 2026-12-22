@@ -3183,8 +3183,8 @@
     "compliance/third-party/ci-types-pyyaml-LICENSE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/3d/fe/e4d32b089d06f3b5d2f3f1909b1cb450ce2e18ea6e2c1863d2b29ad0090e/types_pyyaml-6.0.12.20261122.tar.gz#types_pyyaml-6.0.12.20261122/LICENSE",
-      "version": "6.0.12.20261122",
+      "source": "https://files.pythonhosted.org/packages/31/dd/e2571f7849bb0c7f9ce9f0808cce71474d88a270d9144096acb060102c11/types_pyyaml-6.0.12.20261206.tar.gz#types_pyyaml-6.0.12.20261206/LICENSE",
+      "version": "6.0.12.20261206",
       "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
       "attribution": "Upstream types-pyyaml authors; verbatim copyright and terms in this file.",
       "modifications": "none; verbatim upstream license text",
