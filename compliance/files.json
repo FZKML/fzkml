@@ -9408,7 +9408,7 @@
       ],
       "notice_files": []
     },
-    "specs/privacy/dp-gate-pilot-a1-v1.json": {
+    "specs/privacy/dp-gate-pilot-a1-v2.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -9417,7 +9417,7 @@
       ],
       "notice_files": []
     },
-    "specs/privacy/dp-gate-pilot-a1-v1.md": {
+    "specs/privacy/dp-gate-pilot-a1-v2.md": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -9426,7 +9426,7 @@
       ],
       "notice_files": []
     },
-    "specs/privacy/dp-gate-fixtures-pilot-a1-v1.json": {
+    "specs/privacy/dp-gate-fixtures-pilot-a1-v2.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -9435,7 +9435,7 @@
       ],
       "notice_files": []
     },
-    "schemas/dp-gate-result-1.0.0.json": {
+    "schemas/dp-gate-result-2.0.0.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",

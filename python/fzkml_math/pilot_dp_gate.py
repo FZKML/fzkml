@@ -12,8 +12,11 @@ with the references on main and with each other:
 Beyond the digests, the gate re-derives every declared parameter from the references:
 adjacency, clipping, sensitivity, the noise family and its sampler, the finite ring
 (odd modulus, wrap bound), the per-release epsilon, the cohort, amplification and
-repeated-release accounting. It recomputes the local-update table from the declared
-rounding rule and denominators, so a half-up or denominator change is caught
+repeated-release accounting. The declared parameter set is closed: a field the gate does not
+know is refused, because an ignored field could change the mechanism the theorem covers.
+Every rejection code names the theorem condition or record it protects (`conditions` in the
+verdict, `theorem_conditions` in the contract). It recomputes the local-update table from the
+declared rounding rule and denominators, so a half-up or denominator change is caught
 semantically and not only by a digest.
 
 The gate stays disabled for the pilot. The profile says DP is unsupported, the runtime
@@ -45,14 +48,14 @@ from python.fzkml_math import pilot_mechanism as pm
 from python.fzkml_math import pilot_sensitivity as ps
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "dp-gate-pilot-a1-v1"
-CONTRACT_PATH = ROOT / "specs/privacy/dp-gate-pilot-a1-v1.json"
-FIXTURES_PATH = ROOT / "specs/privacy/dp-gate-fixtures-pilot-a1-v1.json"
+VERSION = "dp-gate-pilot-a1-v2"
+CONTRACT_PATH = ROOT / "specs/privacy/dp-gate-pilot-a1-v2.json"
+FIXTURES_PATH = ROOT / "specs/privacy/dp-gate-fixtures-pilot-a1-v2.json"
 PROFILE_PATH = ROOT / "specs/profiles/pilot-a1.json"
 ATTESTATION_TEMPLATE = ROOT / "reviews/fzk-r069-v2/disposition.template.json"
-SCHEMA_PATH = ROOT / "schemas/dp-gate-result-1.0.0.json"
-CONFIG_VERSION = "dp-gate-config-1.0.0"
-RESULT_VERSION = "dp-gate-result-1.0.0"
+SCHEMA_PATH = ROOT / "schemas/dp-gate-result-2.0.0.json"
+CONFIG_VERSION = "dp-gate-config-2.0.0"
+RESULT_VERSION = "dp-gate-result-2.0.0"
 
 UNPROTECTED = "exact-aggregate-unprotected"
 DP_MODE = "dp-discrete-laplace-v1"
@@ -61,6 +64,8 @@ SAMPLER = "geometric-difference-v1"
 PLACEMENT = "reconstructing-party-before-any-derived-output"
 CLIPPING = "none-beyond-proved-ranges"
 MODEL_RULE = "clamp-rne-of-noisy-sum"
+SUPPORT = "all-integers-untruncated"
+ARITHMETIC = "exact-or-overflow-checked"
 SEMANTICS = {
     "rounding": "nearest-ties-to-even",
     "prediction_denominator": 16,
@@ -83,6 +88,28 @@ CHECKS = (
     "profile-admits-dp",
 )
 SYNTHETIC_DP = "synthetic-test-only"
+UNPROTECTED_KEYS = frozenset({"schema_version", "profile_sha256", "privacy_mode"})
+# The closed parameter set of a DP configuration. `released_function` is compared whole with
+# the #54 record, and `attestation` is bound by its digest and reviewed digests.
+DP_KEYS = UNPROTECTED_KEYS | {
+    "released_function",
+    "semantics",
+    "mechanism",
+    "accountant",
+    "attestation",
+    *DIGESTS,
+}
+SECTION_KEYS = {
+    "semantics": frozenset(SEMANTICS),
+    "mechanism": frozenset(
+        "family sampler support arithmetic a b modulus sensitivity adjacency clipping placement "
+        "model_rule epsilon_per_release delta".split()
+    ),
+    "accountant": frozenset(
+        "observer epsilon_cap rounds cohort amplification composition retry_charge "
+        "releases_per_parent epsilon_limit delta_limit".split()
+    ),
+}
 WRAP_LIMIT = Fraction(1, 2**64)
 
 
@@ -191,6 +218,8 @@ def dp_config(
         "mechanism": {
             "family": FAMILY,
             "sampler": SAMPLER,
+            "support": SUPPORT,
+            "arithmetic": ARITHMETIC,
             "a": a,
             "b": mech.b,
             "modulus": mech.modulus,
@@ -247,6 +276,33 @@ def attach(config: dict[str, Any], attestation: dict[str, Any] | None) -> dict[s
 Codes = list[str]
 
 
+@cache
+def theorem_conditions() -> dict[str, dict[str, str]]:
+    """Code -> the theorem condition or record it protects, from the versioned contract."""
+    value: dict[str, dict[str, str]] = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))[
+        "theorem_conditions"
+    ]
+    return value
+
+
+def condition(code: str) -> str:
+    """The record and JSON pointer a code refers to; the part after ':' is only detail."""
+    entry = theorem_conditions().get(code.split(":")[0])
+    if entry is None:
+        raise ValueError(f"code-without-theorem-condition: {code}")
+    return f"{entry['record']}#{entry['pointer']}"
+
+
+def _undeclared(config: dict[str, Any], dp: bool) -> Codes:
+    unknown = sorted(set(config) - (DP_KEYS if dp else UNPROTECTED_KEYS))
+    if dp:
+        for name, known in SECTION_KEYS.items():
+            section = config.get(name)
+            if isinstance(section, dict):
+                unknown += [f"{name}.{key}" for key in sorted(set(section) - known)]
+    return [f"undeclared-parameter: {key}" for key in unknown]
+
+
 def _check_profile(config: dict[str, Any], profile: dict[str, Any]) -> Codes:
     codes = []
     if config.get("profile_sha256") != digest(profile):
@@ -296,6 +352,10 @@ def _check_mechanism(config: dict[str, Any]) -> Codes:
         codes.append("mismatched-integer-noise-mechanism")
     if m.get("sampler") != SAMPLER:
         codes.append("unsupported-sampler")
+    if m.get("support") != SUPPORT:
+        codes.append("noise-support-not-full")
+    if m.get("arithmetic") != ARITHMETIC:
+        codes.append("arithmetic-may-overflow")
     if m.get("adjacency") != ps.ADJACENCY:
         codes.append("unsupported-adjacency")
     if m.get("clipping") != CLIPPING:
@@ -351,6 +411,9 @@ def _check_accountant(config: dict[str, Any], profile: dict[str, Any]) -> Codes:
             raise ValueError
     except (KeyError, TypeError, ValueError, ZeroDivisionError):
         return [*codes, "accountant-unparseable"]
+    observer = acc.get("observer")
+    if not isinstance(observer, str) or not pa.no_unprotected_view("target").get(observer):
+        codes.append("observer-not-protected")
     if m.get("a") != pm.calibrate(sensitivity(), cap):
         codes.append("accountant-mechanism-mismatch")
     try:
@@ -372,7 +435,7 @@ def _check_accountant(config: dict[str, Any], profile: dict[str, Any]) -> Codes:
         codes.append("delta-not-pure")
     try:
         policy = accountant_policy(acc)
-    except (ValueError, TypeError):
+    except (KeyError, TypeError, ValueError):
         return [*codes, "accountant-policy-invalid"]
     if config.get("accountant_policy_sha256") != digest(policy):
         codes.append("accountant-policy-digest-mismatch")
@@ -427,11 +490,9 @@ def evaluate(
 
     put("profile", _check_profile(config, prof))
     mode = config.get("privacy_mode")
-    if config.get("schema_version") != CONFIG_VERSION or mode not in (UNPROTECTED, DP_MODE):
-        put("privacy-mode", ["unknown-privacy-mode"])
-    else:
-        put("privacy-mode", [])
     dp = mode != UNPROTECTED
+    known = config.get("schema_version") == CONFIG_VERSION and mode in (UNPROTECTED, DP_MODE)
+    put("privacy-mode", ([] if known else ["unknown-privacy-mode"]) + _undeclared(config, dp))
     steps: list[tuple[str, Callable[[], Codes]]] = [
         ("digests-present", lambda: [f"missing-digest:{k}" for k in DIGESTS if not config.get(k)]),
         ("released-function", lambda: _check_released_function(config)),
@@ -450,11 +511,13 @@ def evaluate(
     else:
         # Reachable only with allow_synthetic: the profile check refuses every real profile.
         outcome = "accepted-synthetic"
+    codes = [code for c in checks.values() for code in c["codes"]]
     return {
         "outcome": outcome,
         "dp_claim": False,
         "checks": checks,
-        "codes": [code for c in checks.values() for code in c["codes"]],
+        "codes": codes,
+        "conditions": {code: condition(code) for code in codes},
     }
 
 
@@ -507,9 +570,18 @@ def bases() -> dict[str, tuple[dict[str, Any], dict[str, Any]]]:
     dp_real = dp_config(profile=real)
     dp_synth = dp_config(profile=synth)
     cap4 = dp_config(Fraction(4), 3, profile=synth)
+    other = dict(real, profile_label="synthetic:other-profile")
+    unknown = synthetic_profile()
+    unknown["privacy"]["DP"] = "synthetic:unknown-mode"
+    dp_unknown = dp_config(profile=unknown)
     return {
         "unprotected": (unprotected_config(real), real),
+        "unprotected-other-profile": (unprotected_config(other), other),
         "dp-no-attestation": (dp_real, real),
+        "dp-profile-mode-unknown": (
+            attach(dp_unknown, synthetic_attestation(dp_unknown)),
+            unknown,
+        ),
         "dp-synthetic-complete": (attach(dp_synth, synthetic_attestation(dp_synth)), synth),
         "dp-synthetic-complete-cap4": (attach(cap4, synthetic_attestation(cap4)), synth),
         "dp-real-profile-synthetic-attestation": (
@@ -537,6 +609,7 @@ def run_fixture(fixture: dict[str, Any], base: dict[str, Any] | None = None) -> 
         "outcome": got["outcome"],
         "expected_codes": fixture["expected_codes"],
         "codes": got["codes"],
+        "conditions": got["conditions"],
         "checks": got["checks"],
         "matched": matched,
     }
