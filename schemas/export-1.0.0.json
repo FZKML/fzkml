@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fzkml.org/schemas/export-1.0.0.json",
-  "title": "FZKML round export manifest (OS-24, provisional)",
-  "description": "Manifest of a public projection export bundle. Every listed file carries its SHA-256; approval_state is none unless an approval bound to the publication policy digest is present. The field allowlist is provisional until the S02 observer table exists.",
+  "title": "FZKML round export manifest (OS-24)",
+  "description": "Manifest of a public projection export bundle. Every listed file carries its SHA-256; approval_state is none unless an approval bound to the publication policy digest is present. The field allowlist equals the Public / verifier column of the S02 observer table.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -67,7 +67,7 @@
           "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
         },
         "status": {
-          "const": "provisional-until-observer-table"
+          "const": "equals-observer-table-public-column"
         },
         "observer_table": {
           "const": "specs/privacy/observer-views-pilot-a1-v1.json"
