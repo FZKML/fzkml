@@ -3430,8 +3430,8 @@
     "compliance/third-party/referencing-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/99/5b/73ca1f8e72fff6fa52119dbd185f73a907b1989428917b24cff660129b6d/referencing-0.35.1.tar.gz",
-      "version": "0.35.1",
+      "source": "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz",
+      "version": "0.37.0",
       "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
       "attribution": "Copyright (c) 2022 Julian Berman",
       "modifications": "none; verbatim upstream text",
@@ -3450,6 +3450,19 @@
       "modifications": "none; verbatim upstream text",
       "license_files": [
         "compliance/third-party/rpds-py-LICENSE"
+      ],
+      "notice_files": []
+    },
+    "compliance/third-party/typing-extensions-LICENSE": {
+      "license": "PSF-2.0",
+      "origin": "upstream",
+      "source": "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz#typing_extensions-4.16.0/LICENSE",
+      "version": "4.16.0",
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "attribution": "Upstream typing-extensions authors; verbatim copyright and terms in this file.",
+      "modifications": "none; verbatim upstream license text",
+      "license_files": [
+        "compliance/third-party/typing-extensions-LICENSE"
       ],
       "notice_files": []
     },
