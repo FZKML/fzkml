@@ -202,7 +202,7 @@ interval. With only that interval omitted at prediction, the resulting model
 can be `(5,5)` or `(7,4)` instead of `(6,5)`. At the interval's own edges,
 `(v,q,r)=(7,0,15)` and `(8,1,0)` pass, and `(7,1,-1)` and `(8,0,16)` fail.
 
-The checks run in `scripts/validate` (registry lane):
+`scripts/validate` runs the checks:
 
 ```sh
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_m0_range_ledger.py -v
