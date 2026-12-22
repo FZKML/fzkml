@@ -760,21 +760,21 @@
     },
     {
       "name": "types-pyyaml",
-      "version": "6.0.12.20261206",
-      "source": "https://files.pythonhosted.org/packages/31/dd/e2571f7849bb0c7f9ce9f0808cce71474d88a270d9144096acb060102c11/types_pyyaml-6.0.12.20261206.tar.gz",
-      "sha256": "1acf26554738b7149f32e6ee4337cbee0ac2223d385f8369fdfb0c2c6b70a44e",
+      "version": "6.0.12.20261217",
+      "source": "https://files.pythonhosted.org/packages/9a/37/1e224390143c8abdfba444586e5f393b237aea10ae2811316d02ee108b7d/types_pyyaml-6.0.12.20261217.tar.gz",
+      "sha256": "34474947c7dde601b2afef65857add97b9abd5a3f22b84b57202aa5449db892f",
       "license_expression": "Apache-2.0",
       "license_files": [
         {
           "path": "compliance/third-party/ci-types-pyyaml-LICENSE",
           "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
-          "source_member": "types_pyyaml-6.0.12.20261206/LICENSE"
+          "source_member": "types_pyyaml-6.0.12.20261217/LICENSE"
         }
       ],
       "scope": "development/report tooling; packages not bundled in source archive",
       "artifact_hashes": [
-        "1acf26554738b7149f32e6ee4337cbee0ac2223d385f8369fdfb0c2c6b70a44e",
-        "ff9edf01ca2e513a10bfee745e6be045dc4e835491ecb4b2c55b583bfc6675a6"
+        "34474947c7dde601b2afef65857add97b9abd5a3f22b84b57202aa5449db892f",
+        "046572601c2bbc19561b8dbc9f9c1fdc3e8c560230f9b36f10c1dcc00e50731d"
       ]
     },
     {

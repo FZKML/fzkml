@@ -719,7 +719,7 @@
   "lock_digests": {
     "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    "uv.lock": "ef1ee433e37de634fcba0c338a1f02f98d2e217e9927f4fdcfbbe38dddeb291c"
+    "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
   },
   "sbom": {
     "SPDXID": "SPDXRef-DOCUMENT",
@@ -730,7 +730,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/f4703aa0464727a9dc089dc0e99d915d23a30430d35f3b71e00bcfaa588c4243",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/c2c54e3ea9b3117a044e3d0709056a999c86ce927752f4c714e075fe780c08a4",
     "name": "fzkml-locked-dependencies",
     "packages": [
       {
@@ -1144,11 +1144,11 @@
       {
         "SPDXID": "SPDXRef-pypi-types-pyyaml",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/31/dd/e2571f7849bb0c7f9ce9f0808cce71474d88a270d9144096acb060102c11/types_pyyaml-6.0.12.20261206.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/9a/37/1e224390143c8abdfba444586e5f393b237aea10ae2811316d02ee108b7d/types_pyyaml-6.0.12.20261217.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/types-pyyaml@6.0.12.20261206",
+            "referenceLocator": "pkg:pypi/types-pyyaml@6.0.12.20261217",
             "referenceType": "purl"
           }
         ],
@@ -1156,7 +1156,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "Apache-2.0",
         "name": "types-pyyaml",
-        "versionInfo": "6.0.12.20261206"
+        "versionInfo": "6.0.12.20261217"
       },
       {
         "SPDXID": "SPDXRef-pypi-typing-extensions",
