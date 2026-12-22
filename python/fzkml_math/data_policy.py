@@ -27,7 +27,9 @@ DURABLE_RS = ROOT / "crates/fzkml-core/src/aggregation/durable.rs"
 
 DELETABLE = frozenset({"source-deletable", "terminal-deletable", "operational-deletable"})
 RETAINED = frozenset({"receipt-evidence", "observation-permanent"})
-TERMINAL_PHASES = frozenset({"released", "aborted"})
+# `skipped` is an aborted round that rule D ended (#195): `Ledger::skip` accepts no other
+# phase. The policy's rule for aborted rounds therefore still applies to it.
+TERMINAL_PHASES = frozenset({"released", "aborted", "skipped"})
 
 # Exact copies of the CREATE statements in durable.rs; a test fails if they drift.
 LEDGER_DDL = (
