@@ -1,0 +1,90 @@
+{
+  "version": "canary-harness-v1",
+  "issue": "CI-18 (#113), S02-E1 (b)-(d)",
+  "status": "regression harness on the real pilot-a1 role binaries; a byte scanner proves nothing about semantic leakage or computational privacy",
+  "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
+  "fixtures": [
+    {
+      "id": "demo-a1-default",
+      "command": ["fzkml-run", "demo", "--out", "<run>", "--verifier", "<fzkml-verify>"],
+      "description": "one synthetic pilot-a1 round: three clients, three durable recipients, one dropout at threshold, an expired-enrollment refusal, receipt export and five receipt mutations"
+    }
+  ],
+  "checks": [
+    {
+      "id": "run-completed",
+      "description": "the demo exits 0 within the time bound and writes demo-report.json"
+    },
+    {
+      "id": "canary-scan-artifacts",
+      "description": "no packet (sealed frame) or aggregate share or blind appears in any file outside its holders, in raw, hex, base64 or JSON byte-array form"
+    },
+    {
+      "id": "canary-scan-streams",
+      "description": "no packet or aggregate canary appears in the demo's captured stdout or stderr (operator view)"
+    },
+    {
+      "id": "coordinator-fields",
+      "description": "coordinator-view-only fields appear only in coordinator-audience artifacts or in a pinned known finding"
+    },
+    {
+      "id": "stream-weighted-sum",
+      "description": "the demo's stdout prints the clean weighted sum only as a pinned known finding"
+    },
+    {
+      "id": "canary-client-input",
+      "description": "distinct canaries planted in each client's x and y"
+    },
+    {
+      "id": "canary-plaintext-packet-share",
+      "description": "plaintext per-client packet shares and blinds are available to the harness as canaries"
+    },
+    {
+      "id": "role-stderr-captured",
+      "description": "every role process's stdout and stderr reaches a scanned artifact"
+    }
+  ],
+  "unsupported_on_main": {
+    "canary-client-input": {
+      "reason": "client inputs are the fixed FIXTURE (16, 16), (-8, -16), (24, 8) in crates/fzkml-run/src/roles.rs; small integers cannot be searched for",
+      "request": "S03: a test-only witness option, for example under the fault-injection feature, so the harness can choose distinct 64-bit-range canaries per run (finding F6 of the observer table)"
+    },
+    "canary-plaintext-packet-share": {
+      "reason": "packet frames are stored sealed (115-byte frames); the harness can use the sealed frame as a canary, but no plaintext share or blind is exposed to it",
+      "request": "S03: under the fault-injection feature, write each client's plaintext share and blind scalars to a harness-only file outside run/ so they can be planted as canaries"
+    },
+    "role-stderr-captured": {
+      "reason": "crates/fzkml-run/src/demo.rs pipes every role's stdout and stderr and reads only stdout of clients; stderr is dropped, so an eprintln! in a role reaches no scanned file",
+      "request": "S03: drain each role's stdout and stderr into run/logs/<role>.<pid>.stdout and .stderr (operator view) so the scanner reads them"
+    }
+  },
+  "known_findings": [
+    {
+      "id": "F1",
+      "check": "coordinator-fields",
+      "artifact": "outbox-publication",
+      "fields": ["certificate.weighted_sum", "released.weighted_sum"],
+      "reference": "observer-views-pilot-a1-v1.json finding F1 (S03/S04)"
+    },
+    {
+      "id": "F3",
+      "check": "coordinator-fields",
+      "artifact": "receipt",
+      "fields": ["accepted", "certificate.weighted_sum", "released.weighted_sum", "shares"],
+      "reference": "observer-views-pilot-a1-v1.json finding F3 (DEC-9 allows an auditor to hold the receipt)"
+    },
+    {
+      "id": "F2-demo-stdout",
+      "check": "stream-weighted-sum",
+      "artifact": "demo-stdout",
+      "fields": ["weighted_sum"],
+      "reference": "the demo console prints 'released <id> : S/D -> model'; the operator already sees S through status (finding F2)"
+    }
+  ],
+  "limitations": [
+    "A byte scanner detects only the planted canaries in the scanned encodings. It proves nothing about semantic leakage, derived values, timing or computational privacy.",
+    "The clean weighted sum and the model are small integers, so they are checked structurally (field names, the parsed console line), not as byte canaries.",
+    "One host, one OS user, honest role processes (#194 assumptions). A compromised process is not modelled.",
+    "Unsupported checks are reported as unsupported, never as passed; the overall outcome is then incomplete."
+  ]
+}

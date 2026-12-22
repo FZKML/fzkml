@@ -14,5 +14,17 @@
     "job": "proof",
     "step": "Require CI-15 genuine proof and zero-exit invalid-receipt rejection",
     "command": "./scripts/assurance proof"
+  },
+  {
+    "id": "OS-31",
+    "implementation": "src/fzkml_ci/multiprocess.py",
+    "workflow": ".github/workflows/research.yml",
+    "job": "multiprocess-round",
+    "step": "Gate on the public demo report; a missing report fails",
+    "command": "./scripts/research verify-demo-report",
+    "events": [
+      "schedule",
+      "workflow_dispatch"
+    ]
   }
 ]

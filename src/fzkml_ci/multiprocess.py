@@ -16,6 +16,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -26,11 +27,27 @@ REPORT = Path("research/demo-a1/demo-report.json")
 # The demo's own output (receipts, keys, ledger, internal report). Ignored by git and
 # never uploaded.
 WORK = Path(".tools/multiprocess-ci")
+# The demo binds Unix sockets under WORK; the longest is this one. Linux limits a
+# socket path to 107 bytes (sun_path is 108 with the terminating NUL), so a checkout
+# path longer than about 50 bytes made every role "unavailable" (#43).
+LONGEST_SOCKET = Path("other-ledger/run/recipient-3.sock")
+SOCKET_PATH_MAX = 107
 # In-process references for each synthetic round (weighted sum, denominator), the
 # values `fzkml-aggregate-demo` and `aggregation/chain_tests.rs` use.
 REFERENCES = [(36, 4), (40, 4)]
 # The CI round runs the two-round chain (OS-29, #217): both releases and the chain check.
 ROUNDS = 2
+# The five OS-29 chain mutations produced by fzkml-run demo. A missing or duplicated
+# result must not stand in for another seeded check in the retained report.
+CHAIN_MUTATIONS = frozenset(
+    {
+        "chain:round2_with_stale_parent",
+        "chain:reordered_receipts",
+        "chain:receipt2_without_certificate1",
+        "chain:receipt2_linking_other_ledger_certificate",
+        "chain:released_model_outside_next_context_range",
+    }
+)
 FIELDS = {
     "version",
     "profile",
@@ -92,11 +109,42 @@ def check_demo_report(value: Any) -> str:
     return str(value["status"])
 
 
-def verify_demo_report(root: Path) -> str:
+def checked_out_sha(root: Path) -> str:
+    """The commit the job checked out: GITHUB_SHA on a hosted runner, else HEAD."""
+    hosted = os.environ.get("GITHUB_SHA", "")
+    if re.fullmatch(r"[a-f0-9]{40}", hosted):
+        return hosted
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
+def verify_demo_report(root: Path, expected_sha: str | None = None) -> str:
+    """Gate the lane's public report and return one evidence line for the job log.
+
+    Beyond `check_demo_report`, the lane must have run the configured number of rounds
+    and, with more than one, the chain mutations (OS-29, #217), and the report must
+    name the commit the job checked out. The returned line keeps the round evidence in
+    the job log after the 7-day artifact expires.
+    """
     path = root / REPORT
     # A missing report fails the job; it is never treated as skipped.
     require(path.is_file() and not path.is_symlink(), "demo-report-missing")
-    return check_demo_report(load(path))
+    value = load(path)
+    status = check_demo_report(value)
+    require(len(value["rounds"]) == ROUNDS, "demo-report-round-count")
+    chain = [m["name"] for m in value["mutations"] if str(m["name"]).startswith("chain:")]
+    require(
+        ROUNDS == 1 or (len(chain) == len(CHAIN_MUTATIONS) and set(chain) == CHAIN_MUTATIONS),
+        "chain-mutations-missing",
+    )
+    expected = expected_sha if expected_sha is not None else checked_out_sha(root)
+    require(value["source_sha"] == expected, "demo-report-source-sha-differs")
+    models = ",".join(str(r["model"]) for r in value["rounds"])
+    rejected = sum(m["verdict"] == "rejected" for m in value["mutations"])
+    return (
+        f"{status} source_sha={value['source_sha']} rounds={len(value['rounds'])} "
+        f"models={models} mutations_rejected={rejected}/{len(value['mutations'])} "
+        f"chain_mutations={len(chain)}"
+    )
 
 
 def oracle(weighted_sum: int, denominator: int, index: int) -> int | None:
@@ -189,12 +237,37 @@ def failed_report(source_sha: str) -> dict[str, Any]:
     }
 
 
+def interrupted_report(source_sha: str, status: str) -> dict[str, Any]:
+    """Public report for a round the research runner stopped (#218): never a pass."""
+    value = failed_report(source_sha)
+    value["status"] = status
+    value["rounds"][0]["status"] = status
+    value["limitations"] = [
+        f"The research runner recorded the round as {status} before the demo wrote its "
+        "report; see the journal and the job log."
+    ]
+    return value
+
+
 def run_multiprocess(root: Path = ROOT) -> int:
     """Run the demo, write the public report and return the demo's exit code."""
     from .research import write  # research imports this module at load time
 
     source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    # A report left by an earlier round must never stand in for this one.
+    (root / REPORT).unlink(missing_ok=True)
     work = root / WORK
+    if len(os.fsencode(work / LONGEST_SOCKET)) > SOCKET_PATH_MAX:
+        # Fail before starting any role, with the cause, rather than "role-unavailable".
+        refused = failed_report(source_sha)
+        refused["limitations"] = [
+            f"The checkout path is too long for the demo's Unix sockets: "
+            f"{len(os.fsencode(work / LONGEST_SOCKET))} > {SOCKET_PATH_MAX} bytes. "
+            "Use a shorter checkout path."
+        ]
+        write(root / REPORT, refused)
+        print(f"multiprocess-work-path-too-long: {refused['limitations'][0]}", file=sys.stderr)
+        raise Invalid("multiprocess-work-path-too-long")
     internal_path = work / "demo-report.json"
     internal_path.unlink(missing_ok=True)
     code = subprocess.call(

@@ -19,9 +19,12 @@
   "log": "promotions/promotion-log-v1.jsonl: one JSON object per line, append-only; previous_entry_digest is the canonical digest of the previous entry (null for sequence 0).",
   "rules": [
     "A promotion names a released round (release index status 'released'); an aborted round is never promoted.",
+    "A promoted model is registered in model-registry-v1.json or, for a model trained and evaluated outside protocol rounds, in evaluation-models-v1.json. The two registries are disjoint and the run API admits only the first; for an evaluation model the release index row stands for its completed evaluation, not for a protocol round.",
     "The utility result is a file whose canonical digest is recorded in the entry; a promotion without it is rejected.",
+    "A utility record may cite a measured result as evidence {path, result_digest}, the path relative to the repository root. The cited file's `result_digest` must equal the canonical digest of its `result` member and the cited digest, and its result.utility release_id, metric and value must equal the record's.",
     "The threshold is declared before the round starts (declared_at < round_started_at) and its canonical digest is recorded in the entry; editing it afterwards is rejected.",
     "The utility result must satisfy the declared threshold in its declared direction; values are exact fractions.",
+    "A candidate in promotions/candidates/ is an entry not yet appended. It is checked by every rule above as the next log entry: an integrity failure is an error, and only a utility short of its declared threshold is a verdict, reported as rejected; passing it makes the candidate promotable, and appending it still needs a named approver.",
     "Each later promotion supersedes the current promoted release and keeps every earlier entry. A release that was promoted before is never promoted again: an accepted release is never rolled back, only superseded.",
     "The promoted model is the release of the last log entry; re-reading the log yields the same answer."
   ],

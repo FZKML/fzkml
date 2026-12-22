@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fzkml.org/specs/run/receipt-v1.json",
   "title": "FZKML release receipt v1 (pilot-a1)",
-  "description": "Internal receipt for one released pilot-a1 round (OS-13, #201), re-checked by `fzkml-verify receipt <receipt.json> --trust <anchors.json>` in a separate process. The receipt carries the coordinator view (accepted contributions, permit, the aggregate shares used); it never carries a private packet, witness or per-client share. Profile, relation and key epoch are bound by the signed manifest and certificate, not by the proof, until OS-27 (#215). The verifier shares the Rust core with the prover: a separate process, not a second implementation.",
+  "description": "Internal receipt for one released pilot-a1 round (OS-13, #201), re-checked by `fzkml-verify receipt <receipt.json> --trust <anchors.json>` in a separate process. The receipt carries the coordinator view (accepted contributions, permit, the aggregate shares used); it never carries a private packet, witness or per-client share. Since Context/State v2 (OS-27 (#215), DEC-7) profile digest, relation, key epoch and the model identifiers are bound by the proved context; the verifier requires the context's relation and key epoch to equal the trust anchors'. The verifier shares the Rust core with the prover: a separate process, not a second implementation.",
   "version": "1.0.0",
   "rejection_registry": "specs/rejection-codes-v1.json",
   "verifier": {
@@ -18,7 +18,7 @@
       "verifying key decodes as an OS-03 verifying-key file (key-file-header, key-file-encoding, key-file-digest)",
       "verifying key ID equals anchors.proof_key (wrong-verifying-key)",
       "verifying-key file header names anchors.relation_id and anchors.key_epoch (key-epoch-mismatch)",
-      "context issuer and authority trusted, authority chain from anchors.authority (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
+      "context issuer and authority trusted, authority chain from anchors.authority; the certificate's rotations are a contiguous run of that chain and, when there are any, the last one hands over to the signing key (untrusted-issuer, untrusted-round-authority, authority-rotation-chain)",
       "certificate signature and binding to profile, relation, key epoch, context (release-certificate-binding)",
       "every accepted contribution: credential, signature, Groth16 proof (invalid-private-transition-proof)",
       "accepted root equals permit and certificate (accepted-set-incomplete)",
@@ -30,10 +30,22 @@
     "chain_checks": [
       "receipt 2's round and child sequence directly follow receipt 1's (receipt-chain-order)",
       "receipt 2's parent state is receipt 1's released child (receipt-chain-parent)",
-      "receipt 1's released child is in the next context's parent range (unsupported-aggregation-model)",
+      "receipt 2's context is valid, so receipt 1's released child is a State v2 in [-32,32] (unsupported-complete-state; v2 never releases another)",
       "receipt 2's certificate predecessor is the id of release certificate 1 (receipt-chain-predecessor)",
+      "receipt 2's context names receipt 1's release as parent_release (receipt-chain-parent)",
+      "the two authority chains agree (one is a prefix of the other); certificate 2's rotations are a contiguous run starting after release 1's run, with receipt 1's key before it and receipt 2's after it, or both keys equal when there is no run, so a key retired before release 1 cannot sign release 2 (receipt-chain-authority, authority-rotation-chain)",
       "both receipts pass every single-receipt check above",
       "scope: two rounds under one trusted, non-rollbackable authority (OS-29); order only, not global consistency or liveness"
+    ],
+    "skip_command": "fzkml-verify receipt --chain <receipt-1.json> <receipt-2.json> --skip <skip.json> --trust <anchors.json>",
+    "skip_checks": [
+      "OS-07 rule D (#195): the skip file is a fzkml-skip-certificate-v1 with no unknown fields (skip-certificate-encoding)",
+      "the skipped round is receipt 1's round + 1, receipt 2's round is receipt 1's + 2, and receipt 2's child sequence is receipt 1's + 2 (receipt-chain-order)",
+      "the authority window of the plain chain check (receipt-chain-authority, authority-rotation-chain, rotation-record-scope, authentication-failed); a skip certifies no rotation, so certificate 2's rotations are the hand-overs between the releases, and the skip key must be one of the keys from receipt 1's to receipt 2's along them; then signature, version, observation no-release-successor, child != parent, release_id over context and accepted root, and the anchors' relation, proof key and key epoch (skip-certificate-scope, authentication-failed)",
+      "the skip's parent is certificate 1's child, its child is that state with sequence + 1, and receipt 2's parent is that child (receipt-chain-parent)",
+      "the skip's predecessor is release certificate 1 and certificate 2's predecessor is the skip certificate (receipt-chain-predecessor)",
+      "receipt 2's context names the skipped release as both parent_release and supersedes (receipt-chain-parent)",
+      "both receipts pass every single-receipt check above"
     ]
   },
   "type": "object",
@@ -99,7 +111,7 @@
     },
     "context": {
       "type": "object",
-      "description": "Round context as in specs/aggregation-v1.json."
+      "description": "Round context, Context v2 as in specs/aggregation-v2.json (OS-27); receipts of relation v1 carry Context v1 (specs/aggregation-v1.json) and verify only with the v1 build."
     },
     "accepted": {
       "type": "array",
@@ -267,7 +279,7 @@
               "$ref": "#/$defs/id"
             }
           ],
-          "description": "Required; null for the first release of a ledger."
+          "description": "Required; null for the first certificate of a ledger, otherwise the id of the previous release or skip certificate (OS-07 rule D)."
         },
         "writer_epoch": {
           "type": "integer",
@@ -290,11 +302,11 @@
     },
     "state": {
       "type": "object",
-      "description": "Complete model state (aggregation-v1 complete-state-v1)."
+      "description": "Complete model state (State v2, hash domain complete-state-v2; aggregation-v2)."
     },
     "contribution": {
       "type": "object",
-      "description": "Accepted contribution as in specs/aggregation-v1.json: context, credential, weight, output, coefficient, data, child_state, Groth16 proof, client signature.",
+      "description": "Accepted contribution as in specs/aggregation-v1.json and specs/aggregation-v2.json (unchanged between them): context, credential, weight, output, coefficient, data, child_state, Groth16 proof, client signature.",
       "required": [
         "context",
         "credential",

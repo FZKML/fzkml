@@ -114,6 +114,21 @@ for _recipient in RECIPIENTS:
         "1",
     )
 
+# Observers that the pilot-a1 runtime reaches outside the ledger rows above
+# (specs/privacy/observer-views-pilot-a1-v1.json, S02-E1). Their rows are derived by
+# fzkml_transcript.run_privacy from runtime access paths, not written by the ledger:
+# the receipt gives an auditor the coordinator view, and the operator and client `status`
+# views carry the release block with the weighted sum (crates/fzkml-run/src/api.rs).
+CLIENTS = ("client-1", "client-2", "client-3")
+RUNTIME_OBSERVERS: tuple[str, ...] = ("auditor", "operator", *CLIENTS)
+ROW_CLASSES[("auditor", "receipt-coordinator-view")] = RowClass(
+    "aggregate", "explicitly-unprotected", "receipt-carries-weighted-sum-and-shares"
+)
+for _reader in ("operator", *CLIENTS):
+    ROW_CLASSES[(_reader, "status-release-view")] = RowClass(
+        "aggregate", "explicitly-unprotected", "status-release-block-carries-weighted-sum"
+    )
+
 RESERVATION_ROWS: tuple[tuple[str, str], ...] = (
     ("authority", "possibly-exposed-clean-sum"),
     ("coordinator", "possibly-exposed-clean-sum"),
@@ -486,13 +501,20 @@ def observer_policy(observer: str, cohort: Iterable[str]) -> LedgerPolicy:
 class AccountantSet:
     """One ReferenceAccountant journal per declared observer under one directory."""
 
-    def __init__(self, directory: Path, cohort: tuple[str, ...], *, create: bool = False):
+    def __init__(
+        self,
+        directory: Path,
+        cohort: tuple[str, ...],
+        *,
+        create: bool = False,
+        observers: tuple[str, ...] = OBSERVERS,
+    ):
         self.directory = directory
         self.accountants = {
             o: ReferenceAccountant(
                 directory / f"{o}.jsonl", observer_policy(o, cohort), create=create
             )
-            for o in OBSERVERS
+            for o in observers
         }
 
     def replay(self, rows: list[dict[str, Any]]) -> str:

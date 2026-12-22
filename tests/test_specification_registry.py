@@ -263,6 +263,57 @@ class SpecificationRegistryTests(unittest.TestCase):
         self._repin_profile(data)
         self.invalid("pilot relation identifier mismatch")
 
+    def _repin_protocol(self, protocol: Any) -> None:
+        self.save("specifications/protocol-v1.json", protocol)
+        trace = self.read("claims/traceability-v1.json")
+        trace["protocol"]["sha256"] = hashlib.sha256(
+            (self.root / "specifications/protocol-v1.json").read_bytes()
+        ).hexdigest()
+        self.save("claims/traceability-v1.json", trace)
+
+    def test_registry_rejects_relation_digest_drift(self) -> None:
+        """OS-27 (#215): file pin and relation identifier must describe one file."""
+        protocol = self.read("specifications/protocol-v1.json")
+        self._repin_protocol(protocol)
+        validate(self.root)
+        profile = next(p for p in protocol["profiles"] if p.get("pilot_profiles"))
+        implementation = profile["implementation"]
+        self.assertEqual(implementation["path"], "specs/aggregation-v2.json")
+        self.assertEqual(implementation["relation_domain"], "protected-relation-v2")
+        # The v2 relation digest drifts while the file pin still matches.
+        implementation["relation_digest"] = "0" * 64
+        self._repin_protocol(protocol)
+        self.invalid("registry relation digest mismatch")
+        # The v1 domain over the v2 file is not the v2 relation identifier.
+        relation = self.read("specs/profiles/pilot-a1.json")["relation"]
+        protocol = self.read("specifications/protocol-v1.json")
+        profile = next(p for p in protocol["profiles"] if p.get("pilot_profiles"))
+        implementation = profile["implementation"]
+        implementation["relation_digest"] = relation["relation_id"]
+        implementation["relation_domain"] = "protected-relation-v1"
+        self._repin_protocol(protocol)
+        self.invalid("registry relation digest mismatch")
+        # The superseded v1 entry is checked the same way.
+        protocol = self.read("specifications/protocol-v1.json")
+        profile = next(p for p in protocol["profiles"] if p.get("pilot_profiles"))
+        profile["implementation"]["relation_domain"] = "protected-relation-v2"
+        superseded = profile["superseded_implementations"][0]
+        self.assertEqual(superseded["path"], "specs/aggregation-v1.json")
+        superseded["relation_digest"] = "1" * 64
+        self._repin_protocol(protocol)
+        self.invalid("registry relation digest mismatch")
+        # A changed v2 file breaks the plain file pin before anything else.
+        protocol = self.read("specifications/protocol-v1.json")
+        profile = next(p for p in protocol["profiles"] if p.get("pilot_profiles"))
+        profile["superseded_implementations"][0]["relation_digest"] = (
+            "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6"
+        )
+        self._repin_protocol(protocol)
+        validate(self.root)
+        path = self.root / "specs/aggregation-v2.json"
+        path.write_text(path.read_text().replace('"threshold": 2', '"threshold": 3'))
+        self.invalid("pilot relation file pin mismatch")
+
     def test_registry_rejects_pilot_four_clients(self) -> None:
         data = self.read("specs/profiles/pilot-a1.json")
         data["roles"]["training_clients"] = 4

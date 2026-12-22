@@ -1,0 +1,123 @@
+{
+  "version": "mechanism-pilot-a1-v1",
+  "status": "reference-calculation; not integrated into the runtime; independent review pending",
+  "issue": "FZK-R027 (#55)",
+  "evidence_class": [
+    "mathematical_derivation",
+    "implementation_conformance"
+  ],
+  "depends_on": {
+    "sensitivity_record": "specs/privacy/sensitivity-pilot-a1-v1.json (#54)",
+    "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json (#194)"
+  },
+  "released_function_sha256": "1606e5edfb88f5efd55a7baefb0252608362815cf69439a19d7d596fcf541ac2",
+  "mechanism": {
+    "noise": "discrete Laplace on Z, P[L=k] = (1-p)/(1+p) p^|k|, p = a/b",
+    "sampler": "L = G1 - G2, each G the number of draws uniform(b) < a before the first draw >= a; exact for an ideal uniform integer source",
+    "query": "weighted sum S = sum c_i u_i of the pilot-a1 released function (#54), integer, |S| <= 408 for accepted updates",
+    "placement": "added once to the reconstructed S by the party that reconstructs it, before anything derived from S leaves that party",
+    "release": "centred residue of (S + L) mod m, m odd",
+    "model_rule": "model = clamp(RNE(noisy S, D), -32, 32); the v2 range abort is replaced by this clamp, which is post-processing",
+    "adjacency": "replace one client's single record (#54); add/remove is not an adjacency of this function"
+  },
+  "theorem": "Discrete Laplace on Z, P[L=k] = (1-p)/(1+p) p^|k| with p = a/b. For an integer query q with |q(x) - q(x')| <= Delta on neighbouring inputs, q(x) + L is (Delta ln(b/a), 0)-DP. Published source: Canonne, Kamath, Steinke (2020), The Discrete Gaussian for Differential Privacy, discrete Laplace definition and privacy lemma (cited in this repository as Definition 28 and Lemma 29; numbering not re-read in this change). Self-contained proof in specs/privacy/mechanism-pilot-a1-v1.md.",
+  "conditions": {
+    "sensitivity": "Delta = 200, the exact worst case over every public parent and weight vector (#54); requires proof soundness. Without it, the declared-range bound 640 applies.",
+    "quantization_and_rounding": "noise is added to the integer S before RNE division, so rounding is post-processing and needs no allowance",
+    "clipping": "none beyond the proof relation's ranges; the sensitivity already accounts for them",
+    "support": "discrete Laplace has full support on Z; truncating the noise breaks the bound (test_truncated_noise_breaks_support)",
+    "modulo": "the released residue is a function of S + L, so reduction mod m is post-processing; m only affects accuracy, bounded by wrap_bound",
+    "overflow": "S and S + L are exact Python integers; |S| <= 408 for accepted updates; a Rust port must bound L or use checked arithmetic",
+    "abort": "a release decision that reads the clean model (v2 range abort) is not covered: it is a deterministic function of the record"
+  },
+  "results": {
+    "sensitivity_used": 200,
+    "modulus": 65537,
+    "max_abs_weighted_sum": 408,
+    "profiles": [
+      {
+        "epsilon_cap": "1",
+        "a": 65210,
+        "b": 65536,
+        "epsilon_upper": "6520/6521",
+        "noise_stddev_approx": 283.6,
+        "p_abs_noise_at_most_half_denominator": {
+          "3": "7985207/1071071232",
+          "4": "434942285051/35096862130176",
+          "6": "19902081731306543/1150053978281607168",
+          "12": "1290692643059061094018033244651/40463927094101582355490223947776"
+        },
+        "p_abs_noise_at_most_half_denominator_approx": {
+          "3": 0.0075,
+          "4": 0.0124,
+          "6": 0.0173,
+          "12": 0.0319
+        },
+        "wrap_bound_below_2^-64": true
+      },
+      {
+        "epsilon_cap": "4",
+        "a": 64251,
+        "b": 65536,
+        "epsilon_upper": "257000/64251",
+        "noise_stddev_approx": 71.4,
+        "p_abs_noise_at_most_half_denominator": {
+          "3": "124669415/4252860416",
+          "4": "13475060217725/278715460222976",
+          "6": "1223935460435573135/18265896401172955136",
+          "12": "621176227324365957828791948241965/5141392764119412791626644341129216"
+        },
+        "p_abs_noise_at_most_half_denominator_approx": {
+          "3": 0.0293,
+          "4": 0.0483,
+          "6": 0.067,
+          "12": 0.1208
+        },
+        "wrap_bound_below_2^-64": true
+      },
+      {
+        "epsilon_cap": "16",
+        "a": 60682,
+        "b": 65536,
+        "epsilon_upper": "485400/30341",
+        "noise_stddev_approx": 18.4,
+        "p_abs_noise_at_most_half_denominator": {
+          "3": "113401575/1033977856",
+          "4": "5950181443587/33881386385408",
+          "6": "262764579937258383/1110225269077049344",
+          "12": "15391980781130172328930308646227/39062578969630531884304415326208"
+        },
+        "p_abs_noise_at_most_half_denominator_approx": {
+          "3": 0.1097,
+          "4": 0.1756,
+          "6": 0.2367,
+          "12": 0.394
+        },
+        "wrap_bound_below_2^-64": true
+      }
+    ],
+    "observers_seeing_clean_sum": [
+      "auditor",
+      "authority",
+      "client-j",
+      "coordinator",
+      "operator"
+    ]
+  },
+  "findings": [
+    "Only observers that never see the clean S are protected. From the #194 observer table, the authority, coordinator, operator, clients (status) and auditor (receipt) all see it today; the public view of the released model and a single recipient are the only views this mechanism could cover once integrated.",
+    "With three clients and one record each, the exact sensitivity 200 on S makes useful accuracy and small epsilon incompatible: at epsilon <= 1 per round the noise stays within half a denominator with probability 0.7% to 3.2%; at epsilon <= 16, 11% to 39%.",
+    "Calibrating to the model's sensitivity (34) while adding noise to S fails the bound (test_model_sensitivity_on_the_sum_is_too_small)."
+  ],
+  "requests": {
+    "S01": "a Rust sampler with the same law and a fixed-time or bounded variant, and the theorem conditions above as an interface contract",
+    "S03": "apply the noise where S is reconstructed, remove the clean S from the coordinator result, status release block and receipt, and replace the post-reconstruction range abort with the clamp; account each reservation as one release"
+  },
+  "limitations": [
+    "Not wired into the runtime; no deployed guarantee.",
+    "Theorem numbering copied from the repository's existing citation; the paper was not re-read in this change (arxiv.org unreachable from the session). The proof in the specification does not depend on it.",
+    "Sampler loop length reveals G (timing). secrets.randbelow is an OS CSPRNG, not an ideal uniform source.",
+    "One round only. Composition across rounds and observers is #57 and #113.",
+    "Epsilon caps 1, 4 and 16 are illustrative points, not a policy decision."
+  ]
+}

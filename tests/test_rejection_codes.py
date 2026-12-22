@@ -1,4 +1,8 @@
-"""OS-02: every rejection code used by the pilot-a1 Rust path is in the one registry."""
+"""OS-02: every rejection code used by the pilot-a1 Rust path is in the one registry.
+
+#243: run-level codes (`crates/fzkml-run`) are in the same registry; the former request
+file `specs/run/rejection-codes-request-v1.json` is gone.
+"""
 
 from __future__ import annotations
 
@@ -15,6 +19,8 @@ SOURCES = sorted((ROOT / "crates/fzkml-core/src/aggregation").glob("*.rs")) + [
     ROOT / "crates/fzkml-core/src/bin/fzkml-keys.rs",
     ROOT / "crates/fzkml-core/src/bin/fzkml-verify.rs",
 ]
+RUN_SOURCES = sorted((ROOT / "crates/fzkml-run/src").glob("*.rs"))
+REQUEST_FILE = ROOT / "specs/run/rejection-codes-request-v1.json"
 LITERAL = re.compile(r'^"([a-z0-9]+(?:-[a-z0-9]+)*)"$')
 
 
@@ -52,6 +58,8 @@ def call_arguments(text: str, start: int) -> list[str]:
 def used_codes(text: str) -> set[str]:
     text = text.split("#[cfg(test)]")[0]
     codes = set(re.findall(r'ContractError\("([a-z0-9-]+)"\)', text))
+    # A refusal sent to a peer as a transport frame (`Message::Rejected { code: .. }`).
+    codes |= set(re.findall(r'\bcode: "([a-z0-9-]+)"\.into\(\)', text))
     for match in re.finditer(r"\bensure\(", text):
         arguments = [a for a in call_arguments(text, match.end() - 1) if a]
         literal = LITERAL.match(arguments[-1])
@@ -85,12 +93,38 @@ class RejectionCodeRegistryTests(unittest.TestCase):
         self.assertGreater(len(used), 80)
         self.assertEqual(sorted(used - listed), [])
 
+    def test_every_code_used_in_run_crate_is_listed(self) -> None:
+        listed = {entry["code"] for entry in registry()["codes"]}
+        used: set[str] = set()
+        for path in RUN_SOURCES:
+            used |= used_codes(path.read_text())
+        self.assertGreater(len(used), 70)
+        self.assertIn("hello-required", used)
+        self.assertEqual(sorted(used - listed), [])
+        # `transport::intern` maps unknown peer text to this code without echoing it.
+        transport = (ROOT / "crates/fzkml-run/src/transport.rs").read_text()
+        self.assertIn('    "unknown-code"\n}', transport)
+        self.assertIn("unknown-code", listed)
+
+    def test_run_codes_have_one_registry(self) -> None:
+        self.assertFalse(REQUEST_FILE.exists())
+        schema = json.loads((ROOT / "specs/run/run-api-v1.json").read_text())
+        self.assertEqual(schema["rejection_registry"], "specs/rejection-codes-v1.json")
+        listed = {entry["code"] for entry in registry()["codes"]}
+        enum = set(schema["$defs"]["rejection_code"]["enum"])
+        self.assertEqual(sorted(enum - listed), [])
+        transport = (ROOT / "crates/fzkml-run/src/transport.rs").read_text()
+        self.assertIn('include_str!("../../../specs/rejection-codes-v1.json")', transport)
+        self.assertNotIn("rejection-codes-request", transport)
+
     def test_extractor_finds_multiline_ensure_and_ignores_other_strings(self) -> None:
         text = (
             'ensure(\n    a == "x",\n    "first-code",\n)?;\nhash("domain-label", &v);\n'
             'ensure(ok, "second-code")?;\nlet e = ContractError("third-code");\n'
         )
         self.assertEqual(used_codes(text), {"first-code", "second-code", "third-code"})
+        frame = 'Message::Rejected {\n    code: "fourth-code".into(),\n}'
+        self.assertEqual(used_codes(frame), {"fourth-code"})
 
     def test_unlisted_code_is_detected(self) -> None:
         listed = {entry["code"] for entry in registry()["codes"]}

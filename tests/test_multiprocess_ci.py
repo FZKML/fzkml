@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.util
 import json
+import os
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -125,7 +128,13 @@ def two_rounds() -> dict[str, Any]:
         "verifier_exit": 0,
         "mutations": [
             {"name": n, "exit": 3, "code": "receipt-chain-" + n}
-            for n in ("reordered", "stale_parent", "no_predecessor", "other_ledger", "range")
+            for n in (
+                "reordered_receipts",
+                "round2_with_stale_parent",
+                "receipt2_without_certificate1",
+                "receipt2_linking_other_ledger_certificate",
+                "released_model_outside_next_context_range",
+            )
         ],
     }
     return value
@@ -195,9 +204,44 @@ class MultiprocessCiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             with self.assertRaisesRegex(Invalid, "demo-report-missing"):
-                verify_demo_report(root)
-            write(root / REPORT, report())
-            self.assertEqual(verify_demo_report(root), "completed")
+                verify_demo_report(root, "1" * 40)
+            write(root / REPORT, project(two_rounds(), "1" * 40))
+            self.assertEqual(
+                verify_demo_report(root, "1" * 40),
+                "completed source_sha=" + "1" * 40 + " rounds=2 models=9,10 "
+                "mutations_rejected=10/10 chain_mutations=5",
+            )
+
+    def test_lane_report_needs_both_rounds_chain_and_checked_out_sha(self) -> None:
+        # #218: a one-round report, a two-round report without chain mutations, or a
+        # report naming another commit passes check_demo_report but fails the lane.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write(root / REPORT, project(internal(), "1" * 40))
+            with self.assertRaisesRegex(Invalid, "demo-report-round-count"):
+                verify_demo_report(root, "1" * 40)
+            no_chain = two_rounds()
+            no_chain["chain"]["mutations"] = []
+            value = project(no_chain, "1" * 40)
+            value["mutations"] = [m for m in value["mutations"] if m["verdict"] == "rejected"]
+            write(root / REPORT, value)
+            with self.assertRaisesRegex(Invalid, "chain-mutations-missing"):
+                verify_demo_report(root, "1" * 40)
+            for substitute_duplicate in (False, True):
+                with self.subTest(substitute_duplicate=substitute_duplicate):
+                    source = two_rounds()
+                    mutations = source["chain"]["mutations"]
+                    mutations.pop()
+                    if substitute_duplicate:
+                        mutations.append(mutations[0])
+                    write(root / REPORT, project(source, "1" * 40))
+                    with self.assertRaisesRegex(Invalid, "chain-mutations-missing"):
+                        verify_demo_report(root, "1" * 40)
+            write(root / REPORT, project(two_rounds(), "2" * 40))
+            with self.assertRaisesRegex(Invalid, "demo-report-source-sha-differs"):
+                verify_demo_report(root, "1" * 40)
+            with patch.dict(os.environ, {"GITHUB_SHA": "2" * 40}):
+                self.assertTrue(verify_demo_report(root).startswith("completed "))
 
     def test_timed_out_round_recorded_as_timed_out(self) -> None:
         value = report()
@@ -208,6 +252,57 @@ class MultiprocessCiTests(unittest.TestCase):
         value["status"] = "timed-out"
         with self.assertRaisesRegex(Invalid, "multiprocess-round-timed-out"):
             check_demo_report(value)
+
+    def test_profile_timeout_replaces_stale_report_and_fails_gate(self) -> None:
+        # #218: a round killed at the profile timeout must not leave an earlier passing
+        # report for the gate; the gate fails with the timed-out code instead.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ["ci/profiles/multiprocess-round.json", "assets/public/numeric-v1.json"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            stale = report()
+            stale["source_sha"] = "5" * 40
+            write(root / REPORT, stale)
+            self.assertEqual(check_demo_report(stale), "completed")
+            output = root / "research/journal.json"
+            with (
+                patch.object(research, "ROOT", root),
+                patch("fzkml_ci.research.subprocess.check_output", return_value="5" * 40),
+                patch("fzkml_ci.research.execute", return_value=("timed-out", 900.0)),
+            ):
+                initialize("multiprocess-round", output)
+                self.assertEqual(run("multiprocess-round", output), 1)
+            state = json.loads(output.read_text())
+            self.assertEqual([r["status"] for r in state["repetitions"]], ["timed-out"])
+            written = json.loads((root / REPORT).read_text())
+            self.assertEqual((written["status"], written["source_sha"]), ("timed-out", "5" * 40))
+            with self.assertRaisesRegex(Invalid, "multiprocess-round-timed-out"):
+                verify_demo_report(root, "5" * 40)
+            # A round that fails to start at all leaves no report, which also fails.
+            write(root / REPORT, stale)
+            output.unlink()
+            with (
+                patch.object(research, "ROOT", root),
+                patch("fzkml_ci.research.subprocess.check_output", return_value="5" * 40),
+                patch("fzkml_ci.research.execute", side_effect=OSError("no demo")),
+            ):
+                initialize("multiprocess-round", output)
+                self.assertEqual(run("multiprocess-round", output), 1)
+            with self.assertRaisesRegex(Invalid, "demo-report-missing"):
+                verify_demo_report(root, "5" * 40)
+
+    def test_failed_attempts_are_kept_in_the_job_summary(self) -> None:
+        # #38: a failed round uploads no report, so the summary step is its only
+        # retained record and must run whatever the earlier steps did.
+        summary = [
+            step
+            for step in job()["steps"]
+            if step.get("name") == "Retain every attempt outcome in job summary"
+        ]
+        self.assertEqual(len(summary), 1)
+        self.assertEqual(summary[0].get("if"), "always()")
+        self.assertEqual(summary[0]["run"], './scripts/research summary >> "$GITHUB_STEP_SUMMARY"')
 
     def test_receipt_path_absent_from_upload_list(self) -> None:
         spec = job()
@@ -272,10 +367,13 @@ class MultiprocessCiTests(unittest.TestCase):
         self.assertEqual(check_demo_report(value), "completed")
         self.assertEqual([r["model"] for r in value["rounds"]], [9, 10])
         self.assertEqual(len([m for m in value["mutations"] if m["name"].startswith("chain:")]), 5)
-        self.assertNotIn("certificate", json.dumps(value))
+        self.assertTrue({"certificate", "certificate_id"}.isdisjoint(keys(value)))
+        self.assertNotIn("ef" * 32, json.dumps(value))
         accepted = two_rounds()
         accepted["chain"]["mutations"][0]["exit"] = 0
-        with self.assertRaisesRegex(Invalid, "verifier-mutation-accepted: chain:reordered"):
+        with self.assertRaisesRegex(
+            Invalid, "verifier-mutation-accepted: chain:reordered_receipts"
+        ):
             check_demo_report(project(accepted, "1" * 40))
         rejected = two_rounds()
         rejected["chain"]["verifier_exit"] = 3
@@ -338,13 +436,33 @@ class MultiprocessCiTests(unittest.TestCase):
             with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
                 verify_demo_report(root)
 
+    def test_long_checkout_path_fails_before_the_demo_starts(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / ("d" * 60)
+            root.mkdir()
+            calls: list[list[str]] = []
+            with (
+                patch("fzkml_ci.multiprocess.subprocess.check_output", return_value="4" * 40),
+                patch("fzkml_ci.multiprocess.subprocess.call", side_effect=calls.append),
+            ):
+                from fzkml_ci.multiprocess import run_multiprocess
+
+                with self.assertRaisesRegex(Invalid, "multiprocess-work-path-too-long"):
+                    run_multiprocess(root)
+            self.assertEqual(calls, [])
+            written = json.loads((root / REPORT).read_text())
+            self.assertEqual(written["status"], "failed")
+            self.assertIn("too long", written["limitations"][0])
+            with self.assertRaisesRegex(Invalid, "multiprocess-round-failed"):
+                verify_demo_report(root, "4" * 40)
+
     def test_demo_success_writes_projected_report(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
 
             def demo(command: list[str], **_: Any) -> int:
                 Path(command[1]).mkdir(parents=True, exist_ok=True)
-                (Path(command[1]) / "demo-report.json").write_text(json.dumps(internal()))
+                (Path(command[1]) / "demo-report.json").write_text(json.dumps(two_rounds()))
                 return 0
 
             with (
@@ -354,7 +472,8 @@ class MultiprocessCiTests(unittest.TestCase):
                 from fzkml_ci.multiprocess import run_multiprocess
 
                 self.assertEqual(run_multiprocess(root), 0)
-            self.assertEqual(verify_demo_report(root), "completed")
+            line = verify_demo_report(root, "3" * 40)
+            self.assertTrue(line.startswith("completed source_sha=" + "3" * 40 + " rounds=2 "))
             self.assertIsNone(re.search(r"weighted_sum", (root / REPORT).read_text()))
 
     def test_runner_lost_job_reconciled_as_incomplete(self) -> None:
@@ -362,6 +481,50 @@ class MultiprocessCiTests(unittest.TestCase):
         result = reconcile(lost, None)
         self.assertEqual(result["status"], "inconclusive")
         self.assertEqual(result["jobs"][0]["repetitions"], "unknown-without-journal")
+
+
+class NativeReplaySourceTests(unittest.TestCase):
+    """#111: the native replay report names its checkout and the binaries it ran."""
+
+    def test_source_records_commit_dirty_flag_and_binary_digests(self) -> None:
+        path = ROOT / "scripts/replay_native_round.py"
+        spec = importlib.util.spec_from_file_location("replay_native_round", path)
+        assert spec is not None and spec.loader is not None
+        replay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory) / "fzkml-run"
+            verifier = Path(directory) / "fzkml-verify"
+            runtime.write_bytes(b"synthetic runtime\x00" * 4096)
+            verifier.write_bytes(b"synthetic verifier")
+            source = replay.source(runtime, verifier)
+            without_verifier = replay.source(runtime, None)
+            # A bare --runtime name is hashed from PATH, the file subprocess runs.
+            runtime.chmod(0o755)
+            with patch.dict(os.environ, {"PATH": directory}):
+                on_path = replay.source(Path("fzkml-run"), None)
+        self.assertEqual(set(source), {"commit", "dirty", "runtime_sha256", "verifier_sha256"})
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True
+        )
+        if head.returncode == 0:
+            self.assertEqual(source["commit"], head.stdout.strip())
+            porcelain = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)
+            self.assertIs(source["dirty"], bool(porcelain.strip()))
+        else:
+            self.assertIsNone(source["commit"])
+            self.assertIsNone(source["dirty"])
+        self.assertEqual(
+            source["runtime_sha256"],
+            hashlib.sha256(b"synthetic runtime\x00" * 4096).hexdigest(),
+        )
+        self.assertEqual(
+            source["verifier_sha256"], hashlib.sha256(b"synthetic verifier").hexdigest()
+        )
+        self.assertNotEqual(source["runtime_sha256"], source["verifier_sha256"])
+        self.assertIsNone(without_verifier["verifier_sha256"])
+        self.assertEqual(without_verifier["runtime_sha256"], source["runtime_sha256"])
+        self.assertEqual(on_path["runtime_sha256"], source["runtime_sha256"])
 
 
 if __name__ == "__main__":

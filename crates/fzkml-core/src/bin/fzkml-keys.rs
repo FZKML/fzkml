@@ -6,7 +6,9 @@
 //!
 //! Exit 0 success (JSON on stdout); 3 rejected with a registered code; 2 usage or I/O.
 use fzkml_core::ContractError;
-use fzkml_core::aggregation::{KeyRegistry, Profile, Verifier, hex, setup_epoch};
+use fzkml_core::aggregation::{
+    FIRST_V2_KEY_EPOCH, KeyRegistry, Profile, Verifier, hex, setup_epoch,
+};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -58,11 +60,11 @@ fn show(dir: &Path) -> Result<serde_json::Value, Failure> {
     let mut keys = Vec::new();
     for record in &registry.keys {
         let verifier = Verifier::load(&dir.join(&record.verifying_key))?;
+        // The same row-to-file checks as resolution, then the setup record (audit only).
+        record.check_file(&verifier)?;
         let bytes = std::fs::read(dir.join(&record.setup_record))
             .map_err(|_| Failure::Usage("key-file-io"))?;
-        if hex(&Sha256::digest(&bytes)) != record.setup_record_sha256
-            || hex(&verifier.key_id()) != record.key_id
-        {
+        if hex(&Sha256::digest(&bytes)) != record.setup_record_sha256 {
             return Err(Failure::Rejected(ContractError("key-file-digest")));
         }
         keys.push(json!({
@@ -87,6 +89,10 @@ fn run(args: &[String]) -> Result<serde_json::Value, Failure> {
             let epoch: u32 = option(args, "--epoch")?
                 .parse()
                 .map_err(|_| Failure::Usage("epoch-format"))?;
+            // Epochs 1 and 2 belonged to relation v1 (OS-27, DEC-7); v2 keys start at 3.
+            if epoch < FIRST_V2_KEY_EPOCH {
+                return Err(ContractError("key-epoch-mismatch").into());
+            }
             let out = PathBuf::from(option(args, "--out")?);
             let record = setup_epoch(&out, profile.digest, profile.relation_id, epoch)?;
             Ok(json!({

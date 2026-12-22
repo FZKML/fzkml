@@ -1,0 +1,430 @@
+{
+  "host": {
+    "cpu": "Apple M3 Pro",
+    "logical_cpus": 12,
+    "os": "macOS 26.5.2 (25F84) arm64",
+    "ram_bytes": 19327352832,
+    "shared": true
+  },
+  "observations": [
+    {
+      "accepted": 3,
+      "authority_fault_exit": null,
+      "case": "c0-cache-retained",
+      "client_1_proof_calls": 1,
+      "client_completion_us": 11120376,
+      "client_exit_codes": [
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        }
+      ],
+      "client_processes": 4,
+      "client_spawn_offsets_us": [
+        4449014,
+        4450793,
+        4453473
+      ],
+      "configured_slow_client_ms": 0,
+      "disclosure": "exposed-clean-sum",
+      "finish_or_abort_us": 117189,
+      "interrupted_client_us": 4444606,
+      "pair": 1,
+      "physical_hosts": 1,
+      "process_metrics": [
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1796,
+          "role": "client-2",
+          "sent_socket_bytes": 17248
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1813,
+          "role": "client-1",
+          "sent_socket_bytes": 17219
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1836,
+          "role": "client-3",
+          "sent_socket_bytes": 17297
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 18996,
+          "role": "recipient-1",
+          "sent_socket_bytes": 2629
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 18996,
+          "role": "recipient-2",
+          "sent_socket_bytes": 2646
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 18996,
+          "role": "recipient-3",
+          "sent_socket_bytes": 2640
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 25836,
+          "role": "authority",
+          "sent_socket_bytes": 9451
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 28409,
+          "role": "coordinator",
+          "sent_socket_bytes": 46788
+        }
+      ],
+      "publications": 1,
+      "receipt_verifier_exit": 0,
+      "recipient_processes": 3,
+      "releases": 1,
+      "restart_to_listening_us": null,
+      "retained_cache": true,
+      "role_startup_us": 13018014,
+      "setup_and_register_us": 1758613,
+      "spawned_role_processes": 9,
+      "status": "released",
+      "unreadable_metrics_files": 1,
+      "virtual_clients": 0,
+      "wall_us": 24310124
+    },
+    {
+      "accepted": 3,
+      "authority_fault_exit": null,
+      "case": "c0-cache-withheld",
+      "client_1_proof_calls": 2,
+      "client_completion_us": 10895353,
+      "client_exit_codes": [
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        }
+      ],
+      "client_processes": 4,
+      "client_spawn_offsets_us": [
+        5700188,
+        5702157,
+        5703549
+      ],
+      "configured_slow_client_ms": 0,
+      "disclosure": "exposed-clean-sum",
+      "finish_or_abort_us": 163037,
+      "interrupted_client_us": 5698418,
+      "pair": 1,
+      "physical_hosts": 1,
+      "process_metrics": [
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1821,
+          "role": "client-2",
+          "sent_socket_bytes": 17264
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1833,
+          "role": "client-1",
+          "sent_socket_bytes": 17254
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1840,
+          "role": "client-3",
+          "sent_socket_bytes": 17272
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 19002,
+          "role": "recipient-1",
+          "sent_socket_bytes": 2664
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 19002,
+          "role": "recipient-2",
+          "sent_socket_bytes": 2643
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 19002,
+          "role": "recipient-3",
+          "sent_socket_bytes": 2648
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 25839,
+          "role": "authority",
+          "sent_socket_bytes": 9468
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 28467,
+          "role": "coordinator",
+          "sent_socket_bytes": 46818
+        }
+      ],
+      "publications": 1,
+      "receipt_verifier_exit": 0,
+      "recipient_processes": 3,
+      "releases": 1,
+      "restart_to_listening_us": null,
+      "retained_cache": false,
+      "role_startup_us": 13490417,
+      "setup_and_register_us": 3378957,
+      "spawned_role_processes": 9,
+      "status": "released",
+      "unreadable_metrics_files": 1,
+      "virtual_clients": 0,
+      "wall_us": 24587512
+    },
+    {
+      "accepted": 3,
+      "authority_fault_exit": null,
+      "case": "c0-cache-withheld",
+      "client_1_proof_calls": 2,
+      "client_completion_us": 13303360,
+      "client_exit_codes": [
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        }
+      ],
+      "client_processes": 4,
+      "client_spawn_offsets_us": [
+        6243835,
+        6244323,
+        6244905
+      ],
+      "configured_slow_client_ms": 0,
+      "disclosure": "exposed-clean-sum",
+      "finish_or_abort_us": 160205,
+      "interrupted_client_us": 6242998,
+      "pair": 2,
+      "physical_hosts": 1,
+      "process_metrics": [
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1819,
+          "role": "client-1",
+          "sent_socket_bytes": 17299
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1823,
+          "role": "client-2",
+          "sent_socket_bytes": 17208
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1824,
+          "role": "client-3",
+          "sent_socket_bytes": 17303
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 19010,
+          "role": "recipient-1",
+          "sent_socket_bytes": 2658
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 19010,
+          "role": "recipient-2",
+          "sent_socket_bytes": 2634
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 19010,
+          "role": "recipient-3",
+          "sent_socket_bytes": 2605
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 27615,
+          "role": "authority",
+          "sent_socket_bytes": 10506
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 28395,
+          "role": "coordinator",
+          "sent_socket_bytes": 46757
+        }
+      ],
+      "publications": 1,
+      "receipt_verifier_exit": 0,
+      "recipient_processes": 3,
+      "releases": 1,
+      "restart_to_listening_us": null,
+      "retained_cache": false,
+      "role_startup_us": 10672367,
+      "setup_and_register_us": 2003639,
+      "spawned_role_processes": 9,
+      "status": "released",
+      "unreadable_metrics_files": 0,
+      "virtual_clients": 0,
+      "wall_us": 24174330
+    },
+    {
+      "accepted": 3,
+      "authority_fault_exit": null,
+      "case": "c0-cache-retained",
+      "client_1_proof_calls": 1,
+      "client_completion_us": 12085380,
+      "client_exit_codes": [
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        },
+        {
+          "code": null,
+          "exit": 0
+        }
+      ],
+      "client_processes": 4,
+      "client_spawn_offsets_us": [
+        5278955,
+        5280824,
+        5281434
+      ],
+      "configured_slow_client_ms": 0,
+      "disclosure": "exposed-clean-sum",
+      "finish_or_abort_us": 164128,
+      "interrupted_client_us": 5277194,
+      "pair": 2,
+      "physical_hosts": 1,
+      "process_metrics": [
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1822,
+          "role": "client-2",
+          "sent_socket_bytes": 17173
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1832,
+          "role": "client-3",
+          "sent_socket_bytes": 17221
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 1850,
+          "role": "client-1",
+          "sent_socket_bytes": 17229
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 18933,
+          "role": "recipient-1",
+          "sent_socket_bytes": 2665
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 18933,
+          "role": "recipient-2",
+          "sent_socket_bytes": 2635
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 18933,
+          "role": "recipient-3",
+          "sent_socket_bytes": 2658
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 27593,
+          "role": "authority",
+          "sent_socket_bytes": 10506
+        },
+        {
+          "peak_rss_kb": null,
+          "received_socket_bytes": 28396,
+          "role": "coordinator",
+          "sent_socket_bytes": 46719
+        }
+      ],
+      "publications": 1,
+      "receipt_verifier_exit": 0,
+      "recipient_processes": 3,
+      "releases": 1,
+      "restart_to_listening_us": null,
+      "retained_cache": true,
+      "role_startup_us": 14171156,
+      "setup_and_register_us": 1844711,
+      "spawned_role_processes": 9,
+      "status": "released",
+      "unreadable_metrics_files": 0,
+      "virtual_clients": 0,
+      "wall_us": 26475730
+    }
+  ],
+  "pair_differences": [
+    {
+      "control_minus_retained_wall_us": 277388,
+      "pair": 1
+    },
+    {
+      "control_minus_retained_wall_us": -2301400,
+      "pair": 2
+    }
+  ],
+  "requested_rayon_threads_per_process": 2,
+  "runtime_base": "90c4bc94edbd48db827f4af1bbe33813e01f180a",
+  "rust": "1.85.1",
+  "sha256": {
+    "cargo_lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
+    "fzkml_run": "31eea501b0bc675de03180504471c0de85963d31006159b7fabc6b61f6d9ab58",
+    "fzkml_verify": "27ae0e6a6717dc4980da09526cb4ee14c40c045881d8aef9df24e2852e89d00d",
+    "process_load_test": "daaf96413c024ddfad83612b206df73fd641bcb3c4d3fa31e86ec554b11f9c8d"
+  },
+  "source_commit": "27a9a4b6347d246ec5d4798014bf638f3ab07be4",
+  "source_dirty": false,
+  "timing_scope": "fresh setup through release and separate native receipt verification; local synthetic input",
+  "unavailable": [
+    "physical network transfer",
+    "energy",
+    "spend",
+    "per-role peak RSS",
+    "calibrated timing"
+  ],
+  "whole_probe_time": {
+    "elapsed_s": 108.94,
+    "system_s": 1.88,
+    "tool_peak_rss_bytes": 27164672,
+    "user_s": 33.25
+  }
+}

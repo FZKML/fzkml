@@ -8,19 +8,23 @@ use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{
     Availability, Context, Contribution, Credential, Event, Id, Ledger, LedgerRead, Parameters,
-    ReleaseBinding, hex,
+    ReleaseBinding, State, VerifiedAdmission, Verifier, hex, verify_encryption_keys,
 };
 use serde::{Deserialize, Serialize};
 
 pub const MANIFEST_VERSION: &str = "fzkml-run-manifest-v1";
 pub const HELLO_VERSION: &str = "fzkml-hello-v1";
-pub const STATUS_VERSION: &str = "fzkml-run-status-v1";
+/// v2 since DEC-9 (#234): `release` carries the release id and model only and refuses
+/// unknown fields; a v1 status also carried `certificate_id`, `weighted_sum` and
+/// `denominator`.
+pub const STATUS_VERSION: &str = "fzkml-run-status-v2";
 pub const OPERATIONS: [&str; 5] = ["hello", "start", "status", "cancel", "resume"];
 
 /// Model identifiers of a run (OS-33 (#220)): model ID, model version, optimizer ID and
 /// initialization digest, each as registered in `specs/models/model-registry-v1.json`.
-/// Until Context/State v2 (OS-27 (#215)) they travel in the signed manifest, outside the
-/// proved context: a recorded deviation. `State.initialization` stays `[2; 32]`.
+/// Since Context/State v2 (OS-27 (#215), DEC-7) the proved context binds them
+/// (`State.model_id`, `model_version`, `optimizer`, `initialization`); the manifest copy
+/// must equal what the context binds, and `start` refuses any difference.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ModelBinding {
@@ -64,6 +68,15 @@ impl ModelBinding {
         }
         Ok(models)
     }
+    /// What a v2 state binds, in the registry's notation.
+    pub fn of_state(state: &State) -> Self {
+        Self {
+            model_id: state.model_id.clone(),
+            version: state.model_version.clone(),
+            optimizer: state.optimizer.clone(),
+            initialization_digest: format!("sha256:{}", hex(&state.initialization)),
+        }
+    }
     /// The pilot-a1 model (`pilot-a1-scalar`, version 1).
     pub fn pilot() -> Result<Self> {
         Self::registered()?
@@ -73,9 +86,9 @@ impl ModelBinding {
     }
 }
 
-/// Authority-signed run manifest. Profile, relation, key epoch and the model identifiers
-/// are bound here, not by the proof, until OS-27 (#215) (recorded deviation, DEC-7
-/// default).
+/// Authority-signed run manifest. Since Context/State v2 (OS-27 (#215), DEC-7) profile
+/// digest, relation, key epoch and the model identifiers are bound by the proved context;
+/// the manifest repeats them and `start` refuses a manifest whose copy differs.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
@@ -92,8 +105,12 @@ pub struct Manifest {
     pub coordinator: [u8; 32],
     /// Enrollment validity in seconds (OS-11); a manifest value, no default proposed.
     pub enrollment_validity_seconds: u64,
-    /// Registered model identifiers (OS-33 (#220)); `start` refuses any other.
+    /// Registered model identifiers (OS-33 (#220)); `start` refuses any other, and any
+    /// that differ from `context.parent` (`manifest-context-mismatch`).
     pub model: ModelBinding,
+    /// Ed25519 signatures by recipient i over its HPKE public key
+    /// `context.recipient_encryption_keys[i]` for this session (`recipient-encryption-key-v1`).
+    pub recipient_encryption_certificates: [Vec<u8>; 3],
     #[serde(default)]
     pub retired_issuers: Vec<[u8; 32]>,
     pub signature: Vec<u8>,
@@ -133,19 +150,31 @@ impl Manifest {
             self.profile == profile::PROFILE && self.registry_profile == profile::REGISTRY_PROFILE,
             "unsupported-profile",
         )?;
-        profile::check(&self.context)?;
         ensure(
             ModelBinding::registered()?.contains(&self.model),
             "unregistered-model",
         )?;
+        // OS-33 (#220) in-proof half: the proved context's model identifiers are
+        // registry rows (`unregistered-model`, `initialization-digest-mismatch`) ...
+        self.context.parent.registered_model()?;
+        // ... and the manifest says the same as the context it signs.
         ensure(
-            self.relation_id == Parameters::relation_id()?,
+            ModelBinding::of_state(&self.context.parent) == self.model,
+            "manifest-context-mismatch",
+        )?;
+        ensure(
+            self.relation_id == Parameters::relation_id()?
+                && self.context.relation_id == self.relation_id,
             "relation-mismatch",
         )?;
         ensure(
-            self.context.session == self.session && self.context.proof_key == self.proof_key,
+            self.context.session == self.session
+                && self.context.proof_key == self.proof_key
+                && self.context.key_epoch == self.key_epoch,
             "manifest-context-mismatch",
         )?;
+        profile::check(&self.context)?;
+        verify_encryption_keys(&self.context, &self.recipient_encryption_certificates)?;
         ensure(
             !self.retired_issuers.contains(&self.context.issuer),
             "retired-issuer",
@@ -169,6 +198,12 @@ impl Manifest {
             )?;
         }
         verify(self.context.authority, self.body()?, &self.signature)
+    }
+    /// The HPKE public key of recipient `index` (1..=3) a client seals to (OS-28 (#216)):
+    /// the proved context's key, which `check` has verified the recipient certified.
+    pub fn encryption_key(&self, index: u8) -> Result<[u8; 32]> {
+        ensure((1..=3).contains(&index), "recipient-index")?;
+        Ok(self.context.recipient_encryption_keys[index as usize - 1])
     }
     /// The fixed key a role must present in `hello`; `None` for clients (enrollment).
     pub fn role_key(&self, role: &str) -> Result<Option<[u8; 32]>> {
@@ -278,13 +313,15 @@ pub struct SubmissionStatus {
     pub code: Option<String>,
     pub explanation: Option<String>,
 }
+/// Release as operator and client keys see it (DEC-9, #234): release id and model only.
+/// The weighted sum and denominator stay in the coordinator view (ledger, receipt). The
+/// certificate id is left out too: it hashes the weighted sum, a value small enough to
+/// recover by enumeration from the id and fields these keys can read (events, manifest).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ReleaseStatus {
     pub release_id: String,
-    pub certificate_id: String,
     pub model: i64,
-    pub weighted_sum: i64,
-    pub denominator: u32,
 }
 /// Status document (`run-api-v1.json#/$defs/status`). `release` and `outbox` are `none`
 /// until OS-12's release table and outbox hold a row for this run.
@@ -332,7 +369,7 @@ pub fn explain(code: &str) -> &'static str {
         "entity-contribution-quota" => "This entity already contributed in this round.",
         "role-key-reuse" => "The client key equals a recipient, issuer or authority key.",
         "role-unavailable" => {
-            "A role process did not answer on its socket; check that it runs (runbook: role stopped)."
+            "A role process did not answer on its socket; check that it runs (runbook: recipient stopped, authority stopped). With the authority stopped, read status with --ledger."
         }
         "stale-ledger" => {
             "The ledger is older than the signed checkpoint; restore a newer backup (runbook: ledger restore refused)."
@@ -345,8 +382,20 @@ pub fn explain(code: &str) -> &'static str {
         }
         "unknown-role-key" => "The signing key is not the manifest's key for this role.",
         "unauthorized-operator" => "The operator key is not listed in the run manifest.",
+        "socket-directory" => {
+            "The sockets directory must exist as a real directory with mode 0700; create it with `install -d -m 0700 run`."
+        }
+        "private-file-permissions" => {
+            "A role key file is readable by group or others; it must be mode 0600 (chmod 600)."
+        }
         "parent-already-released" => {
             "Another run already released from this parent; this run cannot release."
+        }
+        "recipient-forget-not-terminal" => {
+            "The round is not released or aborted; a recipient forgets a round only after it ends (runbook: forget a round's recipient shares)."
+        }
+        "recipient-store-in-use" => {
+            "A recipient process holds this store open; stop it, then forget again (runbook: forget a round's recipient shares)."
         }
         _ => "See specs/rejection-codes-v1.json and the runbook.",
     }
@@ -431,8 +480,7 @@ pub(crate) fn build_status(
             .map(|o| o.state)
             .unwrap_or_else(|| "none".into()),
     };
-    let observation = ledger.observation_for(context_id)?;
-    let disclosure_class = observation.map(|o| o.kind).unwrap_or_else(|| "none".into());
+    let disclosure_class = ledger.disclosure_class(context_id)?;
     let accepted = recorded.iter().filter(|s| s.state == "accepted").count();
     let consumed = round.phase != "released"
         && round.phase != "aborted"
@@ -475,17 +523,10 @@ pub(crate) fn build_status(
         view: if own.is_some() { "client" } else { "operator" }.into(),
         phase: round.phase,
         submissions,
-        release: release
-            .map(|r| {
-                Ok::<_, ContractError>(ReleaseStatus {
-                    release_id: hex(&r.release_id),
-                    certificate_id: hex(&r.certificate.id()?),
-                    model: r.certificate.model,
-                    weighted_sum: r.certificate.weighted_sum,
-                    denominator: r.certificate.denominator,
-                })
-            })
-            .transpose()?,
+        release: release.map(|r| ReleaseStatus {
+            release_id: hex(&r.release_id),
+            model: r.certificate.model,
+        }),
         outbox,
         disclosure_class,
         retry_safe,
@@ -499,12 +540,14 @@ pub(crate) fn build_status(
 }
 
 /// `cancel`: abort the round; refused with `immutable-release-decision` after release.
+/// The reason is public (`operator-cancel`): it does not depend on the clean sum.
 pub fn cancel(ledger: &mut Ledger, hello: &Hello) -> Result<Status> {
     let (manifest, context_id) = run_and_manifest(ledger, hello.run_id)?;
     hello.operator(&manifest, "cancel")?;
     ledger.abort(
         &manifest.context,
         hash("cancel-attempt-v1", &hello.signature)?,
+        "operator-cancel",
     )?;
     build_status(ledger, &manifest, context_id, None)
 }
@@ -530,7 +573,7 @@ pub fn events(ledger: &impl LedgerRead, run_id: Id) -> Result<Vec<Event>> {
 #[allow(clippy::too_many_arguments)]
 pub fn submit(
     ledger: &mut Ledger,
-    parameters: &Parameters,
+    verifier: &Verifier,
     manifest: &Manifest,
     contribution: &Contribution,
     acks: &[Availability],
@@ -548,7 +591,13 @@ pub fn submit(
             contribution.credential.public_key,
             now,
         )?;
-        ledger.admit(context, parameters, contribution, acks)
+        let verified = VerifiedAdmission::verify(
+            verifier,
+            context.clone(),
+            contribution.clone(),
+            acks.to_vec(),
+        )?;
+        ledger.commit_verified_admission(&verified)
     })();
     match checked {
         Ok(()) => Ok(()),
@@ -797,6 +846,123 @@ mod tests {
         assert!(status.release.is_some());
     }
 
+    /// DEC-9 (#234): bytes an operator or client key can read carry no weighted sum, no
+    /// denominator and no certificate id (which hashes the sum), under any key or value.
+    fn assert_no_clean_sum(bytes: &[u8], ledger: &Ledger) {
+        let record = ledger.releases().unwrap().pop().unwrap();
+        let c = &record.certificate;
+        let text = std::str::from_utf8(bytes).unwrap();
+        for word in [
+            "weighted_sum",
+            "denominator",
+            "certificate",
+            "share",
+            "envelope",
+        ] {
+            assert!(!text.contains(word), "{word} in {text}");
+        }
+        assert!(
+            !text.contains(&hex(&c.id().unwrap())),
+            "certificate id in {text}"
+        );
+        fn numbers(v: &serde_json::Value, out: &mut Vec<i64>) {
+            match v {
+                serde_json::Value::Number(n) => out.extend(n.as_i64()),
+                // Byte arrays (32-byte ids in events) are identifiers, not values.
+                serde_json::Value::Array(a) => a
+                    .iter()
+                    .filter(|x| !x.is_number())
+                    .for_each(|x| numbers(x, out)),
+                serde_json::Value::Object(o) => o.values().for_each(|x| numbers(x, out)),
+                _ => {}
+            }
+        }
+        let mut found = vec![];
+        numbers(&serde_json::from_slice(bytes).unwrap(), &mut found);
+        assert_ne!(c.weighted_sum, c.model);
+        assert!(
+            !found.contains(&c.weighted_sum),
+            "weighted sum value in {text}"
+        );
+    }
+
+    #[test]
+    fn operator_status_omits_weighted_sum() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        let (run_id, _) = start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let released = kit.finish_registered(&mut ledger);
+        let status = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        assert_eq!(status.view, "operator");
+        assert_eq!(
+            status.release,
+            Some(ReleaseStatus {
+                release_id: hex(&released.release_id),
+                model: released.model,
+            })
+        );
+        assert_no_clean_sum(&serde_json::to_vec(&status).unwrap(), &ledger);
+        // Operator events (JSON) and the human renderings of both.
+        let events = events(&ledger, run_id).unwrap();
+        assert_no_clean_sum(&serde_json::to_vec(&events).unwrap(), &ledger);
+        for text in [
+            crate::inspect::human_status(&status),
+            crate::inspect::human_events(&events),
+        ] {
+            assert!(
+                !text.contains(&format!("{}/", released.weighted_sum)),
+                "{text}"
+            );
+            assert!(!text.contains("weighted"), "{text}");
+        }
+        assert_eq!(status.version, STATUS_VERSION);
+        // A status read back with the removed fields is refused, not silently accepted.
+        let mut value = serde_json::to_value(&status).unwrap();
+        value["release"]["weighted_sum"] = serde_json::json!(released.weighted_sum);
+        assert!(serde_json::from_value::<Status>(value).is_err());
+    }
+
+    #[test]
+    fn client_status_omits_weighted_sum() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let released = kit.finish_registered(&mut ledger);
+        for i in 0..3 {
+            let hello = Hello::new(&kit.manifest, "client", "status", &kit.client_keys[i]).unwrap();
+            let own = status(&ledger, &hello, Some(&kit.clients[i].credential)).unwrap();
+            assert_eq!(
+                (own.view.as_str(), own.phase.as_str()),
+                ("client", "released")
+            );
+            assert_eq!(own.release.as_ref().map(|r| r.model), Some(released.model));
+            assert_no_clean_sum(&serde_json::to_vec(&own).unwrap(), &ledger);
+            assert!(!crate::inspect::human_status(&own).contains("weighted"));
+        }
+    }
+
+    #[test]
+    fn cancel_after_reservation_records_operator_cancel_and_keeps_rows() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        kit.reserved(&mut ledger);
+        let id = kit.context.id().unwrap();
+        let reserved = ledger.observations(id).unwrap();
+        assert_eq!(reserved.len(), 9);
+        let status = cancel(&mut ledger, &operator(&kit, "cancel")).unwrap();
+        assert_eq!(status.phase, "aborted");
+        assert_eq!(status.disclosure_class, "possibly-exposed-clean-sum");
+        let rows = ledger.observations(id).unwrap();
+        assert_eq!(rows[..9], reserved[..]);
+        assert_eq!(rows.len(), 10);
+        assert_eq!(
+            (rows[9].observer.as_str(), rows[9].kind.as_str()),
+            ("public", "abort-public-reason")
+        );
+        assert_eq!(rows[9].value, "{\"reason\":\"operator-cancel\"}");
+    }
+
     #[test]
     fn start_manifest_failing_profile_check_unsupported_profile() {
         let kit = Kit::new();
@@ -848,6 +1014,57 @@ mod tests {
         assert!(other.check().is_err());
     }
 
+    /// OS-27 (#215) / OS-33 (#220): the manifest's model binding is what the proved
+    /// context binds; `start` refuses a manifest whose copy or context differs, and a
+    /// context naming an unregistered model or a wrong initialization digest.
+    #[test]
+    fn manifest_model_binding_must_equal_proved_context() {
+        let kit = Kit::new();
+        assert_eq!(
+            kit.manifest.model,
+            ModelBinding::of_state(&kit.manifest.context.parent)
+        );
+        let mut ledger = kit.writer();
+        let refuse = |ledger: &mut Ledger, manifest: &Manifest, code: &'static str| {
+            let hello = Hello::new(manifest, "operator", "start", &kit.operator).unwrap();
+            assert_eq!(
+                start(ledger, manifest, &hello).err(),
+                Some(ContractError(code))
+            );
+        };
+        // Context names an unregistered version; the manifest still names version 1.
+        let mut manifest = kit.manifest.clone();
+        manifest.context.parent.model_version = "2".into();
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "unregistered-model");
+        // Context carries another initialization digest than the registry row.
+        let mut manifest = kit.manifest.clone();
+        manifest.context.parent.initialization[0] ^= 1;
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "initialization-digest-mismatch");
+        // Context relation or key epoch differs from the manifest's.
+        let mut manifest = kit.manifest.clone();
+        manifest.key_epoch += 1;
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "manifest-context-mismatch");
+        let mut manifest = kit.manifest.clone();
+        manifest.context.relation_id = Parameters::relation_v1_id().unwrap();
+        manifest.sign(&kit.authority).unwrap();
+        refuse(&mut ledger, &manifest, "relation-mismatch");
+        // Recipient encryption keys must be certified by the recipients for this session.
+        let mut manifest = kit.manifest.clone();
+        manifest.recipient_encryption_certificates.swap(0, 1);
+        manifest.sign(&kit.authority).unwrap();
+        refuse(
+            &mut ledger,
+            &manifest,
+            "recipient-encryption-key-uncertified",
+        );
+        assert!(ledger.runs().unwrap().is_empty());
+        let hello = Hello::new(&kit.manifest, "operator", "start", &kit.operator).unwrap();
+        start(&mut ledger, &kit.manifest, &hello).unwrap();
+    }
+
     #[test]
     fn operator_key_equal_to_role_key_refused_at_start() {
         let kit = Kit::new();
@@ -861,6 +1078,107 @@ mod tests {
             Some(ContractError("operator-role-key-reuse"))
         );
         assert!(ledger.runs().unwrap().is_empty());
+    }
+
+    /// Every literal code the run crate can return (`ContractError("…")` or the last
+    /// argument of `ensure(…, "…")`, outside test modules) is in the rejection
+    /// registry, so an operator can always look a refusal up.
+    #[test]
+    fn every_code_emitted_by_run_source_is_registered() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let doc: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("specs/rejection-codes-v1.json")).unwrap(),
+        )
+        .unwrap();
+        let known: std::collections::BTreeSet<String> = doc["codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["code"].as_str().unwrap().to_string())
+            .collect();
+        let is_code = |c: &str| {
+            !c.is_empty()
+                && c.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        };
+        let mut emitted = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(root.join("crates/fzkml-run/src")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") || path.ends_with("testkit.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            let text = text.split("#[cfg(test)]").next().unwrap();
+            for part in text.split("ContractError(\"").skip(1) {
+                let code = part.split('"').next().unwrap();
+                if is_code(code) {
+                    emitted.insert(code.to_string());
+                }
+            }
+            // `ensure(cond, "code")`: the last argument, found by matching brackets and
+            // skipping string contents, when it is a string literal.
+            for part in text.split("ensure(").skip(1) {
+                let (mut depth, mut in_string, mut last_arg) = (0i32, false, String::new());
+                let mut current = String::new();
+                for ch in part.chars() {
+                    if in_string {
+                        current.push(ch);
+                        in_string = ch != '"';
+                        continue;
+                    }
+                    match ch {
+                        '"' => {
+                            in_string = true;
+                            current.push(ch);
+                        }
+                        '(' | '[' | '{' => {
+                            depth += 1;
+                            current.push(ch);
+                        }
+                        ')' | ']' | '}' if depth == 0 => {
+                            last_arg = current.clone();
+                            break;
+                        }
+                        ')' | ']' | '}' => {
+                            depth -= 1;
+                            current.push(ch);
+                        }
+                        ',' if depth == 0 => current.clear(),
+                        _ => current.push(ch),
+                    }
+                }
+                let arg = last_arg.trim();
+                if let Some(code) = arg.strip_prefix('"').and_then(|a| a.strip_suffix('"')) {
+                    if is_code(code) {
+                        emitted.insert(code.to_string());
+                    }
+                }
+            }
+        }
+        assert!(emitted.len() > 50, "scan found too few codes: {emitted:?}");
+        let missing: Vec<_> = emitted.iter().filter(|c| !known.contains(*c)).collect();
+        assert!(
+            missing.is_empty(),
+            "codes emitted by fzkml-run but not registered: {missing:?}"
+        );
+    }
+
+    #[test]
+    fn status_version_matches_run_schema() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let schema: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join("specs/run/run-api-v1.json")).unwrap())
+                .unwrap();
+        // The status shape changed incompatibly under DEC-9, so both versions moved.
+        assert_eq!(schema["version"], "2.0.0");
+        assert_eq!(
+            schema["$defs"]["status"]["properties"]["version"]["const"],
+            STATUS_VERSION
+        );
+        assert_eq!(
+            schema["$defs"]["status"]["properties"]["release"]["anyOf"][1]["required"],
+            serde_json::json!(["release_id", "model"])
+        );
     }
 
     #[test]
@@ -880,24 +1198,27 @@ mod tests {
             .map(|c| c.as_str().unwrap().to_string())
             .collect();
         assert!(!codes.is_empty());
-        // The registry is S01's (OS-02 (#191)); run-level codes are requested from S01 in
-        // `specs/run/rejection-codes-request-v1.json` until they appear in the registry.
-        let mut known = std::collections::BTreeSet::new();
-        for file in [
-            "specs/rejection-codes-v1.json",
-            "specs/run/rejection-codes-request-v1.json",
-        ] {
-            if let Ok(bytes) = std::fs::read(root.join(file)) {
-                let doc: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-                for entry in doc["codes"].as_array().unwrap() {
-                    known.insert(entry["code"].as_str().unwrap().to_string());
-                }
-            }
-        }
+        // The registry is S01's (OS-02 (#191)) and the only list of codes (#243): the
+        // run-level request file was folded into it and must not come back.
+        assert!(
+            !root
+                .join("specs/run/rejection-codes-request-v1.json")
+                .exists()
+        );
+        let registry: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("specs/rejection-codes-v1.json")).unwrap(),
+        )
+        .unwrap();
+        let known: std::collections::BTreeSet<String> = registry["codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["code"].as_str().unwrap().to_string())
+            .collect();
         let missing: Vec<_> = codes.iter().filter(|c| !known.contains(*c)).collect();
         assert!(
             missing.is_empty(),
-            "codes missing from registry and request: {missing:?}"
+            "codes missing from registry: {missing:?}"
         );
         // Every code is one the Rust source can actually emit.
         let mut source = String::new();
@@ -977,5 +1298,79 @@ mod tests {
             "observing"
         );
         assert!(ledger.releases().unwrap().is_empty());
+    }
+
+    /// S2-G2 (a): cancelling a reserved round does not erase the exposure record; the
+    /// class is still reported after the writer is reopened.
+    #[test]
+    fn cancel_after_reservation_keeps_disclosure_class() {
+        let mut kit = Kit::new();
+        let mut ledger = kit.writer();
+        start(&mut ledger, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let _ = kit.reserved(&mut ledger);
+        let reserved = status(&ledger, &operator(&kit, "status"), None).unwrap();
+        assert_eq!(
+            (reserved.phase.as_str(), reserved.disclosure_class.as_str()),
+            ("observing", "possibly-exposed-clean-sum")
+        );
+        let cancelled = cancel(&mut ledger, &operator(&kit, "cancel")).unwrap();
+        assert_eq!(cancelled.phase, "aborted");
+        assert_eq!(cancelled.disclosure_class, "possibly-exposed-clean-sum");
+        assert_eq!((cancelled.terminal, cancelled.retry_safe), (true, false));
+        assert_eq!(
+            (&cancelled.release, cancelled.outbox.as_str()),
+            (&None, "none")
+        );
+        drop(ledger);
+        let ledger = kit.writer();
+        assert_eq!(
+            status(&ledger, &operator(&kit, "status"), None).unwrap(),
+            cancelled
+        );
+        drop(ledger);
+        let view = LedgerView::open(&kit.ledger_path()).unwrap();
+        assert_eq!(
+            status(&view, &operator(&kit, "status"), None)
+                .unwrap()
+                .disclosure_class,
+            "possibly-exposed-clean-sum"
+        );
+    }
+
+    /// S4-G2: a fenced writer's submit fails with `stale-writer-fenced` and records
+    /// nothing, also when the submission itself would have been rejected; the current
+    /// writer reports both submissions as pending.
+    #[test]
+    fn fenced_writer_submit_not_recorded_as_rejection() {
+        let mut kit = Kit::new();
+        let mut fenced = kit.writer();
+        start(&mut fenced, &kit.manifest, &operator(&kit, "start")).unwrap();
+        let mut current = kit.writer();
+        let head = current.event_head().unwrap();
+        assert_eq!(
+            kit.submit(&mut fenced, 0).err(),
+            Some(ContractError("stale-writer-fenced"))
+        );
+        let expired = kit.enrollment(1, 0, 10);
+        assert_eq!(
+            kit.submit_with(&mut fenced, 1, &expired).err(),
+            Some(ContractError("stale-writer-fenced"))
+        );
+        assert_eq!(current.event_head().unwrap(), head);
+        let view = status(&current, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = view
+            .submissions
+            .iter()
+            .map(|s| (s.state.as_str(), s.code.as_deref()))
+            .collect();
+        assert_eq!(
+            states,
+            [("pending", None), ("pending", None), ("pending", None)]
+        );
+        // The current writer still admits.
+        kit.submit(&mut current, 2).unwrap();
+        let view = status(&current, &operator(&kit, "status"), None).unwrap();
+        let states: Vec<_> = view.submissions.iter().map(|s| s.state.as_str()).collect();
+        assert_eq!(states, ["pending", "pending", "accepted"]);
     }
 }

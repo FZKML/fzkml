@@ -75,7 +75,7 @@ def main() -> None:
     scenario.update(
         id="protected-aggregation-v02",
         statement="private-exact-sgd-three-client-vss",
-        relation_version="fzkml-protected-aggregation-v1",
+        relation_version="fzkml-protected-aggregation-v2",
         numerical_semantics="fixed16-rne-offset80",
         backend="arkworks-groth16-bn254-pedersen-babyjubjub",
         security_mode="research",
@@ -194,7 +194,7 @@ def main() -> None:
             {
                 "source_commit": commit,
                 "source_dirty": dirty,
-                "spec_digest": digest((ROOT / "specs/aggregation-v1.json").read_bytes()),
+                "spec_digest": digest((ROOT / "specs/aggregation-v2.json").read_bytes()),
                 "samples": samples,
             },
             indent=2,

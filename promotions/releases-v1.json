@@ -11,6 +11,16 @@
       "status": "released",
       "round_started_at": "2026-12-04T10:00:00Z",
       "model": 9
+    },
+    {
+      "release_id": "d5a5325675a0aa60502e020ba06cb4ca3e517eb6cf706b98d046a5ad6e7fd5fe",
+      "model_id": "s03-paired-cell-linear",
+      "model_version": "1",
+      "status": "released",
+      "round_started_at": "2026-12-04T19:22:40Z",
+      "kind": "evaluation-pilot",
+      "source": "experiments/s03_paired_cell/cell-v1.json",
+      "note": "Not a protocol round: the completed ordinary federated (F) arm of the #148 cell, paired seeds 0-19. release_id is the canonical digest of its twenty final models (result.utility.release_id); round_started_at is the evidence run's run.started_at."
     }
   ]
 }

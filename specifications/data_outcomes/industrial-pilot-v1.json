@@ -1,0 +1,72 @@
+{
+  "id": "s03-industrial-regression-v1",
+  "sector": "industrial",
+  "evidence_class": "executed-original-synthetic-regression-pilot",
+  "dataset": {
+    "origin": "original FZKML deterministic generator, PR128 lineage",
+    "license": "Apache-2.0",
+    "source_inputs": "none; no external or private records",
+    "seed": null,
+    "generator": "specifications/data_outcomes/pilot.py::generate_records",
+    "rows": 288,
+    "virtual_sites": 6,
+    "machines_per_site": 12,
+    "times": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "feature": "x=(machine mod 5)+time+site/10; model features=(1,x)",
+    "target": "y=2*x+1+(2*(site mod 2)-1)/10, unitless synthetic sensor target"
+  },
+  "split": {
+    "train": "site<4, machine<8, time<3: 96 rows, 32 entities, 4 virtual sites",
+    "temporal": "site<4, machine>=8, time=3: 16 rows, 16 new entities",
+    "sites": "site>=4, time=3: 24 rows, 24 new entities, 2 held-out virtual sites",
+    "excluded": "152 generated rows unused; includes all earlier rows of held-out entities and future rows of training entities",
+    "policy": "no entity or duplicate cluster shared between training and either holdout; training time strictly earlier; held-out-site evaluation uses disjoint sites"
+  },
+  "training": {
+    "model": "two-feature-rational-ridge-fixed-sum-lambda1",
+    "objective": "sum((prediction-y)^2)/2 + (intercept^2+slope^2)/2",
+    "regularizer": "1",
+    "numerics": "exact fractions; both coefficients regularized",
+    "preprocessing": "fixed deterministic feature formula, no fitted transform or test-label fitting",
+    "baseline": "constant mean of training targets only",
+    "tuning": "none; configuration fixed before this run"
+  },
+  "endpoint": "MSE of unitless synthetic target; baseline MSE and per-site/worst-site MSE for each holdout",
+  "uncertainty": "not-estimated-single-deterministic-fixture; repeated replay is not independent sampling",
+  "calibration": "not-applicable-no-probabilistic-forecast",
+  "budget": {
+    "processes": 1,
+    "gpu": false,
+    "rows": 288,
+    "repetitions": 1,
+    "expected_wall_seconds_under": 10,
+    "expected_process_peak_rss_bytes_under": 134217728,
+    "expected_limits_are": "engineering estimates; runner measures but does not enforce OS quotas"
+  },
+  "observer": "single local process sees all synthetic training/evaluation records, coefficients and outputs; no protected computation",
+  "external_source": "FedCMAPSS is contextual external evidence only; its data/model/target/RUL RMSE/NASA Score and task splits are not reproduced",
+  "paper_replication": false,
+  "FZKML_gain": "not-tested",
+  "limitations": [
+    "Artificial linear data and site offsets do not model actual equipment degradation or remaining useful life.",
+    "One pooled CPU fit versus a training-mean baseline; no federated/protected/proof treatment contrast.",
+    "Virtual sites are not physical organizations or concurrent distributed participants.",
+    "Site metrics are not demographic fairness certificates; no real-world utility or population confidence interval.",
+    "Other sector source cards and all external replications retain their prior evidence status.",
+    "Technical PR evidence does not constitute independent domain review or an approved scientific release."
+  ],
+  "threat_model": {
+    "data_class": "original public synthetic records",
+    "trusted": "local process and immutable fixture generator",
+    "observers": "local process has all input rows; public receipt may contain the original synthetic records",
+    "negative_fixture": "bundle validation rejects changed data, split or metrics even after refreshed hashes",
+    "protected_backend": "unavailable",
+    "proof_backend": "unavailable",
+    "limitations": "No private owner, access rights inference, network attacker evaluation or deployment privacy claim."
+  }
+}

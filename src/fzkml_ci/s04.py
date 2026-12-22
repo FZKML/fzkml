@@ -6,7 +6,17 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .validate import ROOT, bounded_file, load, public_tree, require, require_publication, schema
+from .publication import preflight
+from .validate import (
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    public_tree,
+    require,
+    require_publication,
+    schema,
+)
 
 COMMANDS = {
     "contract": ["./scripts/validate"],
@@ -208,31 +218,49 @@ def journal(value: Any) -> None:
         )
 
 
-def artifact_tree(directory: Path = ROOT / "research") -> None:
+ARTIFACT_NAMES = {"journal.json", "reproducer.json", "proof-check.json", "proof-results.json"}
+NOT_APPLICABLE = "not-applicable"
+ELIGIBLE = "eligible"
+
+
+def artifact_tree(directory: Path = ROOT / "research", strict: bool = True) -> str:
+    """Validate the bounded public tree and return its publication eligibility.
+
+    Every file is allowlisted and size-checked before any is parsed, and result
+    files are bound to the journal's source and run before publication is
+    considered, so a malformed tree reports its own code. Structural problems
+    raise ``Invalid``. The return value is ``not-applicable`` (journal and
+    reproducer files only), ``eligible`` or ``withheld:<code>``; ``strict``
+    raises the withholding code.
+    """
     from .research import proof_results
 
     require(directory.is_dir() and not directory.is_symlink(), "journal-directory")
     require((directory / "journal.json").exists(), "initial-journal-required")
-    state = load(directory / "journal.json")
-    journal(state)
-    require(len(list(directory.iterdir())) <= 12, "journal-artifact-count")
+    paths = sorted(directory.iterdir())
+    require(len(paths) <= 12, "journal-artifact-count")
     total = 0
-    for path in directory.iterdir():
-        allowed = {"journal.json", "reproducer.json", "proof-check.json", "proof-results.json"}
+    for path in paths:
         require(
-            path.name in allowed
+            path.name in ARTIFACT_NAMES
             or re.fullmatch(r"rep-[0-4]-proof-results.json", path.name) is not None,
             "journal-artifact-allowlist",
         )
         total += len(bounded_file(path))
+    require(total <= 4_000_000, "journal-total-size")
+    state = load(directory / "journal.json")
+    journal(state)
+    results = []
+    receipt = False
+    for path in paths:
         value = load(path)
         if path.name == "journal.json":
             journal(value)
         elif path.name == "proof-check.json":
             proof_receipt(value, state["source_sha"])
+            receipt = True
         elif "proof-results" in path.name:
             proof_results(value)
-            require_publication(value)
             require(
                 all(
                     row["provenance"]["source_commit"] == state["source_sha"]
@@ -241,49 +269,81 @@ def artifact_tree(directory: Path = ROOT / "research") -> None:
                 ),
                 "stale-journal-proof-results",
             )
+            results.append(value)
         else:
-            require(
-                set(value)
-                == {
-                    "profile",
-                    "repetition",
-                    "command",
-                    "source_sha",
-                    "public_seed",
-                    "fixture_digest",
-                },
-                "reproducer-fields",
-            )
-            require(
-                value["profile"]
-                in {
-                    "contract",
-                    "tiny-reference",
-                    "conformance",
-                    "nightly-adversarial",
-                    "weekly-proof",
-                    "integration",
-                    "protocol-invariants",
-                    "multiprocess-round",
-                },
-                "reproducer-profile",
-            )
-            require(
-                value["command"] == f"./scripts/research run {value['profile']}",
-                "reproducer-command",
-            )
-            require(
-                value["public_seed"] == 20261125
-                and type(value["repetition"]) is int
-                and 0 <= value["repetition"] < 5,
-                "reproducer-seed-or-index",
-            )
-            require(
-                re.fullmatch(r"[a-f0-9]{40}", value["source_sha"]) is not None
-                and re.fullmatch(r"sha256:[a-f0-9]{64}", value["fixture_digest"]) is not None,
-                "reproducer-provenance",
-            )
-    require(total <= 4_000_000, "journal-total-size")
+            reproducer(value)
+    eligibility = publication_eligibility(results, receipt)
+    require(not strict or not eligibility.startswith("withheld:"), eligibility[len("withheld:") :])
+    return eligibility
+
+
+def publication_eligibility(results: list[dict[str, Any]], receipt: bool = False) -> str:
+    """Decide publication for structurally valid result files only.
+
+    A row's own ``approved`` flag is necessary but never sufficient: the
+    checked-in policy must also carry a current human approval (OS-23 preflight).
+    Only a tree without result rows and without a proof receipt is
+    ``not-applicable``; a receipt has no approval of its own, so without
+    approved rows beside it the receipt is withheld.
+    """
+    if not results and not receipt:
+        return NOT_APPLICABLE
+    if not results:
+        return "withheld:proof-receipt-review-pending"
+    try:
+        for value in results:
+            require_publication(value)
+        preflight()
+    except Invalid as error:
+        return f"withheld:{error}"
+    return ELIGIBLE
+
+
+def reproducer(value: Any) -> None:
+    require(
+        isinstance(value, dict)
+        and set(value)
+        == {
+            "profile",
+            "repetition",
+            "command",
+            "source_sha",
+            "public_seed",
+            "fixture_digest",
+        },
+        "reproducer-fields",
+    )
+    require(
+        value["profile"]
+        in {
+            "contract",
+            "tiny-reference",
+            "conformance",
+            "nightly-adversarial",
+            "weekly-proof",
+            "integration",
+            "protocol-invariants",
+            "multiprocess-round",
+        },
+        "reproducer-profile",
+    )
+    require(
+        value["command"] == f"./scripts/research run {value['profile']}",
+        "reproducer-command",
+    )
+    require(
+        value["public_seed"] == 20261125
+        and type(value["repetition"]) is int
+        and 0 <= value["repetition"] < 5,
+        "reproducer-seed-or-index",
+    )
+    require(
+        isinstance(value["source_sha"], str)
+        and re.fullmatch(r"[a-f0-9]{40}", value["source_sha"]) is not None
+        and isinstance(value["fixture_digest"], str)
+        and re.fullmatch(r"sha256:[a-f0-9]{64}", value["fixture_digest"]) is not None,
+        "reproducer-provenance",
+    )
 
 
 def summary(path: Path) -> str:

@@ -1,5 +1,6 @@
 //! Read-only run inspection for operators (OS-16 (#204)): human-readable `status` and
-//! `events`. Both open the ledger read-only and never write.
+//! `events`. Both open the ledger with `SQLITE_OPEN_READ_ONLY` and never write ledger
+//! data; in WAL mode SQLite may create or update the `-wal`/`-shm` side files.
 use crate::api::{Hello, Status, build_status, events};
 use crate::{Result, ensure};
 use ed25519_dalek::SigningKey;
@@ -61,8 +62,8 @@ pub fn human_status(s: &Status) -> String {
         Some(r) => {
             let _ = writeln!(
                 out,
-                "release     {}  model {} = {}/{}  (outbox: {})",
-                r.release_id, r.model, r.weighted_sum, r.denominator, s.outbox
+                "release     {}  model {}  (outbox: {})",
+                r.release_id, r.model, s.outbox
             );
         }
     }
@@ -135,6 +136,7 @@ mod tests {
         let mut second = kit.manifest.clone();
         second.session = [55; 32];
         second.context.session = [55; 32];
+        kit.recertify(&mut second);
         second.sign(&kit.authority).unwrap();
         let hello2 = Hello::new(&second, "operator", "start", &kit.operator).unwrap();
         let (run2, _) = crate::api::start(&mut ledger, &second, &hello2).unwrap();

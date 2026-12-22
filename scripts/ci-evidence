@@ -32,3 +32,5 @@ check_mutation benchmark-scope 'evidence gate failed: matched-benchmark: expecte
 printf '%s\n' '- Deliberate benchmark scope mutation exited 1 at the comparison gate.'
 check_mutation lineage-source 'evidence gate failed: s02-lineage-expected-passed'
 printf '%s\n' '- Deliberate lineage source mutation exited 1 at the replay gate.'
+check_mutation checkpoint-digest 'evidence gate failed: asset-checksum'
+printf '%s\n' '- Deliberate checkpoint digest mutation exited 1 at the provenance gate.'

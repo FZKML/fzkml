@@ -1,0 +1,11 @@
+1 setup and operator start: run 6dde0dfd37e2acc9b781879f7b97dc7a0035c50e694e5eb160d01098627fe237
+2 authority (fault None), recipients 1-3 (durable stores) and coordinator started
+3 client-2 with an expired enrollment: exit Some(3) {"accepted":false,"code":"enrollment-expired","serial":"0202020202020202020202020202020202020202020202020202020202020202"}
+4 client-1 accepted: {"accepted":true,"code":null,"serial":"0101010101010101010101010101010101010101010101010101010101010101"}
+4 client-2 accepted: {"accepted":true,"code":null,"serial":"0202020202020202020202020202020202020202020202020202020202020202"}
+4 client-3 accepted: {"accepted":true,"code":null,"serial":"0303030303030303030303030303030303030303030303030303030303030303"}
+5 recipient-3 killed after acknowledging every packet (dropout at threshold)
+7 released 9e50fcdd327299cc1d0883f057f51f87ce9f2881d6c25b1bf5dde1d991a15aaf : 36/4 -> 9
+8 fzkml-verify receipt accepted (exit 0) in a clean environment
+9 five receipt mutations rejected (exit 3)
+outcome released (report: demo-report.json)

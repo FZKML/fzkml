@@ -1,0 +1,68 @@
+{
+  "version": "s02-coalition-value-1.0.0",
+  "tested_sha": "75c44d7ffbacd0ee9d1505a0773e438bf332f84d",
+  "tracked_dirty": false,
+  "fixture": {
+    "version": "s02-coalition-value-1.0.0",
+    "players": [
+      "A",
+      "B",
+      "C"
+    ],
+    "baseline": "additive |S|/3 from PR #141 test_surrogate_requires_uniform_premise",
+    "declared_coalition": "AB",
+    "reported_coalition": "AB",
+    "reported_utility": "5/6",
+    "expected_change": {
+      "A": "1/36",
+      "B": "1/36",
+      "C": "-1/18"
+    },
+    "source": "https://github.com/FZKML/fzkml/blob/ad1b7c412757fc515f435ab81aab6f952dc020a4/tests/test_data_outcomes.py"
+  },
+  "result": {
+    "original_utility": {
+      "": "0",
+      "A": "1/3",
+      "B": "1/3",
+      "C": "1/3",
+      "AB": "2/3",
+      "AC": "2/3",
+      "BC": "2/3",
+      "ABC": "1"
+    },
+    "altered_utility": {
+      "": "0",
+      "A": "1/3",
+      "B": "1/3",
+      "C": "1/3",
+      "AB": "5/6",
+      "AC": "2/3",
+      "BC": "2/3",
+      "ABC": "1"
+    },
+    "perturbation": "1/6",
+    "before": {
+      "A": "1/3",
+      "B": "1/3",
+      "C": "1/3"
+    },
+    "after": {
+      "A": "13/36",
+      "B": "13/36",
+      "C": "5/18"
+    },
+    "predicted_change": {
+      "A": "1/36",
+      "B": "1/36",
+      "C": "-1/18"
+    },
+    "observed_change": {
+      "A": "1/36",
+      "B": "1/36",
+      "C": "-1/18"
+    },
+    "net_change": "0"
+  },
+  "limits": "Trusted original table and public finite-game allocation."
+}

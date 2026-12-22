@@ -1,18 +1,25 @@
 //! Role signing keys, enrollment records, revocation export and authority rotation
 //! (OS-17 (#205), and the key files and enrollment of OS-11 (#199)).
 //!
-//! Key files use a header with the fields OS-03 (#192) defines for the one key-file
-//! format (format version, key kind, algorithm, relation ID, `key_epoch`, key ID). The
-//! exact OS-03 byte layout is not on main yet; this JSON header is a STAND-IN with the
-//! same fields and is replaced, unchanged in meaning, when OS-03 lands.
+//! Ed25519 signing files use the OS-03 binary header and the OS-17 role body.
+//! Existing private JSON signing files remain readable for recovery. Recipient
+//! HPKE encryption files use the separate OS-28 encoding.
 use crate::{Result, ensure, hash, hex_id, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
-use fzkml_core::aggregation::{Id, Ledger, LedgerRead, RotationRecord, hex, unhex};
+use fzkml_core::aggregation::{
+    Id, KeyHeader as BinaryKeyHeader, KeyKind, Ledger, LedgerRead, RecipientEncryptionKey,
+    RotationRecord, hex, unhex,
+};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::{fs, path::Path};
 
 pub const KEY_FORMAT: &str = "fzkml-key-v1";
+const SIGNING_KIND: &str = "role-signing";
+const SIGNING_ALGORITHM: &str = "ed25519";
+/// Key-file kind and algorithm of a recipient's OS-28 (#216) HPKE key.
+pub const ENCRYPTION_KIND: &str = "recipient-encryption";
+pub const ENCRYPTION_ALGORITHM: &str = "hpke-dhkem-x25519-hkdf-sha256";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,8 +41,53 @@ pub struct RoleKeyFile {
     pub public_key: String,
     secret_key: String,
 }
+pub(crate) fn path_exists(path: &Path) -> Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(_) => Ok(true),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(ContractError("private-file-metadata")),
+    }
+}
+
+pub(crate) fn private_directory(path: &Path, create: bool) -> Result<()> {
+    if create {
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(path) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(_) => return Err(ContractError("private-file-create")),
+        }
+    }
+    let metadata =
+        fs::symlink_metadata(path).map_err(|_| ContractError("private-file-metadata"))?;
+    ensure(metadata.is_dir(), "private-file-path")?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        ensure(
+            metadata.permissions().mode() & 0o077 == 0,
+            "private-file-permissions",
+        )?;
+    }
+    Ok(())
+}
+
+pub(crate) fn sync_directory(path: &Path) -> Result<()> {
+    fs::File::open(path)
+        .and_then(|file| file.sync_all())
+        .map_err(|_| ContractError("private-file-write"))
+}
+
 pub fn key_id(public: [u8; 32]) -> Result<Id> {
     hash("role-signing-key-id-v1", &public)
+}
+pub fn encryption_key_id(public: [u8; 32]) -> Result<Id> {
+    hash("recipient-encryption-key-id-v1", &public)
 }
 
 /// Create a 0600 file that must not exist yet (no symlink following).
@@ -84,6 +136,16 @@ pub fn generate(
     let file = RoleKeyFile::new(&key, role, created_run, key_epoch)?;
     Ok((key, file))
 }
+/// A recipient's HPKE key pair and its 0600 key file (OS-28 (#216)).
+pub fn generate_encryption(
+    role: &str,
+    created_run: Option<Id>,
+    key_epoch: u32,
+) -> Result<(RecipientEncryptionKey, RoleKeyFile)> {
+    let key = RecipientEncryptionKey::generate();
+    let file = RoleKeyFile::new_encryption(&key, role, created_run, key_epoch)?;
+    Ok((key, file))
+}
 impl RoleKeyFile {
     pub fn new(
         key: &SigningKey,
@@ -95,8 +157,8 @@ impl RoleKeyFile {
         Ok(Self {
             header: KeyHeader {
                 format: KEY_FORMAT.into(),
-                kind: "role-signing".into(),
-                algorithm: "ed25519".into(),
+                kind: SIGNING_KIND.into(),
+                algorithm: SIGNING_ALGORITHM.into(),
                 relation_id: String::new(),
                 key_epoch,
                 key_id: hex(&key_id(public)?),
@@ -108,21 +170,76 @@ impl RoleKeyFile {
         })
     }
     pub fn save(&self, path: &Path) -> Result<()> {
-        write_private(
-            path,
-            &serde_json::to_vec_pretty(self).map_err(|_| ContractError("key-file-encoding"))?,
-        )
+        let bytes = if self.header.kind == SIGNING_KIND {
+            let header = BinaryKeyHeader {
+                kind: KeyKind::RoleSigning,
+                backend: SIGNING_ALGORITHM.into(),
+                relation_id: Vec::new(),
+                key_epoch: self.header.key_epoch,
+                key_id: hex_id(&self.header.key_id)?,
+            };
+            let body = serde_json::to_vec(&(&self.role, &self.created_run, &self.secret_key))
+                .map_err(|_| ContractError("key-file-encoding"))?;
+            header.encode(&body)?
+        } else {
+            serde_json::to_vec_pretty(self).map_err(|_| ContractError("key-file-encoding"))?
+        };
+        write_private(path, &bytes)
     }
-    pub fn load(path: &Path) -> Result<(SigningKey, Self)> {
-        let file: Self = serde_json::from_slice(&read_private(path)?)
-            .map_err(|_| ContractError("key-file-encoding"))?;
+    pub fn new_encryption(
+        key: &RecipientEncryptionKey,
+        role: &str,
+        created_run: Option<Id>,
+        key_epoch: u32,
+    ) -> Result<Self> {
+        let public = key.public_key();
+        Ok(Self {
+            header: KeyHeader {
+                format: KEY_FORMAT.into(),
+                kind: ENCRYPTION_KIND.into(),
+                algorithm: ENCRYPTION_ALGORITHM.into(),
+                relation_id: String::new(),
+                key_epoch,
+                key_id: hex(&encryption_key_id(public)?),
+            },
+            role: role.into(),
+            created_run: created_run.map(|r| hex(&r)).unwrap_or_default(),
+            public_key: hex(&public),
+            secret_key: hex(&key.to_bytes()),
+        })
+    }
+    fn read_legacy(bytes: &[u8], kind: &str, algorithm: &str) -> Result<Self> {
+        let file: Self =
+            serde_json::from_slice(bytes).map_err(|_| ContractError("key-file-encoding"))?;
         ensure(
             file.header.format == KEY_FORMAT
-                && file.header.kind == "role-signing"
-                && file.header.algorithm == "ed25519"
+                && file.header.kind == kind
+                && file.header.algorithm == algorithm
                 && file.header.relation_id.is_empty(),
             "key-file-header",
         )?;
+        Ok(file)
+    }
+    /// Load a recipient's HPKE key file; the public key and key ID must match.
+    pub fn load_encryption(path: &Path) -> Result<(RecipientEncryptionKey, Self)> {
+        let bytes = read_private(path)?;
+        ensure(!bytes.starts_with(b"FZKMLKEY"), "key-file-header")?;
+        let file = Self::read_legacy(&bytes, ENCRYPTION_KIND, ENCRYPTION_ALGORITHM)?;
+        let key = RecipientEncryptionKey::from_bytes(&hex_id(&file.secret_key)?)?;
+        let public = key.public_key();
+        ensure(
+            hex(&public) == file.public_key
+                && hex(&encryption_key_id(public)?) == file.header.key_id,
+            "key-file-mismatch",
+        )?;
+        Ok((key, file))
+    }
+    pub fn load(path: &Path) -> Result<(SigningKey, Self)> {
+        let bytes = read_private(path)?;
+        if bytes.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+            return Self::decode_signing(&bytes);
+        }
+        let file = Self::read_legacy(&bytes, SIGNING_KIND, SIGNING_ALGORITHM)?;
         let secret: [u8; 32] = hex_id(&file.secret_key)?;
         let key = SigningKey::from_bytes(&secret);
         let public = key.verifying_key().to_bytes();
@@ -131,6 +248,36 @@ impl RoleKeyFile {
             "key-file-mismatch",
         )?;
         Ok((key, file))
+    }
+    fn decode_signing(bytes: &[u8]) -> Result<(SigningKey, Self)> {
+        let (header, body) = BinaryKeyHeader::decode(bytes)?;
+        ensure(
+            header.kind == KeyKind::RoleSigning
+                && header.backend == SIGNING_ALGORITHM
+                && header.relation_id.is_empty(),
+            "key-file-header",
+        )?;
+        let (role, created_run, seed): (String, String, String) =
+            serde_json::from_slice(body).map_err(|_| ContractError("key-file-encoding"))?;
+        let context = if created_run.is_empty() {
+            None
+        } else {
+            Some(hex_id(&created_run)?)
+        };
+        let key = SigningKey::from_bytes(&hex_id(&seed)?);
+        let canonical = Self::new(&key, &role, context, header.key_epoch)?;
+        let canonical_body = serde_json::to_vec(&(
+            &canonical.role,
+            &canonical.created_run,
+            &canonical.secret_key,
+        ))
+        .map_err(|_| ContractError("key-file-encoding"))?;
+        ensure(canonical_body == body, "key-file-encoding")?;
+        ensure(
+            hex_id(&canonical.header.key_id)? == header.key_id,
+            "key-file-mismatch",
+        )?;
+        Ok((key, canonical))
     }
     pub fn public(&self) -> Result<[u8; 32]> {
         hex_id(&self.public_key)
@@ -274,10 +421,13 @@ pub fn unhex_vec(text: &str) -> Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::api::Hello;
     use crate::testkit::Kit;
     use fzkml_core::aggregation::{
-        Credential, LedgerView, Permit, TrustAnchors, export_receipt, verify_receipt,
+        Credential, LedgerRead, LedgerView, Permit, TrustAnchors, export_receipt, verify_receipt,
     };
+    use std::collections::BTreeSet;
+    use std::path::PathBuf;
 
     #[test]
     fn authority_rotation_chain_verifies_in_receipt() {
@@ -289,7 +439,7 @@ mod tests {
         record.verify().unwrap();
         drop(ledger);
         // Second run under the new authority, from the released head.
-        kit.next_round(&first.child, new.clone(), [42; 32]);
+        kit.next_round(&first, new.clone(), [42; 32]);
         let mut ledger = kit.writer();
         let second = kit.release(&mut ledger);
         let view = LedgerView::open(&kit.ledger_path()).unwrap();
@@ -328,7 +478,10 @@ mod tests {
         let file = unhex(&receipt.verifying_key).unwrap();
         assert!(file.starts_with(b"FZKMLKEY"));
         let relation = Parameters::relation_id().unwrap();
-        for (relation_id, key_epoch) in [(relation, 2), ([7; 32], 1)] {
+        for (relation_id, key_epoch) in [
+            (relation, anchors.key_epoch + 1),
+            ([7; 32], anchors.key_epoch),
+        ] {
             let mut other = receipt.clone();
             other.verifying_key = hex(&kit
                 .parameters
@@ -362,12 +515,13 @@ mod tests {
         stale.session = [43; 32];
         stale.round = 1;
         stale.parent = first.child.clone();
+        stale.parent_release = Some(first.release_id);
         assert_eq!(
             ledger.begin(&stale).err(),
             Some(ContractError("untrusted-round-authority"))
         );
         drop(ledger);
-        kit.next_round(&first.child, new, [44; 32]);
+        kit.next_round(&first, new, [44; 32]);
         let mut ledger = kit.writer();
         ledger.begin(&kit.context).unwrap();
         kit.admit_all(&mut ledger);
@@ -483,12 +637,12 @@ mod tests {
         let kit = Kit::new();
         drop(kit.writer());
         let dir = kit.dir();
-        RoleKeyFile::new(&kit.authority, "authority", None, 0)
+        RoleKeyFile::new(&kit.authority, "authority", None, 1)
             .unwrap()
             .save(&dir.join("authority.key"))
             .unwrap();
         let new = SigningKey::generate(&mut rand::rngs::OsRng);
-        RoleKeyFile::new(&new, "authority", None, 1)
+        RoleKeyFile::new(&new, "authority", None, 2)
             .unwrap()
             .save(&dir.join("new-authority.key"))
             .unwrap();
@@ -521,6 +675,107 @@ mod tests {
     }
 
     #[test]
+    fn recipient_encryption_key_file_private_and_typed() {
+        let kit = Kit::new();
+        let path = kit.dir().join("recipient-1-encryption.key");
+        let (key, file) = generate_encryption("recipient-1", None, 1).unwrap();
+        file.save(&path).unwrap();
+        let (loaded, read) = RoleKeyFile::load_encryption(&path).unwrap();
+        assert_eq!(loaded.public_key(), key.public_key());
+        assert_eq!(read.public().unwrap(), key.public_key());
+        assert_eq!(
+            (read.header.kind.as_str(), read.header.algorithm.as_str()),
+            (ENCRYPTION_KIND, ENCRYPTION_ALGORITHM)
+        );
+        // Neither loader accepts the other kind of key file.
+        assert_eq!(
+            RoleKeyFile::load(&path).err().map(|e| e.0),
+            Some("key-file-header")
+        );
+        let signing = kit.dir().join("recipient-1.key");
+        generate("recipient-1", None, 1)
+            .unwrap()
+            .1
+            .save(&signing)
+            .unwrap();
+        assert_eq!(
+            RoleKeyFile::load_encryption(&signing).err().map(|e| e.0),
+            Some("key-file-header")
+        );
+        // A secret that does not match the recorded public key is refused.
+        let mut value: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        value["public_key"] = hex(&RecipientEncryptionKey::generate().public_key()).into();
+        let edited = kit.dir().join("edited-encryption.key");
+        write_private(&edited, &serde_json::to_vec(&value).unwrap()).unwrap();
+        assert_eq!(
+            RoleKeyFile::load_encryption(&edited).err().map(|e| e.0),
+            Some("key-file-mismatch")
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
+            assert_eq!(
+                RoleKeyFile::load_encryption(&path).err().map(|e| e.0),
+                Some("private-file-permissions")
+            );
+        }
+    }
+
+    #[test]
+    fn binary_role_key_header_and_legacy_recovery_keep_the_same_identity() {
+        let dir = Kit::new();
+        let path = dir.dir().join("accountant.key");
+        let (key, file) = generate("accountant", Some([9; 32]), 4).unwrap();
+        file.save(&path).unwrap();
+        let bytes = read_private(&path).unwrap();
+        let (mut header, body) = BinaryKeyHeader::decode(&bytes).unwrap();
+        assert_eq!(header.kind, KeyKind::RoleSigning);
+        assert_eq!(header.backend, SIGNING_ALGORITHM);
+        assert!(header.relation_id.is_empty());
+        assert_eq!(header.key_epoch, 4);
+        assert_eq!(
+            header.key_id,
+            key_id(key.verifying_key().to_bytes()).unwrap()
+        );
+        let (loaded, loaded_file) = RoleKeyFile::load(&path).unwrap();
+        assert_eq!(loaded.verifying_key(), key.verifying_key());
+        assert_eq!(loaded_file.role, "accountant");
+        assert_eq!(loaded_file.created_run, hex(&[9; 32]));
+
+        let mut legacy = file.clone();
+        legacy.header.key_epoch = 0;
+        let legacy = serde_json::to_vec(&legacy).unwrap();
+        let backup = dir.dir().join("legacy-accountant.key");
+        write_private(&backup, &legacy).unwrap();
+        let (loaded, metadata) = RoleKeyFile::load(&backup).unwrap();
+        assert_eq!(loaded.verifying_key(), key.verifying_key());
+        assert_eq!(metadata.header.key_epoch, 0);
+        assert!(read_private(&backup).unwrap() == legacy);
+
+        header.key_id[0] ^= 1;
+        assert_eq!(
+            RoleKeyFile::decode_signing(&header.encode(body).unwrap()).err(),
+            Some(ContractError("key-file-mismatch"))
+        );
+        assert_eq!(
+            RoleKeyFile::decode_signing(&bytes[..bytes.len() - 1]).err(),
+            Some(ContractError("key-file-encoding"))
+        );
+        let mut trailing = bytes.clone();
+        trailing.push(0);
+        assert_eq!(
+            RoleKeyFile::decode_signing(&trailing).err(),
+            Some(ContractError("key-file-encoding"))
+        );
+    }
+
+    #[test]
     fn revocation_list_export_signed_and_role_key_file_private() {
         let kit = Kit::new();
         let mut ledger = kit.writer();
@@ -529,7 +784,7 @@ mod tests {
         list.verify(kit.first_authority()).unwrap();
         assert_eq!(list.serials, vec![[9; 32]]);
         let path = kit.dir().join("recipient-1.key");
-        let (key, file) = generate("recipient-1", None, 0).unwrap();
+        let (key, file) = generate("recipient-1", None, 1).unwrap();
         file.save(&path).unwrap();
         let (loaded, header) = RoleKeyFile::load(&path).unwrap();
         assert_eq!(loaded.to_bytes(), key.to_bytes());
@@ -545,5 +800,316 @@ mod tests {
         }
         let anchors: TrustAnchors = kit.anchors(kit.first_authority());
         assert_eq!(anchors.version, "fzkml-anchors-v1");
+    }
+
+    // #346: `rotate-authority` key files. A real operator setup per test, rotated through
+    // `roles::rotate_authority` (the CLI command's body).
+    struct Rotation {
+        setup: crate::roles::Setup,
+        ledger: PathBuf,
+        _kit: Kit,
+    }
+    impl Rotation {
+        fn new() -> Self {
+            let kit = Kit::new();
+            let dir = kit.dir().join("setup");
+            crate::roles::setup(&dir, 3600, now().saturating_sub(60)).unwrap();
+            Self {
+                setup: crate::roles::Setup(dir),
+                ledger: kit.dir().join("rotation-ledger.sqlite"),
+                _kit: kit,
+            }
+        }
+        fn keys(&self, name: &str) -> PathBuf {
+            self.setup.0.join("keys").join(name)
+        }
+        fn bytes(&self, name: &str) -> Vec<u8> {
+            std::fs::read(self.keys(name)).unwrap()
+        }
+        fn exists(&self, name: &str) -> bool {
+            std::fs::symlink_metadata(self.keys(name)).is_ok()
+        }
+        fn public(&self, name: &str) -> [u8; 32] {
+            RoleKeyFile::load(&self.keys(name))
+                .unwrap()
+                .0
+                .verifying_key()
+                .to_bytes()
+        }
+        fn open(&self, name: &str) -> Result<Ledger> {
+            let (key, _) = RoleKeyFile::load(&self.keys(name))?;
+            let manifest = self.setup.manifest()?;
+            Ledger::open(
+                &self.ledger,
+                key,
+                manifest.context.issuer,
+                &self.setup.genesis()?,
+            )
+        }
+        fn rotate(&self) -> Result<RotationRecord> {
+            crate::roles::rotate_authority(&self.setup, &self.ledger)
+        }
+        /// Run the rotation in a child process with `fault` armed; it exits with 86.
+        fn rotate_with_fault(&self, fault: &str) {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "keys::tests::rotation_files_worker",
+                    "--nocapture",
+                ])
+                .env("FZKML_ROTATION_FILES_WORKER", &self.setup.0)
+                .env("FZKML_ROTATION_FILES_LEDGER", &self.ledger)
+                .env("FZKML_FAULT", fault)
+                .status()
+                .unwrap();
+            assert_eq!(status.code(), Some(86), "fault {fault} did not fire");
+        }
+    }
+    const PENDING: &str = crate::roles::PENDING_AUTHORITY_KEY;
+    fn retired(sequence: u64) -> String {
+        crate::roles::retired_authority_key(sequence)
+    }
+    fn abandoned(public: &[u8; 32]) -> String {
+        format!("authority.abandoned-{}.key", hex(public))
+    }
+
+    // Subprocess entry for `Rotation::rotate_with_fault`.
+    #[test]
+    fn rotation_files_worker() {
+        let (Ok(setup), Ok(ledger)) = (
+            std::env::var("FZKML_ROTATION_FILES_WORKER"),
+            std::env::var("FZKML_ROTATION_FILES_LEDGER"),
+        ) else {
+            return;
+        };
+        let _ = crate::roles::rotate_authority(
+            &crate::roles::Setup(PathBuf::from(setup)),
+            Path::new(&ledger),
+        );
+        std::process::exit(1); // only reached if the fault point did not fire
+    }
+
+    #[test]
+    fn two_rotations_in_one_second_keep_both_retired_keys() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        let first = r.rotate().unwrap();
+        let k1 = r.bytes("authority.key");
+        let second = r.rotate().unwrap();
+        assert_eq!((first.sequence, second.sequence), (1, 2));
+        assert_eq!(first.new, second.old);
+        // Each retired file holds the key its rotation replaced, as a loadable 0600 file.
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert_eq!(r.bytes(&retired(2)), k1);
+        assert_eq!(r.public(&retired(1)), first.old);
+        assert_eq!(r.public(&retired(2)), second.old);
+        assert_eq!(r.public("authority.key"), second.new);
+        assert!(!r.exists(PENDING));
+        let authority = r
+            .setup
+            .0
+            .join("keys")
+            .read_dir()
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .filter(|n| n.starts_with("authority"))
+            .collect::<BTreeSet<_>>();
+        assert_eq!(
+            authority,
+            BTreeSet::from(["authority.key".into(), retired(1), retired(2)])
+        );
+        // Only the newest key opens the ledger.
+        assert_eq!(
+            r.open("authority.key").unwrap().rotations().unwrap().len(),
+            2
+        );
+        for old in [retired(1), retired(2)] {
+            assert_eq!(
+                r.open(&old).err(),
+                Some(ContractError("wrong-ledger-authority-or-genesis"))
+            );
+        }
+    }
+
+    #[test]
+    fn rotation_refuses_retired_name_holding_another_key() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        // A different key already sits at the name rotation 1 would use.
+        generate("authority", None, 1)
+            .unwrap()
+            .1
+            .save(&r.keys(&retired(1)))
+            .unwrap();
+        let foreign = r.bytes(&retired(1));
+        assert_eq!(r.rotate().err(), Some(ContractError("setup-write")));
+        // Nothing moved: same files, ledger still under the original key, no rotation.
+        assert_eq!(r.bytes("authority.key"), k0);
+        assert_eq!(r.bytes(&retired(1)), foreign);
+        assert!(!r.exists(PENDING));
+        assert!(
+            r.open("authority.key")
+                .unwrap()
+                .rotations()
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn rotation_refused_by_ledger_leaves_files_unchanged() {
+        let r = Rotation::new();
+        let manifest = r.setup.manifest().unwrap();
+        let mut ledger = Ledger::open_writer(
+            &r.ledger,
+            r.setup.key("authority").unwrap(),
+            manifest.context.issuer,
+            &r.setup.genesis().unwrap(),
+        )
+        .unwrap();
+        let hello = Hello::new(
+            &manifest,
+            "operator",
+            "start",
+            &r.setup.key("operator").unwrap(),
+        )
+        .unwrap();
+        crate::api::start(&mut ledger, &manifest, &hello).unwrap();
+        drop(ledger);
+        let k0 = r.bytes("authority.key");
+        assert_eq!(
+            r.rotate().err(),
+            Some(ContractError("rotation-with-active-round"))
+        );
+        assert_eq!(r.bytes("authority.key"), k0);
+        assert!(!r.exists(PENDING));
+        assert!(!r.exists(&retired(1)));
+    }
+
+    #[test]
+    fn rotation_interrupted_after_commit_is_finished_by_rerun() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        let p0 = r.public("authority.key");
+        r.rotate_with_fault("R2");
+        // The ledger committed: it answers to the pending key only. The old key is still
+        // `authority.key`; the new secret exists only as the pending file.
+        assert_eq!(r.open(PENDING).unwrap().rotations().unwrap().len(), 1);
+        assert_eq!(
+            r.open("authority.key").err(),
+            Some(ContractError("wrong-ledger-authority-or-genesis"))
+        );
+        assert_eq!(r.bytes("authority.key"), k0);
+        let pending = r.bytes(PENDING);
+        let p1 = r.public(PENDING);
+        // The re-run finishes the install and reports the committed record; no second
+        // rotation.
+        let record = r.rotate().unwrap();
+        assert_eq!((record.sequence, record.old, record.new), (1, p0, p1));
+        assert_eq!(r.bytes("authority.key"), pending);
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert!(!r.exists(PENDING));
+        assert_eq!(
+            r.open("authority.key").unwrap().rotations().unwrap().len(),
+            1
+        );
+        // A further run is an ordinary second rotation.
+        assert_eq!(r.rotate().unwrap().sequence, 2);
+        assert_eq!(r.bytes(&retired(2)), pending);
+    }
+
+    #[test]
+    fn rotation_interrupted_before_commit_discards_pending_and_rotates_on_rerun() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        r.rotate_with_fault("R1");
+        // The transaction never committed: the ledger still answers to the old key.
+        assert!(
+            r.open("authority.key")
+                .unwrap()
+                .rotations()
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            r.open(PENDING).err(),
+            Some(ContractError("wrong-ledger-authority-or-genesis"))
+        );
+        assert_eq!(r.bytes("authority.key"), k0);
+        assert!(!r.exists(&retired(1)));
+        let stale = r.public(PENDING);
+        let stale_bytes = r.bytes(PENDING);
+        // The re-run moves the stale pending key aside (never deletes it) and rotates
+        // with a fresh one.
+        let record = r.rotate().unwrap();
+        assert_eq!(record.sequence, 1);
+        assert_ne!(record.new, stale);
+        assert_eq!(r.public("authority.key"), record.new);
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert!(!r.exists(PENDING));
+        assert_eq!(r.bytes(&abandoned(&stale)), stale_bytes);
+        // The kept-aside key is a private key file like the others (0600, one link).
+        read_private(&r.keys(&abandoned(&stale))).unwrap();
+    }
+
+    #[test]
+    fn rerun_after_commit_rewrites_a_torn_retired_copy() {
+        let r = Rotation::new();
+        let k0 = r.bytes("authority.key");
+        r.rotate_with_fault("R2");
+        // A crash while the retired copy was written leaves a prefix of the old key file
+        // (empty, or cut short).
+        for torn in [&k0[..0], &k0[..k0.len() / 2]] {
+            let _ = std::fs::remove_file(r.keys(&retired(1)));
+            write_private(&r.keys(&retired(1)), torn).unwrap();
+            assert_eq!(r.bytes(&retired(1)), torn);
+        }
+        let record = r.rotate().unwrap();
+        assert_eq!(record.sequence, 1);
+        assert_eq!(r.bytes(&retired(1)), k0);
+        assert_eq!(r.public("authority.key"), record.new);
+        assert!(!r.exists(PENDING));
+    }
+
+    #[test]
+    fn rerun_with_another_ledger_never_deletes_the_pending_key() {
+        let r = Rotation::new();
+        r.rotate_with_fault("R2");
+        let pending = r.bytes(PENDING);
+        let committed = r.public(PENDING);
+        // A mistyped, missing ledger path is refused; nothing changes.
+        let missing = r.ledger.with_extension("typo");
+        assert_eq!(
+            crate::roles::rotate_authority(&r.setup, &missing).err(),
+            Some(ContractError("setup-read"))
+        );
+        assert!(!missing.exists());
+        assert_eq!(r.bytes(PENDING), pending);
+        // Another existing ledger still bound to the old key: that ledger rotates, and the
+        // pending key, which the first ledger needs, is kept aside.
+        let other = r.ledger.with_extension("other");
+        let manifest = r.setup.manifest().unwrap();
+        drop(
+            Ledger::open_writer(
+                &other,
+                r.setup.key("authority").unwrap(),
+                manifest.context.issuer,
+                &r.setup.genesis().unwrap(),
+            )
+            .unwrap(),
+        );
+        crate::roles::rotate_authority(&r.setup, &other).unwrap();
+        assert!(!r.exists(PENDING));
+        assert_eq!(r.bytes(&abandoned(&committed)), pending);
+        read_private(&r.keys(&abandoned(&committed))).unwrap();
+        // The first ledger still opens with the kept key.
+        assert_eq!(
+            r.open(&abandoned(&committed))
+                .unwrap()
+                .rotations()
+                .unwrap()
+                .len(),
+            1
+        );
     }
 }

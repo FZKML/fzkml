@@ -67,6 +67,26 @@ checks the process exit, result schema, source SHA/ref, pinned fixture digest
 and full golden outcomes. Raw replay cases and rejection receipts are included
 in the same `evidence.json`.
 
+The offline import inventory covers all eight byte-retained files from #143.
+Run `python3 scripts/check_ci22_import.py check` from the repository root.
+Supply `--source-checkout /path/to/source` to compare against a local checkout
+at the recorded source commit as well as the recorded digests.
+
+To update the import, check out the intended upstream revision in that local
+checkout and copy the listed source files to their destination paths. Run:
+
+```bash
+python3 scripts/check_ci22_import.py update \
+  --source-checkout /path/to/source \
+  --revision FULL_UPSTREAM_COMMIT_SHA
+python3 scripts/check_ci22_import.py check
+```
+
+The update verifies the source HEAD, checks every source working file against
+its committed bytes, and requires all destinations to match before writing the
+inventory. Review the imported bytes and the inventory diff together. If the
+fixture itself changed, review the runtime pin and golden outcomes separately.
+
 The canonical, retry and reversed-bootstrap cases release 30, 60, 90 and 70 mm.
 Identical late-event deliveries add no accepted effect. Correction-first
 reordering changes the second release count and the accepted history, even
@@ -80,8 +100,13 @@ authorization, deployment durability and independent review remain open.
 ## #118 · Provenance and leakage
 
 The synthetic candidate includes one dataset and one checkpoint and has an
-explicit synthetic approval flag. Both assets must match their approved inventory license, SHA-256, and explicit
-redistribution decision. Training and evaluation entity IDs are distinct.
+explicit synthetic approval flag. The gate checks each asset's license against
+the approved-license list, hashes its payload, and requires explicit
+redistribution approval. Training and evaluation entity IDs are distinct.
+The fixture checks both altered checkpoint bytes and an altered declared digest.
+An omitted redistribution decision is rejected separately from an explicit
+denial. The CPU script requires the deliberate checkpoint digest mutation to
+exit 1 at the provenance gate before any proof or report is generated.
 The release check consumes only bounded public text and rejects a literal
 synthetic canary case-insensitively. The machine record keeps the rejection
 code instead of reproducing the leaked payload.

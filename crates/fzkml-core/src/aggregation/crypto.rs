@@ -51,9 +51,13 @@ pub(crate) fn encode_point(point: Point) -> Result<Vec<u8>> {
 }
 pub(crate) fn decode_point(bytes: &[u8]) -> Result<Point> {
     ensure(bytes.len() == 32, "point-length")?;
-    EdwardsAffine::deserialize_compressed(bytes)
+    let point = EdwardsAffine::deserialize_compressed(bytes)
         .map(|p| p.into_group())
-        .map_err(|_| ContractError("point-subgroup-encoding"))
+        .map_err(|_| ContractError("point-subgroup-encoding"))?;
+    // The decoder ignores the sign bit when x = 0, so the identity has two encodings;
+    // only the one `encode_point` writes is accepted (#35, noncanonical encodings).
+    ensure(encode_point(point)? == bytes, "point-subgroup-encoding")?;
+    Ok(point)
 }
 pub(crate) fn scalar_bytes(value: Scalar) -> Result<Vec<u8>> {
     let mut out = Vec::new();
@@ -287,7 +291,21 @@ impl Parameters {
             attempts: AtomicU64::new(0),
         })
     }
+    /// Relation v2 identifier: `hash("protected-relation-v2", text of
+    /// specs/aggregation-v2.json)` (DEC-7). Bound in every `Context`.
     pub fn relation_id() -> Result<Id> {
+        static ID: std::sync::OnceLock<Result<Id>> = std::sync::OnceLock::new();
+        *ID.get_or_init(|| {
+            hash(
+                "protected-relation-v2",
+                &include_str!("../../../../specs/aggregation-v2.json"),
+            )
+        })
+    }
+    /// Identifier of the superseded relation v1 (`specs/aggregation-v1.json`, unchanged).
+    /// This build implements no v1 context; the value lets a key registry or verifier
+    /// name, and refuse, v1 material.
+    pub fn relation_v1_id() -> Result<Id> {
         hash(
             "protected-relation-v1",
             &include_str!("../../../../specs/aggregation-v1.json"),
@@ -311,6 +329,14 @@ pub(crate) fn verify_proof(
     let data = decode_point(&contribution.data)?.into_affine();
     let proof = Proof::<Bn254>::deserialize_compressed(contribution.proof.as_slice())
         .map_err(|_| ContractError("proof-canonical-encoding"))?;
+    // An element with the infinity flag decodes to the identity whatever its x bits, so
+    // the decoder alone accepts noncanonical proofs; re-encode and compare, as the
+    // private-transition envelope does (`private.rs`, `noncanonical-proof`).
+    let mut canonical = Vec::with_capacity(128);
+    proof
+        .serialize_compressed(&mut canonical)
+        .map_err(|_| ContractError("proof-canonical-encoding"))?;
+    ensure(canonical == contribution.proof, "proof-canonical-encoding")?;
     let public = vec![
         context_field(context)?,
         field(context.parent.model.into()),

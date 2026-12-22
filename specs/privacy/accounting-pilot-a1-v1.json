@@ -1,0 +1,290 @@
+{
+  "version": "accounting-pilot-a1-v1",
+  "issue": "FZK-R029 (#57)",
+  "mechanism_version": "mechanism-pilot-a1-v1",
+  "entropy_reference": "specs/privacy/entropy-pilot-a1-v1.md",
+  "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
+  "evidence_class": [
+    "mathematical_derivation",
+    "implementation_conformance",
+    "reference_calculation"
+  ],
+  "status": "reference calculation; not integrated; independent review pending",
+  "designs": {
+    "today": "runtime as in the #194 table: no output noise, clean S in status, receipt and coordinator result",
+    "target": "#55 integrated as requested: noise added once where S is reconstructed, clean S removed from the coordinator result, the status release block and the receipt; nothing else changed"
+  },
+  "accounting_rules": [
+    "fixed cohort, no amplification: every reservation is charged the unamplified #55 bound Delta(b-a)/a",
+    "a reservation is one mechanism application, charged before any output that depends on the noisy sum",
+    "aborted and skipped reservations keep their charge; a retry is a new reservation",
+    "identical redelivery of a stored output is post-processing and is not charged",
+    "budget exhaustion refuses the reservation, so no further protected release can happen",
+    "any explicitly unprotected observation blocks further protected-release claims for that observer"
+  ],
+  "classification": [
+    {
+      "observer": "auditor",
+      "item": "accepted-envelope",
+      "today": "computationally-hidden",
+      "target": "computationally-hidden",
+      "reason": "commitments and proofs (kappa = 1)"
+    },
+    {
+      "observer": "auditor",
+      "item": "aggregate-share",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "the receipt carries the shares used, which reconstruct S; removing weighted_sum from the receipt is not enough (finding A1)"
+    },
+    {
+      "observer": "auditor",
+      "item": "weighted-sum",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "reconstructible from the receipt shares (A1)"
+    },
+    {
+      "observer": "authority",
+      "item": "accepted-envelope",
+      "today": "computationally-hidden",
+      "target": "computationally-hidden",
+      "reason": "commitments and proofs (kappa = 1)"
+    },
+    {
+      "observer": "authority",
+      "item": "aggregate-share",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "reconstructs S; central noise is added after it sees S (#56)"
+    },
+    {
+      "observer": "authority",
+      "item": "weighted-sum",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "central placement: the noise-adding party sees the clean S (#56)"
+    },
+    {
+      "observer": "client-j",
+      "item": "accepted-envelope",
+      "today": "post-processing",
+      "target": "post-processing",
+      "reason": "own envelope: a function of its own input"
+    },
+    {
+      "observer": "client-j",
+      "item": "availability-ack",
+      "today": "post-processing",
+      "target": "post-processing",
+      "reason": "signed acknowledgement of its own contribution and public context"
+    },
+    {
+      "observer": "client-j",
+      "item": "client-input",
+      "today": "post-processing",
+      "target": "post-processing",
+      "reason": "own input: fixed context of its own view"
+    },
+    {
+      "observer": "client-j",
+      "item": "packet-share",
+      "today": "post-processing",
+      "target": "post-processing",
+      "reason": "own shares: a function of its own input"
+    },
+    {
+      "observer": "client-j",
+      "item": "submission-status",
+      "today": "post-processing",
+      "target": "post-processing",
+      "reason": "own serial only"
+    },
+    {
+      "observer": "client-j",
+      "item": "weighted-sum",
+      "today": "explicitly-unprotected",
+      "target": "post-processing",
+      "reason": "today the status release block carries S; target: noisy model only (#55 S03)"
+    },
+    {
+      "observer": "coordinator",
+      "item": "accepted-envelope",
+      "today": "computationally-hidden",
+      "target": "computationally-hidden",
+      "reason": "commitments and proofs (kappa = 1 until #107); roster public"
+    },
+    {
+      "observer": "coordinator",
+      "item": "aggregate-share",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "holds at least two shares, which reconstruct the clean S; removing S from the result does not help unless the shares are sealed to the authority (finding A1)"
+    },
+    {
+      "observer": "coordinator",
+      "item": "weighted-sum",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "reconstructible from the shares it holds (finding A1)"
+    },
+    {
+      "observer": "operator",
+      "item": "logs-and-metrics",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "phase seconds include proving and sampling times; the #55 sampler loop length reveals the noise (finding A3)"
+    },
+    {
+      "observer": "operator",
+      "item": "run-events",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "event kinds and order include data-dependent rejections (finding A2)"
+    },
+    {
+      "observer": "operator",
+      "item": "submission-status",
+      "today": "explicitly-unprotected",
+      "target": "explicitly-unprotected",
+      "reason": "rejection codes and pending states can depend on private inputs; no mechanism covers them (finding A2)"
+    },
+    {
+      "observer": "operator",
+      "item": "weighted-sum",
+      "today": "explicitly-unprotected",
+      "target": "post-processing",
+      "reason": "today the status release block carries S; target: noisy model only (#55 S03)"
+    },
+    {
+      "observer": "public",
+      "item": "release-identity",
+      "today": "post-processing",
+      "target": "post-processing",
+      "reason": "release_id and roots: public context"
+    },
+    {
+      "observer": "public",
+      "item": "released-model",
+      "today": "explicitly-unprotected",
+      "target": "accounted-release",
+      "reason": "today a deterministic function of S; target: one #55 application per reservation"
+    },
+    {
+      "observer": "public",
+      "item": "timing",
+      "today": "explicitly-unprotected",
+      "target": "post-processing",
+      "reason": "today unaccounted; target: public context only if the schedule is data-independent and the sampler is fixed-time (finding A3)"
+    },
+    {
+      "observer": "recipient-j",
+      "item": "accepted-envelope",
+      "today": "computationally-hidden",
+      "target": "computationally-hidden",
+      "reason": "commitments and Groth16 proof (kappa = 1 until #107); roster and weights are public context of the fixed cohort"
+    },
+    {
+      "observer": "recipient-j",
+      "item": "aggregate-share",
+      "today": "computationally-hidden",
+      "target": "computationally-hidden",
+      "reason": "one share of S below threshold 2; trivial kappa = 1 until #107"
+    },
+    {
+      "observer": "recipient-j",
+      "item": "packet-share",
+      "today": "computationally-hidden",
+      "target": "computationally-hidden",
+      "reason": "one Shamir share and Pedersen blind per client; trivial kappa = 1 until #107"
+    }
+  ],
+  "results": {
+    "sensitivity_used": 200,
+    "classified_views": 25,
+    "corrections_to_observer_table": [
+      "recipient-j/aggregate-share"
+    ],
+    "counts": {
+      "today": {
+        "accounted-release": 0,
+        "post-processing": 6,
+        "computationally-hidden": 6,
+        "explicitly-unprotected": 13
+      },
+      "target": {
+        "accounted-release": 1,
+        "post-processing": 9,
+        "computationally-hidden": 6,
+        "explicitly-unprotected": 9
+      }
+    },
+    "no_unprotected_view_today": {
+      "auditor": false,
+      "authority": false,
+      "client-j": false,
+      "coordinator": false,
+      "operator": false,
+      "public": false,
+      "recipient-j": true
+    },
+    "no_unprotected_view_target": {
+      "auditor": false,
+      "authority": false,
+      "client-j": true,
+      "coordinator": false,
+      "operator": false,
+      "public": true,
+      "recipient-j": true
+    },
+    "scenario": {
+      "epsilon_cap_per_round": "1",
+      "charged_epsilon_per_reservation": "6520/6521",
+      "budget": "13040/6521",
+      "steps": [
+        [
+          "r1 reservation charged",
+          "recorded"
+        ],
+        [
+          "r1 reservation metadata",
+          "recorded"
+        ],
+        [
+          "r1 model released",
+          "recorded"
+        ],
+        [
+          "r1 identical redelivery",
+          "recorded"
+        ],
+        [
+          "r2 reservation charged",
+          "recorded"
+        ],
+        [
+          "r2 aborted (operator-cancel)",
+          "recorded"
+        ],
+        [
+          "r2 no-release successor",
+          "recorded"
+        ],
+        [
+          "r3 retry reservation",
+          "refused: privacy composition budget exhausted"
+        ]
+      ],
+      "epsilon_spent": "13040/6521",
+      "events": 7,
+      "unprotected_transcript": false
+    }
+  },
+  "corrections": [
+    {
+      "observer": "recipient-j",
+      "item": "aggregate-share",
+      "reason": "the #194 row labels the own aggregate share by its permit-and-context ledger row (post-processing); the share is held under held-shares-and-aggregate-share, which release_identity.ROW_CLASSES classes as computationally hidden (finding A4)"
+    }
+  ]
+}

@@ -2,15 +2,17 @@
 
 Runs the clean multi-process round (`fzkml-run demo`, variant A, one round, no fault
 injection, no backup/restore) RUNS times on this host and re-runs the receipt
-verifier on each receipt as its own process. Writes one JSON record with the host,
-toolchain and binary digests, every attempt (failed ones included), per-role costs
-and their spread, and the phases this harness cannot separate.
+verifier on each receipt as its own process. Then it runs the isolated HPKE seal/open
+measurement (`seal_cost` in crates/fzkml-run/src/seal_cost.rs) RUNS times. Writes one
+JSON record with the host, toolchain and binary digests, every attempt (failed ones
+included), per-role costs and their spread, and the phases this harness cannot separate.
 
 Usage: scripts/measure_round_cost.py [--runs 3] [--work DIR] [--output FILE]
 
 Units are in the key names (`_seconds`, `_bytes`). The demo reports a process's
 lifetime, not its CPU time, so role wall time includes time spent waiting on other
-roles; proving is the only client phase the demo times separately. The ledger and
+roles. Inside the round, each client times proving and packet sealing, and each
+recipient times its whole packet receive (open, validation and storage). The ledger and
 receipts stay in the work directory: they carry the coordinator view and are never
 copied into the record, which keeps only their digests and sizes.
 """
@@ -46,15 +48,38 @@ ROLES = (
 VERIFIER_REPEATS = 3
 # Phases the round has but this harness cannot measure separately on main.
 UNAVAILABLE = {
-    "client:packet-seal": "HPKE sealing is not on main (OS-28, #216, in PR #244); "
-    "packets on main are framed, not encrypted.",
-    "recipient:packet-open": "as client:packet-seal.",
+    "recipient:packet-open (in round)": "the demo's recipients use the durable store, whose "
+    "receive opens the frame inside fzkml-core together with proof validation and the "
+    "SQLite commit; the round reports packet_receive_seconds (an upper bound), and the "
+    "isolated open cost is in seal_open.",
     "recipient:compute": "the demo reports a recipient's process lifetime, RSS and socket "
     "bytes, not its CPU time or share-combination time.",
     "coordinator:compute": "as recipient:compute.",
-    "client:local-update": "the demo times proving only; the local update and packet "
-    "framing are inside the client's lifetime.",
+    "client:local-update": "the demo times proving and sealing only; the local update and "
+    "packet framing are inside the client's lifetime.",
 }
+# Per-process phases (crates/fzkml-run/src/roles.rs) copied into a role's entry as <key>.
+PHASE_KEYS = {
+    "prove": "prove_seconds",
+    "packet-seal": "packet_seal_seconds",
+    "packet-receive": "packet_receive_seconds",
+    "packet-open": "packet_open_seconds",
+}
+SEAL_OPEN_COMMAND = [
+    "cargo",
+    "test",
+    "--release",
+    "--locked",
+    "-p",
+    "fzkml-run",
+    "--lib",
+    "seal_cost::seal_cost",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+]
+SEAL_OPEN_PREFIX = "seal-open-cost "
 
 
 def sha256_file(path: Path) -> str:
@@ -130,9 +155,10 @@ def by_role(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
         )
     phases = report.get("phase_seconds", {})
     for role, entry in roles.items():
-        prove = phases.get(f"{role}:prove")
-        if prove is not None:
-            entry["prove_seconds"] = float(prove)
+        for phase, key in PHASE_KEYS.items():
+            value = phases.get(f"{role}:{phase}")
+            if value is not None:
+                entry[key] = float(value)
     if "authority" in roles:
         for name in ("reserve-to-finish", "finish-to-publish"):
             value = phases.get(f"authority:{name}")
@@ -320,6 +346,47 @@ def attempt(index: int, work: Path) -> dict[str, Any]:
     return record
 
 
+def seal_open_line(output: str) -> dict[str, Any]:
+    """The one JSON line the seal_cost test prints."""
+    lines = [line for line in output.splitlines() if line.startswith(SEAL_OPEN_PREFIX)]
+    if len(lines) != 1:
+        raise ValueError(f"expected one {SEAL_OPEN_PREFIX.strip()} line, found {len(lines)}")
+    value: dict[str, Any] = json.loads(lines[0][len(SEAL_OPEN_PREFIX) :])
+    return value
+
+
+def seal_open_summary(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Per-run medians of a single seal and a single open, spread over the runs."""
+    done = [r for r in runs if r["status"] == "completed"]
+    summary: dict[str, Any] = {"completed_runs": len(done)}
+    for key in ("seal_seconds", "open_seconds"):
+        if done:
+            summary[key] = spread([float(r[key]["median"]) for r in done])
+    return summary
+
+
+def seal_open(runs: int) -> dict[str, Any]:
+    """Run the isolated seal/open measurement RUNS times (each a fresh test process)."""
+    results = []
+    for index in range(1, runs + 1):
+        process = subprocess.run(
+            SEAL_OPEN_COMMAND, cwd=ROOT, capture_output=True, text=True, check=False
+        )
+        result: dict[str, Any] = {"run": index, "exit_code": process.returncode}
+        try:
+            result.update(seal_open_line(process.stdout))
+            result["status"] = "completed" if process.returncode == 0 else "failed"
+        except ValueError as error:
+            result.update(status="failed", reason=str(error))
+        results.append(result)
+    return {
+        "command": " ".join(SEAL_OPEN_COMMAND),
+        "source": "crates/fzkml-run/src/seal_cost.rs",
+        "runs": results,
+        "summary": seal_open_summary(results),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=3)
@@ -351,11 +418,12 @@ def main(argv: list[str] | None = None) -> int:
     while sum(r["status"] == "completed" for r in runs) < args.runs and index < args.runs + 2:
         index += 1
         runs.append(attempt(index, args.work))
+    sealing = seal_open(args.runs)
     source = text(["git", "-C", str(ROOT), "rev-parse", "HEAD"])
     dirty = bool(text(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"]))
     record = {
-        "version": 1,
-        "id": "round-cost-pilot-a1-v1",
+        "version": 2,
+        "id": "round-cost-pilot-a1-v2",
         "issue": "#236",
         "profile": "pilot-a1",
         "round": "fzkml-run demo variant A, one round, no fault injection, no backup/restore; "
@@ -372,6 +440,7 @@ def main(argv: list[str] | None = None) -> int:
         "runs_requested": args.runs,
         "attempts": runs,
         "summary": summarize(runs),
+        "seal_open": sealing,
         "unavailable_phases": UNAVAILABLE,
         "limitations": [
             "One host, synthetic inputs, one configuration (three clients, three recipients, "
@@ -379,7 +448,13 @@ def main(argv: list[str] | None = None) -> int:
             "Role wall_seconds is process lifetime, including waits on other roles.",
             "peak_rss_bytes per role is the largest process of that role.",
             "The verifier is timed as a separate process per sample with wait4 rusage.",
-            "Proving is the only client phase timed separately; see unavailable_phases.",
+            "Inside the round, clients time proving and sealing (packet_seal_seconds, summed "
+            "over a process's three packets) and recipients time each packet receive "
+            "(packet_receive_seconds, summed over the packets they accepted); see "
+            "unavailable_phases.",
+            "seal_open times one seal or one open of the fixture's nine real packets, "
+            "repeated in one test process; it excludes sockets, proof validation and "
+            "storage.",
             "The round includes a refused client-2 attempt (expired enrollment) that proves "
             "before it is rejected, so client-2 has two processes and two proofs; "
             "proof_generation is reported per proof.",
@@ -396,7 +471,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
-    return 0 if record["summary"]["completed_runs"] >= args.runs else 1
+    complete = record["summary"]["completed_runs"] >= args.runs
+    return 0 if complete and sealing["summary"]["completed_runs"] >= args.runs else 1
 
 
 if __name__ == "__main__":

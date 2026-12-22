@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "synthetic": false,
+  "measured": true,
+  "release_id": "d5a5325675a0aa60502e020ba06cb4ca3e517eb6cf706b98d046a5ad6e7fd5fe",
+  "metric": "held-out-future-time-mse-mean-over-paired-seeds",
+  "value": "2637127783128189/9007199254740992",
+  "value_decimal": "0.2927799983707612 (the binary64 value above, for reading only)",
+  "evaluation": "Measured on CPU: ordinary federated arm (F) of the #148 cell (32 consumed records, 4 sources, exact labels), mean over paired seeds 0-19 of held-out entity/future-time MSE, formula-generated synthetic data. The local arm (L) measured 0.2893240716765153 on the same splits. This is a two-arm pilot; it does not decide the four-arm hypothesis.",
+  "evidence": {
+    "path": "experiments/s03_paired_cell/cell-v1.json",
+    "result_digest": "sha256:74b4df5878253ac400c8d53af2c61b465fad848cc13a4fdffb758bd653bd4521"
+  }
+}

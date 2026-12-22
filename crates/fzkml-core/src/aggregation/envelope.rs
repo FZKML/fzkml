@@ -1,9 +1,10 @@
 //! Contribution envelope v1 and its stateless verifier (OS-02, `specs/contribution-envelope-v1.json`).
 //!
 //! The envelope wraps one `Contribution` with the profile, relation, key and parent it
-//! claims. Profile digest, relation ID and `key_epoch` are outside the proved context
-//! until Context/State v2 (OS-27); a mismatch is caught here by comparison, not by the
-//! proof. The verifier holds no state: the same inputs give the same output bytes.
+//! claims. Since Context/State v2 (OS-27, #215) profile digest, relation ID and
+//! `key_epoch` are also fields of the proved context, so the envelope's copies must equal
+//! the round context's and a proof made under another context fails verification. The
+//! verifier holds no state: the same inputs give the same output bytes.
 use super::profile::{hex, hex_id};
 use super::{Context, Contribution, Id, KeyRegistry, Profile, Result, ensure};
 use crate::ContractError;
@@ -72,7 +73,8 @@ impl Envelope {
             contribution: c,
         })
     }
-    /// Strict decoding: size, then JSON with no trailing bytes, then version, then fields.
+    /// Strict decoding: size, then JSON with no trailing bytes, then version, then fields
+    /// (missing, unknown, repeated or mistyped).
     pub fn decode(bytes: &[u8]) -> Result<Self> {
         ensure(bytes.len() <= MAX_ENVELOPE_BYTES, "envelope-oversized")?;
         let mut stream = serde_json::Deserializer::from_slice(bytes).into_iter::<Value>();
@@ -80,10 +82,9 @@ impl Envelope {
             Some(Ok(value)) => value,
             _ => return Err(ContractError("envelope-encoding")),
         };
+        let end = stream.byte_offset();
         ensure(
-            bytes[stream.byte_offset()..]
-                .iter()
-                .all(u8::is_ascii_whitespace),
+            bytes[end..].iter().all(u8::is_ascii_whitespace),
             "envelope-trailing-bytes",
         )?;
         ensure(value.is_object(), "envelope-encoding")?;
@@ -91,7 +92,11 @@ impl Envelope {
             value.get("envelope_version").and_then(Value::as_u64) == Some(ENVELOPE_VERSION),
             "envelope-version",
         )?;
-        serde_json::from_value(value).map_err(|_| ContractError("envelope-encoding"))
+        // Fields are decoded from the bytes, not from `value`: a `Value` map keeps only
+        // the last of two equal keys, so another parser keeping the first would read a
+        // different envelope. Decoding into the derived structs refuses a repeated key
+        // at every level (#35, noncanonical encodings).
+        serde_json::from_slice(&bytes[..end]).map_err(|_| ContractError("envelope-encoding"))
     }
 }
 
@@ -115,23 +120,29 @@ pub fn verify_envelope(
             && envelope.relation_id == hex(&profile.relation_id),
         "unsupported-profile",
     )?;
-    let round: Value =
+    let value: Value =
         serde_json::from_slice(round_bytes).map_err(|_| ContractError("unsupported-profile"))?;
     ensure(
-        round.get("round_version").and_then(Value::as_u64) == Some(1),
+        value.get("round_version").and_then(Value::as_u64) == Some(1),
         "unsupported-profile",
     )?;
+    // Decoded again from the bytes, not from `value`: a `Value` map keeps only the last
+    // of two equal keys, so the trusted round file would be read differently by a parser
+    // keeping the first. The derived structs refuse a repeated key at every level, before
+    // the profile reads the context (#191).
+    let round: Round =
+        serde_json::from_slice(round_bytes).map_err(|_| ContractError("unsupported-profile"))?;
     let context = profile.context_from_json(
         &serde_json::to_vec(
-            round
+            value
                 .get("context")
                 .ok_or(ContractError("unsupported-profile"))?,
         )
         .map_err(|_| ContractError("unsupported-profile"))?,
     )?;
-    let round: Round =
-        serde_json::from_value(round).map_err(|_| ContractError("unsupported-profile"))?;
     ensure(round.context == context, "unsupported-profile")?;
+    // The round file's epoch is the one its v2 context binds.
+    ensure(round.key_epoch == context.key_epoch, "unsupported-profile")?;
     // Wrong-key codes come from the registry (OS-03), before any context comparison.
     ensure(envelope.key_epoch == round.key_epoch, "key-epoch-mismatch")?;
     let proof_key = id_field(&envelope.proof_key, "envelope-encoding")?;

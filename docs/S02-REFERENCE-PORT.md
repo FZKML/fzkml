@@ -5,12 +5,22 @@ from which pinned revisions, and what was left behind. Porting changes
 reachability only: no claim status, issue criterion or review state changes,
 and independent mathematical review stays open on #54–#58, #98 and #100.
 
-**Status.** Blocked on DEC-3 (maintainer) and on the OS-21 (#209) row for
-`codex/s02/exact-math-references`. The issue asks for one pull request per topic
-against main. The topics are stacked pull requests in this order: sensitivity,
-folded mechanism, observer composition, join, summaries (this record lands with
-the last). Each one adds its files to the `S02_PORT` block of `scripts/validate`.
-None should merge before DEC-3 and the OS-21 row allow it.
+**Status.** All five reference topics are on `main` through PR #225
+(merge `88415c51b4215ba3ad498ce42451590d2a6f2a18`). PRs #226–#229 merged into the
+stack before #225. PR #261 (merge `31ee246e8cd0cd4b280d6a6870a469f4a54d36cb`)
+then added the pilot-a1 released-function sensitivity calculation and its own
+validation entry. On `main` `301d56cbc97da6090a3755f90a954dce71c9e184`, all 18
+file digests below matched. The 13 copied files also matched the cited upstream
+blobs. The 22 port tests and 13 pilot sensitivity tests passed with the pinned
+`uv run --locked` invocations in `scripts/validate`.
+
+**Remaining decision for #197.** S04's PR #245 recommends landing
+`codex/s01/117-s02-lineage`, but records the formal decision as `undecided`.
+PR #143 already landed the #117 lineage changes. The four remaining commits
+on `6c69b99aa1fa685b4bf5ffd88888448bd6fdb3e7` concern #118 provenance and #119
+matched outcomes. The maintainer must record under #240 whether that residual
+belongs in the conditional #197 slice. The separate #54 mathematical review
+remains open.
 
 ## Pinned upstream revisions
 
@@ -105,7 +115,7 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s
 | `experiments/s02-observer-privacy/` (evidence record of #54/#55 at E1) and other `experiments/`, `evidence/s02/` records | Evidence, not reference code; its `source_commit` names an upstream revision, so it must be regenerated against a main commit rather than copied. |
 | `scripts/run_s02_*`, `scripts/generate_s02_*`, `scripts/validate-s02*`, `schemas/s02-*` | Evidence writers, generators and their schemas are outside the S02 file scope of this issue (`python/fzkml_math/`, `tests/`). |
 | PR #179 (`tests/test_s02_observer_outcomes.py` and its evidence) | Open, unmerged into U1, not one of the named topics. |
-| #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). Left for its OS-21 (#209) row. |
+| #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). Awaiting the formal #240 disposition of that residual. |
 
 ## Limitations
 

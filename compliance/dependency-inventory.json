@@ -2,6 +2,21 @@
   "findings": [
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-aead",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-aes",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-aes-gcm",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-ahash",
       "status": "unresolved-license"
     },
@@ -142,6 +157,21 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-chacha20",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-chacha20poly1305",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-cipher",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-const-oid",
       "status": "unresolved-license"
     },
@@ -153,6 +183,11 @@
     {
       "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-crypto-common",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-ctr",
       "status": "unresolved-license"
     },
     {
@@ -257,6 +292,11 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-ghash",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-hashbrown",
       "status": "unresolved-license"
     },
@@ -277,7 +317,27 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-hkdf",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-hmac",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-hpke",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-indoc",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-inout",
       "status": "unresolved-license"
     },
     {
@@ -347,6 +407,11 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-opaque-debug",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-paste",
       "status": "unresolved-license"
     },
@@ -363,6 +428,16 @@
     {
       "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-pkg-config",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-poly1305",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-polyval",
       "status": "unresolved-license"
     },
     {
@@ -423,6 +498,11 @@
     {
       "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-rand_chacha",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-rand_core",
       "status": "unresolved-license"
     },
     {
@@ -562,6 +642,11 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-universal-hash",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-valuable",
       "status": "unresolved-license"
     },
@@ -602,6 +687,11 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-x25519-dalek",
+      "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-zerocopy",
       "status": "unresolved-license"
     },
@@ -627,9 +717,9 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "764db47dd9bc78ac3d5fe41c9a9bf9406d12ba7446dfd9bbe5052a799e1aada5",
+    "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    "uv.lock": "430a20df79b8fdd69a2eab08b08f35b4123fffd388131043552edd046bc600a5"
+    "uv.lock": "8ef8149a61ea6b7e722734d276b181de7a4e437ee8f95d065a7e7e2104c55358"
   },
   "sbom": {
     "SPDXID": "SPDXRef-DOCUMENT",
@@ -640,9 +730,26 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/3f782762adf672751ec9325807f8e6d9b77074bbacb1c49fd04c4162c9470459",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/fd0019f898f4edbf909e405c03511743a5925a43d82a61b5c64998a8b5fb8b90",
     "name": "fzkml-locked-dependencies",
     "packages": [
+      {
+        "SPDXID": "SPDXRef-pypi-ast-serialize",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://files.pythonhosted.org/packages/21/d5/5dc1ee8a80c3b20a0b63c61b43ba6bc53517faecd1def47bcd752d22268e/ast_serialize-0.13.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:pypi/ast-serialize@0.13.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "name": "ast-serialize",
+        "versionInfo": "0.13.1"
+      },
       {
         "SPDXID": "SPDXRef-pypi-attrs",
         "copyrightText": "NOASSERTION",
@@ -763,6 +870,23 @@
         "versionInfo": "2025.9.1"
       },
       {
+        "SPDXID": "SPDXRef-pypi-librt",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://files.pythonhosted.org/packages/ed/82/9b31a8cd0fe33fde43132f43d2dab766976afc0d3d0763ea6082c4385b22/librt-0.17.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:pypi/librt@0.17.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "name": "librt",
+        "versionInfo": "0.17.0"
+      },
+      {
         "SPDXID": "SPDXRef-pypi-markupsafe",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz",
@@ -782,11 +906,11 @@
       {
         "SPDXID": "SPDXRef-pypi-maturin",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/30/0b/3fd746cf5cfa3c8d7e20ea08c0dbc2c2c765ae051d0fc43d808a38bc9548/maturin-1.8.3.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/bd/71/eb078174335ff30bde1be2ad54fb6256db4b160eb3efa81163fa30f8c814/maturin-1.16.0.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/maturin@1.8.3",
+            "referenceLocator": "pkg:pypi/maturin@1.16.0",
             "referenceType": "purl"
           }
         ],
@@ -794,7 +918,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "maturin",
-        "versionInfo": "1.8.3"
+        "versionInfo": "1.16.0"
       },
       {
         "SPDXID": "SPDXRef-pypi-mpmath",
@@ -816,11 +940,11 @@
       {
         "SPDXID": "SPDXRef-pypi-mypy",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/c0/77/8f0d0001ffad290cef2f7f216f96c814866248a0b92a722365ed54648e7e/mypy-1.18.2.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/4a/3c/78ecece71ee4b5445389a4ccd11627cfb9c69e4de554d11060171f376305/mypy-2.4.1.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/mypy@1.18.2",
+            "referenceLocator": "pkg:pypi/mypy@2.4.1",
             "referenceType": "purl"
           }
         ],
@@ -828,7 +952,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "MIT",
         "name": "mypy",
-        "versionInfo": "1.18.2"
+        "versionInfo": "2.4.1"
       },
       {
         "SPDXID": "SPDXRef-pypi-mypy-extensions",
@@ -1003,11 +1127,11 @@
       {
         "SPDXID": "SPDXRef-pypi-types-jsonschema",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/ef/da/5b901088da5f710690b422137e8ae74197fb1ca471e4aa84dd3ef0d6e295/types_jsonschema-4.25.1.20251009.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/29/d2/1f742605f5a6d39f993134885b8de41c98af606871d3ebddaf3e776bd1eb/types_jsonschema-4.26.0.20261006.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/types-jsonschema@4.25.1.20251009",
+            "referenceLocator": "pkg:pypi/types-jsonschema@4.26.0.20261006",
             "referenceType": "purl"
           }
         ],
@@ -1015,16 +1139,16 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "Apache-2.0",
         "name": "types-jsonschema",
-        "versionInfo": "4.25.1.20251009"
+        "versionInfo": "4.26.0.20261006"
       },
       {
         "SPDXID": "SPDXRef-pypi-types-pyyaml",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/7e/69/3c51b36d04da19b92f9e815be12753125bd8bc247ba0470a982e6979e71c/types_pyyaml-6.0.12.20250915.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/3d/fe/e4d32b089d06f3b5d2f3f1909b1cb450ce2e18ea6e2c1863d2b29ad0090e/types_pyyaml-6.0.12.20261122.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/types-pyyaml@6.0.12.20250915",
+            "referenceLocator": "pkg:pypi/types-pyyaml@6.0.12.20261122",
             "referenceType": "purl"
           }
         ],
@@ -1032,7 +1156,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "Apache-2.0",
         "name": "types-pyyaml",
-        "versionInfo": "6.0.12.20250915"
+        "versionInfo": "6.0.12.20261122"
       },
       {
         "SPDXID": "SPDXRef-pypi-typing-extensions",
@@ -1050,6 +1174,57 @@
         "licenseDeclared": "PSF-2.0",
         "name": "typing-extensions",
         "versionInfo": "4.16.0"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-aead",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/aead@0.5.2",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "aead",
+        "versionInfo": "0.5.2"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-aes",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/aes@0.8.4",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "aes",
+        "versionInfo": "0.8.4"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-aes-gcm",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/aes-gcm@0.10.3",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "aes-gcm",
+        "versionInfo": "0.10.3"
       },
       {
         "SPDXID": "SPDXRef-cargo-ahash",
@@ -1528,6 +1703,57 @@
         "versionInfo": "1.0.5"
       },
       {
+        "SPDXID": "SPDXRef-cargo-chacha20",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/chacha20@0.9.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "chacha20",
+        "versionInfo": "0.9.1"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-chacha20poly1305",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/chacha20poly1305@0.10.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "chacha20poly1305",
+        "versionInfo": "0.10.1"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-cipher",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/cipher@0.4.4",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "cipher",
+        "versionInfo": "0.4.4"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-const-oid",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -1577,6 +1803,23 @@
         "licenseDeclared": "NOASSERTION",
         "name": "crypto-common",
         "versionInfo": "0.1.7"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-ctr",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/ctr@0.9.2",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "ctr",
+        "versionInfo": "0.9.2"
       },
       {
         "SPDXID": "SPDXRef-cargo-curve25519-dalek",
@@ -1987,6 +2230,23 @@
         "versionInfo": "0.4.3"
       },
       {
+        "SPDXID": "SPDXRef-cargo-ghash",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/ghash@0.5.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "ghash",
+        "versionInfo": "0.5.1"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-hashbrown",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -2055,6 +2315,57 @@
         "versionInfo": "0.5.0"
       },
       {
+        "SPDXID": "SPDXRef-cargo-hkdf",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/hkdf@0.12.4",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "hkdf",
+        "versionInfo": "0.12.4"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-hmac",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/hmac@0.12.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "hmac",
+        "versionInfo": "0.12.1"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-hpke",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/hpke@0.13.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "hpke",
+        "versionInfo": "0.13.0"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-indoc",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -2070,6 +2381,23 @@
         "licenseDeclared": "NOASSERTION",
         "name": "indoc",
         "versionInfo": "2.0.8"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-inout",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/inout@0.1.4",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "inout",
+        "versionInfo": "0.1.4"
       },
       {
         "SPDXID": "SPDXRef-cargo-itertools",
@@ -2293,6 +2621,23 @@
         "versionInfo": "1.21.4"
       },
       {
+        "SPDXID": "SPDXRef-cargo-opaque-debug",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/opaque-debug@0.3.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "opaque-debug",
+        "versionInfo": "0.3.1"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-paste",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -2359,6 +2704,40 @@
         "licenseDeclared": "NOASSERTION",
         "name": "pkg-config",
         "versionInfo": "0.3.34"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-poly1305",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/poly1305@0.8.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "poly1305",
+        "versionInfo": "0.8.0"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-polyval",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/polyval@0.6.2",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "polyval",
+        "versionInfo": "0.6.2"
       },
       {
         "SPDXID": "SPDXRef-cargo-portable-atomic",
@@ -2582,6 +2961,23 @@
         "versionInfo": "0.6.4"
       },
       {
+        "SPDXID": "SPDXRef-cargo-rand_core",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/rand_core@0.9.5",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "rand_core",
+        "versionInfo": "0.9.5"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-rusqlite",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -2673,7 +3069,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde@1.0.228",
+            "referenceLocator": "pkg:cargo/serde@1.0.229",
             "referenceType": "purl"
           }
         ],
@@ -2681,7 +3077,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde",
-        "versionInfo": "1.0.228"
+        "versionInfo": "1.0.229"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_core",
@@ -2690,7 +3086,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_core@1.0.228",
+            "referenceLocator": "pkg:cargo/serde_core@1.0.229",
             "referenceType": "purl"
           }
         ],
@@ -2698,7 +3094,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_core",
-        "versionInfo": "1.0.228"
+        "versionInfo": "1.0.229"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_derive",
@@ -2707,7 +3103,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_derive@1.0.228",
+            "referenceLocator": "pkg:cargo/serde_derive@1.0.229",
             "referenceType": "purl"
           }
         ],
@@ -2715,7 +3111,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_derive",
-        "versionInfo": "1.0.228"
+        "versionInfo": "1.0.229"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_json",
@@ -3024,6 +3420,23 @@
         "versionInfo": "0.2.4"
       },
       {
+        "SPDXID": "SPDXRef-cargo-universal-hash",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/universal-hash@0.5.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "universal-hash",
+        "versionInfo": "0.5.1"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-valuable",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -3160,6 +3573,23 @@
         "versionInfo": "0.2.130"
       },
       {
+        "SPDXID": "SPDXRef-cargo-x25519-dalek",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/x25519-dalek@2.0.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "x25519-dalek",
+        "versionInfo": "2.0.1"
+      },
+      {
         "SPDXID": "SPDXRef-cargo-zerocopy",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -3247,6 +3677,11 @@
     ],
     "relationships": [
       {
+        "relatedSpdxElement": "SPDXRef-pypi-ast-serialize",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-pypi-attrs",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3278,6 +3713,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-pypi-jsonschema-specifications",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-pypi-librt",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
@@ -3363,6 +3803,21 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-pypi-typing-extensions",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-aead",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-aes",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-aes-gcm",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
@@ -3507,6 +3962,21 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
+        "relatedSpdxElement": "SPDXRef-cargo-chacha20",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-chacha20poly1305",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-cipher",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-cargo-const-oid",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3518,6 +3988,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-cargo-crypto-common",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-ctr",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
@@ -3642,6 +4117,11 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
+        "relatedSpdxElement": "SPDXRef-cargo-ghash",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-cargo-hashbrown",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3662,7 +4142,27 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
+        "relatedSpdxElement": "SPDXRef-cargo-hkdf",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-hmac",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-hpke",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-cargo-indoc",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-inout",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
@@ -3732,6 +4232,11 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
+        "relatedSpdxElement": "SPDXRef-cargo-opaque-debug",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-cargo-paste",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3748,6 +4253,16 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-cargo-pkg-config",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-poly1305",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-polyval",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
@@ -3808,6 +4323,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-cargo-rand_chacha",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-rand_core",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
@@ -3947,6 +4467,11 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
+        "relatedSpdxElement": "SPDXRef-cargo-universal-hash",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
         "relatedSpdxElement": "SPDXRef-cargo-valuable",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3983,6 +4508,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-cargo-wasm-bindgen-shared",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-x25519-dalek",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },

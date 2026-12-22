@@ -25,7 +25,7 @@
   "protocol": {
     "id": "fzkml-research-service-1.0.0",
     "path": "specifications/protocol-v1.json",
-    "sha256": "1be53681f6ff4dd6aaf4e2cebdb13b129963234309ac4d59384876a93202ccac"
+    "sha256": "fb339df97177361a9eb3ae1e2b0b85d33462b1c0f27a132a7485aa275478cf94"
   },
   "records": [
     {

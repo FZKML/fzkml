@@ -1,7 +1,8 @@
 # ADR-003: Is a federated-run runtime repository scope?
 
-Status: proposed; maintainer decision DEC-4 pending.
-Decision: undecided
+Status: accepted on 2026-12-04 (option A).
+Decision: in-scope
+Decision record: https://github.com/FZKML/fzkml/issues/214#issuecomment-7421354034
 Decision owner: repository maintainer (DEC-4).
 Scope: #214 (OS-26); consumed by every OS issue listed in `governance/os-epic-v1.json`.
 Process: the design-issue rule of `GOVERNANCE.md:10-15` and the decision process of #5.
@@ -37,7 +38,17 @@ whether that runtime belongs in this repository.
 - The epic records issue state only. A capability counts as delivered when it is on
   `main` and its stated exit test passes there, not when a session branch is green.
 
-## Rationale for the interim state
+## Decision
+
+On 2026-12-04 the maintainer chose option A: the repository hosts a research
+runtime for synthetic and pilot rounds, still labelled research-only. Stages 3–5 of
+the epic proceed in this repository. No dissent was recorded. The assumptions above
+still hold: no reviewer independent of the authors is appointed (DEC-2 names the
+maintainer as reviewer, which is not independent review), and nothing here asserts
+production readiness, an external audit, differential privacy or malicious-client
+robustness.
+
+## Rationale for the interim state (superseded)
 
 While DEC-4 is open the epic opens with the charter row marked `undecided` and
 every stage-3, stage-4 and stage-5 item marked `blocked`

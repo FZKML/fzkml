@@ -220,11 +220,11 @@ impl Connection {
 }
 
 /// Map a received code to the static code it names. Codes are a closed set: those in
-/// the request file and those emitted by the Rust sources; anything else is reported as
+/// the rejection registry and those emitted by the Rust sources; anything else is reported as
 /// `unknown-code` (no allocation is leaked for peer-supplied text).
 pub fn intern(code: &str) -> &'static str {
     const SOURCES: [&str; 12] = [
-        include_str!("../../../specs/run/rejection-codes-request-v1.json"),
+        include_str!("../../../specs/rejection-codes-v1.json"),
         include_str!("api.rs"),
         include_str!("keys.rs"),
         include_str!("ops.rs"),

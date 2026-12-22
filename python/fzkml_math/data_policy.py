@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator
 from .data_lineage import canonical, digest, synthetic_parts
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY_PATH = ROOT / "specs/policy/consent-policy-pilot-a1-0.2.0.json"
+POLICY_PATH = ROOT / "specs/policy/consent-policy-pilot-a1-0.3.0.json"
 HISTORY_PATH = ROOT / "specs/policy/consent-policy-history.json"
 POLICY_SCHEMA_PATH = ROOT / "schemas/consent-policy-1.0.0.json"
 REPORT_SCHEMA_PATH = ROOT / "schemas/data-policy-exercise-report-1.0.0.json"
@@ -46,6 +46,8 @@ LEDGER_DDL = (
     "payload BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS rotations (sequence INTEGER PRIMARY KEY, record BLOB NOT NULL, "
     "certificate BLOB);",
+    "CREATE TABLE IF NOT EXISTS skips (release_id BLOB PRIMARY KEY, round BLOB NOT NULL UNIQUE, "
+    "parent BLOB NOT NULL UNIQUE, child BLOB NOT NULL UNIQUE, certificate BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value BLOB NOT NULL);",
     "CREATE TABLE IF NOT EXISTS rounds (id BLOB PRIMARY KEY, context BLOB NOT NULL, "
     "phase TEXT NOT NULL, root BLOB, permit BLOB, result BLOB);",
@@ -54,7 +56,10 @@ LEDGER_DDL = (
     "availability BLOB NOT NULL, PRIMARY KEY(round,serial), UNIQUE(round,entity), "
     "UNIQUE(round,nullifier));",
     "CREATE TABLE IF NOT EXISTS revoked (serial BLOB PRIMARY KEY);",
-    "CREATE TABLE IF NOT EXISTS observations (round BLOB PRIMARY KEY, value BLOB NOT NULL);",
+    "CREATE TABLE IF NOT EXISTS observations (round BLOB NOT NULL, observer TEXT NOT NULL, "
+    "kind TEXT NOT NULL, release BLOB NOT NULL, ordinal INTEGER NOT NULL, value BLOB NOT NULL, "
+    "status TEXT NOT NULL DEFAULT 'recorded' CHECK(status IN ('recorded','accounted')), "
+    "PRIMARY KEY(round,observer,kind));",
     "CREATE TABLE IF NOT EXISTS attempts (round BLOB NOT NULL, attempt BLOB NOT NULL, "
     "outcome TEXT NOT NULL, PRIMARY KEY(round,attempt,outcome));",
     "CREATE TABLE IF NOT EXISTS session_slots (session BLOB NOT NULL, sequence INTEGER NOT NULL, "
@@ -77,6 +82,7 @@ LEDGER_TABLES = {
     "ledger-releases": "releases",
     "ledger-outbox": "outbox",
     "ledger-rotations": "rotations",
+    "ledger-skips": "skips",
 }
 
 
@@ -157,7 +163,7 @@ def make_synthetic_run(root: Path) -> None:
         connection.execute("INSERT INTO meta VALUES ('binding', ?)", (_hex(0xB1),))
         connection.execute("INSERT INTO meta VALUES ('head', ?)", (b'{"synthetic":"head"}',))
         rounds = {"released": _hex(0xA1), "aborted": _hex(0xA2)}
-        for phase, rid in rounds.items():
+        for ordinal, (phase, rid) in enumerate(rounds.items()):
             connection.execute(
                 "INSERT INTO rounds VALUES (?,?,?,?,?,?)",
                 (rid, canonical({"round": phase}), phase, _hex(0xC0), b"{}", None),
@@ -176,8 +182,9 @@ def make_synthetic_run(root: Path) -> None:
                 )
             kind = "exposed-clean-sum" if phase == "released" else "possibly-exposed-clean-sum"
             connection.execute(
-                "INSERT INTO observations VALUES (?,?)",
-                (rid, canonical({"observer": "coordinator", "kind": kind})),
+                "INSERT INTO observations(round,observer,kind,release,ordinal,value) "
+                "VALUES (?,?,?,?,?,?)",
+                (rid, "coordinator", kind, _hex(0xA0), ordinal, canonical({"kind": kind})),
             )
             connection.execute("INSERT INTO attempts VALUES (?,?,?)", (rid, _hex(1), "reserved"))
             connection.execute(
@@ -221,6 +228,10 @@ def make_synthetic_run(root: Path) -> None:
         connection.execute(
             "INSERT INTO rotations VALUES (?,?,?)",
             (0, canonical({"rotation": "synthetic"}), canonical({"handover": "synthetic"})),
+        )
+        connection.execute(
+            "INSERT INTO skips VALUES (?,?,?,?,?)",
+            (_hex(0xE1), _hex(0xE2), _hex(0xE3), _hex(0xE4), canonical({"skip": "synthetic"})),
         )
         connection.commit()
     finally:

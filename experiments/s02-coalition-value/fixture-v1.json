@@ -1,0 +1,10 @@
+{
+  "version": "s02-coalition-value-1.0.0",
+  "players": ["A", "B", "C"],
+  "baseline": "additive |S|/3 from PR #141 test_surrogate_requires_uniform_premise",
+  "declared_coalition": "AB",
+  "reported_coalition": "AB",
+  "reported_utility": "5/6",
+  "expected_change": {"A": "1/36", "B": "1/36", "C": "-1/18"},
+  "source": "https://github.com/FZKML/fzkml/blob/ad1b7c412757fc515f435ab81aab6f952dc020a4/tests/test_data_outcomes.py"
+}

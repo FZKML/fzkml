@@ -2,28 +2,28 @@
   "schema_version": "1.0.0",
   "keys": [
     {
-      "key_id": "1608fdf7e15b6cc66bee465bc437b81aaefcd0c3d2e3c9505fd9b84a5dd2fbb1",
-      "parameters_id": "ecf6e8b79c1280b7d4df2e08a07c6030bf57aa95fff1243f80c3733cba5db23a",
-      "relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
-      "key_epoch": 1,
+      "key_id": "e187f719f7f2592a48b9c4b1f17fa213c14179ab7dabf2b3411b2afdebb68e84",
+      "parameters_id": "d22dbd4df2e87e6d561aeab465cb5054f1686539f09214bcc1561e19ee81db71",
+      "relation_id": "215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f",
+      "key_epoch": 3,
       "status": "active",
       "backend": "groth16-bn254-arkworks-0.5",
-      "verifying_key": "verifying-e1-1608fdf7e15b6cc6.key",
+      "verifying_key": "verifying-e3-e187f719f7f2592a.key",
       "proving_key": null,
-      "setup_record": "setup-e1-1608fdf7e15b6cc6.json",
-      "setup_record_sha256": "a45f5e49e3e769c679fcdc9bbc1f85e0ba8f58601d1da48d83176dead7225d07"
+      "setup_record": "setup-e3-e187f719f7f2592a.json",
+      "setup_record_sha256": "8794af8ecd824a82354aa84ff3bc739e82f943875e45c0aa4b9f3def8f19eb17"
     },
     {
-      "key_id": "f135c4a818c26a7d5febc4cc87f834a094d97a27061ea998e4cb7a00aa4f1f5a",
-      "parameters_id": "8528345908b0caa9143282d8a2dd06735e5c57295e9e64e85c3044d70550445c",
-      "relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
-      "key_epoch": 2,
+      "key_id": "8f5125b6aac38462166bdaace2f83750eb0872bf3c4599b7502213e5b16bf244",
+      "parameters_id": "a2c822d8dd324d9e9c861fb7905caff16b04e10ebd4230f6a496d1c821283815",
+      "relation_id": "215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f",
+      "key_epoch": 4,
       "status": "active",
       "backend": "groth16-bn254-arkworks-0.5",
-      "verifying_key": "verifying-e2-f135c4a818c26a7d.key",
+      "verifying_key": "verifying-e4-8f5125b6aac38462.key",
       "proving_key": null,
-      "setup_record": "setup-e2-f135c4a818c26a7d.json",
-      "setup_record_sha256": "2e88d9ee9eb2c5de50d86ea3f2c3ca95e4a435486e0d64d8e34ed1829fe0c335"
+      "setup_record": "setup-e4-8f5125b6aac38462.json",
+      "setup_record_sha256": "b869cd75b62761aa146a9ea1bc761797a0a3f43cb02ac9ee1b8872c3706ae09e"
     }
   ]
 }

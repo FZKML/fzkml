@@ -1,0 +1,14 @@
+{
+  "approver": "unnamed: no promotion approver is named (maintainer decision pending); recorded by the S03 pilot session",
+  "model_id": "s03-paired-cell-linear",
+  "model_version": "1",
+  "previous_entry_digest": "sha256:d99c6a412bd156dd75a61b02f54fe47ef170ef07c19019d6207ddc6fc2886d16",
+  "recorded_at": "2026-12-04T19:23:30Z",
+  "release_id": "d5a5325675a0aa60502e020ba06cb4ca3e517eb6cf706b98d046a5ad6e7fd5fe",
+  "sequence": 1,
+  "supersedes": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "threshold": "thresholds/s03-paired-cell-148.json",
+  "threshold_digest": "sha256:b8df13a4f0b880212a0112891f4a187930f03bc40e938014cdd69d6a69ba0c48",
+  "utility_result": "utility/s03-paired-cell-148.json",
+  "utility_result_digest": "sha256:f857bb5e14cf5f0c658b89e9ed2ceb5896ea348ab870b493bd10bf87f01287f0"
+}

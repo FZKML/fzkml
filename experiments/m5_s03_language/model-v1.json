@@ -1,0 +1,184 @@
+{
+  "model": "fzkml-s03-original-smoothed-bigram-v1",
+  "model_license": "Apache-2.0",
+  "dataset_license": "Apache-2.0",
+  "tokenizer": {
+    "version": "space-exact-v1",
+    "tokens": [
+      "east",
+      "west",
+      "solar",
+      "wind",
+      "ok",
+      "alert",
+      "hold",
+      "end",
+      "rosebud",
+      "thimble"
+    ]
+  },
+  "weights": {
+    "east": [
+      1,
+      1,
+      3,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "west": [
+      1,
+      1,
+      2,
+      3,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "solar": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wind": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "ok": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      5,
+      1,
+      1
+    ],
+    "alert": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      1,
+      1
+    ],
+    "hold": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "end": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "rosebud": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "thimble": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "pretraining_corpus": [
+    "east solar ok end",
+    "east solar ok end",
+    "east wind alert end",
+    "west wind ok end",
+    "west wind ok end",
+    "west solar alert end"
+  ],
+  "local_corpus_by_client": [
+    [
+      "east solar alert end",
+      "west wind alert end",
+      "hold rosebud end",
+      "hold rosebud end"
+    ],
+    [
+      "east wind alert end",
+      "west solar alert end"
+    ],
+    [
+      "east wind ok end",
+      "west solar ok end"
+    ],
+    [
+      "east solar ok end",
+      "west wind ok end"
+    ]
+  ],
+  "holdout_corpus": [
+    "west wind alert end east",
+    "east solar alert end west",
+    "west solar alert end east",
+    "east wind alert end west",
+    "east wind ok end west"
+  ],
+  "split_note": "Original separately authored synthetic sequences, disjoint as complete strings. Shared next-token transitions are intentional. This measures held-out sequences under the same synthetic transition law.",
+  "provenance": {
+    "origin": "original repository-authored synthetic experiment material",
+    "external_inputs": [],
+    "terms": "Apache-2.0, see repository LICENSE",
+    "redistribution_scope": "original synthetic inputs and synthetic reference output in this research PR"
+  }
+}

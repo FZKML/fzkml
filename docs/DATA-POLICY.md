@@ -10,7 +10,7 @@ claim. Issue: OS-08 (#196). Parents: #25, #101.
 
 | Item | File |
 | --- | --- |
-| Consent-policy document (machine-readable, versioned) | `specs/policy/consent-policy-pilot-a1-0.2.0.json` (current; 0.1.0 kept) |
+| Consent-policy document (machine-readable, versioned) | `specs/policy/consent-policy-pilot-a1-0.3.0.json` (current; 0.1.0 and 0.2.0 kept) |
 | Its schema | `schemas/consent-policy-1.0.0.json` |
 | Version → digest pins | `specs/policy/consent-policy-history.json` |
 | Digest, inventory and deletion code | `python/fzkml_math/data_policy.py` |
@@ -26,7 +26,11 @@ The `consent_policy_digest` that OS-05 (#193) binds into a round is
 pins to `89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7`; it adds
 the `fzkml-ledger-v2` tables (`runs`, `events`, `rejections`, `releases`, `outbox`,
 `rotations`, OS-10/OS-12/OS-17) as receipt evidence and names the durable
-recipient store (OS-14).
+recipient store (OS-14). Version 0.3.0 pins to
+`3db65f5c0fa19a56b4c10cf55c386b2b329a4a284088ecf296fc0523fd4a831e`; it adds the
+`skips` table (authority-signed skip certificates for aborted reservations, #296) as
+receipt evidence. State v2 binds the digest of the highest pinned version, so every
+State and Context id changes with it.
 
 ## Versioning rule
 
@@ -34,8 +38,9 @@ A pinned version maps to exactly one digest. Any change to the document, includi
 typo, requires a new and higher version entry in the history file; entries are never
 edited or removed. `check_history` rejects a changed document under a pinned version,
 and a version that is not higher than every pinned one, with `consent-policy-version`.
-A new version changes the digest, so (once the binding is inside the proved context,
-OS-27 #215) a round opened under the old policy no longer verifies under the new one.
+A new version changes the digest, so (the binding is inside the proved context since
+Context/State v2, OS-27 #215) a round opened under the old policy no longer verifies under
+the new one.
 
 ## Retention classes
 
@@ -70,6 +75,7 @@ Periods for every class: `PLACEHOLDER-DEC-9`.
 | `ledger-releases` | authority | SQLite `releases` | signed release certificate and shares used | receipt-evidence |
 | `ledger-outbox` | authority | SQLite `outbox` | publication payload and state | receipt-evidence |
 | `ledger-rotations` | authority | SQLite `rotations` | authority rotation records and hand-over certificates | receipt-evidence |
+| `ledger-skips` | authority | SQLite `skips` | authority-signed skip certificates for aborted reservations | receipt-evidence |
 | `observer-journal` | observer accountant | `ReferenceAccountant` journal | hash-chained declared observations | observation-permanent |
 | `verifying-key` | setup party | key directory (OS-03) | verifying key and registry entry | receipt-evidence |
 | `run-report` | operator | report file | timings, byte counts, public IDs | operational-deletable |
@@ -101,19 +107,29 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output
 PYTHONPATH=.:src uv run --locked python -m unittest tests.test_data_policy -v
 ```
 
-## Open items
+## Exercise on a real synthetic run
 
-* DEC-9: policy text, retention periods, data-rights owner (maintainer).
-* `deleted_run_still_verifies_receipt` needs `fzkml-verify receipt` (OS-13 #201). Until
-  then the exercise only checks that every retained artifact is byte-identical after
-  deletion, which is necessary but not sufficient for receipt re-verification.
-* The synthetic ledger mirrors the `durable.rs` tables with synthetic rows; the exercise
-  is not run against a ledger written by the Rust demo.
-* Recipient payloads are in memory unless the durable recipient store (OS-14, #202) is
-  enabled; the synthetic exercise uses files, not that store.
-* Published exports and their tombstones are OS-24 (#212).
+On runtime PR #263 at `2da0d65f14b8fad31ce12dbd0824dc15bdadf53f`, build and
+run the release demo in a private disposable directory. From the policy checkout:
 
-## Limitations
+```sh
+PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py \
+  --run "$OUT" --runtime "$RUNTIME/target/release/fzkml-run" \
+  --verifier "$RUNTIME/target/release/fzkml-verify" --output "$PRIVATE_REPORT"
+```
 
-Deletion does not reach copies held by other parties, nor already-released aggregates
-and models. Digests bind representations, not truth, consent, completeness or rights.
+The exercise opens the original for copying only. The runtime command removed
+three packets per copied recipient database and wrote three persistent
+`forgotten` tombstones. A fresh command process returned zero removals for each.
+The release receipt still verified, and the retained ledger rows, publication,
+trust anchors and receipt checked by the exercise stayed byte-identical.
+The pinned runtime's
+`recipient_forget_after_release_purges_store_and_refuses_later_requests`
+test exercised a live nonterminal refusal, in-use refusal and a fresh-process
+recovery after fault F1 between deletion and purge.
+
+The scan matched 18 distinct 32-byte ciphertext slices before deletion and
+zero afterward in the copied recipient SQLite databases and sidecars. It
+does not cover backups, other recipients' copies, operating-system caches or
+physical storage. Tombstone retention and data-rights ownership remain policy
+decisions. The consent-policy version and digest are unchanged.

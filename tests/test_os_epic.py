@@ -26,6 +26,11 @@ def export_for(epic: dict[str, Any]) -> list[list[dict[str, Any]]]:
         for row in epic["items"]
         if row["issue"] is not None
     ]
+    issues += [
+        {"number": entry["issue"], "title": f"[{row['plan_id']}] closed split"}
+        for row in epic["items"]
+        for entry in row.get("also_tracks", [])
+    ]
     issues.append({"number": 1, "title": "unrelated issue"})
     issues.append({"number": 2, "title": "[OS-99] a pull request", "pull_request": {}})
     return [issues[:10], issues[10:]]
@@ -67,27 +72,90 @@ class OsEpicTests(unittest.TestCase):
                 with self.assertRaisesRegex(EpicError, "stage-outside-1-to-5"):
                     validate(epic, self.adr)
 
+    def test_checked_in_decision_is_in_scope_with_no_blocked_stage(self) -> None:
+        # DEC-4 recorded on 2026-12-04 (ADR-003 option A).
+        self.assertIn("Decision: in-scope\n", self.adr)
+        self.assertEqual(self.epic["charter"]["status"], "in-scope")
+        self.assertEqual(self.epic["charter"]["blocked_stages"], [])
+        self.assertFalse(any(row.get("blocked") for row in self.epic["items"]))
+
     def test_adr_without_recorded_decision_fails(self) -> None:
-        text = self.adr.replace("Decision: undecided\n", "")
+        text = self.adr.replace("Decision: in-scope\n", "")
         with self.assertRaisesRegex(EpicError, "adr-without-recorded-decision"):
             validate(self.epic, text)
         with self.assertRaisesRegex(EpicError, "adr-decision-not-recognized"):
-            validate(self.epic, self.adr.replace("Decision: undecided", "Decision: TBD"))
+            validate(self.epic, self.adr.replace("Decision: in-scope", "Decision: TBD"))
 
     def test_charter_row_must_match_adr(self) -> None:
         with self.assertRaisesRegex(EpicError, "epic-charter-row-differs-from-adr"):
-            validate(self.epic, self.adr.replace("Decision: undecided", "Decision: in-scope"))
+            validate(self.epic, self.adr.replace("Decision: in-scope", "Decision: undecided"))
 
     def test_undecided_charter_keeps_stages_3_to_5_blocked(self) -> None:
+        undecided = self.adr.replace("Decision: in-scope", "Decision: undecided")
         epic = copy.deepcopy(self.epic)
+        epic["charter"]["status"] = "undecided"
+        epic["charter"]["blocked_stages"] = [3, 4, 5]
+        for row in epic["items"]:
+            row["blocked"] = row["stage"] in {3, 4, 5}
+        validate(epic, undecided)
         row = next(r for r in epic["items"] if r["stage"] == 4)
         row["blocked"] = False
         with self.assertRaisesRegex(EpicError, "blocked-flag-differs-from-charter"):
-            validate(epic, self.adr)
-        epic = copy.deepcopy(self.epic)
+            validate(epic, undecided)
         epic["charter"]["blocked_stages"] = [5]
         with self.assertRaisesRegex(EpicError, "undecided-charter-must-block-stages-3-to-5"):
+            validate(epic, undecided)
+        # Once decided in scope, a stage-4 row marked blocked contradicts the charter.
+        epic = copy.deepcopy(self.epic)
+        next(r for r in epic["items"] if r["stage"] == 4)["blocked"] = True
+        with self.assertRaisesRegex(EpicError, "blocked-flag-differs-from-charter"):
             validate(epic, self.adr)
+
+    def test_dot_title_form_is_an_os_issue(self) -> None:
+        export = export_for(self.epic)
+        for page in export:
+            for issue in page:
+                if issue["number"] == 236:
+                    issue["title"] = "OS-30 \u00b7 Measure synthetic pilot round cost by role"
+        validate(self.epic, self.adr, flatten_export(export))
+        export[0].append({"number": 501, "title": "OS-37 \u00b7 newly filed"})
+        with self.assertRaisesRegex(EpicError, "os-issue-missing-from-epic: OS-37"):
+            validate(self.epic, self.adr, flatten_export(export))
+
+    def test_closed_split_is_tracked_not_duplicated(self) -> None:
+        row = next(r for r in self.epic["items"] if r["plan_id"] == "OS-31")
+        self.assertEqual((row["issue"], [e["issue"] for e in row["also_tracks"]]), (218, [235]))
+        self.assertIn("OS-31 (#218) also tracks #235.", render(self.epic))
+
+    def test_untracked_second_issue_for_a_plan_id_fails(self) -> None:
+        export = export_for(self.epic)
+        export[0].append({"number": 502, "title": "[OS-31] another split"})
+        with self.assertRaisesRegex(EpicError, "export-duplicate-plan-id: OS-31 untracked=502"):
+            validate(self.epic, self.adr, flatten_export(export))
+
+    def test_stale_also_tracks_entry_fails(self) -> None:
+        export = [
+            [issue for issue in page if issue["number"] != 235] for page in export_for(self.epic)
+        ]
+        message = "export-duplicate-plan-id: OS-31 untracked= stale=235"
+        with self.assertRaisesRegex(EpicError, message):
+            validate(self.epic, self.adr, flatten_export(export))
+
+    def test_also_tracks_issue_counts_as_listed(self) -> None:
+        epic = copy.deepcopy(self.epic)
+        row = next(r for r in epic["items"] if r["plan_id"] == "OS-01")
+        row["also_tracks"] = [{"issue": 235, "note": "listed twice"}]
+        with self.assertRaisesRegex(EpicError, "issue-number-listed-twice"):
+            validate(epic, self.adr)
+
+    def test_malformed_also_tracks_fails(self) -> None:
+        epic = copy.deepcopy(self.epic)
+        epic["items"][0]["also_tracks"] = [{"issue": "235", "note": ""}]
+        with self.assertRaisesRegex(EpicError, "also-tracks-entry-malformed"):
+            validate(epic, self.adr)
+
+    def test_no_blocked_stage_renders_none(self) -> None:
+        self.assertIn("Blocked stages: none.", render(self.epic))
 
     def test_changed_issue_number_fails(self) -> None:
         export = export_for(self.epic)

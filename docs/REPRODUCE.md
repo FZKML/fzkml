@@ -69,14 +69,117 @@ a maintainer obligation, not a GitHub availability guarantee. Short-lived resear
 diagnostics use 7 days, reconciliation 14 days. No tagged release or independent
 external attestation verification has occurred as part of this implementation.
 
-## Round export bundle (OS-24, synthetic only)
+## Clean-clone prerequisites (#43)
+
+These were measured on 2026-12-09 from fresh clones of `https://github.com/FZKML/fzkml`.
+
+- **Full clone with network access.** `./scripts/claim-evidence-report` unshallows
+  the checkout and fetches four historical revisions: `1a8192fb1552ae4e124ef305841e81f540079d43`,
+  `be22d33427c8e4ff4abaec41467447482668e633`, `ce978906529e6d9307fc9d02dc2565c4ca8a765b`
+  and `9b2550023ec84f68c9ea703f0a7304e4c535830c`. `./scripts/validate` also needs
+  `8eeb3ed371f7dd34df1fb02731c74c741cf3a393` for the archived queue-recovery check.
+  In a shallow clone whose origin cannot be reached, these steps now exit 2 with
+  `claim-evidence-history-unavailable` or `queue-recovery-history-unavailable`.
+  Before, they failed with git's raw `fatal: Could not read from remote repository`
+  (exit 128). `ce978906…` is on no branch, so it is retrievable only while GitHub
+  keeps the object. Preserving it on a protected ref is a maintainer decision.
+- **Python 3.11.14.** This is the pinned interpreter, and results from 3.12 or
+  later are diagnostics. The clean run below used 3.11.18 for the bootstrap
+  `python3.11`, while `uv` selected 3.11.14 for the project environment.
+- **Rust 1.85.1** from `rust-toolchain.toml`.
+- **Leave `CARGO_TARGET_DIR` unset.** `scripts/demo-multiprocess` runs
+  `target/release/fzkml-run` and `fzkml-verify` from the checkout. With the
+  variable pointing elsewhere, the multi-process round failed after 0.4 s, and the
+  lane reported `failed`.
+- **Checkout path of about 50 bytes or less for the multi-process lane.** The demo
+  binds Unix sockets under `<checkout>/.tools/multiprocess-ci`. The longest is
+  `other-ledger/run/recipient-3.sock`, and Linux limits a socket path to 107 bytes.
+  From a 51-byte checkout path the round failed with `role-unavailable`. The lane
+  now refuses before starting any role, with `multiprocess-work-path-too-long` and
+  the byte count in the report's limitation. The hosted checkout
+  `/home/runner/work/fzkml/fzkml` is 29 bytes.
+
+### One bounded run reproduced: the multi-process round at `6bf5c64`
+
+The clean environment was a fresh clone at
+`6bf5c64463dd7bc508f8f199e00d532de09d4eb6`, with an empty `UV_CACHE_DIR` and
+`CARGO_HOME` and a clean tree before and after. It ran on Linux x86_64 with 4 CPUs
+and 16 GB of memory. This is the revision of the hosted scheduled
+[run 48084056504](https://github.com/FZKML/fzkml/actions/runs/48084056504/job/147539604594).
+
+```sh
+./scripts/reproduce --contract-only      # exit 0, 7 s
+./scripts/research init multiprocess-round
+./scripts/research run multiprocess-round
+./scripts/research verify-demo-report
+```
+
+`--contract-only` exited 0. The multi-process round ran three times. The first run
+took 54 s including the release build, and the next two took 21 s each. Every run
+printed the same line as the hosted job:
+`completed source_sha=6bf5c64463dd7bc508f8f199e00d532de09d4eb6 rounds=2 models=9,10 mutations_rejected=10/10 chain_mutations=5`.
+The declared semantic fields of `demo-report.json` were identical across the three
+runs: `status`, `rounds`, `mutations`, `profile`, `source_sha` and `limitations`. Only `processes`
+differs, because it holds measured wall time, peak RSS and socket bytes. That is
+why the report files have different SHA-256 values (`fe369a72…`, `313a1457…`,
+`555cdefb…`), and byte equality is not the criterion. The hosted artifact
+(`demo-report-1`, `sha256:e675d8f4021f073b26bb3806498fac689eb9b9e0eb84e40d195d698f54cc6996`)
+could not be downloaded in that environment, so the comparison with the hosted run
+is of the logged evidence line only.
+
+This shows that the round, its oracle check and its mutation rejections reproduce
+outside the hosted runner. It is not a security, privacy or performance finding,
+and one machine is not a performance study.
+
+## Round export bundle (OS-24, #241)
 
 `./scripts/export-evidence` exports the public projection of an accepted pilot-a1
 round (profile `protected-aggregation-v1-candidate`: three training clients, three
-aggregation recipients, threshold 2) and verifies a retrieved bundle. Until the
-accepted-round receipt exists it only reads the SYNTHETIC stand-in round directory
-`ci/fixtures/export-round-pilot-a1-synthetic-v1`; any other input format fails closed.
-Relative paths are taken from the caller's directory.
+aggregation recipients, threshold 2) and verifies a retrieved bundle. It reads two
+input formats; any other fails closed. Relative paths are taken from the caller's
+directory.
+
+**A protocol run with synthetic inputs (#241).** A round directory holding the
+receipt-v1 `receipt.json` and the `anchors.json` that `scripts/demo-multiprocess`
+writes. The receipt is checked against `specs/run/receipt-v1.json`, then verified by
+the separate `fzkml-verify receipt <receipt> --trust <anchors>` process; the
+exporter does not reimplement that check. Exit 0 records `receipt-verification`
+as `passed`; exit 3 refuses the export (`code=export-receipt-rejected` with the
+verifier's code); exit 2, a missing binary or unexpected output gives exit 2 and no
+bundle, never `passed`. The row records the binary's SHA-256, the commit and
+tracked-file state of the checkout the exporter runs in (the binary is expected to
+be built from it; that is not proven), and the receipt and anchors digests. The
+`release-certificate` row carries the SHA-256 of the receipt's `certificate` member
+(sorted-key compact JSON) and is `passed` only when the certificate, the released
+result and the permit name the same release_id, context, accepted root and parent,
+and the verifier printed that release_id. The projection has format
+`fzkml-round-projection-protocol-run-synthetic-inputs-v1` and `synthetic: true`:
+the demo's client inputs are fixture values and no participant data is claimed.
+It keeps only the allowlisted fields: release_id and the four roots from the
+certificate, positional `client-N` and `recipient-N` labels from the receipt's
+counts (the role keys are not copied), threshold = recipients minus tolerated
+unavailable recipients, and `model_id: null`, because receipt-v1 carries no model
+identifier. The weighted sum, the aggregate shares, the accepted contributions,
+proofs, signatures and the verifying key stay in the receipt.
+
+```sh
+cargo build --release --locked -p fzkml-core --bin fzkml-verify
+./scripts/demo-multiprocess "$PWD/.tools/export-demo"
+mkdir -p round && cp .tools/export-demo/receipt.json .tools/export-demo/anchors.json round/
+./scripts/export-evidence build round --output out   # --verifier <path>; default target/release/fzkml-verify
+./scripts/export-evidence verify out                  # exit 0, verdict=accepted approved=false
+./scripts/export-evidence verify out --for-publication   # exit 3: export-publication-human-review-pending
+```
+
+The receipt holds the aggregate shares and the weighted sum, so neither it nor a
+fixture made from it is checked in; `tests/test_export.py` runs
+`scripts/demo-multiprocess` once (building the release binaries) and exports that
+round. A receipt with its released model changed exits 3 with
+`verifier_code=release-certificate-mismatch` and no bundle; a round directory
+without `anchors.json` exits 2.
+
+**The SYNTHETIC stand-in.** `ci/fixtures/export-round-pilot-a1-synthetic-v1` (made-up
+values, not a receipt-v1 document); its receipt check stays `unsupported`.
 
 ```sh
 ./scripts/export-evidence build ci/fixtures/export-round-pilot-a1-synthetic-v1 --output out
@@ -90,34 +193,40 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_expo
 
 `verify` re-derives every digest from the bytes on disk and follows the OS-02
 convention: 0 accepted, 3 rejected with a named code and the bundle path (a
-substituted file, a forbidden or unlisted field, a missing evidence row, a
-withdrawn payload), 2 usage or input/output error such as a missing bundle, with
-no verdict. The bundle holds `receipt-projection.json` (closed allowlist, marked
+substituted file, a forbidden or unlisted field, a missing evidence row, a receipt
+check claimed without a recorded exit-0 verifier run, a withdrawn payload), 2 usage
+or input/output error such as a missing bundle, with no verdict. The bundle holds
+`receipt-projection.json` (closed allowlist, marked
 `provisional-until-observer-table`), `evidence.json` (passed, failed, missing and
 unsupported rows; none is dropped), `limitations.txt`, an optional `policy.json`,
 `manifest.json` (SHA-256 per file, `approval_state` `none` or `approved` with the
 policy digest) and `manifest.sha256`, written last. Re-running an interrupted
 build into the same directory resumes it with identical bytes; different content
 is refused. `withdraw` deletes one payload and keeps a digest tombstone and a dated
-correction record. Receipt verification is delegated to `fzkml-verify receipt`;
-while it does not exist the bundle records that check as `unsupported`. The bundle
-makes no privacy, differential-privacy or security statement, and provenance is
-not security evidence. Without a separately published `manifest.sha256`, a
+correction record. When `specs/privacy/observer-views-pilot-a1-v1.json` exists,
+`build` and `verify` require its "Public / verifier" column to equal the allowlist
+(`export-allowlist-differs-from-observer-public-column` otherwise), as
+`publication.round_candidate` does for the round policy. The bundle makes no
+privacy, differential-privacy or security statement, and provenance is not
+security evidence. Without a separately published `manifest.sha256`, a
 consistently rewritten bundle is not detected.
 
-Measured on the synthetic fixture with `/usr/bin/time -v ./scripts/export-evidence
-build ci/fixtures/export-round-pilot-a1-synthetic-v1 --output out` (4-CPU x86_64
-container, three runs, warm uv cache): 0.14-0.19 s wall, 0.10-0.12 s user, maximum
-resident set 44.9-46.6 MB, bundle 7,135 bytes in 5 files. `verify` took 0.19 s and
-45.0 MB.
+Measured on the protocol-run round (4-CPU x86_64 container, release binaries
+already built, warm uv cache, three runs each; wall time and peak resident set of
+the process tree from Python's `resource.getrusage(RUSAGE_CHILDREN)` because
+`/usr/bin/time` is not installed there): `build` 0.23-0.30 s wall and 35.4-35.8 MB,
+including the `fzkml-verify receipt` run; `verify` 0.20-0.22 s and 35.4-36.0 MB;
+bundle 11,605 bytes in 6 files. The demo run that produced the round took 13.0 s.
+Earlier measurements of the synthetic stand-in with `/usr/bin/time -v` (same
+container type): `build` 0.14-0.19 s wall and 44.9-46.6 MB, bundle 7,135 bytes in 5
+files; `verify` 0.19 s and 45.0 MB.
 
-Blocked on, so no real round can be exported or published yet:
+Still blocked, so no round can be published:
 
-- accepted-round receipt and its schema `specs/run/receipt-v1.json` (OS-13, #201; S03);
-- the S02 observer table `specs/privacy/observer-views-pilot-a1-v1.json`, whose
-  "Public / verifier" column replaces the provisional allowlist;
-- the `fzkml-verify receipt` subcommand (S01; OS-02, #191 and OS-13, #201);
-- the publication policy for this producer, `ci/publication-policy-round-v1.json`
-  (OS-32, #219), so `approval_state` stays `none` and publication is refused;
-- maintainer decisions DEC-9 (what leaves the coordinator) and DEC-10 (publication
-  approver), plus the release certificate (OS-12, #200).
+- DEC-10, an approver who is not the producer's author. DEC-9 (what leaves the
+  coordinator) was decided at the default on 2026-12-04; receipt-v1 projects no model
+  identifier, which the signed run manifest binds (OS-33);
+- publication: `ci/publication-policy-round-v1.json` (OS-32, #219) is `proposed` with
+  `human_approval` null, so `approval_state` stays `none` and `verify
+  --for-publication` exits 3. There is no approved retrieval location (OS-34, #221);
+- the release certificate (OS-12, #200).
