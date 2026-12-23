@@ -142,7 +142,7 @@ class JournalTests(unittest.TestCase):
             argv = ["verify-reproducer", "--output", str(path)]
             self.assertEqual(run_cli(argv, path.parent)[0], 0)
             # A completed repetition, another commit, another profile or free text is refused.
-            for change, code in [
+            refused: list[tuple[dict[str, Any], str]] = [
                 ({"repetition": 0}, "reproducer-not-from-this-journal"),
                 ({"source_sha": "0" * 40}, "reproducer-not-from-this-journal"),
                 (
@@ -150,7 +150,8 @@ class JournalTests(unittest.TestCase):
                     "reproducer-not-from-this-journal",
                 ),
                 ({"stderr": "free text"}, "reproducer-fields"),
-            ]:
+            ]
+            for change, code in refused:
                 with self.subTest(change=change), self.assertRaisesRegex(Invalid, code):
                     verify_reproducer(final, dict(record, **change))
             (path.parent / "reproducer.json").unlink()
