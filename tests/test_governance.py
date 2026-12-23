@@ -34,7 +34,7 @@ class GovernanceTests(unittest.TestCase):
         (self.root / name).write_text(json.dumps(value))
 
     def test_current_manifests(self) -> None:
-        self.assertEqual(validate(self.root, self.paths)["assets"], 29)
+        self.assertEqual(validate(self.root, self.paths)["assets"], 30)
 
     def test_controlled_missing_license_fixture(self) -> None:
         fixture = self.root / "unlicensed-example.py"
