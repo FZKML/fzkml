@@ -1,14 +1,22 @@
 # Proposal: retired authority keys (DEC-5, DEC-9; #346 part 3)
 
-**Status: proposal. No option below is chosen or implemented.** Key custody is DEC-5 and
-retention periods are DEC-9; both are open maintainer decisions. No code deletes, moves
-or stops copying a retired key until one of them is recorded.
+**Status: option 1 is accepted and implemented; destruction is accepted but not built.** The
+maintainer accepted row 6 of the DEC-9 packet on 2026-12-23
+([record on #234](https://github.com/FZKML/fzkml/issues/234#issuecomment-8000477286)):
+
+- a retired key stays only in the setup that retired it, and a new round's setup gets no
+  copy. `next_round_setup` does this;
+- it is destroyed later, once the rotation is confirmed and a ledger backup exists. No code
+  deletes a key, because questions 2 to 4 at the end are still open.
+
+The decision does not name abandoned keys (B). They are not copied either, as option 1
+says, and none is deleted. The text below is the proposal as it was put to the maintainer.
 
 ## Problem
 
 `fzkml-run rotate-authority` retires a private key and keeps its file.
-`fzkml-run next-round` then copies all of `keys/` into the setup of the next round. A
-retired secret therefore gains one more copy per round, although nothing uses it.
+`fzkml-run next-round` then copied all of `keys/` into the setup of the next round. A
+retired secret therefore gained one more copy per round, although nothing uses it.
 
 | Copy | File | Where |
 | --- | --- | --- |
@@ -64,6 +72,8 @@ verifies. No proof, receipt, manifest or ledger format changes.
 
 ## Decision requested
 
+Question 1 is answered: option 1 now, option 3 later. The others are open.
+
 1. Option 0, 1, 2 or 3 for A and B.
 2. What happens to copies C (superseded setups): keep, archive or destroy, and when.
 3. Who holds retired keys (DEC-5) and for how long (DEC-9).
@@ -71,4 +81,4 @@ verifies. No proof, receipt, manifest or ledger format changes.
    severity ([INCIDENT-ROUTING-PILOT-A1.md](INCIDENT-ROUTING-PILOT-A1.md) treats a copied
    signing key as SEV-1 without separating retired ones).
 
-Record the answer on #346 and in `governance/os-epic-v1.json`.
+Record the answers on #346 and in `governance/os-epic-v1.json`.

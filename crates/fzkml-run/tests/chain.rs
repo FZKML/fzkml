@@ -626,6 +626,7 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
 /// - every key retired so far is refused by the ledger (`next-round` from a setup that
 ///   holds it as its authority key).
 ///
+/// The setup `next-round` derives gets the current keys and none of the superseded ones.
 /// Then round 2 runs under the last key, and the chain verifies from the first anchor
 /// with every hand-over in certificate 2.
 #[cfg(feature = "fault-injection")]
@@ -745,9 +746,33 @@ fn rotation_interrupted_at_every_step_recovers_and_round_two_chains() {
     }
     std::fs::write(keys.join("authority.key"), current).unwrap();
 
+    let files = |setup: &Path| {
+        std::fs::read_dir(setup.join("keys"))
+            .unwrap()
+            .map(|entry| {
+                let path = entry.unwrap().path();
+                let name = path.file_name().unwrap().to_str().unwrap().to_owned();
+                (name, std::fs::read(path).unwrap())
+            })
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+    let source_keys = files(&setup);
     let (exit, value) = next_round_cli(&setup, &ledger, &root.join("setup-round-2"));
     assert_eq!(exit, Some(0), "{value}");
     assert_eq!(value["authority"], hex(&held[4]));
+    // No superseded authority key reaches the new setup, and the old one keeps them all:
+    // four retired, one abandoned at `R1` (#346, DEC-9).
+    assert!(
+        files(&setup) == source_keys,
+        "next-round changed its source"
+    );
+    let (superseded, current): (Vec<_>, Vec<_>) = source_keys
+        .into_iter()
+        .partition(|(name, _)| name.starts_with("authority.") && name != "authority.key");
+    let count = |kind: &str| superseded.iter().filter(|(n, _)| n.contains(kind)).count();
+    assert_eq!((count(".retired-"), count(".abandoned-")), (4, 1));
+    assert_eq!(superseded.len(), 5);
+    assert!(files(&root.join("setup-round-2")) == current.into_iter().collect());
     cluster
         .next_round(Setup(root.join("setup-round-2")), root.join("run-2"))
         .unwrap();

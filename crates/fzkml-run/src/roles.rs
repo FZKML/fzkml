@@ -520,6 +520,9 @@ pub fn next_round_setup(
         let entries =
             std::fs::read_dir(from.0.join(sub)).map_err(|_| ContractError("setup-read"))?;
         for entry in entries.flatten() {
+            if sub == "keys" && superseded_authority_file(&entry.file_name()) {
+                continue;
+            }
             copy(&Path::new(sub).join(entry.file_name()))?;
         }
     }
@@ -565,6 +568,14 @@ pub fn next_round_setup(
         .map_err(|_| ContractError("setup-write"))?;
     }
     Ok(Setup(dir.into()))
+}
+
+/// A `keys/` file of the authority other than its current key: retired, abandoned, pending
+/// or half written. It stays in the setup that made it and no derived setup gets a copy
+/// (#346; DEC-9 decision of 2026-12-23). Nothing here deletes one.
+fn superseded_authority_file(name: &std::ffi::OsStr) -> bool {
+    let name = name.to_string_lossy();
+    name.starts_with("authority.") && name != "authority.key"
 }
 
 /// What `fzkml-run next-round` prints.

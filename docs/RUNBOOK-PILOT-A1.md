@@ -401,10 +401,13 @@ While a pending file exists, the setup's `authority.key` may not open the ledger
 so that an unresolved key is not copied into another setup. An enrollment signed by a retired issuer is
 refused (`retired-issuer`). Private key files must be `0600` (`private-file-permissions`).
 
-`next-round` still copies every retired and abandoned authority key into the setup it
-derives. Whether they are kept, moved or destroyed is an open maintainer decision:
-[PROPOSAL-RETIRED-AUTHORITY-KEYS.md](PROPOSAL-RETIRED-AUTHORITY-KEYS.md). Until it is
-recorded, delete none of them and protect every setup directory like the first.
+`next-round` copies no retired, abandoned or pending authority key: they stay only in the
+setup that made them (DEC-9, recorded on #234 on 2026-12-23). The same decision says to
+destroy a retired key once its rotation is confirmed and a ledger backup exists. No command
+does that, and three points are still open, so delete none of them yet: who holds them
+(DEC-5), what happens to setups derived before a rotation (their `authority.key` is the
+retired key), and whether losing one is an incident. Protect every setup directory like the
+first ([PROPOSAL-RETIRED-AUTHORITY-KEYS.md](PROPOSAL-RETIRED-AUTHORITY-KEYS.md)).
 
 ### Next round, with or without a rotation (#344)
 
