@@ -52,6 +52,10 @@ beside the ledger in `durable.rs`.
   is no operating-system randomness, and the verifier calls no generator. The maintainer
   accepted this on 2026-12-23 (#391).
 
+- An envelope is not turned into a `serde_json::Value`. Within the 65,536-byte bound a
+  hostile one could otherwise take 6.1 MiB of heap, or 84 KiB of stack when nested.
+  The other inputs (profile, registry, round, keys) are trusted and have no such rule.
+
 `scripts/check_portable_verifier.py`, run by `scripts/validate`, checks the dependency
 graph and type-checks the crate for `x86_64-unknown-none`.
 
