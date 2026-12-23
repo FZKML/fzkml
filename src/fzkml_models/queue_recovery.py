@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -344,6 +345,12 @@ def manifest_without_versions(data: bytes) -> dict[str, Any]:
     return manifest
 
 
+def bootstrap_without_versions(data: bytes) -> str:
+    """The hash-locked tool list with exact versions and hashes removed; names stay."""
+    text = re.sub(r"==[0-9][0-9.]*", "==", data.decode())
+    return re.sub(r" \\\n    --hash=sha256:[a-f0-9]{64}", "", text)
+
+
 def validate(result: dict[str, Any], payload: bytes) -> None:
     schema = load(ROOT / SCHEMA)
     Draft202012Validator.check_schema(schema)
@@ -379,6 +386,8 @@ def validate(result: dict[str, Any], payload: bytes) -> None:
                 # Reviewed bumps move exact version pins with Cargo.lock; features, the
                 # dependency set and package fields stay bound.
                 same = manifest_without_versions(current) == manifest_without_versions(original)
+            elif path == "tools-requirements.txt":
+                same = bootstrap_without_versions(current) == bootstrap_without_versions(original)
             else:
                 same = sha(current) == digest
             require(same, "queue-source-drift")

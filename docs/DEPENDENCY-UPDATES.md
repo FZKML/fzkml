@@ -221,4 +221,7 @@ Three advisories cover the pinned uv 0.9.11. Version 0.13.4 fixes all of them.
   they also describe runs recorded with 0.9.11. `src/fzkml_ci/review_packet.py` keeps
   0.9.11: it reproduces an older commit with the tools that commit pins.
   `test_uv_pins_agree` fails when one of these files moves alone.
+- **Archived study:** the retained run of `docs/QUEUE-RECOVERY-84.md` is bound to
+  `tools-requirements.txt`. Its validator now lets the version and hashes in that file
+  change, as it already does for crate versions. A new tool or option still fails.
 - **Not merged without a decision:** the maintainer approves the toolchain move.

@@ -47,6 +47,23 @@ class QueueRecoveryTests(unittest.TestCase):
             self.assertNotEqual(changed, original)
             self.assertNotEqual(qr.manifest_without_versions(changed.encode()), shape)
 
+    def test_archived_tool_list_allows_only_version_and_hash_changes(self) -> None:
+        original = (ROOT / "tools-requirements.txt").read_text()
+        shape = qr.bootstrap_without_versions(original.encode())
+        self.assertIn("uv==", shape)
+        self.assertNotIn("sha256", shape)
+        bumped = re.sub(r"uv==[0-9.]+", "uv==9.9.9", original).replace("sha256:0", "sha256:1")
+        self.assertNotEqual(bumped, original)
+        self.assertEqual(qr.bootstrap_without_versions(bumped.encode()), shape)
+        for changed in (
+            original + "extra==1.0.0\n",
+            original.replace("uv==", "other=="),
+            original.replace("uv==", "uv>="),
+            original + "--index-url https://example.invalid/simple\n",
+        ):
+            self.assertNotEqual(changed, original)
+            self.assertNotEqual(qr.bootstrap_without_versions(changed.encode()), shape)
+
     def test_censored_failed_duplicated_or_forged_measurements_reject(self) -> None:
         base = ROOT / "assets/public/queue-recovery-84/attempt-02"
         original = load(base / "run.json")
