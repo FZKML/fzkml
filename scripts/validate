@@ -147,11 +147,12 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_cpu_
 # Tests that no entry point ran before the entry-point check (S06, S07, S08 and report context).
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pq_audit.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_report_context.py -v
-OUTCOMES="specifications/data_outcomes experiments/s03_paired_outcomes tests/test_data_outcomes.py tests/test_s05_paired_outcomes.py"
+OUTCOMES="specifications/data_outcomes experiments/s03_paired_outcomes tests/test_data_outcomes.py tests/test_s05_paired_outcomes.py experiments/s05_adoption_design tests/test_s05_adoption_design.py"
 uv run --locked ruff check $OUTCOMES
 uv run --locked ruff format --check $OUTCOMES
-MYPYPATH=.:src uv run --locked mypy --explicit-package-bases specifications/data_outcomes/run.py specifications/data_outcomes/adoption_report.py
+MYPYPATH=.:src uv run --locked mypy --explicit-package-bases specifications/data_outcomes/run.py specifications/data_outcomes/adoption_report.py experiments/s05_adoption_design/run.py
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_outcomes.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s05_paired_outcomes.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s05_adoption_design.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v

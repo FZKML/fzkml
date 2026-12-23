@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import itertools
+import json
+import os
 import random
+import subprocess
+import sys
 import unittest
+from collections.abc import Callable
 from fractions import Fraction
 from math import comb
+from pathlib import Path
+from typing import Any
 
 from specifications.data_outcomes.randomization import (
     ALPHA,
@@ -18,10 +27,13 @@ from specifications.data_outcomes.randomization import (
     blocks_needed,
     check_roster,
     interval,
+    launch_blockers,
     p_value,
     power_curve,
     t_quantile,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def roster(rows: list[tuple[bool | None, bool | None, bool | None, bool | None]]) -> list[Unit]:
@@ -143,6 +155,72 @@ class PowerTests(unittest.TestCase):
             self.assertAlmostEqual(t_quantile(0.975, degrees), value, places=4)
         self.assertIsNone(interval([Fraction(1)] * 9))
         self.assertIsNone(interval([Fraction(0), Fraction(1)]))
+
+
+class RegistrationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.registration: dict[str, Any] = json.loads(
+            (ROOT / "specifications/data_outcomes/adoption-registration-v1.json").read_bytes()
+        )
+
+    def test_draft_names_every_blocker_and_no_institution(self) -> None:
+        blockers = launch_blockers(self.registration)
+        rows = [row["id"] for row in self.registration["launch_requirements"]]
+        self.assertEqual(blockers, [*rows, "sample-size-decision"])
+        self.assertEqual(self.registration["observed_institutions"], 0)
+
+    def test_unsupported_launch_claims_are_refused(self) -> None:
+        def reject(reason: str, change: Callable[[dict[str, Any]], None]) -> None:
+            changed = copy.deepcopy(self.registration)
+            change(changed)
+            with self.subTest(reason), self.assertRaisesRegex(ValueError, reason):
+                launch_blockers(changed)
+
+        started = "study-started-with-unmet-requirements"
+        reject(started, lambda r: r.update(recruitment_authorized=True))
+        reject(started, lambda r: r.update(status="registered"))
+        reject(started, lambda r: r.update(observed_institutions=1))
+        reject(
+            "requirement-and-evidence-disagree",
+            lambda r: r["launch_requirements"][0].update(met=True),
+        )
+        reject(
+            "registration-differs-from-analysis-code",
+            lambda r: r["primary_analysis"].update(two_sided_alpha="1/10"),
+        )
+
+
+class RetainedRunTests(unittest.TestCase):
+    def test_recovered_participation_sensitivity_still_reproduces(self) -> None:
+        folder = ROOT / "experiments/s03_participation"
+        output = subprocess.run(
+            [sys.executable, str(folder / "simulate.py")],
+            cwd=ROOT,
+            env={**os.environ, "PYTHONPATH": ".:src"},
+            capture_output=True,
+            check=True,
+        ).stdout
+        observed, retained = (
+            json.loads(value) for value in (output, (folder / "simulation-v1.json").read_bytes())
+        )
+        for report in (observed, retained):
+            del report["source_commit"], report["source_dirty"]
+        self.assertEqual(observed, retained)
+
+    def test_retained_run_matches_its_sources_and_plan(self) -> None:
+        folder = ROOT / "experiments/s05_adoption_design"
+        report = json.loads((folder / "observed-v1.json").read_bytes())
+        self.assertFalse(report["source_dirty"] or report["approved"])
+        self.assertEqual((report["observed_institutions"], report["claimed_effect"]), (0, None))
+        self.assertEqual(report["plan"], json.loads((folder / "plan-v1.json").read_bytes()))
+        for name, digest in report["source_files"].items():
+            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest)
+        self.assertTrue(all(report["checks"].values()))
+        # Recompute the smallest exact sample size; the full table takes over a minute.
+        row = report["sample_size"][2]
+        curve = power_curve(0.2, 0.4, row["blocks"] + 4)
+        self.assertEqual(blocks_needed(curve, 0.8), row["blocks"])
+        self.assertAlmostEqual(curve[row["blocks"]], row["power"], places=12)
 
 
 def whole_ways(count: int) -> list[int]:
