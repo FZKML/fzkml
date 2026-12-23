@@ -1005,7 +1005,7 @@ fn three_rounds_with_two_rotations_verify_as_overlapping_pairs() {
         paths.push(write(&format!("receipt-{round}.json"), &receipt));
         receipts.push(receipt);
     }
-    let models: Vec<i64> = receipts.iter().map(|r| r.released.model as i64).collect();
+    let models: Vec<i64> = receipts.iter().map(|r| r.released.model).collect();
     assert_eq!(models, [9, 10, 11]);
     assert_eq!(receipts[2].authority_chain.len(), 2);
     let view = LedgerView::open(&cluster.ledger).unwrap();
