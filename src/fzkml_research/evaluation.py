@@ -181,7 +181,12 @@ def private_gap_certificate(
     missing_fractions: tuple[float, float] = (0, 0),
     distribution_shift_tv: tuple[float, float] = (0, 0),
 ) -> dict[str, Any]:
-    """Post-process already released counts; never disclose exact sample sizes."""
+    """Post-process already released counts; never disclose exact sample sizes.
+
+    The four counts change by at most 2 in L1 when one record is added or removed, so the
+    ideal noise has scale 2/epsilon. Replacing a record can move it to the other group and
+    change them by 4, so the certificate does not cover replacement adjacency.
+    """
     require(
         len(noisy_denominators) == len(missing_fractions) == len(distribution_shift_tv) == 2,
         "certificate-two-declared-groups-required",
@@ -209,12 +214,25 @@ def private_gap_certificate(
         all(0 <= x <= 1 for x in (*missing_fractions, *distribution_shift_tv)),
         "certificate-allowances",
     )
+    b = 2 / epsilon * math.log(4 / beta)
     result: dict[str, Any] = {
         "metric": "conditional-equal-opportunity-gap",
         "status": "inconclusive",
         "upper_bound": None,
         "confidence": 1 - alpha - beta,
         "measured_noisy_gap": noisy_gap,
+        "epsilon": epsilon,
+        "alpha": alpha,
+        "beta": beta,
+        "adjacency": "add-remove-one-record",
+        "noise_bound": b,
+        "denominator_threshold": 2 * b,
+        "noisy_denominators": list(noisy_denominators),
+        "assumptions": {
+            "fixed_classifier": fixed_classifier,
+            "iid_units": iid_units,
+            "ideal_laplace": ideal_laplace_assumption,
+        },
         "limitations": [
             "Conditional confidence statement; no deployment fairness claim.",
             "Group-specific missingness/shift allowances must be externally justified.",
@@ -224,8 +242,6 @@ def private_gap_certificate(
     if not (fixed_classifier and iid_units and ideal_laplace_assumption):
         result["reason"] = "Required fixed-classifier, IID or ideal-noise assumption unavailable."
         return result
-    b = 2 / epsilon * math.log(4 / beta)
-    result["noise_bound"] = b
     if any(n <= 2 * b for n in noisy_denominators):
         result["reason"] = "Noisy denominator does not exceed twice the noise bound."
         return result

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 from fzkml_ci.validate import require
@@ -127,3 +129,110 @@ def audit(plan: AuditPlan, trials: list[Trial]) -> dict[str, Any]:
         reason="Compare this lower bound to the claimed upper bound under the declared design.",
     )
     return result
+
+
+REGISTRY_DOMAIN = b"fzkml-audit-registry-v1\0"
+
+
+@dataclass(frozen=True)
+class RegisteredTest:
+    """One audit test as fixed before its trials: event, scope, sample size and claim."""
+
+    test_id: str
+    attack_id: str
+    observer: str
+    adjacency: str
+    privacy_unit: str
+    threshold_id: str
+    trials_per_side: int
+    calibration_run_ids: tuple[str, ...]
+    delta: float
+    claimed_epsilon: float
+    power_declaration: str
+
+
+@dataclass(frozen=True)
+class AuditRegistry:
+    """Every test of one family. The digest is published before any trial is run."""
+
+    registry_id: str
+    family_error: float
+    tests: tuple[RegisteredTest, ...]
+
+    def digest(self) -> str:
+        ids = [t.test_id for t in self.tests]
+        require(
+            bool(self.registry_id) and 1 <= len(ids) <= 1000 and all(ids),
+            "audit-registry-domain",
+        )
+        require(len(set(ids)) == len(ids), "audit-registry-duplicate-test")
+        require(
+            all(type(t.trials_per_side) is int and t.trials_per_side > 0 for t in self.tests),
+            "audit-registry-domain",
+        )
+        body = json.dumps(asdict(self), sort_keys=True, separators=(",", ":"), allow_nan=False)
+        return hashlib.sha256(REGISTRY_DOMAIN + body.encode()).hexdigest()
+
+
+def audit_family(
+    registry: AuditRegistry, published_digest: str, trials: dict[str, list[Trial]]
+) -> dict[str, Any]:
+    """Audit every registered test against the digest published before the trials.
+
+    The error of each test is `family_error` divided by the registered count, so leaving a
+    test out cannot loosen the others. A test without trials must be passed as an empty list
+    and stays in the report. Bonferroni's bound holds when tests share runs.
+    """
+    digest = registry.digest()
+    require(digest == published_digest, "audit-registry-digest")
+    known = {t.test_id for t in registry.tests}
+    require(set(trials) <= known, "audit-test-not-registered")
+    require(set(trials) == known, "audit-registered-test-missing")
+    results: dict[str, dict[str, Any]] = {}
+    for test in registry.tests:
+        rows = trials[test.test_id]
+        if not rows:
+            results[test.test_id] = {
+                "status": "inconclusive",
+                "reason": "Registered test was not run.",
+                "epsilon_lower_bound": None,
+            }
+            continue
+        for side in ("D", "D-prime"):
+            require(
+                sum(t.side == side for t in rows) == test.trials_per_side,
+                "audit-sample-size-not-registered",
+            )
+        plan = AuditPlan(
+            attack_id=test.attack_id,
+            observer=test.observer,
+            adjacency=test.adjacency,
+            privacy_unit=test.privacy_unit,
+            threshold_id=test.threshold_id,
+            preregistered=True,
+            independent_mechanism_runs=True,
+            calibration_run_ids=test.calibration_run_ids,
+            registered_tests=len(registry.tests),
+            family_error=registry.family_error,
+            delta=test.delta,
+            claimed_epsilon=test.claimed_epsilon,
+            power_declaration=test.power_declaration,
+        )
+        results[test.test_id] = audit(plan, rows)
+    return {
+        "registry_id": registry.registry_id,
+        "registry_digest": digest,
+        "registered_tests": len(registry.tests),
+        "family_error": registry.family_error,
+        "per_bound_error": registry.family_error / (2 * len(registry.tests)),
+        "not_run": [k for k, v in results.items() if "counts" not in v],
+        "contradictions": [
+            k for k, v in results.items() if v["status"] == "contradiction-under-assumptions"
+        ],
+        "results": results,
+        "limitations": [
+            "The digest fixes the registered family. It does not show when it was published.",
+            "Independent mechanism runs are declared by the caller, not checked here.",
+            "A family without a contradiction does not certify DP.",
+        ],
+    }
