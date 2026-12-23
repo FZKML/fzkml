@@ -63,19 +63,19 @@
     },
     {
       "name": "ark-crypto-primitives",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "archive": "https://static.crates.io/crates/ark-crypto-primitives/ark-crypto-primitives-0.5.0.crate",
-      "sha256": "1e0c292754729c8a190e50414fd1a37093c786c709899f29c9f7daccecfa855e",
+      "archive": "https://static.crates.io/crates/ark-crypto-primitives/ark-crypto-primitives-0.5.1.crate",
+      "sha256": "5fbaeff96386f38fbee45bddc45fac97dcecba26a2b900304d3f1ab9e03728c7",
       "declared_license": "MIT/Apache-2.0",
       "selected_license": "MIT",
       "license_files": [
         {
-          "path": "rust/ark-crypto-primitives-0.5.0/LICENSE-APACHE",
+          "path": "rust/ark-crypto-primitives-0.5.1/LICENSE-APACHE",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         },
         {
-          "path": "rust/ark-crypto-primitives-0.5.0/LICENSE-MIT",
+          "path": "rust/ark-crypto-primitives-0.5.1/LICENSE-MIT",
           "sha256": "8f71659370c5268d9a1dc962a46232540e8fca63462586d8efaa95aab492a208"
         }
       ],
