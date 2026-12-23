@@ -1350,10 +1350,8 @@ class PolicyTests(unittest.TestCase):
             if p["SPDXID"].startswith("SPDXRef-cargo-") and not p["name"].startswith("fzkml-")
         }
         self.assertEqual(crates, selected)
-        # The workspace crate fzkml-python has no reviewed entry, so it stays visible.
-        self.assertEqual(
-            [f["package"] for f in document["findings"]], ["SPDXRef-cargo-fzkml-python"]
-        )
+        # Every locked package has a recorded license today; a new one would appear here.
+        self.assertEqual(document["findings"], [])
         notice = "bindings/python/fzkml_native/licenses/rust/libsqlite3-sys-0.30.1/NOTICE-SQLite"
         text = re.sub(r"^\*\* ?", "", (ROOT / notice).read_text(), flags=re.MULTILINE)
         self.assertIn(EXTRACTED_LICENSES["LicenseRef-SQLite-Public-Domain"], text)
