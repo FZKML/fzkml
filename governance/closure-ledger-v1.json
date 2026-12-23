@@ -1,0 +1,2716 @@
+{
+  "version": 1,
+  "main_revision": "856853958433027fef00a1fdc4ea1f3e35be3eac",
+  "recorded_on": "2026-12-23",
+  "limitations": [
+    "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
+    "Criteria text is copied from each issue. Issues without a criteria list are summarized from their outcome and tests.",
+    "Rows of S01, S02, S03 and S05 were written by S04 and wait for confirmation by the owning session.",
+    "Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review."
+  ],
+  "issues": [
+    {
+      "issue": 5,
+      "title": "[GOV-05] Define maintainers, project decisions, and review responsibilities",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "GOVERNANCE.md",
+        "MAINTAINERS.md",
+        ".github/CODEOWNERS",
+        "CODE_OF_CONDUCT.md"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362972065"
+      ],
+      "criteria": [
+        {
+          "text": "Named maintainers agree to their documented responsibilities and actual contact routes are available.",
+          "status": "person",
+          "evidence": "The responsibilities are written down; the maintainer's confirmation that the contact routes work is not recorded."
+        },
+        {
+          "text": "The decision process covers normal changes, contested protocol decisions, maintainer succession, and release sign-off.",
+          "status": "met",
+          "evidence": "GOVERNANCE.md, 'Authority and decisions' and 'Releases'."
+        },
+        {
+          "text": "CODEOWNERS entries resolve to existing users or teams with the required repository access.",
+          "status": "met",
+          "evidence": "GitHub's CODEOWNERS error list was empty on 2026-12-23."
+        },
+        {
+          "text": "The CODEOWNERS file and CI workflow configuration have explicit owners and protected review paths.",
+          "status": "met",
+          "evidence": ".github/CODEOWNERS covers itself and /.github/; pull requests and three status checks are required on main."
+        },
+        {
+          "text": "Security-sensitive changes have documented independent-review requirements proportionate to their impact.",
+          "status": "met",
+          "evidence": "GOVERNANCE.md requires a qualified reviewer independent of the author for security-sensitive changes."
+        },
+        {
+          "text": "The review configuration is checked against its intended behavior; listing two owners for a path is not mistaken for requiring both approvals.",
+          "status": "met",
+          "evidence": "Branch protection read on 2026-12-23: zero required approvals, code-owner review off, as GOVERNANCE.md states for sole-maintainer mode."
+        },
+        {
+          "text": "CODE_OF_CONDUCT.md identifies an actual monitored enforcement route.",
+          "status": "person",
+          "evidence": "A route is named; whether it is monitored needs the maintainer's confirmation."
+        }
+      ],
+      "next_action": "Maintainer: confirm that you accept the responsibilities in MAINTAINERS.md and that the conduct contact works, as a comment here."
+    },
+    {
+      "issue": 6,
+      "title": "[GOV-06] Establish private vulnerability reporting and disclosure handling",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "SECURITY.md",
+        "docs/INCIDENT-ROUTING-PILOT-A1.md"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "SECURITY.md states supported versions, research maturity, and a real private reporting channel.",
+          "status": "met",
+          "evidence": "SECURITY.md, 'Supported versions' and 'Private reporting'."
+        },
+        {
+          "text": "GitHub private reporting is enabled where supported, or a documented alternative is verified.",
+          "status": "met",
+          "evidence": "GitHub's API returned enabled=true for private reporting on 2026-12-23."
+        },
+        {
+          "text": "Maintainers confirm that they can receive and manage a private report without exposing its contents publicly.",
+          "status": "person",
+          "evidence": "SECURITY.md says that the receipt and access test is still pending."
+        },
+        {
+          "text": "The workflow covers acknowledgement, triage, remediation, reporter coordination, and eventual advisory publication.",
+          "status": "met",
+          "evidence": "SECURITY.md, 'Handling and disclosure', steps 1 to 5."
+        },
+        {
+          "text": "Responsibilities and response expectations match actual maintainer capacity; no invented contact address or unsupported service promise is published.",
+          "status": "person",
+          "evidence": "No turnaround is promised; the maintainer has not confirmed the stated responsibilities against actual capacity."
+        }
+      ],
+      "next_action": "Maintainer: send one harmless private report through the form, confirm that you received it, and record only that outcome."
+    },
+    {
+      "issue": 9,
+      "title": "[LANG-01] Record the Rust/Python architecture and proof-backend decision",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: check the four criteria against docs/ADR-001-RUST-PYTHON.md on main and ask the maintainer who reviews it."
+    },
+    {
+      "issue": 10,
+      "title": "[CI-01] Bootstrap a locked Rust/Python development and CI toolchain",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "scripts/validate",
+        "rust-toolchain.toml",
+        "uv.lock",
+        "Cargo.lock",
+        "tests/test_locked_build.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "A clean Linux checkout installs from the committed lockfiles and runs the validation command without GPU, cloud credentials or paid AI services.",
+          "status": "met",
+          "evidence": "The hosted validate job installs from the lockfiles on a clean runner, without secrets or a GPU."
+        },
+        {
+          "text": "Rust formatting/Clippy and Python formatting, lint and configured type checks run on applicable source.",
+          "status": "open",
+          "evidence": "On main, ruff and mypy cover a file list, not every Python file. claude/s04-lint-coverage covers all tracked files."
+        },
+        {
+          "text": "CI fails on unexpected lockfile changes or unsupported toolchain versions; version upgrades occur through reviewed changes.",
+          "status": "person",
+          "evidence": "Toolchain and lockfile drift fail CI. No review is recorded on version updates, and no approval is required."
+        }
+      ],
+      "next_action": "Merge claude/s04-lint-coverage, then the maintainer decides whether merged version updates count as reviewed changes."
+    },
+    {
+      "issue": 11,
+      "title": "[CI-13] Harden public-fork workflows and privilege boundaries",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "src/fzkml_ci/workflow.py",
+        "ci/workflow-digests.json",
+        "src/fzkml_ci/publication.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920",
+        "https://github.com/FZKML/fzkml/actions/runs/51362972065"
+      ],
+      "criteria": [
+        {
+          "text": "Fork test jobs cannot read repository/environment/cloud secrets, publish releases or access persistent self-hosted runners.",
+          "status": "met",
+          "evidence": "The workflow policy refuses secrets, write permission and self-hosted runners in jobs that test pull requests."
+        },
+        {
+          "text": "A workflow security check identifies unpinned external actions, unbounded matrices/timeouts and privileged untrusted checkouts.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_security_mutations_are_blocked; tests/test_s04_ci.py test_privilege_and_source_boundaries."
+        },
+        {
+          "text": "Report/publish jobs treat imported PR artifacts as hostile bounded data and do not restore untrusted executable caches.",
+          "status": "met",
+          "evidence": "Bounded parsing and refusals: tests/test_pipeline.py test_reject_tampering_extra_files_links_and_oversize. The policy refuses caches."
+        },
+        {
+          "text": "Protected environments/ref policies are configured and verified; listing multiple CODEOWNERS is not treated as enforcing two distinct approvals.",
+          "status": "person",
+          "evidence": "The environments endpoint is not readable from this session, so their protection is not verified."
+        }
+      ],
+      "next_action": "Maintainer: read back the 'publication' and GPU environment settings (reviewers and allowed branches) and record them here."
+    },
+    {
+      "issue": 12,
+      "title": "[FZK-R001] Extract and populate the scientific claim register from the book",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "claims/registry.json",
+        "schemas/claims-1.0.0.json",
+        "docs/research/coverage.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Every chapter and exercise has a planned work mapping and an explicit extraction status; all first-release claims have stable IDs, complete statements and assumptions. Remaining claims are visibly pending extraction rather than silently covered.",
+          "status": "person",
+          "evidence": "The chapter and exercise mapping is on main. The first-release claim set is proposed in claude/s04-governance-gaps and needs the maintainer's confirmation."
+        },
+        {
+          "text": "Each claim records assumptions, observer, privacy unit, numerical semantics, source/version, evidence class, responsible issue and limitations.",
+          "status": "met",
+          "evidence": "All 23 claims fill every listed field; the claims schema requires them."
+        },
+        {
+          "text": "A coverage report distinguishes unimplemented, untested, contradicted, empirical, externally reviewed and formally established-under-assumptions claims; no all-green book-proven status.",
+          "status": "met",
+          "evidence": "scripts/check_research.py --check-report and tests/test_research.py test_coverage_and_evidence_are_not_confused."
+        },
+        {
+          "text": "Initial closure establishes the registry and first-release claim set, not a completed extraction or verification of every book claim; later work adds records through the same schema.",
+          "status": "met",
+          "evidence": "docs/ASSURANCE-READINESS.md and the coverage report keep the other extractions visibly pending."
+        }
+      ],
+      "next_action": "Merge claude/s04-governance-gaps, then the maintainer confirms the 23 claims in claims/first-release-v1.json as the first-release set."
+    },
+    {
+      "issue": 13,
+      "title": "[FZK-R002] Specify one deployment, threat model and reactive functionality",
+      "owner": "S04",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "specs/m0/deployment-v0.1.md"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "Public, server and colluding-client views are listed separately.",
+          "status": "met",
+          "evidence": "specs/m0/deployment-v0.1.md, 'Views and permitted releases': public, server and server-plus-client views."
+        },
+        {
+          "text": "The functionality defines local state, accepted roster, weighted aggregate and release behavior, including aborts.",
+          "status": "met",
+          "evidence": "The same file defines state, roster, weighted aggregate, release and every abort."
+        },
+        {
+          "text": "A capability table distinguishes computational validity, witness privacy, aggregate privacy, DP, robustness and availability.",
+          "status": "met",
+          "evidence": "The same file separates the guarantees, one row each."
+        },
+        {
+          "text": "The issue's review tier includes EXTERNAL_REVIEW.",
+          "status": "person",
+          "evidence": "No independent protocol review is recorded; the issue's last comment keeps it open for one."
+        }
+      ],
+      "next_action": "Maintainer: name an independent reviewer for the threat model, or record that this specification closes without one."
+    },
+    {
+      "issue": 14,
+      "title": "[FZK-R003] Specify scientific measurement and evidence-record requirements",
+      "owner": "S04",
+      "state": "ready-for-closure",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "specs/m0/measurement-v0.1.md",
+        "experiments/m0/reporting-cases.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Specification examples cover successes, failures, timeouts, not-run and inconclusive outcomes and provide the requirements consumed by CI-04.",
+          "status": "met",
+          "evidence": "experiments/m0/reporting-cases.json has a success, a rejected proof, a deadline, a missing backend, an unsupported cell and an uncertain effect."
+        },
+        {
+          "text": "Run identity includes the declared guarantee and numerical relation, not only model name.",
+          "status": "met",
+          "evidence": "specs/m0/measurement-v0.1.md: a run identity binds guarantee, observer, relation and numerical semantics; a model name alone is insufficient."
+        },
+        {
+          "text": "Failed runs, setup, retries and rejected proofs remain in reports without double-counting resource costs.",
+          "status": "met",
+          "evidence": "The same file's cost accounting and the accounting example keep failed attempts and count shared setup once."
+        }
+      ],
+      "next_action": "Post the evidence and close."
+    },
+    {
+      "issue": 15,
+      "title": "[CI-04] Define and validate a versioned experiment-result schema",
+      "owner": "S04",
+      "state": "ready-for-closure",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "schemas/result-1.0.0.json",
+        "schemas/result-1.1.0.json",
+        "src/fzkml_ci/validate.py",
+        "tests/test_pipeline.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "A validator rejects missing mandatory metadata, unknown schema versions, invalid units and impossible status combinations.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_required_version_units_and_status and test_schema_refusals_are_named."
+        },
+        {
+          "text": "Not-run, unsupported, failed, inconclusive and successful results remain distinct.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_all_outcomes_remain_distinct."
+        },
+        {
+          "text": "Each summary metric links to retained raw repetitions and a declared aggregation procedure.",
+          "status": "met",
+          "evidence": "src/fzkml_ci/validate.py recomputes each summary from its raw repetitions and refuses a mismatch."
+        },
+        {
+          "text": "Schema examples contain only public synthetic identifiers and never private witnesses, data or production randomness seeds.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_forbidden_fields_and_licenses and test_serialized_and_nested_disclosure_canaries_fail_closed."
+        }
+      ],
+      "next_action": "Post the evidence and close; benchmark declarations continue in #42."
+    },
+    {
+      "issue": 16,
+      "title": "[CI-05] Implement the claim-registry schema and evidence coverage checks",
+      "owner": "S04",
+      "state": "ready-for-closure",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "claims/registry.json",
+        "schemas/claims-1.0.0.json",
+        "tests/test_specification_registry.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Every imported claim has an explicit evidence class, scope, assumptions, owner and status.",
+          "status": "met",
+          "evidence": "All 23 claims have an evidence class, scope, assumptions, owner and status."
+        },
+        {
+          "text": "CI rejects dangling test/claim references and reports unmapped or deferred claims without calling them passed.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_dangling_result_claim_and_evidence and test_empty_and_deferred_are_visible."
+        },
+        {
+          "text": "Use the authoritative statuses planned, specified, implemented, tested, replicated, reviewed, refuted, inconclusive, unsupported and deferred; formal-proof artifacts and independent-review scope are separate explicit attributes.",
+          "status": "met",
+          "evidence": "The claims schema allows exactly the ten named statuses; formal artifacts and reviews are separate fields."
+        },
+        {
+          "text": "A unit test cannot set a theorem or cryptographic-security claim to formally proved.",
+          "status": "met",
+          "evidence": "tests/test_specification_registry.py test_formal_proof_cannot_reference_unit_test; tests/test_research.py test_unit_test_is_not_formal_proof."
+        }
+      ],
+      "next_action": "Post the evidence and close."
+    },
+    {
+      "issue": 17,
+      "title": "[CI-06] Generate readable CI summaries and versioned research reports",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "src/fzkml_ci/report.py",
+        "src/fzkml_ci/publication.py",
+        "ci/publication-policy.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971954"
+      ],
+      "criteria": [
+        {
+          "text": "The same result bundle regenerates the same report content apart from explicitly declared build timestamps.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_deterministic_outputs_and_visible_limits."
+        },
+        {
+          "text": "Reports show exact claim scope, failed and unsupported scenarios, raw-data links and limitations.",
+          "status": "met",
+          "evidence": "The same test, and test_escape_html_markdown_and_separate_groups."
+        },
+        {
+          "text": "No cross-backend leaderboard compares different statements, security modes or unmatched hardware without visible separation.",
+          "status": "met",
+          "evidence": "Reports group results by statement, security mode and hardware."
+        },
+        {
+          "text": "Untrusted pull-request data is parsed as bounded data and cannot execute in a privileged report publication job.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_mixed_attempts_and_publication_boundary; the publish job runs no pull-request code."
+        },
+        {
+          "text": "The v0.1 report covers the tiny proof, native/circuit conformance, negative cases, costs and limitations; later research issues can remain explicitly not run. R070 performs the broader scientific synthesis against the manuscript.",
+          "status": "open",
+          "evidence": "The report has no cost figures for the tiny proof on main; claude/s04-benchmark-evidence adds them. No v0.1 report is published."
+        }
+      ],
+      "next_action": "Merge claude/s04-benchmark-evidence, then the maintainer approves the publication policy so that the v0.1 report can be published."
+    },
+    {
+      "issue": 18,
+      "title": "[CI-10] Prevent sensitive data and uncontrolled bulk artifacts from entering reports",
+      "owner": "S04",
+      "state": "ready-for-closure",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "src/fzkml_ci/validate.py",
+        "ci/publication-policy.json",
+        "tests/test_s04_ci.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Fixtures containing forbidden witness fields, credential-like test markers or oversized artifacts are blocked from publication.",
+          "status": "met",
+          "evidence": "tests/test_s04_ci.py test_unsafe_artifacts_and_secret_fields_rejected; tests/test_pipeline.py test_secret_patterns_and_safe_diagnostic."
+        },
+        {
+          "text": "Public reports contain no raw training records, secret-share material, private randomness seeds or unreviewed free-form participant identifiers.",
+          "status": "met",
+          "evidence": "Closed schemas and the publication allowlist refuse these fields; nothing has been published."
+        },
+        {
+          "text": "Dataset/model license and permitted-publication metadata accompany each approved public experiment.",
+          "status": "met",
+          "evidence": "The result schema requires licence and publication review fields; no public experiment is approved yet."
+        },
+        {
+          "text": "Failing jobs emit useful bounded diagnostics without dumping the complete private input or environment.",
+          "status": "met",
+          "evidence": "tests/test_pipeline.py test_cli_never_dumps_private_input."
+        }
+      ],
+      "next_action": "Post the evidence and close."
+    },
+    {
+      "issue": 19,
+      "title": "[FZK-R004] Preregister the matched baseline and outcome experiment design",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the preregistration on main against the three criteria and list the arms that cannot run."
+    },
+    {
+      "issue": 20,
+      "title": "[FZK-R005] Create authorized synthetic and public-data fixture policies",
+      "owner": "S02",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name a reviewer for the fixture provenance policy in specs/m0/fixtures-v0.1.md."
+    },
+    {
+      "issue": 21,
+      "title": "[FZK-R006] Define the model and assurance capability registry",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "experiments/m0/capabilities.json",
+        "specs/m0/capabilities-v0.1.md",
+        "src/fzkml_ci/capability_report.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Each model family is marked implemented, planned, unsupported or excluded for each assurance mode.",
+          "status": "met",
+          "evidence": "experiments/m0/capabilities.json has a status for every family and mode; tests/test_research.py test_missing_assurance_cell_fails."
+        },
+        {
+          "text": "The registry names all unproved preprocessing, feature extraction, optimization, randomness and lineage steps.",
+          "status": "met",
+          "evidence": "The matrix lists the unproved steps for each family."
+        },
+        {
+          "text": "Messages distinguish full state from delta and bind the declared initialization and model version.",
+          "status": "open",
+          "evidence": "State v2 binds the value kind, model version and initialization, with refusal tests. The readiness table on main still lists this as remaining."
+        }
+      ],
+      "next_action": "Merge claude/s04-governance-gaps, which corrects the readiness row for this issue, then close."
+    },
+    {
+      "issue": 22,
+      "title": "[FZK-R007] Register primary-source replications and their scope",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "experiments/m0/replication-cards.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Each card distinguishes reproduction, replication and adaptation.",
+          "status": "met",
+          "evidence": "Each card states its kind: reproduction, replication or adaptation."
+        },
+        {
+          "text": "Population sizes distinguish source sites, training clients, held-out sites, virtual clients and physical concurrent participants.",
+          "status": "open",
+          "evidence": "claude/s04-governance-gaps defines each population kind. The discrete-gaussian-2021 card has no counts, because only the abstract was read."
+        },
+        {
+          "text": "Unobtainable data, code and hardware are recorded; missing replication is not passed evidence.",
+          "status": "met",
+          "evidence": "The cards record missing data, code and hardware; none counts a missing replication as passed."
+        }
+      ],
+      "next_action": "Merge claude/s04-governance-gaps, then a person with access to the discrete-Gaussian paper fills that card's population counts or records them as unobtainable."
+    },
+    {
+      "issue": 23,
+      "title": "[FZK-R008] Specify the first instantiation security argument and open obligations",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "specs/m0/security-v0.1.md",
+        "docs/research/security-obligations.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "The argument names setup, commitment, proof, authentication, aggregation, entropy and extraction assumptions.",
+          "status": "met",
+          "evidence": "specs/m0/security-v0.1.md names each assumption."
+        },
+        {
+          "text": "Computational error terms and numerical approximation errors are kept distinct from DP parameters.",
+          "status": "met",
+          "evidence": "The same file keeps computational error and numerical error apart from DP parameters."
+        },
+        {
+          "text": "Every unproved composition step is an explicit open obligation routed to external review.",
+          "status": "open",
+          "evidence": "Two unproved steps, adaptive queries and refresh, have no ledger entry on main; claude/s04-governance-gaps adds them."
+        },
+        {
+          "text": "If a mathematical or protocol lemma is formalized, CI checks the proof artifact with its declared axioms and trusted kernel; numerical test success is not substituted for a formal proof.",
+          "status": "met",
+          "evidence": "Nothing is formalized, and the registry refuses a unit test as formal proof."
+        },
+        {
+          "text": "M0 closes on the scoped standalone-proof argument and obligation ledger; aggregation and DP composition are extended as those features are implemented. This issue does not require a completed argument for every later research branch.",
+          "status": "person",
+          "evidence": "The issue lets M0 close only after review; no independent review is recorded."
+        }
+      ],
+      "next_action": "Merge claude/s04-governance-gaps, then the maintainer names the independent reviewer of the obligation ledger."
+    },
+    {
+      "issue": 24,
+      "title": "[GOV-07] Publish the security and assurance statement",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "docs/assurance.md"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "docs/assurance.md states relevant adversaries, trust assumptions, permitted leakage, and the exact versions to which its claims apply.",
+          "status": "open",
+          "evidence": "docs/assurance.md on main has no adversary, trust and leakage statement per profile; claude/s04-governance-gaps adds it with specification digests."
+        },
+        {
+          "text": "The statement links to the implemented protocol threat model when available and marks missing specifications explicitly.",
+          "status": "open",
+          "evidence": "claude/s04-governance-gaps lists the missing specifications."
+        },
+        {
+          "text": "Each major claimed guarantee links to an evidence-registry entry with its evidence type and scope.",
+          "status": "open",
+          "evidence": "claude/s04-governance-gaps gives each assertion an evidence type."
+        },
+        {
+          "text": "Mathematical argument, implementation test, empirical evaluation, external audit, and open hypothesis are distinct statuses.",
+          "status": "met",
+          "evidence": "docs/assurance.md separates the five statuses."
+        },
+        {
+          "text": "Review and audit records include dates, versions, and inspectable artifacts; absent external audits are not implied to exist.",
+          "status": "person",
+          "evidence": "No review or audit exists, and the page says so; the readiness table asks for an independently recorded disposition."
+        },
+        {
+          "text": "A green CI run is not described as establishing cryptographic security or production readiness.",
+          "status": "met",
+          "evidence": "docs/assurance.md states this limit."
+        },
+        {
+          "text": "Known limitations and unimplemented guarantees are visible next to the corresponding claims.",
+          "status": "met",
+          "evidence": "Limitations stand beside each assertion."
+        }
+      ],
+      "next_action": "Merge claude/s04-governance-gaps, then the maintainer records a disposition of docs/assurance.md 1.1.0 by someone other than its author."
+    },
+    {
+      "issue": 25,
+      "title": "[GOV-10] Define the release and evidence-publication policy",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "RELEASING.md",
+        "src/fzkml_ci/release.py",
+        "docs/RELEASE-LIMITATIONS.md"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "RELEASING.md defines versioning, release authority, required sign-offs, supported versions, and changelog expectations.",
+          "status": "open",
+          "evidence": "Supported versions are missing from RELEASING.md on main; claude/s04-release-handoff adds them."
+        },
+        {
+          "text": "Each release manifest identifies the exact source commit, dependency state, build environment, test outcomes, and benchmark artifact locations.",
+          "status": "open",
+          "evidence": "The manifest on main has no test outcomes; claude/s04-release-handoff adds them in manifest version 4."
+        },
+        {
+          "text": "Release packages contain the licenses and notices applicable to their actual contents.",
+          "status": "open",
+          "evidence": "The Rust standard library notices are missing on main; claude/s04-release-handoff adds them."
+        },
+        {
+          "text": "Published reports include negative results, failed hypotheses, uncertainty, and known limitations alongside successful outcomes.",
+          "status": "open",
+          "evidence": "Reports show failures and limitations but no uncertainty line; claude/s04-benchmark-evidence adds it."
+        },
+        {
+          "text": "Report retention and correction procedures preserve traceability to the original tested version.",
+          "status": "met",
+          "evidence": "RELEASING.md, retention and correction sections."
+        },
+        {
+          "text": "A pre-publication review checks reports and artifacts for private data, restricted assets, identifiers, and other material outside the approved publication scope.",
+          "status": "person",
+          "evidence": "The preflight refuses to publish while the policy has no human approval."
+        },
+        {
+          "text": "The release checklist consumes the reproducibility and CI evidence defined elsewhere in the project backlog without claiming that those checks replace protocol review or audit.",
+          "status": "open",
+          "evidence": "The checklist does not yet consume the staged release evidence; claude/s04-release-handoff adds that step."
+        }
+      ],
+      "next_action": "Merge claude/s04-release-handoff and claude/s04-benchmark-evidence, then the maintainer approves the publication policy."
+    },
+    {
+      "issue": 26,
+      "title": "[FZK-R009] Specify integer, fixed-point and field semantics",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [
+        384
+      ],
+      "next_action": "Maintainer: name an independent arithmetic reviewer for specs/NUMERIC-CONTRACT.md and the range ledger merged in #384."
+    },
+    {
+      "issue": 27,
+      "title": "[LANG-02] Specify the Python/Rust numeric and serialization contract",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: record the boundary-vector run on main for each criterion, then ask for the numeric-contract review."
+    },
+    {
+      "issue": 28,
+      "title": "[FZK-R010] Implement an independent exact reference training step",
+      "owner": "S01",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: check each criterion against python/fzkml_math on main and post the result."
+    },
+    {
+      "issue": 29,
+      "title": "[LANG-03] Build independent cross-language conformance and boundary tests",
+      "owner": "S01",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: check each criterion against the hosted conformance job on main and post the result."
+    },
+    {
+      "issue": 30,
+      "title": "[LANG-04] Package a thin Python binding with PyO3 and maturin",
+      "owner": "S01",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: record an install of the locked wheel from main in a clean environment, then post the criteria."
+    },
+    {
+      "issue": 31,
+      "title": "[LANG-05] Integrate a Python/PyTorch experiment adapter with explicit numeric semantics",
+      "owner": "S01",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S01: decide whether the protected-arm adapter from the 7 December checklist belongs here or in #119, then finish it there."
+    },
+    {
+      "issue": 32,
+      "title": "[FZK-R012] Specify hiding commitments and canonical public statements",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent cryptography reviewer for the commitment and statement encoding."
+    },
+    {
+      "issue": 33,
+      "title": "[FZK-R013] Prove and verify a tiny complete local training transition",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent cryptography reviewer for the private transition relation."
+    },
+    {
+      "issue": 34,
+      "title": "[FZK-R011] Audit proof-backend conformance against the independent arithmetic contract",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [
+        331
+      ],
+      "next_action": "S01: list which arithmetic checks remain after #331, then ask for the independent review."
+    },
+    {
+      "issue": 35,
+      "title": "[FZK-R014] Harden public-input, verifier-key and proof parsing boundaries",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [
+        322,
+        330
+      ],
+      "next_action": "S01: map the four criteria to the tests merged in #322 and #330, then ask for the independent review."
+    },
+    {
+      "issue": 36,
+      "title": "[FZK-R015] Build the underconstraint and wrong-function adversarial corpus",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: map the three criteria to the private negative tests on main, then ask for the independent review."
+    },
+    {
+      "issue": 37,
+      "title": "[CI-02] Add a small required CPU pull-request validation lane",
+      "owner": "S04",
+      "state": "ready-for-closure",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        ".github/workflows/cpu.yml",
+        "docs/CPU-LANES.md",
+        "scripts/s04_proof.py",
+        "tests/test_cpu_lanes.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "The required status reports failure when any mandatory conformance or real-proof test fails, times out or is skipped.",
+          "status": "met",
+          "evidence": "required-cpu fails on every result other than success: tests/test_cpu_lanes.py test_each_non_success_result_fails_and_is_named and test_unset_results_fail."
+        },
+        {
+          "text": "The smoke test report identifies the backend, circuit/program digest and proof mode; a mock/development receipt cannot satisfy the real-proof requirement.",
+          "status": "met",
+          "evidence": "tests/test_s04_ci.py test_mock_mode_skip_or_missing_negative_rejected; schemas/ci-proof-1.0.0.json requires the backend, program digest and mode."
+        },
+        {
+          "text": "The initial tiny fixture fits the documented CPU budget, or an explicit measured budget revision is reviewed before merge.",
+          "status": "met",
+          "evidence": "The whole proof job took 12 min 8 s on the run listed here, within its 15-minute limit."
+        },
+        {
+          "text": "Critical tests are selectable locally through the same command used by CI.",
+          "status": "met",
+          "evidence": "docs/CPU-LANES.md maps each job to a local command; tests/test_cpu_lanes.py keeps the map true."
+        }
+      ],
+      "next_action": "Post the evidence and close."
+    },
+    {
+      "issue": 38,
+      "title": "[CI-03] Add a bounded scheduled CPU research lane",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        ".github/workflows/research.yml",
+        ".github/workflows/language.yml",
+        "src/fzkml_ci/research.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/50799012611",
+        "https://github.com/FZKML/fzkml/actions/runs/51308818259"
+      ],
+      "criteria": [
+        {
+          "text": "The scheduled matrix is derived only from reviewed allowlisted configurations and cannot expand without a code review.",
+          "status": "met",
+          "evidence": "Profiles are checked in, and the workflow digest check refuses an unreviewed change."
+        },
+        {
+          "text": "Each run records all completed, failed, cancelled and timed-out repetitions instead of silently dropping failures.",
+          "status": "met",
+          "evidence": "tests/test_s04_ci.py test_incomplete_repetition_never_completed and test_missing_lost_cancelled_metadata_stays_inconclusive."
+        },
+        {
+          "text": "A failing fuzz seed or scenario emits a bounded reproducer that runs locally.",
+          "status": "open",
+          "evidence": "The round lane does not retain a reproducer on main; claude/s04-round-lane-evidence uploads and verifies one."
+        },
+        {
+          "text": "The workflow has explicit timeouts and concurrency controls and uses no paid runner by default.",
+          "status": "met",
+          "evidence": "tests/test_s04_ci.py test_expensive_jobs_only_main_or_disabled; every job has a timeout."
+        },
+        {
+          "text": "Create an initial run manifest, persist completed measurements incrementally, and reconcile canceled, timed-out or runner-lost jobs from workflow metadata. An always-running upload step is an attempt, not a guarantee of artifact survival.",
+          "status": "open",
+          "evidence": "The round lane does not retain its initial journal on main; claude/s04-round-lane-evidence uploads it. The reconcile workflow is on main."
+        }
+      ],
+      "next_action": "Merge claude/s04-round-lane-evidence, then link one scheduled run on main that retains the journal."
+    },
+    {
+      "issue": 39,
+      "title": "[CI-07] Enable dependency maintenance, code scanning and license inventory",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [
+        386,
+        372
+      ],
+      "paths": [
+        ".github/dependabot.yml",
+        "docs/DEPENDENCY-UPDATES.md",
+        "compliance/dependency-inventory.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Security settings are checked explicitly rather than inferred from repository visibility.",
+          "status": "person",
+          "evidence": "Read on 2026-12-23: secret scanning and push protection are on; Dependabot alerts are off, although docs/CI-DELIVERY-EVIDENCE.md records them on."
+        },
+        {
+          "text": "A sample dependency update triggers the required CPU lane and requires review of protocol/numerical changes.",
+          "status": "person",
+          "evidence": "#386 ran the required CPU lane; no review of its cryptographic effect is recorded."
+        },
+        {
+          "text": "Dependency inventory includes transitive packages and records unresolved or incompatible license findings.",
+          "status": "open",
+          "evidence": "One package licence is unresolved in the inventory on main; claude/s04-lint-coverage resolves it."
+        },
+        {
+          "text": "No Copilot review, autofix, coding agent or other paid AI-credit dependency is enabled by this issue.",
+          "status": "met",
+          "evidence": "No workflow uses a paid AI service."
+        }
+      ],
+      "next_action": "Maintainer: turn Dependabot alerts on again in the repository settings, or record why they are off."
+    },
+    {
+      "issue": 40,
+      "title": "[CI-08] Add an explicitly authorized optional GPU research workflow",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        ".github/workflows/gpu.yml",
+        "docs/S04-REPORTS-RELEASE-GPU.md"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "A public fork, arbitrary input ref or unreviewed profile cannot start a privileged GPU workload.",
+          "status": "met",
+          "evidence": "gpu.yml contains no GPU job: a dispatch only prints a refusal and fails. tests/test_s04_ci.py checks this."
+        },
+        {
+          "text": "No paid GPU job can run until a maintainer enables the lane and authorizes its runner/provider and budget.",
+          "status": "met",
+          "evidence": "The lane is disabled, and no run exists."
+        },
+        {
+          "text": "Each dispatched run has a fixed source SHA, approved profile and visible resource cap; cancellation cleans up external resources.",
+          "status": "person",
+          "evidence": "No dispatched run exists, so the source, cap and cleanup behaviour have not been observed."
+        },
+        {
+          "text": "A CPU-only contributor can complete required checks without GPU access.",
+          "status": "met",
+          "evidence": "No required check uses a GPU."
+        }
+      ],
+      "next_action": "Maintainer: decide whether to authorize a GPU provider and a budget, or defer this issue in writing."
+    },
+    {
+      "issue": 41,
+      "title": "[CI-09] Publish and verify release provenance and evidence bundles",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        ".github/workflows/release.yml",
+        "src/fzkml_ci/release.py",
+        "src/fzkml_ci/release_input.py",
+        "docs/RELEASE-EVIDENCE-HANDOFF.md"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "An independent verifier checks repository identity, expected source/workflow policy and artifact digests.",
+          "status": "person",
+          "evidence": "The verifier is on main; nothing has been released, so nobody has verified a real release."
+        },
+        {
+          "text": "Tampering with a binary or manifest is detected in the verification fixture.",
+          "status": "met",
+          "evidence": "tests/test_ci_research.py, ReleaseTests: a changed binary or manifest is refused."
+        },
+        {
+          "text": "The release records its remaining experimental limitations and does not label an unattested or incomplete run as verified.",
+          "status": "open",
+          "evidence": "claude/s04-release-handoff stages the release input and records test outcomes; an incomplete run cannot be labelled verified."
+        },
+        {
+          "text": "Routine test artifacts are not all signed or published automatically.",
+          "status": "met",
+          "evidence": "Only release.yml signs, and only for a tag."
+        }
+      ],
+      "next_action": "Merge claude/s04-release-handoff, then the maintainer approves the publication policy and creates the first tag."
+    },
+    {
+      "issue": 42,
+      "title": "[CI-11] Define fair benchmark comparisons and regression policies",
+      "owner": "S04",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "src/fzkml_ci/benchmark.py",
+        "src/fzkml_ci/evidence_gates.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/50799012611"
+      ],
+      "criteria": [
+        {
+          "text": "Shared-runner timing changes are diagnostic until a justified noise-aware threshold is reviewed.",
+          "status": "met",
+          "evidence": "No timing threshold blocks a pull request; tests/test_ci_evidence_gates.py test_direct_comparison_refuses_survivor_only_timing."
+        },
+        {
+          "text": "Reports include memory, proof bytes, communication and failures alongside speed, with unavailable measurements marked explicitly.",
+          "status": "open",
+          "evidence": "Proof bytes are not a result metric in schema 1.1.0, so reports cannot show them."
+        },
+        {
+          "text": "Setup amortization and cached/precomputed work are declared; a backend cannot exclude its expensive phase silently.",
+          "status": "open",
+          "evidence": "The benchmark declaration exists in the schema, but no producer fills it."
+        },
+        {
+          "text": "The procedure never infers global fastest performance from one circuit, one model or one machine.",
+          "status": "met",
+          "evidence": "tests/test_ci_evidence_gates.py test_scope_and_setup_amortization_cannot_be_compared."
+        }
+      ],
+      "next_action": "Finish and review claude/s04-benchmark-evidence, which adds proof bytes, setup reuse and uncertainty to results and reports."
+    },
+    {
+      "issue": 43,
+      "title": "[CI-12] Add clean-environment reproduction and evidence retention policy",
+      "owner": "S04",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "docs/REPRODUCE.md",
+        "scripts/reproduce"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "A clean runner reproduces the small reference scenario using only the documented inputs and lockfiles.",
+          "status": "met",
+          "evidence": "The hosted validate job runs scripts/reproduce --contract-only from a clean checkout."
+        },
+        {
+          "text": "The reproduction compares declared semantic outputs and distributions rather than requiring randomized proofs to have identical bytes.",
+          "status": "open",
+          "evidence": "Semantic outputs are compared; no timing distribution is declared or compared yet."
+        },
+        {
+          "text": "A tagged report includes an artifact inventory, retention location/policy and a successful verification command.",
+          "status": "person",
+          "evidence": "There is no tag. It depends on the policy approval in #17 and the release in #41."
+        },
+        {
+          "text": "Unavailable third-party inputs lead to an explicit unreproducible status rather than a pass.",
+          "status": "open",
+          "evidence": "An explicit unreproducible status for a missing third-party input has no test yet."
+        }
+      ],
+      "next_action": "Finish and review claude/s04-benchmark-evidence; the tagged report then waits for #17 and #41."
+    },
+    {
+      "issue": 44,
+      "title": "[FZK-R016] Bind the proved contribution to the delivered protected payload",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [
+        343
+      ],
+      "next_action": "Maintainer: name an independent protocol reviewer for the contribution binding, including #343."
+    },
+    {
+      "issue": 45,
+      "title": "[FZK-R017] Bind model, optimizer and local state lineage",
+      "owner": "S01",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        328
+      ],
+      "next_action": "S01: add the state-lineage cases that remain after #328 and record them against the three criteria."
+    },
+    {
+      "issue": 46,
+      "title": "[FZK-R018] Complete a minimal protected aggregation vertical slice",
+      "owner": "S03",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent protocol reviewer for the multi-process round."
+    },
+    {
+      "issue": 47,
+      "title": "[FZK-R020] Implement admission, duplicate prevention and identity semantics",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent protocol reviewer for admission and duplicate prevention."
+    },
+    {
+      "issue": 48,
+      "title": "[FZK-R021] Verify accepted roster, weights and aggregate conservation",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [
+        332
+      ],
+      "next_action": "Maintainer: name an independent protocol reviewer for roster, weight and aggregate conservation, including #332."
+    },
+    {
+      "issue": 49,
+      "title": "[FZK-R022] Make retries, dropout and recovery release-idempotent",
+      "owner": "S03",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent protocol reviewer for retries and recovery; the crash points are tested on main."
+    },
+    {
+      "issue": 50,
+      "title": "[FZK-R019] Extend secure aggregation to the declared malicious and dropout model",
+      "owner": "S01",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S01: state in writing whether a malicious coordinator is in scope for the pilot; the present protocol does not cover one."
+    },
+    {
+      "issue": 51,
+      "title": "[FZK-R023] Establish connected certified histories and non-equivocation assumptions",
+      "owner": "S03",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S03: write the report under the issue's evidence classes, then the maintainer names a reviewer."
+    },
+    {
+      "issue": 52,
+      "title": "[FZK-R024] Audit witness, logs and computing-role visibility",
+      "owner": "S02",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S02: list the computing-role views that main does not test and add them to the observer table tests."
+    },
+    {
+      "issue": 53,
+      "title": "[FZK-R025] Demonstrate valid-but-harmful updates and robustness limits",
+      "owner": "S05",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "S05: port the harmful-update experiment from the session branch to main as one pull request."
+    },
+    {
+      "issue": 54,
+      "title": "[FZK-R026] Derive sensitivity for the exact released function",
+      "owner": "S02",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        385
+      ],
+      "next_action": "S02: finish #385, then ask for the independent review of the sensitivity bound."
+    },
+    {
+      "issue": 55,
+      "title": "[FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism",
+      "owner": "S02",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "Maintainer: set the privacy budget and number of rounds for the pilot; the Rust sampler cannot be fixed without them."
+    },
+    {
+      "issue": 56,
+      "title": "[FZK-R028] Model honest entropy, noise thresholds and selective abort",
+      "owner": "S02",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "Maintainer: name an independent reviewer for the entropy assumptions in python/fzkml_math/pilot_entropy.py."
+    },
+    {
+      "issue": 57,
+      "title": "[FZK-R029] Account for the complete observer transcript",
+      "owner": "S02",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S02: ask S03 to connect the accountant to the runtime, so that a swapped cohort is refused in a real round."
+    },
+    {
+      "issue": 58,
+      "title": "[FZK-R030] Reproduce correlated-release and coalition covariance geometry",
+      "owner": "S02",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent mathematical reviewer; S02 knows of no remaining implementation gap."
+    },
+    {
+      "issue": 59,
+      "title": "[FZK-R031] Model completion-aware sampling and learned-population bias",
+      "owner": "S02",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        390
+      ],
+      "next_action": "S02: mark #390 ready for review and merge it."
+    },
+    {
+      "issue": 60,
+      "title": "[FZK-R032] Verify compression, error feedback and dense-update bounds",
+      "owner": "S02",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        387
+      ],
+      "next_action": "S02: mark #387 ready for review and merge it."
+    },
+    {
+      "issue": 61,
+      "title": "[FZK-R033] Implement statistically valid empirical privacy audits",
+      "owner": "S02",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        387
+      ],
+      "next_action": "S02: merge #387, then the maintainer decides who may register an audit test."
+    },
+    {
+      "issue": 62,
+      "title": "[FZK-R034] Implement private evaluation and conditional fairness certificates",
+      "owner": "S02",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        387
+      ],
+      "next_action": "S02: merge #387, then add the missing certificate fields (epsilon, alpha, beta and the threshold)."
+    },
+    {
+      "issue": 63,
+      "title": "[FZK-R035] Profile the complete time and resource path",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: retain one hosted run of scripts/measure_round_cost.py at a pinned main revision, with separate cost rows."
+    },
+    {
+      "issue": 64,
+      "title": "[FZK-R036] Compare proof backends on the same adequate relation",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "S05: name the second proof backend to compare on the same relation; none is selected."
+    },
+    {
+      "issue": 65,
+      "title": "[FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "S05: wait for a selected accelerator workload; GPU use is not authorized (#40)."
+    },
+    {
+      "issue": 76,
+      "title": "[FZK-R038] Compare streaming, recomputation and external-memory proving",
+      "owner": "S05",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: add memory and recovery measurements with a real prover to the checkpoint reference on main."
+    },
+    {
+      "issue": 77,
+      "title": "[FZK-R039] Stress bounded verification queues and accepted-state concurrency",
+      "owner": "S03",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S03: check experiments/s07/verifier-queue on main against the three criteria and measure the flood load that is missing."
+    },
+    {
+      "issue": 78,
+      "title": "[FZK-R040] Compose recursive or aggregated certificates without losing state meaning",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: choose a pinned recursive proof backend; the structural reference has no real recursive proof."
+    },
+    {
+      "issue": 79,
+      "title": "[FZK-R041] Separate transport hierarchy from privacy cohorts",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: connect the relay-topology reference to real receipts from the multi-process round."
+    },
+    {
+      "issue": 80,
+      "title": "[FZK-R042] Track certified progress in asynchronous and speculative execution",
+      "owner": "S05",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [
+        276,
+        388,
+        396
+      ],
+      "next_action": "S05: merge #396; S04 then withdraws #388, and #276 closes as superseded."
+    },
+    {
+      "issue": 81,
+      "title": "[FZK-R043] Benchmark collaborative proving with protected distributed witnesses",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "S05: port the collaborative-proving benchmark, or record which external prover it needs."
+    },
+    {
+      "issue": 82,
+      "title": "[FZK-R044] Compare HE, MPC and attested execution for one matched workload",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "S05: choose a compatible MPC evaluator; no matched HE, MPC or attested run exists."
+    },
+    {
+      "issue": 83,
+      "title": "[FZK-R045] Audit post-quantum claims across the complete stack",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S05: check the post-quantum audit on main (tests/test_pq_audit.py) against the three criteria and post the result."
+    },
+    {
+      "issue": 84,
+      "title": "[FZK-R046] Evaluate capacity, recovery and distinct scale axes",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: measure burst, straggler, dropout and restart on the multi-process round now on main."
+    },
+    {
+      "issue": 85,
+      "title": "[FZK-R047] Validate numerical refinement, optimizer assumptions and error budgets",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: add a non-quadratic optimizer example and the matched circuit cost for each precision."
+    },
+    {
+      "issue": 86,
+      "title": "[FZK-R048] Implement proof-carrying frozen-feature ridge statistics and solver certificates",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check src/fzkml_models/ridge.py on main against the three criteria and post what is missing."
+    },
+    {
+      "issue": 87,
+      "title": "[FZK-R049] Implement fixed-factor private adapter aggregation",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: add a proof and protected transport for one fixed-factor adapter update, or record it as future work."
+    },
+    {
+      "issue": 88,
+      "title": "[FZK-R050] Specify heterogeneous adapter eligibility and hidden-state sensitivity",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: add mask authentication and persistent-state lineage cases to the adapter reference."
+    },
+    {
+      "issue": 89,
+      "title": "[FZK-R051] Compile one robust aggregate under the declared privacy boundary",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the robust aggregate on main against the three criteria and post what is missing."
+    },
+    {
+      "issue": 90,
+      "title": "[FZK-R052] Add tiny neural classifier reference and proof workloads",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the tiny neural classifier on main against the three criteria and post what is missing."
+    },
+    {
+      "issue": 91,
+      "title": "[FZK-R053] Evaluate a small language-model adaptation and private-retrieval path",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the language reference on main against the three criteria; authenticated retrieval is still absent."
+    },
+    {
+      "issue": 92,
+      "title": "[FZK-R054] Specify preference, distillation and synthetic-data release experiments",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the preference and distillation reference on main against the three criteria and post what is missing."
+    },
+    {
+      "issue": 93,
+      "title": "[FZK-R055] Design self-supervised and multimodal correspondence experiments",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the multimodal reference on main against the three criteria; no real encoder has been used."
+    },
+    {
+      "issue": 94,
+      "title": "[FZK-R056] Define graph and recommendation privacy and proof fixtures",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the graph reference on main against the three criteria; private links are still unproved."
+    },
+    {
+      "issue": 95,
+      "title": "[FZK-R057] Evaluate time-series and edge learning under uneven resources",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: measure the edge schedule with real transport, or record that the hardware is unavailable."
+    },
+    {
+      "issue": 96,
+      "title": "[FZK-R058] Bound feasibility claims for diffusion, world models and interactive agents",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: check the bounded claims for generative and interactive models on main against the three criteria."
+    },
+    {
+      "issue": 97,
+      "title": "[FZK-R059] Version big-data snapshots and preprocessing lineage",
+      "owner": "S02",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name the authority that supplies the trusted data inventory."
+    },
+    {
+      "issue": 98,
+      "title": "[FZK-R060] Implement private-join and entity-contribution bounds",
+      "owner": "S02",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name an independent reviewer for the private-join bounds."
+    },
+    {
+      "issue": 100,
+      "title": "[FZK-R062] Measure compact summaries, cached witnesses and amortization",
+      "owner": "S02",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S02: record which summary and cached-witness measurements need real proofs, and mark the others against the criteria."
+    },
+    {
+      "issue": 101,
+      "title": "[FZK-R063] Verify retained-set deletion and model removal transitions",
+      "owner": "S02",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: decide the purge rule for old snapshots and caches (rest of DEC-9, #196)."
+    },
+    {
+      "issue": 102,
+      "title": "[FZK-R064] Reproduce private contribution valuation and reward limitations",
+      "owner": "S02",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S02: check the three criteria against the valuation tests on main and post the result."
+    },
+    {
+      "issue": 103,
+      "title": "[FZK-R065] Separate learning gains from count, diversity and label quality",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        349
+      ],
+      "next_action": "S05: list which arms of the factorial can run without proofs; run those and keep the others not run."
+    },
+    {
+      "issue": 104,
+      "title": "[FZK-R066] Prepare sector-specific replication manifests and one runnable pilot",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: find a sector dataset whose licence allows a replication; none has been adopted."
+    },
+    {
+      "issue": 105,
+      "title": "[FZK-R067] Test whether stronger privacy and verification actually unlock data",
+      "owner": "S05",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "Maintainer: decide whether the study with consenting participants may start; no launch is authorized."
+    },
+    {
+      "issue": 106,
+      "title": "[FZK-R068] Benchmark certified time to quality on heterogeneous hardware",
+      "owner": "S05",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "S05: wait for access to heterogeneous hardware and record the hardware that is needed."
+    },
+    {
+      "issue": 107,
+      "title": "[FZK-R069] Obtain independent review for the concrete security and arithmetic claims",
+      "owner": "S04",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "no",
+      "prs": [],
+      "paths": [
+        "reviews/fzk-r069-v3/packet.json",
+        "reviews/fzk-r069-v3/README.md"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "Reviewer scope and unresolved findings are public without exposing private data.",
+          "status": "person",
+          "evidence": "The packet is public and marked pending; no reviewer is appointed."
+        },
+        {
+          "text": "Required remediation has targeted regression evidence.",
+          "status": "person",
+          "evidence": "There are no findings yet, so there is nothing to remediate."
+        },
+        {
+          "text": "The release label states reviewed configuration and limitations; review is not generalized to unreviewed backends, models or settings.",
+          "status": "person",
+          "evidence": "No release exists to label."
+        },
+        {
+          "text": "A narrower independent review can be commissioned for v0.1 or v0.2 before this comprehensive milestone closes; its evidence is limited to that release and configuration.",
+          "status": "met",
+          "evidence": "reviews/fzk-r069-v3/ is such a narrower scope, limited to its configuration."
+        }
+      ],
+      "next_action": "Maintainer: name an independent cryptography reviewer and the candidate commit; S04 then re-pins the review packet to it."
+    },
+    {
+      "issue": 108,
+      "title": "[FZK-R070] Publish a claim-linked evidence report back to the book",
+      "owner": "S04",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "docs/CLAIM-REPORT-INTERFACE.md",
+        "claims/registry.json",
+        "docs/ASSURANCE-READINESS.md"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Every reported result links exact code/configuration, artifacts, hardware/data provenance and uncertainty or assumptions.",
+          "status": "open",
+          "evidence": "All 23 claims have experiment status not-run, so there is no scientific result to link."
+        },
+        {
+          "text": "All 80 chapters and 48 exercises have coverage status, including not executable/not run/inconclusive/contradicted.",
+          "status": "met",
+          "evidence": "The coverage report lists 80 chapters and 48 exercises with a status each."
+        },
+        {
+          "text": "Separate CI conformance, empirical outcomes, mathematical derivations, security arguments and external review; never equate green CI with proof of privacy/security or universal model improvement.",
+          "status": "person",
+          "evidence": "The evidence classes are kept apart; the external-review part is empty until #107 has a reviewer."
+        }
+      ],
+      "next_action": "Wait for the independent review in #107 and the experiment results of the research issues; none of the 23 claims has a scientific run."
+    },
+    {
+      "issue": 109,
+      "title": "[CI-14] Create a versioned numerical-golden-vector generator",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "src/fzkml_assurance/golden.py",
+        "ci/assurance"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920",
+        "https://github.com/FZKML/fzkml/actions/runs/45528705973"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "src/fzkml_assurance/golden.py and tests/test_assurance.py."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "./scripts/assurance golden, in the conformance job with a 15-minute limit."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "The golden receipt records source, fixture digest and raw outcomes; tests/test_assurance.py test_sidecar_and_generator_drift_fail_closed."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "A hosted job failed on a deliberate rounding mutation."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: record a disposition of CI-14 against its prerequisite issues, naming the reviewer."
+    },
+    {
+      "issue": 110,
+      "title": "[CI-15] Add proof authenticity and fake-receipt fail-closed gate",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "src/fzkml_assurance/authenticity.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920",
+        "https://github.com/FZKML/fzkml/actions/runs/45528705973"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "src/fzkml_assurance/authenticity.py and tests/test_assurance.py."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "./scripts/assurance proof, in the proof job with a 15-minute limit."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "tests/test_assurance.py test_actual_native_verifier_accepts_only_positive checks the verdict record."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "A hosted job failed on a deliberately invalid proof whose producer exited 0."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: record a disposition of CI-15 against its prerequisite issues, naming the reviewer."
+    },
+    {
+      "issue": 111,
+      "title": "[CI-16] Add protocol fault-injection and deterministic replay CI",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "no",
+      "prs": [],
+      "paths": [
+        "scripts/validate-aggregation",
+        "ci/profiles"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "open",
+          "evidence": "The CI-16 contract and fixtures are on claude/s04-ci-assurance-contracts, not on main."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "open",
+          "evidence": "The command and the workflow step are on claude/s04-ci-assurance-contracts."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "open",
+          "evidence": "The report schema is on claude/s04-ci-assurance-contracts."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "open",
+          "evidence": "No hosted run on main exists; local mutation tests pass on the branch."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Merge claude/s04-ci-assurance-contracts, then link the hosted run on main and ask for the review disposition."
+    },
+    {
+      "issue": 112,
+      "title": "[CI-17] Add state-machine model checking and concurrency stress",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "no",
+      "prs": [],
+      "paths": [
+        "scripts/validate-aggregation"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "open",
+          "evidence": "The CI-17 contract, fixtures and nine native cases are on claude/s04-ci-assurance-contracts, not on main."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "open",
+          "evidence": "The command and the workflow step are on claude/s04-ci-assurance-contracts."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "open",
+          "evidence": "The report schema is on claude/s04-ci-assurance-contracts."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "open",
+          "evidence": "No hosted run on main exists; local mutation tests pass on the branch."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Merge claude/s04-ci-assurance-contracts, then link the hosted run on main and ask for the review disposition."
+    },
+    {
+      "issue": 113,
+      "title": "[CI-18] Create the transcript-disclosure regression harness",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "specs/privacy/canary-harness-v1.json",
+        "schemas/canary-harness-result-1.0.0.json",
+        "tests/test_canary_harness.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "specs/privacy/canary-harness-v1.json and its fixtures."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "scripts/validate-aggregation runs it, bounded, in a required job."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "schemas/canary-harness-result-1.0.0.json."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "open",
+          "evidence": "A share printed to the coordinator's stderr is not detected, because the demo drops that output."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "S03: drain each role's stdout and stderr into the run logs, so that the harness can detect a share printed by the coordinator."
+    },
+    {
+      "issue": 114,
+      "title": "[CI-19] Add theorem-bound DP parameter verification",
+      "owner": "S04",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "python/fzkml_math/pilot_dp_gate.py",
+        "schemas/dp-gate-result-2.0.0.json",
+        "specs/privacy/dp-gate-fixtures-pilot-a1-v2.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "The v2 contract and 61 fixtures are on main."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "scripts/validate runs the gate in a required job."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "schemas/dp-gate-result-2.0.0.json."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "tests/test_pilot_dp_gate.py refuses each source and contract mutation."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: name a reviewer other than the author to check the DP gate against #54, #55 and #57."
+    },
+    {
+      "issue": 115,
+      "title": "[CI-20] Build a scientific experiment-matrix planner and quota gate",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "no",
+      "prs": [],
+      "paths": [
+        "scripts/validate"
+      ],
+      "receipts": [],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "open",
+          "evidence": "The planner, matrix and review binding are on claude/s04-ci-assurance-contracts, not on main."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "open",
+          "evidence": "The command, workflow step and execution budgets are on claude/s04-ci-assurance-contracts."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "open",
+          "evidence": "The report schema is on claude/s04-ci-assurance-contracts."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "open",
+          "evidence": "No hosted run on main exists; the branch tests refuse a wildcard, a runaway product, a missing budget and a stale review."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Merge claude/s04-ci-assurance-contracts, then link the hosted run on main and ask for the review disposition."
+    },
+    {
+      "issue": 116,
+      "title": "[CI-21] Add counterexample-first benchmark validity tests",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "specs/ci/evidence-gates-v1.md",
+        "src/fzkml_ci/evidence_gates.py",
+        "tests/test_ci_evidence_gates.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "specs/ci/evidence-gates-v1.md and ci/fixtures/evidence-gates-v1.json."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "scripts/ci-evidence, in the validate job."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "specs/ci/evidence-run-v1.schema.json."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "tests/test_ci_evidence_gates.py, in a required job: unequal scope and survivor-only timing stay unmatched."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: record a disposition of the benchmark gate against #42 and #63, naming the reviewer."
+    },
+    {
+      "issue": 117,
+      "title": "[CI-22] Implement big-data snapshot and streaming lineage CI",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "scripts/s02_lineage_check.py",
+        "schemas/s02-lineage-check-result-1.0.0.json",
+        "tests/test_s02_lineage_check.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "specs/ci/evidence-gates-v1.md and the lineage fixtures."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "scripts/validate runs scripts/s02_lineage_check.py in a required job."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "schemas/s02-lineage-check-result-1.0.0.json."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "tests/test_ci_evidence_gates.py test_invalid_lineage_does_not_change_tip."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: record a disposition of the lineage gate against its prerequisite issues, naming the reviewer."
+    },
+    {
+      "issue": 118,
+      "title": "[CI-23] Add dataset/model provenance and leakage release gates",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "specs/ci/evidence-gates-v1.md",
+        "src/fzkml_ci/evidence_gates.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "specs/ci/evidence-gates-v1.md and ci/fixtures/evidence-gates-v1.json."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "scripts/ci-evidence, in the validate job."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "specs/ci/evidence-run-v1.schema.json."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "tests/test_ci_evidence_gates.py test_memorization_and_unlicensed_checkpoint_are_rejected."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: record a disposition of the provenance gate against its prerequisite issues, naming the reviewer."
+    },
+    {
+      "issue": 119,
+      "title": "[CI-24] Create matched model-outcome experiments with subgroup results",
+      "owner": "S05",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "S05: run the protected arm of the paired cell on the multi-process round and report each arm's cost."
+    },
+    {
+      "issue": 120,
+      "title": "[CI-25] Publish book-claim coverage and evidence portal",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "src/fzkml_ci/claim_report.py",
+        "scripts/claim-evidence-report",
+        "docs/CLAIM-REPORT-INTERFACE.md"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
+          "status": "met",
+          "evidence": "docs/CLAIM-REPORT-INTERFACE.md and tests/test_claim_report.py."
+        },
+        {
+          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
+          "status": "met",
+          "evidence": "scripts/claim-evidence-report --check, in the validate job."
+        },
+        {
+          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
+          "status": "met",
+          "evidence": "The report carries source, reference and fixture identities and keeps missing evidence visible."
+        },
+        {
+          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
+          "status": "met",
+          "evidence": "tests/test_claim_report.py test_failed_skipped_unavailable_and_unrun_not_promoted; an omitted claim fails --check."
+        },
+        {
+          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
+          "status": "person",
+          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
+        }
+      ],
+      "next_action": "Maintainer: record a disposition of the claim report against its prerequisite issues, naming the reviewer."
+    },
+    {
+      "issue": 149,
+      "title": "Report which research CI gates have actually reached the default branch",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [],
+      "paths": [
+        "src/fzkml_ci/gate_reachability.py",
+        "ci/gate-inventory-v1.json",
+        "docs/GATE-REACHABILITY.md",
+        "tests/test_gate_reachability.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920",
+        "https://github.com/FZKML/fzkml/actions/runs/51308818259"
+      ],
+      "criteria": [
+        {
+          "text": "Accept a pinned default-branch revision and a small explicit inventory of gate entry points. Report the implementation path, workflow invocation and available hosted run/job evidence for each gate. Record the checkout SHA separately when GitHub tested a synthetic merge commit.",
+          "status": "open",
+          "evidence": "The report and the entries for CI-14, CI-15 and OS-31 are on main; claude/s04-ci-assurance-contracts adds the remaining gates."
+        },
+        {
+          "text": "Cover three cases with local repository fixtures: merged only to a session branch, present on main but never invoked, and invoked on the specified main revision with a successful job receipt. Missing or mismatched evidence must remain visible.",
+          "status": "met",
+          "evidence": "tests/test_gate_reachability.py test_session_only_then_main_present_then_observed and test_successful_receipt_on_a_merged_revision."
+        },
+        {
+          "text": "Demonstrate the report for CI-14 and CI-15 using #140 as the starting reference. Include one runnable command, the inspected revision, and links for any hosted execution reported.",
+          "status": "met",
+          "evidence": "docs/GATE-REACHABILITY.md and the checked-in observations under ci/."
+        }
+      ],
+      "next_action": "Merge claude/s04-ci-assurance-contracts, which adds the CI-16 to CI-20 rows, then record one observation of main and close."
+    },
+    {
+      "issue": 190,
+      "title": "[OS-01] Ratify the pilot profile protected-aggregation-v1-candidate and reject mismatched fixtures before scheduling",
+      "owner": "S01",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: record DEC-1, which ratifies the pilot profile or names the change it needs."
+    },
+    {
+      "issue": 191,
+      "title": "[OS-02] Define contribution envelope v1 and a cross-process verifier command with stable rejection codes",
+      "owner": "S01",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "S01: check the v2 envelope and verifier on main against the issue's tests and post the result; DEC-7 is decided."
+    },
+    {
+      "issue": 192,
+      "title": "[OS-03] Persist proving and verifying parameters and resolve keys by relation and epoch",
+      "owner": "S01",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: record DEC-5, which names who holds the keys and runs the setup."
+    },
+    {
+      "issue": 193,
+      "title": "[OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt",
+      "owner": "S02",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        392
+      ],
+      "next_action": "S02: finish #392; S01 then adds the v3 data binding to the relation."
+    },
+    {
+      "issue": 195,
+      "title": "[OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation",
+      "owner": "S03",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        393
+      ],
+      "next_action": "S03: merge #393, then connect the skip checker's real-run test to a CI job."
+    },
+    {
+      "issue": 196,
+      "title": "[OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts",
+      "owner": "S02",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "Maintainer: decide retention, deletion rights and which artifacts may be corrected (rest of DEC-9)."
+    },
+    {
+      "issue": 197,
+      "title": "[OS-09] Land the Session 02 privacy and data references on main from pinned revisions",
+      "owner": "S02",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [],
+      "next_action": "Maintainer: decide the row of codex/s02/protected-experiments in the branch inventory (#240)."
+    },
+    {
+      "issue": 204,
+      "title": "[OS-16] Operator runbook and read-only run inspection, validated by a second operator",
+      "owner": "S03",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name a second operator to follow the runbook (DEC-10)."
+    },
+    {
+      "issue": 208,
+      "title": "[OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [
+        386,
+        389,
+        371,
+        372
+      ],
+      "paths": [
+        ".github/dependabot.yml",
+        "docs/DEPENDENCY-UPDATES.md",
+        "ci/workflow-digests.json"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Each open Dependabot PR is merged, superseded or closed with a recorded reason.",
+          "status": "person",
+          "evidence": "The six original PRs have recorded dispositions. #371 and #372 wait for the maintainer's decision on #389 and #386."
+        },
+        {
+          "text": "The next update does not fail for procedural reasons.",
+          "status": "met",
+          "evidence": "docs/DEPENDENCY-UPDATES.md; #386 followed it, and all its checks pass."
+        },
+        {
+          "text": "The listed tests exist.",
+          "status": "met",
+          "evidence": "tests/test_ci_research.py and tests/test_governance.py hold the digest, CodeQL and inventory tests."
+        }
+      ],
+      "next_action": "Maintainer: decide #386 (security update) and #389 (defer ed25519-dalek 3.0.0); #371 and #372 then close with those reasons."
+    },
+    {
+      "issue": 213,
+      "title": "[OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "governance/pilot-readiness-v1.json",
+        "scripts/pilot_readiness.py",
+        "tests/test_pilot_readiness_status.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362972065"
+      ],
+      "criteria": [
+        {
+          "text": "A versioned checklist and a validator with the listed tests are on main.",
+          "status": "met",
+          "evidence": "scripts/pilot_readiness.py and tests/test_governance.py."
+        },
+        {
+          "text": "Every technically evidenced section is filled.",
+          "status": "met",
+          "evidence": "Operator rule, profile, resource baseline and threat model are filled."
+        },
+        {
+          "text": "The maintainer signs the complete checklist.",
+          "status": "person",
+          "evidence": "Participants, authorizations, reviewer, incident owner and rollback approval are blank, so the validator exits 1 as intended."
+        }
+      ],
+      "next_action": "Maintainer: name the pilot's participants, reviewer, incident owner and recipient operators (DEC-5, DEC-6, DEC-10)."
+    },
+    {
+      "issue": 217,
+      "title": "[OS-29] Run two connected multi-process rounds and reject a broken chain",
+      "owner": "S03",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name a reviewer outside the implementing sessions for verify_chain."
+    },
+    {
+      "issue": 218,
+      "title": "[OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory",
+      "owner": "S04",
+      "state": "ready-for-closure",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        ".github/workflows/research.yml",
+        "src/fzkml_ci/multiprocess.py",
+        "tests/test_multiprocess_ci.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51308818259",
+        "https://github.com/FZKML/fzkml/actions/runs/51034189337"
+      ],
+      "criteria": [
+        {
+          "text": "One run on main retains demo-report.json.",
+          "status": "met",
+          "evidence": "Runs 51308818259 and 51034189337 on main uploaded it."
+        },
+        {
+          "text": "All five distinct chain mutations are present; a missing or duplicate one fails.",
+          "status": "met",
+          "evidence": "Both runs report chain_mutations=5; tests/test_multiprocess_ci.py refuses a missing or repeated result."
+        },
+        {
+          "text": "A seeded verifier defect fails the job.",
+          "status": "met",
+          "evidence": "Reproduced locally on 2026-12-23 with the job's own commands: a verifier that accepts reordered receipts makes both exit 1. The hosted job runs only on main."
+        }
+      ],
+      "next_action": "Post the two hosted runs and the local seeded-defect result, then close."
+    },
+    {
+      "issue": 219,
+      "title": "[OS-32] Write a digest-bound publication policy for accepted-round evidence",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [
+        395
+      ],
+      "paths": [
+        "ci/publication-policy-round-v1.json",
+        "src/fzkml_ci/publication.py",
+        "tests/test_round_publication.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "A versioned round policy is on main, and its allowlist equals the observer table's public column.",
+          "status": "met",
+          "evidence": "tests/test_round_publication.py checks the equality."
+        },
+        {
+          "text": "Publication is refused while the policy is only proposed.",
+          "status": "met",
+          "evidence": "tests/test_round_publication.py; human_approval is null."
+        },
+        {
+          "text": "An identified approver signs the policy digest.",
+          "status": "person",
+          "evidence": "No approver is named, and DEC-10 is open."
+        }
+      ],
+      "next_action": "Maintainer: name a publication approver who is not the producer's author (DEC-10)."
+    },
+    {
+      "issue": 220,
+      "title": "[OS-33] Bind model version, optimizer and initialization identifiers into the round and define promotion",
+      "owner": "S01",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: name the person who may approve a model promotion."
+    },
+    {
+      "issue": 221,
+      "title": "[OS-34] Auditor walkthrough: verify one round receipt and one export bundle from documentation only",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "docs/AUDITOR-GUIDE-PILOT-A1.md",
+        "scripts/check_auditor_guide.py",
+        "tests/test_auditor_guide.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "The guide is on main and its commands run as written.",
+          "status": "met",
+          "evidence": "tests/test_auditor_guide.py runs the fenced commands."
+        },
+        {
+          "text": "A mutated receipt and a mutated bundle are refused.",
+          "status": "met",
+          "evidence": "tests/test_auditor_guide.py."
+        },
+        {
+          "text": "A named outside person records a walkthrough.",
+          "status": "person",
+          "evidence": "Nobody has done the walkthrough."
+        }
+      ],
+      "next_action": "Maintainer: name a person outside the project to follow docs/AUDITOR-GUIDE-PILOT-A1.md on a clean machine."
+    },
+    {
+      "issue": 234,
+      "title": "Operating-system delivery coordination epic (OS-26)",
+      "owner": "S04",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "yes",
+      "prs": [],
+      "paths": [
+        "governance/os-epic-v1.json",
+        "scripts/check_os_epic.py",
+        "docs/ADR-003-RUNTIME-SCOPE.md"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362972065"
+      ],
+      "criteria": [
+        {
+          "text": "Every operating-system issue has one stage, owner, entry and exit, checked against the issue list.",
+          "status": "met",
+          "evidence": "scripts/check_os_epic.py and tests/test_os_epic.py."
+        },
+        {
+          "text": "All stage exits are reached.",
+          "status": "open",
+          "evidence": "Sixteen operating-system issues are open."
+        },
+        {
+          "text": "Every maintainer decision is recorded.",
+          "status": "person",
+          "evidence": "DEC-1, DEC-5, DEC-6, part of DEC-9 and DEC-10 have no maintainer record."
+        }
+      ],
+      "next_action": "Maintainer: answer DEC-1, DEC-5, DEC-6, the retention and rights part of DEC-9, and DEC-10 in one comment here."
+    },
+    {
+      "issue": 237,
+      "title": "OS-36 · Document pilot incident routing and severity",
+      "owner": "S03",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: record DEC-5, which names the incident owner and contact."
+    },
+    {
+      "issue": 240,
+      "title": "[OS-21 follow-up] Re-pin the branch inventory to current main and record a maintainer decision per branch",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [
+        383
+      ],
+      "paths": [
+        "ci/branch-inventory-v1.json",
+        "docs/BRANCH-INVENTORY.md",
+        "src/fzkml_ci/branch_inventory.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "The inventory is pinned to current main.",
+          "status": "open",
+          "evidence": "#383 pinned it to an earlier revision; the branch re-pins it and adds a recommendation for every row."
+        },
+        {
+          "text": "Every row has a maintainer decision.",
+          "status": "person",
+          "evidence": "Every decision is still undecided."
+        },
+        {
+          "text": "The validator passes and the page matches the data.",
+          "status": "met",
+          "evidence": "tests/test_branch_inventory.py."
+        }
+      ],
+      "next_action": "Merge claude/s04-240-branch-recommendations, then the maintainer accepts or changes each row's recommendation in one comment."
+    },
+    {
+      "issue": 241,
+      "title": "[OS-24 follow-up] Run export-evidence on a real accepted round once the receipt, verifier, observer table and policy exist",
+      "owner": "S04",
+      "state": "needs-integration",
+      "assessed_by": "S04, at the recorded main revision",
+      "on_main": "partly",
+      "prs": [
+        382,
+        395
+      ],
+      "paths": [
+        "src/fzkml_ci/export.py",
+        "schemas/export-1.0.0.json",
+        "tests/test_export.py"
+      ],
+      "receipts": [
+        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
+      ],
+      "criteria": [
+        {
+          "text": "Build and verify work on a real accepted round.",
+          "status": "met",
+          "evidence": "tests/test_export.py, ProtocolRoundExportTests, runs both on a round made by the role binaries."
+        },
+        {
+          "text": "The allowlist comes from the observer table, and the receipt is checked by fzkml-verify.",
+          "status": "met",
+          "evidence": "Merged in #382."
+        },
+        {
+          "text": "Bundles written under an earlier schema version stay verifiable.",
+          "status": "open",
+          "evidence": "#395 verifies each bundle under the version that it declares."
+        },
+        {
+          "text": "An approval is recorded only for an identified approver.",
+          "status": "person",
+          "evidence": "No approver is named (DEC-10)."
+        }
+      ],
+      "next_action": "Merge #395, then #219 needs an approver before the export can record an approval."
+    },
+    {
+      "issue": 243,
+      "title": "[OS-10..17 follow-up] Replace fzkml-run stand-ins for OS-01, OS-03 and OS-28 and move run-level rejection codes to the registry",
+      "owner": "S03",
+      "state": "needs-integration",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "partly",
+      "prs": [
+        394
+      ],
+      "next_action": "S03: merge #394; S01 then adds a key kind for recipient encryption keys."
+    },
+    {
+      "issue": 259,
+      "title": "[S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve",
+      "owner": "S03",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [],
+      "next_action": "Maintainer: decide how long the client retry cache is kept (rest of DEC-9)."
+    },
+    {
+      "issue": 346,
+      "title": "[S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups",
+      "owner": "S03",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "yes",
+      "prs": [
+        347,
+        381
+      ],
+      "next_action": "Maintainer: decide whether retired authority keys may stay in derived setups (part 3)."
+    },
+    {
+      "issue": 391,
+      "title": "Portable no_std verifier crate: interface and dependency rules (KOS-313)",
+      "owner": "unassigned",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "on_main": "no",
+      "prs": [],
+      "next_action": "Maintainer: accept the proposed crate interface and decide how the rand dependency is handled."
+    }
+  ]
+}
