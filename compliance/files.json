@@ -7365,6 +7365,15 @@
       ],
       "notice_files": []
     },
+    "scripts/incident-exercise": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "schemas/export-1.0.0.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10085,15 +10094,6 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
-      "license_files": [
-        "LICENSE"
-      ],
-      "notice_files": []
-    },
-    "scripts/incident-exercise": {
-      "license": "Apache-2.0",
-      "origin": "original",
-      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
       "license_files": [
         "LICENSE"
       ],
