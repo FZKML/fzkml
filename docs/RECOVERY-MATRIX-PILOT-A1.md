@@ -10,6 +10,36 @@ Command: `cargo test --release --locked -p fzkml-run --features fault-injection`
 `release-published` event and one published file, all under the release ID that was
 reserved. A retry returns the committed release; it never makes another one.
 
+## Every transition, before and after
+
+Each row stops a real process at a named fault point (`FZKML_FAULT`, exit 86) and then
+repeats the same command or restarts the same role. Tests are in `crates/fzkml-run/tests/`.
+
+| Transition | Stop before it is durable | Stop after | Test |
+| --- | --- | --- | --- |
+| Setup | `N1`: no manifest, so every command refuses the directory | the manifest is the last write | `recovery.rs` `interrupted_setup_start_and_next_round_leave_nothing_usable` |
+| Start | `G0`: no run, no round | repeated `start` prints `created: false` | same test |
+| Contribution | `C0`: nothing sent | `C1`: one recipient has it; same bytes are sent again | `roles.rs` `client_retry_survives_both_delivery_boundaries_and_rejects_bad_cache` |
+| Recipient persistence | client redelivers | `S1`: stored, not acknowledged; same acknowledgment later | `roles.rs` `durable_recipient_crash_after_store_before_ack_s1` |
+| Admission | `A0`: absent | `A1`: accepted once | `recovery.rs` `crash_*` |
+| Roster freeze | `Z0`: still open | `Z1`: same accepted root | `recovery.rs` `crash_*` |
+| Reservation | `K0`: nothing reserved | `K1`: `possibly-exposed-clean-sum` | `recovery.rs` `crash_*` |
+| Reconstruction | `K1` | `K2` (in process), `K3`: `exposed-clean-sum`, no release | `recovery.rs` `crash_*`, `commit::tests` |
+| Release commit | `K3` | `K4`: released, outbox pending | `recovery.rs` `crash_*` |
+| Publication | `K4` | `K5`: file there, not marked; `K6`: marked, answer lost | `recovery.rs` `crash_*` |
+| Receipt check | reads only; a fresh verifier process runs after every crash above | the same | `recovery.rs`, `lifecycle.rs` |
+| Next round | `N1`: no manifest; the source setup is unchanged | the manifest is the last write | `recovery.rs`, same test as setup |
+| Skip | `D1`: no skip recorded | repeated `skip` returns the same certificate | `skip.rs`, `lifecycle.rs` |
+| Backup | `B1`: only `<out>.partial` | the rename is the last write | `recovery.rs` `interrupted_backup_and_restore_keep_the_released_round` |
+| Restore | `X1`: old ledger in place | `X2`, `X3`: no ledger; all writers refuse until `restore` is repeated | same test, and `replaced_ledger_keeps_commits_that_are_only_in_its_wal` |
+| Key rotation | `R1`: ledger keeps the old key | `R2`, `R3`, `R4`: ledger has the new key; the repeat installs it once | `chain.rs` `rotation_interrupted_at_every_step_recovers_and_round_two_chains` |
+| Forgetting shares | client redelivers nothing | `F1` recipient, `F2` client: the repeat finishes the purge | `roles.rs` |
+
+`lifecycle.rs` joins these in one history on one ledger: release, rotation (`R2`), release,
+restore (`X2`), a round aborted after its sum was observed (`K3`), skip (`D1`), rotation
+(`R3`), release. Fresh verifier processes accept every link and refuse a broken parent, a
+wrong authority, a missing hand-over, a repeated release and modified receipts.
+
 ## Authority
 
 | Condition | Result | Test (`crates/fzkml-run/tests/roles.rs`) |
@@ -26,8 +56,8 @@ reserved. A retry returns the committed release; it never makes another one.
 | Older ledger put back | refused with a current checkpoint (`stale-ledger`) | `authority_with_checkpoint_refuses_rolled_back_ledger` |
 | Abort before, and after, the sum was observed | class `none`, or `exposed-clean-sum` kept with its evidence | `abort_before_reservation_reports_no_disclosure_across_authority_restarts`, `abort_after_observed_clean_sum_keeps_exposed_class_across_authority_restarts` |
 
-`K1` and `K2` stop between steps that the authority process does in one call. They are
-covered in process, by `commit::tests::restart_k1_*` and `restart_k2_*`.
+`K2` stops between two steps of one call. It is covered in process, by
+`commit::tests::restart_k2_*`.
 
 ## Client and recipients
 
