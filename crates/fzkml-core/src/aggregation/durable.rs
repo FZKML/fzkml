@@ -1026,7 +1026,8 @@ pub trait LedgerRead {
                 .open(destination)
                 .map_err(|_| ContractError("backup-create"))?,
         );
-        std::fs::remove_file(destination).map_err(|_| ContractError("backup-create"))?;
+        // `VACUUM INTO` fills an existing empty file and keeps its mode, so the copy is
+        // never readable by others, also while it is written.
         let target = destination.to_str().ok_or(ContractError("backup-create"))?;
         database(self.connection().execute("VACUUM INTO ?1", [target]))?;
         #[cfg(unix)]
@@ -1508,6 +1509,7 @@ impl Ledger {
         ))
         .map_err(|_| ContractError("run-session-equivocation"))?;
         append_event(&tx, context.id()?, "run-started", run_id)?;
+        fault_point("G0");
         database(tx.commit())?;
         Ok(true)
     }
@@ -1645,6 +1647,7 @@ impl Ledger {
             params![id.as_slice(), c.credential.serial.as_slice()],
         ))?;
         append_event(&tx, id, "submission-accepted", c.credential.serial)?;
+        fault_point("A0");
         database(tx.commit())
     }
     pub fn accepted_count(&self, context: &Context) -> Result<u32> {
@@ -1684,6 +1687,7 @@ impl Ledger {
             "round-already-frozen",
         )?;
         append_event(&tx, id, "round-frozen", root)?;
+        fault_point("Z0");
         database(tx.commit())?;
         Ok((root, accepted))
     }

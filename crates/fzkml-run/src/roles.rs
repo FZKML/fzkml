@@ -145,6 +145,15 @@ fn certify_recipients(
     Ok(certificates)
 }
 
+/// Write `manifest.json` last and atomically: every command reads it first, so a setup
+/// directory that a stop left incomplete is refused (`setup-read`) instead of starting a
+/// round that cannot finish. Fault point `N1` is just before it.
+fn write_manifest(dir: &Path, manifest: &Manifest) -> Result<()> {
+    fzkml_core::aggregation::fault_point("N1");
+    crate::commit::write_atomic(&dir.join("manifest.json"), &manifest.encode()?)
+        .map_err(|_| ContractError("setup-write"))
+}
+
 #[derive(Serialize)]
 pub struct SetupReport {
     pub run_id: String,
@@ -268,8 +277,6 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
     };
     manifest.sign(&key("authority"))?;
     manifest.check()?;
-    std::fs::write(dir.join("manifest.json"), manifest.encode()?)
-        .map_err(|_| ContractError("setup-write"))?;
     std::fs::write(dir.join("genesis.json"), json(&genesis)?)
         .map_err(|_| ContractError("setup-write"))?;
     let anchors = TrustAnchors {
@@ -284,6 +291,7 @@ pub fn setup(dir: &Path, validity: u64, not_before: u64) -> Result<SetupReport> 
     };
     std::fs::write(dir.join("anchors.json"), json(&anchors)?)
         .map_err(|_| ContractError("setup-write"))?;
+    write_manifest(dir, &manifest)?;
     Ok(SetupReport {
         run_id: hex(&manifest.run_id()?),
         session: hex(&session),
@@ -389,6 +397,7 @@ fn keep_copy(keys: &Path, path: &Path, old: &[u8]) -> Result<()> {
 /// afresh. A refusal by the ledger before its commit (for example
 /// `rotation-with-active-round`) deletes the pending file this call wrote.
 pub fn rotate_authority(setup: &Setup, ledger: &Path) -> Result<RotationRecord> {
+    ops::ledger_present(ledger, true)?;
     let keys = setup.0.join("keys");
     let current = keys.join(AUTHORITY_KEY);
     let pending = keys.join(PENDING_AUTHORITY_KEY);
@@ -561,8 +570,6 @@ fn derive_setup(
         certify_recipients(&manifest.context, |i| from.key(&format!("recipient-{i}")))?;
     manifest.sign(&authority)?;
     manifest.check()?;
-    std::fs::write(dir.join("manifest.json"), manifest.encode()?)
-        .map_err(|_| ContractError("setup-write"))?;
     let issuer = from.key("issuer")?;
     for i in 1..=3 {
         let credential = from.credential(i)?;
@@ -580,6 +587,7 @@ fn derive_setup(
         )
         .map_err(|_| ContractError("setup-write"))?;
     }
+    write_manifest(dir, &manifest)?;
     Ok(Setup(dir.into()))
 }
 
@@ -933,6 +941,7 @@ fn authority_handle(
                 &enrollment,
                 now(),
             )?;
+            fzkml_core::aggregation::fault_point("A1");
             value(&hex(&serial))
         }
         Message::Freeze if coordinator => {
@@ -942,10 +951,12 @@ fn authority_handle(
                 Some(root) => root,
                 None => s.ledger.freeze(&context)?.0,
             };
+            fzkml_core::aggregation::fault_point("Z1");
             value(&(root, s.ledger.accepted_contributions(id)?))
         }
         Message::Reserve { root, attempt } if coordinator => {
             let permit = s.ledger.reserve(&context, root, attempt)?;
+            fzkml_core::aggregation::fault_point("K1");
             s.reserved_at = Some(std::time::Instant::now());
             ops::log(
                 "authority",
