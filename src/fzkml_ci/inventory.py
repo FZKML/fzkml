@@ -12,18 +12,36 @@ from typing import Any
 from .research import write
 from .validate import ROOT, require
 
+# SPDX requires the text of every LicenseRef a document uses. generate() also runs on the
+# locks and *dependencies.json of a release archive alone, so the text is kept here.
+EXTRACTED_LICENSES = {
+    "LicenseRef-SQLite-Public-Domain": (
+        "The author disclaims copyright to this source code.  In place of\n"
+        "a legal notice, here is a blessing:\n\n"
+        "   May you do good and not evil.\n"
+        "   May you find forgiveness for yourself and forgive others.\n"
+        "   May you share freely, never taking more than you give."
+    )
+}
+
 
 def generate(root: Path = ROOT) -> dict[str, Any]:
     lock = tomllib.loads((root / "uv.lock").read_text())
     rust = tomllib.loads((root / "Cargo.lock").read_text())
-    licenses: dict[tuple[str, str], str] = {}
+    # (ecosystem, name, version) -> (declared, selected in the reviewed inventory)
+    licenses: dict[tuple[str, str, str], tuple[str, str]] = {}
     # Consume reviewed provenance inventories, including the CI foundation inventory when present.
     for path in sorted((root / "compliance").glob("*dependencies.json")):
         document = json.loads(path.read_text())
         for dep in document.get("dependencies", []):
-            licenses[(dep["name"].lower().replace("_", "-"), dep["version"])] = dep.get(
-                "license", dep.get("license_expression", "NOASSERTION")
-            )
+            name = dep["name"].lower().replace("_", "-")
+            if path.name == "rust-dependencies.json":
+                # Cargo's older "A/B" form means "A OR B".
+                declared = re.sub(r"\s*/\s*", " OR ", dep["declared_license"])
+                licenses["cargo", name, dep["version"]] = (declared, dep["selected_license"])
+            else:
+                declared = dep.get("license", dep.get("license_expression", "NOASSERTION"))
+                licenses["pypi", name, dep["version"]] = (declared, "NOASSERTION")
     packages = []
     findings = []
     all_packages = [("pypi", p) for p in lock["package"]]
@@ -39,10 +57,12 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
             continue
         seen.add(identity)
         identifier = f"SPDXRef-{ecosystem}-{name}"
-        license_id = (
-            "Apache-2.0"
+        license_id, selected = (
+            ("Apache-2.0", "NOASSERTION")
             if name in {"fzkml-core", "fzkml-ci", "fzkml-models", "fzkml-assurance", "fzkml-run"}
-            else licenses.get((name.lower().replace("_", "-"), version), "NOASSERTION")
+            else licenses.get(
+                (ecosystem, name.lower().replace("_", "-"), version), ("NOASSERTION", "NOASSERTION")
+            )
         )
         if license_id == "NOASSERTION":
             findings.append(
@@ -59,7 +79,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
             "versionInfo": version,
             "downloadLocation": location,
             "filesAnalyzed": False,
-            "licenseConcluded": "NOASSERTION",
+            "licenseConcluded": selected,
             "licenseDeclared": license_id,
             "copyrightText": "NOASSERTION",
             "externalRefs": [
@@ -93,6 +113,16 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
             for package in packages
         ],
     }
+    references = {
+        reference
+        for package in packages
+        for reference in re.findall(r"LicenseRef-[A-Za-z0-9.-]+", package["licenseConcluded"])
+    }
+    require(references <= EXTRACTED_LICENSES.keys(), "inventory-license-reference")
+    sbom["hasExtractedLicensingInfos"] = [
+        {"licenseId": reference, "extractedText": EXTRACTED_LICENSES[reference]}
+        for reference in sorted(references)
+    ]
     require(len(packages) <= 1000, "inventory-package-limit")
     return {
         "version": 1,
@@ -102,6 +132,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         "limitations": [
             "Includes all lock packages, including platform-conditional dependencies.",
             "No compatibility/rights conclusion; datasets and model terms are separate.",
+            "licenseConcluded of a crate is the selection in compliance/rust-dependencies.json.",
             "Hosted runner tools and stdlib are external infrastructure.",
         ],
     }

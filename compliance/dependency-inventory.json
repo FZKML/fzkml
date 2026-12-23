@@ -2,718 +2,14 @@
   "findings": [
     {
       "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-aead",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-aes",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-aes-gcm",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ahash",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-allocator-api2",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-bn254",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-crypto-primitives",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-crypto-primitives-macros",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-ec",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-ed-on-bn254",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-ff",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-ff-asm",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-ff-macros",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-groth16",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-poly",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-r1cs-std",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-relations",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-serialize",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-serialize-derive",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-snark",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ark-std",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-arrayvec",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-autocfg",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-base64ct",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-bitflags",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-blake2",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-block-buffer",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-bumpalo",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-byteorder",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-cc",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-cfg-if",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-chacha20",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-chacha20poly1305",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-cipher",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-const-oid",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-cpufeatures",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-crypto-common",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ctr",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-curve25519-dalek",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-curve25519-dalek-derive",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-der",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-derivative",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-digest",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ed25519",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ed25519-dalek",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-educe",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-either",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-enum-ordinalize",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-enum-ordinalize-derive",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-fallible-iterator",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-fallible-streaming-iterator",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-fiat-crypto",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-find-msvc-tools",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-fnv",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-fzkml-python",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-generic-array",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-getrandom",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-getrandom",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ghash",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-hashbrown",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-hashbrown",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-hashlink",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-heck",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-hkdf",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-hmac",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-hpke",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-indoc",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-inout",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-itertools",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-itoa",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-js-sys",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-keccak",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-libc",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-libsqlite3-sys",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-memchr",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-memoffset",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-merlin",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-num-bigint",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-num-integer",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-num-traits",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-once_cell",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-opaque-debug",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-paste",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pin-project-lite",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pkcs8",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pkg-config",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-poly1305",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-polyval",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-portable-atomic",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ppv-lite86",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-proc-macro2",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pyo3",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pyo3-build-config",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pyo3-ffi",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pyo3-macros",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-pyo3-macros-backend",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-quote",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-r-efi",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rand",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rand_chacha",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rand_core",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rand_core",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rusqlite",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rustc_version",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-rustversion",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ryu",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-semver",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-serde",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-serde_core",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-serde_derive",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-serde_json",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-sha2",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-shlex",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-signature",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-smallvec",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-spki",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-subtle",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-syn",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-syn",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-syn",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-target-lexicon",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-tracing",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-tracing-attributes",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-tracing-core",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-tracing-subscriber",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-typenum",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-unicode-ident",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-unindent",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-universal-hash",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-valuable",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-vcpkg",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-version_check",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-wasi",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-wasm-bindgen",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-wasm-bindgen-macro",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-wasm-bindgen-macro-support",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-wasm-bindgen-shared",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-x25519-dalek",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-zerocopy",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-zerocopy-derive",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-zeroize",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-zeroize_derive",
       "status": "unresolved-license"
     }
   ],
   "limitations": [
     "Includes all lock packages, including platform-conditional dependencies.",
     "No compatibility/rights conclusion; datasets and model terms are separate.",
+    "licenseConcluded of a crate is the selection in compliance/rust-dependencies.json.",
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
@@ -731,6 +27,12 @@
     },
     "dataLicense": "CC0-1.0",
     "documentNamespace": "https://github.com/FZKML/fzkml/sbom/c2c54e3ea9b3117a044e3d0709056a999c86ce927752f4c714e075fe780c08a4",
+    "hasExtractedLicensingInfos": [
+      {
+        "extractedText": "The author disclaims copyright to this source code.  In place of\na legal notice, here is a blessing:\n\n   May you do good and not evil.\n   May you find forgiveness for yourself and forgive others.\n   May you share freely, never taking more than you give.",
+        "licenseId": "LicenseRef-SQLite-Public-Domain"
+      }
+    ],
     "name": "fzkml-locked-dependencies",
     "packages": [
       {
@@ -1187,8 +489,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "aead",
         "versionInfo": "0.5.2"
       },
@@ -1204,8 +506,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "aes",
         "versionInfo": "0.8.4"
       },
@@ -1221,8 +523,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "aes-gcm",
         "versionInfo": "0.10.3"
       },
@@ -1238,8 +540,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ahash",
         "versionInfo": "0.8.13"
       },
@@ -1255,8 +557,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "allocator-api2",
         "versionInfo": "0.2.21"
       },
@@ -1272,8 +574,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-bn254",
         "versionInfo": "0.5.0"
       },
@@ -1289,8 +591,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-crypto-primitives",
         "versionInfo": "0.5.0"
       },
@@ -1306,8 +608,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-crypto-primitives-macros",
         "versionInfo": "0.5.0"
       },
@@ -1323,8 +625,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-ec",
         "versionInfo": "0.5.0"
       },
@@ -1340,8 +642,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-ed-on-bn254",
         "versionInfo": "0.5.0"
       },
@@ -1357,8 +659,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-ff",
         "versionInfo": "0.5.0"
       },
@@ -1374,8 +676,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-ff-asm",
         "versionInfo": "0.5.0"
       },
@@ -1391,8 +693,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-ff-macros",
         "versionInfo": "0.5.0"
       },
@@ -1408,8 +710,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-groth16",
         "versionInfo": "0.5.0"
       },
@@ -1425,8 +727,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-poly",
         "versionInfo": "0.5.0"
       },
@@ -1442,8 +744,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-r1cs-std",
         "versionInfo": "0.5.0"
       },
@@ -1459,8 +761,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-relations",
         "versionInfo": "0.5.1"
       },
@@ -1476,8 +778,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-serialize",
         "versionInfo": "0.5.0"
       },
@@ -1493,8 +795,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-serialize-derive",
         "versionInfo": "0.5.0"
       },
@@ -1510,8 +812,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-snark",
         "versionInfo": "0.5.1"
       },
@@ -1527,8 +829,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ark-std",
         "versionInfo": "0.5.0"
       },
@@ -1544,8 +846,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "arrayvec",
         "versionInfo": "0.7.8"
       },
@@ -1561,8 +863,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "autocfg",
         "versionInfo": "1.5.1"
       },
@@ -1578,8 +880,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "base64ct",
         "versionInfo": "1.8.3"
       },
@@ -1595,8 +897,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "bitflags",
         "versionInfo": "2.13.2"
       },
@@ -1612,8 +914,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "blake2",
         "versionInfo": "0.10.6"
       },
@@ -1629,8 +931,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "block-buffer",
         "versionInfo": "0.10.4"
       },
@@ -1646,8 +948,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "bumpalo",
         "versionInfo": "3.20.4"
       },
@@ -1663,8 +965,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Unlicense OR MIT",
         "name": "byteorder",
         "versionInfo": "1.5.0"
       },
@@ -1680,8 +982,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "cc",
         "versionInfo": "1.11.3"
       },
@@ -1697,8 +999,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "cfg-if",
         "versionInfo": "1.0.5"
       },
@@ -1714,8 +1016,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "chacha20",
         "versionInfo": "0.9.1"
       },
@@ -1731,8 +1033,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "chacha20poly1305",
         "versionInfo": "0.10.1"
       },
@@ -1748,8 +1050,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "cipher",
         "versionInfo": "0.4.4"
       },
@@ -1765,8 +1067,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "const-oid",
         "versionInfo": "0.9.6"
       },
@@ -1782,8 +1084,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "cpufeatures",
         "versionInfo": "0.2.17"
       },
@@ -1799,8 +1101,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "crypto-common",
         "versionInfo": "0.1.7"
       },
@@ -1816,8 +1118,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ctr",
         "versionInfo": "0.9.2"
       },
@@ -1833,8 +1135,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "BSD-3-Clause",
         "name": "curve25519-dalek",
         "versionInfo": "4.1.3"
       },
@@ -1850,8 +1152,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "curve25519-dalek-derive",
         "versionInfo": "0.1.1"
       },
@@ -1867,8 +1169,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "der",
         "versionInfo": "0.7.10"
       },
@@ -1884,8 +1186,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "derivative",
         "versionInfo": "2.2.0"
       },
@@ -1901,8 +1203,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "digest",
         "versionInfo": "0.10.7"
       },
@@ -1918,8 +1220,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "ed25519",
         "versionInfo": "2.2.3"
       },
@@ -1935,8 +1237,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "BSD-3-Clause",
         "name": "ed25519-dalek",
         "versionInfo": "2.2.0"
       },
@@ -1952,8 +1254,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "educe",
         "versionInfo": "0.6.0"
       },
@@ -1969,8 +1271,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "either",
         "versionInfo": "1.19.0"
       },
@@ -1986,8 +1288,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "enum-ordinalize",
         "versionInfo": "4.3.0"
       },
@@ -2003,8 +1305,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "enum-ordinalize-derive",
         "versionInfo": "4.3.0"
       },
@@ -2020,8 +1322,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "fallible-iterator",
         "versionInfo": "0.3.0"
       },
@@ -2037,8 +1339,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "fallible-streaming-iterator",
         "versionInfo": "0.1.9"
       },
@@ -2054,8 +1356,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0 OR BSD-1-Clause",
         "name": "fiat-crypto",
         "versionInfo": "0.2.9"
       },
@@ -2071,8 +1373,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "find-msvc-tools",
         "versionInfo": "0.1.15"
       },
@@ -2088,8 +1390,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "fnv",
         "versionInfo": "1.0.7"
       },
@@ -2190,8 +1492,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "generic-array",
         "versionInfo": "0.14.7"
       },
@@ -2207,8 +1509,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "getrandom",
         "versionInfo": "0.2.17"
       },
@@ -2224,8 +1526,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "getrandom",
         "versionInfo": "0.4.3"
       },
@@ -2241,8 +1543,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "ghash",
         "versionInfo": "0.5.1"
       },
@@ -2258,8 +1560,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "hashbrown",
         "versionInfo": "0.14.5"
       },
@@ -2275,8 +1577,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "hashbrown",
         "versionInfo": "0.15.5"
       },
@@ -2292,8 +1594,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "hashlink",
         "versionInfo": "0.9.1"
       },
@@ -2309,8 +1611,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "heck",
         "versionInfo": "0.5.0"
       },
@@ -2326,8 +1628,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "hkdf",
         "versionInfo": "0.12.4"
       },
@@ -2343,8 +1645,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "hmac",
         "versionInfo": "0.12.1"
       },
@@ -2360,8 +1662,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "hpke",
         "versionInfo": "0.13.0"
       },
@@ -2377,8 +1679,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "indoc",
         "versionInfo": "2.0.8"
       },
@@ -2394,8 +1696,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "inout",
         "versionInfo": "0.1.4"
       },
@@ -2411,8 +1713,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "itertools",
         "versionInfo": "0.13.0"
       },
@@ -2428,8 +1730,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "itoa",
         "versionInfo": "1.0.19"
       },
@@ -2445,8 +1747,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "js-sys",
         "versionInfo": "0.3.107"
       },
@@ -2462,8 +1764,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "keccak",
         "versionInfo": "0.1.6"
       },
@@ -2479,8 +1781,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "libc",
         "versionInfo": "0.2.191"
       },
@@ -2496,8 +1798,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT AND LicenseRef-SQLite-Public-Domain",
+        "licenseDeclared": "MIT",
         "name": "libsqlite3-sys",
         "versionInfo": "0.30.1"
       },
@@ -2513,8 +1815,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Unlicense OR MIT",
         "name": "memchr",
         "versionInfo": "2.8.3"
       },
@@ -2530,8 +1832,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "memoffset",
         "versionInfo": "0.9.1"
       },
@@ -2547,8 +1849,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "merlin",
         "versionInfo": "3.0.0"
       },
@@ -2564,8 +1866,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "num-bigint",
         "versionInfo": "0.4.8"
       },
@@ -2581,8 +1883,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "num-integer",
         "versionInfo": "0.1.47"
       },
@@ -2598,8 +1900,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "num-traits",
         "versionInfo": "0.2.19"
       },
@@ -2615,8 +1917,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "once_cell",
         "versionInfo": "1.21.4"
       },
@@ -2632,8 +1934,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "opaque-debug",
         "versionInfo": "0.3.1"
       },
@@ -2649,8 +1951,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "paste",
         "versionInfo": "1.0.15"
       },
@@ -2666,8 +1968,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "pin-project-lite",
         "versionInfo": "0.2.18"
       },
@@ -2683,8 +1985,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "pkcs8",
         "versionInfo": "0.10.2"
       },
@@ -2700,8 +2002,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "pkg-config",
         "versionInfo": "0.3.34"
       },
@@ -2717,8 +2019,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "poly1305",
         "versionInfo": "0.8.0"
       },
@@ -2734,8 +2036,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "polyval",
         "versionInfo": "0.6.2"
       },
@@ -2751,8 +2053,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "portable-atomic",
         "versionInfo": "1.15.0"
       },
@@ -2768,8 +2070,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "ppv-lite86",
         "versionInfo": "0.2.21"
       },
@@ -2785,8 +2087,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "proc-macro2",
         "versionInfo": "1.0.107"
       },
@@ -2802,8 +2104,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "pyo3",
         "versionInfo": "0.23.5"
       },
@@ -2819,8 +2121,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "pyo3-build-config",
         "versionInfo": "0.23.5"
       },
@@ -2836,8 +2138,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "pyo3-ffi",
         "versionInfo": "0.23.5"
       },
@@ -2853,8 +2155,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "pyo3-macros",
         "versionInfo": "0.23.5"
       },
@@ -2870,8 +2172,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "pyo3-macros-backend",
         "versionInfo": "0.23.5"
       },
@@ -2887,8 +2189,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "quote",
         "versionInfo": "1.0.47"
       },
@@ -2904,8 +2206,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
         "name": "r-efi",
         "versionInfo": "6.0.0"
       },
@@ -2921,8 +2223,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rand",
         "versionInfo": "0.8.5"
       },
@@ -2938,8 +2240,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rand_chacha",
         "versionInfo": "0.3.1"
       },
@@ -2955,8 +2257,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rand_core",
         "versionInfo": "0.6.4"
       },
@@ -2972,8 +2274,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rand_core",
         "versionInfo": "0.9.5"
       },
@@ -2989,8 +2291,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "rusqlite",
         "versionInfo": "0.32.1"
       },
@@ -3006,8 +2308,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rustc_version",
         "versionInfo": "0.4.1"
       },
@@ -3023,8 +2325,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rustversion",
         "versionInfo": "1.0.23"
       },
@@ -3040,8 +2342,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "Apache-2.0",
+        "licenseDeclared": "Apache-2.0 OR BSL-1.0",
         "name": "ryu",
         "versionInfo": "1.0.23"
       },
@@ -3057,8 +2359,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "semver",
         "versionInfo": "1.0.28"
       },
@@ -3074,8 +2376,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde",
         "versionInfo": "1.0.229"
       },
@@ -3091,8 +2393,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde_core",
         "versionInfo": "1.0.229"
       },
@@ -3108,8 +2410,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde_derive",
         "versionInfo": "1.0.229"
       },
@@ -3125,8 +2427,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde_json",
         "versionInfo": "1.0.145"
       },
@@ -3142,8 +2444,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "sha2",
         "versionInfo": "0.10.8"
       },
@@ -3159,8 +2461,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "shlex",
         "versionInfo": "2.0.1"
       },
@@ -3176,8 +2478,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "signature",
         "versionInfo": "2.2.0"
       },
@@ -3193,8 +2495,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "smallvec",
         "versionInfo": "1.16.6"
       },
@@ -3210,8 +2512,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "spki",
         "versionInfo": "0.7.3"
       },
@@ -3227,8 +2529,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "BSD-3-Clause",
         "name": "subtle",
         "versionInfo": "2.6.1"
       },
@@ -3244,8 +2546,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "syn",
         "versionInfo": "1.0.109"
       },
@@ -3261,8 +2563,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "syn",
         "versionInfo": "2.0.119"
       },
@@ -3278,8 +2580,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "syn",
         "versionInfo": "3.0.10"
       },
@@ -3295,8 +2597,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "Apache-2.0 WITH LLVM-exception",
+        "licenseDeclared": "Apache-2.0 WITH LLVM-exception",
         "name": "target-lexicon",
         "versionInfo": "0.12.16"
       },
@@ -3312,8 +2614,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "tracing",
         "versionInfo": "0.1.44"
       },
@@ -3329,8 +2631,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "tracing-attributes",
         "versionInfo": "0.1.31"
       },
@@ -3346,8 +2648,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "tracing-core",
         "versionInfo": "0.1.36"
       },
@@ -3363,8 +2665,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "tracing-subscriber",
         "versionInfo": "0.2.25"
       },
@@ -3380,8 +2682,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "typenum",
         "versionInfo": "1.20.1"
       },
@@ -3397,8 +2699,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT AND Unicode-3.0",
+        "licenseDeclared": "(MIT OR Apache-2.0) AND Unicode-3.0",
         "name": "unicode-ident",
         "versionInfo": "1.0.27"
       },
@@ -3414,8 +2716,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "unindent",
         "versionInfo": "0.2.4"
       },
@@ -3431,8 +2733,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "universal-hash",
         "versionInfo": "0.5.1"
       },
@@ -3448,8 +2750,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
         "name": "valuable",
         "versionInfo": "0.1.1"
       },
@@ -3465,8 +2767,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "vcpkg",
         "versionInfo": "0.2.15"
       },
@@ -3482,8 +2784,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "version_check",
         "versionInfo": "0.9.5"
       },
@@ -3499,8 +2801,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
         "name": "wasi",
         "versionInfo": "0.11.1+wasi-snapshot-preview1"
       },
@@ -3516,8 +2818,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "wasm-bindgen",
         "versionInfo": "0.2.130"
       },
@@ -3533,8 +2835,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "wasm-bindgen-macro",
         "versionInfo": "0.2.130"
       },
@@ -3550,8 +2852,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "wasm-bindgen-macro-support",
         "versionInfo": "0.2.130"
       },
@@ -3567,8 +2869,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT OR Apache-2.0",
         "name": "wasm-bindgen-shared",
         "versionInfo": "0.2.130"
       },
@@ -3584,8 +2886,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "BSD-3-Clause",
         "name": "x25519-dalek",
         "versionInfo": "2.0.1"
       },
@@ -3601,8 +2903,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "BSD-2-Clause OR Apache-2.0 OR MIT",
         "name": "zerocopy",
         "versionInfo": "0.8.64"
       },
@@ -3618,8 +2920,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "BSD-2-Clause OR Apache-2.0 OR MIT",
         "name": "zerocopy-derive",
         "versionInfo": "0.8.64"
       },
@@ -3635,8 +2937,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "zeroize",
         "versionInfo": "1.9.2"
       },
@@ -3652,8 +2954,8 @@
           }
         ],
         "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "zeroize_derive",
         "versionInfo": "1.5.0"
       },

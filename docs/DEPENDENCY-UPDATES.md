@@ -25,6 +25,16 @@ signed-off commit, and the bot PR is closed as superseded with a link.
 a one-line request naming the crate, versions and the two compliance files
 above; it is not merged from the bot branch.
 
+`compliance/dependency-inventory.json` is generated from the locks and the reviewed
+`compliance/*dependencies.json` files. Regenerate it after any lock or licence
+change; `tests/test_ci_research.py` fails when the committed file differs from the
+generator's output. A crate's `selected_license` is used only where its name and
+version match the lock, and every other crate stays an `unresolved-license` finding:
+
+```sh
+PYTHONPATH=src uv run --locked python -m fzkml_ci.inventory
+```
+
 Local check on a branch with one bump applied:
 
 ```sh

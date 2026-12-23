@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -25,7 +26,7 @@ import yaml
 from test_s04_ci import fake_receipt, synthetic_policy
 
 from fzkml_ci.benchmark import compare
-from fzkml_ci.inventory import generate
+from fzkml_ci.inventory import EXTRACTED_LICENSES, generate
 from fzkml_ci.publication import authorize, policy_digest, preflight
 from fzkml_ci.release import build, inventory, sha, source_archive, verify
 from fzkml_ci.release_input import REPORT_WORKFLOW, digest, read_evidence, retrieve, verify_approval
@@ -1330,6 +1331,47 @@ class PolicyTests(unittest.TestCase):
         packages = {p["name"] for p in document["sbom"]["packages"]}
         self.assertTrue({"rpds-py", "attrs", "uv", "fzkml-core"} <= packages)
         self.assertEqual(document, generate())
+
+    def test_committed_inventory_equals_generator_output(self) -> None:
+        # Regenerate with: PYTHONPATH=src uv run --locked python -m fzkml_ci.inventory
+        with tempfile.TemporaryDirectory() as temporary:
+            write(Path(temporary) / "expected.json", generate())
+            expected = (Path(temporary) / "expected.json").read_text()
+        committed = (ROOT / "compliance/dependency-inventory.json").read_text()
+        self.assertTrue(committed == expected, "compliance/dependency-inventory.json is stale")
+
+    def test_inventory_uses_reviewed_crate_licenses(self) -> None:
+        document = generate()
+        reviewed = load(ROOT / "compliance/rust-dependencies.json")["dependencies"]
+        selected = {(d["name"], d["version"]): d["selected_license"] for d in reviewed}
+        crates = {
+            (p["name"], p["versionInfo"]): p["licenseConcluded"]
+            for p in document["sbom"]["packages"]
+            if p["SPDXID"].startswith("SPDXRef-cargo-") and not p["name"].startswith("fzkml-")
+        }
+        self.assertEqual(crates, selected)
+        # The workspace crate fzkml-python has no reviewed entry, so it stays visible.
+        self.assertEqual(
+            [f["package"] for f in document["findings"]], ["SPDXRef-cargo-fzkml-python"]
+        )
+        notice = "bindings/python/fzkml_native/licenses/rust/libsqlite3-sys-0.30.1/NOTICE-SQLite"
+        text = re.sub(r"^\*\* ?", "", (ROOT / notice).read_text(), flags=re.MULTILINE)
+        self.assertIn(EXTRACTED_LICENSES["LicenseRef-SQLite-Public-Domain"], text)
+
+    def test_inventory_needs_matching_crate_name_and_version(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "compliance").mkdir()
+            for name in ("uv.lock", "Cargo.lock", "tools-requirements.txt"):
+                shutil.copyfile(ROOT / name, root / name)
+            reviewed = load(ROOT / "compliance/rust-dependencies.json")
+            entries = {d["name"]: d for d in reviewed["dependencies"]}
+            entries["aead"]["version"] = "0.0.0"
+            entries["aes"]["name"] = "another-crate"
+            write(root / "compliance/rust-dependencies.json", reviewed)
+            findings = {f["package"] for f in generate(root)["findings"]}
+        self.assertLessEqual({"SPDXRef-cargo-aead", "SPDXRef-cargo-aes"}, findings)
+        self.assertNotIn("SPDXRef-cargo-ark-bn254", findings)
 
 
 if __name__ == "__main__":
