@@ -70,6 +70,10 @@ class DataRunTests(unittest.TestCase):
         found = self.of("FZK-R063")
         self.assertEqual(found["new_model_error_against_retraining"], "0")
         self.assertEqual(found["old_model_error_against_retraining"], "9/64")
+        self.assertEqual(
+            found["downstream_cache"],
+            {"new_snapshot_misses_the_cache": True, "old_summary_still_readable": True},
+        )
 
     def test_summaries_and_valuation(self) -> None:
         found = self.of("FZK-R062")
@@ -81,6 +85,9 @@ class DataRunTests(unittest.TestCase):
         found = self.of("FZK-R064")
         self.assertEqual(found["replication_gain"], "1/6")
         self.assertTrue(found["payout_reveals_private_utility"])
+        # By hand: A and B gain 1/6 of the false 1/6 each, and C loses 1/3 of it.
+        self.assertEqual(found["collusion"]["change"], {"A": "1/36", "B": "1/36", "C": "-1/18"})
+        self.assertTrue(found["collusion"]["total_unchanged"])
         self.assertEqual(found["payments_executed"], 0)
         # Criterion 2 of #102: recipients, credentials and each observer are stated.
         text = (cli.ROOT / "experiments/s02-data-run/README.md").read_text("utf-8")

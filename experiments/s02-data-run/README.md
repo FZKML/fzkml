@@ -26,6 +26,13 @@ an unexpected reason. `scripts/validate` runs it with three repetitions.
   differential privacy or payment is involved.
 - Every repetition is kept. Timings are from one machine and a pure Python reference, so they
   say nothing about a real system.
+- Reusing a summary saves reading the rows again. It saves no proof work, because no proof covers
+  the summary. Preparation, first use and reuse are timed apart, and proof amortization stays
+  under "not measured".
+- A deletion changes the cache key, so the new snapshot does not find the old summary. The old
+  summary file stays readable until somebody deletes it.
+- The allocation trusts the reported utilities. If A and B report 5/6 instead of 2/3 for their
+  pair, each gains 1/36 and C loses 1/18. The table still looks complete.
 - A compact summary is exact, but it is not private: two summaries that differ by one record
   reveal that record.
 - One person listed under two names counts as two privacy units until a trusted map joins them.

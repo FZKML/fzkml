@@ -456,6 +456,26 @@ def summaries(repeats: int) -> dict[str, Any]:
     }
 
 
+def summary_after_deletion() -> dict[str, Any]:
+    """A summary cached before a deletion: missed under the new snapshot, readable under the old."""
+    rows = sc.examples(64)
+    names = [
+        dl.digest("synthetic-rows", [[str(x), str(y)] for x, y in r]) for r in (rows, rows[:-1])
+    ]
+    old, new = (sc.cache_key(name, MODEL, "pre", "policy", "schema") for name in names)
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = sc.SummaryCache(Path(tmp))
+        cache.put(old, sc.stats(rows, MODEL))
+        try:
+            cache.get(new)
+            missed = False
+        except FileNotFoundError:
+            missed = True
+        # Deleting a row changes the key. It removes no file, so the old sums stay readable.
+        readable = cache.get(old) == sc.stats(rows, MODEL)
+    return {"new_snapshot_misses_the_cache": missed, "old_summary_still_readable": readable}
+
+
 def deletion(repeats: int) -> dict[str, Any]:
     """#101: model removal against retraining, and the lifecycle record."""
     rows = (
@@ -506,6 +526,7 @@ def deletion(repeats: int) -> dict[str, Any]:
             "parameter_change_squared": str(result["parameter_change_squared"]),
             "residual_bound_squared": str(result["old_candidate_residual_bound_squared"]),
             "known_artifacts": record["artifact_actions"],
+            "downstream_cache": summary_after_deletion(),
         },
         "raw_seconds": {
             "removal": timed(lambda: do.removal(rows, {"c"}, everyone, F(1)), repeats),
@@ -547,6 +568,18 @@ REWARD_VIEWS = {
 }
 
 
+def collusion() -> dict[str, Any]:
+    """A and B report a higher value for their own pair. The table stays complete."""
+    table = {s: F(len(s), 3) for s in do.coalitions(("A", "B", "C"))}
+    false = table | {frozenset("AB"): F(5, 6)}
+    honest, moved = (do.shapley(("A", "B", "C"), t) for t in (table, false))
+    return {
+        "reported_value_of_AB": {"true": "2/3", "false": "5/6"},
+        "change": {p: str(moved[p] - honest[p]) for p in honest},
+        "total_unchanged": sum(moved.values()) == sum(honest.values()),
+    }
+
+
 def valuation(repeats: int) -> dict[str, Any]:
     """#102: exact allocation of a declared utility table, not a measured contribution."""
     values = do.valuation_examples()
@@ -560,6 +593,7 @@ def valuation(repeats: int) -> dict[str, Any]:
             "replication_gain": str(
                 F(values["cloned_entity_allocation"]) - F(values["original_entity_allocation"])
             ),
+            "collusion": collusion(),
             "reward_views": REWARD_VIEWS,
             "payout_reveals_private_utility": payout["A"] == table[frozenset("A")],
             "utility_evaluations": len(do.coalitions(("A", "B", "C"))),
