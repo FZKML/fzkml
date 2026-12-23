@@ -2754,54 +2754,6 @@
       }
     },
     {
-      "issue": 61,
-      "title": "[FZK-R033] Implement statistically valid empirical privacy audits",
-      "owner": "S02",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
-      "prs": [],
-      "criteria": [
-        {
-          "text": "Confidence calculations match exact/reference values and assumptions.",
-          "status": "verified-on-main",
-          "evidence": "test_audit_bounds_bracket_the_exact_binomial_tail and test_bound_edges_and_invalid_inputs (#387)."
-        },
-        {
-          "text": "Correlated scores from one trained model cannot be mislabeled as independent training runs.",
-          "status": "verified-on-main",
-          "evidence": "test_correlated_models_rng_calibration_and_adaptive_threshold_rejected (#387). Limit: a repeated model, trial or randomization ID is refused, but one model under two IDs is not detected; the caller declares independence."
-        },
-        {
-          "text": "Reports state tested attack, observer, power, sample count and inconclusive outcomes; no privacy-proof badge is generated.",
-          "status": "verified-on-main",
-          "evidence": "test_failed_trials_and_inconclusive_outcome_retained and test_multiplicity_and_power_are_visible (#387)."
-        },
-        {
-          "text": "Also required: decide whether the tested reference code completes this issue.",
-          "status": "awaiting-maintainer",
-          "evidence": "All present runs are synthetic. S02 asked on 2026-12-23; a real audit would be separate later work."
-        }
-      ],
-      "next_action": "Maintainer: decide whether the tested reference code is enough to close this issue, with a real audit as separate later work.",
-      "history": {
-        "merged-to-main": [
-          387
-        ],
-        "merged-to-session-branch": [
-          68,
-          70,
-          71,
-          72,
-          73,
-          124,
-          179
-        ],
-        "open": [],
-        "closed-unmerged": []
-      }
-    },
-    {
       "issue": 62,
       "title": "[FZK-R034] Implement private evaluation and conditional fairness certificates",
       "owner": "S02",

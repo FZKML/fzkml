@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 110 open issues.
+Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 109 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -14,17 +14,17 @@ Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 110 o
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
 | needs-integration | 34 |
-| awaiting-maintainer | 31 |
+| awaiting-maintainer | 30 |
 | awaiting-independent-review | 37 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 220 |
+| verified-on-main | 217 |
 | on-main-unverified | 2 |
 | branch-only | 107 |
 | missing | 10 |
-| awaiting-maintainer | 52 |
+| awaiting-maintainer | 51 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 6 |
 
@@ -84,7 +84,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #57 [FZK-R029] Account for the complete observer transcript | S02 | needs-integration | 1 of 6 | Maintainer: merge #421 and decide whether operator and auditor are protected observers; S03 then adds the receipt field. |
 | #58 [FZK-R030] Reproduce correlated-release and coalition covariance geometry | S02 | awaiting-independent-review | 4 of 5 | Maintainer: name an independent mathematical reviewer; S02 knows of no remaining implementation gap. |
 | #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the compression reference, which is on main. |
-| #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | awaiting-maintainer | 3 of 4 | Maintainer: decide whether the tested reference code is enough to close this issue, with a real audit as separate later work. |
 | #62 [FZK-R034] Implement private evaluation and conditional fairness certificates | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent reviewer for the private-evaluation reference, which is on main. |
 | #63 [FZK-R035] Profile the complete time and resource path | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows. |
 | #64 [FZK-R036] Compare proof backends on the same adequate relation | S05 | awaiting-maintainer | 0 of 5 | Maintainer: decide whether an isolated crate with its own Cargo lock is accepted (#425, stacked on #423); cryptography and provenance review follow. |
@@ -237,7 +236,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#57**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#58**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#60**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#61**, awaiting-maintainer: Also required: decide whether the tested reference code completes this issue. All present runs are synthetic. S02 asked on 2026-12-23; a real audit would be separate later work.
 - **#62**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#63**, branch-only: Report wall time, aggregate work, peak live RAM/VRAM, disk, bytes and retries without double counting. #423, on CPU only.
 - **#63**, branch-only: Cold/warm setup, batch latency and time to certified quality are separately labeled. #423; time to quality is in #418.
