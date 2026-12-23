@@ -202,6 +202,15 @@ class TimingTests(unittest.TestCase):
         rows = [line for line in summary.splitlines() if line.startswith("| ") and "`" in line]
         self.assertEqual(rows[0].split("|")[2:4], [" 5 ", " `sleep 0.3` "])
 
+    def test_many_commands_do_not_turn_a_pass_into_a_failure(self) -> None:
+        # More rows than a pipe holds: a reader that stops after twelve kills `sort`.
+        status, stderr, summary = self.run_script(
+            f"for i in {{1..1500}}; do true {'x' * 100}; done\n"
+        )
+        self.assertEqual(status, 0, stderr[-500:])
+        rows = [line for line in summary.splitlines() if line.startswith("| ") and "`" in line]
+        self.assertEqual(len(rows), 12)
+
     def test_first_failing_command_is_named(self) -> None:
         status, stderr, summary = self.run_script(
             'echo start\ntrue\n(exit 7) || test "$TOKEN" = other\necho never\n', TOKEN="hunter2"
