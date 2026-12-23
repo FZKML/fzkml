@@ -318,8 +318,7 @@ class TimingDiagnosticTests(unittest.TestCase):
             output = "\n".join(reproduction.timing(retained, root / "absent"))
         self.assertIn("not an acceptance criterion", output)
         self.assertIn(
-            "prove [s]: n=3; min 0.250000 median 0.500000 max 0.750000; "
-            "raw 0.250000, 0.750000, 0.500000",
+            "prove [s]: n=3; min 0.25 median 0.5 max 0.75; raw 0.25, 0.75, 0.5",
             output,
         )
         self.assertIn("Declared distribution: none recorded (absent does not exist)", output)
@@ -338,7 +337,7 @@ class TimingDiagnosticTests(unittest.TestCase):
                 reproduction.timing(retained, self.records(root / "other", [0.5], "other-cpu"))
             )
         self.assertIn("prove [s]: n=1; distribution not estimated (single repetition)", same)
-        self.assertIn("prove [s]: n=2; min 0.500000 median 0.750000 max 1.000000", same)
+        self.assertIn("prove [s]: n=2; min 0.5 median 0.75 max 1", same)
         self.assertIn("does not establish equal machines", same)
         self.assertIn("not comparable", other)
 

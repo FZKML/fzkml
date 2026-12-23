@@ -37,6 +37,11 @@ says so and makes no comparison. If one is added, it is printed next to the new
 one, with a note when the recorded hardware differs. `tests/test_benchmark_evidence.py`
 checks the refusals of both scripts with stubbed installers and no native toolchain.
 
+Full mode was run once on 2026-12-23 from the branch that added this diagnostic, in a
+4-CPU x86_64 container shared with other work: exit 0 in 165 s, with four genuine
+proofs. The three repeated prove times were 0.0387 to 0.0403 s. This shows that the
+command works; it is not a declared distribution.
+
 Tagged evidence is published only from protected version tags whose commit is an
 ancestor of the protected default branch, after `release-evidence` environment
 approval, actual validation and real proof success. The bundle includes a Rust

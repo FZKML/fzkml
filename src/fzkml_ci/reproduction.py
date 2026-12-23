@@ -86,12 +86,12 @@ def table(title: str, rows: list[dict[str, Any]]) -> list[str]:
             lines.append(f"  {phase}: unavailable: not recorded")
             continue
         spread = (
-            f"min {min(raw):.6f} median {statistics.median(raw):.6f} max {max(raw):.6f}"
+            f"min {min(raw):.6g} median {statistics.median(raw):.6g} max {max(raw):.6g}"
             if len(raw) > 1
             else "distribution not estimated (single repetition)"
         )
         lines.append(
-            f"  {phase} [s]: n={len(raw)}; {spread}; raw " + ", ".join(f"{v:.6f}" for v in raw)
+            f"  {phase} [s]: n={len(raw)}; {spread}; raw " + ", ".join(f"{v:.6g}" for v in raw)
         )
     return lines
 
