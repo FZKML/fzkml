@@ -14,8 +14,8 @@ module applies the same policy to the files a multi-process pilot-a1 run actuall
 * re-verify the receipt with ``fzkml-verify receipt`` after the deletion, when a verifier
   binary is given.
 
-Retention periods and the data-rights owner stay ``PLACEHOLDER-DEC-9``; nothing here decides
-them. Synthetic runs only; deletion does not reach copies held by other parties or released
+Policy 0.3.0 keeps ``PLACEHOLDER-DEC-9`` for periods and owner. The accepted periods wait for
+version 0.4.0. Synthetic runs only; deletion does not reach copies held by other parties or released
 aggregates and models.
 """
 
@@ -42,7 +42,7 @@ LEDGER = "authority/ledger.sqlite"
 SEALED_FRAME_BYTES = 115
 SEALED_MARKERS = (slice(35, 67), slice(67, 99))
 # Files a real run leaves that policy 0.2.0 does not name. The class is S02's proposal for
-# the next policy version; the decision (and every retention period) stays open.
+# the next policy version (accepted 2026-12-23, draft 0.4.0). Key custody is still open.
 UNINVENTORIED_PROPOSALS: dict[str, tuple[str, str]] = {
     "published/": ("receipt-evidence", "outbox publication; public model, identifier and roots"),
     "receipt": ("receipt-evidence", "exported receipt; coordinator view held by an auditor"),
@@ -379,7 +379,7 @@ def exercise_run(
             "recipient databases and sidecars. It does not establish physical erasure.",
             "The same sealed frames stay in the files listed under still_in_other_files. "
             "Whoever holds one and the recipient's encryption key can still open it.",
-            "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 (not decided).",
+            "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 in this policy version.",
             "Deletion does not reach copies held by other parties, backups, or released "
             "aggregates and models.",
         ],

@@ -1,11 +1,14 @@
 # DEC-9 decision packet: retention, data rights and correction (#196)
 
-**Status: proposal by S02. Nothing here is decided or active.** The maintainer decides. Every
-fact below was checked on `main` `8568539` with synthetic runs only. This is not legal advice.
+**Status: the maintainer accepted the recommended column on 2026-12-23. It is not active yet.**
+Version 0.3.0 stays the current policy until version 0.4.0 is adopted. Every fact below was
+checked on `main` `8568539` with synthetic runs only. This is not legal advice.
 
-DEC-9 already settled the release audience on 2026-12-04. These seven points are still open.
+**Still open:** the name of the data-rights owner (row 2).
 
-| # | Decision | Recommended |
+DEC-9 settled the release audience on 2026-12-04. These seven points were decided now.
+
+| # | Decision | Recommended and accepted |
 | --- | --- | --- |
 | 1 | Retention period per class | Tie periods to events, not dates (table below) |
 | 2 | Data-rights owner | One named person who does not operate the run |
@@ -29,7 +32,7 @@ Context/State v3 needs a new genesis too, so one step avoids doing it twice.
 | `observation-permanent` | at least as long as the receipts | recorded exposure is understated | none |
 | `operational-deletable` | 30 days | faults become harder to trace | logs and role output keep timing and client serials |
 
-The 7 and 30 days are suggestions. No code depends on them.
+No code depends on the 7 and 30 days yet.
 
 ## 2 and 3. Owner and corrections
 
@@ -95,10 +98,14 @@ Version 0.3.0 has no entry for these. The proposed classes would go into the nex
 
 A backup copies the ledger only, not recipient stores or caches.
 
-## What the maintainer needs to answer
+## What happens next
 
-1. Accept the recommended column, or name the rows to change.
-2. Name the data-rights owner.
-3. Say whether policy 0.4.0 should wait for v3.
+1. **Maintainer:** name the data-rights owner. Until then nobody can approve a deletion request
+   or a correction.
+2. **S02:** the draft is `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json`. It moves into
+   the version history together with v3 activation, as recommended above.
+3. **S03:** a client command that deletes the retry cache of a terminal round, and no copy of
+   retired authority keys in a new round's setup (#346).
 
-S02 then writes version 0.4.0, and S03 adds the client deletion command.
+Not decided by this packet: old setups whose current key was retired later, who holds a
+retired key (DEC-5), and whether losing one is an incident (#346).

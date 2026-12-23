@@ -134,6 +134,24 @@ class DataPolicyTests(unittest.TestCase):
         self.assertEqual(dp.check_history(changed, history), "new-version")
         self.assertNotEqual(dp.policy_digest(changed), dp.policy_digest(self.policy))
 
+    def test_next_version_is_a_draft_that_changes_nothing_bound(self) -> None:
+        draft = dp.load_policy(ROOT / "specs/policy/draft/consent-policy-pilot-a1-0.4.0.json")
+        history = dp.read_json(dp.HISTORY_PATH)
+        # Not pinned: Rust and state_v2.py bind the highest version of the history file.
+        self.assertEqual(dp.check_history(draft, history), "new-version")
+        self.assertNotIn(draft["version"], history["versions"])
+        # Existing artifacts keep their entry, and every period is decided.
+        old = self.policy["artifacts"]
+        self.assertEqual(draft["artifacts"][: len(old)], old)
+        periods = [c["period"] for c in draft["retention_classes"]]
+        self.assertFalse([p for p in periods if "PLACEHOLDER" in p])
+        # The maintainer has not named the owner, so the draft cannot be called approved.
+        self.assertEqual(draft["data_rights_owner"], "PLACEHOLDER-DEC-9")
+        self.assertEqual(draft["status"], "draft-synthetic-placeholder")
+        added = {a["id"]: a["retention_class"] for a in draft["artifacts"][len(old) :]}
+        self.assertEqual(added["client-retry-cache"], "terminal-deletable")
+        self.assertEqual(added["recipient-forgotten-marker"], "observation-permanent")
+
     def test_interrupted_deletion_is_resumable_and_logged(self) -> None:
         calls = []
 

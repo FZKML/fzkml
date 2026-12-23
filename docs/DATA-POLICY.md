@@ -1,8 +1,9 @@
 # Pilot data policy v0.1 (DRAFT)
 
-**Status: draft, synthetic placeholder.** The policy text, the retention periods and the
-data-rights owner are maintainer decisions (DEC-9) and are written here as
-`PLACEHOLDER-DEC-9`. Nothing in this document is legal advice, a statement about
+**Status: draft, synthetic placeholder.** The current version 0.3.0 still says
+`PLACEHOLDER-DEC-9` for the retention periods and the data-rights owner. The maintainer accepted
+the periods and rules on 2026-12-23. They take effect with version 0.4.0, which is only a draft.
+No data-rights owner is named. Nothing in this document is legal advice, a statement about
 consent obtained from real people, or a production, security or differential-privacy
 claim. Issue: OS-08 (#196). Parents: #25, #101.
 
@@ -17,7 +18,8 @@ claim. Issue: OS-08 (#196). Parents: #25, #101.
 | Exercise command | `scripts/exercise_data_policy.py` |
 | Exercise report schema | `schemas/data-policy-exercise-report-1.0.0.json` |
 | Tests | `tests/test_data_policy.py`, `tests/test_data_policy_run.py`, `tests/test_correction_log.py` |
-| Open decisions | `docs/DEC-9-RETENTION-PACKET.md` |
+| Next version (draft, not in the history file, not bound by any State) | `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json` |
+| Accepted decisions and open points | `docs/DEC-9-RETENTION-PACKET.md` |
 
 The `consent_policy_digest` that OS-05 (#193) binds into a round is
 `data_lineage.digest("consent-policy", document)`: SHA-256 over
@@ -53,7 +55,8 @@ the new one.
 | `observation-permanent` | no | Reserved or released observations and observer-journal rows; deleting them would understate exposure. |
 | `operational-deletable` | yes | Profiling reports, logs, temporary directories. |
 
-Periods for every class: `PLACEHOLDER-DEC-9`.
+Periods in version 0.3.0: `PLACEHOLDER-DEC-9`. Accepted periods for version 0.4.0: see
+`docs/DEC-9-RETENTION-PACKET.md`.
 
 ## Inventory of durable run artifacts
 
@@ -137,7 +140,6 @@ The scan matched 18 distinct 32-byte ciphertext slices before deletion and
 zero afterward in the copied recipient SQLite databases and sidecars. **All 18 slices are
 still in the clients' retry caches** (`run/client-retry/client-N/material.json`), because
 `recipient-forget` does not reach them. The report lists them under `still_in_other_files`.
-The open decisions are in `docs/DEC-9-RETENTION-PACKET.md`. The scan
+The accepted rule is to delete both together (`docs/DEC-9-RETENTION-PACKET.md`); no command does. The scan
 does not cover backups, other recipients' copies, operating-system caches or
-physical storage. Tombstone retention and data-rights ownership remain policy
-decisions. The consent-policy version and digest are unchanged.
+physical storage. The data-rights owner is not named yet. The consent-policy version and digest are unchanged.

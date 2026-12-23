@@ -8220,6 +8220,15 @@
       ],
       "notice_files": []
     },
+    "specs/policy/draft/consent-policy-pilot-a1-0.4.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/src/aggregation/durable_tests.rs": {
       "license": "Apache-2.0",
       "origin": "original",
