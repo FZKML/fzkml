@@ -80,9 +80,11 @@ authority: there is no consensus, quorum, witness or transparency log. Counterex
 on main: `receipt2_linking_other_ledger_certificate_rejected` releases the same child
 state on an independent ledger with a different certificate, each receipt valid on its
 own; only a chain check that pairs the other ledger's receipt 1 with receipt 2
-rejects it (`receipt-chain-predecessor`). Two
-complete, individually accepted chains under one key (equivocation) are reproduced
-only in open PR #339, not on main. Rollback: the signed checkpoint of
+rejects it (`receipt-chain-predecessor`). Two complete chains under one key
+(equivocation) are each accepted on their own against the same anchors:
+`equivocating_ledgers_under_one_authority_key_each_verify_alone`. Only a mixed pair is
+refused. Nothing here detects two histories shown to two different verifiers.
+Rollback: the signed checkpoint of
 `crates/fzkml-run/src/ops.rs` lets an authority refuse a rolled-back ledger
 (`authority_with_checkpoint_refuses_rolled_back_ledger`, `stale-ledger`), but the
 checkpoint holder is the operator until DEC-5 names one, and an attacker holding both
@@ -94,8 +96,27 @@ predecessor certificate available. A withheld or missing predecessor certificate
 refused, not tolerated: `receipt2_without_certificate1_rejected` (exit 3,
 `receipt-chain-predecessor`), and `--chain` with one receipt is a usage error (exit
 2). A stopped authority answers nothing: `status --sockets` gives `role-unavailable`
-([`RUNBOOK-PILOT-A1.md`](RUNBOOK-PILOT-A1.md) section 3). The verifier takes exactly
-two receipts; there is no N-round history check.
+([`RUNBOOK-PILOT-A1.md`](RUNBOOK-PILOT-A1.md) section 3).
+
+## More than two rounds
+
+The verifier takes exactly two receipts; there is no N-round command. A longer history
+is checked as overlapping pairs, (1, 2), (2, 3) and so on, always against round 1's
+anchors. The holder must pass the same middle receipt to both checks: the verifier does
+not compare one run with another.
+
+`three_rounds_with_two_rotations_verify_as_overlapping_pairs` runs three releases
+(models 9, 10, 11) with the authority key rotated before rounds 2 and 3, every role and
+operator command as its own process. Both pairs are accepted. These are refused:
+
+| Change | Code |
+| --- | --- |
+| Round 2 left out, or a pair reversed | `receipt-chain-order` |
+| Round 3's parent altered | `receipt-chain-parent` |
+| First hand-over missing from receipt 3 | `receipt-chain-authority` |
+| Second hand-over missing from receipt 3 | `authority-rotation-chain` |
+| Round 3 signed by either retired key | `receipt-chain-authority` |
+| `next-round` from a setup whose key was rotated away | `wrong-ledger-authority-or-genesis` |
 
 ## Limitations
 
