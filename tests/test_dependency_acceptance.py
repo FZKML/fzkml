@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-VECTORS = ROOT / "specs/vectors/receipts-v2"
+VECTORS = ROOT / "specs/vectors"
 
 
 def load(path: str) -> Any:
@@ -78,13 +78,15 @@ class DependencyAcceptance(unittest.TestCase):
                 self.assertNotIn(floor["feature_kept_off"], features)
 
     def test_frozen_vectors_are_unchanged(self) -> None:
-        manifest = json.loads((VECTORS / "manifest.json").read_text())
-        files = {
-            str(path.relative_to(VECTORS)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in VECTORS.rglob("*.json")
-            if path.name != "manifest.json"
-        }
-        self.assertEqual(files, manifest["files"])
+        for name in ("receipts-v2", "historical-v1"):
+            directory = VECTORS / name
+            manifest = json.loads((directory / "manifest.json").read_text())
+            files = {
+                str(path.relative_to(directory)): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in directory.rglob("*")
+                if path.is_file() and path.name != "manifest.json"
+            }
+            self.assertEqual(files, manifest["files"], name)
 
     def test_ed25519_constants_follow_from_the_curve(self) -> None:
         """The group order and the count of non-points, computed without a library."""
