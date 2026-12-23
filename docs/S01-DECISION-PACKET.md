@@ -1,6 +1,6 @@
 # Decision packet for the S01 issues
 
-Status: **nothing in this file is decided or approved.** It prepares the decisions that the
+Status: **only decision 6 is made; nothing else in this file is decided or approved.** It prepares the decisions that the
 issues #9, #26–#36, #44, #45, #47, #48, #50, #190–#192 and #220 still wait for. A decision
 takes effect only when the maintainer records it, as was done for DEC-2 to DEC-4 and DEC-7 to
 DEC-9 in #234. Written against `main` = `8568539`.
@@ -12,7 +12,7 @@ DEC-9 in #234. Written against `main` = `8568539`.
 | 3 | DEC-5: key custody and setup owner | maintainer | #192 |
 | 4 | DEC-10: name an independent reviewer | maintainer | #26, #32–#36, #44, #45, #47, #48, #50 |
 | 5 | Promotion approver and utility threshold | maintainer | #220 |
-| 6 | Reading of the reference criterion | maintainer | #28 |
+| 6 | Reading of the reference criterion | maintainer | decided 2026-12-23; #28 is closed |
 | 7 | M0 norm cap | maintainer, with the DEC-10 reviewer | nothing today |
 | 8 | Accept ADR-001 (language and proof backend) | maintainer | #9 |
 
@@ -126,7 +126,7 @@ for the declared roster." It has two readings:
 - **One training step on the pooled data.** This differs by 1 on 35 of the 261 vectors, because
   each client rounds its own update.
 
-**Recommendation.** Adopt the first reading and close #28. The second is a different function,
+**Decided by the maintainer on 2026-12-23:** the first reading. The second is a different function,
 and the relation does not claim it.
 
 ## 7. M0 norm cap
