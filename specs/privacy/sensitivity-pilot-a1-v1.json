@@ -3,12 +3,13 @@
   "issue": "FZK-R026 (#54)",
   "evidence_class": "mathematical_derivation; reference calculation cross-checked against the Rust functions over their full domains; not reviewed",
   "released_function": {
-    "relation": "fzkml-protected-aggregation-v1 (main) and Context/State v2 (PR #244); the numeric relation is the same",
-    "local_update": "crates/fzkml-core/src/aggregation/crypto.rs:78-88: w - RNE(RNE((RNE(w*x,16) - y)*x, 16), 4)",
-    "aggregate": "crates/fzkml-core/src/aggregation/durable.rs:1558-1579 decode_sum: S = sum c_i u_i, D = sum c_i, model = RNE(S, D)",
-    "rounding": "ties-to-even (crates/fzkml-core/src/lib.rs:104-110 round_even)",
+    "relation": "fzkml-protected-aggregation, Context/State v2 (the current runtime); v1 had the same numeric relation",
+    "local_update": "crates/fzkml-core/src/aggregation/crypto.rs local_update: w - RNE(RNE((RNE(w*x,16) - y)*x, 16), 4)",
+    "aggregate": "crates/fzkml-core/src/aggregation/durable.rs decode_sum: E = sum c_i (u_i + 80) in [0, 160 D], S = E - 80 D = sum c_i u_i, D = sum c_i, model = RNE(S, D)",
+    "rounding": "ties-to-even (crates/fzkml-core/src/lib.rs round_even)",
     "local_update_table_sha256": "98bbcf9b7b733e0e4314fe144a8bd50ee42c41a9b5f1dbdc4be8b2299abf8fcf",
     "round_even_table_sha256": "cb7dcdf2880e60d323203ec7122988bc02d38b727d5787f39888aaa5ac8c2f6c",
+    "decode_table_sha256": "ed41f37c9c7d5fb1641ed8b48d06a7694a936f330161d0c91fbcf929078af552",
     "clients": 3,
     "weight_range": [
       1,
@@ -39,7 +40,7 @@
     "compression": "none",
     "estimator": "weighted sum, no clipping beyond the proved ranges",
     "hidden_state": "none",
-    "v2_parent_range_abort": "released-model-outside-parent-range when RNE(S, D) is outside [-32, 32] (PR #244 only)"
+    "v2_parent_range_abort": "released-model-outside-parent-range when RNE(S, D) is outside [-32, 32]; the round aborts after reconstruction"
   },
   "outputs": [
     {
@@ -172,6 +173,116 @@
       "declared_cap_bound": 80
     }
   },
+  "runtime_rounds": [
+    {
+      "name": "largest-sum-change, neighbour a",
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "records": [
+        [
+          -12,
+          32
+        ],
+        [
+          -28,
+          31
+        ],
+        [
+          -12,
+          32
+        ]
+      ],
+      "weighted_sum": -191,
+      "denominator": 6,
+      "model": -32,
+      "status": "released"
+    },
+    {
+      "name": "largest-sum-change, neighbour b",
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "records": [
+        [
+          -12,
+          32
+        ],
+        [
+          -28,
+          31
+        ],
+        [
+          -32,
+          -32
+        ]
+      ],
+      "weighted_sum": 9,
+      "denominator": 6,
+      "model": 2,
+      "status": "released"
+    },
+    {
+      "name": "neighbour of a round that aborts",
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "records": [
+        [
+          -12,
+          32
+        ],
+        [
+          -12,
+          32
+        ],
+        [
+          -32,
+          -32
+        ]
+      ],
+      "weighted_sum": -4,
+      "denominator": 6,
+      "model": -1,
+      "status": "released"
+    },
+    {
+      "name": "range abort",
+      "parent": -32,
+      "weights": [
+        1,
+        1,
+        4
+      ],
+      "records": [
+        [
+          -12,
+          32
+        ],
+        [
+          -12,
+          32
+        ],
+        [
+          -12,
+          32
+        ]
+      ],
+      "weighted_sum": -204,
+      "denominator": 6,
+      "model": null,
+      "status": "aborted-out-of-range"
+    }
+  ],
   "extension_rule": "Any change to a released_function entry (a join, compression, robust estimator, hidden optimizer state, more local steps or dimensions, other ranges, weights, client count, encoding or rounding) needs its own sensitivity record; pilot_sensitivity.require_compatible refuses the old one.",
   "limitations": [
     "No DP mechanism: these are sensitivities of a clean release, not privacy guarantees.",
