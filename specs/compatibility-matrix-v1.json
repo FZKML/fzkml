@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "id": "compatibility-matrix-v1",
+  "status": "test record of main; it activates and approves nothing",
+  "driver": "crates/fzkml-core/tests/compatibility_matrix.rs",
+  "boundaries": {
+    "context": "Context::validate on the decoded context",
+    "profile": "Profile::context_from_json, the gate for a round file",
+    "contribution": "verify_envelope with the changed round file and the unchanged envelope",
+    "receipt": "verify_receipt after decoding, with unchanged anchors"
+  },
+  "notes": [
+    "accept at an early boundary means that boundary cannot see the change; a later one refuses it.",
+    "null means the boundary takes a decoded context, so the case cannot reach it."
+  ],
+  "axes": {
+    "context-version": {
+      "supported": [
+        "2"
+      ],
+      "refused": [
+        "1: superseded",
+        "3: candidate, not active"
+      ]
+    },
+    "state-version": {
+      "supported": [
+        "2"
+      ],
+      "refused": [
+        "1: superseded",
+        "3: candidate, not active"
+      ]
+    },
+    "relation-id": {
+      "supported": [
+        "215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f"
+      ],
+      "refused": [
+        "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6: superseded, usable only with its own build"
+      ]
+    },
+    "profile-digest": {
+      "supported": [
+        "66be16a24a95a7ad3799d0f5e41dd0b429833663f63c36c346072f80149fea87"
+      ],
+      "refused": [
+        "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251: superseded"
+      ]
+    },
+    "proof-parameter-epoch": {
+      "supported": [
+        "3",
+        "4"
+      ],
+      "refused": [
+        "1 and 2: relation v1",
+        "5 and later: no key registered"
+      ]
+    },
+    "authority-epoch": {
+      "supported": [
+        "the ledger's first key",
+        "any key in a verified hand-over chain"
+      ],
+      "refused": [
+        "a key without a hand-over record"
+      ]
+    },
+    "model-id": {
+      "supported": [
+        "pilot-a1-scalar version 1"
+      ],
+      "refused": [
+        "s03-paired-cell-linear: registered for evaluation only"
+      ]
+    },
+    "optimizer-id": {
+      "supported": [
+        "sgd-rne-v1"
+      ],
+      "refused": [
+        "fullbatch-gd-binary64-v1: evaluation only"
+      ]
+    },
+    "initialization-digest": {
+      "supported": [
+        "2032195e4fd6af299f5ecae91fae0276d8fea2684146f311728ef57a11d2e170"
+      ],
+      "refused": [
+        "any other digest"
+      ]
+    },
+    "credential-identity": {
+      "supported": [
+        "issued by the round's issuer to an invited serial, inside its validity rounds"
+      ],
+      "refused": [
+        "any other credential"
+      ]
+    },
+    "recipient-identity": {
+      "supported": [
+        "three distinct signing keys and three distinct nonzero encryption keys, as bound by the context"
+      ],
+      "refused": [
+        "any other set"
+      ]
+    },
+    "receipt-version": {
+      "supported": [
+        "fzkml-receipt-v1 with fzkml-anchors-v1 and fzkml-release-certificate-v1"
+      ],
+      "refused": [
+        "any other version",
+        "a receipt that holds a v1 context"
+      ]
+    },
+    "canonical-encoding": {
+      "supported": [
+        "dense-rne-offset80-v1; envelope version 1; every declared field exactly once"
+      ],
+      "refused": [
+        "missing, unknown or repeated fields",
+        "trailing bytes"
+      ]
+    }
+  },
+  "context_order": [
+    "unsupported-aggregation-model",
+    "unsupported-complete-state",
+    "unsupported-profile",
+    "relation-mismatch",
+    "key-epoch-mismatch"
+  ],
+  "context_rows": [
+    {"axis": "context-version", "set": {"/version": 0}, "context": "unsupported-aggregation-model", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-aggregation-model"},
+    {"axis": "context-version", "set": {"/version": 1}, "context": "unsupported-aggregation-model", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-aggregation-model"},
+    {"axis": "context-version", "set": {"/version": 3}, "context": "unsupported-aggregation-model", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-aggregation-model"},
+    {"axis": "state-version", "set": {"/parent/version": 0}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "state-version", "set": {"/parent/version": 1}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "state-version", "set": {"/parent/version": 3}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "relation-id", "set": {"/relation_id": {"id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6"}}, "context": "relation-mismatch", "profile": "relation-mismatch", "contribution": "relation-mismatch", "receipt": "relation-mismatch"},
+    {"axis": "relation-id", "set": {"/relation_id": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "relation-mismatch", "profile": "relation-mismatch", "contribution": "relation-mismatch", "receipt": "relation-mismatch"},
+    {"axis": "profile-digest", "set": {"/profile_digest": {"id": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251"}}, "context": "unsupported-profile", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-profile"},
+    {"axis": "profile-digest", "set": {"/profile_digest": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "unsupported-profile", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-profile"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 0}, "context": "key-epoch-mismatch", "profile": "key-epoch-mismatch", "contribution": "key-epoch-mismatch", "receipt": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 1}, "context": "key-epoch-mismatch", "profile": "key-epoch-mismatch", "contribution": "key-epoch-mismatch", "receipt": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 2}, "context": "key-epoch-mismatch", "profile": "key-epoch-mismatch", "contribution": "key-epoch-mismatch", "receipt": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 4}, "context": "accept", "profile": "accept", "contribution": "unsupported-profile", "receipt": "release-certificate-binding"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 5}, "context": "accept", "profile": "accept", "contribution": "unsupported-profile", "receipt": "release-certificate-binding"},
+    {"axis": "proof-parameter-epoch", "set": {"/proof_key": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "accept", "profile": "accept", "contribution": "key-epoch-mismatch", "receipt": "wrong-verifying-key"},
+    {"axis": "model-id", "set": {"/parent/model_id": "pilot-a1-other"}, "context": "unregistered-model", "profile": "unregistered-model", "contribution": "unregistered-model", "receipt": "unregistered-model"},
+    {"axis": "model-id", "set": {"/parent/model_id": "s03-paired-cell-linear"}, "context": "unregistered-model", "profile": "unregistered-model", "contribution": "unregistered-model", "receipt": "unregistered-model"},
+    {"axis": "model-id", "set": {"/parent/model_version": "2"}, "context": "unregistered-model", "profile": "unregistered-model", "contribution": "unregistered-model", "receipt": "unregistered-model"},
+    {"axis": "model-id", "set": {"/parent/model": 33}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "model-id", "set": {"/parent/model": 9}, "context": "accept", "profile": "accept", "contribution": "stale-parent", "receipt": "release-certificate-mismatch"},
+    {"axis": "optimizer-id", "set": {"/parent/optimizer": "adam-v1"}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "optimizer-id", "set": {"/parent/optimizer": "fullbatch-gd-binary64-v1"}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "optimizer-id", "set": {"/parent/momentum": [0]}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "optimizer-id", "set": {"/parent/error_feedback": [0]}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "optimizer-id", "set": {"/parent/local_steps": 2}, "context": "unsupported-complete-state", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-complete-state"},
+    {"axis": "initialization-digest", "set": {"/parent/initialization": {"id": "0202020202020202020202020202020202020202020202020202020202020202"}}, "context": "initialization-digest-mismatch", "profile": "initialization-digest-mismatch", "contribution": "initialization-digest-mismatch", "receipt": "initialization-digest-mismatch"},
+    {"axis": "initialization-digest", "set": {"/parent/initialization": {"id": "f4dc8e406339191d04bf604dc568f03009008e6e2164607f752fe22031ea02ce"}}, "context": "initialization-digest-mismatch", "profile": "initialization-digest-mismatch", "contribution": "initialization-digest-mismatch", "receipt": "initialization-digest-mismatch"},
+    {"axis": "credential-identity", "set": {"/issuer": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "accept", "profile": "accept", "contribution": "envelope-context-mismatch", "receipt": "untrusted-issuer"},
+    {"axis": "credential-identity", "set": {"/clients/0": {"id": "0000000000000000000000000000000000000000000000000000000000000000"}}, "context": "accept", "profile": "accept", "contribution": "envelope-context-mismatch", "receipt": "release-certificate-mismatch"},
+    {"axis": "credential-identity", "set": {"/clients/0": {"id": "0202020202020202020202020202020202020202020202020202020202020202"}}, "context": "canonical-roster", "profile": "canonical-roster", "contribution": "canonical-roster", "receipt": "canonical-roster"},
+    {"axis": "credential-identity", "set": {"/clients/0": {"id": "0909090909090909090909090909090909090909090909090909090909090909"}}, "context": "canonical-roster", "profile": "canonical-roster", "contribution": "canonical-roster", "receipt": "canonical-roster"},
+    {"axis": "recipient-identity", "set": {"/recipients/0": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "accept", "profile": "accept", "contribution": "envelope-context-mismatch", "receipt": "release-certificate-mismatch"},
+    {"axis": "recipient-identity", "set": {"/recipient_encryption_keys/0": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "accept", "profile": "accept", "contribution": "envelope-context-mismatch", "receipt": "release-certificate-mismatch"},
+    {"axis": "recipient-identity", "set": {"/recipients/0": {"copy": "/recipients/1"}}, "context": "recipient-identity-duplicates", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "recipient-identity-duplicates"},
+    {"axis": "recipient-identity", "set": {"/recipient_encryption_keys/0": {"copy": "/recipient_encryption_keys/1"}}, "context": "recipient-identity-duplicates", "profile": "recipient-identity-duplicates", "contribution": "recipient-identity-duplicates", "receipt": "recipient-identity-duplicates"},
+    {"axis": "recipient-identity", "set": {"/recipient_encryption_keys/0": {"id": "0000000000000000000000000000000000000000000000000000000000000000"}}, "context": "recipient-identity-duplicates", "profile": "recipient-identity-duplicates", "contribution": "recipient-identity-duplicates", "receipt": "recipient-identity-duplicates"},
+    {"axis": "recipient-identity", "set": {"/recipients/0": {"copy": "/issuer"}}, "context": "accept", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "release-certificate-mismatch"},
+    {"axis": "authority-epoch", "set": {"/authority": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": "accept", "profile": "accept", "contribution": "envelope-context-mismatch", "receipt": "untrusted-round-authority"},
+    {"axis": "canonical-encoding", "set": {"/encoding": "dense-rne-offset81-v1"}, "context": "unsupported-aggregation-model", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-aggregation-model"},
+    {"axis": "canonical-encoding", "set": {"/dimensions": 2}, "context": "unsupported-aggregation-model", "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "unsupported-aggregation-model"},
+    {"axis": "canonical-encoding", "set": {"/schema": null}, "context": null, "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "receipt-encoding"},
+    {"axis": "canonical-encoding", "set": {"/client_snapshot_root": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": null, "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "receipt-encoding"},
+    {"axis": "canonical-encoding", "set": {"/parent/schema": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "context": null, "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "receipt-encoding"},
+    {"axis": "canonical-encoding", "set": {"/supersedes": {"remove": true}}, "context": null, "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "receipt-encoding"},
+    {"axis": "canonical-encoding", "set": {"/parent/snapshot": {"remove": true}}, "context": null, "profile": "unsupported-profile", "contribution": "unsupported-profile", "receipt": "receipt-encoding"}
+  ],
+  "envelope_rows": [
+    {"axis": "canonical-encoding", "set": {"/envelope_version": 0}, "code": "envelope-version"},
+    {"axis": "canonical-encoding", "set": {"/envelope_version": 2}, "code": "envelope-version"},
+    {"axis": "canonical-encoding", "set": {"/unknown": 1}, "code": "envelope-encoding"},
+    {"axis": "canonical-encoding", "set": {"/context_id": {"remove": true}}, "code": "envelope-encoding"},
+    {"axis": "profile-digest", "set": {"/profile_id": "m0-two-feature-v0.1"}, "code": "unsupported-profile"},
+    {"axis": "profile-digest", "set": {"/profile_sha256": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251"}, "code": "unsupported-profile"},
+    {"axis": "relation-id", "set": {"/relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6"}, "code": "unsupported-profile"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 1}, "code": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 2}, "code": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 4}, "code": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/key_epoch": 5}, "code": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/proof_key": {"key": "epoch-4"}}, "code": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/proof_key": {"key": "historical-1"}}, "code": "key-epoch-mismatch"},
+    {"axis": "proof-parameter-epoch", "set": {"/proof_key": "7777777777777777777777777777777777777777777777777777777777777777"}, "code": "unknown-proof-key"},
+    {"axis": "state-version", "set": {"/parent": "7777777777777777777777777777777777777777777777777777777777777777"}, "code": "stale-parent"},
+    {"axis": "context-version", "set": {"/context_id": "7777777777777777777777777777777777777777777777777777777777777777"}, "code": "envelope-context-mismatch"},
+    {"axis": "context-version", "set": {"/contribution/context": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "envelope-context-mismatch"},
+    {"axis": "credential-identity", "set": {"/contribution/credential/serial": {"id": "0404040404040404040404040404040404040404040404040404040404040404"}}, "code": "uninvited-credential"},
+    {"axis": "credential-identity", "set": {"/contribution/credential/serial": {"id": "0202020202020202020202020202020202020202020202020202020202020202"}}, "code": "authentication-failed"},
+    {"axis": "credential-identity", "set": {"/contribution/credential/entity": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "authentication-failed"},
+    {"axis": "credential-identity", "set": {"/contribution/credential/first_round": 1}, "code": "credential-expired"},
+    {"axis": "credential-identity", "set": {"/contribution/credential/public_key": {"context": "/recipients/0"}}, "code": "unsupported-profile"},
+    {"axis": "credential-identity", "set": {"/contribution/weight": 2}, "code": "contribution-lineage-weight"},
+    {"axis": "model-id", "set": {"/contribution/child_state": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "contribution-lineage-weight"}
+  ],
+  "receipt_rows": [
+    {"receipt": 0, "axis": "receipt-version", "set": {"/version": "fzkml-receipt-v0"}, "code": "receipt-version"},
+    {"receipt": 0, "axis": "receipt-version", "set": {"/version": "fzkml-receipt-v2"}, "code": "receipt-version"},
+    {"receipt": 0, "axis": "receipt-version", "set": {"/certificate/version": "fzkml-release-certificate-v2"}, "code": "release-certificate-scope"},
+    {"receipt": 0, "axis": "receipt-version", "set": {"/unknown": 1}, "code": "receipt-encoding"},
+    {"receipt": 0, "axis": "receipt-version", "set": {"/certificate/predecessor": {"remove": true}}, "code": "receipt-encoding"},
+    {"receipt": 0, "axis": "relation-id", "set": {"/certificate/relation_id": {"id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6"}}, "code": "authentication-failed"},
+    {"receipt": 0, "axis": "profile-digest", "set": {"/certificate/profile": "pilot-a2"}, "code": "authentication-failed"},
+    {"receipt": 0, "axis": "proof-parameter-epoch", "set": {"/certificate/key_epoch": 4}, "code": "authentication-failed"},
+    {"receipt": 1, "axis": "authority-epoch", "set": {"/authority_chain": []}, "code": "untrusted-round-authority"},
+    {"receipt": 1, "axis": "authority-epoch", "set": {"/authority_chain/0/new": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "authentication-failed"},
+    {"receipt": 1, "axis": "authority-epoch", "set": {"/authority_chain/0/sequence": 2}, "code": "authentication-failed"},
+    {"receipt": 0, "axis": "recipient-identity", "set": {"/shares/0/recipient": 3}, "code": "aggregate-conservation"}
+  ],
+  "anchor_rows": [
+    {"receipt": 0, "axis": "receipt-version", "set": {"/version": "fzkml-anchors-v2"}, "code": "receipt-version"},
+    {"receipt": 0, "axis": "relation-id", "set": {"/relation_id": {"id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6"}}, "code": "key-epoch-mismatch"},
+    {"receipt": 0, "axis": "proof-parameter-epoch", "set": {"/key_epoch": 1}, "code": "key-epoch-mismatch"},
+    {"receipt": 0, "axis": "proof-parameter-epoch", "set": {"/key_epoch": 2}, "code": "key-epoch-mismatch"},
+    {"receipt": 0, "axis": "proof-parameter-epoch", "set": {"/key_epoch": 4}, "code": "key-epoch-mismatch"},
+    {"receipt": 0, "axis": "proof-parameter-epoch", "set": {"/key_epoch": 5}, "code": "key-epoch-mismatch"},
+    {"receipt": 0, "axis": "proof-parameter-epoch", "set": {"/proof_key": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "wrong-verifying-key"},
+    {"receipt": 0, "axis": "profile-digest", "set": {"/profile": "unregistered"}, "code": "release-certificate-binding"},
+    {"receipt": 0, "axis": "credential-identity", "set": {"/issuer": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "untrusted-issuer"},
+    {"receipt": 0, "axis": "credential-identity", "set": {"/retired_issuers": [{"copy": "/issuer"}]}, "code": "untrusted-issuer"},
+    {"receipt": 0, "axis": "authority-epoch", "set": {"/authority": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "untrusted-round-authority"},
+    {"receipt": 1, "axis": "authority-epoch", "set": {"/authority": {"id": "7777777777777777777777777777777777777777777777777777777777777777"}}, "code": "authority-rotation-chain"}
+  ],
+  "historical": {
+    "relation-v1": {
+      "relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
+      "profile_sha256": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+      "key_epochs": [
+        1,
+        2
+      ],
+      "evidence": "specs/vectors/historical-v1",
+      "verifier_commit": "9449a7527dacb60d157516ce9979342a52ce51b7",
+      "check": "scripts/check_historical_verifier.py",
+      "correction": "specifications/protocol-v1.json names cb3590648f3a6d38c8092e6f24ee3ad1461daef4 for verifying v1 evidence. That commit pins the same relation file, but it has no fzkml-verify binary and no key-file, envelope or receipt format. The commit above is the last one before Context/State v2 and has all of them."
+    }
+  }
+}
