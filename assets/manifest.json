@@ -1066,6 +1066,42 @@
         "date": "2026-12-10",
         "decision": "Public operational metadata of the project's own runs; terms and integrity metadata only. Not a scientific, security or privacy review."
       }
+    },
+    {
+      "id": "s04-certified-frontier-v1",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic capacity and sampling values for the certified-frontier reference (#80)",
+      "version": "s04-certified-frontier-1.0.0",
+      "path": "tests/vectors/synthetic/certified-frontier-v1.json",
+      "sha256": "641577f3bd108241ba98a0124989286705e67c9e4393c2f756f33bedfee15f66",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original synthetic inputs and hand-derived exact ratios; no manuscript values, text or source locations.",
+      "intended_use": "Conformance tests of python/fzkml_math/progress.py; not a benchmark or an execution proof.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Values chosen by hand; expected ratios re-derived in tests/test_s07_certified_frontier.py by sequential draws without replacement",
+        "configuration": {
+          "capacity_cases": 2,
+          "sampling_cases": 4,
+          "seed": "none"
+        }
+      },
+      "source_inputs": "none",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Session04 (original synthetic fixture terms only)",
+        "date": "2026-12-23",
+        "decision": "Original Apache-2.0 synthetic fixture; no manuscript numbers or private data. Terms only; independent technical review tracked separately."
+      }
     }
   ]
 }

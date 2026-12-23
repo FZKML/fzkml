@@ -1,0 +1,65 @@
+{
+  "fixture_version": "s04-certified-frontier-1.0.0",
+  "source": {
+    "origin": "original synthetic values chosen for this fixture",
+    "manuscript_values": "none; book-specific values stay pending source review (#80)"
+  },
+  "capacity": [
+    {
+      "id": "prover-bound",
+      "compute_seconds": "1/4",
+      "prove_worker_seconds": "3",
+      "workers": 6,
+      "expected_training_capacity": "4",
+      "expected_prover_capacity": "2",
+      "expected_upper_bound": "2"
+    },
+    {
+      "id": "compute-bound",
+      "compute_seconds": "1/2",
+      "prove_worker_seconds": "1",
+      "workers": 8,
+      "expected_training_capacity": "2",
+      "expected_prover_capacity": "8",
+      "expected_upper_bound": "2"
+    }
+  ],
+  "sampling": [
+    {
+      "id": "one-bad-step",
+      "total": 50,
+      "bad": 1,
+      "samples": 10,
+      "expected_miss": "4/5",
+      "expected_detection": "1/5"
+    },
+    {
+      "id": "two-bad-steps",
+      "total": 12,
+      "bad": 2,
+      "samples": 3,
+      "expected_miss": "6/11",
+      "expected_detection": "5/11"
+    },
+    {
+      "id": "no-bad-step",
+      "total": 12,
+      "bad": 0,
+      "samples": 12,
+      "expected_miss": "1",
+      "expected_detection": "0"
+    },
+    {
+      "id": "pigeonhole",
+      "total": 10,
+      "bad": 3,
+      "samples": 8,
+      "expected_miss": "0",
+      "expected_detection": "1"
+    }
+  ],
+  "assumptions": [
+    "Independent resources and identical workers; no contention, communication or verification cost.",
+    "Trace and bad set fixed before uniform distinct sampling; every sampled bad step is detected."
+  ]
+}
