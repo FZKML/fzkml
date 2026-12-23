@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 115 open issues.
+Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 110 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -14,17 +14,17 @@ Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 115 o
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
 | needs-integration | 34 |
-| awaiting-maintainer | 36 |
+| awaiting-maintainer | 31 |
 | awaiting-independent-review | 37 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 237 |
+| verified-on-main | 220 |
 | on-main-unverified | 2 |
-| branch-only | 106 |
+| branch-only | 107 |
 | missing | 10 |
-| awaiting-maintainer | 58 |
+| awaiting-maintainer | 52 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 6 |
 
@@ -63,9 +63,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #30 [LANG-04] Package a thin Python binding with PyO3 and maturin | S01 | needs-integration | 3 of 4 | Merge #405, which tests that a Rust panic is contained; S01 then records the criteria. |
 | #31 [LANG-05] Integrate a Python/PyTorch experiment adapter with explicit numeric semantics | S01 | needs-integration | 4 of 5 | Merge #405, which adds the pilot workload adapter; S01 then records the criteria. |
 | #32 [FZK-R012] Specify hiding commitments and canonical public statements | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the commitment and statement encoding. |
-| #33 [FZK-R013] Prove and verify a tiny complete local training transition | S01 | awaiting-maintainer | 4 of 5 | Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer. |
-| #34 [FZK-R011] Audit proof-backend conformance against the independent arithmetic contract | S01 | awaiting-maintainer | 3 of 4 | Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer. |
-| #35 [FZK-R014] Harden public-input, verifier-key and proof parsing boundaries | S01 | awaiting-maintainer | 4 of 5 | Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer. |
 | #36 [FZK-R015] Build the underconstraint and wrong-function adversarial corpus | S01 | needs-integration | 2 of 4 | Merge #400, which adds the three missing negative cases; the independent review (DEC-10) follows. |
 | #38 [CI-03] Add a bounded scheduled CPU research lane | S04 | needs-integration | 3 of 5 | Merge #406, then link one scheduled run on main that retains the journal. |
 | #39 [CI-07] Enable dependency maintenance, code scanning and license inventory | S04 | awaiting-maintainer | 1 of 4 | Maintainer: turn Dependabot alerts on again in the repository settings, or record why they are off. |
@@ -74,10 +71,8 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #42 [CI-11] Define fair benchmark comparisons and regression policies | S04 | needs-integration | 2 of 4 | Merge #416; the maintainer then decides what quality and total time mean for a tiny proof, so that two rows can be compared. |
 | #43 [CI-12] Add clean-environment reproduction and evidence retention policy | S04 | needs-integration | 1 of 4 | Merge #416; the tagged report then waits for #17 and #41, and the maintainer decides whether to record a timing distribution. |
 | #44 [FZK-R016] Bind the proved contribution to the delivered protected payload | S01 | awaiting-independent-review | 2 of 3 | Maintainer: name an independent protocol reviewer for the contribution binding, including #343. |
-| #45 [FZK-R017] Bind model, optimizer and local state lineage | S01 | awaiting-maintainer | 3 of 4 | Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer. |
 | #46 [FZK-R018] Complete a minimal protected aggregation vertical slice | S03 | awaiting-independent-review | 3 of 5 | Maintainer: merge #419, then name an independent protocol reviewer for the multi-process round. |
 | #47 [FZK-R020] Implement admission, duplicate prevention and identity semantics | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent protocol reviewer for admission and duplicate prevention. |
-| #48 [FZK-R021] Verify accepted roster, weights and aggregate conservation | S01 | awaiting-maintainer | 3 of 4 | Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer. |
 | #49 [FZK-R022] Make retries, dropout and recovery release-idempotent | S03 | ready-for-implementation | 1 of 3 | Merge #436 and #407. S01 and S02 then define the final accounting record for a round that fails after its reservation, and S03 writes it. |
 | #50 [FZK-R019] Extend secure aggregation to the declared malicious and dropout model | S01 | awaiting-independent-review | 2 of 4 | S01: state in writing whether a malicious coordinator is in scope for the pilot; the present protocol does not cover one. |
 | #51 [FZK-R023] Establish connected certified histories and non-equivocation assumptions | S03 | awaiting-independent-review | 3 of 4 | Maintainer: merge #410 and name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md. |
@@ -153,7 +148,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #221 [OS-34] Auditor walkthrough: verify one round receipt and one export bundle from documentation only | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a person outside the project to follow docs/AUDITOR-GUIDE-PILOT-A1.md on a clean machine. |
 | #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10 in one comment here. |
 | #237 OS-36 · Document pilot incident routing and severity | S03 | awaiting-maintainer | 1 of 3 | Maintainer: record DEC-5, which names the incident owner and contact; #404 adds a one-command exercise. |
-| #240 [OS-21 follow-up] Re-pin the branch inventory to current main and record a maintainer decision per branch | S04 | needs-integration | 1 of 3 | Merge #403, then the maintainer accepts or changes each row's recommendation in one comment. |
+| #240 [OS-21 follow-up] Re-pin the branch inventory to current main and record a maintainer decision per branch | S04 | needs-integration | 1 of 3 | Merge #403. It holds the maintainer's decision for each of the 186 rows. |
 | #241 [OS-24 follow-up] Run export-evidence on a real accepted round once the receipt, verifier, observer table and policy exist | S04 | needs-integration | 2 of 4 | Merge #395, then #219 needs an approver before the export can record an approval. |
 | #243 [OS-10..17 follow-up] Replace fzkml-run stand-ins for OS-01, OS-03 and OS-28 and move run-level rejection codes to the registry | S03 | needs-integration | 3 of 4 | Maintainer: merge #394 and #398, after S01 has reviewed the new key kind. |
 | #259 [S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve | S03 | needs-integration | 2 of 3 | Merge #432, which adds the client command that deletes a finished round's retry files. |
@@ -197,9 +192,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#30**, branch-only: Malformed or oversized Python inputs fail safely without panics crossing the FFI boundary or uncontrolled allocations. Input limits are tested on main. The panic test is in #405.
 - **#31**, branch-only: Also required: the OS-04 checklist that a comment added on 7 December. #405 has the adapter and its three named negative cases. The checklist says that it changes no acceptance criterion.
 - **#32**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#33**, awaiting-maintainer: Also required: decide where the independent review is recorded. The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107.
-- **#34**, awaiting-maintainer: Also required: decide where the independent review is recorded. The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107.
-- **#35**, awaiting-maintainer: Also required: decide where the independent review is recorded. The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107.
 - **#36**, branch-only: Each required relation has a targeted negative case and a reference-function comparison. Three required relations have no targeted negative on main; #400 adds them.
 - **#36**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#38**, branch-only: A failing fuzz seed or scenario emits a bounded reproducer that runs locally. The round lane does not retain a reproducer on main; #406 uploads and verifies one.
@@ -216,11 +208,9 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#43**, awaiting-maintainer: A tagged report includes an artifact inventory, retention location/policy and a successful verification command. There is no tag. It depends on the policy approval in #17 and the release in #41.
 - **#43**, branch-only: Unavailable third-party inputs lead to an explicit unreproducible status rather than a pass. #416 tests the UNREPRODUCIBLE status for a missing or changed input, tool and backend.
 - **#44**, awaiting-independent-review: A rounded dense payload is bound separately from a low-rank norm claim; hiding and soundness assumptions are reviewed. The low-rank encoding is refused on main. The criterion asks for the review itself, and none is recorded.
-- **#45**, awaiting-maintainer: Also required: decide where the independent review is recorded. The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107.
 - **#46**, branch-only: The coordinating observer receives only the outputs allowed by the chosen protocol view. The observer table is on main; #419 also scans what the coordinator prints.
 - **#46**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#47**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#48**, awaiting-maintainer: Also required: decide where the independent review is recorded. The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107.
 - **#49**, branch-only: Crash/restart and duplicate delivery cannot authorize a second aggregate release. Every tested crash point releases once on main (#334, #341). #436 reports, and fixes, one gap on main: a stop during restore can show a released round as open.
 - **#49**, missing: Recovery retains privacy-accounting evidence even when the user-facing round is marked failed. The final accounting record exists only for released rounds. S01 and S02 define it for failed ones.
 - **#50**, awaiting-independent-review: Adversarial shares/masks, equivocation, range overflow and unauthorized reconstruction fail as required by the chosen theorem. The malformed cases are refused on main. The criterion refers to a theorem, and nobody independent has checked the match.
@@ -389,7 +379,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#237**, awaiting-maintainer: A maintainer-approved contact, severity classes and runbook sections. They are written; the contact (DEC-5) and the classes are not approved.
 - **#237**, branch-only: The route is exercised with a synthetic incident. #404 runs the technical steps. The report itself needs an approved contact.
 - **#240**, branch-only: The inventory is pinned to current main. #383 pinned it to an earlier revision; #403 re-pins it and adds a recommendation for every row.
-- **#240**, awaiting-maintainer: Every row has a maintainer decision. Every decision is still undecided.
+- **#240**, branch-only: Every row has a maintainer decision. The maintainer accepted the table on 23 December 2026. #403 records 181 rows as retire and 5 as research.
 - **#241**, branch-only: Bundles written under an earlier schema version stay verifiable. #395 verifies each bundle under the version that it declares.
 - **#241**, awaiting-maintainer: An approval is recorded only for an identified approver. No approver is named (DEC-10).
 - **#243**, branch-only: **OS-03 (#192):** switch these to `Parameters::write/load`, OS-03's key-file header, and key resolution by relation and epoch: Proof keys and headers are on main; #398 adds the header for encryption key files.

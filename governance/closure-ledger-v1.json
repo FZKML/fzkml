@@ -1517,174 +1517,6 @@
       }
     },
     {
-      "issue": 33,
-      "title": "[FZK-R013] Prove and verify a tiny complete local training transition",
-      "owner": "S01",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "yes",
-      "prs": [],
-      "criteria": [
-        {
-          "text": "An honest witness produces a verified proof on a CPU-only runner.",
-          "status": "verified-on-main",
-          "evidence": "fzkml-private smoke 256 in the hosted language gate."
-        },
-        {
-          "text": "Reusing an existing proof with a changed model/data commitment, policy, optimizer configuration or output fails verification; a fresh proof is accepted only under the verifier's allowed statement and configuration.",
-          "status": "verified-on-main",
-          "evidence": "The same command changes 12 statement fields, and each change is refused."
-        },
-        {
-          "text": "The manifest states the exact computation proved, setup mode, witness visibility and exclusions; measured runtime replaces guessed performance.",
-          "status": "verified-on-main",
-          "evidence": "specs/private-transition-v1.json and docs/PRIVATE-TRANSITION.md."
-        },
-        {
-          "text": "Record setup, witness construction, proof generation and verification timing separately, plus peak memory and proof size for the tiny public fixture.",
-          "status": "verified-on-main",
-          "evidence": "scripts/profile_private.py records the times, peak memory and proof size."
-        },
-        {
-          "text": "Also required: decide where the independent review is recorded.",
-          "status": "awaiting-maintainer",
-          "evidence": "The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107."
-        }
-      ],
-      "next_action": "Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer.",
-      "history": {
-        "merged-to-main": [
-          357
-        ],
-        "merged-to-session-branch": [
-          71,
-          72,
-          75,
-          123,
-          156,
-          273
-        ],
-        "open": [
-          400,
-          417
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 34,
-      "title": "[FZK-R011] Audit proof-backend conformance against the independent arithmetic contract",
-      "owner": "S01",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "yes",
-      "prs": [
-        331,
-        443
-      ],
-      "criteria": [
-        {
-          "text": "All three implementations agree on shared exact vectors and randomized bounded cases.",
-          "status": "verified-on-main",
-          "evidence": "scripts/private_conformance.py: 293 cases agree; conformance.py: 1,040 rounding cases agree."
-        },
-        {
-          "text": "Overflow, truncation, negative values, endian order, noncanonical encodings and NaN/float-to-integer entry paths are rejected or explicitly specified.",
-          "status": "verified-on-main",
-          "evidence": "specs/NUMERIC-CONTRACT.md and tests/test_numeric_edges.py."
-        },
-        {
-          "text": "Tests compare intended behavior across independent implementations instead of copying the same helper into both sides.",
-          "status": "verified-on-main",
-          "evidence": "reference/numeric.py uses Fraction and shares no code with Rust."
-        },
-        {
-          "text": "Also required: decide where the independent review is recorded.",
-          "status": "awaiting-maintainer",
-          "evidence": "The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107."
-        }
-      ],
-      "next_action": "Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer.",
-      "history": {
-        "merged-to-main": [
-          284,
-          331
-        ],
-        "merged-to-session-branch": [
-          71,
-          72,
-          75,
-          123,
-          166
-        ],
-        "open": [
-          417,
-          443
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 35,
-      "title": "[FZK-R014] Harden public-input, verifier-key and proof parsing boundaries",
-      "owner": "S01",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "yes",
-      "prs": [
-        322,
-        330
-      ],
-      "criteria": [
-        {
-          "text": "Reject malformed, truncated, oversized, noncanonical and mismatched-version/key proofs.",
-          "status": "verified-on-main",
-          "evidence": "Parser fuzz, wrong-subgroup and wrong-key tests; envelope_* tests in tests/verify_cli.rs."
-        },
-        {
-          "text": "Bind public inputs in the declared order and reject omitted or extra values.",
-          "status": "verified-on-main",
-          "evidence": "private_witness_values_are_not_public_inputs checks the exact ordered vector."
-        },
-        {
-          "text": "Seeded fuzz corpora run quickly in PR CI; larger parser campaigns run separately.",
-          "status": "verified-on-main",
-          "evidence": "Pull request CI runs the bounded test; the main tier runs smoke 256."
-        },
-        {
-          "text": "Replay tests distinguish cryptographic validity from duplicate consumption: a previously valid proof may still verify, but an already-consumed contribution or transition is rejected by protocol state.",
-          "status": "verified-on-main",
-          "evidence": "duplicate_finish_after_k4_restart_releases_once; the same proof still verifies."
-        },
-        {
-          "text": "Also required: decide where the independent review is recorded.",
-          "status": "awaiting-maintainer",
-          "evidence": "The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107."
-        }
-      ],
-      "next_action": "Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer.",
-      "history": {
-        "merged-to-main": [
-          322,
-          330,
-          357
-        ],
-        "merged-to-session-branch": [
-          72,
-          75,
-          123,
-          154,
-          156,
-          271
-        ],
-        "open": [
-          417,
-          442
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
       "issue": 36,
       "title": "[FZK-R015] Build the underconstraint and wrong-function adversarial corpus",
       "owner": "S01",
@@ -2173,60 +2005,6 @@
       }
     },
     {
-      "issue": 45,
-      "title": "[FZK-R017] Bind model, optimizer and local state lineage",
-      "owner": "S01",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "yes",
-      "prs": [
-        328,
-        441,
-        442
-      ],
-      "criteria": [
-        {
-          "text": "Reject replay across rounds, stale parents, wrong optimizer state and state/delta confusion.",
-          "status": "verified-on-main",
-          "evidence": "round2_with_stale_parent_rejected and the state and delta mutations."
-        },
-        {
-          "text": "Complete state commitments include hidden momentum or error-feedback state when used.",
-          "status": "verified-on-main",
-          "evidence": "Momentum and error feedback are fields of the hashed state; the profile refuses any value but null."
-        },
-        {
-          "text": "The accepted transition links exactly to the declared parent and authorized output.",
-          "status": "verified-on-main",
-          "evidence": "The proof binds the context, which contains the full parent state."
-        },
-        {
-          "text": "Also required: decide where the independent review is recorded.",
-          "status": "awaiting-maintainer",
-          "evidence": "The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107."
-        }
-      ],
-      "next_action": "Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer.",
-      "history": {
-        "merged-to-main": [
-          328
-        ],
-        "merged-to-session-branch": [
-          72,
-          74,
-          123,
-          139
-        ],
-        "open": [
-          402,
-          417,
-          441,
-          442
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
       "issue": 46,
       "title": "[FZK-R018] Complete a minimal protected aggregation vertical slice",
       "owner": "S03",
@@ -2330,61 +2108,6 @@
           141,
           156,
           161
-        ],
-        "open": [
-          417,
-          442
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 48,
-      "title": "[FZK-R021] Verify accepted roster, weights and aggregate conservation",
-      "owner": "S01",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "yes",
-      "prs": [
-        332,
-        417
-      ],
-      "criteria": [
-        {
-          "text": "Reject omitted/duplicated entries, wrong weights, wrong sums, wrong cohort/session and unavailable committed payloads.",
-          "status": "verified-on-main",
-          "evidence": "aggregate_share_covers_every_accepted_payload and the verifier_rejects_* tests."
-        },
-        {
-          "text": "The exact released aggregate matches the accepted set and declared denominator.",
-          "status": "verified-on-main",
-          "evidence": "aggregate_share_conserves_the_weighted_accepted_set."
-        },
-        {
-          "text": "Timely-submission completeness and fair inclusion are separate service guarantees, not inferred from a valid receipt.",
-          "status": "verified-on-main",
-          "evidence": "docs/PROTECTED-AGGREGATION.md states them as separate guarantees."
-        },
-        {
-          "text": "Also required: decide where the independent review is recorded.",
-          "status": "awaiting-maintainer",
-          "evidence": "The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107."
-        }
-      ],
-      "next_action": "Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer.",
-      "history": {
-        "merged-to-main": [
-          332,
-          357
-        ],
-        "merged-to-session-branch": [
-          72,
-          74,
-          154,
-          155,
-          156,
-          161,
-          273
         ],
         "open": [
           417,
@@ -6625,8 +6348,8 @@
         },
         {
           "text": "Every row has a maintainer decision.",
-          "status": "awaiting-maintainer",
-          "evidence": "Every decision is still undecided."
+          "status": "branch-only",
+          "evidence": "The maintainer accepted the table on 23 December 2026. #403 records 181 rows as retire and 5 as research."
         },
         {
           "text": "The validator passes and the page matches the data.",
@@ -6634,7 +6357,7 @@
           "evidence": "tests/test_branch_inventory.py."
         }
       ],
-      "next_action": "Merge #403, then the maintainer accepts or changes each row's recommendation in one comment.",
+      "next_action": "Merge #403. It holds the maintainer's decision for each of the 186 rows.",
       "history": {
         "merged-to-main": [
           143,
