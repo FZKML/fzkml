@@ -152,3 +152,52 @@ Remaining proof fields for S01:
 The v2 consent-policy digest and complete State identifier already have
 defined inputs. A verified State identifier alone does not attest the missing
 fields in the separate Python binding.
+
+## Proposed v3 binding: reference and golden vectors
+
+**Not active.** The runtime proves v2. The hash domains, relation, key epoch, receipt rules
+and ledger compatibility listed in `docs/OS-27-CONTEXT-STATE-V2.md` still need approval.
+
+`python/fzkml_math/state_v3.py` is S02's independent reference for the encoding agreed on
+#193. It writes `tests/vectors/synthetic/data-binding-v3-candidate.json`, which holds two
+accepted and eleven refused rosters, the fixed digests, three states and two contexts. The
+Rust candidate `aggregation::binding_v3` is checked against the same file in
+`crates/fzkml-core/tests/binding_v3_vectors.rs`. Rust has no v3 `State` or `Context` type
+yet, so those IDs are proposed values that only the Python side computes.
+
+### What each identity is and when it may change
+
+| Identity | v3 field | Construction | May change |
+| --- | --- | --- | --- |
+| approved schema | `State.schema` (new) | SHA-256 of the exact canonical schema bytes | only with a new genesis |
+| preprocessing | `State.preprocessing` | SHA-256(`FZK-S02-DATA-01\0dag\0` ‖ canonical DAG) | only with a new genesis |
+| consent policy | `State.policy` | SHA-256 from the pinned policy history | only with a new genesis |
+| model, version, initialization, optimizer | `State` | model registry | not by data; unchanged from v2 |
+| three snapshot commitments | under the root | `sha256-salted-snapshot-v1`, one private salt per client | every round |
+| roster snapshot root | `Context.client_snapshot_root` (new) | SHA-256(`FZKML/roster-snapshot-root/v1\0` ‖ 275 bytes) | every round |
+| snapshot lineage | `State.snapshot` | the root of the round that released this state | with each release |
+
+**Never public:** raw partition digests, snapshot identities (both unsalted, so a small data
+domain can be searched), and salts. A verifier cannot tell a salted commitment from any
+other 32 bytes. It can only refuse unsalted digests that it already knows.
+
+**Use a new salt every round.** With the same salt, an unchanged snapshot gives the same
+commitment, which shows anyone who sees both commitments that the data did not change.
+
+### Findings for the S01 implementation
+
+1. **The two schema digests agree.** The binding's `schema_digest` (`671215e1…`) and
+   `State.schema` (`68dd30c0…`) hash the same bytes, and only the first adds a domain
+   prefix. `schema_identities` derives both from the admitted bytes and refuses bytes that
+   are not canonical JSON. An implementation has to do the same, because the plain digest
+   changes with whitespace and the prefixed one is computed after parsing.
+2. **A zero snapshot is not reserved for sequence 0.** The #193 note reserves all-zero for
+   genesis. A skip moves the head to the same state at the next sequence (`skip_successor`),
+   so skipping round 0 leaves a zero snapshot at sequence 1. The rule used here is: sequence 0
+   requires zero, a released child carries its round's root, and a skipped child keeps its
+   parent's value. A state alone cannot show which case applies, so the ledger must check it.
+3. **Requests that stay with S01 and S03:** authenticated declarations, admission of the
+   roster, ledger checks of the lineage above, and the receipt interpretation.
+
+`PYTHONPATH=.:src uv run --locked python -m unittest tests.test_state_v3 -v`
+`cargo test --locked -p fzkml-core --test binding_v3_vectors`
