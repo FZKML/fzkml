@@ -8,7 +8,7 @@ inputs. They are not a security, privacy or independent-review result.
 
 | Issue | Hosted evidence on main | Still required |
 | --- | --- | --- |
-| #37 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51362971920): four required jobs and `required-cpu` passed; the longest, `proof`, took 12 min 8 s of its 15-minute limit | Nothing |
+| #37 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51362971920): four required jobs and `required-cpu` passed; the longest, `proof`, took 12 min 8 s of its 25-minute limit | Nothing |
 | #38 | [Weekly proof](https://github.com/FZKML/fzkml/actions/runs/50799012611) and [nightly research](https://github.com/FZKML/fzkml/actions/runs/51308818259) succeeded on a schedule | Retain the initial journal and the reproducer of the round lane |
 | #39 | [CodeQL](https://github.com/FZKML/fzkml/actions/runs/51362971816) passed | Dependabot alerts turned on again; a recorded review of one dependency update |
 | #40 | None: the workflow only refuses | Maintainer decision on a provider and a budget |

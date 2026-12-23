@@ -1675,7 +1675,7 @@
         {
           "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
           "status": "met",
-          "evidence": "./scripts/assurance proof, in the proof job with a 15-minute limit."
+          "evidence": "./scripts/assurance proof, in the proof job with a 25-minute limit."
         },
         {
           "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
