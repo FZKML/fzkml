@@ -705,6 +705,7 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
         .as_deref()
         .map(ops::Checkpoint::load)
         .transpose()?;
+    let start = std::time::Instant::now();
     let mut ledger = ops::open_checked(
         &o.ledger,
         key,
@@ -716,6 +717,7 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
     for id in crate::commit::publish_pending(&mut ledger, &o.publish)? {
         ops::log("authority", "release-republished", None, Some(id));
     }
+    ops::phase("open-and-republish", start.elapsed().as_secs_f64());
     let listener = bind(&o.sockets, "authority")?;
     ops::log("authority", "listening", None, None);
     ops::record_metrics();
@@ -1047,7 +1049,9 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
         manifest.encryption_key(o.index)? == encryption.public_key(),
         "recipient-encryption-key",
     )?;
+    let start = std::time::Instant::now();
     let parameters = o.setup.parameters()?;
+    ops::phase("load-parameters", start.elapsed().as_secs_f64());
     let (store, encryption) = if o.durable {
         let store = DurableRecipient::open(
             &o.sockets.join(format!("{role}.sqlite")),
@@ -1195,7 +1199,9 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         o.canary_input,
     )?;
     let material = retry.material(|| {
+        let start = std::time::Instant::now();
         let parameters = o.setup.parameters()?;
+        ops::phase("load-parameters", start.elapsed().as_secs_f64());
         let client = Client::new(key.clone(), credential.clone())?;
         let (x, y) = client_input(&manifest, o.index, o.canary_input)?;
         let start = std::time::Instant::now();

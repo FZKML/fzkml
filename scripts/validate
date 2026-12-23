@@ -185,6 +185,12 @@ uv run --locked ruff format --check $BACKENDS
 MYPYPATH=src uv run --locked mypy experiments/s05_backends/run.py
 MYPYPATH=src uv run --locked mypy experiments/s05_backends/collaborative.py experiments/s05_backends/recursion.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_backends.py -v
+# Full round cost, setup to recovery (#63, #84). validate-aggregation runs the real processes.
+PIPELINE="experiments/s05_pipeline tests/test_s05_pipeline.py"
+uv run --locked ruff check $PIPELINE
+uv run --locked ruff format --check $PIPELINE
+MYPYPATH=.:src:scripts uv run --locked mypy --explicit-package-bases experiments/s05_pipeline/run.py experiments/s05_pipeline/ledger.py
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v
 FRONTIER="python/fzkml_math/progress.py experiments/s05_certified_frontier/run.py tests/test_s07_certified_frontier.py"
