@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "id": "round-journal",
+      "reason": "terminal journal event is round-accepted for this release_id",
+      "status": "passed",
+      "subject": "internal:journal",
+      "subject_sha256": null,
+      "tool": "fzkml_ci.export"
+    },
+    {
+      "id": "receipt-release-binding",
+      "reason": "receipt and release record agree on release_id and roots",
+      "status": "passed",
+      "subject": "internal:release-record",
+      "subject_sha256": null,
+      "tool": "fzkml_ci.export"
+    },
+    {
+      "id": "projection-derivation",
+      "reason": "projected under the provisional allowlist round-projection-allowlist-v0",
+      "status": "passed",
+      "subject": "receipt-projection.json",
+      "subject_sha256": "sha256:f4690a15292b1856345f172ee75b3cec6139d0fc5859accb82bcf9f5d74bda3e",
+      "tool": "fzkml_ci.export"
+    },
+    {
+      "id": "receipt-verification",
+      "reason": "the synthetic stand-in is not a receipt-v1 document; `fzkml-verify receipt` cannot check it",
+      "status": "unsupported",
+      "subject": "internal:receipt",
+      "subject_sha256": null,
+      "tool": "fzkml-verify receipt"
+    },
+    {
+      "id": "receipt-schema",
+      "reason": "the synthetic stand-in is not a receipt-v1 document (specs/run/receipt-v1.json)",
+      "status": "unsupported",
+      "subject": "repository:specs/run/receipt-v1.json",
+      "subject_sha256": null,
+      "tool": "fzkml_ci.export"
+    },
+    {
+      "id": "observer-table",
+      "reason": "Public / verifier column equals the allowlist; 4 cells unresolved",
+      "status": "unsupported",
+      "subject": "repository:specs/privacy/observer-views-pilot-a1-v1.json",
+      "subject_sha256": "sha256:e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1",
+      "tool": "fzkml_ci.export"
+    },
+    {
+      "id": "release-certificate",
+      "reason": "release certificate is not on main (OS-12 #200)",
+      "status": "missing",
+      "subject": "internal:release-certificate",
+      "subject_sha256": null,
+      "tool": "fzkml_ci.export"
+    },
+    {
+      "id": "proof-verification:client-a",
+      "reason": "synthetic-fixture-row: no Groth16 proof was generated or verified",
+      "status": "passed",
+      "subject": "internal:proof:client-a",
+      "subject_sha256": null,
+      "tool": "input:proof-verification.json"
+    },
+    {
+      "id": "proof-verification:client-b",
+      "reason": "synthetic-fixture-row: no Groth16 proof was generated or verified",
+      "status": "passed",
+      "subject": "internal:proof:client-b",
+      "subject_sha256": null,
+      "tool": "input:proof-verification.json"
+    },
+    {
+      "id": "proof-verification:client-c",
+      "reason": "synthetic-fixture-row: no Groth16 proof was generated or verified",
+      "status": "passed",
+      "subject": "internal:proof:client-c",
+      "subject_sha256": null,
+      "tool": "input:proof-verification.json"
+    },
+    {
+      "id": "publication-policy",
+      "reason": "policy human_approval is null; publication blocked, local export only",
+      "status": "missing",
+      "subject": "policy.json",
+      "subject_sha256": "sha256:b439f7006cc026d152dfcd24b93b1d1d460f9ebdfc3db4418434fc0d82183d5e",
+      "tool": "fzkml_ci.export"
+    }
+  ]
+}
