@@ -1078,7 +1078,7 @@
         "license": "Apache-2.0",
         "text": "LICENSE"
       },
-      "attribution": "Original constants and digests written by python/fzkml_math/state_v3.py; no manuscript values or private data.",
+      "attribution": "Original constants and digests written by python/fzkml_math/context_v3.py; no manuscript values or private data.",
       "intended_use": "Conformance of the candidate v3 identities between Python and Rust. Not activated; not a key, proof, receipt or privacy guarantee.",
       "permissions": {
         "download": "allowed",
@@ -1088,7 +1088,7 @@
         "generated_outputs": "allowed"
       },
       "generation": {
-        "method": "PYTHONPATH=. python -m python.fzkml_math.state_v3",
+        "method": "PYTHONPATH=. python -m python.fzkml_math.context_v3",
         "configuration": {
           "contexts": 3,
           "substitutions": 47,
