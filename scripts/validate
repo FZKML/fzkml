@@ -163,7 +163,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_
 PIPELINE="experiments/s05_pipeline tests/test_s05_pipeline.py"
 uv run --locked ruff check $PIPELINE
 uv run --locked ruff format --check $PIPELINE
-MYPYPATH=.:src:scripts uv run --locked mypy --explicit-package-bases experiments/s05_pipeline/run.py
+MYPYPATH=.:src:scripts uv run --locked mypy --explicit-package-bases experiments/s05_pipeline/run.py experiments/s05_pipeline/ledger.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v

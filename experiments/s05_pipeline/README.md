@@ -51,8 +51,8 @@ printed as ratios and never fail it, because they depend on the host.
 ## Limits
 
 - One host and one fixed small workload. No network link, GPU or replicated ledger was used.
-- Witness creation is not separated from proving here. `experiments/s05_performance` separates it,
-  and times training and conversion, in one process.
+- Circuit witness creation is not separated from proving, here or in `experiments/s05_performance`.
+- Float-to-fixed conversion is not timed: the inputs are already integers.
 - Setup is a local test setup, reported only inside `setup_and_harness` CPU time.
 - CPU counters have 10 ms steps. A role that is killed keeps the value of its last write.
 - CPU time of a round stopped by its deadline is a lower bound.

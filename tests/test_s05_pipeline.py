@@ -12,6 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from experiments.s05_pipeline import ledger  # noqa: E402
 from experiments.s05_pipeline.run import (  # noqa: E402
     CLIENTS,
     HERE,
@@ -97,6 +98,43 @@ class PipelineTests(unittest.TestCase):
                 with self.subTest(name):
                     self.assertEqual(row["outcome"], outcome)
                     self.assertNotIn("phase_seconds", row)
+
+    def test_ledger_counts_every_cost_once_and_explains_every_gap(self) -> None:
+        record = json.loads((HERE / "cost-ledger-v1.json").read_bytes())
+        runs, steps, result = ledger.load(), record["operator_steps"], record["ledger"]
+        ledger.check(result, runs, steps)
+        self.assertFalse(record["source_dirty"] or record["approved"])
+        self.assertEqual(
+            record["inputs"], {p: ledger.sha256_file(ledger.ROOT / p) for p in record["inputs"]}
+        )
+        gaps = [n for n, s in result["stages"].items() if s["basis"] == "not measured"]
+        self.assertEqual(gaps, ["conversion"])
+
+        def refuse(reason: str, change: Any) -> None:
+            bad = copy.deepcopy(result)
+            change(bad)
+            with self.subTest(reason), self.assertRaisesRegex(ValueError, reason):
+                ledger.check(bad, runs, steps)
+
+        stages = "stages"
+        refuse("counted-twice", lambda r: r["total_counts"].append("proof_generation"))
+        refuse("unknown-parent", lambda r: r[stages]["publication"].update(within="nothing"))
+        refuse(
+            "unexplained-gap",
+            lambda r: r[stages]["proof_generation"].update(wall_seconds=None, proof_bytes=None),
+        )
+        refuse("child-exceeds", lambda r: r[stages]["key_generation"].update(cpu_seconds=1e9))
+        refuse("differs", lambda r: r["failures"].update({"timed-out": 0}))
+        refuse(
+            "differs",
+            lambda r: r[stages]["conversion"].update(basis="fresh process", wall_seconds=0.0),
+        )
+
+    def test_receipt_verifier_peak_is_its_own(self) -> None:
+        # The harness itself needs more than 15 MiB, which an inherited reading would show.
+        for row in self.run["raw"]["clean"]:
+            for reading in row["verifier"]:
+                self.assertLess(reading["peak_rss_bytes"], 10 * 2**20)
 
 
 if __name__ == "__main__":
