@@ -83,7 +83,8 @@ constant-time execution and side-channel protection are unverified.
 ### Proof review checks (#32, #33, #36)
 
 Review `specs/aggregation-v2.json` alongside the circuit and the native
-verifier in `crates/fzkml-core/src/aggregation/crypto.rs`. The exact reference
+verifier in `crates/fzkml-core/src/aggregation/crypto.rs` and
+`crates/fzkml-verifier/src/primitives.rs`. The exact reference
 computes the integer step above. Synthesis also bounds prediction to
 `[-64,64]`, residual to `[-96,96]`, gradient to `[-192,192]`, the encoded
 output to `[0,160]` and the encoded data pair to `[0,4224]`. The verifier

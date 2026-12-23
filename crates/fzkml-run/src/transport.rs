@@ -223,7 +223,7 @@ impl Connection {
 /// the rejection registry and those emitted by the Rust sources; anything else is reported as
 /// `unknown-code` (no allocation is leaked for peer-supplied text).
 pub fn intern(code: &str) -> &'static str {
-    const SOURCES: [&str; 12] = [
+    const SOURCES: [&str; 20] = [
         include_str!("../../../specs/rejection-codes-v1.json"),
         include_str!("api.rs"),
         include_str!("keys.rs"),
@@ -236,6 +236,14 @@ pub fn intern(code: &str) -> &'static str {
         include_str!("../../fzkml-core/src/aggregation/durable.rs"),
         include_str!("../../fzkml-core/src/aggregation/wire.rs"),
         include_str!("../../fzkml-core/src/aggregation/recipient_store.rs"),
+        include_str!("../../fzkml-verifier/src/contribution.rs"),
+        include_str!("../../fzkml-verifier/src/credential.rs"),
+        include_str!("../../fzkml-verifier/src/envelope.rs"),
+        include_str!("../../fzkml-verifier/src/keys.rs"),
+        include_str!("../../fzkml-verifier/src/primitives.rs"),
+        include_str!("../../fzkml-verifier/src/profile.rs"),
+        include_str!("../../fzkml-verifier/src/proof.rs"),
+        include_str!("../../fzkml-verifier/src/state.rs"),
     ];
     let valid = !code.is_empty()
         && code.len() <= 64

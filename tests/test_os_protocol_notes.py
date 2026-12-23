@@ -12,7 +12,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "specs/packet-encoding-v1.json"
 NOTE = ROOT / "docs/OS-27-CONTEXT-STATE-V2.md"
-MOD = ROOT / "crates/fzkml-core/src/aggregation/mod.rs"
+MOD = ROOT / "crates/fzkml-verifier/src/state.rs"
 
 
 def spec() -> dict[str, Any]:

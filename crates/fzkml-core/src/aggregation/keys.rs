@@ -3,8 +3,6 @@
 //!
 //! A locally generated key is a research setup: the setup process saw the trapdoor
 //! and could forge proofs. Persisting the proving key does not change that.
-#[cfg(test)]
-pub(super) use super::Verifier;
 use super::{
     GROTH16_BACKEND, Id, KeyHeader, KeyKind, KeyRecord, KeyRegistry, KeyStatus, Parameters, Result,
     ensure, hex,
@@ -173,3 +171,6 @@ pub fn setup_epoch(
     registry.save(dir)?;
     Ok(entry)
 }
+
+#[cfg(test)]
+pub(super) use super::Verifier;

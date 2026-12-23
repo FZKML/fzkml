@@ -10,7 +10,7 @@ Single editor of the change: S01. S02 and S03 sent the field requests listed bel
 
 What the change carries: `specs/aggregation-v2.json` (relation ID
 `215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f`, key epochs from 3),
-the v2 `Context`/`State` types in `crates/fzkml-core/src/aggregation/mod.rs`, parent
+the v2 `Context`/`State` types in `crates/fzkml-verifier/src/state.rs`, parent
 range option A in `finish`, lineage checks (`parent_release`, `supersedes`) and the
 deadline (`expires_at`) in the durable ledger, the run manifest check that its model
 binding equals the proved context, regenerated `specs/vectors/pilot-a1` (epochs 3 and 4),

@@ -28,7 +28,7 @@ snapshot commitment; the salted hash here is outside the circuit.
 The protocol requires the proof statement to bind the complete state. Since
 Context/State v2 (OS-27 #215, DEC-7 decided 2026-12-04) Rust `State` carries
 `preprocessing`, `policy` and `snapshot` digests and the registered `initialization`
-digest, all inside the proved context (`crates/fzkml-core/src/aggregation/mod.rs`;
+digest, all inside the proved context (`crates/fzkml-verifier/src/state.rs`;
 domain `complete-state-v2`). A changed digest changes the context ID, so an old proof
 does not verify (`changed_data_binding_rejects_old_proof`), and a ledger reopened with
 another genesis binding fails `wrong-ledger-authority-or-genesis`
