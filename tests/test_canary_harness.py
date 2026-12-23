@@ -12,6 +12,7 @@ import json
 import struct
 import unittest
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 
@@ -182,7 +183,7 @@ class RunDirectory(unittest.TestCase):
         (self.run_dir / "run/output").mkdir(parents=True)
         self.release = {"weighted_sum": 7, "denominator": 4, "model": 2}
         inputs = [(11, -12), (-13, 14), (15, -16)]
-        self.side = {
+        self.side: dict[str, Any] = {
             "version": rp.CANARY_VERSION,
             "rounds": [
                 self.release
@@ -241,14 +242,14 @@ class Planted(RunDirectory):
             self.assertEqual(self.statuses(), ["failed", "passed"], key)
 
     def test_missing_canaries_fail(self) -> None:
-        self.side["rounds"][0]["packets"].pop()  # type: ignore[index]
+        self.side["rounds"][0]["packets"].pop()
         self.write_side()
         self.assertEqual(self.statuses(), ["passed", "failed"])
         (self.run_dir / rp.CANARY_FILE).unlink()
         self.assertEqual(self.statuses(), ["failed", "failed"])
 
     def test_a_side_file_that_disagrees_with_itself_is_refused(self) -> None:
-        self.side["rounds"][0]["clients"][0]["x"] = 12  # type: ignore[index]
+        self.side["rounds"][0]["clients"][0]["x"] = 12
         self.write_side()
         with self.assertRaisesRegex(ValueError, "frame-encoding"):
             rp.side_file_canaries(self.run_dir)
@@ -284,27 +285,44 @@ class Planted(RunDirectory):
         (self.run_dir / "run/output/authority.1.stderr").unlink()
         self.assertEqual(ch.output_check(self.run_dir)["status"], "failed")
 
-    def leak(self, *places: str) -> str:
-        """Outcome when two aggregate shares are printed to each of ``places``."""
+    def leak(self, printed: dict[str, str]) -> str:
+        """Outcome when each file in ``printed`` holds that text."""
+        for place, text in printed.items():
+            (self.run_dir / place).write_text(text, encoding="utf-8")
+        outcome = ch.leak_check(self.run_dir, {"status": "passed", "detail": ""})["status"]
+        for place in printed:
+            (self.run_dir / place).write_text("", encoding="utf-8")
+        return str(outcome)
+
+    def test_leaks_are_expected_from_two_roles_and_nowhere_else(self) -> None:
+        packets = self.side["rounds"][0]["packets"]
+        for n, packet in enumerate(packets):  # client 1 dealt the first three
+            packet["serial"] = f"{n // 3 + 201:02x}" * 32
+        self.write_side()
+        (self.run_dir / "setup/credentials").mkdir(parents=True)
+        self.write("setup/credentials/client-1.json", {"serial": [201] * 32})
         shares = [
             {"recipient": i, "share": [i] * 31 + [9], "blind": [i] * 31 + [8]} for i in (1, 2)
         ]
-        certificate = {"release_id": "cd" * 32}
-        self.write(
-            "receipt.json",
-            {"version": "fzkml-receipt-v1", "certificate": certificate, "shares": shares},
-        )
-        text = "".join(bytes(s["share"]).hex() + "\n" for s in shares)
-        for place in places:
-            (self.run_dir / place).write_text(text, encoding="utf-8")
-        completed = {"status": "passed", "detail": ""}
-        return str(ch.leak_check(self.run_dir, completed)["status"])
-
-    def test_leak_is_expected_in_one_place_only(self) -> None:
-        stderr = "run/output/coordinator.1.stderr"
-        self.assertEqual(self.leak(), "failed")
-        self.assertEqual(self.leak(stderr), "passed")
-        self.assertEqual(self.leak(stderr, "run/output/authority.1.stdout"), "failed")
+        receipt = {"version": "fzkml-receipt-v1", "certificate": {"release_id": "cd" * 32}}
+        self.write("receipt.json", receipt | {"shares": shares})
+        coordinator, client = (f"run/output/{r}.1.stderr" for r in ("coordinator", "client-1"))
+        aggregate = "".join(bytes(s["share"]).hex() + "\n" for s in shares)
+        scalars = [p[k] for p in packets[:3] for k in ("share_hex", "blind_hex")]
+        dealt = "\n".join(["[11,-12]", *scalars])
+        good = {coordinator: aggregate, client: dealt}
+        self.assertEqual(self.leak(good), "passed")
+        for change in (
+            {coordinator: ""},
+            {client: ""},
+            {client: "\n".join(scalars)},  # the input was not found
+            {client: "[11,-12]"},  # no packet scalar was found
+            {client: "\n".join(["[11,-12]", *scalars[1:]])},  # one is missing
+            {client: dealt + packets[3]["share_hex"]},  # another client's packet
+            {"run/output/authority.1.stdout": aggregate},
+            {"run/output/authority.1.stderr": dealt},
+        ):
+            self.assertEqual(self.leak(good | change), "failed", change)
         failed = {"status": "failed", "detail": "exit 3"}
         self.assertEqual(ch.leak_check(self.run_dir, failed)["status"], "error")
 

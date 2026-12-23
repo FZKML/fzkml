@@ -42,6 +42,15 @@ const PRAGMAS: &str = "PRAGMA locking_mode=EXCLUSIVE; PRAGMA secure_delete=ON;
 #[cfg(feature = "fault-injection")]
 pub type PlaintextPacket = (Id, Vec<u8>, Vec<u8>);
 
+#[cfg(feature = "fault-injection")]
+impl super::roles::Packet {
+    /// Test only: share and blind, so a client can leak them on purpose (#52).
+    pub fn plaintext(&self) -> Result<(Vec<u8>, Vec<u8>)> {
+        use super::crypto::scalar_bytes;
+        Ok((scalar_bytes(self.share)?, scalar_bytes(self.blind)?))
+    }
+}
+
 /// Refuse a symlink, a non-regular file, a group/world-accessible file or extra links.
 fn check_file(path: &Path) -> Result<()> {
     let info =

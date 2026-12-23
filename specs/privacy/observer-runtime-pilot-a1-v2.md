@@ -57,5 +57,8 @@ everything.
 
 * Declared holders of honest processes. A compromised role can copy what it holds.
 * Only files left by a demo run. Process memory, sockets, swap and deleted blocks are out.
+* The demo never rotates keys, so no scan has seen a rotated setup. Its retired, pending and
+  abandoned authority keys fall under the general row `setup-keys` (`setup/keys/*.key`). Who
+  keeps a retired key is an open decision (#346).
 * No DP mechanism runs, so nothing here is a differential-privacy statement.
 * No independent security review (DEC-10 is open).

@@ -199,17 +199,25 @@ def other_check(runs: dict[str, tuple[Path, dict[str, Any]]]) -> dict[str, Any]:
 
 
 def leak_check(run: Path, completed: dict[str, Any]) -> dict[str, Any]:
-    """The scan of the leaking run must find the coordinator's printed shares, only there."""
+    """The scan must find what the coordinator and client 1 printed, each only in its stderr."""
     if completed["status"] != "passed":
         return {"status": "error", "detail": f"leaking run: {completed['detail']}"}
-    printed = [c for c in rp.aggregate_canaries(run) if c.name.startswith("aggregate-share")]
     canaries = all_canaries(run)
+    names = [c.name for c in canaries]
+    credential = json.loads((run / "setup/credentials/client-1.json").read_text(encoding="utf-8"))
+    serial = rp.as_id(credential["serial"]).hex()[:8]
+    shares = [n for n in names if n.startswith("aggregate-share")]
+    inputs = [n for n in names if n == "client-input:round-1:client-1"]
+    packets = [n for n in names if n.startswith("plaintext-packet-") and n.endswith(f":{serial}")]
     hits = {(h["canary"], h["file"]) for h in rp.scan_canaries(run, canaries)}
-    expected = {(c.name, "run/output/coordinator.1.stderr") for c in printed}
+    expected = {(n, "run/output/coordinator.1.stderr") for n in shares} | {
+        (n, "run/output/client-1.1.stderr") for n in inputs + packets
+    }
+    complete = bool(shares) and len(inputs) == 1 and len(set(packets)) == 6
     return {
-        "status": "passed" if printed and hits == expected else "failed",
-        "detail": f"{len(printed)} shares printed, {len(hits)} findings, "
-        f"as expected: {hits == expected}",
+        "status": "passed" if complete and hits == expected else "failed",
+        "detail": f"printed: {len(shares)} aggregate shares, {len(inputs)} client input, "
+        f"{len(packets)} packet scalars; {len(hits)} findings, as expected: {hits == expected}",
     }
 
 

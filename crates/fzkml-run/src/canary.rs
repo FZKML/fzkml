@@ -16,7 +16,7 @@ use crate::api::Manifest;
 use crate::roles::{FIXTURE, Setup};
 #[cfg(feature = "fault-injection")]
 use fzkml_core::aggregation::DurableRecipient;
-use fzkml_core::aggregation::{AggregateShare, PARENT_RANGE, hex, local_update};
+use fzkml_core::aggregation::{AggregateShare, PARENT_RANGE, Packet, hex, local_update};
 use fzkml_core::{Batch, ContractError, evaluate};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -232,15 +232,34 @@ pub fn packets(_: &Setup, _: &Path) -> Result<Vec<PacketCanary>> {
     Err(ContractError("unexpected-argument"))
 }
 
-/// Test only: with `FZKML_CANARY_LEAK=stderr`, print an aggregate share to stderr. The
-/// disclosure harness runs once like this to prove that such a leak is caught (#52).
+/// Test only: `FZKML_CANARY_LEAK=stderr` makes two roles print private values to stderr.
+/// The disclosure harness runs once like this to prove that such leaks are caught (#52).
+#[cfg(feature = "fault-injection")]
+fn leaking() -> bool {
+    std::env::var("FZKML_CANARY_LEAK").as_deref() == Ok("stderr")
+}
+/// The coordinator's leak: an aggregate share it received.
 pub fn leak(share: &AggregateShare) {
     #[cfg(feature = "fault-injection")]
-    if std::env::var("FZKML_CANARY_LEAK").as_deref() == Ok("stderr") {
+    if leaking() {
         eprintln!("debug: aggregate share {}", hex(&share.share));
     }
     #[cfg(not(feature = "fault-injection"))]
     let _ = share;
+}
+/// Client 1's leak: its input and the plaintext share and blind of each packet it dealt.
+pub fn leak_client(index: usize, (x, y): (i64, i64), packets: &[Packet]) -> Result<()> {
+    #[cfg(feature = "fault-injection")]
+    if index == 1 && leaking() {
+        eprintln!("debug: input x={x},y={y}");
+        for packet in packets {
+            let (share, blind) = packet.plaintext()?;
+            eprintln!("debug: packet {} {}", hex(&share), hex(&blind));
+        }
+    }
+    #[cfg(not(feature = "fault-injection"))]
+    let _ = (index, x, y, packets);
+    Ok(())
 }
 impl RoundCanary {
     pub fn new(manifest: &Manifest) -> Result<Self> {

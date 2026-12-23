@@ -29,7 +29,7 @@
         "<fzkml-verify>",
         "--canary-inputs"
       ],
-      "description": "the same round with a coordinator that prints each aggregate share to its stderr (test builds only)"
+      "description": "the same round with two leaking roles (test builds only): the coordinator prints each aggregate share, client 1 prints its input and its six plaintext packet scalars, each to its own stderr"
     },
     {
       "id": "demo-a1-two-rounds-restart",
@@ -99,7 +99,7 @@
     },
     {
       "id": "role-leak-detected",
-      "description": "in the leaking run, the scan reports the printed aggregate shares in the coordinator's stderr file, and nowhere else"
+      "description": "in the leaking run, the scan reports exactly the printed values: the aggregate shares in the coordinator's stderr file, client 1's input and packet scalars in client 1's, and nothing elsewhere"
     },
     {
       "id": "run-files-classified",
@@ -139,7 +139,7 @@
     "The clean weighted sum and the model are small integers, so they are checked structurally (field names, the parsed console line), not as byte canaries.",
     "Client inputs lie in [-32, 32], so only their paired forms are searched for. A single input printed alone is not detected.",
     "One host, one OS user, honest role processes (#194 assumptions) in a test build. A compromised process, process memory, swap and deleted disk blocks are not examined.",
-    "Four fixture runs. A round aborted after its reservation, rotations, backups and operator commands are not scanned here."
+    "Four fixture runs. A round aborted after its reservation, rotations (which keep retired authority key files), backups and operator commands are not scanned here."
   ],
   "supersedes": "canary-harness-v1"
 }

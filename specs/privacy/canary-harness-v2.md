@@ -16,7 +16,7 @@ streams, in the listed encodings. Every result repeats this.
 | `canary-client-input` | unsupported: fixed small inputs | Clients prove per-run inputs (`--canary-inputs`). The check also requires that the released sum matches them. |
 | `canary-plaintext-packet-share` | unsupported: only sealed frames were known | A test build opens the nine stored packets after the round and records the 18 plaintext scalars. |
 | `role-stderr-captured` | unsupported: role stderr was dropped | Each role prints to files under `run/output/`, which are scanned. |
-| `role-leak-detected` | did not exist | A second round runs with a coordinator that prints each aggregate share to stderr. The scan must find exactly those shares, in that one file. |
+| `role-leak-detected` | did not exist | A second round runs with two leaking roles. The coordinator prints each aggregate share. Client 1 prints its input and the share and blind of its three packets. The scan must find exactly those values, each in that role's stderr file. |
 | `run-files-classified` | did not exist | Every file of the run has exactly one holder and audience in `observer-runtime-pilot-a1-v2.json`. A new kind of file fails until someone classifies it. |
 | `other-runs-clean` | did not exist | A two-round run with an authority restart, and a cancelled round, are scanned and classified too. |
 | known finding F1 | publication carried the clean sum | Fixed in the runtime. It is no longer an accepted exception, so its return fails the job. |
@@ -68,5 +68,5 @@ Both need a decision on whether the auditor and operator count as coordinator-vi
   is not detected.
 * Honest processes of a test build, on one host, under one OS user. Process memory, swap,
   deleted disk blocks and a compromised process are not examined.
-* Four runs. A round aborted after its reservation, rotations, backups and operator commands
-  are not scanned here.
+* Four runs. A round aborted after its reservation, rotations (which keep retired authority key
+  files), backups and operator commands are not scanned here.
