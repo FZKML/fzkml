@@ -1,0 +1,389 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "adoption-synthetic-report-1.0.0"
+    },
+    "study_status": {
+      "const": "not-run"
+    },
+    "recruitment_authorized": {
+      "const": false
+    },
+    "observed_institutions": {
+      "const": 0
+    },
+    "claimed_effect": {
+      "const": null
+    },
+    "claim_access_unlocked": {
+      "const": false
+    },
+    "claim_ids": {
+      "const": []
+    },
+    "publication_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approved": {
+          "const": false
+        }
+      },
+      "required": [
+        "approved"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "source_dirty": {
+      "type": "boolean"
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "local"
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "reproduction_command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "kind",
+        "python",
+        "reproduction_command"
+      ]
+    },
+    "input_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "specifications/data_outcomes/adoption-v1.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "specifications/data_outcomes/adoption-protocol-v1.md": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "specifications/data_outcomes/adoption-synthetic-v1.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "specifications/data_outcomes/adoption-report-schema-v1.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "specifications/data_outcomes/adoption_report.py": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "specifications/data_outcomes/design.py": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "uv.lock": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "specifications/data_outcomes/adoption-v1.json",
+        "specifications/data_outcomes/adoption-protocol-v1.md",
+        "specifications/data_outcomes/adoption-synthetic-v1.json",
+        "specifications/data_outcomes/adoption-report-schema-v1.json",
+        "specifications/data_outcomes/adoption_report.py",
+        "specifications/data_outcomes/design.py",
+        "uv.lock"
+      ]
+    },
+    "synthetic_fixture": {
+      "$ref": "#/$defs/fixture"
+    },
+    "synthetic_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "arms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "offer": {
+                "enum": [
+                  "locality-only",
+                  "secure-aggregate",
+                  "verified-protected"
+                ]
+              },
+              "assigned": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 96
+              },
+              "primary_positive": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "primary_zero": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "primary_missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "authorization_positive": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "authorization_zero": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "authorization_missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "primary_rate_bounds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(/[1-9][0-9]*)?$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "offer",
+              "assigned",
+              "primary_positive",
+              "primary_zero",
+              "primary_missing",
+              "authorization_positive",
+              "authorization_zero",
+              "authorization_missing",
+              "primary_rate_bounds"
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "primary_ITT_difference_bounds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(/[1-9][0-9]*)?$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "inference": {
+          "const": "none-synthetic; bounds-are-not-confidence-intervals"
+        }
+      },
+      "required": [
+        "arms",
+        "primary_ITT_difference_bounds",
+        "inference"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "study_status",
+    "recruitment_authorized",
+    "observed_institutions",
+    "claimed_effect",
+    "claim_access_unlocked",
+    "claim_ids",
+    "publication_review",
+    "source_commit",
+    "source_dirty",
+    "execution",
+    "input_hashes",
+    "synthetic_fixture",
+    "synthetic_analysis"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/FZKML/fzkml/specifications/data_outcomes/adoption-report-schema-v1.json",
+  "$defs": {
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "institution": {
+          "type": "string",
+          "pattern": "^synthetic:[a-z0-9-]+$",
+          "maxLength": 64
+        },
+        "stratum": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "maxLength": 64
+        },
+        "assigned_offer": {
+          "enum": [
+            "locality-only",
+            "secure-aggregate",
+            "verified-protected"
+          ]
+        }
+      },
+      "required": [
+        "institution",
+        "stratum",
+        "assigned_offer"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "institution": {
+          "type": "string",
+          "pattern": "^synthetic:[a-z0-9-]+$",
+          "maxLength": 64
+        },
+        "stratum": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "maxLength": 64
+        },
+        "assigned_offer": {
+          "enum": [
+            "locality-only",
+            "secure-aggregate",
+            "verified-protected"
+          ]
+        },
+        "study_consented_before_assignment": {
+          "const": true
+        },
+        "follow_up_day": {
+          "const": 90
+        },
+        "withdrawn": {
+          "type": "boolean"
+        },
+        "outcome_retention_permitted": {
+          "type": "boolean"
+        },
+        "willing": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "authorized": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "authorization_day": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 90
+        },
+        "authorization_evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^synthetic:authorization-[0-9]+$"
+        },
+        "transferred": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "novelty_validated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "completed",
+            "cost-no-transfer",
+            "authorization-refused",
+            "withdrawal-no-outcome-retention",
+            "validation-missing"
+          ]
+        }
+      },
+      "required": [
+        "institution",
+        "stratum",
+        "assigned_offer",
+        "study_consented_before_assignment",
+        "follow_up_day",
+        "withdrawn",
+        "outcome_retention_permitted",
+        "willing",
+        "authorized",
+        "authorization_day",
+        "authorization_evidence",
+        "transferred",
+        "novelty_validated",
+        "reason"
+      ]
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "const": "synthetic"
+        },
+        "assignment_roster": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assignment"
+          },
+          "minItems": 3,
+          "maxItems": 96
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "minItems": 3,
+          "maxItems": 96
+        }
+      },
+      "required": [
+        "origin",
+        "assignment_roster",
+        "records"
+      ]
+    }
+  }
+}

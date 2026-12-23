@@ -1,0 +1,128 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "planned"
+    },
+    "recruitment_authorized": {
+      "const": false
+    },
+    "observations": {
+      "const": []
+    },
+    "claimed_effect": {
+      "const": null
+    },
+    "assignment_unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "comparison": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 10000
+    },
+    "primary_outcome": {
+      "type": "string",
+      "minLength": 1
+    },
+    "estimand": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selection": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assignment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attrition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "interference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "willingness_is_access": {
+      "const": false
+    },
+    "benefit_claim_status": {
+      "const": "hypothesis"
+    },
+    "separate_outcomes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 10000
+    },
+    "offer_review": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sample_size": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generative_data": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_readiness": {
+      "const": "ready-for-review-not-approved"
+    },
+    "authorization_outcome": {
+      "const": "documented-scope-matched-authorization-by-day90"
+    },
+    "review_protocol": {
+      "const": "specifications/data_outcomes/adoption-protocol-v1.md"
+    },
+    "synthetic_report_schema": {
+      "const": "specifications/data_outcomes/adoption-report-schema-v1.json"
+    },
+    "review_protocol_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "status",
+    "recruitment_authorized",
+    "observations",
+    "claimed_effect",
+    "assignment_unit",
+    "comparison",
+    "primary_outcome",
+    "estimand",
+    "selection",
+    "assignment",
+    "attrition",
+    "interference",
+    "willingness_is_access",
+    "benefit_claim_status",
+    "separate_outcomes",
+    "offer_review",
+    "sample_size",
+    "generative_data",
+    "review_readiness",
+    "authorization_outcome",
+    "review_protocol",
+    "synthetic_report_schema",
+    "review_protocol_sha256"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/FZKML/fzkml/specifications/data_outcomes/adoption-schema-v1.json"
+}
