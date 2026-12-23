@@ -1,0 +1,17 @@
+{
+ "version": "s05-confirmatory-diversity-1",
+ "claim": "FZK-R065",
+ "extends": "specifications/data_outcomes/factorial-v1.json",
+ "extends_sha256": "ddb3b17e3cbbbc3d37fc297620ca1b60d9851439389dcb1e878ffacd572b32ba",
+ "generator_sha256": "42976edc4dbaaeb21f70cc1e46ac59058934f2e0e62b8c892e26a01753101542",
+ "reason_for_new_version": "The 20-seed pilot left all eight federated diversity contrasts undecided and was not powered. This version changes only the number and choice of seeds and the interval method. It was committed before any of its seeds were run.",
+ "seeds": {"count": 4000, "rule": "1001*k for k=1..4000", "why": "The generator derives streams at offsets 200, 500 and 501. This spacing keeps every stream distinct across seeds and rotates the single source evenly. No seed is in the pilot."},
+ "arms": {"L": "secondary", "F": "primary", "P": "not-run", "Z": "not-run"},
+ "primary": "Federated site-holdout MSE at source diversity 1 minus diversity 4, paired by seed, at each of the four count and label-quality cells",
+ "minimum_useful_gain_mse": 0.01,
+ "interval": "Two-sided normal interval for the paired mean, 95 percent over the four primary contrasts by Bonferroni (98.75 percent each)",
+ "sample_size_basis": "Pilot paired standard deviations of 0.079 to 0.124 need 1561 to 3809 seeds for a half-width of 0.005",
+ "decision": "Supported if the lower bound exceeds 0.01, refuted if the upper bound is below 0.01, otherwise inconclusive. Any incomplete pair makes its contrast inconclusive.",
+ "secondary": "Local arm, future split and worst-site MSE are reported with the same interval and support no decision",
+ "stopping": "One run of all seeds. No interim look, no added seeds."
+}

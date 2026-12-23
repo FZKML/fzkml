@@ -1,0 +1,136 @@
+{
+  "version": "adoption-registration-1",
+  "issue": 105,
+  "status": "draft-not-registered",
+  "recruitment_authorized": false,
+  "observed_institutions": 0,
+  "observations": [],
+  "protocol": "specifications/data_outcomes/adoption-protocol-v1.md",
+  "primary_analysis": {
+    "function": "specifications.data_outcomes.randomization.analyze",
+    "estimand": "Difference in the probability of an authorized, delivered and validated novel contribution by day 90, verified-protected minus locality-only, among consenting eligible institutions, by assignment",
+    "treated": "verified-protected",
+    "control": "locality-only",
+    "block": {
+      "locality-only": 2,
+      "secure-aggregate": 2,
+      "verified-protected": 2
+    },
+    "test": "Exact blocked randomization test, conditional on the units that received the third offer; twice the smaller tail",
+    "two_sided_alpha": "1/20",
+    "interval": "95% Student t interval over block differences, reported for both extreme completions; descriptive, never the decision",
+    "missing": "Every unknown outcome is set to both extremes. An effect is supported only if the least favourable completion rejects.",
+    "decisions": [
+      "supports-increase",
+      "supports-decrease",
+      "inconclusive"
+    ],
+    "interim_analyses": 0
+  },
+  "secondary_analyses": [
+    "secure-aggregate minus locality-only: estimate and interval only",
+    "willingness, consent, documented authorization, delivery and validated novelty, each by assignment",
+    "reasons and costs of refusal, as aggregate counts",
+    "missingness by arm, stratum, reason and component",
+    "contrast after leaving out each declared network of connected institutions"
+  ],
+  "not_supported": [
+    "A secondary result as confirmatory evidence",
+    "The separate effect of zero-knowledge proofs: each offer is a bundle",
+    "Institutions that did not consent to follow-up",
+    "Public benefit, model quality or generated-data claims"
+  ],
+  "harmful_or_null_result": "A supported decrease or an inconclusive result is published with the same prominence as an increase.",
+  "sample_size": {
+    "design_check": "experiments/s05_adoption_design/observed-v1.json",
+    "minimum_useful_difference": null,
+    "assumed_control_rate": null,
+    "blocks": null
+  },
+  "launch_requirements": [
+    {
+      "id": "study-owner",
+      "requirement": "A named, accountable study owner",
+      "decided_by": "sponsoring organization",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "ethics-review",
+      "requirement": "An ethics or institutional review decision covering random assignment of offers, consent and withdrawal",
+      "decided_by": "review board",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "privacy-legal-review",
+      "requirement": "A privacy and legal review of outcome records, retention and aggregate release in each jurisdiction",
+      "decided_by": "qualified counsel",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "statistical-review",
+      "requirement": "An independent review of this registration, the analysis code and the design check",
+      "decided_by": "statistician outside the authoring team",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "eligible-frame",
+      "requirement": "A lawful, frozen list of eligible institutions, strata and authority mapping",
+      "decided_by": "study owner",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "eligibility-novelty-rules",
+      "requirement": "Frozen contribution, receipt, novelty and duplicate rules that mean the same under every offer",
+      "decided_by": "study owner and data reviewers",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "offers-operational",
+      "requirement": "Three pinned offers whose stated capabilities exist, have been reviewed and are priced",
+      "decided_by": "protocol, privacy and security reviewers",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "consent-materials",
+      "requirement": "Approved consent, withdrawal, retention and complaint materials",
+      "decided_by": "review board",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "adjudication",
+      "requirement": "Named outcome adjudicators, masked where feasible, with an evidence checklist",
+      "decided_by": "study owner",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "randomization-custody",
+      "requirement": "An independent allocator who draws and holds the seed after the roster is frozen",
+      "decided_by": "independent allocator",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "public-registration",
+      "requirement": "A timestamped entry in a public registry before the first contact",
+      "decided_by": "study owner",
+      "met": false,
+      "evidence": null
+    },
+    {
+      "id": "outreach-authorization",
+      "requirement": "Written authorization to contact institutions and a funded budget",
+      "decided_by": "maintainer and study owner",
+      "met": false,
+      "evidence": null
+    }
+  ]
+}
