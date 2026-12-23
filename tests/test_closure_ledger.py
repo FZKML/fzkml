@@ -29,7 +29,7 @@ class ClosureLedgerTests(unittest.TestCase):
         owned = next(r for r in self.data["issues"] if r["owner"] == "S04")
         row: dict[str, Any] = copy.deepcopy(owned)
         for item in row["criteria"]:
-            item["status"] = "met"
+            item["status"] = ledger.MET
         row["criteria"][0]["status"] = status
         row.update(state="ready-for-closure", on_main="yes", receipts=["https://example.org/run"])
         return row
@@ -44,24 +44,42 @@ class ClosureLedgerTests(unittest.TestCase):
         self.assertEqual(ledger.main([]), 0)
 
     def test_ready_row_needs_every_criterion_a_receipt_and_main(self) -> None:
-        ledger.check_row(self.detailed("met"))
-        for status in ("open", "person"):
+        ledger.check_row(self.detailed(ledger.MET))
+        for status in sorted(set(ledger.CRITERION_STATES) - {ledger.MET}):
             self.refused(self.detailed(status), "ready-with-unmet-criteria")
-        self.refused(self.detailed("met") | {"on_main": "partly"}, "ready-with-unmet-criteria")
-        self.refused(self.detailed("met") | {"receipts": []}, "ready-without-receipt")
+        self.refused(self.detailed(ledger.MET) | {"on_main": "partly"}, "ready-with-unmet-criteria")
+        self.refused(self.detailed(ledger.MET) | {"receipts": []}, "ready-without-receipt")
 
     def test_waiting_row_must_name_what_is_unmet(self) -> None:
-        row = self.detailed("met") | {"state": "awaiting-maintainer"}
+        row = self.detailed(ledger.MET) | {"state": "awaiting-maintainer"}
         self.refused(row, "all-criteria-met-but-not-ready")
 
+    def test_issue_state_must_match_one_of_its_criteria(self) -> None:
+        for status, state in ledger.CRITERION_STATES.items():
+            if status != ledger.MET:
+                ledger.check_row(self.detailed(status) | {"state": state})
+        row = self.detailed("missing") | {"state": "awaiting-maintainer"}
+        self.refused(row, "state-without-a-criterion")
+
+    def test_every_issue_has_criteria_and_pull_request_history(self) -> None:
+        self.refused(self.detailed("missing") | {"criteria": []}, "ledger-criteria")
+        row = self.detailed("missing")
+        row["history"] = row["history"] | {"open": [2, 1]}
+        self.refused(row, "ledger-history")
+        self.data["session_prs"] = []
+        with self.assertRaisesRegex(ledger.LedgerError, "session-pr-not-classified"):
+            ledger.check(self.data)
+
     def test_next_action_is_one_line(self) -> None:
-        self.refused(self.detailed("met") | {"next_action": " "}, "next-action")
-        self.refused(self.detailed("met") | {"next_action": "Do this\nand that"}, "next-action")
+        self.refused(self.detailed(ledger.MET) | {"next_action": " "}, "next-action")
+        self.refused(
+            self.detailed(ledger.MET) | {"next_action": "Do this\nand that"}, "next-action"
+        )
 
     def test_unknown_state_field_and_missing_path_are_refused(self) -> None:
-        self.refused(self.detailed("met") | {"state": "done"}, "ledger-owner-or-state")
-        self.refused(self.detailed("met") | {"approved": True}, "ledger-row-fields")
-        self.refused(self.detailed("met") | {"paths": ["no/such/file"]}, "ledger-path-missing")
+        self.refused(self.detailed(ledger.MET) | {"state": "done"}, "ledger-owner-or-state")
+        self.refused(self.detailed(ledger.MET) | {"approved": True}, "ledger-row-fields")
+        self.refused(self.detailed(ledger.MET) | {"paths": ["no/such/file"]}, "ledger-path-missing")
         self.refused(self.detailed("passed"), "criterion-status")
 
     def test_duplicate_or_unsorted_issue_is_refused(self) -> None:

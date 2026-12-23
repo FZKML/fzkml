@@ -29,9 +29,34 @@ STATES = (
     "awaiting-external-research",
 )
 OWNERS = {"S01", "S02", "S03", "S04", "S05", "unassigned"}
-TOP = {"version", "main_revision", "recorded_on", "limitations", "issues"}
-ROW = {"issue", "title", "owner", "state", "assessed_by", "on_main", "prs", "next_action"}
-OWN = ROW | {"paths", "receipts", "criteria"}
+# Where the work for one criterion stands, and for each the issue state it can justify.
+CRITERION_STATES = {
+    "verified-on-main": "ready-for-closure",
+    "on-main-unverified": "ready-for-implementation",
+    "branch-only": "needs-integration",
+    "missing": "ready-for-implementation",
+    "awaiting-maintainer": "awaiting-maintainer",
+    "awaiting-independent-review": "awaiting-independent-review",
+    "awaiting-external-resources": "awaiting-external-research",
+}
+MET = "verified-on-main"
+# Pull requests that merged into a session branch only: where their files are today.
+CONTENT = ("on-main", "in-open-pull-request", "partly-on-old-branch-only")
+TOP = {"version", "main_revision", "recorded_on", "limitations", "session_prs", "issues"}
+ROW = {
+    "issue",
+    "title",
+    "owner",
+    "state",
+    "assessed_by",
+    "on_main",
+    "prs",
+    "history",
+    "criteria",
+    "next_action",
+}
+OWN = ROW | {"paths", "receipts"}
+HISTORY = ("merged-to-main", "merged-to-session-branch", "open", "closed-unmerged")
 CRITERION = {"text", "status", "evidence"}
 SHA = re.compile(r"[0-9a-f]{40}")
 
@@ -60,32 +85,45 @@ def check_row(row: Any, root: Path = ROOT) -> None:
     require(all(type(n) is int and n > 0 for n in row["prs"]), f"ledger-prs: {name}")
     # One precise next action: a single line, not a list of wishes.
     require(text(row["next_action"]) and "\n" not in row["next_action"], f"next-action: {name}")
-    if not detailed:
-        return
+    require(set(row["history"]) == set(HISTORY), f"ledger-history: {name}")
+    for numbers in row["history"].values():
+        require(
+            all(type(n) is int and n > 0 for n in numbers) and numbers == sorted(set(numbers)),
+            f"ledger-history: {name}",
+        )
     require(bool(row["criteria"]), f"ledger-criteria: {name}")
     for item in row["criteria"]:
         require(isinstance(item, dict) and set(item) == CRITERION, f"criterion-fields: {name}")
         require(text(item["text"]) and text(item["evidence"]), f"criterion-text: {name}")
-        require(item["status"] in {"met", "open", "person"}, f"criterion-status: {name}")
-    for path in row["paths"]:
+        require(item["status"] in CRITERION_STATES, f"criterion-status: {name}")
+    for path in row.get("paths", []):
         require((root / path).exists(), f"ledger-path-missing: {name} {path}")
-    unmet = [c for c in row["criteria"] if c["status"] != "met"]
-    # Ready means every criterion is met on main, and nothing else may be called ready.
+    found = {item["status"] for item in row["criteria"]}
+    # Ready means every criterion is verified on main, and nothing else may be called ready.
     if row["state"] == "ready-for-closure":
-        require(not unmet and row["on_main"] == "yes", f"ready-with-unmet-criteria: {name}")
-        require(bool(row["receipts"]), f"ready-without-receipt: {name}")
+        require(found == {MET} and row["on_main"] == "yes", f"ready-with-unmet-criteria: {name}")
+        require(bool(row.get("receipts", True)), f"ready-without-receipt: {name}")
     else:
-        require(bool(unmet), f"all-criteria-met-but-not-ready: {name}")
+        require(found != {MET}, f"all-criteria-met-but-not-ready: {name}")
+        reasons = {CRITERION_STATES[status] for status in found}
+        require(row["state"] in reasons, f"state-without-a-criterion: {name}")
 
 
 def check(ledger: Any, root: Path = ROOT) -> list[dict[str, Any]]:
     require(isinstance(ledger, dict) and set(ledger) == TOP, "ledger-fields")
-    require(ledger["version"] == 1, "ledger-version")
+    require(ledger["version"] == 2, "ledger-version")
     require(SHA.fullmatch(ledger["main_revision"]) is not None, "ledger-main-revision")
     require(all(map(text, ledger["limitations"])), "ledger-limitations")
+    for item in ledger["session_prs"]:
+        require(set(item) == {"pr", "content", "open_prs"}, "session-pr-fields")
+        require(item["content"] in CONTENT, f"session-pr-content: {item['pr']}")
+    session = [item["pr"] for item in ledger["session_prs"]]
+    require(session == sorted(set(session)), "session-prs-sorted-unique")
     rows: list[dict[str, Any]] = ledger["issues"]
     for row in rows:
         check_row(row, root)
+        unknown = set(row["history"]["merged-to-session-branch"]) - set(session)
+        require(not unknown, f"session-pr-not-classified: #{row['issue']} {sorted(unknown)}")
     numbers = [row["issue"] for row in rows]
     require(numbers == sorted(set(numbers)), "ledger-issues-sorted-unique")
     return rows
@@ -109,6 +147,8 @@ def cell(value: str) -> str:
 def render(ledger: dict[str, Any]) -> str:
     rows = ledger["issues"]
     counts = Counter(row["state"] for row in rows)
+    criteria = Counter(item["status"] for row in rows for item in row["criteria"])
+    content = Counter(item["content"] for item in ledger["session_prs"])
     lines = [
         "# Issue-closure ledger",
         "",
@@ -119,9 +159,25 @@ def render(ledger: dict[str, Any]) -> str:
         "",
         *(f"- {item}" for item in ledger["limitations"]),
         "",
-        "| State | Issues |",
+        "| Issue state | Issues |",
         "| --- | ---: |",
         *(f"| {state} | {counts[state]} |" for state in STATES),
+        "",
+        "| Criterion state | Criteria |",
+        "| --- | ---: |",
+        *(f"| {state} | {criteria[state]} |" for state in CRITERION_STATES),
+        "",
+        "## Pull requests that merged into a session branch only",
+        "",
+        "The ledger lists for each issue the pull requests that its text or comments name, by "
+        "outcome. Those below never merged into main themselves.",
+        "",
+        "| Where the files are now | Pull requests |",
+        "| --- | ---: |",
+        *(f"| {state} | {content[state]} |" for state in CONTENT),
+        "",
+        "Files on an old branch only are listed by branch, with a proposed decision, in "
+        "`docs/BRANCH-INVENTORY.md`.",
         "",
         "## Next action for each issue",
         "",
@@ -129,19 +185,18 @@ def render(ledger: dict[str, Any]) -> str:
         "| --- | --- | --- | --- | --- |",
     ]
     for row in rows:
-        items = row.get("criteria")
-        met = f"{sum(c['status'] == 'met' for c in items)} of {len(items)}" if items else "owner"
+        items = row["criteria"]
+        met = f"{sum(item['status'] == MET for item in items)} of {len(items)}"
         lines.append(
             f"| #{row['issue']} {cell(row['title'])} | {row['owner']} | {row['state']} "
             f"| {met} | {cell(row['next_action'])} |"
         )
-    lines += ["", "## Criteria not met in S04 issues", ""]
+    lines += ["", "## Criteria that are not met yet", ""]
     for row in rows:
-        for item in row.get("criteria", []):
-            if item["status"] != "met":
-                who = "a person" if item["status"] == "person" else "engineering"
+        for item in row["criteria"]:
+            if item["status"] != MET:
                 lines.append(
-                    f"- **#{row['issue']}**, needs {who}: {item['text']} {item['evidence']}"
+                    f"- **#{row['issue']}**, {item['status']}: {item['text']} {item['evidence']}"
                 )
     return "\n".join(lines) + "\n"
 
