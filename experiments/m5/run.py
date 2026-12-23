@@ -110,7 +110,7 @@ def cpu() -> str:
 def record(binary: Path, repetitions: int, timeout: int) -> dict[str, Any]:
     contract = json.loads((HERE / "contract-v1.json").read_bytes())
     return {
-        "version": "fzkml-m5-run-2",
+        "version": "fzkml-m5-run-3",
         "claims": sorted({"FZK-R025", *(row["claim"] for row in contract["scope"].values())}),
         "source_head": text("git", "rev-parse", "HEAD"),
         "source_dirty": bool(text("git", "status", "--porcelain")),
@@ -131,6 +131,7 @@ def record(binary: Path, repetitions: int, timeout: int) -> dict[str, Any]:
         "native_train_step_seconds": native_step_seconds(),
         "observations": stable(workloads.observations()),
         "harmful_updates": cases.harmful(),
+        "participation": cases.participation(),
         "excluded": [
             "Compilation and process start are outside the per-phase times.",
             "Protected aggregation, distributed proving, network, GPU and energy were not run.",
@@ -152,6 +153,8 @@ def validate(report: dict[str, Any], *, current_tree: bool = True) -> None:
         raise ValueError("reference-observations-differ")
     if report["harmful_updates"] != cases.harmful():
         raise ValueError("harmful-update-report-differs")
+    if report["participation"] != cases.participation():
+        raise ValueError("participation-report-differs")
     completed = [run for run in report["attempts"] if run["outcome"] == "completed"]
     if not completed:
         raise ValueError("no-completed-proof-run")

@@ -1,12 +1,12 @@
 //! Prove every bounded M5 model workload case on public synthetic inputs.
-use fzkml_core::model_workloads::{Relation, measure};
+use fzkml_core::model_workloads::{RELATIONS, measure};
 use sha2::{Digest, Sha256};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().len() != 1 {
         return Err("fzkml-m5-proof takes no arguments".into());
     }
-    let relations = [Relation::Median, Relation::Inference, Relation::Train]
+    let relations = RELATIONS
         .into_iter()
         .map(measure)
         .collect::<Result<Vec<_>, _>>()?;
