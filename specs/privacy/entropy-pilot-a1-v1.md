@@ -100,7 +100,9 @@ S′ − S = 200 exactly from two released residues. The same seed used by two c
 makes their shares equal, so a coalition that knows one knows both (independence fails).
 `EntropyUseRegistry` refuses a declared instance bound to a second release, and refuses a
 changed context or instance for the same release ID. It cannot detect covert reuse under a
-fresh instance ID; that needs the entropy service.
+fresh instance ID; that needs the entropy service. `pilot_release_plan.EntropyJournal` is a
+durable version. It also refuses the same seed under a new instance ID, if the service
+computes the seed tag honestly.
 
 **Grinding.** A sampler that draws K candidate noises and keeps the one with the smallest
 |L| releases L* with P[|L*| > t] = P[|L| > t]^K. In the tail, P[L* = k] decays like

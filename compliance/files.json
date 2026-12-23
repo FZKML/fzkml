@@ -4762,6 +4762,15 @@
       ],
       "notice_files": []
     },
+    "specs/privacy/unsupported-claims-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specs/private-transition-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -7311,6 +7320,15 @@
       ],
       "notice_files": []
     },
+    "docs/DP-DECISION-PACKET.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "ci/branch-inventory-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9066,6 +9084,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_pilot_release_plan.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_pilot_review_packet.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9301,6 +9328,15 @@
       "notice_files": []
     },
     "python/fzkml_math/pilot_mechanism.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/pilot_release_plan.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
