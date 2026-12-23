@@ -8,7 +8,6 @@ it in `within` and is left out of the totals. A value nobody measured is null, w
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import tempfile
@@ -263,9 +262,7 @@ def main() -> None:
         "source_dirty": dirty,
         "host": host(),
         "binary": sha256_file(options.run.resolve()),
-        "inputs": {
-            path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in INPUTS.values()
-        },
+        "inputs": {path: sha256_file(ROOT / path) for path in INPUTS.values()},
         "operator_steps": steps,
         "ledger": result,
     }
