@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `748dc2ba88337e0599300cdc60dd7988b74b3f30` on 2026-12-23. 115 open issues.
+Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 115 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -141,7 +141,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #149 Report which research CI gates have actually reached the default branch | S04 | needs-integration | 2 of 3 | Merge #399, which adds the CI-16 to CI-20 rows, then record one observation of main and close. |
 | #190 [OS-01] Ratify the pilot profile protected-aggregation-v1-candidate and reject mismatched fixtures before scheduling | S01 | awaiting-maintainer | 1 of 2 | Maintainer: record DEC-1, which ratifies the pilot profile or names the change it needs. |
 | #192 [OS-03] Persist proving and verifying parameters and resolve keys by relation and epoch | S01 | awaiting-maintainer | 2 of 3 | Maintainer: record DEC-5, which names who holds the keys and runs the setup. |
-| #193 [OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt | S02 | needs-integration | 0 of 3 | Maintainer: decide whether to activate the v3 candidate in #402, after #392 is merged. |
+| #193 [OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt | S02 | needs-integration | 0 of 3 | Maintainer: review #402, then approve the version 3 names, the new relation and the new key epoch. S01 and S03 then change the running state. |
 | #195 [OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation | S03 | needs-integration | 0 of 2 | Maintainer: merge #393 and decide whether the pilot adopts rule D and who may order a skip. |
 | #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | needs-integration | 2 of 4 | Merge #420 and #432. S02 then activates consent policy 0.4.0 with the named data-rights owner. |
 | #204 [OS-16] Operator runbook and read-only run inspection, validated by a second operator | S03 | awaiting-maintainer | 1 of 2 | Maintainer: name a second operator to follow the runbook (DEC-10). |
@@ -368,7 +368,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#149**, branch-only: Accept a pinned default-branch revision and a small explicit inventory of gate entry points. Report the implementation path, workflow invocation and available hosted run/job evidence for each gate. Record the checkout SHA separately when GitHub tested a synthetic merge commit. The report and the entries for CI-14, CI-15 and OS-31 are on main; #399 adds the remaining gates.
 - **#190**, awaiting-maintainer: Outcome: an accepted decision selects the pilot profile, and one parameter file fixes it. The file and its checks are on main. DEC-1 is not recorded.
 - **#192**, awaiting-maintainer: Also required: DEC-5, which names who holds the keys and runs the setup. Not recorded.
-- **#193**, branch-only: Outcome: a round is accepted only if the proof commits to a declared data binding. #402 has the candidate version 3, and #392 has the independent reference.
+- **#193**, branch-only: Outcome: a round is accepted only if the proof commits to a declared data binding. #392 put the independent version 3 reference and its vectors on main. #402 has the candidate for the runtime.
 - **#193**, missing: Tests: the ledger, receipt and run refuse a changed or missing binding under version 3. Nothing implements version 3 in the ledger, the receipt or the run.
 - **#193**, awaiting-maintainer: Also required: activate version 3. Not recorded.
 - **#195**, branch-only: Outcome: a rule says how a ledger continues after an aborted disclosure. #393 implements rule D.

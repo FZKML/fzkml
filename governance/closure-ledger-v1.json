@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "main_revision": "748dc2ba88337e0599300cdc60dd7988b74b3f30",
+  "main_revision": "b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e",
   "recorded_on": "2026-12-23",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
@@ -4385,7 +4385,8 @@
         "merged-to-main": [
           143,
           321,
-          323
+          323,
+          392
         ],
         "merged-to-session-branch": [
           132,
@@ -4394,7 +4395,6 @@
           144
         ],
         "open": [
-          392,
           422
         ],
         "closed-unmerged": [
@@ -5856,14 +5856,13 @@
       "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
-        392,
         402
       ],
       "criteria": [
         {
           "text": "Outcome: a round is accepted only if the proof commits to a declared data binding.",
           "status": "branch-only",
-          "evidence": "#402 has the candidate version 3, and #392 has the independent reference."
+          "evidence": "#392 put the independent version 3 reference and its vectors on main. #402 has the candidate for the runtime."
         },
         {
           "text": "Tests: the ledger, receipt and run refuse a changed or missing binding under version 3.",
@@ -5876,19 +5875,19 @@
           "evidence": "Not recorded."
         }
       ],
-      "next_action": "Maintainer: decide whether to activate the v3 candidate in #402, after #392 is merged.",
+      "next_action": "Maintainer: review #402, then approve the version 3 names, the new relation and the new key epoch. S01 and S03 then change the running state.",
       "history": {
         "merged-to-main": [
           224,
           244,
-          256
+          256,
+          392
         ],
         "merged-to-session-branch": [
           264,
           274
         ],
         "open": [
-          392,
           402
         ],
         "closed-unmerged": []
