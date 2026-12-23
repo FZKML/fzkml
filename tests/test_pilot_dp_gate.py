@@ -5,7 +5,10 @@ Reference checks only: the gate stays disabled for the pilot and no privacy is c
 
 from __future__ import annotations
 
+import ast
 import contextlib
+import copy
+import inspect
 import io
 import json
 import tempfile
@@ -140,6 +143,111 @@ class Fixtures(unittest.TestCase):
         forged = dict(self.result, failures=["synthetic-complete"])
         with self.assertRaisesRegex(ValueError, "outcome-inconsistent-with-fixtures"):
             g.validate(forged)
+
+
+def static_codes() -> set[str]:
+    """String literals that the check functions append to, or return in, their code lists."""
+    found: set[str] = set()
+    for name, function in vars(g).items():
+        if not name.startswith("_check_"):
+            continue
+        for node in ast.walk(ast.parse(inspect.getsource(function))):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "append"
+            ):
+                lists: list[ast.expr] = list(node.args)
+            elif isinstance(node, ast.List):
+                lists = node.elts
+            else:
+                continue
+            found |= {
+                e.value for e in lists if isinstance(e, ast.Constant) and isinstance(e.value, str)
+            }
+    return found
+
+
+class TheoremConditions(unittest.TestCase):
+    """S02-50: every code names the theorem condition or record it protects."""
+
+    def test_every_code_is_mapped_and_every_mapping_is_exercised(self) -> None:
+        mapped = set(g.theorem_conditions())
+        observed = {
+            code.split(":")[0]
+            for fixture in g.load_fixtures()["fixtures"]
+            for code in fixture["expected_codes"]
+        }
+        self.assertEqual(observed, mapped)
+        static = static_codes()
+        self.assertIn("noise-support-not-full", static)
+        self.assertEqual(static - mapped, set())
+
+    def test_every_reference_resolves(self) -> None:
+        for code, entry in g.theorem_conditions().items():
+            self.assertEqual(set(entry), {"kind", "record", "pointer", "why"}, code)
+            self.assertIn(entry["kind"], ("theorem", "record-binding", "gate-policy"), code)
+            node: Any = json.loads((g.ROOT / entry["record"]).read_text(encoding="utf-8"))
+            for part in entry["pointer"].split("/")[1:]:
+                node = node[int(part)] if isinstance(node, list) else node[part]
+            self.assertTrue(node, code)
+
+    def test_every_theorem_condition_has_a_code(self) -> None:
+        pointed = {
+            entry["pointer"].split("/")[2]
+            for entry in g.theorem_conditions().values()
+            if entry["record"].endswith("mechanism-pilot-a1-v1.json")
+            and entry["pointer"].startswith("/conditions/")
+        }
+        self.assertEqual(pointed, set(pm.load_record()["conditions"]))
+
+    def test_an_unmapped_code_is_an_error_not_a_verdict(self) -> None:
+        with (
+            mock.patch.object(g, "_check_mechanism", return_value=["new-unmapped-code"]),
+            self.assertRaisesRegex(ValueError, "code-without-theorem-condition"),
+        ):
+            g.evaluate(*g.bases()["dp-synthetic-complete"], True)
+
+    def test_rejections_carry_their_conditions(self) -> None:
+        config, profile = g.bases()["dp-synthetic-complete"]
+        config["mechanism"]["support"] = "truncated-at-1024"
+        verdict = g.evaluate(config, profile, True)
+        self.assertEqual(
+            verdict["conditions"],
+            {
+                "noise-support-not-full": (
+                    "specs/privacy/mechanism-pilot-a1-v1.json#/conditions/support"
+                )
+            },
+        )
+
+
+class ClosedParameters(unittest.TestCase):
+    def test_declared_key_sets_are_exactly_the_built_ones(self) -> None:
+        config = g.dp_config()
+        self.assertEqual(set(config), g.DP_KEYS)
+        self.assertEqual(set(g.unprotected_config()), g.UNPROTECTED_KEYS)
+        for name, keys in g.SECTION_KEYS.items():
+            self.assertEqual(set(config[name]), keys, name)
+
+    def test_removing_any_parameter_is_refused(self) -> None:
+        base, profile = g.bases()["dp-synthetic-complete"]
+        for name, keys in g.SECTION_KEYS.items():
+            for key in sorted(keys):
+                config = copy.deepcopy(base)
+                del config[name][key]
+                verdict = g.evaluate(config, profile, True)
+                self.assertEqual(verdict["outcome"], "rejected", f"{name}.{key}")
+
+    def test_only_observers_without_an_unprotected_view_are_admitted(self) -> None:
+        admitted = {}
+        base, profile = g.bases()["dp-synthetic-complete"]
+        for observer in ("auditor", "authority", "client-j", "coordinator", "operator", "public"):
+            config = copy.deepcopy(base)
+            config["accountant"]["observer"] = observer
+            codes = g.evaluate(config, profile, True)["codes"]
+            admitted[observer] = "observer-not-protected" not in codes
+        self.assertEqual({o for o, ok in admitted.items() if ok}, {"client-j", "public"})
 
 
 class Cli(unittest.TestCase):
