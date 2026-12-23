@@ -2,7 +2,8 @@
 
 Each mutation in `specs/privacy/regression-mutations-s02-v1.json` changes one line of reference
 code in a temporary copy. The repository is never modified. Every named test also runs on an
-unchanged copy, so a test that fails for another reason does not count as a kill.
+unchanged copy, so a test that fails for another reason does not count as a kill. The copy is
+made of links, so a test that finds its module through its own resolved path never sees the change.
 """
 
 from __future__ import annotations
@@ -31,6 +32,11 @@ TOPICS = (
     "false-discovery-control",
     "stale-models-after-removal",
     "coalition-utility-tables",
+    "fixture-splits",
+    "snapshot-lineage",
+    "summary-cache",
+    "released-function-sensitivity",
+    "data-binding-v3",
 )
 
 

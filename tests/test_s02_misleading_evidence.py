@@ -5,6 +5,8 @@
 * A join bound holds only if large values are clipped. Small test values never reach the clip.
 * A theorem name is no sampler, so it changes nothing.
 * A list of contradictions is only as good as the number of tests that was declared.
+* A split can look clean and still use an entity, a label or a duplicate that it must not (#20).
+* A cached summary is not a cached proof (#100).
 
 The expected values are derived here, from orderings and binomial sums, not from the code
 under test. This says nothing about real utilities, payments or attacks.
@@ -12,17 +14,22 @@ under test. This says nothing about real utilities, payments or attacks.
 
 from __future__ import annotations
 
+import importlib
 import itertools
 import math
 import unittest
 from fractions import Fraction as F
-from typing import Literal
+from typing import Any, Literal
 
 from fzkml_research.audit import AuditPlan, Trial, audit
 from fzkml_transcript.sampling import amplification_status
-from python.fzkml_math.data_lineage import ORGS, Row
+from python.fzkml_math.data_lineage import ORGS, Row, digest
 from python.fzkml_math.join_reference import JoinPolicy, authorized_join
+from python.fzkml_math.summary_cache import query_witness_key
 from specifications.data_outcomes.reference import coalitions, shapley, surrogate_bound
+
+# By name: a static import would give mypy two names for this script once scripts/ is on its path.
+fixtures: Any = importlib.import_module("scripts.research_fixtures")
 
 PLAYERS = ("A", "B", "C")
 Table = dict[frozenset[str], F]
@@ -100,6 +107,46 @@ class JoinContribution(unittest.TestCase):
         policy = JoinPolicy()
         self.assertEqual(policy.sensitivity("add-remove-entity"), max(map(abs, outputs)))
         self.assertEqual(policy.sensitivity("replace-entity"), max(outputs) - min(outputs))
+
+
+class FixtureSplit(unittest.TestCase):
+    def setUp(self) -> None:
+        self.rows = fixtures.generate()["records"]
+        self.entities = fixtures.default_entities()
+
+    def test_an_entity_on_both_sides_is_refused_even_if_no_row_reaches_both(self) -> None:
+        train, evaluation = self.entities
+        absent = {"synthetic:not-in-the-data"}
+        with self.assertRaisesRegex(ValueError, "entity policy overlaps"):
+            fixtures.split(self.rows, train | absent, evaluation | absent)
+
+    def test_a_late_label_is_excluded_from_training(self) -> None:
+        late = next(r for r in self.rows if r["entity_id"] == "synthetic:s0-e1")
+        late["label_available_at"] = 5  # The cutoff is 4 and the event itself is at 2.
+        self.assertEqual(late["event_time"], 2)
+        parts = fixtures.split(self.rows, *self.entities)
+        reasons = {r["record_id"]: r["reason"] for r in parts["excluded"]}
+        self.assertEqual(reasons[late["record_id"]], "entity-or-temporal-policy")
+
+    def test_copies_that_disagree_are_refused(self) -> None:
+        copy = next(r for r in self.rows if r["record_id"].endswith("-b"))
+        copy["target"] += 1
+        with self.assertRaisesRegex(ValueError, "inconsistent duplicate-group payload"):
+            fixtures.split(self.rows, *self.entities)
+
+
+class CachedSummary(unittest.TestCase):
+    def test_a_query_on_a_cached_summary_records_that_there_is_no_proof(self) -> None:
+        summary = "ab" * 32
+        expected = {
+            "summary": summary,
+            "theta": ["1/2", "-2"],
+            "proof_status": "unavailable-not-a-cached-proof",
+        }
+        self.assertEqual(
+            query_witness_key(summary, (F(1, 2), F(-2))),
+            digest("mathematical-witness-key", expected),
+        )
 
 
 class NamedTheorem(unittest.TestCase):
