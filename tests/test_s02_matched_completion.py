@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import importlib
 import json
 import unittest
+from typing import Any
 
-from scripts.s02_matched_completion import FIXTURE, arm
+# By name: a static import would give mypy two names for this script once scripts/ is on its path.
+script: Any = importlib.import_module("scripts.s02_matched_completion")
+FIXTURE, arm = script.FIXTURE, script.arm
 
 
 class MatchedCompletionTests(unittest.TestCase):

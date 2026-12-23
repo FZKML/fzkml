@@ -7,14 +7,19 @@ deployment result follows.
 
 from __future__ import annotations
 
+import importlib
 import json
 import unittest
 from collections import Counter
 from collections.abc import Callable
 from fractions import Fraction as F
+from typing import Any
 
 from fzkml_transcript.sampling import weighted_moments
-from scripts.s02_matched_completion import FIXTURE, arm
+
+# By name: a static import would give mypy two names for this script once scripts/ is on its path.
+script: Any = importlib.import_module("scripts.s02_matched_completion")
+FIXTURE, arm = script.FIXTURE, script.arm
 
 Subset = tuple[int, ...]
 
