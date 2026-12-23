@@ -47,7 +47,7 @@ the new one.
 | Class | Deletable | Rule |
 | --- | --- | --- |
 | `source-deletable` | yes, by the owning client | Source rows and snapshot openings. Deleting the salt makes the public snapshot commitment unopenable. |
-| `terminal-deletable` | yes, once the round is released or aborted | Private recipient payloads; not needed to re-verify a receipt. Refused while the round is open or frozen. |
+| `terminal-deletable` | yes, once the round is released, aborted or skipped | Private recipient payloads; not needed to re-verify a receipt. Refused while the round is open or frozen. |
 | `receipt-evidence` | no | Records a receipt or a later round depends on. Corrected only by appending. |
 | `observation-permanent` | no | Reserved or released observations and observer-journal rows; deleting them would understate exposure. |
 | `operational-deletable` | yes | Profiling reports, logs, temporary directories. |
@@ -89,7 +89,9 @@ there changes or a table is added without an inventory entry.
 1. Load and schema-check the policy; check its version against the history file.
 2. Inventory every stored artifact instance with its SHA-256.
 3. Plan: every instance whose class is deletable, and for recipient payloads only when
-   the round's ledger phase is `released` or `aborted`. Any request for a retained
+   the round's ledger phase is `released`, `aborted` or `skipped`. A skipped round is an
+   aborted round that a skip certificate ended (#195), so the policy's rule for aborted
+   rounds applies to it and the policy version does not change. Any request for a retained
    class is refused with `retained-artifact-deletion`.
 4. Execute step by step against an append-only, fsynced log (`planned`, `start`,
    `done`, `resumed`). A step whose target bytes changed since planning stops the run.

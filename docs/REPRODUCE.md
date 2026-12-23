@@ -158,8 +158,9 @@ the demo's client inputs are fixture values and no participant data is claimed.
 It keeps only the allowlisted fields: release_id and the four roots from the
 certificate, positional `client-N` and `recipient-N` labels from the receipt's
 counts (the role keys are not copied), threshold = recipients minus tolerated
-unavailable recipients, and `model_id: null`, because receipt-v1 carries no model
-identifier. The weighted sum, the aggregate shares, the accepted contributions,
+unavailable recipients, and the `model_id` of the released child state (State v2),
+which the verifier recomputes from the proved context; the model value itself is not
+exported. The weighted sum, the aggregate shares, the accepted contributions,
 proofs, signatures and the verifying key stay in the receipt.
 
 ```sh
@@ -196,17 +197,19 @@ convention: 0 accepted, 3 rejected with a named code and the bundle path (a
 substituted file, a forbidden or unlisted field, a missing evidence row, a receipt
 check claimed without a recorded exit-0 verifier run, a withdrawn payload), 2 usage
 or input/output error such as a missing bundle, with no verdict. The bundle holds
-`receipt-projection.json` (closed allowlist, marked
-`provisional-until-observer-table`), `evidence.json` (passed, failed, missing and
+`receipt-projection.json` (closed allowlist, equal to the observer table's public
+column), `evidence.json` (passed, failed, missing and
 unsupported rows; none is dropped), `limitations.txt`, an optional `policy.json`,
 `manifest.json` (SHA-256 per file, `approval_state` `none` or `approved` with the
 policy digest) and `manifest.sha256`, written last. Re-running an interrupted
 build into the same directory resumes it with identical bytes; different content
 is refused. `withdraw` deletes one payload and keeps a digest tombstone and a dated
-correction record. When `specs/privacy/observer-views-pilot-a1-v1.json` exists,
-`build` and `verify` require its "Public / verifier" column to equal the allowlist
-(`export-allowlist-differs-from-observer-public-column` otherwise), as
-`publication.round_candidate` does for the round policy. The bundle makes no
+correction record. `build` and `verify` require the "Public / verifier" column of
+`specs/privacy/observer-views-pilot-a1-v1.json` to equal the allowlist
+(`export-allowlist-differs-from-observer-public-column` otherwise; exit 2 without the
+table), as `publication.round_candidate` does for the round policy. The table's
+unresolved cells are named in the `observer-table` row, which stays `unsupported`
+until they are decided; none of them is exported. The bundle makes no
 privacy, differential-privacy or security statement, and provenance is not
 security evidence. Without a separately published `manifest.sha256`, a
 consistently rewritten bundle is not detected.
