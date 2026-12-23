@@ -56,8 +56,11 @@ class NoiseArmTests(unittest.TestCase):
         for denominator in (3, 4, 12, 192):
             for model in (-32, -3, -2, -1, 0, 1, 2, 31):
                 edge = last_sum(model, denominator)
-                self.assertLessEqual(rne(edge, denominator), model)
-                self.assertGreater(rne(edge + 1, denominator), model)
+                self.assertLessEqual(round(Fraction(edge, denominator)), model)
+                self.assertGreater(round(Fraction(edge + 1, denominator)), model)
+        # The mechanism's own rounding, over the denominators it accepts.
+        for total in range(-400, 401):
+            self.assertEqual(rne(total, 3), round(Fraction(total, 3)))
 
     def test_law_equals_an_exact_sum_over_noise_values(self) -> None:
         mechanism = Mechanism(1, 2, DEMO_MODULUS)
