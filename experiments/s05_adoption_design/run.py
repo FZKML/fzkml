@@ -99,7 +99,7 @@ def registered(plan: dict[str, Any], options: dict[str, float]) -> dict[str, Any
 def completers_only(plan: dict[str, Any], options: dict[str, float]) -> float:
     """Negative control: drop unknown outcomes when only treated refusals go missing."""
     generator = random.Random(f"{plan['seed']}-completers")
-    rejected = 0.0
+    rejected = 0
     for _ in range(plan["repetitions"]):
         blocks: dict[str, list[Unit]] = {}
         for unit in draw(generator, plan, **options):
@@ -110,23 +110,23 @@ def completers_only(plan: dict[str, Any], options: dict[str, float]) -> float:
             for b in blocks.values()
         ]
         observed = sum(bool(u.outcome) for b in blocks.values() for u in b if u.offer == TREATED)
-        rejected += bool(p_value(rows, observed) <= ALPHA)
-    return rejected / plan["repetitions"]
+        rejected += p_value(rows, observed) <= ALPHA
+    return rejected / int(plan["repetitions"])
 
 
 def sites_as_units(plan: dict[str, Any]) -> float:
     """Negative control: one authority decides for several sites; each site is counted."""
     generator = random.Random(f"{plan['seed']}-sites")
     sites, rates = plan["sites_per_authority"], plan["stratum_control_rates"]
-    rejected = 0.0
+    rejected = 0
     for _ in range(plan["repetitions"]):
         rows, observed = [], 0
         for block in range(plan["blocks"]):
             decisions = [generator.random() < rates[block % len(rates)] for _ in range(4)]
             rows.append((4 * sites, 2 * sites, sites * sum(decisions)))
             observed += sites * sum(decisions[2:])
-        rejected += bool(p_value(rows, observed) <= ALPHA)
-    return rejected / plan["repetitions"]
+        rejected += p_value(rows, observed) <= ALPHA
+    return rejected / int(plan["repetitions"])
 
 
 def results(plan: dict[str, Any]) -> dict[str, Any]:
