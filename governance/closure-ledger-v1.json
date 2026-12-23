@@ -2428,7 +2428,7 @@
       "issue": 218,
       "title": "[OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory",
       "owner": "S04",
-      "state": "ready-for-closure",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04, at the recorded main revision",
       "on_main": "yes",
       "prs": [],
@@ -2453,12 +2453,12 @@
           "evidence": "Both runs report chain_mutations=5; tests/test_multiprocess_ci.py refuses a missing or repeated result."
         },
         {
-          "text": "A seeded verifier defect fails the job.",
-          "status": "met",
-          "evidence": "Reproduced locally on 2026-12-23 with the job's own commands: a verifier that accepts reordered receipts makes both exit 1. The hosted job runs only on main."
+          "text": "A second run on a branch with one seeded verifier mutation fails.",
+          "status": "person",
+          "evidence": "Reproduced locally on 2026-12-23 with the job's own commands, which both exit 1. No hosted run shows it: the hosted job runs only on main."
         }
       ],
-      "next_action": "Post the two hosted runs and the local seeded-defect result, then close."
+      "next_action": "Maintainer: accept the local seeded-defect run as the negative evidence, or authorize one hosted run of a seeded branch."
     },
     {
       "issue": 219,

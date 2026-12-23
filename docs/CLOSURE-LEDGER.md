@@ -10,10 +10,10 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 127 o
 
 | State | Issues |
 | --- | ---: |
-| ready-for-closure | 6 |
+| ready-for-closure | 5 |
 | ready-for-implementation | 31 |
 | needs-integration | 29 |
-| awaiting-maintainer | 29 |
+| awaiting-maintainer | 30 |
 | awaiting-independent-review | 25 |
 | awaiting-external-research | 7 |
 
@@ -136,7 +136,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 127 o
 | #208 [OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure | S04 | awaiting-maintainer | 2 of 3 | Maintainer: decide #386 (security update) and #389 (defer ed25519-dalek 3.0.0); #371 and #372 then close with those reasons. |
 | #213 [OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name the pilot's participants, reviewer, incident owner and recipient operators (DEC-5, DEC-6, DEC-10). |
 | #217 [OS-29] Run two connected multi-process rounds and reject a broken chain | S03 | awaiting-independent-review | owner | Maintainer: name a reviewer outside the implementing sessions for verify_chain. |
-| #218 [OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory | S04 | ready-for-closure | 3 of 3 | Post the two hosted runs and the local seeded-defect result, then close. |
+| #218 [OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory | S04 | awaiting-maintainer | 2 of 3 | Maintainer: accept the local seeded-defect run as the negative evidence, or authorize one hosted run of a seeded branch. |
 | #219 [OS-32] Write a digest-bound publication policy for accepted-round evidence | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a publication approver who is not the producer's author (DEC-10). |
 | #220 [OS-33] Bind model version, optimizer and initialization identifiers into the round and define promotion | S01 | awaiting-maintainer | owner | Maintainer: name the person who may approve a model promotion. |
 | #221 [OS-34] Auditor walkthrough: verify one round receipt and one export bundle from documentation only | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a person outside the project to follow docs/AUDITOR-GUIDE-PILOT-A1.md on a clean machine. |
@@ -220,6 +220,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 127 o
 - **#149**, needs engineering: Accept a pinned default-branch revision and a small explicit inventory of gate entry points. Report the implementation path, workflow invocation and available hosted run/job evidence for each gate. Record the checkout SHA separately when GitHub tested a synthetic merge commit. The report and the entries for CI-14, CI-15 and OS-31 are on main; claude/s04-ci-assurance-contracts adds the remaining gates.
 - **#208**, needs a person: Each open Dependabot PR is merged, superseded or closed with a recorded reason. The six original PRs have recorded dispositions. #371 and #372 wait for the maintainer's decision on #389 and #386.
 - **#213**, needs a person: The maintainer signs the complete checklist. Participants, authorizations, reviewer, incident owner and rollback approval are blank, so the validator exits 1 as intended.
+- **#218**, needs a person: A second run on a branch with one seeded verifier mutation fails. Reproduced locally on 2026-12-23 with the job's own commands, which both exit 1. No hosted run shows it: the hosted job runs only on main.
 - **#219**, needs a person: An identified approver signs the policy digest. No approver is named, and DEC-10 is open.
 - **#221**, needs a person: A named outside person records a walkthrough. Nobody has done the walkthrough.
 - **#234**, needs engineering: All stage exits are reached. Sixteen operating-system issues are open.
