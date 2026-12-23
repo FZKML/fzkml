@@ -1,5 +1,5 @@
 //! Issuer credentials, strict Ed25519 checks and the full contribution check.
-use crate::primitives::decode_point;
+use crate::proof::decode_point;
 use crate::{Context, ContractError, Contribution, Id, Profile, Result, ensure, hash};
 use alloc::vec::Vec;
 use ed25519_dalek::{Signature, VerifyingKey};

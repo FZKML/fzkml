@@ -5,7 +5,9 @@ use alloc::vec;
 use alloc::vec::Vec;
 use ark_bn254::{Bn254, Fr as CircuitField};
 use ark_ec::{AffineRepr, CurveGroup};
-use ark_ed_on_bn254::{EdwardsAffine, EdwardsProjective as Point, Fr as Scalar};
+#[cfg(feature = "hosted")]
+use ark_ed_on_bn254::Fr as Scalar;
+use ark_ed_on_bn254::{EdwardsAffine, EdwardsProjective as Point};
 use ark_ff::PrimeField;
 use ark_groth16::{Groth16, PreparedVerifyingKey, Proof};
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
@@ -49,6 +51,7 @@ pub fn decode_point(bytes: &[u8]) -> Result<Point> {
     ensure(encode_point(point)? == bytes, "point-subgroup-encoding")?;
     Ok(point)
 }
+#[cfg(feature = "hosted")]
 pub fn context_scalar(context: &Context) -> Result<Scalar> {
     Ok(Scalar::from_le_bytes_mod_order(&context.id()?[..31]))
 }

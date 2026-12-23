@@ -2,9 +2,13 @@
 //! which must encode, hash and check exactly as the verifier does. Not a stable interface.
 #[cfg(feature = "hosted")]
 pub use crate::credential::sign;
+#[cfg(feature = "hosted")]
 pub use crate::credential::{validate_contribution_with, verify_signature};
+#[cfg(feature = "hosted")]
 pub use crate::keys::{MAX_KEY_FILE, canonical, compressed, local_name};
+#[cfg(feature = "hosted")]
 pub use crate::profile::hex_id;
+#[cfg(feature = "hosted")]
 pub use crate::proof::{
     context_field, context_scalar, decode_point, encode_point, field, verify_proof,
 };

@@ -34,7 +34,9 @@ it is not a verdict on the envelope.
 | Point, scalar and proof decoding; the Groth16 and Ed25519 checks | Ledger, receipts, HPKE, demos, binaries |
 
 The `hosted` feature adds key directories on disk, Ed25519 signing and credential
-issuing. `fzkml-core` turns it on. It needs `std` and is off by default.
+issuing, and makes the module `primitives`, the inner steps of the checks, public.
+`fzkml-core` turns it on. It needs `std` and is off by default. Without it `primitives`
+is private, because one of its functions takes the proof check from the caller.
 
 The receipt verifier is not in the portable crate: its record types are still defined
 beside the ledger in `durable.rs`.
@@ -43,10 +45,12 @@ beside the ledger in `durable.rs`.
 
 - No file, path, clock, process, environment or random source in the default build. The
   verifier does not check `expires_at` against a clock; the authority does, at admission.
+- The verifier keeps no state, so it cannot see a replay. The caller must refuse a
+  credential serial it has already accepted.
 - Every dependency has default features off.
 - `ark-std` 0.5 links `rand` even without `std`. The graph has no `getrandom`, so there
-  is no operating-system randomness, and the verifier calls no generator. Whether that
-  is acceptable is a maintainer decision (KOS-313).
+  is no operating-system randomness, and the verifier calls no generator. The maintainer
+  accepted this on 2026-12-23 (#391).
 
 `scripts/check_portable_verifier.py`, run by `scripts/validate`, checks the dependency
 graph and type-checks the crate for `x86_64-unknown-none`.

@@ -4,6 +4,19 @@
 //! draws randomness; the caller supplies every byte ([`KeySource`]). `fzkml-core` and its
 //! `fzkml-verify` binary use this crate, so there is one implementation of each check.
 //! It is not a second, independent verifier.
+//!
+//! It keeps no state. The caller must also refuse an expired credential and a serial it
+//! has already accepted.
+#![cfg_attr(
+    not(feature = "hosted"),
+    doc = "
+
+The proof check cannot be supplied from outside:
+
+```compile_fail,E0603
+use fzkml_verifier::primitives::validate_contribution_with;
+```"
+)]
 #![no_std]
 extern crate alloc;
 
@@ -13,7 +26,12 @@ mod envelope;
 #[cfg(feature = "hosted")]
 pub mod hosted;
 mod keys;
+/// The steps of the checks, for `fzkml-core` only. Some take part of a verdict from the
+/// caller, so without `hosted` they are private: use [`verify_envelope`].
+#[cfg(feature = "hosted")]
 pub mod primitives;
+#[cfg(not(feature = "hosted"))]
+mod primitives;
 mod profile;
 mod proof;
 mod state;

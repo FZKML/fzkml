@@ -3,7 +3,8 @@
 Checks the crate as an operating system would link it (default features, i.e. without
 `hosted`): it type-checks for x86_64-unknown-none, and its feature-resolved dependency
 graph for that target has no crate that needs an operating system, a C compiler or a
-random source, and no `std` feature. A clean graph is one piece of portability evidence;
+random source, and no `std` feature. The checks' inner steps are private in that build, so
+a caller cannot supply its own proof check. A clean graph is one piece of portability evidence;
 it says nothing about the code a final image links (docs/PORTABLE-VERIFIER.md).
 """
 
@@ -58,6 +59,8 @@ def main() -> int:
     if found:
         return 1
     cargo("check", "--locked", "-p", "fzkml-verifier", "--lib", "--target", TARGET)
+    # A documentation test: without `hosted`, `primitives` is private.
+    cargo("test", "--quiet", "--locked", "-p", "fzkml-verifier", "--doc")
     print(f"portable-verifier: ok ({TARGET})")
     return 0
 
