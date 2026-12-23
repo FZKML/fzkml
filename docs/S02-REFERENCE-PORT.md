@@ -117,6 +117,21 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s
 | PR #179 (`tests/test_s02_observer_outcomes.py` and its evidence) | Open, unmerged into U1, not one of the named topics. |
 | #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). Awaiting the formal #240 disposition of that residual. |
 
+## Matched completion (#59)
+
+Copied from `fe2d27d20a4d069201bc3e14d9dd5e82d6fc70c7` (PR #185):
+
+| File | Kind | Upstream blob |
+|---|---|---|
+| `scripts/s02_matched_completion.py` | copied | `ae2c4d83b20c7e9ecaa592ddffc342f9957c347f` |
+| `tests/test_s02_matched_completion.py` | copied | `06b85b6a1042bb4e4874d505c36860f6b0f382a2` |
+| `experiments/s02-matched-completion/fixture-v1.json` | copied | `12873e845376877b6b09f9a6598b855122cc140b` |
+| `experiments/s02-matched-completion/README.md` | copied, with a section added | `d20ed36dfa69857fb8fc72e2223c056ae60aeb4c` |
+
+`run-v1.json` was regenerated from a commit based on main, because the upstream record names a
+session-branch revision. `tests/test_s02_weight_drift.py` is new: it shows that capped and
+self-normalised weights estimate something else, even with the correct probabilities.
+
 ## Limitations
 
 Copying a file does not review it. The join is a trusted plaintext ideal
