@@ -3,7 +3,9 @@ import shutil
 import sys
 import tempfile
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -12,12 +14,12 @@ from research_fixtures import canonical_bytes, default_entities, generate, split
 
 
 class FixtureTests(unittest.TestCase):
-    def test_stable_public_bytes_and_seed_separation(self):
+    def test_stable_public_bytes_and_seed_separation(self) -> None:
         expected = (ROOT / "assets/public/synthetic-cross-silo-v1.json").read_bytes()
         self.assertEqual(canonical_bytes(generate()), expected)
         self.assertNotEqual(canonical_bytes(generate(0)), canonical_bytes(generate(1)))
 
-    def test_entity_time_and_duplicate_separation(self):
+    def test_entity_time_and_duplicate_separation(self) -> None:
         data = generate()
         parts = split(data["records"], *default_entities())
         self.assertEqual([len(parts[k]) for k in ("train", "evaluation", "excluded")], [32, 16, 52])
@@ -34,7 +36,7 @@ class FixtureTests(unittest.TestCase):
             len(data["records"]),
         )
 
-    def test_future_label_never_enters_training(self):
+    def test_future_label_never_enters_training(self) -> None:
         rows = generate()["records"]
         target = next(
             r for r in rows if r["entity_id"] == "synthetic:s0-e1" and r["event_time"] == 2
@@ -43,19 +45,19 @@ class FixtureTests(unittest.TestCase):
         parts = split(rows, *default_entities())
         self.assertNotIn(target["record_id"], {r["record_id"] for r in parts["train"]})
 
-    def test_entity_overlap_fails(self):
+    def test_entity_overlap_fails(self) -> None:
         train, evaluation = default_entities()
         with self.assertRaisesRegex(ValueError, "entity policy overlaps"):
             split(generate()["records"], train, evaluation | train)
 
-    def test_conflicting_duplicate_payload_fails(self):
+    def test_conflicting_duplicate_payload_fails(self) -> None:
         rows = generate()["records"]
         duplicate = next(r for r in rows if r["record_id"].endswith("v0-b"))
         duplicate["target"] += 1
         with self.assertRaisesRegex(ValueError, "duplicate-group"):
             split(rows, *default_entities())
 
-    def test_duplicate_id_and_bad_seed_fail(self):
+    def test_duplicate_id_and_bad_seed_fail(self) -> None:
         rows = generate()["records"]
         with self.assertRaisesRegex(ValueError, "duplicate record ID"):
             split(rows + [rows[0]], *default_entities())
@@ -65,7 +67,7 @@ class FixtureTests(unittest.TestCase):
 
 
 class ResearchMetadataTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -87,13 +89,13 @@ class ResearchMetadataTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / artifact["path"], target)
 
-    def mutate(self, path, change):
+    def mutate(self, path: str, change: Callable[[Any], object]) -> None:
         file = self.root / path
         value = json.loads(file.read_text())
         change(value)
         file.write_text(json.dumps(value))
 
-    def test_coverage_and_evidence_are_not_confused(self):
+    def test_coverage_and_evidence_are_not_confused(self) -> None:
         result = validate(self.root)
         self.assertEqual((result["chapters"], result["exercises"]), (80, 48))
         self.assertEqual(
@@ -106,11 +108,11 @@ class ResearchMetadataTests(unittest.TestCase):
         ):
             self.assertEqual(result[name], 0)
 
-    def test_checked_in_coverage_report_matches_generator(self):
+    def test_checked_in_coverage_report_matches_generator(self) -> None:
         # OS-22 (#210): the committed report is exactly what the generator writes.
         check_report(ROOT, validate(ROOT))
 
-    def test_one_count_changed_in_report_is_rejected(self):
+    def test_one_count_changed_in_report_is_rejected(self) -> None:
         summary = validate(self.root)
         path = self.root / "docs/research/coverage-report.md"
         path.write_text(report(summary, input_digest(self.root), "uncommitted", "2026-12-04"))
@@ -123,7 +125,7 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "claims: report missing"):
             check_report(self.root, summary)
 
-    def test_report_input_change_without_regeneration_is_rejected(self):
+    def test_report_input_change_without_regeneration_is_rejected(self) -> None:
         summary = validate(self.root)
         path = self.root / "docs/research/coverage-report.md"
         path.write_text(report(summary, input_digest(self.root), "uncommitted", "2026-12-04"))
@@ -133,7 +135,7 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Input digest"):
             check_report(self.root, summary)
 
-    def test_report_header_names_input_revision(self):
+    def test_report_header_names_input_revision(self) -> None:
         text = (ROOT / "docs/research/coverage-report.md").read_text()
         self.assertRegex(text, r"Input revision: `([a-f0-9]{40}|uncommitted)`\.")
         self.assertRegex(text, r"Generated on: \d{4}-\d{2}-\d{2}\.")
@@ -145,30 +147,30 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "input revision"):
             check_report(self.root, summary)
 
-    def test_missing_chapter_is_not_covered(self):
+    def test_missing_chapter_is_not_covered(self) -> None:
         self.mutate("docs/research/coverage.json", lambda d: d["items"].pop(0))
         with self.assertRaisesRegex(ValueError, "chapter coverage"):
             validate(self.root)
 
-    def test_dangling_claim_fails(self):
+    def test_dangling_claim_fails(self) -> None:
         self.mutate(
             "docs/research/coverage.json", lambda d: d["items"][0]["claim_ids"].append("unknown")
         )
         with self.assertRaisesRegex(ValueError, "dangling coverage claim"):
             validate(self.root)
 
-    def test_wrong_source_version_fails(self):
+    def test_wrong_source_version_fails(self) -> None:
         self.mutate("docs/research/coverage.json", lambda d: d.update(source_version="other"))
         with self.assertRaisesRegex(ValueError, "source version mismatch"):
             validate(self.root)
 
-    def test_unimplemented_status_cannot_be_promoted(self):
+    def test_unimplemented_status_cannot_be_promoted(self) -> None:
         self.mutate("claims/registry.json", lambda d: d["claims"][0].update(status="tested"))
         with self.assertRaisesRegex(ValueError, "unimplemented claim promoted"):
             validate(self.root)
 
-    def test_unit_test_is_not_formal_proof(self):
-        def promote(d):
+    def test_unit_test_is_not_formal_proof(self) -> None:
+        def promote(d: Any) -> None:
             eid = d["claims"][0]["evidence_ids"][0]
             d["evidence"][0]["kind"] = "unit-test"
             d["claims"][0]["formal_proof"]["artifact_ids"] = [eid]
@@ -177,7 +179,7 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "wrong special evidence kind"):
             validate(self.root)
 
-    def test_equation_payload_cannot_be_invented(self):
+    def test_equation_payload_cannot_be_invented(self) -> None:
         self.mutate(
             "docs/research/source-index.json",
             lambda d: d["equations"][0].update(source_review="verified"),
@@ -185,7 +187,7 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "authorized inspected artifact"):
             validate(self.root)
 
-    def test_missing_assurance_cell_fails(self):
+    def test_missing_assurance_cell_fails(self) -> None:
         self.mutate(
             "experiments/m0/capabilities.json",
             lambda d: d["families"][0]["assurance_modes"].pop("inference-proof"),

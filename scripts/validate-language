@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 uv sync --locked --group ml
 uv run --no-sync ruff check bindings/python reference tests/test_language.py tests/test_numeric_edges.py tests/test_private_transcript.py scripts/conformance.py scripts/private_conformance.py scripts/generate_numeric_vectors.py scripts/generate_numeric_edge_vectors.py scripts/profile_language.py scripts/profile_private.py scripts/mutation_conformance.py scripts/check_wheel.py
 uv run --no-sync ruff format --check bindings/python reference tests/test_language.py tests/test_numeric_edges.py tests/test_private_transcript.py scripts/conformance.py scripts/private_conformance.py scripts/generate_numeric_vectors.py scripts/generate_numeric_edge_vectors.py scripts/profile_language.py scripts/profile_private.py scripts/mutation_conformance.py scripts/check_wheel.py
-MYPYPATH=bindings/python uv run --no-sync mypy bindings/python reference tests/test_language.py tests/test_numeric_edges.py tests/test_private_transcript.py
+MYPYPATH=src:bindings/python uv run --no-sync mypy bindings/python reference tests/test_language.py tests/test_numeric_edges.py tests/test_private_transcript.py scripts/profile_language.py
 cargo build --locked -p fzkml-core --bin fzkml-contract
 uv run --no-sync python scripts/conformance.py target/debug/fzkml-contract
 cargo test --release --locked -p fzkml-core
