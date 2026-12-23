@@ -4,7 +4,7 @@
   "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
   "crates/fzkml-core/src/bin/fzkml-m5-proof.rs": "5b00d5a675536e8c5a85b8c490dc673f7c348b3a4f5b2d8c2bdd1850d96f47c9",
   "crates/fzkml-core/src/model_workloads.rs": "5725e75a36f798ced8e6d2c6fb8cd52fb962aadc54188853ac4e6272f0a6ca08",
-  "crates/fzkml-core/src/proof.rs": "2a87ee51b253afd9ef9a6fe1594ad096b3c406b298c563660d88eb1e8941c9d4",
+  "crates/fzkml-core/src/proof.rs": "9c2de0266e507f04887e0211aef9914ed8d94f5e3f5c91a495f2984ba4470f94",
   "crates/fzkml-models/src/main.rs": "c2f3b5f35dabca86610aaa28cb360396854a1fe39cd18f62339f1f0b02a7ee82",
   "experiments/m5/cases.py": "73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
   "experiments/m5/run-v1.schema.json": "dbc2ae6c6796e174fdbc89c768cbf9edb6ace39db940b954e5e88a1aaae4e7de",
