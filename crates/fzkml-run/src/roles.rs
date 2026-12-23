@@ -585,13 +585,15 @@ pub struct NextRoundReport {
 /// `from`'s `keys/authority.key` must be the ledger's current authority: the hand-over
 /// records followed from the setup's trust anchor (`verify_authority_chain`), and the
 /// head's release certificate must be signed by a key on that chain; otherwise
-/// `wrong-ledger-authority-or-genesis`. A `from` that holds `authority.pending.key`, an
-/// interrupted rotation, is refused (`setup-read`) until `rotate-authority` is run again:
-/// the derived setup would get a second copy of a key whose rotation is unresolved
-/// (#346). A `dir` that exists and is not empty is refused (`setup-write`). These checks
-/// come before anything is written. A refusal while the setup is written (a source setup with an unreadable manifest, key or credential)
+/// `wrong-ledger-authority-or-genesis`. A `dir` that exists and is not empty is refused
+/// (`setup-write`). These checks come before anything is written. A refusal while the
+/// setup is written (a source setup with an unreadable manifest, key or credential)
 /// removes what was written: `dir` is removed if it did not exist, or emptied again
 /// if it existed empty, so no partial setup or copied private key is left behind.
+///
+/// A `from` that holds `authority.pending.key`, an interrupted rotation, is refused
+/// (`setup-read`) before anything is written, until `rotate-authority` is run again: the
+/// derived setup would get a second copy of a key whose rotation is unresolved (#346).
 pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundReport> {
     let existed = match std::fs::read_dir(dir) {
         Ok(mut entries) => {
