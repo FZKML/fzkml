@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import importlib
 import json
 import tempfile
 import unittest
@@ -13,8 +14,10 @@ from unittest import mock
 from jsonschema import Draft202012Validator, ValidationError
 
 from python.fzkml_math import data_run
-from scripts import run_s02_data as cli
 from specifications.data_outcomes import reference as removal
+
+# By name: a static import would give mypy two names for this script once scripts/ is on its path.
+cli: Any = importlib.import_module("scripts.run_s02_data")
 
 
 class DataRunTests(unittest.TestCase):
