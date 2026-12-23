@@ -345,7 +345,8 @@ fn peak_rss_kb() -> u64 {
         })
         .unwrap_or(0)
 }
-/// Write `<dir>/metrics/<role>-<pid>.json`: peak RSS, socket bytes, counters, phases.
+/// Write `<dir>/metrics/<role>-<pid>.json`: peak RSS, socket bytes, counters,
+/// phases and load (`load::report`).
 pub fn record_metrics() {
     let Some(Ok(logger)) = LOGGER.get().map(|l| l.lock()) else {
         return;
@@ -359,6 +360,7 @@ pub fn record_metrics() {
         "socket_bytes_received": crate::transport::BYTES_RECEIVED.load(std::sync::atomic::Ordering::Relaxed),
         "counters": logger.counters,
         "phase_seconds": logger.phases,
+        "load": crate::load::report(),
     });
     let path = logger
         .dir

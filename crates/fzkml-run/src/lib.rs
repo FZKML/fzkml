@@ -5,6 +5,7 @@
 //! `transport` (OS-11 (#199)), `keys` (OS-17 (#205)), `ops` (OS-15 (#203)),
 //! `demo` (OS-13 (#201)), `inspect` (OS-16 (#204)). `profile` adapts the ratified OS-01
 //! (#190) profile to run-level codes.
+//! `load` bounds the connections, waiting submissions and bytes of a role (#77).
 //! `canary` derives test-only per-run client inputs (`fault-injection` builds).
 pub mod accounting;
 pub mod api;
@@ -14,6 +15,7 @@ pub mod commit;
 pub mod demo;
 pub mod inspect;
 pub mod keys;
+pub mod load;
 pub mod ops;
 pub mod profile;
 pub mod roles;

@@ -368,6 +368,12 @@ pub fn explain(code: &str) -> &'static str {
         }
         "entity-contribution-quota" => "This entity already contributed in this round.",
         "role-key-reuse" => "The client key equals a recipient, issuer or authority key.",
+        "verification-queue-full" => {
+            "The role has as many waiting submissions or reserved bytes as it accepts; nothing was verified or recorded. Run the same client command again."
+        }
+        "connection-limit" => {
+            "The role serves as many connections as it accepts; nothing was verified or recorded. Run the same command again."
+        }
         "role-unavailable" => {
             "A role process did not answer on its socket; check that it runs (runbook: recipient stopped, authority stopped). With the authority stopped, read status with --ledger."
         }
@@ -580,26 +586,57 @@ pub fn submit(
     enrollment: &Enrollment,
     now: u64,
 ) -> Result<()> {
+    let checked = authorize(manifest, contribution, enrollment, now)
+        .and_then(|_| verify_submission(verifier, manifest, contribution, acks));
+    commit_submission(ledger, manifest, contribution, checked)
+}
+
+/// First step of `submit`, before any proof is checked: the client key is allowed in
+/// this context and its enrollment holds at `now`.
+pub fn authorize(
+    manifest: &Manifest,
+    contribution: &Contribution,
+    enrollment: &Enrollment,
+    now: u64,
+) -> Result<()> {
     let context = &manifest.context;
-    let checked = (|| {
-        profile::check_client_key(context, contribution.credential.public_key)?;
-        enrollment.check(
-            context.issuer,
-            &manifest.retired_issuers,
-            manifest.session,
-            "client",
-            contribution.credential.public_key,
-            now,
-        )?;
-        let verified = VerifiedAdmission::verify(
-            verifier,
-            context.clone(),
-            contribution.clone(),
-            acks.to_vec(),
-        )?;
-        ledger.commit_verified_admission(&verified)
-    })();
-    match checked {
+    profile::check_client_key(context, contribution.credential.public_key)?;
+    enrollment.check(
+        context.issuer,
+        &manifest.retired_issuers,
+        manifest.session,
+        "client",
+        contribution.credential.public_key,
+        now,
+    )
+}
+
+/// Second step: the proof and the acknowledgements. Needs no ledger, so the authority
+/// runs it outside its state lock on a bounded number of workers (#77).
+pub fn verify_submission(
+    verifier: &Verifier,
+    manifest: &Manifest,
+    contribution: &Contribution,
+    acks: &[Availability],
+) -> Result<VerifiedAdmission> {
+    VerifiedAdmission::verify(
+        verifier,
+        manifest.context.clone(),
+        contribution.clone(),
+        acks.to_vec(),
+    )
+}
+
+/// Last step: commit a verified submission, or record why it was refused. The ledger
+/// checks epoch, deadline, phase, parent, revocation and uniqueness again.
+pub fn commit_submission(
+    ledger: &mut Ledger,
+    manifest: &Manifest,
+    contribution: &Contribution,
+    checked: Result<VerifiedAdmission>,
+) -> Result<()> {
+    let context = &manifest.context;
+    match checked.and_then(|verified| ledger.commit_verified_admission(&verified)) {
         Ok(()) => Ok(()),
         Err(ContractError(code))
             if code == "durable-ledger-operation" || code == "stale-writer-fenced" =>

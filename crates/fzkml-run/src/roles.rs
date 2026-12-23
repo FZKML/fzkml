@@ -9,6 +9,7 @@
 use crate::api::{self, Hello, MANIFEST_VERSION, Manifest, ModelBinding};
 use crate::client_retry::{Material, RetryCache};
 use crate::keys::{Enrollment, RoleKeyFile, now};
+use crate::load::{Bounds, Gate, retry_overload};
 use crate::transport::{Connection, Message, bind, serve};
 use crate::{Result, ensure, hex_id, ops, profile};
 use ed25519_dalek::SigningKey;
@@ -17,8 +18,8 @@ use fzkml_core::aggregation::{
     AggregateShare, Availability, CONTEXT_VERSION, Client, Contribution, Credential,
     DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, LedgerView,
     Parameters, Profile, Recipient, RecipientEncryptionKey, RotationRecord, SealedPacket, State,
-    TrustAnchors, Verifier, Witness, certify_encryption_key, hex, setup_epoch, unhex,
-    verify_authority_chain,
+    TrustAnchors, VerifiedAdmission, Verifier, Witness, certify_encryption_key, hex, setup_epoch,
+    unhex, verify_authority_chain,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -681,7 +682,6 @@ pub struct AuthorityOptions {
 struct AuthorityState {
     ledger: Ledger,
     manifest: Manifest,
-    verifier: Verifier,
     publish: PathBuf,
     reserved_at: Option<std::time::Instant>,
 }
@@ -721,14 +721,17 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
     ops::record_metrics();
     let mut state = AuthorityState {
         ledger,
-        verifier: o.setup.verifier()?,
         manifest: manifest.clone(),
         publish: o.publish,
         reserved_at: None,
     };
+    let verifier = o.setup.verifier()?;
+    let bounds = &crate::load::PILOT_A1;
+    let workers = Gate::new("verification", bounds.workers);
     serve(
         &listener,
         &manifest,
+        bounds,
         &mut state,
         |_, hello, _, _| {
             ensure(
@@ -736,9 +739,43 @@ pub fn run_authority(o: AuthorityOptions) -> Result<()> {
                 "unknown-role",
             )
         },
+        |peer, message| verify_admission(&workers, bounds, &verifier, &manifest, peer, message),
         authority_handle,
         |_| false,
     )
+}
+
+/// Check a delivered submission without the ledger lock, on one of `workers`. `None` for
+/// every other frame. The inner result is the verdict, which `authority_handle` commits
+/// or records; the outer error is a refusal for load, which records nothing.
+fn verify_admission(
+    workers: &Gate,
+    bounds: &Bounds,
+    verifier: &Verifier,
+    manifest: &Manifest,
+    peer: &Hello,
+    message: &Message,
+) -> Result<Option<Result<VerifiedAdmission>>> {
+    let Message::Admit {
+        contribution,
+        acks,
+        enrollment,
+    } = message
+    else {
+        return Ok(None);
+    };
+    if peer.role != "coordinator" {
+        return Ok(None);
+    }
+    // An unauthorized submission never takes a worker or a place in the line.
+    if let Err(e) = api::authorize(manifest, contribution, enrollment, now()) {
+        return Ok(Some(Err(e)));
+    }
+    let _worker = workers.submission(contribution.credential.public_key, bounds)?;
+    // The wait does not extend an enrollment.
+    let verdict = api::authorize(manifest, contribution, enrollment, now())
+        .and_then(|_| api::verify_submission(verifier, manifest, contribution, acks));
+    Ok(Some(verdict))
 }
 
 fn authority_handle(
@@ -746,6 +783,7 @@ fn authority_handle(
     peer: &Hello,
     _: Option<&Enrollment>,
     message: Message,
+    verdict: Option<Result<VerifiedAdmission>>,
 ) -> Result<serde_json::Value> {
     let coordinator = peer.role == "coordinator";
     let context = s.manifest.context.clone();
@@ -778,21 +816,10 @@ fn authority_handle(
             }
             checked.map(|_| serde_json::Value::Null)
         }
-        Message::Admit {
-            contribution,
-            acks,
-            enrollment,
-        } if coordinator => {
+        Message::Admit { contribution, .. } if coordinator => {
             let serial = contribution.credential.serial;
-            api::submit(
-                &mut s.ledger,
-                &s.verifier,
-                &s.manifest,
-                &contribution,
-                &acks,
-                &enrollment,
-                now(),
-            )?;
+            let verdict = verdict.ok_or(ContractError("unexpected-frame"))?;
+            api::commit_submission(&mut s.ledger, &s.manifest, &contribution, verdict)?;
             value(&hex(&serial))
         }
         Message::Freeze if coordinator => {
@@ -910,6 +937,7 @@ pub fn run_coordinator(o: CoordinatorOptions) -> Result<()> {
     serve(
         &listener,
         &manifest,
+        &crate::load::PILOT_A1,
         &mut state,
         |s, peer, enrollment, credential| {
             ensure(peer.role == "client", "unknown-role")?;
@@ -923,7 +951,8 @@ pub fn run_coordinator(o: CoordinatorOptions) -> Result<()> {
             )
             .map(|_| ())
         },
-        |s, peer, enrollment, message| {
+        |_, _| Ok(()),
+        |s, peer, enrollment, message, ()| {
             match message {
                 Message::Submit { contribution, acks } => {
                     ensure(
@@ -979,8 +1008,10 @@ fn release(
     let mut shares: Vec<AggregateShare> = Vec::new();
     for i in 1..=3 {
         let role = format!("recipient-{i}");
-        let share = Connection::open(&s.sockets, &role, &hello, None).and_then(|mut c| {
-            c.call(&Message::Aggregate {
+        // A busy recipient is asked again: it still holds its share. One that does not
+        // answer counts as lost at once.
+        let share = retry_overload(|| {
+            Connection::open(&s.sockets, &role, &hello, None)?.call(&Message::Aggregate {
                 permit: permit.clone(),
                 accepted: accepted.clone(),
             })
@@ -1076,6 +1107,7 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
     serve(
         &listener,
         &manifest,
+        &crate::load::PILOT_A1,
         &mut state,
         |s, hello, enrollment, _| {
             ensure(
@@ -1097,7 +1129,8 @@ pub fn run_recipient(o: RecipientOptions) -> Result<()> {
             }
             Ok(())
         },
-        move |s, peer, _, message| {
+        |_, _| Ok(()),
+        move |s, peer, _, message, ()| {
             let context = s.manifest.context.clone();
             match message {
                 Message::Packet {
@@ -1216,12 +1249,18 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         })
     })?;
     let contribution = material.contribution;
-    let cached_acks = (0..material.frames.len())
-        .map(|index| retry.acknowledgement(index))
-        .collect::<Result<Vec<_>>>()?;
+    let cached_acks = || {
+        (0..material.frames.len())
+            .map(|index| retry.acknowledgement(index))
+            .collect::<Result<Vec<_>>>()
+    };
+    cached_acks()?;
     fzkml_core::aggregation::fault_point("C0");
     let hello = Hello::new(&manifest, "client", "hello", &key)?;
-    let outcome = (|| {
+    // A role refusing for load has recorded nothing, so the same bytes are sent again;
+    // acknowledgements already kept are not asked for twice.
+    let outcome = retry_overload(|| {
+        let cached_acks = cached_acks()?;
         // Hello to the coordinator first: a refused client is recorded by the authority
         // (visible in status) and never sends a packet to any recipient.
         let mut coordinator = Connection::open_with(
@@ -1259,7 +1298,7 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
             contribution: contribution.clone(),
             acks,
         })
-    })();
+    });
     ops::log(role, "submit", outcome.as_ref().err().map(|e| e.0), None);
     ops::record_metrics();
     Ok(ClientOutcome {
@@ -1279,10 +1318,11 @@ pub fn operator_request(
     let key = setup.key("operator")?;
     let hello = Hello::new(&manifest, "operator", "hello", &key)?;
     let request = Hello::new(&manifest, "operator", operation, &key)?;
-    let mut connection = Connection::open(sockets, "authority", &hello, None)?;
-    connection.call(&Message::Operator {
-        hello: request,
-        credential: None,
+    retry_overload(|| {
+        Connection::open(sockets, "authority", &hello, None)?.call(&Message::Operator {
+            hello: request.clone(),
+            credential: None,
+        })
     })
 }
 
