@@ -1,0 +1,1440 @@
+{
+ "version": "fzkml-workload-matrix-1",
+ "id": "workload-matrix-v1",
+ "status": "proposed",
+ "purpose": "What each bounded model workload of #86 to #96 is, what is proved about it, how to run it and what it produced. Outcomes are copied from retained records and checked against them.",
+ "not_a_claim": "Every workload is a tiny synthetic surrogate. None shows a property of a production-scale model family.",
+ "commands": {
+  "m5-proof": {
+   "run": "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof && uv run --locked python experiments/m5/run.py --output RUN.json",
+   "timeout_seconds": 600,
+   "cpus": 2,
+   "gpus": 0,
+   "ram_mib": 2048,
+   "disk_mib": 1024,
+   "writes": "RUN.json"
+  },
+  "models-proof": {
+   "run": "./scripts/models",
+   "timeout_seconds": 600,
+   "cpus": 2,
+   "gpus": 0,
+   "ram_mib": 2048,
+   "disk_mib": 1024,
+   "writes": "reports/models/manifest.json"
+  },
+  "adapters-reference": {
+   "run": "PYTHONPATH=src uv run --locked python experiments/m5_s03_adapters/run.py",
+   "timeout_seconds": 60,
+   "cpus": 1,
+   "gpus": 0,
+   "ram_mib": 2048,
+   "disk_mib": 1024,
+   "writes": "standard output"
+  },
+  "families-reference": {
+   "run": "uv run --locked python experiments/m5_s03_families/run.py",
+   "timeout_seconds": 60,
+   "cpus": 1,
+   "gpus": 0,
+   "ram_mib": 2048,
+   "disk_mib": 1024,
+   "writes": "standard output"
+  },
+  "language-reference": {
+   "run": "uv run --locked python experiments/m5_s03_language/run.py",
+   "timeout_seconds": 60,
+   "cpus": 1,
+   "gpus": 0,
+   "ram_mib": 2048,
+   "disk_mib": 1024,
+   "writes": "standard output"
+  }
+ },
+ "records": {
+  "experiments/m5/observed-x86_64.json": {
+   "sha256": "f3e3ff6d83454dafeb77ca4dd8bb1dc843c0f52744b11b20a28c587efff69b6b",
+   "source_revision": "/source_head",
+   "command": "m5-proof"
+  },
+  "experiments/m5/ridge-adapter-proofs-v1.json": {
+   "sha256": "a23df4ef612584a5f8e60746c78b1ac09db40a66edb557e8c2d14b449df19875",
+   "source_revision": "/provenance/source_commit",
+   "command": "models-proof"
+  },
+  "experiments/m5_s03_adapters/observation-v1.json": {
+   "sha256": "c0bc0a1fcf02dee4fb623cab25018ae5eb50a90dea5efcebe489d1f075f21bb0",
+   "source_revision": "/source_commit",
+   "command": "adapters-reference"
+  },
+  "experiments/m5_s03_families/observation-v1.json": {
+   "sha256": "6cca69a0164ee4d9d00796ad1f390b6f75295189f8d83f8f4e3b3d6c7edb66e1",
+   "source_revision": "/source_commit",
+   "command": "families-reference"
+  },
+  "experiments/m5_s03_language/observation-v1.json": {
+   "sha256": "4d75cddd47ac114bbce33acd12b26c25dde1b8d1b043b70bd25d9d54f70d4b75",
+   "source_revision": "/source_commit",
+   "command": "language-reference"
+  }
+ },
+ "workloads": [
+  {
+   "id": "ridge-statistics",
+   "issues": [
+    86
+   ],
+   "claims": [
+    "FZK-R048"
+   ],
+   "model": {
+    "family": "ridge regression",
+    "architecture": "linear map from two frozen features to one output, no bias",
+    "parameters": 2,
+    "state": "exact weighted second moments, cross moments and solution"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "specs/models/model-capacity-v1.json",
+    "fixture_sha256": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+    "train": "two records with public weights 1 and 2",
+    "evaluation": "none: the certificate bounds the training objective only"
+   },
+   "training": {
+    "initialization": "none: closed-form solve",
+    "optimizer": "exact linear solve with regularization 1"
+   },
+   "numeric": "exact rationals in the reference; integers in [-4,4] and model in [-8,8] in the proof",
+   "proof": {
+    "status": "proved",
+    "relation": "ridge-statistics-v1",
+    "source": "crates/fzkml-models/src/main.rs",
+    "statement": "The public statistics are the weighted moments of the two committed records, and the public model solves the regularized normal equations with zero residual.",
+    "not_proved": "Feature extraction, record authenticity, the objective value and any other shape or regularization."
+   },
+   "privacy": "No privacy mechanism. The verifier sees clean statistics, the model and the residual. The prover sees both records.",
+   "functions": [
+    "src/fzkml_models/ridge.py:statistics",
+    "src/fzkml_models/ridge.py:fit",
+    "src/fzkml_models/ridge.py:certificate",
+    "src/fzkml_models/ridge.py:verify",
+    "src/fzkml_models/ridge.py:crossover"
+   ],
+   "outcomes": [
+    {
+     "name": "verified",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/0/verified",
+     "value": true
+    },
+    {
+     "name": "outputs",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/0/outputs",
+     "value": [
+      1,
+      0,
+      2,
+      2,
+      6,
+      1,
+      1,
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "constraints",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/0/constraints",
+     "value": 75818
+    },
+    {
+     "name": "proof_bytes",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/0/proof_bytes",
+     "value": 128
+    },
+    {
+     "name": "negatives_rejected",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/0/negatives_rejected",
+     "value": 15
+    }
+   ],
+   "tests": [
+    "tests/test_models.py:test_independent_hand_solution_and_absolute_objective",
+    "tests/test_models.py:test_statistic_privacy_counts_and_crossover_source_values",
+    "tests/test_models.py:test_certificate_binds_statistic_model_lambda_residual_and_feature",
+    "tests/test_models.py:test_negative_curvature_or_unbounded_statistic_is_rejected",
+    "tests/test_s05_workload_matrix.py:test_ridge_refuses_nonpositive_regularization_and_a_forged_residual"
+   ],
+   "command": "models-proof",
+   "unsupported": [
+    "protected aggregation of statistics",
+    "a differential privacy mechanism for statistics, counts or residuals",
+    "a real frozen backbone",
+    "a held-out quality comparison"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointers": [
+      "/provenance/hardware",
+      "/provenance/python",
+      "/provenance/rust",
+      "/provenance/uv"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-factor-adapter",
+   "issues": [
+    87
+   ],
+   "claims": [
+    "FZK-R049"
+   ],
+   "model": {
+    "family": "low-rank adapter",
+    "architecture": "rank-one update B*A of a 2x2 layer with public fixed A=[1,0]",
+    "parameters": 2,
+    "state": "summed coefficients and the dense update numerator"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "specs/models/model-capacity-v1.json",
+    "fixture_sha256": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+    "train": "two client coefficient vectors, equal weights",
+    "evaluation": "none in the proof; see adapter-comparison"
+   },
+   "training": {
+    "initialization": "zero B, public fixed A",
+    "optimizer": "none: the proof covers aggregation only"
+   },
+   "numeric": "integers in [-4,4], squared client norm at most 9, no fractional rounding",
+   "proof": {
+    "status": "proved",
+    "relation": "fixed-factor-v1",
+    "source": "crates/fzkml-models/src/main.rs",
+    "statement": "The public coefficient sum and dense numerator are those of the two committed client updates, each within the norm bound.",
+    "not_proved": "That clients trained the updates, their identity, a trained A, other ranks and dense rounding."
+   },
+   "privacy": "No privacy mechanism. The verifier sees the clean sum. The prover sees both updates.",
+   "functions": [
+    "src/fzkml_models/adapters.py:fixed_aggregate",
+    "src/fzkml_models/adapters.py:gram_squared",
+    "src/fzkml_models/adapters.py:rank_one_approximation",
+    "src/fzkml_models/adapters.py:delivery_sensitivity_squared"
+   ],
+   "outcomes": [
+    {
+     "name": "verified",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/1/verified",
+     "value": true
+    },
+    {
+     "name": "outputs",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/1/outputs",
+     "value": [
+      2,
+      2,
+      2,
+      0,
+      2,
+      0,
+      9,
+      2
+     ]
+    },
+    {
+     "name": "constraints",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/1/constraints",
+     "value": 76231
+    },
+    {
+     "name": "proof_bytes",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/1/proof_bytes",
+     "value": 128
+    },
+    {
+     "name": "negatives_rejected",
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointer": "/repetitions/0/proofs/proofs/1/negatives_rejected",
+     "value": 13
+    }
+   ],
+   "tests": [
+    "tests/test_models.py:test_fixed_common_factor_matches_dense_products",
+    "tests/test_models.py:test_scalar_cross_terms_and_exact_rank_growth",
+    "tests/test_models.py:test_full_gram_identity_has_expected_squared_norm",
+    "tests/test_models.py:test_wrong_basis_version_or_initialization_is_not_accepted",
+    "tests/test_models.py:test_rounding_order_and_actual_dense_bound"
+   ],
+   "command": "models-proof",
+   "unsupported": [
+    "protected aggregation of coefficients",
+    "arbitrary ranks and shapes",
+    "a proof of the full frozen forward pass"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/ridge-adapter-proofs-v1.json",
+     "pointers": [
+      "/provenance/hardware",
+      "/provenance/python",
+      "/provenance/rust",
+      "/provenance/uv"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adapter-comparison",
+   "issues": [
+    87,
+    88,
+    89
+   ],
+   "claims": [
+    "FZK-R049",
+    "FZK-R050",
+    "FZK-R051"
+   ],
+   "model": {
+    "family": "low-rank adapter",
+    "architecture": "2x3 frozen linear layer with a dense, fixed-factor or masked fixed-factor update",
+    "parameters": 6,
+    "state": "dense update of six entries, or two coefficients over a public row"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_adapters/run.py",
+    "fixture_sha256": "7018096e44255cbcee87abe02e8d06592881ebe1cbc5b48ceaa7893a9a523ad8",
+    "train": "five clients, three one-hot rows each",
+    "evaluation": "four separately built feature vectors"
+   },
+   "training": {
+    "initialization": "public frozen layer, zero correction",
+    "optimizer": "one exact mean-gradient step, learning rate 3"
+   },
+   "numeric": "exact rationals; updates sent at quantum 1/8, ties to even",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Every step. The proved adapter and median relations have other shapes."
+   },
+   "privacy": "No privacy mechanism. One coordinator sees every update in clear.",
+   "functions": [
+    "experiments/m5_s03_adapters/run.py:comparison",
+    "src/fzkml_models/adapters.py:heterogeneous"
+   ],
+   "outcomes": [
+    {
+     "name": "no_update_mse",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/no_update_held_out_mse",
+     "value": "21/8"
+    },
+    {
+     "name": "dense_mean_mse",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/0/held_out_mse",
+     "value": "1/3136"
+    },
+    {
+     "name": "fixed_factor_mean_mse",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/2/held_out_mse",
+     "value": "1975/3136"
+    },
+    {
+     "name": "masked_mean_mse",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/4/held_out_mse",
+     "value": "17795/28224"
+    },
+    {
+     "name": "contaminated_dense_mean_mse",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/6/held_out_mse",
+     "value": "611/896"
+    },
+    {
+     "name": "contaminated_dense_median_mse",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/7/held_out_mse",
+     "value": "0"
+    },
+    {
+     "name": "dense_uplink_bytes",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/0/wire_uplink_bytes",
+     "value": 65
+    },
+    {
+     "name": "fixed_factor_uplink_bytes",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/rows/2/wire_uplink_bytes",
+     "value": 25
+    },
+    {
+     "name": "frozen_multiplications_in_training",
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointer": "/backbone_train_multiplications_per_model_and_contamination_setting",
+     "value": 90
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_adapter_runner_refuses_an_update_over_the_norm_bound"
+   ],
+   "command": "adapters-reference",
+   "unsupported": [
+    "a deep network",
+    "protected aggregation",
+    "robustness to attacks other than one flipped client"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5_s03_adapters/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heterogeneous-eligibility",
+   "issues": [
+    88
+   ],
+   "claims": [
+    "FZK-R050"
+   ],
+   "model": {
+    "family": "component-wise adapter update",
+    "architecture": "two components, three clients, one eligibility bit per component",
+    "parameters": 2,
+    "state": "full state or initialization delta, plus carried-over hidden state"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5/cases.py",
+    "fixture_sha256": "73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
+    "train": "three client messages",
+    "evaluation": "none: the relation covers aggregation only"
+   },
+   "training": {
+    "initialization": "public initial state, declared by every client",
+    "optimizer": "none"
+   },
+   "numeric": "integers; local and hidden values in [-4,4], weights 1 to 3, delivered squared norm at most 16",
+   "proof": {
+    "status": "proved",
+    "relation": "eligibility",
+    "source": "crates/fzkml-core/src/model_workloads.rs",
+    "statement": "Each component's public numerator and weight count exactly the eligible clients of the committed messages, with one message kind, one initial state and bounded delivered values.",
+    "not_proved": "Where eligibility bits, weights and hidden state came from."
+   },
+   "privacy": "No privacy mechanism. The verifier sees the numerators and weights. The prover sees every message. The unit is a whole client, hidden state included.",
+   "functions": [
+    "experiments/m5/cases.py:eligibility",
+    "experiments/m5/cases.py:participation",
+    "src/fzkml_models/adapters.py:heterogeneous",
+    "crates/fzkml-core/src/model_workloads.rs:eligible_state"
+   ],
+   "outcomes": [
+    {
+     "name": "delta_output",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/attempts/0/relations/3/cases/0/output",
+     "value": [
+      0,
+      1,
+      -2,
+      6,
+      2,
+      -5,
+      3
+     ]
+    },
+    {
+     "name": "full_state_output",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/attempts/0/relations/3/cases/1/output",
+     "value": [
+      1,
+      1,
+      -2,
+      4,
+      2,
+      1,
+      3
+     ]
+    },
+    {
+     "name": "means",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/participation/component_means",
+     "value": [
+      "3",
+      "-5/3"
+     ]
+    },
+    {
+     "name": "zero_padded_means",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/participation/zero_padded_means",
+     "value": [
+      "2",
+      "-7/4"
+     ]
+    },
+    {
+     "name": "hidden_state_only_change",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/participation/hidden_state_only/output_change",
+     "value": [
+      "0",
+      "-4/3"
+     ]
+    },
+    {
+     "name": "excluded_client_rate",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/participation/excluded_client_rate",
+     "value": [
+      "1/3",
+      "1/3"
+     ]
+    }
+   ],
+   "tests": [
+    "crates/fzkml-core/src/model_workloads.rs:each_eligibility_rule_is_enforced",
+    "crates/fzkml-core/src/model_workloads.rs:zero_padding_has_another_denominator_and_is_refused",
+    "tests/test_s05_model_workloads.py:test_eligibility_agrees_with_the_adapter_reference",
+    "tests/test_s05_model_workloads.py:test_hidden_state_alone_moves_the_release_within_the_whole_client_bound",
+    "tests/test_models.py:test_silent_mixed_state_delta_wrong_mask_and_initialization_reject"
+   ],
+   "command": "m5-proof",
+   "unsupported": [
+    "authenticated eligibility and state lineage",
+    "data-dependent masks",
+    "record-level accounting with private state"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointers": [
+      "/environment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coordinate-median",
+   "issues": [
+    89
+   ],
+   "claims": [
+    "FZK-R051"
+   ],
+   "model": {
+    "family": "robust aggregate",
+    "architecture": "coordinate-wise median of five two-coordinate updates",
+    "parameters": 2,
+    "state": "five integer updates"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5/cases.py",
+    "fixture_sha256": "73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
+    "train": "five client updates",
+    "evaluation": "squared error to a public target, for the harmful pair"
+   },
+   "training": {
+    "initialization": "not applicable",
+    "optimizer": "none"
+   },
+   "numeric": "integers in [-4,4], squared norm at most 16",
+   "proof": {
+    "status": "proved",
+    "relation": "median",
+    "source": "crates/fzkml-core/src/model_workloads.rs",
+    "statement": "The public output is the coordinate-wise median of the five committed updates, each within the norm bound.",
+    "not_proved": "The geometric median, the cosine gate, sender identity and any resistance to attack."
+   },
+   "privacy": "No privacy mechanism. The verifier sees the exact median. The prover sees every update. Replacing one update moves the median by at most 8 in L2.",
+   "functions": [
+    "experiments/m5/cases.py:median",
+    "experiments/m5/workloads.py:robust",
+    "experiments/m5/workloads.py:cosine_gate",
+    "crates/fzkml-core/src/model_workloads.rs:median"
+   ],
+   "outcomes": [
+    {
+     "name": "output",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/attempts/0/relations/0/cases/0/output",
+     "value": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "same_sum_different_medians",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/89/different_medians",
+     "value": [
+      0,
+      -2
+     ]
+    },
+    {
+     "name": "replace_one_l2_sensitivity",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/89/replace_one_l2_sensitivity",
+     "value": 8
+    },
+    {
+     "name": "geometric_median_distance",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/89/geometric_median_case/distance",
+     "value": 1
+    },
+    {
+     "name": "geometric_median_bound",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/89/geometric_median_case/bound",
+     "value": "8/3"
+    }
+   ],
+   "tests": [
+    "crates/fzkml-core/src/model_workloads.rs:wrong_sort_order_is_unsatisfiable",
+    "crates/fzkml-core/src/model_workloads.rs:unclipped_update_is_rejected_by_the_circuit",
+    "tests/test_s05_model_workloads.py:test_sum_is_insufficient_and_median_can_change_by_diameter",
+    "tests/test_s05_model_workloads.py:test_equal_norm_opposing_updates_pass_and_diverge"
+   ],
+   "command": "m5-proof",
+   "unsupported": [
+    "protected median",
+    "noise calibrated to the median",
+    "a proof of the cosine gate"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointers": [
+      "/environment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tiny-relu-classifier",
+   "issues": [
+    90
+   ],
+   "claims": [
+    "FZK-R052"
+   ],
+   "model": {
+    "family": "neural classifier",
+    "architecture": "one feature, two ReLU units, one output, no bias",
+    "parameters": 4,
+    "state": "four integer weights"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5/cases.py",
+    "fixture_sha256": "73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
+    "train": "one labelled example per step",
+    "evaluation": "three held-out rows; four for the harmful pair"
+   },
+   "training": {
+    "initialization": "literal integer weights",
+    "optimizer": "one SGD step on half squared error, gradient divided by four"
+   },
+   "numeric": "integers in [-4,4]; derivative at zero is 0; updates round to nearest, ties to even",
+   "proof": {
+    "status": "proved",
+    "relation": "inference and train",
+    "source": "crates/fzkml-core/src/model_workloads.rs",
+    "statement": "Separately: the public score is the forward pass of the committed weights and feature; the public weights are one correct training step from the committed weights, feature and label.",
+    "not_proved": "Bias, batch normalization, preprocessing, optimizer state, more than one step and label quality."
+   },
+   "privacy": "No privacy mechanism. The verifier sees the score, or all four updated weights. The prover sees everything.",
+   "functions": [
+    "experiments/m5/cases.py:score",
+    "experiments/m5/cases.py:train",
+    "experiments/m5/workloads.py:neural",
+    "crates/fzkml-core/src/model_workloads.rs:neural"
+   ],
+   "outcomes": [
+    {
+     "name": "score",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/attempts/0/relations/1/cases/0/output",
+     "value": [
+      -2
+     ]
+    },
+    {
+     "name": "weights_after",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/attempts/0/relations/2/cases/0/output",
+     "value": [
+      -2,
+      3,
+      0,
+      3
+     ]
+    },
+    {
+     "name": "weights_after_zero_relu",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/attempts/0/relations/2/cases/1/output",
+     "value": [
+      0,
+      1,
+      2,
+      1
+     ]
+    },
+    {
+     "name": "raw_gradient",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/90/raw_gradient",
+     "value": [
+      12,
+      -6,
+      -6,
+      -6
+     ]
+    },
+    {
+     "name": "rounding_error",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/90/step_error",
+     "value": [
+      "0",
+      "-1/2",
+      "-1/2",
+      "-1/2"
+     ]
+    },
+    {
+     "name": "class_correct",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/90/integer_class_correct",
+     "value": {
+      "-1": 0,
+      "1": 1
+     }
+    },
+    {
+     "name": "class_counts",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/90/class_counts",
+     "value": {
+      "-1": 2,
+      "1": 1
+     }
+    },
+    {
+     "name": "flipped_label_heldout",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/harmful_updates/label_poisoning/poisoned_step/heldout_correct",
+     "value": 0
+    }
+   ],
+   "tests": [
+    "crates/fzkml-core/src/model_workloads.rs:wrong_relu_branch_is_unsatisfiable",
+    "crates/fzkml-core/src/model_workloads.rs:input_outside_its_range_is_rejected_by_the_circuit",
+    "crates/fzkml-core/src/model_workloads.rs:harmful_label_step_cannot_be_passed_off_as_the_clean_step",
+    "tests/test_s05_model_workloads.py:test_independent_neural_fixture_backpropagates_in_both_layers",
+    "tests/test_s05_model_workloads.py:test_flipped_label_step_is_valid_and_worse_than_no_step"
+   ],
+   "command": "m5-proof",
+   "unsupported": [
+    "a public-dataset comparison",
+    "multi-step or mini-batch training proofs",
+    "protected training"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointers": [
+      "/environment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bigram-adaptation-retrieval",
+   "issues": [
+    91
+   ],
+   "claims": [
+    "FZK-R053"
+   ],
+   "model": {
+    "family": "language model",
+    "architecture": "smoothed bigram table over ten tokens with a rank-one gated correction",
+    "parameters": 110,
+    "state": "ten-by-ten count table and a ten-entry correction"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_language/model-v1.json",
+    "fixture_sha256": "e17107c421e71cd4fca170f593f19200a6072335ea6b528a109aff12fcc1759d",
+    "train": "eight pairs from three eligible clients",
+    "evaluation": "twenty next-token targets in unseen sequences"
+   },
+   "training": {
+    "initialization": "counts from six literal sequences, add-one smoothing",
+    "optimizer": "one exact step per client, learning rate 1/2, weighted mean"
+   },
+   "numeric": "exact rationals; scores clipped at zero and renormalized",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Adaptation, inference, retrieval authorization and completeness."
+   },
+   "privacy": "No privacy mechanism. A plaintext coordinator sees every update. The retrieval host sees queries and documents.",
+   "functions": [
+    "experiments/m5_s03_language/run.py:fit_adapter",
+    "experiments/m5_s03_language/run.py:retrieve",
+    "experiments/m5/workloads.py:language"
+   ],
+   "outcomes": [
+    {
+     "name": "frozen_top1",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/adaptation/frozen/top1_correct",
+     "value": 10
+    },
+    {
+     "name": "adapted_top1",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/adaptation/federated/top1_correct",
+     "value": 13
+    },
+    {
+     "name": "frozen_brier",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/adaptation/frozen/mean_brier",
+     "value": "50227/66248"
+    },
+    {
+     "name": "adapted_brier",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/adaptation/federated/mean_brier",
+     "value": "14957253/21199360"
+    },
+    {
+     "name": "member_minus_control",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/memorization/adapted_member_minus_control",
+     "value": "1/8"
+    },
+    {
+     "name": "cross_owner_match",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/retrieval/cross_owner_match",
+     "value": []
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_changed_tokenizer_and_unknown_principal_are_refused",
+    "tests/test_s05_model_workloads.py:test_adaptation_and_retrieval_have_distinct_outputs"
+   ],
+   "command": "language-reference",
+   "unsupported": [
+    "a transformer",
+    "any GPU run",
+    "certified latency",
+    "private retrieval",
+    "generated text"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "preference-and-transfer",
+   "issues": [
+    92
+   ],
+   "claims": [
+    "FZK-R054"
+   ],
+   "model": {
+    "family": "distilled student",
+    "architecture": "ten-token next-token table moved halfway to two released teacher rows",
+    "parameters": 100,
+    "state": "one probability row per context"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_language/model-v1.json",
+    "fixture_sha256": "e17107c421e71cd4fca170f593f19200a6072335ea6b528a109aff12fcc1759d",
+    "train": "two released teacher distributions",
+    "evaluation": "five held-out targets and three fixed preference pairs"
+   },
+   "training": {
+    "initialization": "uniform distribution",
+    "optimizer": "one averaging step per released row"
+   },
+   "numeric": "exact rationals",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Preference aggregation, distillation and generation."
+   },
+   "privacy": "No privacy mechanism. The student sees two teacher distributions. Clipping and grouping give no privacy guarantee. Generated data is not anonymous.",
+   "functions": [
+    "experiments/m5_s03_language/run.py:run",
+    "experiments/m5/workloads.py:transfer"
+   ],
+   "outcomes": [
+    {
+     "name": "uniform_brier",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/transfer/uniform/mean_brier",
+     "value": "9/10"
+    },
+    {
+     "name": "student_brier",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/transfer/student/mean_brier",
+     "value": "61409/86528"
+    },
+    {
+     "name": "preference_correct",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/transfer/preference_correct",
+     "value": 2
+    },
+    {
+     "name": "preference_pairs",
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointer": "/transfer/preference_pairs",
+     "value": 3
+    },
+    {
+     "name": "generation_copies_canary",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/92/synthetic_generation_memorized_canary",
+     "value": true
+    },
+    {
+     "name": "raw_logits_disclose_canary",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/92/distillation/raw_unique_canary_disclosed",
+     "value": true
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_model_workloads.py:test_generated_canary_is_retained_under_naive_release"
+   ],
+   "command": "language-reference",
+   "unsupported": [
+    "reward modelling or alignment at scale",
+    "a calibrated release mechanism",
+    "a language generator"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointers": [
+      "/environment"
+     ]
+    },
+    {
+     "record": "experiments/m5_s03_language/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paired-views",
+   "issues": [
+    93
+   ],
+   "claims": [
+    "FZK-R055"
+   ],
+   "model": {
+    "family": "cross-view predictor",
+    "architecture": "one-parameter linear map from a visible view to a masked view",
+    "parameters": 1,
+    "state": "one exact slope"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_families/fixture-v1.json",
+    "fixture_sha256": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+    "train": "four aligned pairs",
+    "evaluation": "two unseen pairs"
+   },
+   "training": {
+    "initialization": "none: closed-form fit",
+    "optimizer": "exact least squares"
+   },
+   "numeric": "exact rationals",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Pair alignment and training."
+   },
+   "privacy": "No privacy mechanism. One trainer sees both views and the pair identifiers in clear.",
+   "functions": [
+    "experiments/m5_s03_families/run.py:correspondence",
+    "experiments/m5/workloads.py:correspondence"
+   ],
+   "outcomes": [
+    {
+     "name": "paired_mse",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/correspondence/outcome/held_out_mse/paired",
+     "value": "0"
+    },
+    {
+     "name": "unpaired_mse",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/correspondence/outcome/held_out_mse/unpaired_marginal_mean",
+     "value": "9"
+    },
+    {
+     "name": "permuted_mse",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/correspondence/outcome/held_out_mse/permuted",
+     "value": "36"
+    },
+    {
+     "name": "marginals_equal",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/correspondence/outcome/marginal_histograms_equal",
+     "value": true
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_each_family_refuses_its_invalid_inputs",
+    "tests/test_s05_model_workloads.py:test_unpaired_views_cannot_select_the_predictor"
+   ],
+   "command": "families-reference",
+   "unsupported": [
+    "learned encoders",
+    "negative sampling or contrastive losses",
+    "subgroup gaps",
+    "attested preprocessing"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "context-recommender",
+   "issues": [
+    94
+   ],
+   "claims": [
+    "FZK-R056"
+   ],
+   "model": {
+    "family": "recommender",
+    "architecture": "count of item tags per context",
+    "parameters": 4,
+    "state": "context-by-tag counts"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_families/fixture-v1.json",
+    "fixture_sha256": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+    "train": "four users, one allowed link each",
+    "evaluation": "two disjoint users"
+   },
+   "training": {
+    "initialization": "zero counts",
+    "optimizer": "counting"
+   },
+   "numeric": "exact integers",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Embeddings, negative sampling, neighbourhood completeness and aggregation."
+   },
+   "privacy": "No privacy mechanism. One trainer sees every link. The unit is all links of one user within a cap.",
+   "functions": [
+    "experiments/m5_s03_families/run.py:recommendation",
+    "experiments/m5/workloads.py:graph",
+    "experiments/m5/workloads.py:authorized_edges"
+   ],
+   "outcomes": [
+    {
+     "name": "popularity_hit",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/recommendation/outcome/hit_at_1/global_popularity",
+     "value": "1/2"
+    },
+    {
+     "name": "context_hit",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/recommendation/outcome/hit_at_1/context_counts",
+     "value": "1"
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_each_family_refuses_its_invalid_inputs",
+    "tests/test_s05_model_workloads.py:test_graph_enforces_user_cap_and_rejects_unknown_links"
+   ],
+   "command": "families-reference",
+   "unsupported": [
+    "graph message passing",
+    "private joins",
+    "detection of omitted links"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phase-forecast",
+   "issues": [
+    95
+   ],
+   "claims": [
+    "FZK-R057"
+   ],
+   "model": {
+    "family": "forecaster",
+    "architecture": "mean per phase of a two-phase cycle",
+    "parameters": 2,
+    "state": "two exact means"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_families/fixture-v1.json",
+    "fixture_sha256": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+    "train": "four rows",
+    "evaluation": "four later rows from new entities"
+   },
+   "training": {
+    "initialization": "none",
+    "optimizer": "exact means"
+   },
+   "numeric": "exact rationals",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Training, time order and resource admission."
+   },
+   "privacy": "No privacy mechanism. One trainer sees every row.",
+   "functions": [
+    "experiments/m5_s03_families/run.py:forecast",
+    "experiments/m5/workloads.py:time_series"
+   ],
+   "outcomes": [
+    {
+     "name": "global_mean_mse",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/forecast/outcome/held_out_mse/global_train_mean",
+     "value": "5/2"
+    },
+    {
+     "name": "phase_mean_mse",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/forecast/outcome/held_out_mse/phase_mean",
+     "value": "1/4"
+    },
+    {
+     "name": "modeled_invited",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/95/availability_comparison/schedules/intermittent/invited",
+     "value": 4
+    },
+    {
+     "name": "modeled_completed",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/95/availability_comparison/schedules/intermittent/completed",
+     "value": 2
+    },
+    {
+     "name": "modeled_admitted",
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointer": "/observations/95/availability_comparison/schedules/intermittent/admitted",
+     "value": 1
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_each_family_refuses_its_invalid_inputs",
+    "tests/test_s05_model_workloads.py:test_forecasting_counts_nonparticipation_and_leaves_temporal_gap"
+   ],
+   "command": "families-reference",
+   "unsupported": [
+    "physical edge devices",
+    "measured network or energy cost",
+    "safety or control claims"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5/observed-x86_64.json",
+     "pointers": [
+      "/environment"
+     ]
+    },
+    {
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "linear-denoiser",
+   "issues": [
+    96
+   ],
+   "claims": [
+    "FZK-R058"
+   ],
+   "model": {
+    "family": "denoiser",
+    "architecture": "one shrinkage factor applied three times",
+    "parameters": 1,
+    "state": "one exact factor"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_families/fixture-v1.json",
+    "fixture_sha256": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+    "train": "four noisy and clean pairs",
+    "evaluation": "four unseen pairs"
+   },
+   "training": {
+    "initialization": "none: closed-form fit",
+    "optimizer": "exact least squares"
+   },
+   "numeric": "exact rationals",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Training and every denoising step."
+   },
+   "privacy": "No privacy mechanism. One trainer sees every pair.",
+   "functions": [
+    "experiments/m5_s03_families/run.py:denoising"
+   ],
+   "outcomes": [
+    {
+     "name": "mse_per_step",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/denoising/outcome/held_out_mse_per_step",
+     "value": [
+      "5",
+      "1/8",
+      "61/32",
+      "493/128"
+     ]
+    },
+    {
+     "name": "denoiser_calls",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/denoising/outcome/denoiser_calls",
+     "value": 12
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_each_family_refuses_its_invalid_inputs"
+   ],
+   "command": "families-reference",
+   "unsupported": [
+    "image or text sampling",
+    "a noise schedule",
+    "sample-quality metrics"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tabular-agent",
+   "issues": [
+    96
+   ],
+   "claims": [
+    "FZK-R058"
+   ],
+   "model": {
+    "family": "world model and agent",
+    "architecture": "greedy policy over a four-entry transition and reward table",
+    "parameters": 4,
+    "state": "next state and reward per state and action"
+   },
+   "data": {
+    "origin": "original synthetic, Apache-2.0",
+    "fixture": "experiments/m5_s03_families/fixture-v1.json",
+    "fixture_sha256": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+    "train": "all four transitions",
+    "evaluation": "two episodes of three and four steps in the same simulator"
+   },
+   "training": {
+    "initialization": "none",
+    "optimizer": "table lookup"
+   },
+   "numeric": "exact integers",
+   "proof": {
+    "status": "reference-only",
+    "relation": null,
+    "source": null,
+    "statement": null,
+    "not_proved": "Policy execution, reward authenticity and transcript privacy."
+   },
+   "privacy": "No privacy mechanism. The simulator and agent are one process.",
+   "functions": [
+    "experiments/m5_s03_families/run.py:world"
+   ],
+   "outcomes": [
+    {
+     "name": "always_stay_returns",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/world/outcome/return_by_episode/always_stay",
+     "value": [
+      0,
+      12
+     ]
+    },
+    {
+     "name": "learned_returns",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/world/outcome/return_by_episode/learned_greedy",
+     "value": [
+      7,
+      12
+     ]
+    },
+    {
+     "name": "environment_steps",
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointer": "/records/world/outcome/total_environment_steps",
+     "value": 14
+    }
+   ],
+   "tests": [
+    "tests/test_s05_workload_matrix.py:test_retained_reference_runs_reproduce",
+    "tests/test_s05_workload_matrix.py:test_each_family_refuses_its_invalid_inputs",
+    "tests/test_s05_workload_matrix.py:test_forged_reward_is_accepted_and_lowers_the_real_return"
+   ],
+   "command": "families-reference",
+   "unsupported": [
+    "generalization to unseen states",
+    "real environments",
+    "operational safety"
+   ],
+   "host_and_software": [
+    {
+     "record": "experiments/m5_s03_families/observation-v1.json",
+     "pointers": [
+      "/platform",
+      "/python"
+     ]
+    }
+   ]
+  }
+ ],
+ "ci_admission": {
+  "status": "not-admitted",
+  "reason": "The #115 planner accepts only its own synthetic producer. S04 must add these command identifiers, and a maintainer must approve the matrix digest.",
+  "matrix": {
+   "id": "s05-workloads-v1",
+   "axes": {
+    "command": [
+     "adapters-reference",
+     "families-reference",
+     "language-reference",
+     "m5-proof",
+     "models-proof"
+    ]
+   },
+   "attempts": 1,
+   "concurrency": 1,
+   "resources": {
+    "hardware": "cpu-reference",
+    "cpus": 2,
+    "gpus": 0,
+    "gpu_model": null,
+    "ram_mib": 2048,
+    "disk_mib": 1024,
+    "timeout_seconds": 600
+   },
+   "quotas": {
+    "jobs": 5,
+    "attempts": 5,
+    "serial_seconds": 3000,
+    "cpu_seconds": 6000,
+    "gpu_seconds": 0,
+    "concurrent_ram_mib": 2048,
+    "concurrent_disk_mib": 1024,
+    "cumulative_disk_mib": 5120
+   }
+  }
+ }
+}

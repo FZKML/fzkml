@@ -1,0 +1,787 @@
+{
+  "claim_ids": [
+    "FZK-S04M5-C68-CAPACITY-001",
+    "FZK-S04M5-C76-RIDGE-001",
+    "FZK-S04M5-C72-ADAPTER-001",
+    "FZK-S04M5-C50-ELIGIBILITY-001"
+  ],
+  "dependencies": [
+    {
+      "name": "protected-vector-aggregation",
+      "status": "not-run"
+    },
+    {
+      "name": "differential-privacy-mechanism",
+      "status": "not-run"
+    },
+    {
+      "name": "foundation-model-feature-proof",
+      "status": "not-run"
+    }
+  ],
+  "issue_ids": [
+    84,
+    86,
+    87,
+    88
+  ],
+  "limitations": [
+    "Only public synthetic data; no production or independent review.",
+    "Queue time/client counts are simulated; one real driver process.",
+    "Peak child RSS is a process-wide cumulative maximum, not joint role memory.",
+    "Private proof witnesses are not saved; clean public statistics are disclosed.",
+    "No authoritative manuscript claim status is changed."
+  ],
+  "mode": "genuine-and-reference",
+  "provenance": {
+    "contract_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+    "dependency_digest": "dff7c96c05cb4393eb6a2c132f8c96302a80ddd24efffbed325b8aeb4b431b23",
+    "execution_kind": "local",
+    "fixture_digest": "0fa76ec2d6c6aa98f6095dce4f7d246aafc9ce8a435e7e7eb079b27671987584",
+    "hardware": {
+      "accelerator": "none",
+      "architecture": "x86_64",
+      "os": "Linux",
+      "physical_driver_processes": 1,
+      "runner_image": "unavailable"
+    },
+    "program_digest": "c2f3b5f35dabca86610aaa28cb360396854a1fe39cd18f62339f1f0b02a7ee82",
+    "python": "3.11.14",
+    "rust": "1.85.1",
+    "source_commit": "f7fab5087674d94718c76562782756602e4f9f46",
+    "source_dirty": false,
+    "uv": "0.9.11",
+    "workflow_path": null,
+    "workflow_run": null
+  },
+  "publication_review": {
+    "approved": false,
+    "reason": "New producer has no approved publication policy."
+  },
+  "repetitions": [
+    {
+      "checks": [
+        {
+          "name": "capacity-arithmetic-hypothetical",
+          "status": "successful",
+          "values": {
+            "accumulator_bits": "32",
+            "accumulator_range_certified": "False",
+            "arrival_axis": "[(15, Fraction(5, 48)), (30, Fraction(5, 96)), (60, Fraction(5, 192))]",
+            "arrival_per_second": "1000/3",
+            "client_upload_bytes": "5242880000",
+            "concurrency_axis": "[(16, Fraction(25, 4)), (32, Fraction(25, 8)), (64, Fraction(25, 16))]",
+            "conditional_partial_bytes": "10485760",
+            "coordinate_axis": "[(16384, 1310720000), (32768, 2621440000), (65536, 5242880000)]",
+            "coordinates": "65536",
+            "enrolled": "10000000",
+            "ideal_ingress_seconds": "131072/3125",
+            "ideal_verification_seconds": "25/16",
+            "participant_axis": "[(5000, 1310720000), (10000, 2621440000), (20000, 5242880000)]",
+            "proof_trace_steps": "1",
+            "proof_traffic_bytes": "40960000",
+            "record_axis": "[(1, 20000), (2, 40000), (4, 80000)]",
+            "records": "20000",
+            "replicas": "1",
+            "replicated_upload_bytes": "5242880000",
+            "selected": "20000",
+            "trace_axis": "Metadata only; no unmeasured proof cost extrapolation.",
+            "update_bytes": "262144",
+            "utilization": "5/192",
+            "verification_cpu_seconds": "100"
+          }
+        },
+        {
+          "name": "ridge-statistic-payload-768",
+          "status": "successful",
+          "values": {
+            "bytes": "1488384",
+            "crossover": "969/200",
+            "scalars": "372096"
+          }
+        },
+        {
+          "name": "ridge-statistic-payload-4096",
+          "status": "successful",
+          "values": {
+            "bytes": "35201024",
+            "crossover": "4297/200",
+            "scalars": "8800256"
+          }
+        },
+        {
+          "name": "ridge-numeric-certificate",
+          "status": "successful",
+          "values": {
+            "excess_objective_bound": "0",
+            "model_digest": "sha256:b667854fb42c7938b795926375cbe0da96fad1d02938197c74523438bddd5f99",
+            "parameter_error_squared_bound": "0",
+            "residual_squared": "0",
+            "statistics_digest": "sha256:69c304400434b3c5ca4e35297694e3efdb091453e9ad19ff3a170bd087847d79"
+          }
+        },
+        {
+          "name": "adapter-algebra",
+          "status": "successful",
+          "values": {
+            "dense_digest": "sha256:11c3ee4fa01c6913dab59c0e8c48511b143d220c5337848709d2ac4fbce4cbb6",
+            "dense_replacement_sensitivity_squared": "9",
+            "exact_sum_rank": "2",
+            "policy_digest": "sha256:1528c09d47c6096bb82893ea1f36ec42fa94adcea9c353386eb99beb743ad190",
+            "rank1_approximation_squared_error": "1.0"
+          }
+        },
+        {
+          "name": "frozen-backbone-quality",
+          "status": "successful",
+          "values": {
+            "adapter_multiplications": "8",
+            "backbone_multiplications": "8",
+            "backbone_parameters": "4",
+            "evaluated_examples": "2",
+            "mean_squared_vector_error": "1/2",
+            "trainable_parameters": "2"
+          }
+        },
+        {
+          "name": "eligibility-and-hidden-state",
+          "status": "successful",
+          "values": {
+            "accepted_clients": "2",
+            "actual_change": "2",
+            "component_eligible_counts": "(2, 1)",
+            "eligible": "(Fraction(3, 1), Fraction(8, 1))",
+            "exclusion_rate": "0",
+            "invalid_one_gradient_bound": "1/2",
+            "padded": "(3, 4)",
+            "population_fairness": "not-measured",
+            "selected_clients": "2",
+            "whole_client_replacement_bound": "2"
+          }
+        },
+        {
+          "name": "burst-deadline-dropout-simulation",
+          "status": "successful",
+          "values": {
+            "accepted": "2",
+            "all_simulated_latencies": "(Fraction(1, 1), Fraction(1, 1), Fraction(2, 1), Fraction(2, 1), None)",
+            "deadline_failures": "2",
+            "dropouts": "1",
+            "exclusion_rate": "3/5",
+            "heterogeneous_speeds": "(Fraction(1, 1), Fraction(1, 2))",
+            "physical_client_processes": "0",
+            "physical_driver_processes": "1",
+            "population_quality_or_fairness": "not-measured",
+            "simulated_clients": "5",
+            "simulated_verifiers": "2",
+            "straggler_failures": "1",
+            "straggler_latencies": "(Fraction(1, 1), Fraction(16, 1), Fraction(1, 1))"
+          }
+        },
+        {
+          "name": "local-public-recovery",
+          "status": "successful",
+          "values": {
+            "atomic_output_records": "1",
+            "released_sum": "5",
+            "scope": "one-local-SQLite-authority-no-external-delivery"
+          }
+        }
+      ],
+      "index": 0,
+      "native_cpu_seconds": 34.367576,
+      "native_seconds": 34.51777704500091,
+      "peak_child_rss_bytes": 393850880,
+      "proofs": {
+        "contract_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+        "dependency_digest": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+        "program_digest": "c2f3b5f35dabca86610aaa28cb360396854a1fe39cd18f62339f1f0b02a7ee82",
+        "proofs": [
+          {
+            "backend": "ark-groth16-0.5.0-bn254",
+            "constraints": 75818,
+            "context_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+            "data_commitment": "70a66e2177c90b86decd5b9347ab2abb6cdde637cabb62cfcbedc6063b1725e6",
+            "key_digest": "b9a47d3fc44c3d4bda6e60215e2af4aaec54587e4e05f8606027d399e4cd4ce2",
+            "limitations": [
+              "Fresh local setup; no production ceremony or independent cryptographic review.",
+              "Fixed two-record/two-client synthetic relations; not arbitrary model training.",
+              "Ridge statistics and adapter sums are public; no protected-vector or DP guarantee.",
+              "Feature extraction/authenticity and authorization are external assumptions."
+            ],
+            "negative_setup_seconds": 6.341574682,
+            "negatives_rejected": 15,
+            "outputs": [
+              1,
+              0,
+              2,
+              2,
+              6,
+              1,
+              1,
+              2,
+              0,
+              0
+            ],
+            "parameters_digest": "89d26523d377e3e3b0c30dd93f0dea42081d3181e374657acffe2c49e49a8910",
+            "proof_bytes": 128,
+            "proof_hex": "f1b825808efc16c44db06c9ab1c57f5c3a9205f4982a79594c2937d7e5611e1ad99ad101e8e3ba661bd723287c8fa915aa48b5ed2833c0d44dbad166baf4a71110b22fc8205d099585fc4522af3b32229f8a9e037ab28ec388a3d4913f3ecd10e2cc10bfc14dd1c7019320263465365edeef38ddce8505e166f70d149a3c7c81",
+            "proof_mode": "research-real",
+            "prove_seconds": 2.263230448,
+            "relation": "ridge-statistics-v1",
+            "setup_seconds": 6.823144939,
+            "verified": true,
+            "verify_seconds": 0.00301644,
+            "verifying_key_chunks": [
+              "7dec4ebf1e0b7c4b362720c88c7764fe47a89da7956e7f71380ec714270b3a142496245cd5d87cf3dea103edcfd13b3979423cec68f9c7bf7cf90d9752d26528d79fee4b5e6368a38ce6abee7f2ecc7d978f1cb9342aab95d3ff6ac5ec86cda7e27e4eab7ae1e7aea30d81e4ae9ceed5c4aadd1a9756e7215bb4cd4d5d7b981c3020bbeb25bb994e996f0614a986fedf04eece18ada628bf1fdda1ac89458ca5d0ef0670820fa4e090d7d34f09eef734d1511d58be9d84faf2c1303d6335040741844cec9f43da0a5ac78475244aad84a43d7425a802c58651b0c4c0cce5bca24b00000000000000c87be9d8f55d093c926949c23b719f4ac96cdbc500aca33b",
+              "ce52dd763b21e3a2de68e4d43fadd0ded04f51cc1bf9a88bf96292bd02198cfa55cdcab7af769a2995d575208deed7d366ae2c106bd33c2ea62ca387409f78f15f578189bad67f9a3a286e12d6c50d469e57e88b92c3e46f31d03efd664417f6756aff2b8228529ea90f18d600bf364075fd74806c04c234f6fda245673b8a2c843364756dd319a6a624d07f0da2ccb078fd22994d96e547909e0f49ae977c85f3ce1cf96cc725a693de155a499317413ff41d29f7fab491c63cac398a1bd0a88d804ec16e02b62129378a9d2b47902d8055f7b21e50ec4af1a4b7825b5b4b46ff1739f16b9b54aa6a0fa9424720a43792179a5dcb4898a85590ee65a21bb762",
+              "b11d2142b7fda3942b90727d8e399d3269fde4efb7b63ea7c752394fc579e81c7ce1d77a9ad96b977982540c397f83fbfacd81a0b4da55ecb18cb5088f5a1b5314d97a8aeabb3a9f21a2cf2c564d51f6c0e68be590c88530179ba8e4ed3a1c7995bd6592a1c6ff29f600c78082bca43ade648fbcc4c8d9c07becff2f4694df27c8664ad66581391bf71a790c3bc1101dcf5033806ffded844dfc8becbc7ad4eeb66df3f55d3323a383dc1bdf583243c9b012f51162758a57b306c569e154de404472ded3f095d79ca9972af827250ac552a4cf02a0e832725d6705cb0cf127d0a9d0e5d058920f00a3c0380b32d750e237e92ad000bbeb163b85fb89fef2858a",
+              "c0b06b3ecf19638e5f3efe9dd6adaf8189f3da2c203520e49955439bb007ba2d3acea6f53b531321d29c2f7fc7b41c36f045760f683eb1a1d913e7c98b1e1361130b566cb3c918a9eb93d0549ec4090d6e2fbeb4bf4228c02eeae3cf4f655b0fabf096889a411d84c7e92eee9d91d39dc506394eef6f225510fcc71f91f182556b29fa91f3343381aee12c7f9aecaa2972559395ff110661a1e84e2bc69498c5954e7aaeeae0a78fb3c403e71c942b45f55836ff5d556d5406a218ee036d03bc7a85b77abaf05d889ad1535c97bd96d25c00f7d21a72d47402f7a8ad83e262cbeffc25060606df846103c6906bd3c1441ec6985f875c37b02fd0c13db01f8391",
+              "19d202f5a22988a0f08b928441c04b600317059d47d3376a87c293ac56620a35d5da65460b14b72d23e43a1321bcc5c45beaa84881c579f13f06fa60812269630e877b84504350a069db6b8b1cd56a596e8f3dff82e98ff7c0c209c7c5e7137479260109fb3e62305242688c3ab10136a86b56db1e645df148429e571fa8c9d5758b01e5e0f47403aed2f21070148ac614ade0d9e2bcf4530eeb8b28f93c7cfd1b740b95cb27fe03bb94a3d93641fc3c2ce671ae518a0d448664d553e66d7be3f2ed2efe87540590170a36f8c40b5cc81c74d8129ed6e2bd1c3b02cd6f6f08ffbb9c3ef85faf64a68d3512bedbed3447633152750863cb7b52720865a2bbb331",
+              "32146dd2ff26070b8d3a89bbdd55ec7862f0628e78ef5b0f5cbf0d98eab8c81927ca8b66293bb21f68c50a75cb0a7485cc360dff798acd51959122c2e12b02a9f725a02c91ccfaa5bb48fb15ab79928e3f27edeb26d7d0edcdbbddf27c7f9d03c9988a79c4d5c395fa2036287806a220b1b1e49325ae2b9cfde28b0bf15b0eb7ddf55393f95d7b87d8103565ee977c1b29440154e46d1703366143797f8f85697edce5df8a7057123151401c14d795799ac1a9e29ce09d9a1be82b8d3b817099f34b4d3318d97ca0f3afc93dcc33e24d12c21e5fc75dfd176bbab2c18dad9ce9d7e1c7d0975f0d840f7a12b7d828b12ce2378f4cea7dac808cbefc75f12fdf4c",
+              "265f27db9c1d99923f081a65682ee44d62ce62c8250587c27d7734d1f82a223d2bb31f3c4438a913622fa8fd6f439ad9fd1245d09328d25bd1117d4895982aaf5c7a8d891a79b58e588286bb028a4439a6441e0996fdc580d08565fefd3a2499bd8a1d7eae1bdc98b2ce187894957759673f7c2373274d8259895519073dffd68d1fc2bb7ec1849a4e60bdb771ded2e80701d1b3acde79c7330cb6a52cfb6f2d60b9101d097825277825021102ce986f84a45f6dcb01f276f1baa27e6691bb2ecb1b7ede070c048ae67d08d2c5454ea1bbcded586b995c36a8018a9a89c0c5494fa25520f7fc3e1d6a1ded9c5fc7fa8522634483527aa9500adf122e5dd13dfb",
+              "5572124ec90e12835d7b00d2b1e85a26d4c2a7755be91de7176fc37433d2844fd3b1fa61400b5c040c44e8c6ea9d8b2008c1e35054f3607a77de335b845dd53a3a2bfde522f35a96402df03e01e2bc94b1063d7fd5dbcfdf028c2951a9cd13e48ba5189512ad939a47429a45346821aa8fd3d2b19598e54c1fd0921f8231631bc4d729d766ab24927cb6dae7609355afc4b9adcddf96e19ebe61a388c01e809a8fb6f9c2b3cf3a929d4a22de705770dd8c4daa087573ed18725a06449b725532704343ce94b7e901619ee1642781818f473b7fbabe7b9f8738fb78300d9b05d0942b13fa548c0f021da8621f50a744ae7388204df30536939021dc71db22619a",
+              "28fafd8bd5338ea6f33c1bfe15e28a1024c8f18ccefcf8e5a2761cf6c433d3738ed538e50e3570a5819abb1c6f2106e7e4c394a4fb569f83daed450cca5a9317bdbd67edfa1a198a7fdf3faf494b5c2b9a297cc4ee3eac960b9c43a6030d2dc8e1ea8bb1422f3f9e6822631ffd7774ed69250773380b951f83da939bdd7c8d6d8ab5113f64ffe7824924656a63d541a346ebebd2da3f260fbc4bcc48d7fd65eb55279b1ec9845f985be31fc5afa852c02183fb31a303bf17e023361b2417190a1d2d55aa45cfd58c2472eb2cadae2152c7763fcf64b72ca26bdeb67e6d9f344775b17acef1ace30ae358745029f02ad0bb29a391211fdc71a6d67b3ac7f0d273",
+              "ee914049fb5dfe135319023601042c4dd73f59062f1fd4d3d852f7e56054fdd0e32ca46aa91841985444a09ed34803b793fdf7eecb83c1a175c581e684d68a2a8893702ddd37f52d2f921b220bf494b82218d79d63967a274c56766417060255cb53ca6a74f64020f9b069c4c67eb0c282d06155f0f176ed66b8ad3e67d8186042edaa555a2f21abe3c053a0dd18364da8494671b4e488522132e5894f6c8ae74fc1d23b232910ad28439e0f3fa6c9d5a6f8a2429b389ccfa4e2a2c4716a421eb9dda719cb98d401e1659ee8e541960a974d930f931612824bc4d6ab34b4f19361ac54f088ce50a9ae54660757429dad3984a8013bfd8fa010abd8c048e2016c",
+              "5fc32721cdeab715f7de97157af2944bcab7f5795dc1168fae71ea409477b9b0627ef4617dcde6a72a418b98f67ebdd92b9265c83d672c65c3601d78e1675a7498980414a6bb7ca7"
+            ]
+          },
+          {
+            "backend": "ark-groth16-0.5.0-bn254",
+            "constraints": 76231,
+            "context_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+            "data_commitment": "3ac8b583beefe63ad90564b0135f0fbc7581728e2e7bea914dddd5a84b6d4b15",
+            "key_digest": "245314acf8447dfdefa111b6575466ec089b3c0fc79ef344725944ac3d37ddc2",
+            "limitations": [
+              "Fresh local setup; no production ceremony or independent cryptographic review.",
+              "Fixed two-record/two-client synthetic relations; not arbitrary model training.",
+              "Ridge statistics and adapter sums are public; no protected-vector or DP guarantee.",
+              "Feature extraction/authenticity and authorization are external assumptions."
+            ],
+            "negative_setup_seconds": 6.917548268,
+            "negatives_rejected": 13,
+            "outputs": [
+              2,
+              2,
+              2,
+              0,
+              2,
+              0,
+              9,
+              2
+            ],
+            "parameters_digest": "f03f9b2db74db536ceb243e422cc27b59de867086204697fb5d450ee5e56bc73",
+            "proof_bytes": 128,
+            "proof_hex": "73424429d5cebf2fa7375acd45dc663704ba8a396c17e3f7799f1bd78d71b6a62c22330a38155fd40b986e170f1c8efc3a45040d865d9a0d93498eefab854320c578fbf26299087e495d651beb2fd6749cd12bacdd43a5238ff9fccf78c0fe25ed3acdc393636e3812955dd2dd44887d8be3d556ae8985d7897989d400d9c3ae",
+            "proof_mode": "research-real",
+            "prove_seconds": 2.658916766,
+            "relation": "fixed-factor-v1",
+            "setup_seconds": 8.621347446,
+            "verified": true,
+            "verify_seconds": 0.00208783,
+            "verifying_key_chunks": [
+              "2ed05a91f6ec32d4bb7d60301c13bb17e3ad7ef5931d36b2ad128dd0798b399fb7487065abd52226b9ed7ea3215c4fc35afb43c82461e4d95b03b6cced8e0c17b0360aec25fd2a5d50c080739474f23d562117f7ffcba206d66006682ec73e9c8bfd1c7fe182eb1f9fd612d917c53cdffa1f56bf5c4b1d26646be3342adaa80ab0f0eaaebbd2c926204e13f3262b8c4bc6f9d45b5668c31898bb048eb943c2aa489204448da4ab9369e267a4fe6937e328f17597270f4dd73f53c57c519fb002cd061778fb1720ef5ffaf97487b1ee4f6105903c498ccae89a9509b12ed6ba964900000000000000053fa2720b2f4fb608c4f944a789fefb02946c54c8b1ba0c",
+              "a8ad02d7a15dbb0bfe00904ace4159ea58348ca864e1c6432a8c8a6b3d75cd889decdef6b97f15a6b5bfbde5da864c0af1e95ba7e46ddcab7b6e6d3e60a079315edc33fa9b14c0a815234466ff9272c5ed26b4f77ad65a44bf96be38140660423885db00be3922107cf1bb7c3dbb00389ef96b997129ea4154fc46c92e1a1904d378314f07c59a2c9c6b43201e6947af9515097625e3cc5c4ad6f723ec2b7875573bd8be8070c20fb7f0068f0aa988aba428a4bebd07f00389ce0c09bc8c94443c51d3359031a8a8028ad5aca292e00b4ae95691659f447aa8e9f6563f1449bca518f61af29eb218c37831c6d36a77489cd4ca8258ceff73e5e886e473c20b9a",
+              "b664acd9667de5130e56f767f1d1dfa4cc33b7379bdf39c83ca271b9fe714d9e288cef6956a620856c2b0285603dad60864012d69c706af80720269095da0b53f799a4f66ff104029d81964d12ca5d636c804785dcc2adbf3b7d02471630cc5ebb0f5c07caeccc8ecc7ed15272e874ac8500c5e3a0200b9f4f597a38bacd2d5f8433bed816331b9c6bd8daf73501b57cefeef0c03216f8e10ad0c8276340f0beb31dfd772ab5bd05606ec599bf3295f8e2121c9dca08ba04a41a781da4375e742819a01d45726a267894e18064093082783e1fc99a4265a2ce6801636a7fc61ba2ce759c8302c0adb7ed939b500d3200f741d7af0e6b4b3a005883c2c33fb6b2",
+              "d2135b6c1ab633ad96c50f72373d0be0072885c80a3c281496f2c5f6929dfeb7649e151c146c922f94e99b8716299c38a6a706c51e8af57b79570593497c2abdf889e61c7c68e3afcd525de2ced11aa3775751cecad676f52cf2e3aa114c3d58c0df55b924a44124d00f90fb18577b274ac1004cb59df50717631fad33b0c644e55a172a08615d8518336e7aa6efa2599c5a505cbf9ca2ad61033d5838df8fe9a6519698cfc72d23b807ffb6f86e2cb4869cf8364413a61f89a785e47aa52cd0e18257e8b8c5bd8f0f0c7834f287f56801ea1ef7184f8ee30f1ed545b460ae8a4a2f6e0a8791e3a4a1df5353a6a1f6aa9581a41e1aa075c43fcabc80f395101e",
+              "56596d15edb1031023ad4312cc0b84256ecc61a71e8a1895e2e21f215a574930bea08abd20fa9da9ba12aac70baa9e04541ac8bc10c08d76cb64eeae95226e2532d72486b896eb99e0fa52b455f1070777566b9733df2c81743abed5f54be17f1833ad3e71537a02479cffcac09783627e4d358a60e499118aeb160f2be76de661a8d951c25b708f9d123695ff4c215320b9940ca309851043dff9e09314793626fa238654602a1e2ecc75f0bd509386998161128ea448f9524ec7b5778894f0e435f546c906f18cdcf468152382216206cf746c9a26c3b93caa7a6ec91d68aba3c738dfeb1f979904536eed45a803612b52154e3b47f08ed837b5918ce6be13",
+              "b8d8cc279e0d7e2d09790ae12ee430542d491031281204d5e0e8305b72585834e7afc9a953b8a5925249c3b03b5e6ec7db6251adf222f155e7f51f41d0756ef9ff006bcab71ffb93461a941b92751315f79f769775aabc8afa10bfa0bcf72cd6971dcc8bc94ab124b1a59e9237b224c464f4682f2ee81e773b077926a8b07e4d608d0bb336e34327bf010d399c9257d6b8debfc8002ee25e609d99f4b686149ad98cf1d200c1a686930b2adc80f89160673a74a348ec4e7aa1dc419791ea2524460e82b767c7570634adbb43f9c64a40e0212fa8fc4304c757fbe3e0ff03dfa6f8744583f4bcf20e5e5d88d2f95fb30a273682e0eab3370187c9ccdffeeedc9f",
+              "959b85d4e48cfc9ab554b3afa9a4519a6823c005ba7658ac830c8018bc598cc7cf094c9d08430aaaeac42bf8faa2319b9eef3b75cc7012cbea64317a25759fb4dc0d3f4338db3b8240072234a96eb70bdc628db9f6709f58bea050bacf03dfb93a35e12b12e03895b96dafe20f7ace4fdac946e465e2da6bd746c601386d567d13dfdfe7dd46d88a401196a1a0351c556f630ff0bfbe14141b5a6dc7fce81df3472a94bda8085715042fd30bd771eca177b7c4b00addbc071997ae6d0f689c65488d8b8655908a28604f47180a4a52c05006f2643ae93b08cb3d44276a0cded84ec9ecbb0b674c85e0782fb1b6b76bbfdb2e0d7a62ae190bcd82e9a720a7359e",
+              "404320863db1922236884e962bef3ec63a1385d0bdc776c86a04f3fee921db1a235d7458036e4791034f2d013d9fe70ea7fec532e383b6098eb3bf09faeedcd97b9d689b9d8f02816f4af285851092cd6afcbfa929a7f34a6dac7990949322f00cb9486b01b73c9546031867ae6bd8c2a3bf6f02cabd933c8a5ea64fdc1b4c798b3ebacbb46a6a2964b18ba57fefbe8d94a4a2034a718c30c2ba842c6daebd043d594200bf4c3201708703f82224e9b063554bffe29f7908adf69dfa81de81f5bc5817e1a568b2ae853b9e0b799945c5051ca7c823bc5c1498bfce97b1bb5285ed2c67237eaabeac1d43802b89e470abb15d3c4d3e856a877844ef9fa6c0bdf9",
+              "37f7663633deb32ffc2893b5630e6ad0d598e042ed2742197a6c8e527e876f5a5f49dad05f6ea115047a278cc3df4a09630d2c34ee72eb44b9607649b4da5a1a46a624fbf1f5ad0b72422eceba5fd7c707db8f783af4c13642a2d8704ddb58702e4af983c83335865c7b3c5222a1580d63720c5f08e197af72693a123e2b4c536cb71f7289154d88a832365701e2ace3b87c37816c05e4dcbff7e63c4138e1f260e05153e7e96300264b9c13c6f182441a1cc1de19c8b9267a559eb3abf60f1269e7eccc5ac6bc842b03117bfc54d87361258a8ed894c568d3c497e9ffe3e8199ef4e1e13c566c2d27ae5e345c2e476d07a7f96bfe3c73388dfa3dbaf8d3ebeb",
+              "1254f58f6d144680b6d4e9048a7d8decbde3fec749ed07713cb747e866f69aa2e732ea9f0b5fa328024cc9c21c44d28918e92276eac0f0736a3dcab2dad687862647b1503892ad26ce71739771e71bf1a30127bad3ff148f67c9845bcd10f250fbc331b1a1e6f48dcbb62fc69ad52d99567cf8657b7f478ee3baa202118121681b6784e72b4e32a56b7937c78051fa3a23a277d4d2e31eff1d71991b66f96cea36c3935e07bb57aff738359776f669527cc227a0a3c9f9a31e5c501b005eb03eb02eb650bb9db0929c1b0681982dc438626ab779c404061e74ee003663fcfc48d16b5519e0df61171462a57c86a451791f0b6123e235ab8b32d4b7fc16449d02",
+              "67cb26c00f0b719e"
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "reference_seconds": 0.020467895999900065,
+      "status": "successful"
+    },
+    {
+      "checks": [
+        {
+          "name": "capacity-arithmetic-hypothetical",
+          "status": "successful",
+          "values": {
+            "accumulator_bits": "32",
+            "accumulator_range_certified": "False",
+            "arrival_axis": "[(15, Fraction(5, 48)), (30, Fraction(5, 96)), (60, Fraction(5, 192))]",
+            "arrival_per_second": "1000/3",
+            "client_upload_bytes": "5242880000",
+            "concurrency_axis": "[(16, Fraction(25, 4)), (32, Fraction(25, 8)), (64, Fraction(25, 16))]",
+            "conditional_partial_bytes": "10485760",
+            "coordinate_axis": "[(16384, 1310720000), (32768, 2621440000), (65536, 5242880000)]",
+            "coordinates": "65536",
+            "enrolled": "10000000",
+            "ideal_ingress_seconds": "131072/3125",
+            "ideal_verification_seconds": "25/16",
+            "participant_axis": "[(5000, 1310720000), (10000, 2621440000), (20000, 5242880000)]",
+            "proof_trace_steps": "1",
+            "proof_traffic_bytes": "40960000",
+            "record_axis": "[(1, 20000), (2, 40000), (4, 80000)]",
+            "records": "20000",
+            "replicas": "1",
+            "replicated_upload_bytes": "5242880000",
+            "selected": "20000",
+            "trace_axis": "Metadata only; no unmeasured proof cost extrapolation.",
+            "update_bytes": "262144",
+            "utilization": "5/192",
+            "verification_cpu_seconds": "100"
+          }
+        },
+        {
+          "name": "ridge-statistic-payload-768",
+          "status": "successful",
+          "values": {
+            "bytes": "1488384",
+            "crossover": "969/200",
+            "scalars": "372096"
+          }
+        },
+        {
+          "name": "ridge-statistic-payload-4096",
+          "status": "successful",
+          "values": {
+            "bytes": "35201024",
+            "crossover": "4297/200",
+            "scalars": "8800256"
+          }
+        },
+        {
+          "name": "ridge-numeric-certificate",
+          "status": "successful",
+          "values": {
+            "excess_objective_bound": "0",
+            "model_digest": "sha256:b667854fb42c7938b795926375cbe0da96fad1d02938197c74523438bddd5f99",
+            "parameter_error_squared_bound": "0",
+            "residual_squared": "0",
+            "statistics_digest": "sha256:69c304400434b3c5ca4e35297694e3efdb091453e9ad19ff3a170bd087847d79"
+          }
+        },
+        {
+          "name": "adapter-algebra",
+          "status": "successful",
+          "values": {
+            "dense_digest": "sha256:11c3ee4fa01c6913dab59c0e8c48511b143d220c5337848709d2ac4fbce4cbb6",
+            "dense_replacement_sensitivity_squared": "9",
+            "exact_sum_rank": "2",
+            "policy_digest": "sha256:1528c09d47c6096bb82893ea1f36ec42fa94adcea9c353386eb99beb743ad190",
+            "rank1_approximation_squared_error": "1.0"
+          }
+        },
+        {
+          "name": "frozen-backbone-quality",
+          "status": "successful",
+          "values": {
+            "adapter_multiplications": "8",
+            "backbone_multiplications": "8",
+            "backbone_parameters": "4",
+            "evaluated_examples": "2",
+            "mean_squared_vector_error": "1/2",
+            "trainable_parameters": "2"
+          }
+        },
+        {
+          "name": "eligibility-and-hidden-state",
+          "status": "successful",
+          "values": {
+            "accepted_clients": "2",
+            "actual_change": "2",
+            "component_eligible_counts": "(2, 1)",
+            "eligible": "(Fraction(3, 1), Fraction(8, 1))",
+            "exclusion_rate": "0",
+            "invalid_one_gradient_bound": "1/2",
+            "padded": "(3, 4)",
+            "population_fairness": "not-measured",
+            "selected_clients": "2",
+            "whole_client_replacement_bound": "2"
+          }
+        },
+        {
+          "name": "burst-deadline-dropout-simulation",
+          "status": "successful",
+          "values": {
+            "accepted": "2",
+            "all_simulated_latencies": "(Fraction(1, 1), Fraction(1, 1), Fraction(2, 1), Fraction(2, 1), None)",
+            "deadline_failures": "2",
+            "dropouts": "1",
+            "exclusion_rate": "3/5",
+            "heterogeneous_speeds": "(Fraction(1, 1), Fraction(1, 2))",
+            "physical_client_processes": "0",
+            "physical_driver_processes": "1",
+            "population_quality_or_fairness": "not-measured",
+            "simulated_clients": "5",
+            "simulated_verifiers": "2",
+            "straggler_failures": "1",
+            "straggler_latencies": "(Fraction(1, 1), Fraction(16, 1), Fraction(1, 1))"
+          }
+        },
+        {
+          "name": "local-public-recovery",
+          "status": "successful",
+          "values": {
+            "atomic_output_records": "1",
+            "released_sum": "5",
+            "scope": "one-local-SQLite-authority-no-external-delivery"
+          }
+        }
+      ],
+      "index": 1,
+      "native_cpu_seconds": 33.238426,
+      "native_seconds": 33.34362466099992,
+      "peak_child_rss_bytes": 393850880,
+      "proofs": {
+        "contract_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+        "dependency_digest": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+        "program_digest": "c2f3b5f35dabca86610aaa28cb360396854a1fe39cd18f62339f1f0b02a7ee82",
+        "proofs": [
+          {
+            "backend": "ark-groth16-0.5.0-bn254",
+            "constraints": 75818,
+            "context_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+            "data_commitment": "9ce0b6c9d5105bba469890cd65acf40d568199912f29425d1227c3486d07e5e3",
+            "key_digest": "ac2d06d9e177ac576588c33a844cd20489a299a7ad97258b723370a33eb17779",
+            "limitations": [
+              "Fresh local setup; no production ceremony or independent cryptographic review.",
+              "Fixed two-record/two-client synthetic relations; not arbitrary model training.",
+              "Ridge statistics and adapter sums are public; no protected-vector or DP guarantee.",
+              "Feature extraction/authenticity and authorization are external assumptions."
+            ],
+            "negative_setup_seconds": 7.379204475,
+            "negatives_rejected": 15,
+            "outputs": [
+              1,
+              0,
+              2,
+              2,
+              6,
+              1,
+              1,
+              2,
+              0,
+              0
+            ],
+            "parameters_digest": "cd030303ec5c3e67419832674bca0da2486a9c4a74c5ef24eef8646b76a58396",
+            "proof_bytes": 128,
+            "proof_hex": "fb1b5aa9dbfbd05f3193ef29a842596d8e2fb5940512d0fda0e67fa6f7953a0f10055da875adc74fa06e206bb8d6369706aaa5bc5e8aaf96dfa1637013c66e166a3f96058293e7d0d5cb6ab67683c551fe5cc2022c6e25a379210c90daecf6055e06a67ef1cc3d8cb954835060fb097ac2fc349fc3471b96cddc7f5928b8532d",
+            "proof_mode": "research-real",
+            "prove_seconds": 3.291047946,
+            "relation": "ridge-statistics-v1",
+            "setup_seconds": 7.432728795,
+            "verified": true,
+            "verify_seconds": 0.003267706,
+            "verifying_key_chunks": [
+              "2011510686e62327efe6ea4629e7de0e25382d0c7a6711f914370a2b47d9618aa212ab654990e2cad7ce4e272dee51085de27c1f8e704495e33e3b64cdca8b15c085b16ed46ba9b0a739290928adb33c71744d59281a5593f9822834bcb44c173e60213f18b6d1dff92c73fabb02e13c9b517ddbc0cc58e635acd6411fd1aa1d6e355ef291e78b608ed97cc5980fda8775563b077cebce7331c048fcabf5e9805312eedb6f1a64916294b9a1ec802917f6bff0b3694ce81f424d8b313a58f8020a370f1fc497cada598ff66323d104151795f90474bf1044f65417be97f256214b00000000000000f06c706ead6814be6b163a2dbf1c763a91f0d6ee7903a671",
+              "0bc96117da95bf227588d3ff4bf3c1bd7350a8a3128451a999024a0780c226c9d9375f8eed35eea14037500ce27291b99cf1e6a7ec8a3ddcf83522fe5a440b84ef5bea1e22711fa1c145d84ac1327e412f04b3056afc3dd3d8d6f1506f80284c6ce0b6759eba73ae7a8b0497c410784949081fe176413fd1248331becbe40a31cc02a60ce2d43b116aaa19bb2a9128e0fdd16f09a2571ddc8c3d89f24a26c85de3b91b177f266c934ed6dfe10da09cd2718c2e33cc1c959b4adc32855330bd5b5fb6fda227fd4e0ac03a8a4ba36a26c2ff3c3434a535403b5fd1171733173c483dac87e70724421a139187f9d8ae83012854ec8adfcd06827faa448230be1145",
+              "0a7e0eec8a2a240e4be72be8ef21c5a8867c4d5540b65e552d44ef123abd17a6c4d5e7ea9116258b1e6e2b265ec0fce11e5e2cf4716bb7fe8b168c4bb390645f83962d33e615f117dfa5b5011e9cefbef83faebe269878ff03e97b7c68c08021a15bbba3b489f4ab64d1291cdb9316d8deda4341dd36d33c799a887c2a807988ef1580b03ac752a2c41b2eff84ec7126b75d1e6980b8a436f4bb75f2933a20944033279b3cf77e2df071b1797f6e9fbd90d4d5d95b15f28358b42e6e5a607fc10f4722e15c11d38f096f188024041852e2a9ba8a9fe7fa7ef9af1a75f38e5c9c894cace4699c3c2384da02d0f899c543612904df4d3098fbb03190ce3ce94f6f",
+              "3e88a6686aefd28d0130bbf369230d540ac0a0d71cd341c6afcba2d8c4f50086a95eda6356082a9d02eae33f29c512359475fa00988b2cc7885418dc62505aa1454d64b7eee3ac9f66f4ada7336f15a33890c9fcf4ab178036723d3561a1331154ff5370c5decaa185691d91152989b8273565b5014d048811aaf3a874aca6151e6a3c0b8546c710ac9be8560b3a5d93a38e762dc248026f915f24599acc3471956ad8c0fc066daa0477b1127f7c726a4af70c77adc8fbf04e931ea386d6fb0f9f8c66c3e750b628504fbe01d4a2e7cc0d5624db7c92d7fdfe1cb7eb4b344cf3d70937e7ad84fc193173e68a3229c38ac636583a516139e46d1f2fb1a1ef4df6",
+              "a29570ac9bd91d03f7119f8786787ce22fcc781d3752620470d42cf3cd04a9df57ddecef79002088909879e6fcc082070ad1149a6e7ce0f1fa4aecf2120df7062632fa8b730ee1a219b708a56a602dd6b2d4e33d19ff321689ef12740f045694ea517d16860a742cc0e981bd2fbebe9cb2a705af55b6aeb16c678a5a21fabf92ebb749af187e4d8bac965c7d3ed8a9be430c196256b98fd3af3b147ed2a4d28c2d299054c9c7a30ea8805aa5578cafe0b0f3ea7ce773f61e42c7109e468c09a556de4efcc8e4c88fc8019ffc90ea21ef6e0cbd3e7e919acc65a152d4882ead895ad1c3a81f0f099398c800ddc084c885009e06c3293a547e64b35396e9f4a087",
+              "4fbbe76764c3e795a8e166d143bbf28fcb999ebae297dcf991939a50aa11d34b436024631981ca0355042db8caa9978399c43967ec5452b8427e9a0c37c55169712635caf345a40d13b6faef4e03dbbc846f38057359570951a0805afe48b73da76ad05ab4d199260699c707b4c2cdece1b5673a9831b9f3f085804cb8868adfb476b959de37689591272e4a83a199bbd8499bed7641c0d76444a0b0d679201c79faf8da2f85c50c38749f73d95697ec86b9ac47d9c5e9be5a65f032d19e571e4d9283baf95d722546e4ddd9b8091f152cbf584fa98510e2e2bc2d7ff13a54a7321f096d84799e87c4c87a1ed4908cd4600b4146125e9db742e522abed2794b1",
+              "98babb6d9b46070966842c05da9ef5140f32c3d5e394217077824a3ff8a7c57669add7a959a403149edd4ad168569ea8f4a79336d227b47c525ab21ba05685272ddbfba7523e351c87f464698595ab73a52127317e96ac58fd0a9b28350a51f557cd87f4ab075e9f688bd4f35bed00738bc7f7288d2d7f2624044caa038e605f14a1bdeeace76117bc688bcc5af8418ffdb339a9658581c522ca7e9f6e9f375a74c5ef8c8a518a85fb08fa8abaa639f3f21671e877026cf4506fec7f3ba956b7e284022fa80ab09b78e9755e7e5a2287c762b083e4bbc3e1208da78527b25008fa85b307a5a3dd0bf83dc050b03cfb9c3ea756e006349c5aa582325019040504",
+              "0fc2386681f17c898a98345f1bcad5cf7338a59cfa505b7249d416df79bcae3ec95069c10061f2168742e4c324fec7a6a6e1607a631298679c473873cd56a82e8495f639cf67ed16a11ded164c07e47f401166e872bb369094b69e8fb0e65a2e76fc4cfd4eb6e81025e2bd68cb93aed4a77b8fd5447a2041b09c67e0da3ce5e8165fc93a86977ba68e65d5c9964d2db295c33e9daf9047b7fca35f4b710e4a7edc54aaa420a65891efa9deac93151b8c59444fa2e821349997496dc24bf2073bba7a0487064d100803fab70826325d9ad4fc20e2b0d3c91ee4cbe8e1e5a63fe7b9f05fdeb736641e9eb9e3892f8196da17b060241d5620e2aee5f6eaa0dabf58",
+              "b4a7132947dbfe11e4d817fcfe543c36e1a777128c54f938d61254dac88d6463a4e82c8701f0e2284afed456f29195033a2a1e671ae5f831ddfcb4e7eacd6b1d5573bf0a080c5e918cbaa37819c19c48fc97d224306c2b4cc5b963cc84426ef17a5d249b7a80640877bd0e6664a8fa49fde70e7e0b739f931730e009ff0cbdef69ec7479937b09198544c22cbd433eb9109bbba3f7faf36baef09777e269c4e0bf33c62651edb60b6316cbb257cd80e0c1a1965ffac1c332a727ba99734577fa48823d9680e55b9ce3e2950ed4767899e5e0a2d78b7fce1d106500c7fb1498f28c327f3a4c262805d3610d3aad7ad647448fa530e3382daea0b0af1e3bcf356e",
+              "c841549d90508a0a30d9bb2d4d16a1b54fbb0752afe6e9e0bcf55dcf916a7f2fa9fd835770b05525e9b5e167505bfa7d94d3db712f2a462dd2812840f3ca0f15b5f93d15c481da8c9c3d77ec8ec8415ff58460a7a319c4d6ecdfe699f41d55053e881afd75db8025c9322c2a9986746446499699ba35c010d4eb9b3a0d8d5e01835c7b45d88ec2954254ff6332084849756b2c49cc07d4faf2c05241c2d7984526396ba1115e822caeb8b0776e7335b18a14db7e09613ebf7b308deb53c861b3c5bed5b3c61b4c873defdfc82fa1792d7c0c248635c8443a43dfcaa1ebd27dab4bd737a09550e41d0c40934a20a6d7812aa2c685ea097abae4cbff0cad98a62e",
+              "48b0abebaa3669a59dc2aa108428ba97bb7cfc001a3a90c842e0f42c5c313c1338ebac1a7e4f8d0ac2b48b11b2a6ca0b3ea526d95b40b91885298694b46e82629cd3edd1b5019926"
+            ]
+          },
+          {
+            "backend": "ark-groth16-0.5.0-bn254",
+            "constraints": 76231,
+            "context_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+            "data_commitment": "87b6db4a040b312648271ce4a3e5d05e9ff6ae1899ed720597c768fc7e4ce4ea",
+            "key_digest": "c627cc42ab6685e367a650c7b36f589c9a0875c5e5db14f5a343cd77ba698812",
+            "limitations": [
+              "Fresh local setup; no production ceremony or independent cryptographic review.",
+              "Fixed two-record/two-client synthetic relations; not arbitrary model training.",
+              "Ridge statistics and adapter sums are public; no protected-vector or DP guarantee.",
+              "Feature extraction/authenticity and authorization are external assumptions."
+            ],
+            "negative_setup_seconds": 6.088353176,
+            "negatives_rejected": 13,
+            "outputs": [
+              2,
+              2,
+              2,
+              0,
+              2,
+              0,
+              9,
+              2
+            ],
+            "parameters_digest": "b267c39f67e4eef822d388ab9b64cbb6e79acaaaa478e573ad71cee68c890bcf",
+            "proof_bytes": 128,
+            "proof_hex": "b21f830c7dfdf635db12db787a3091277710018bd28487c8cf48ca7604252789ca2c41c163bded155003687ee13fe39d11ad6996277dfcc1c84a6bb805b82226b0bc301af56b36559297cd79405ceee74361820d474378ca2033ac4b6a3fed9d5baab3f5e84b726640b4f9fcc60cf3db9e2389f3e2eb92af43af5d0f693c1c12",
+            "proof_mode": "research-real",
+            "prove_seconds": 2.2285903559999998,
+            "relation": "fixed-factor-v1",
+            "setup_seconds": 6.213603873,
+            "verified": true,
+            "verify_seconds": 0.002058837,
+            "verifying_key_chunks": [
+              "f06c31a162982255627a2aba4915791c1ce362ed77eeed4cdc1ba28513eb512a92e041d0e11907c5e8d3641225c5a57c8d6cb39f30c5dce4c0458407357c1b1bdf40e887d1f3fc1319a3ca58da83a950f763a00fac6658c4342b4b95141683a1f3dcdbe2ff4e4522bd5428f1c8c060f41ff6bc1a2bddb9d4ebcbc11e084fa81019e888fba0fad7c0e297291f345dac337eee75b10dfb6b9de90b194be5c1383053f5a632a63997caec5eaa7c292f25c02ce916209af19ac3ede39056c0b6691ac86353fa42f41cc9625eec0fa863d068e56551a28b979f3decc12da002b2f9a5490000000000000067ecb98d733b53e4613bb759216c3705a02491161e624b56",
+              "eed96ced73d3ca83eccf6aef5b81f0646569373959bfe7e364a45510046b17b67bc767c52482f09caf70e53bb53b953544098b63b1c11c086f1127fd6fa3884090ce071c9ee8cb986803011dbee4a828500c4b9c7914507cb46cd620678ea40b667714df88a87e8738fc7dfeda142c138ed4c595401d2ba394c47c30c600dcc4a5dfe59892211492436670ab8ded7627bfd5236ae9d8af2b92b6eee71b0fbb5116fe3d5888034b0a3808c979aa7d4ac97d4e490f327e4a4bace735cb0faa4ab4bfc4b513cd3cf0955526b44c783254487834ed78eaf09bf57d4799d88addb2be2225f9300a4da52d4905bd0396fb9174bd962b491f17b9d28e047574a5a9d1ca",
+              "25d248a72c35b62800f6e01c362c521ff2014460ec95973059fbc4ecc99014acdd5387297583fc8c905d9e522ca0896d61af0c016e332adecc48d26fe2460914af313a2ccd849a91610dc7d51154c2840607f60693c6ec3c2bd09668abf01dbfa74c9157091c242464d726001300db38b48fbf9d7bd6120e83a788180260f7f5d4251168e1ffac23311dc475a1b535cdcb966ed0e90ee3bac701fe823852fc43b7f0f2a5ee3e39a74908763afd68b743834c8a2662e62ee99ef6462a55c3a0e9a2c2d29b3d75beab8a9841f9a72fc47b04dafd466fa9be42d3513e45fa5e19eff65ae1dc686613ad132681aae6eb6fa9d77e83ac200b061b128f850abb93f8c3",
+              "10d2c4eb65c32f005f6768d5784ef91cd1f957b6566fe1e6f91acb21674157901bba5141f2cc21a1512364d737343e35e7063dabfd49669be9e6b3c837767177a53de9d7e2b5e9afbe6198be5b0f691a8bda4b2f6cc824e844e15e99876085c38d9539497e31ae96850c2df717a931c63394e51a977650539199d71540a8acb7a2921e167233531f28e18da97ff50f2f30d8dc6a22122c1de416dbff14b0442a06db9390b8c9af0d0523424608d8fddce28840e43cb09d74a25f308bdd7f1a395841aaf569c929951b396867f56df1697d37ec5040648f8f01b59bd20f5653ce9ca18fd2f8cfef245560c597cd6129dccd2d75ffd2cd85ea56d8979a0cb8c15f",
+              "9f4a91146b4605861b9be556858ddd55ee347fd406b3e441fd6136c507e8d4a6e61859866a222d279c3cfce15e0b2154188d04a68917b550fe1ddb12d716294f21d46bf85e269688e0d2eb45589d49cfa06d147975d7964918d47a14a97061971d9f0296f21911a805ab83e99b6c38c88fe54fe20362c14cf457d41360bff600233384ff9a61cd0fb1c688fae01e7d4db509fb5a49c41ce79b934a32b7f6fe3bfa6f6491876bd78f873250a080d8cb87b3a4af18b71a08d56bc75c3ad74a4e375f5db5e3ab104230e377f29fbd461338845759142f672f4ec95d879833a1305337c071df1143cb099ca607df979f4caba005c4ee8059493833b7549d1c76c0bc",
+              "8cd25bb573a5039b2eaa6fe031e3951fac358e622efed5f4232d035bccf118d10456c6ff07b50f1dd9add3439d6c7f29e12708a3786b2f8e1e3af2abe43d16cdd8339546ab41320432fe2904cd45fe2949774c3c0b94cf11ea9c94a5e8335690596ba3257f356f0d6ccc2954bb71fd0d5dc4c1baa314edfa411d7210e015ffb7cf189ad2910ecd239523f82edad38b0001f8d29bd9f7c033e880998a2481d7fa00208dde6468ce9bf1bf9f74c4de54c028f9f46b1ece5a39ca12539e19dcfb593b21bdce7e35260bd812d5c6a9ad749c2c5cedae60a5136613f23293af9eefa4d9783913126669ae2c65678dcb404bda5f6abf783741d10b35ad8684736da6e1",
+              "77ccb289c1aa6f0c680564edd1430a71e1814567aedaf03c036b521062a30f79b66b60a662acd2932407452b04ee672c4fa6bbd4a0c7793a2661df40cd135438abac03367a5e21858c5c5a5267fe3d08b07ce7a0e65d52945d38e6a86bb45904521dd51beea7c3ac837a86a6f50e5e9b68b9055609731762cfa0a518d0ade7d70d1a814779cf679ace8b486e5e3394d27d845377204cac7c9ccb4692d2f803411c2d59f4f99741208c3b0b9757433e1ab49a281fd8ccd67fa4184761a6b04e62a7d57c9bcf097e1a1d87d3044034748e3b024f3372c90c486dba1b99243e1f20170d6f94e0f86024949aca8e90ca37af9ef11e0be3257d3ca2a95d2708eba6ad",
+              "f9ab9ab278edf016072dacf7a67700845507446679171213ec8ed25fc4148935282c52892575501c01561f3026e9afe5a1def2aaa55c22ab58512befdf70bdbcb4c08b242172d02da5607b803f83518f6278bb83dac981943d825d7745bcb4b3d18c09abb42bdb9e93a32471d7e4ded6673ad4a4cc4423ae2fe07612dc0bf1679365afa3353a912e34f0e7c8ea6d574f3bd4c034a5e20161c4c0c3d7fcc8668917fca5d9c969d9060ed7eb26cfad47f3e545b168483fa0c1e54dc127888f9dd894abc0ff516f89237fc96db57f1c55ce4a4cfc0456bb552fd16360d5425a135f690ffb01cf70f98558b645543b3705e712f8d91a4278e3a166eb656a84b89da7",
+              "e0da19526d41b990e5b4159968206694140c97213f2368bfd57a75f1e8b6785d1f9661a842ce52abe34f3e0a1102d6c1c782fe0aedfd7507dabb03d1fb2ef1c184d369732763649978651c84a11aedf8c24fd4d55c65ae519ccf75ff4f9218b76289ba1c04d27684ed9215ccda2fb8984f9b3f4bfe50f50c510887f5be8149777959f8f6f72cfb9d8c3fe66b91cb5ebb0324e73378ebeb14a9f53d0de2abed83037f0511d578f9242965b8ab034a31a217bf3484df4bf553e2d3d871f752fcaa560928fc9e375f2d3066c74c52c7c2b362c8e7ab0b91d5b89f673faf330225318567d87930b409adb61a0f568c399ee376d0dbd1285a7fe49349d979a1698fc9",
+              "0719c25273b7b223186f21d7186e6464ee1790c02916dd145b506393df2638c7dfae025db2f50390e380f785e8213e7c12c4ea7fdf12794863d91161433507cad6b95ab62cd9e18cb00eee3f28beb00282a678eb84beaafd7481b7d669cf497042ad635fcb2c52027a2a45416d9f207ea0e120ec8374927a86d4947bc8ab2f03f32813532a7121232b96406048926f89363b6bd1ac524614c398ec2d96f790d4ee28ecbf6bea5c0c4e61832974f50f95e3fe67d059f0c41d49121603e9d13f9bc1e3ca7e94dbbaa0d72201ef85f501c9ed170c4d23790c9537968ccd98a46c91cfebd1043e295c06d4f684ec1a22eb9f0a0634a04349eae9c579c0c6b797df79",
+              "160defc89a9cc914"
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "reference_seconds": 0.015490995001528063,
+      "status": "successful"
+    },
+    {
+      "checks": [
+        {
+          "name": "capacity-arithmetic-hypothetical",
+          "status": "successful",
+          "values": {
+            "accumulator_bits": "32",
+            "accumulator_range_certified": "False",
+            "arrival_axis": "[(15, Fraction(5, 48)), (30, Fraction(5, 96)), (60, Fraction(5, 192))]",
+            "arrival_per_second": "1000/3",
+            "client_upload_bytes": "5242880000",
+            "concurrency_axis": "[(16, Fraction(25, 4)), (32, Fraction(25, 8)), (64, Fraction(25, 16))]",
+            "conditional_partial_bytes": "10485760",
+            "coordinate_axis": "[(16384, 1310720000), (32768, 2621440000), (65536, 5242880000)]",
+            "coordinates": "65536",
+            "enrolled": "10000000",
+            "ideal_ingress_seconds": "131072/3125",
+            "ideal_verification_seconds": "25/16",
+            "participant_axis": "[(5000, 1310720000), (10000, 2621440000), (20000, 5242880000)]",
+            "proof_trace_steps": "1",
+            "proof_traffic_bytes": "40960000",
+            "record_axis": "[(1, 20000), (2, 40000), (4, 80000)]",
+            "records": "20000",
+            "replicas": "1",
+            "replicated_upload_bytes": "5242880000",
+            "selected": "20000",
+            "trace_axis": "Metadata only; no unmeasured proof cost extrapolation.",
+            "update_bytes": "262144",
+            "utilization": "5/192",
+            "verification_cpu_seconds": "100"
+          }
+        },
+        {
+          "name": "ridge-statistic-payload-768",
+          "status": "successful",
+          "values": {
+            "bytes": "1488384",
+            "crossover": "969/200",
+            "scalars": "372096"
+          }
+        },
+        {
+          "name": "ridge-statistic-payload-4096",
+          "status": "successful",
+          "values": {
+            "bytes": "35201024",
+            "crossover": "4297/200",
+            "scalars": "8800256"
+          }
+        },
+        {
+          "name": "ridge-numeric-certificate",
+          "status": "successful",
+          "values": {
+            "excess_objective_bound": "0",
+            "model_digest": "sha256:b667854fb42c7938b795926375cbe0da96fad1d02938197c74523438bddd5f99",
+            "parameter_error_squared_bound": "0",
+            "residual_squared": "0",
+            "statistics_digest": "sha256:69c304400434b3c5ca4e35297694e3efdb091453e9ad19ff3a170bd087847d79"
+          }
+        },
+        {
+          "name": "adapter-algebra",
+          "status": "successful",
+          "values": {
+            "dense_digest": "sha256:11c3ee4fa01c6913dab59c0e8c48511b143d220c5337848709d2ac4fbce4cbb6",
+            "dense_replacement_sensitivity_squared": "9",
+            "exact_sum_rank": "2",
+            "policy_digest": "sha256:1528c09d47c6096bb82893ea1f36ec42fa94adcea9c353386eb99beb743ad190",
+            "rank1_approximation_squared_error": "1.0"
+          }
+        },
+        {
+          "name": "frozen-backbone-quality",
+          "status": "successful",
+          "values": {
+            "adapter_multiplications": "8",
+            "backbone_multiplications": "8",
+            "backbone_parameters": "4",
+            "evaluated_examples": "2",
+            "mean_squared_vector_error": "1/2",
+            "trainable_parameters": "2"
+          }
+        },
+        {
+          "name": "eligibility-and-hidden-state",
+          "status": "successful",
+          "values": {
+            "accepted_clients": "2",
+            "actual_change": "2",
+            "component_eligible_counts": "(2, 1)",
+            "eligible": "(Fraction(3, 1), Fraction(8, 1))",
+            "exclusion_rate": "0",
+            "invalid_one_gradient_bound": "1/2",
+            "padded": "(3, 4)",
+            "population_fairness": "not-measured",
+            "selected_clients": "2",
+            "whole_client_replacement_bound": "2"
+          }
+        },
+        {
+          "name": "burst-deadline-dropout-simulation",
+          "status": "successful",
+          "values": {
+            "accepted": "2",
+            "all_simulated_latencies": "(Fraction(1, 1), Fraction(1, 1), Fraction(2, 1), Fraction(2, 1), None)",
+            "deadline_failures": "2",
+            "dropouts": "1",
+            "exclusion_rate": "3/5",
+            "heterogeneous_speeds": "(Fraction(1, 1), Fraction(1, 2))",
+            "physical_client_processes": "0",
+            "physical_driver_processes": "1",
+            "population_quality_or_fairness": "not-measured",
+            "simulated_clients": "5",
+            "simulated_verifiers": "2",
+            "straggler_failures": "1",
+            "straggler_latencies": "(Fraction(1, 1), Fraction(16, 1), Fraction(1, 1))"
+          }
+        },
+        {
+          "name": "local-public-recovery",
+          "status": "successful",
+          "values": {
+            "atomic_output_records": "1",
+            "released_sum": "5",
+            "scope": "one-local-SQLite-authority-no-external-delivery"
+          }
+        }
+      ],
+      "index": 2,
+      "native_cpu_seconds": 36.38885000000001,
+      "native_seconds": 36.516369491999285,
+      "peak_child_rss_bytes": 393863168,
+      "proofs": {
+        "contract_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+        "dependency_digest": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+        "program_digest": "c2f3b5f35dabca86610aaa28cb360396854a1fe39cd18f62339f1f0b02a7ee82",
+        "proofs": [
+          {
+            "backend": "ark-groth16-0.5.0-bn254",
+            "constraints": 75818,
+            "context_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+            "data_commitment": "0cc7c3d1af2aecf3342d722f981be7a84fbbd788f6c51141d2a4b1a8814cd1eb",
+            "key_digest": "f43034d9587884b15f2ee8e7a496b82e04d95a7659031848786142ab69362afe",
+            "limitations": [
+              "Fresh local setup; no production ceremony or independent cryptographic review.",
+              "Fixed two-record/two-client synthetic relations; not arbitrary model training.",
+              "Ridge statistics and adapter sums are public; no protected-vector or DP guarantee.",
+              "Feature extraction/authenticity and authorization are external assumptions."
+            ],
+            "negative_setup_seconds": 7.079839191,
+            "negatives_rejected": 15,
+            "outputs": [
+              1,
+              0,
+              2,
+              2,
+              6,
+              1,
+              1,
+              2,
+              0,
+              0
+            ],
+            "parameters_digest": "7bc9439719ed4b00bdea3231f0578f21d0924541aecdb2c36ac0930353e84bac",
+            "proof_bytes": 128,
+            "proof_hex": "88badcb9d1e2ae6a897a710694e488b71133b32f1d233fde7edf0236de7c5182ba32db7ac50cc7a8f97460586914216293bfae11d93fbe072f07f3c2115b161550a52e888ed798476d5eba91568935627c708f4e05989edf5d1388bfdb08e9a4f0394959e0dee94403836aab9c1a6cffb52f698f9da0b28acf7f2ad7d0b81d8e",
+            "proof_mode": "research-real",
+            "prove_seconds": 2.690710052,
+            "relation": "ridge-statistics-v1",
+            "setup_seconds": 6.615526115,
+            "verified": true,
+            "verify_seconds": 0.002734076,
+            "verifying_key_chunks": [
+              "67e17cfacb931d736458adfeb0441e30fbddcfc0a3bf644d7e7943d1478fee83c3908d6ca6e28507a58282489ee83727401a496d7bc0eecfc969be4103a6e60dfbfd368af17f6e11e8b925295b0ce94d7e1c03974020c3c98f245a37d0b722881050f30c126ee73c1479480464af8de327539c69e07c685f1f6d1635b390c121d83f9d8b7895496df2d6ec753992459571930eb2767aaeb2224937f7d7831fa1a1ce6c25da51fe50dcd50db586c923d58e7c969bdcdcf1f40b864d21b25984041129d720e4dd2a95b2fd37be3739060aabdfff04d706e92023d9a7ee44562a264b000000000000000ca9018fff267f36ea2af4d91e1faf1dbb4ef6dc9b455a67",
+              "ed2984b01fd18c961ba6e5b70335d24a99417a6753b542a85c41130466c8f6f30ce77e3891f054aab1e6811b5d441860dce237819d55e0ed2b5e50e25bbdd56ef3083b45b7e5bc9bfd5e1a5fd3b4239222e43aa92cc7b18b4470227612ebfd61ce8779e72e62361b9b7c4540a4e4872d6ec59f2810495f296d1e6cd7c8b653019ce70d33dd808b1e30b30e0f16730980f6e7bca3038ec4f2c2ffc5be99c938a7c29d5c186c590ca8e560c040cb6c7106d750aabe20b639602d9e0fd8a9b2f32ca77b9c266a5fa9aa5cf76df7524ab5101301ded41a351a57835e6e79da508693f9c11fb57165731df00e756cdcaf295c5ce24211f9ff544c96dc551e1a764424",
+              "123daee4c844a3904c0ad430b35f18b0cbde3b45531351a1759c6bb691a626b6b404182cc8de300029697a2efdaceee4802f5ea9a124c6ad3cbd94304a2bffb4d9ec15b0196bfa01ae88365488efb8b33c8218ea0164654d88734bc6efbcd29a5f9d0514185bacaa93b31e315e6f18412c87c32d04b3776ba768512e9a2b8a8aae26d9b3035c3b93adfb107c1dba60b4d06ef2871e310c1afd8afb21f2757cd4375a0e84a236d00b19c7c87f5bbff8f95b904c1c8a09212891b8dcdab67dafbcc31efd331cbb459d7fe158ed8ce84118c1627655e1052301c56acfef912e4edd061dc12b3b28a2088f8f5f2af6e280fc2785f6ffa2b1890708c6520b19dc5a14",
+              "abbad28f338a82806aa2807a844dbd46f1690b125ffceeb62468461e96e2b7371745b86a1dbedc080cdcf428855f2de0b215ac1479bd8f3e97472827fabe3ac4575f6558b66a3380599d3c2a3e29927c0e2217176c442996a7c6c98bfb95f03508281483db21862405de934b1238626b2225cf6a7f12a55e1ae27b6988c46c47ecaa22d7a8b35e9cf6df2a04da83b59e83a0283e0944c76251632335dcf3230bb33296a3cf2af62248f193db4d033f19443100344a35c741aba9631f683597401494fa98ec940e80ab8ba7bb6d954cb3031b1d19bb7a078f11d08a4fa3d9eee79990f517f7c2f80dc13bd4a7d636bf2b9de4fb723f1cb4f46e4ed8778047ac53",
+              "1db5d7814cb233203305b371f0e885afb622443cfb71ad467b6a95bbcc8d427b2c7dd8480ae8ed89e49191d15c83a7f2dd81320e3f342b1eceabd04e0fb7ca72d7fb26432a47bf0756a56832e57dc19ce849489e22f674294a1273b41a81eb7264d581b4e09ad99160c7e28af6b47991849cf5e1f724cbbb85f2d37a0cb0845761a9291e49e8ccac8d21c4c25af38d8b3a57be5ed06c1528416b23d78fceb6ee218a1a590152a5066fe9a8caac7d21cfd1e63b4ff46686815994d406cedfd75e22522e4b0e0dd82bb7854f0f80cd5e9e5fd5f8218fe5007c2f2e4fbe935b65b4862b7dd08caa3195ad3e744b3b99574b9da718972fb021767eaa85171496dcbc",
+              "abc3193bab2e55079968521cc167dc32189eddf4fb2482617a05d32e18f5b3b656d49997c7107a8c2e4ccd8205027ba1eca4f002df3d037bb433f4293afcbe651f1d72407bf3072b33e88534c6fc36801d6e517ea15a65135ea84bd34f328cef3fa42df737c59b88dd78b8b00ba257fc032dc6b7e2d2bd974267b45ff46f0caea2da05b7b3d81f92e713d64eeadff9cbdc5fdd21032811c02fec717167053136cc92cb37028ade8d7897ce25807756d6a9d2f796b4f17eef64ba0cb8ed9c473342048caa28a20a2f3bade666e185aef3a598ffb41201b95b2ef55ba049431b74fcd57e271ddcbda434291c259e3230aece7b2d5e456c769b8acd2c49c50c042f",
+              "718dce42b19abe068f3e742803917fd04c44c3b28ae0289bf7eb1d5888f42f530fbf473170aecf00a6c41826b5aeead98038664dcb606de4ecf78fbc4e607d0312ec8aecc4738d8195d610789eb9d6f38b75c8cb3beaeff73375f3461d500280364c6fe7b37f36148cd59d68535bea1a41b617b8f16fed4c89084b760530fffd8d099b979deef8a9716f7ee63bc72a4b44855e2326fee499cd962ed1506ea7938c503946c3e1119603bb36e6b122bbeb62a9e84d6d5324de3aa1f8437f1b8ca34a43bd19a2524f8101ed68297457d327d6db7060f1cf7e17635e02022107d99b5f95447a58d5ff159f2aea7bf4afd6d632720759cbc5d4440dfda06cbf8ae664",
+              "6b2ffef1706f7799530c70e93e9c6c4500244d5316024a03c617ff28623ac0d31e1f9fad44cf1c934be968c1644cd6725e667476fed442310a921db497a4f663253a925fe5558413ae9e63eaf4a5aff0e08865d16d4ca258948196fe9bdeaa001df0b6682dafb38ef6fc292df740fbc691b8aa34e943d79f69e5db8d818dcc5c74dd4e0dc20239156508d1a40995587402c7ff79739fbe17fdd4b294ce4d2ed89894dc5f05cd4a94fe2192e82024f90e5ffa1e05f9b4439a6eef38bdf336ac1414d2e15f7923d10b85be5634fd67c24d42d5f7b930acf3a7fd1c24959608f221e4aa50aef91aa09dc1f28c09a8a67921026891c20e33869462f0ae5073afc20a",
+              "206be2999d3c5f9704a11f7c16750793414a04e602e4f86ed1e7473ab5b8a4b99bf6397005789ca08eb215c914bb5c82e50ba8aa92231eebbfe4134cc4cd68d8861791c045fefb81bce19014e57d2b29c127c6ec66e53f72a71426c0714d0f0b6bf8aa900a097aa09470ca150399550617c6ca8591ef7073b6f1966072861f6040d14e530a587c937bc3eaaccf3c217a7ebde18618cfc2c9fd0ae73f8372b09cb031d4a5a15c1ba806de9d4728dc60b09f25bf9f0e669d8be212fd527480eb1c6e6da74759c410962b3346b208cc3d5878701c7c8771a44fdcba4f5edef0e94541d43ec21558320f70f7e7a4819fff722ceaab65a0af62e54ae4263257554046",
+              "cc928b048a4f56a9396f9c9501f7e656961da3ac13f4f73e83509ae2822ec6e34a8dca2f01240689ed6f6bd5370bacbc19a0c86ea6d4a1dac53cf182ba6ec411a49e7637e26ea223c2b8b8fff454bd5d5b172389e3d3f9f879848f94c108a7cd36ab94efb250221f2442f1a65c0deba00b472be10740223635c54cbb5c9c0d9c537317756fc276ad104cca4913eae09b0d73cd7ce972bd53f2adcaa14ed3a657f22c75c59261c1a590a66f176297f70b1f39ff38e28705c7405751297fa65f1659201b366e0eb71a4ac394b0fa0475a9b73a90845c3b4843707e0eaffa17428fe0b6ade68dc57e02a6e6d27c344c49c77eb07f86694a071b93ad557382c280e6",
+              "733d9f21d4be760e5588191c3c95a7cb94f1b3e9ecab86d78c625642278b198930625b281d2f209e08c12674311942f29d17879966c0668ecb60207503b8d28b27dfdf3ed5c627a9"
+            ]
+          },
+          {
+            "backend": "ark-groth16-0.5.0-bn254",
+            "constraints": 76231,
+            "context_digest": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+            "data_commitment": "1b8892db00e06bd2398dfd274a17db5defb7fe051871807314decb38abe47386",
+            "key_digest": "d7b824810644a322444bb5a2f9d84d4ef140f23a209fba7a30f8e826b5f204bc",
+            "limitations": [
+              "Fresh local setup; no production ceremony or independent cryptographic review.",
+              "Fixed two-record/two-client synthetic relations; not arbitrary model training.",
+              "Ridge statistics and adapter sums are public; no protected-vector or DP guarantee.",
+              "Feature extraction/authenticity and authorization are external assumptions."
+            ],
+            "negative_setup_seconds": 8.086445856,
+            "negatives_rejected": 13,
+            "outputs": [
+              2,
+              2,
+              2,
+              0,
+              2,
+              0,
+              9,
+              2
+            ],
+            "parameters_digest": "c2fb245360138310348fdc191ee9c51b18f30dc602697e310c5d2aea1798f388",
+            "proof_bytes": 128,
+            "proof_hex": "ce0ed95fc372d2b300069e9c0863e0bfdfbdd39a2ff0a08673773a7b008670a7f374378e09fa3fe4e115637453222c7bcd86f39e6b320517c6795357894a60164cf089e1b2b69670e3dbf91c66d72f6a14b73f3cad02766eb91d1a887f3630a76465160ec2f7d42caab93733558d50ad5e1d90bee6be9a2824ef9e9fd7e39ea6",
+            "proof_mode": "research-real",
+            "prove_seconds": 3.04198645,
+            "relation": "fixed-factor-v1",
+            "setup_seconds": 8.124969978,
+            "verified": true,
+            "verify_seconds": 0.002954085,
+            "verifying_key_chunks": [
+              "81d7af20d32f36421f9c5bb5da796bfda28682ae33dad0d63dc4bc13f503982f997fc343b5b7db3de1257e748aabddd8b73e98bfbe19f84614962e8f03a477053e731443dc7c96d0e7afec0c10623df3c0763e25407cbb275ff50363b30f11958ebee63631f3bc422c0bd895cbb03f194d53d073ff54abb1a8b3b03fd35c3f2d3c43616489f942d9a76a7aaaae2286714ecf75785606f28e1dc7964de9dfd29b14fb89a1bb59261395edf3183b1a9c09537a16d61d602a421791da6eb6390f2822c33046a33ff1a9b83f6802fb3ffe9e53c1c9b986760fd5740b99d00c14d300490000000000000000b93a14c659b55d64d6ac3d9935a073a14e868b0cc0cbbd",
+              "e4c8b09b0dae12a8b6a0d94ab65c4586aa143e71e009c7d3185cd7e714439b7ba7f0c350838af19648e9398ce3d48064fc7124fb7f3b991a6815575dd4132c9a2b3f4c793ca6d0a904cbc906b8434f721e33f6c9b21c60d473016f23f89833140eaff312a00eb3214599fca4f30c3976984566cff1610d1c8014e1089338a9a6a2adad58d09ee796dde2247026520ad49af7c58185aa32649a93386408600c19bbd469fc899948ac04ef38d248a53c21cee8929c4dc009769c66930d762d230bf8913d34c694e8a96395795150fac2218c9135ee9b7a52d9f6c4daa428f1d4a238a0dd48b52d3a91f4d3da51fd1a10cdca90d06063404fe738e4e8e359ec7464",
+              "3a361b71982f93af93165eaa37796ec18c4e6bd86cc2794a3cabc5965800e27d66b1aedd766c309c06053efbc7ec797192f511f96f9f7678827f8275a09bdf57add26f48f93c681ed6fdfb8d3b460d64c93ac5cbeea54366515d817ee25533a04d9e7103f4cbb9a7ac664470fb6c0bd2ee0786bcdb6888cc5337f15a76cdbe2401aed7cb1c3535a573c2aa8875f633a6470d455da071f1cef06afc3e714ff35f7d48a3e0ab535f237c9fe1629a171f53fd1fdc892d940baf9517a378e0fd31b14d27ec713b8b58959681ef85204f03ab106d1863f8158bf6facbc6761ce61131f883ecbb42a4610ca1804f6377e52aba4d4322371a1e0a1a38158605c549f4d0",
+              "bd77e49a437a430734f3eeab381248c6edfd9b85588dda32649fa9746587925b3e12816c6512a7931886e1bfc7fbcbef1e2588aef8c4aa0c954184442ff2339d142d86cfc07d9b8f37021d8d4d5cb9b8224ef122274d9e04ca8c1dce744959edf1016e545d36b42cab5e4735624bb8f1506dda40a6fdaf3a18b8fee87a5a2d5a03db53e25834fd04ff0fb6da505e8bf5f958b540f6e64da0d095c0043955619c0f259e34b388511bbfc041d7a83cdc8c4cf332b2a771e6005a4abca59c6f52ffc06775fcc273ec8556742032abd1f854cd275a444702b046a3c805dc57e6df55e26f746508c9f697f80589572828e8aac69311c5a56872493829367ac8948492",
+              "0df60cbefc7d7f0f1d06e7ae224a5cc87d89d044246f0177aa0312138754d97648b2a4c42136c98c0f3fb97e76b48a1a2ede49be091106b6222d805205ccad208edde4355d56ed84ebf8e057dcfb8f9458f1f7b40b70062993af72093ff687f0c0540a62056b16025b2931bcb5a6065fad737109d1d40ff3f99ef1e99a53cf717816764daca5cd0e3ea8573e76f920d367c6b1a444d9ba18bbc56cdb73246ac744b7d095222329a59f757c90f13630f0e8e83fbc7d73c3439f66da6ef8a3a585dd300e4efcaa8ca212f00cce56988bd875f25dc4b0d30b6f166afd628d708dbf3b664b3be976521f20503af0591a8824f4dbb4c2d689b98afe90278334394e70",
+              "22899773e95052aff1aba746e5e211bd4b5644fd0e830c10ae12408c92b09d7b0ec69a123e1d3e033012bcc83baa55c9ecc7b1cbf4648c3974ad0442eb77cc1cdd3e2f6f347b2c07e8f8e5fa6681f09169632d774cc6d90fc6f3a31103386b033bb6dbf32b5eb784d798c05d9cea88a31c2587e06dbb1bfd63037769f6b5c7ed443f0f432c3caa217e6ee131343d7054eb8a8fd01c3b82bb0ea7590ce8abf824b1372caa586a64afe5a20615626263bfc33d8c8eef91886b1a0d704fc6a3d9ab1c2e181faef3a4259c1181f344943435d811df07cb653f465acbd862f68011415a2f3730266789015bccaaf408474e3864421d54acc2d189239b1dd9edf18573",
+              "dcddaac739054d1faeffbbde9603b71dbd4ea9358e15fc625841ec24d04b8000102076313e0de091a46e4afce9ea62a9b8f2432965d501f9cc78c2246ad8dfca76817b923dd8f116d53b39b1ffd08945f7572445165a64d1d564161b928cd3aa06e32c116750d18740fedaba859612575fdf72919d1177ccde11c116ed4fb262d4f02ecb71f3f29a2e14b4559e1942d1ac0bef1aa046482bdbab74677c8384d092055b131dd0fa1f4e60a236a3a2ece29ed7f648a3b1f66aac58e915afdbc51a79f9002849c6709f43567a80a6c42582320cb8f22b109bc7fec5b750af887a5ff417d90b043f792ac6650f59864af4357388c86d18114f83e7e35e4cd6b0e8bf",
+              "4c13d86af286c68099f62dcabd4b5f07b7bd782a5dd68c08674ba4c4638a1c5556d5871e79ec9f1a90125a95dd11d2292e9fbf422bb1fdef682e81adf443453ba8bd0ddd82fbae1ac126e95341aaa34bd85716829e8feec6b25619217f3db0627688bd67830e8f9d61e4e53570f0961608b813ba869d298e6138f4c2d750cb98fdef843091da82abcec178d8512d18a5e7e3bb9cf7fb9acf5197dc0beb444e459b6d6ba83d36ae20e87f71cc8fd324a17b9f38201e78f54141956e80a88b39da89f1ec82ece081840c51193219de1c465d2ef645151f43233bd6f97a5329107674161e63201b5ea5b21efeb4e420f8e2aa5c05ffa6427eafaf946639f7288186",
+              "292ad2c29a103d15cda59805c3f6cc1ccb5062849e492e246e73d34999590aa27699ce58be0b2310b7abae53e181e449edeedbaf85d003555bf34413b781f35bff3a7ad7311b11966452ad0c61d3fe66f43a65708329187fe2271f5c635b930f6eaba5895f4170860d8d593ff45f86b60d4d407f2a7765959761db522b75441694e6f610aa9a6c17fb5c7f9e1ce0829fa9bea103e7a7b7184b97c44413adf2046d53b6343886bb1f0ff88e63670ab853217f930d8a1a5a69ca56326fb358145ce5125fb57d2cb7af1d072e033c6e5cfe16ac90c3a12d088042d5ec1dce8962e38786514e531016975627027adf7a4b9c6ab063eedb1dc42d4663af23fbcdd872",
+              "7e2f95e4819c6913fd7aa9db6f0a420b59e7bafbddba998eaafa1ad83fe0fab0343c63675878340562ff8187245ea4329186c10bf1820309a10e300a34e53e80be2fbdda30fac727f4bef3d00f9d4eb83992827b149f4ff65134dc49cac6cdfd817cf45791e29b8cff2ca28c10e0c735991c51de2f96c1ae140d2cd138a1ef1fd184df4e11dc2a9d6e4adaa8144d49404de83f233ce4158237d6591954d8c55dcf52c69365f73e82eb92035d30a1ff62974d6529fbe2a8f0c26b24d16ef247ab782ac4b528223510223edcfe269fd6cdc441e0b34aad6f9b80200a2f69caa97b417f62fcd5586b0734543816aa45b43497cfabf9407b0640673257130935b2f4",
+              "529c2ff347c14691"
+            ]
+          }
+        ],
+        "version": 1
+      },
+      "reference_seconds": 0.020866550999926403,
+      "status": "successful"
+    }
+  ],
+  "reproduction": "./scripts/models --repetitions 3",
+  "requested_repetitions": 3,
+  "status": "completed",
+  "version": 1
+}
