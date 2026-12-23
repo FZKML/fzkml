@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "vector_set": "historical-v1",
+  "status": "synthetic evidence of superseded relation v1; frozen, never regenerated",
+  "sources": {
+    "profile.json, keys/, round.json, envelope.json": "byte copies of specs/profiles/pilot-a1.json and specs/vectors/pilot-a1/ at 9449a7527dacb60d157516ce9979342a52ce51b7",
+    "receipts/": "written on 2026-12-23 by the unchanged library of that commit with a v1 form of crates/fzkml-core/tests/generate_evidence.rs; no signed v1 receipt had been kept"
+  },
+  "rule": "Accepted by the build at that commit with this profile; every later build refuses it (docs/COMPATIBILITY-MATRIX.md).",
+  "files": {
+    "envelope.json": "4dffa56882ba315281e430d360a6dadfb35fa18adc7e8ab1be8a620c47ca3659",
+    "keys/registry.json": "a199ffa15d97208b13f05995d93d19a18e1a46cfd2e25d0f255e552c8b402ec4",
+    "keys/setup-e1-1608fdf7e15b6cc6.json": "a45f5e49e3e769c679fcdc9bbc1f85e0ba8f58601d1da48d83176dead7225d07",
+    "keys/setup-e2-f135c4a818c26a7d.json": "2e88d9ee9eb2c5de50d86ea3f2c3ca95e4a435486e0d64d8e34ed1829fe0c335",
+    "keys/verifying-e1-1608fdf7e15b6cc6.key": "3b79078305a1cffd4d93a5467267f0be9b807793d5854e2471f0a01ba822f8dd",
+    "keys/verifying-e2-f135c4a818c26a7d.key": "4aab946ec35f5b6e5ff414e4c71d09b01101465642bc1c9506f0fdadfc80df18",
+    "profile.json": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+    "receipts/anchors.json": "6989cb172a79fc149a0b13a4af94648427235e09711e98d1ef23939129cfa3ec",
+    "receipts/receipt-0.json": "687e107e4ca2581ca9c64527ca8c15cd82e88d11aedda51f0099f6619b7ed0a5",
+    "receipts/receipt-1.json": "3bb1483dcc0cc847680b80bfc76fb17afa229d5053e18b67001ed8f8ac625c76",
+    "round.json": "1424f692ca1b6f407cc6202bb8bd7d201fb4dd3e1baaa25b20adbc31b3be15ea"
+  }
+}
