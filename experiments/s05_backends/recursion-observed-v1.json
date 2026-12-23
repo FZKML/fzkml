@@ -1,0 +1,162 @@
+{
+ "analysis": [
+  {
+   "direct_verify_seconds_total": 0.0062297465,
+   "leaf_constraints": 554,
+   "leaf_proof_bytes_total": 384,
+   "leaf_prove_seconds_total": 0.14464876100000001,
+   "leaf_setup_seconds": 0.0687647505,
+   "leaves": 2,
+   "peak_rss_bytes": 958103552,
+   "proving_over_leaves_alone": 116.25815953584281,
+   "root_constraints": 78261,
+   "root_proof_bytes": 288,
+   "root_prove_seconds": 16.671949972,
+   "root_public_values": 5,
+   "root_setup_seconds": 15.684175637000001,
+   "root_verify_seconds": 0.0285621985
+  },
+  {
+   "direct_verify_seconds_total": 0.0126546765,
+   "leaf_constraints": 554,
+   "leaf_proof_bytes_total": 768,
+   "leaf_prove_seconds_total": 0.276795721,
+   "leaf_setup_seconds": 0.07969280000000001,
+   "leaves": 4,
+   "peak_rss_bytes": 1909776384,
+   "proving_over_leaves_alone": 109.27781924959744,
+   "root_constraints": 153499,
+   "root_proof_bytes": 288,
+   "root_prove_seconds": 29.9708370475,
+   "root_public_values": 7,
+   "root_setup_seconds": 33.9824949745,
+   "root_verify_seconds": 0.029942120500000002
+  }
+ ],
+ "approved": false,
+ "environment": {
+  "kernels": "parallel",
+  "logical_cpus": 4,
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+ },
+ "profile": {
+  "repetitions": 2,
+  "trees": [
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    5,
+    7,
+    11
+   ]
+  ]
+ },
+ "raw": {
+  "refusals": {
+   "altered_leaf_proof": true,
+   "disconnected_state": true,
+   "duplicate_leaf": true,
+   "mixed_context": true,
+   "wrong_digest": true,
+   "wrong_leaf_key": true,
+   "wrong_sum": true
+  },
+  "runs": [
+   {
+    "direct_verify_seconds_total": 0.005235143,
+    "final_state": 8,
+    "leaf_constraints": 554,
+    "leaf_proof_bytes_total": 384,
+    "leaf_prove_seconds_total": 0.149095512,
+    "leaf_setup_seconds": 0.069250903,
+    "leaves": 2,
+    "peak_rss_before_root_bytes": 657547264,
+    "peak_rss_bytes": 956420096,
+    "root_constraints": 78261,
+    "root_proof_bytes": 288,
+    "root_prove_seconds": 16.586250897,
+    "root_public_values": 5,
+    "root_setup_seconds": 15.120886541,
+    "root_verify_seconds": 0.029000737,
+    "verifier_refuses": {
+     "missing_data": "missing-data",
+     "swapped_digests": "wrong-data",
+     "wrong_sum": "root-proof-rejected"
+    }
+   },
+   {
+    "direct_verify_seconds_total": 0.013787535,
+    "final_state": 26,
+    "leaf_constraints": 554,
+    "leaf_proof_bytes_total": 768,
+    "leaf_prove_seconds_total": 0.265420057,
+    "leaf_setup_seconds": 0.079221409,
+    "leaves": 4,
+    "peak_rss_before_root_bytes": 1303396352,
+    "peak_rss_bytes": 1909776384,
+    "root_constraints": 153499,
+    "root_proof_bytes": 288,
+    "root_prove_seconds": 27.269602481,
+    "root_public_values": 7,
+    "root_setup_seconds": 34.918755864,
+    "root_verify_seconds": 0.023582122,
+    "verifier_refuses": {
+     "missing_data": "missing-data",
+     "swapped_digests": "wrong-data",
+     "wrong_sum": "root-proof-rejected"
+    }
+   },
+   {
+    "direct_verify_seconds_total": 0.00722435,
+    "final_state": 8,
+    "leaf_constraints": 554,
+    "leaf_proof_bytes_total": 384,
+    "leaf_prove_seconds_total": 0.14020201,
+    "leaf_setup_seconds": 0.068278598,
+    "leaves": 2,
+    "peak_rss_before_root_bytes": 657657856,
+    "peak_rss_bytes": 958103552,
+    "root_constraints": 78261,
+    "root_proof_bytes": 288,
+    "root_prove_seconds": 16.757649047,
+    "root_public_values": 5,
+    "root_setup_seconds": 16.247464733,
+    "root_verify_seconds": 0.02812366,
+    "verifier_refuses": {
+     "missing_data": "missing-data",
+     "swapped_digests": "wrong-data",
+     "wrong_sum": "root-proof-rejected"
+    }
+   },
+   {
+    "direct_verify_seconds_total": 0.011521818,
+    "final_state": 26,
+    "leaf_constraints": 554,
+    "leaf_proof_bytes_total": 768,
+    "leaf_prove_seconds_total": 0.288171385,
+    "leaf_setup_seconds": 0.080164191,
+    "leaves": 4,
+    "peak_rss_before_root_bytes": 1302970368,
+    "peak_rss_bytes": 1909379072,
+    "root_constraints": 153499,
+    "root_proof_bytes": 288,
+    "root_prove_seconds": 32.672071614000004,
+    "root_public_values": 7,
+    "root_setup_seconds": 33.046234085,
+    "root_verify_seconds": 0.036302119,
+    "verifier_refuses": {
+     "missing_data": "missing-data",
+     "swapped_digests": "wrong-data",
+     "wrong_sum": "root-proof-rejected"
+    }
+   }
+  ]
+ },
+ "source_dirty": false,
+ "source_head": "dd2d7be3a2f1fa2ed58171c7d3c3ffcba6278ac8",
+ "version": "fzkml-s05-recursion-1"
+}

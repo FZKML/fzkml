@@ -12,6 +12,9 @@ uv run --locked python scripts/profile_aggregation.py .tools/aggregation
 # Matched outcome arms (#119): protected rounds with genuine proofs must equal plain federation.
 cargo build --release --locked -p fzkml-core --bin fzkml-matched-arms
 uv run --locked python experiments/s05_matched_arms/run.py --quick --output .tools/aggregation/matched-arms.json
+# Round cost, witness strategies and precision with genuine proofs (#63, #76, #85).
+cargo build --release --locked -p fzkml-core --bin fzkml-scaling
+uv run --locked python experiments/s05_performance/run.py --quick --output .tools/aggregation/performance.json
 # CI-18 (#113): transcript-disclosure regression harness on the real role binaries.
 # The three allowed checks are unsupported on main (specs/privacy/canary-harness-v1.json);
 # any failure, error or other non-passed check exits nonzero.
