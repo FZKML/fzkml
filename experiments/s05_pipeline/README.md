@@ -54,8 +54,8 @@ uv run --locked python experiments/s05_pipeline/ledger.py --output LEDGER.json
 ```
 
 - A stage inside another names it in `within`. Totals add only the four outer stages: setup
-  (0.66 s), the round (8.03 s), one receipt check (0.017 s) and a restore (0.003 s). Together
-  they take 8.72 s, and at least 10.1 s of CPU, because the restore's CPU is not measured.
+  (0.71 s), the round (8.03 s), one receipt check (0.017 s) and a restore (0.003 s). Together
+  they take 8.76 s, and at least 10.2 s of CPU, because the restore's CPU is not measured.
 - Setup's largest process uses 17 MB, the round's 23 MB and the receipt verifier's 3.6 MB.
 - An unmeasured value is null and says why. Conversion has no time at all.
 - Training and witness times come from the one-process run in `experiments/s05_performance`.
