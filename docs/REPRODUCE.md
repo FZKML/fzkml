@@ -27,19 +27,22 @@ that does not impose byte-identical proofs on a new reproduction.
 
 Tagged evidence is published only from protected version tags whose commit is an
 ancestor of the protected default branch, after `release-evidence` environment
-approval, actual validation and real proof success. The bundle includes a Rust
-library, source archive, hosted proof receipt, schema-valid results, transitive
-SPDX inventory, reproduction instructions and a version 2 digest manifest.
-It records experimental limits.
+approval and a locked, successful reports run that includes validation and a real
+proof. The bundle includes the two pilot binaries with their license notices, the
+source archive, hosted proof receipt, schema-valid results, transitive SPDX
+inventory, the approved evidence archive, reproduction instructions and a version 4
+digest manifest that names the run whose tests passed. It records experimental limits.
 Routine PR artifacts are never all attested or promoted to a release.
 
-Independently obtain the expected SHA and version tag from a reviewed release.
+Independently obtain the expected SHA, the version tag and the reviewed evidence
+lock ([handoff](RELEASE-EVIDENCE-HANDOFF.md)) from a reviewed release.
 Fetch the pinned source commit into the verifier's local Git repository before
 checking the bundle.
 
 ```sh
 gh release download vX.Y.Z --repo FZKML/fzkml --dir release-bundle
-./scripts/release-evidence verify release-bundle --tag vX.Y.Z --commit EXPECTED_40_HEX_SHA
+./scripts/release-evidence verify release-bundle --tag vX.Y.Z --commit EXPECTED_40_HEX_SHA \
+  --evidence-lock REVIEWED_LOCK.json
 ```
 
 The command first checks the allowed file set, inventory digests, publication
@@ -47,7 +50,7 @@ status, hosted receipt, and result-to-source binding. It compares the bounded
 decompressed archive with the exact Git archive of the expected commit, then
 recomputes the SPDX inventory from the archived lockfiles. It checks relation
 and fixture digests and the common proof execution identity. It then requires real
-attestations for the manifest and library separately, constraining GitHub
+attestations for the manifest and pilot archive separately, constraining GitHub
 repository, signer workflow, independently expected source SHA/ref and hosted
 runner identity using `gh attestation verify`. A consumer can run verification
 locally once the hosted release job has produced signed artifacts; this does not

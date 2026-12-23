@@ -28,7 +28,16 @@ from .release_input import (
 )
 from .research import proof_results, write
 from .s04 import proof_receipt
-from .validate import ROOT, Invalid, bounded_file, load, public_tree, require, require_publication
+from .validate import (
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    load_bytes,
+    public_tree,
+    require,
+    require_publication,
+)
 
 WORKFLOW = "FZKML/fzkml/.github/workflows/release.yml"
 FILES = {
@@ -48,6 +57,11 @@ PILOT_FILES = (FILES - {"libfzkml_core.rlib"}) | {
     "approved-evidence.zip",
 }
 PILOT_NOTICE_FILES = {"LICENSE", "THIRD-PARTY-NOTICES.txt"}
+# The pilot binaries statically link the pinned toolchain's standard library.
+RUST_STD_NOTICES = tuple(
+    f"bindings/python/fzkml_native/licenses/rust-standard-library/{name}"
+    for name in ("COPYRIGHT", "LICENSE-APACHE", "LICENSE-MIT")
+)
 
 
 def release_file(path: Path, *, built_binary: bool = False) -> bytes:
@@ -324,7 +338,23 @@ def notices() -> bytes:
             if relative not in seen:
                 sections.extend((f"{relative.as_posix()}\n".encode(), content, b"\n"))
                 seen.add(relative)
+    sections.append(b"\nRust standard library 1.85.1 | MIT OR Apache-2.0\n")
+    for name in RUST_STD_NOTICES:
+        sections.extend((f"{name}\n".encode(), bounded_file(ROOT / name), b"\n"))
     return b"".join(sections)
+
+
+def recorded_outcomes(lock: dict[str, Any], proof: Any) -> list[dict[str, Any]]:
+    """Outcomes of the locked reports run; retrieval checks its conclusion with GitHub.
+
+    The reports job runs the checks below before it can upload the locked artifact, and
+    ``verify_origin`` accepts only a run attempt that concluded successfully.
+    """
+    run = {"workflow_run": lock["run_id"], "run_attempt": lock["run_attempt"]}
+    return [
+        {"check": "./scripts/validate", "outcome": "success", **run},
+        {"check": "genuine proof (proof-check.json)", "outcome": proof["status"], **run},
+    ]
 
 
 def pack_pilot(path: Path, binaries: Path) -> None:
@@ -418,8 +448,9 @@ def verify_pilot(
             "limitations",
             "approved_evidence",
             "build_environment",
+            "test_outcomes",
         }
-        and manifest["version"] == 3
+        and manifest["version"] == 4
         and manifest["repository"] == REPOSITORY
         and manifest["workflow"] == WORKFLOW
         and manifest["commit"] == commit
@@ -459,6 +490,11 @@ def verify_pilot(
     verify_pilot_package(directory / "fzkml-pilot.tar.gz")
     files = load_evidence(directory / "approved-evidence.zip", evidence_lock, commit)
     verify_approval(files, evidence_lock)
+    require(
+        manifest["test_outcomes"]
+        == recorded_outcomes(evidence_lock, load_bytes(files["proof-check.json"])),
+        "release-test-outcomes",
+    )
     for name in ("results.json", "proof-check.json"):
         require(bounded_file(directory / name) == files[name], "release-packaged-evidence-differs")
     require(
@@ -528,7 +564,7 @@ def build(
         (bundle / "approved-evidence.zip").write_bytes(archive_bytes)
         (bundle / "source.tar.gz").write_bytes(gzip.compress(source_archive(commit), mtime=0))
         manifest = {
-            "version": 3,
+            "version": 4,
             "repository": REPOSITORY,
             "workflow": WORKFLOW,
             "commit": commit,
@@ -537,6 +573,9 @@ def build(
             "files": {name: sha(bundle / name) for name in sorted(PILOT_FILES)},
             "approved_evidence": evidence_lock,
             "build_environment": build_environment(),
+            "test_outcomes": recorded_outcomes(
+                evidence_lock, load_bytes(files["proof-check.json"])
+            ),
             "retention": {
                 "location": f"https://github.com/{REPOSITORY}/releases/tag/{tag}",
                 "policy": "Retain the report archive and original attestations with the release.",

@@ -32,7 +32,7 @@
     "bindings/pyproject.toml": "sha256:c79b2453b7921331db207fa1193655dd592162b5c3d5a513cfe98771ea74cd23",
     "rust-toolchain.toml": "sha256:b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
     "tools-requirements.txt": "sha256:733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    ".github/workflows/reports.yml": "sha256:32773066a8752760e3c799fd1271a7d69ce8f062d45dd7db535a2dda36e54685",
+    ".github/workflows/reports.yml": "sha256:5044fd875c010a8d97291913a8b8c169d3cdb2ea531ec566b3e0f43ca6cdcd9f",
     "claims/registry.json": "sha256:ceacffa47c1d59d145c0cab0aee295d28b74f21838c4444ccd9853f6652dcebd"
   },
   "schemas": {
