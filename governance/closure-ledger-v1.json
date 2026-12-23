@@ -938,7 +938,7 @@
         {
           "text": "Security settings are checked explicitly rather than inferred from repository visibility.",
           "status": "person",
-          "evidence": "Read on 2026-12-23: secret scanning and push protection are on; Dependabot alerts are off, although docs/CI-DELIVERY-EVIDENCE.md records them on."
+          "evidence": "Read on 2026-12-23: secret scanning and push protection are on; Dependabot alerts are off, although they were on when read on 24 November."
         },
         {
           "text": "A sample dependency update triggers the required CPU lane and requires review of protocol/numerical changes.",

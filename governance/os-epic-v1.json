@@ -2,6 +2,10 @@
   "version": 1,
   "id": "os-epic-v1",
   "written_against": "3ee01dd3972cb64d42e02a248655d9e7db48d968",
+  "observed": {
+    "revision": "856853958433027fef00a1fdc4ea1f3e35be3eac",
+    "date": "2026-12-23"
+  },
   "charter": {
     "decision": "DEC-4",
     "status": "in-scope",
@@ -11,23 +15,33 @@
   "stages": {
     "1": {
       "name": "decisions, repairs and design notes",
-      "exit": "ADR-003 recorded, CI repairs on main, design notes merged"
+      "exit": "ADR-003 recorded, CI repairs on main, design notes merged",
+      "exit_met": true,
+      "exit_evidence": "ADR-003, the CI repairs and the design notes are on main."
     },
     "2": {
       "name": "one synthetic multi-process round",
-      "exit": "OS-13 round passes on main and the hosted lane retains demo-report.json"
+      "exit": "OS-13 round passes on main and the hosted lane retains demo-report.json",
+      "exit_met": true,
+      "exit_evidence": "Run 51308818259 on main (8218480) passed two rounds and retained demo-report.json."
     },
     "3": {
       "name": "versioned protocol change and publication control",
-      "exit": "Context/State v2 merged; round policy on main as proposed"
+      "exit": "Context/State v2 merged; round policy on main as proposed",
+      "exit_met": true,
+      "exit_evidence": "Context/State v2 is on main; ci/publication-policy-round-v1.json is on main as proposed, with no approval."
     },
     "4": {
       "name": "deployment and recovery",
-      "exit": "recipient restart, backup/restore, key custody, chain and auditor walkthrough pass"
+      "exit": "recipient restart, backup/restore, key custody, chain and auditor walkthrough pass",
+      "exit_met": false,
+      "exit_evidence": "Recipient restart, backup and restore, key custody and the chain pass. The outside auditor walkthrough (#221) and the second operator (#204) are missing."
     },
     "5": {
       "name": "pilot readiness",
-      "exit": "pilot-readiness checklist signed by the maintainer"
+      "exit": "pilot-readiness checklist signed by the maintainer",
+      "exit_met": false,
+      "exit_evidence": "The checklist is not signed. It waits for DEC-5, DEC-6 and DEC-10."
     }
   },
   "decisions": [
@@ -101,7 +115,8 @@
       "entry": "DEC-1 asked of the maintainer",
       "exit": "pilot profile protected-aggregation-v1-candidate ratified; mismatched profiles rejected",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-02",
@@ -111,7 +126,8 @@
       "entry": "OS-01 (#190) on main",
       "exit": "contribution envelope v1 and cross-process verifier with stable rejection codes on main",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-03",
@@ -121,7 +137,8 @@
       "entry": "OS-01 (#190) on main",
       "exit": "parameters persisted; keys resolved by relation and epoch",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-05",
@@ -132,7 +149,8 @@
       "exit": "digests bound in the round state through OS-27 (#215)",
       "stage_source": "issue body",
       "note": "schema part is stage 2; the issue closes with the stage-3 Rust binding",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-06",
@@ -143,7 +161,8 @@
       "exit": "one release identity across ledger, observer and export",
       "stage_source": "issue body",
       "note": "specification part is stage 1-2; the issue closes with the stage-3 bridge",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-07",
@@ -153,7 +172,8 @@
       "entry": "issue body is empty; maintainer to confirm",
       "exit": "continuation rule after an aborted disclosure reservation written; supersedes field requested from OS-27 (#215)",
       "stage_source": "assigned by s05: the issue body is empty; its supersedes field is absorbed by OS-27 (#215)",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-08",
@@ -163,7 +183,8 @@
       "entry": "stage 3 exit",
       "exit": "pilot data policy v0.1 on main with retention and deletion exercise",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-09",
@@ -174,7 +195,8 @@
       "exit": "S02 privacy and data references on main",
       "stage_source": "issue body",
       "note": "issue states stage 1 -> 3; it closes at stage 3",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-10",
@@ -184,7 +206,8 @@
       "entry": "stage 1 exit",
       "exit": "operator run API, CLI and run event schema on main",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-11",
@@ -194,7 +217,8 @@
       "entry": "OS-10 (#198)",
       "exit": "pilot-a1 roles run as separate authenticated processes",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-12",
@@ -204,7 +228,8 @@
       "entry": "OS-06 (#194) specification",
       "exit": "round committed once: release table, outbox, writer fencing, restart trace",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-13",
@@ -214,7 +239,8 @@
       "entry": "OS-02 (#191), OS-10 (#198), OS-11 (#199), OS-12 (#200)",
       "exit": "multi-process synthetic round with genuine proofs and receipt verified by fzkml-verify receipt",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-14",
@@ -224,7 +250,8 @@
       "entry": "stage 3 exit",
       "exit": "durable recipient share storage and recipient restart",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-15",
@@ -234,7 +261,8 @@
       "entry": "stage 3 exit",
       "exit": "backup and restore with release reconciliation and rollback detection",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-16",
@@ -244,7 +272,8 @@
       "entry": "stage 3 exit",
       "exit": "operator runbook validated by a second operator",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-17",
@@ -254,7 +283,8 @@
       "entry": "stage 3 exit",
       "exit": "role signing-key custody, rotation and revocation",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-18",
@@ -264,7 +294,8 @@
       "entry": "none",
       "exit": "protocol-invariants profile reported without blocking main",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-19",
@@ -274,7 +305,8 @@
       "entry": "none",
       "exit": "DCO check accepts repaired merge commits; Dependabot rule recorded",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-20",
@@ -284,7 +316,8 @@
       "entry": "none",
       "exit": "six red Dependabot PRs triaged; update procedure documented",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-21",
@@ -294,7 +327,8 @@
       "entry": "none",
       "exit": "session-branch inventory with land-or-retire decisions",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-22",
@@ -304,7 +338,8 @@
       "entry": "none",
       "exit": "generated research snapshots self-identifying and drift fails validation",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-23",
@@ -314,7 +349,8 @@
       "entry": "none",
       "exit": "protected reports and weekly lanes reach a terminal state",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-24",
@@ -324,7 +360,8 @@
       "entry": "OS-32 (#219) policy as proposed; OS-13 (#201) receipt",
       "exit": "accepted-round evidence bundle exported with digest-bound approval",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-25",
@@ -335,7 +372,8 @@
       "exit": "pilot-readiness checklist signed by the maintainer",
       "stage_source": "issue body",
       "note": "checklist file and validator prepared in stage 4",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-26",
@@ -345,7 +383,8 @@
       "entry": "DEC-4 asked of the maintainer",
       "exit": "ADR-003 merged, epic open, check_os_epic.py passes on an issue export",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-27",
@@ -356,7 +395,8 @@
       "exit": "one PR holds v2 spec, code, vectors and registry pin",
       "stage_source": "issue body",
       "note": "design note is stage 1; the versioned change is stage 3",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-28",
@@ -366,7 +406,8 @@
       "entry": "DEC-8; OS-01 (#190) merged",
       "exit": "sealed-packet tests pass and an OS-11 (#199) round delivers packets across processes",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-29",
@@ -376,7 +417,8 @@
       "entry": "OS-13 (#201) passes on main; OS-27 (#215) merged",
       "exit": "two-round chain verifies and all five mutations are rejected",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-30",
@@ -387,7 +429,8 @@
       "exit": "client, recipient, verifier and proof-generation costs measured separately over three repetitions",
       "stage_source": "issue body",
       "note": "not filed as an issue",
-      "blocked": false
+      "blocked": false,
+      "state": "closed"
     },
     {
       "plan_id": "OS-31",
@@ -403,7 +446,8 @@
           "issue": 235,
           "note": "Closed report-adapter implementation. #218 owns hosted gate acceptance."
         }
-      ]
+      ],
+      "state": "open"
     },
     {
       "plan_id": "OS-32",
@@ -413,7 +457,8 @@
       "entry": "observer table and receipt schema on main; DEC-9 recorded",
       "exit": "policy on main as proposed; publish refused; local export passes",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-33",
@@ -424,7 +469,8 @@
       "exit": "registry on main (stage 3); one synthetic promotion record validates and its negatives fail",
       "stage_source": "issue body",
       "note": "registry and field request are stage 3; the issue closes with promotion at stage 4",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-34",
@@ -434,7 +480,8 @@
       "entry": "one receipt and one bundle produced on main at a recorded revision",
       "exit": "signed walkthrough record exists and the guide test passes",
       "stage_source": "issue body",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     },
     {
       "plan_id": "OS-35",
@@ -445,7 +492,8 @@
       "exit": "packaging and upgrade checklist on #41 and #25",
       "stage_source": "issue body",
       "note": "not filed as an issue; checklist comment on #41 and #25",
-      "blocked": false
+      "blocked": false,
+      "state": "not-filed"
     },
     {
       "plan_id": "OS-36",
@@ -456,7 +504,8 @@
       "exit": "incident route: contact, severity classes and runbook sections",
       "stage_source": "issue body",
       "note": "not filed as an issue",
-      "blocked": false
+      "blocked": false,
+      "state": "open"
     }
   ],
   "extensions": [
