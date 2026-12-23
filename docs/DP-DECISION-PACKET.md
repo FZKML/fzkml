@@ -1,17 +1,18 @@
 # Decision packet: output privacy for pilot-a1 (#55, #56, #57)
 
-**Status: proposal by S02. Nothing here is decided, integrated or reviewed.** The pilot is
-labelled "no DP", and that stays true until every condition in the last section is met.
+**Status: the maintainer accepted the recommendation on 2026-12-23. Nothing is integrated or
+reviewed.** The pilot runs without output noise. It is labelled "no DP", and that stays true
+until every condition in the last section is met.
 
-## Recommendation
+## Accepted decision
 
 **Keep output noise off for pilot-a1.** With three clients, one client can move the weighted
 sum by up to 200. Noise that hides this also hides the model. If a noisy demonstration is
 wanted, it should show the accounting, not a useful model.
 
-If the maintainer wants to fix the parameters now, these are the values S02 recommends:
+These values are accepted for a later noisy run. They switch nothing on and are no privacy claim:
 
-| Decision | Recommended | Main alternative |
+| Decision | Accepted | Main alternative |
 | --- | --- | --- |
 | Privacy unit | One client's record, replaced by another valid record | One entity across all its clients |
 | Epsilon per ledger | 4 in total | 1 is stronger and noisier; 16 is weak |
@@ -84,7 +85,8 @@ about its seed.
 
 ## Before any DP label
 
-1. The maintainer sets the values above and names a reviewer (DEC-10).
+1. The maintainer decides to turn noise on, and names a reviewer (DEC-10). The values above are
+   set.
 2. S01 adds a one-shot, fixed-time sampler in Rust.
 3. S03 adds the noise before release, the entropy binding, and one accountant per observer. It
    replaces the range abort with a clamp.
