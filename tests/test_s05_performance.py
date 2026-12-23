@@ -71,6 +71,21 @@ class CostProfileTests(unittest.TestCase):
         self.assertEqual((cost["mean_filling"], cost["mean_completion"]), (3, 27))
 
 
+class ExecuteTests(unittest.TestCase):
+    @unittest.skipUnless(Path("/proc/self/status").exists(), "needs Linux /proc")
+    def test_peak_memory_excludes_the_parent(self) -> None:
+        ballast = b"x" * (64 << 20)
+        row = run.execute(["sleep", "0.1"])
+        self.assertEqual((row["outcome"], len(ballast)), ("completed", 64 << 20))
+        self.assertLess(row["peak_rss_bytes"], 16 << 20)
+
+    def test_timeout_and_failure_keep_their_cost(self) -> None:
+        row = run.execute(["sleep", "5"], timeout=0.05)
+        self.assertEqual(row["outcome"], "timed-out")
+        self.assertGreaterEqual(row["wall_seconds"], 0.05)
+        self.assertEqual(run.execute(["false"])["outcome"], "failed")
+
+
 class RetainedRunTests(unittest.TestCase):
     def setUp(self) -> None:
         self.report: dict[str, Any] = json.loads((HERE / "observed-v1.json").read_bytes())

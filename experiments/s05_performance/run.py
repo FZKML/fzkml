@@ -62,13 +62,28 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def high_water(pid: int) -> int | None:
+    """Peak resident bytes of a live process since its exec.
+
+    `wait4` is not used for this: its figure starts from the parent's own memory.
+    """
+    try:
+        text = Path(f"/proc/{pid}/status").read_text()
+    except OSError:
+        return None
+    lines = [line for line in text.splitlines() if line.startswith("VmHWM:")]
+    return int(lines[0].split()[1]) * 1024 if lines else None
+
+
 def execute(command: list[str], timeout: float = 120) -> dict[str, Any]:
     """Run one case and keep its cost whatever the outcome."""
     with tempfile.TemporaryFile() as output:
         started = time.perf_counter()
         process = subprocess.Popen(command, stdout=output, stderr=subprocess.DEVNULL)
         outcome = "completed"
+        peak = None
         while True:
+            peak = high_water(process.pid) or peak
             pid, status, usage = os.wait4(process.pid, os.WNOHANG)
             if pid:
                 break
@@ -89,7 +104,7 @@ def execute(command: list[str], timeout: float = 120) -> dict[str, Any]:
         "exit_code": process.returncode,
         "wall_seconds": wall,
         "cpu_seconds": usage.ru_utime + usage.ru_stime,
-        "peak_rss_bytes": usage.ru_maxrss * 1024,
+        "peak_rss_bytes": peak,
         "report": json.loads(text) if text.strip() else None,
     }
 
