@@ -5086,6 +5086,24 @@
       ],
       "notice_files": []
     },
+    "docs/S02-CROSS-ROUND-COVARIANCE.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_transcript_privacy_cross_round.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_transcript_privacy_observers.py": {
       "license": "Apache-2.0",
       "origin": "original",
