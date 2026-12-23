@@ -145,9 +145,10 @@ with raw phase times. Medians, with the range in parentheses:
 
 | Relation | Constraints | Setup s | Witness and proof s | Verify ms | Proofs |
 | --- | ---: | --- | --- | --- | ---: |
-| `median` | 40,048 | 3.42 (3.36-3.83) | 1.20 (1.12-1.68) | 2.05 (1.80-3.00) | 9 |
-| `inference` | 39,589 | 3.47 (3.08-3.69) | 1.16 (1.16-1.16) | 2.01 (1.82-2.08) | 3 |
-| `train` | 39,912 | 3.26 (3.19-3.33) | 1.19 (1.02-1.72) | 1.97 (1.81-3.13) | 12 |
+| `median` | 40,048 | 3.65 (3.52-3.89) | 1.21 (1.16-1.53) | 2.09 (1.88-2.45) | 9 |
+| `inference` | 39,589 | 4.01 (3.83-4.26) | 1.78 (1.18-1.94) | 3.03 (1.94-3.30) | 3 |
+| `train` | 39,912 | 4.95 (3.31-5.00) | 1.70 (1.17-1.85) | 2.97 (2.11-3.64) | 12 |
+| `eligibility` | 80,501 | 8.13 (8.00-9.51) | 2.46 (2.12-2.84) | 2.30 (1.87-3.00) | 6 |
 
-Each proof is 128 bytes. This is one shared 4-CPU cloud host, so the numbers describe that
-host and are not a performance claim. `approved` is false.
+Each proof is 128 bytes. This is one shared 4-CPU cloud host that was also running short unit tests, so the
+numbers describe that host and are not a performance claim. `approved` is false.

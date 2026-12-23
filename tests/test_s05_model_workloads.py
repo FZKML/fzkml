@@ -1,4 +1,4 @@
-"""Bounded M5 references, the proved-case oracle and stored-run negatives (#89-#95, #53)."""
+"""Bounded M5 references, the proved-case oracle and stored-run negatives (#88-#95, #53)."""
 
 from __future__ import annotations
 
@@ -257,6 +257,9 @@ class StoredRunTests(unittest.TestCase):
         self.report = copy.deepcopy(original)
         self.report["harmful_updates"]["label_poisoning"]["poisoned_step"]["heldout_correct"] = 4
         self.reject("harmful-update-report-differs")
+        self.report = copy.deepcopy(original)
+        self.report["participation"]["influence_share"][0][0] = "1/3"
+        self.reject("participation-report-differs")
         self.report = copy.deepcopy(original)
         self.report["observations"]["93"]["proof_status"] = "proved"
         self.reject("reference-observations-differ")
