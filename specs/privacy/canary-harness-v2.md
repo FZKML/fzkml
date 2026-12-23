@@ -19,6 +19,8 @@ streams, in the listed encodings. Every result repeats this.
 | `role-leak-detected` | did not exist | A second round runs with two leaking roles. The coordinator prints each aggregate share. Client 1 prints its input and the share and blind of its three packets. The scan must find exactly those values, each in that role's stderr file. |
 | `run-files-classified` | did not exist | Every file of the run has exactly one holder and audience in `observer-runtime-pilot-a1-v2.json`. A new kind of file fails until someone classifies it. |
 | `other-runs-clean` | did not exist | A two-round run with an authority restart, and a cancelled round, are scanned and classified too. |
+| `operator-history-clean` | did not exist | A copy of the clean run goes on: status, events, exports, checkpoint, backup, restore and rotation commands, some stopped halfway, then a round aborted after its reservation. What each command prints is scanned, for canaries and for coordinator-view fields. |
+| `report-redacted` | did not exist | The report may name a canary and its file. If it contained a value, no report is written. |
 | known finding F1 | publication carried the clean sum | Fixed in the runtime. It is no longer an accepted exception, so its return fails the job. |
 
 `--allow-unsupported` is no longer used in CI. A check that does not pass fails the job.
@@ -32,7 +34,7 @@ PYTHONPATH=src uv run --locked python -m fzkml_transcript.canary_harness \
   --work .tools/canary-harness --output .tools/canary-harness/result.json --timeout 300
 ```
 
-Four runs, two at a time, took 24 s together on a 4-CPU machine.
+Five runs, two at a time, took 29 s together on a 4-CPU machine.
 Exit codes: 0 all checks passed, 4 a check failed or errored, 5 a check did not pass for
 another reason.
 
@@ -68,5 +70,6 @@ Both need a decision on whether the auditor and operator count as coordinator-vi
   is not detected.
 * Honest processes of a test build, on one host, under one OS user. Process memory, swap,
   deleted disk blocks and a compromised process are not examined.
-* Four runs. A round aborted after its reservation, rotations (which keep retired authority key
-  files), backups and operator commands are not scanned here.
+* Five runs. In the round aborted after its reservation, only the sealed packets are searched for.
+  Its client inputs and plaintext shares are not known to the scan.
+* Rotations keep retired authority keys in `setup/keys/`. Private keys are not canaries here.

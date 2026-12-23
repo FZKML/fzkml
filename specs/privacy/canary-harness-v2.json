@@ -62,6 +62,16 @@
         "b"
       ],
       "description": "a round that lacks one recipient and is cancelled before any reservation"
+    },
+    {
+      "id": "demo-a1-operator-history",
+      "command": [
+        "fzkml_transcript.operator_history",
+        "<fzkml-run>",
+        "<run>",
+        "<history>"
+      ],
+      "description": "a copy of the clean run, extended by every operator status, export, checkpoint, backup, restore and rotation command, then by a second round that is aborted after its reservation and skipped"
     }
   ],
   "checks": [
@@ -106,6 +116,14 @@
       "description": "every file of the clean run has exactly one holder and audience in the observer table"
     },
     {
+      "id": "operator-history-clean",
+      "description": "the extended copy holds both rounds' nine sealed packets, no canary outside its holders, only classified files, and no coordinator-view field in what an operator command printed"
+    },
+    {
+      "id": "report-redacted",
+      "description": "the report names leaked canaries but contains no value of any canary of any run; otherwise no report is written"
+    },
+    {
       "id": "other-runs-clean",
       "description": "the two-round and the aborted run complete, hold no canary outside its holders, and have only classified files"
     }
@@ -139,7 +157,8 @@
     "The clean weighted sum and the model are small integers, so they are checked structurally (field names, the parsed console line), not as byte canaries.",
     "Client inputs lie in [-32, 32], so only their paired forms are searched for. A single input printed alone is not detected.",
     "One host, one OS user, honest role processes (#194 assumptions) in a test build. A compromised process, process memory, swap and deleted disk blocks are not examined.",
-    "Four fixture runs. A round aborted after its reservation, rotations (which keep retired authority key files), backups and operator commands are not scanned here."
+    "Five fixture runs. In the round aborted after its reservation, only the sealed packets are known canaries: its client inputs and plaintext shares are not searched for.",
+    "Rotations keep retired authority key files under setup/keys/. No private key is a canary here."
   ],
   "supersedes": "canary-harness-v1"
 }

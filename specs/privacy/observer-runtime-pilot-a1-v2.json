@@ -75,6 +75,23 @@
       "policy": "listed table by table in consent policy 0.3.0"
     },
     {
+      "id": "ledger-copies",
+      "paths": ["authority/backup.sqlite*", "authority/ledger.replaced-*"],
+      "holder": "authority",
+      "audience": "coordinator-view",
+      "contents": ["accepted-envelope", "aggregate-share", "weighted-sum", "run-events"],
+      "policy": "ledger-backup in consent policy 0.4.0 (draft); replaced and partial copies are not named",
+      "note": "Full copies of the ledger: backups, stopped backups (.partial) and ledgers a restore moved aside, each with its -wal and -shm. A staged restore (ledger.sqlite.restoring) is in authority-ledger."
+    },
+    {
+      "id": "operator-exports",
+      "paths": ["checkpoint.json", "revocations.json", "skip.json"],
+      "holder": "operator",
+      "audience": "operator",
+      "contents": ["public-keys", "submission-status", "run-events"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)"
+    },
+    {
       "id": "recipient-store",
       "paths": ["run/recipient-[123].sqlite*", "run-[2-9]/recipient-[123].sqlite*"],
       "holder": "recipient-j",

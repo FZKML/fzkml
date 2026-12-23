@@ -25,6 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+from . import operator_history
 from . import run_observers as ro
 from . import run_privacy as rp
 from .release_identity import ReleaseIdentityError
@@ -198,6 +199,48 @@ def other_check(runs: dict[str, tuple[Path, dict[str, Any]]]) -> dict[str, Any]:
     return {"status": "passed" if ok and runs else "failed", "detail": "; ".join(details)}
 
 
+def printed_fields(run: Path) -> list[dict[str, str]]:
+    """Coordinator-view-only fields in the JSON that operator commands printed or wrote."""
+    forbidden = set(rp.load_table()["coordinator_view_only_fields"])
+    names = ("checkpoint.json", "revocations.json", "skip.json")
+    paths = [p for p in map(run.joinpath, names) if p.is_file()]
+    found = []
+    for path in [*paths, *sorted(run.glob("run*/output/operator-*.stdout"))]:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue  # `--human` text and the output of a stopped command
+        for key in sorted({k.rsplit(".", 1)[-1] for k in rp.key_paths(value)} & forbidden):
+            found.append({"field": key, "file": path.relative_to(run).as_posix()})
+    return found
+
+
+def history_check(run: Path, commands: list[str] | str) -> dict[str, Any]:
+    """The run extended by operator commands and an aborted round: clean and classified."""
+    if isinstance(commands, str):
+        return {"status": "error", "detail": commands}
+    canaries = all_canaries(run)
+    hits, files, fields = rp.scan_canaries(run, canaries), files_check(run), printed_fields(run)
+    # Nine sealed packets of each round. Without the second nine, round 2 was not scanned.
+    packets = sum(c.name.startswith("sealed-packet:") for c in canaries)
+    ok = packets == 2 * PACKETS and not hits and not fields and files["status"] == "passed"
+    return {
+        "status": "passed" if ok and commands else "failed",
+        "detail": f"{len(commands)} operator commands, {len(canaries)} canaries, "
+        f"{len(hits)} findings, {len(fields)} coordinator fields printed, {files['detail']}",
+    }
+
+
+def redaction_check(body: dict[str, Any], canaries: list[rp.Canary]) -> dict[str, Any]:
+    """The report names a leaked canary and its file. It must never contain the value."""
+    text = json.dumps(body, sort_keys=True).encode()
+    shown = [hit["canary"] for hit in scan_streams({"report": text}, canaries)]
+    return {
+        "status": "failed" if shown or not canaries else "passed",
+        "detail": f"{len(canaries)} canaries of every run, {len(shown)} in the report",
+    }
+
+
 def leak_check(run: Path, completed: dict[str, Any]) -> dict[str, Any]:
     """The scan must find what the coordinator and client 1 printed, each only in its stderr."""
     if completed["status"] != "passed":
@@ -343,6 +386,18 @@ def run_demo(
     }, streams
 
 
+def extend(
+    binary: Path, run: Path, out: Path, timeout: float, completed: dict[str, Any]
+) -> list[str] | str:
+    """The operator commands that ran, or why the history is not complete."""
+    if completed["status"] != "passed":
+        return "the run to extend did not complete"
+    try:
+        return operator_history.build(binary, run, out, timeout)
+    except operator_history.HistoryError as error:
+        return str(error)
+
+
 def harness(
     binary: Path, verifier: Path, work: Path, timeout: float, contract: dict[str, Any]
 ) -> dict[str, Any]:
@@ -359,7 +414,9 @@ def harness(
             for name, options in OTHER_RUNS.items()
         }
         completed, streams = clean.result()
+        history = pool.submit(extend, binary, run, work / "history", timeout, completed)
         extra = {
+            "operator-history-clean": history_check(work / "history", history.result()),
             "role-leak-detected": leak_check(leaking, leaked.result()[0]),
             "other-runs-clean": other_check(
                 {name: (work / name, future.result()[0]) for name, future in others.items()}
@@ -368,6 +425,12 @@ def harness(
     for name, data in streams.items():
         (work / f"demo.{name}").write_bytes(data)  # outside the run directory
     body = check(run, streams, contract, completed, extra)
+    if completed["status"] == "passed":
+        runs = [run, leaking, work / "history", *(work / name for name in OTHER_RUNS)]
+        planted = [c for one in runs if one.is_dir() for c in all_canaries(one)]
+        body["checks"]["report-redacted"] = redaction_check(body, planted)
+        if body["checks"]["report-redacted"]["status"] == "failed":
+            raise ValueError("canary-in-report")  # Writing the report would repeat the leak.
     result = {
         "schema_version": RESULT_VERSION,
         "contract": {"version": contract["version"], "sha256": sha256_file(CONTRACT)},

@@ -375,6 +375,57 @@ class OtherRuns(RunDirectory):
         self.assertEqual(ch.other_check({})["status"], "failed")
 
 
+class History(RunDirectory):
+    """Operator commands and the aborted round, without a runtime."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.addCleanup(setattr, ch, "all_canaries", ch.all_canaries)
+        sealed = [
+            rp.Canary(f"sealed-packet:{n}", bytes([200 + n] * 32), frozenset({"recipient-1"}))
+            for n in range(18)
+        ]
+        ch.all_canaries = lambda run: sealed
+        self.sealed = sealed
+
+    def status(self) -> str:
+        return str(ch.history_check(self.run_dir, ["status"])["status"])
+
+    def test_clean_history_passes(self) -> None:
+        self.write("run/output/operator-status.1.stdout", {"release": {"model": 2}})
+        self.assertEqual(self.status(), "passed")
+
+    def test_a_printed_canary_or_coordinator_field_fails(self) -> None:
+        output = self.run_dir / "run/output/operator-events.1.stderr"
+        output.write_bytes(b"x" + self.sealed[3].secret.hex().encode())
+        self.assertEqual(self.status(), "failed")
+        output.unlink()
+        self.assertEqual(self.status(), "passed")
+        self.write("run/output/operator-status.1.stdout", {"release": {"weighted_sum": 7}})
+        self.assertEqual(self.status(), "failed")
+
+    def test_a_missing_second_round_or_a_failed_step_does_not_pass(self) -> None:
+        self.assertEqual(ch.history_check(self.run_dir, [])["status"], "failed")
+        self.assertEqual(ch.history_check(self.run_dir, "restore: exit 3")["status"], "error")
+        del self.sealed[9:]
+        self.assertEqual(self.status(), "failed")
+
+
+class Redaction(unittest.TestCase):
+    def test_a_finding_names_the_canary_and_not_its_value(self) -> None:
+        findings = ch.scan_streams({"stderr": b"share=" + SECRET.hex().encode()}, [CANARY])
+        self.assertEqual(findings, [{"canary": CANARY.name, "file": "<stderr>"}])
+        self.assertEqual(ch.redaction_check({"findings": findings}, [CANARY])["status"], "passed")
+
+    def test_a_value_in_any_encoding_is_refused(self) -> None:
+        for form in CANARY.patterns():
+            shown = {"detail": form.decode("latin-1")}
+            if form == SECRET:  # Raw bytes cannot appear in JSON text unescaped.
+                continue
+            self.assertEqual(ch.redaction_check(shown, [CANARY])["status"], "failed", form)
+        self.assertEqual(ch.redaction_check({}, [])["status"], "failed")
+
+
 class Contract(unittest.TestCase):
     def test_v2_has_no_unsupported_check_and_no_publication_exception(self) -> None:
         contract = ch.load_contract()
