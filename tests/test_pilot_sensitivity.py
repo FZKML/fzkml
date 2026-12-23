@@ -1,7 +1,8 @@
 """FZK-R026 (#54): sensitivity of the released pilot-a1 integer function.
 
 `crates/fzkml-core/tests/sensitivity_tables.rs` checks the same table digests against the
-Rust functions `aggregation::local_update` and `round_even`.
+Rust functions `aggregation::local_update` and `round_even`. The table of `decode_sum` is
+checked in `aggregation/durable_tests.rs`, and complete rounds in `tests/aggregate_decoding.rs`.
 Reference calculation; independent mathematical review is pending.
 """
 
@@ -22,6 +23,7 @@ from python.fzkml_math.distributions import cyclic_geometric, hockey_stick
 
 RUST_LOCAL_UPDATE_TABLE = "98bbcf9b7b733e0e4314fe144a8bd50ee42c41a9b5f1dbdc4be8b2299abf8fcf"
 RUST_ROUND_EVEN_TABLE = "cb7dcdf2880e60d323203ec7122988bc02d38b727d5787f39888aaa5ac8c2f6c"
+RUST_DECODE_TABLE = "ed41f37c9c7d5fb1641ed8b48d06a7694a936f330161d0c91fbcf929078af552"
 DEMO = ((16, 16), (-8, -16), (24, 8))
 
 
@@ -40,6 +42,39 @@ class RustAgreement(unittest.TestCase):
         function = ps.load_record()["released_function"]
         self.assertEqual(function["local_update_table_sha256"], RUST_LOCAL_UPDATE_TABLE)
         self.assertEqual(function["round_even_table_sha256"], RUST_ROUND_EVEN_TABLE)
+        self.assertEqual(ps.decode_digest(), RUST_DECODE_TABLE)
+        self.assertEqual(function["decode_table_sha256"], RUST_DECODE_TABLE)
+
+    def test_offset_decoding_is_the_weighted_sum(self) -> None:
+        for weights in product(range(1, 5), repeat=3):
+            for updates in product((-80, -34, -1, 0, 17, 80), repeat=3):
+                encoded = sum(c * (u + 80) for c, u in zip(weights, updates, strict=True))
+                self.assertEqual(ps.decode_encoded(weights, encoded), ps.decode(weights, updates))
+        for outside in (-1, 641):
+            with self.assertRaisesRegex(ValueError, "aggregate-range-overflow"):
+                ps.decode_encoded((1, 2, 1), outside)
+
+    def test_runtime_rounds_reach_the_bound(self) -> None:
+        # The Rust test runs these rounds with real proofs and compares the same fields.
+        record = ps.load_record()
+        rounds = record["runtime_rounds"]
+        for row in rounds:
+            records = tuple((x, y) for x, y in row["records"])
+            result = ps.release("v2-pr244", row["parent"], tuple(row["weights"]), records)
+            self.assertEqual({k: row[k] for k in result}, result, row["name"])
+        for a, b, clients in ((0, 1, [2]), (2, 3, [2])):
+            pairs = zip(rounds[a]["records"], rounds[b]["records"], strict=True)
+            self.assertEqual([i for i, (p, q) in enumerate(pairs) if p != q], clients)
+        largest = record["results"]
+        self.assertEqual(
+            rounds[1]["weighted_sum"] - rounds[0]["weighted_sum"],
+            largest["max_weighted_sum_sensitivity"]["weighted_sum"],
+        )
+        self.assertEqual(
+            rounds[1]["model"] - rounds[0]["model"],
+            largest["max_model_sensitivity_v2_both_released"]["model"],
+        )
+        self.assertEqual([r["status"] for r in rounds[2:]], ["released", "aborted-out-of-range"])
 
     def test_demo_round_matches_rust_demo(self) -> None:
         # crates/fzkml-core/src/aggregation/demo.rs asserts model 9, sum 36, denominator 4.
@@ -207,6 +242,34 @@ class PilotFoldedMechanism(unittest.TestCase):
             ps.rne((1 << 20) + 1, 4)
 
 
+class ClosedForm(unittest.TestCase):
+    """The width without enumeration; derivation in `reviews/fzk-r026/README.md`."""
+
+    @staticmethod
+    def width(parent: int) -> Fraction:
+        a = abs(parent)
+        return Fraction(32) if a <= 8 else a + 16 + Fraction(64, a)
+
+    def test_enumeration_stays_within_the_rounding_allowance(self) -> None:
+        for w in range(-32, 33):
+            updates = ps.reachable(w)
+            exact = updates[-1] - updates[0]
+            self.assertLessEqual(abs(exact - self.width(w)), Fraction(7, 4), w)
+        # No rounding step is inexact at the two extreme points of the worst parents.
+        self.assertEqual(self.width(-32), 50)
+        self.assertEqual(max(self.width(w) for w in range(-32, 33)) * 4, 200)
+
+    def test_quadratic_without_rounding(self) -> None:
+        # u - w = (x*y - w*x*x/16) / 64 on every point where nothing is rounded.
+        checked = 0
+        for w, x, y in product((-32, -16, 0, 16, 32), range(-32, 33, 8), range(-32, 33, 8)):
+            exact = Fraction(x * y) / 64 - Fraction(w * x * x, 16 * 64)
+            if exact.denominator == 1:
+                self.assertEqual(ps.local_update(w, x, y) - w, exact)
+                checked += 1
+        self.assertGreater(checked, 100)
+
+
 class V2AbortIsDataDependent(unittest.TestCase):
     def test_neighbouring_records_split_release_and_abort(self) -> None:
         split = ps.abort_splits(-32, (1, 1, 1))
@@ -259,6 +322,9 @@ class ExtensionRule(unittest.TestCase):
             ("momentum", [0]),
             ("record_range", [-64, 64]),
             ("weight_range", [1, 8]),
+            ("local_update_table_sha256", "0" * 64),
+            ("round_even_table_sha256", "0" * 64),
+            ("decode_table_sha256", "0" * 64),
         ):
             changed = dict(record["released_function"], **{key: value})
             with self.assertRaisesRegex(ValueError, f"sensitivity-extension-required: {key}"):

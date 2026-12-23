@@ -12,16 +12,29 @@ The function is the one the runtime actually computes and releases, not the decl
 
 | Step | Rust source | Definition |
 | --- | --- | --- |
-| local update | `aggregation/crypto.rs:78-88` | u = w − RNE(RNE((RNE(w·x, 16) − y)·x, 16), 4), with w, x, y ∈ [−32, 32]; refused outside [−80, 80] |
-| aggregate | `aggregation/durable.rs:1558-1579` (`decode_sum`) | S = Σ cᵢuᵢ, D = Σ cᵢ (public), model = RNE(S, D) |
-| rounding | `lib.rs:104-110` (`round_even`) | ties to even |
-| v2 only | PR #244 `abort_out_of_range` | if the model is outside [−32, 32], the reserved round aborts after reconstruction |
+| local update | `aggregation/crypto.rs` (`local_update`) | u = w − RNE(RNE((RNE(w·x, 16) − y)·x, 16), 4), with w, x, y ∈ [−32, 32]; refused outside [−80, 80] |
+| aggregate | `aggregation/durable.rs` (`decode_sum`) | the shares reconstruct E = Σ cᵢ(uᵢ + 80), refused outside [0, 160D]; S = E − 80D = Σ cᵢuᵢ, D = Σ cᵢ (public), model = RNE(S, D) |
+| rounding | `lib.rs` (`round_even`) | ties to even |
+| range abort (since Context/State v2, the current runtime) | `aggregation/durable.rs` (`abort_out_of_range`) | if the model is outside [−32, 32], the reserved round aborts after reconstruction |
 
 The Python model is written from these definitions. Its full tables and those of the Rust
 functions must have the digests in the record. `tests/test_pilot_sensitivity.py` checks the
-Python side and `crates/fzkml-core/tests/sensitivity_tables.rs` the Rust side:
+Python side. Rust recomputes the first two tables in `crates/fzkml-core/tests/sensitivity_tables.rs`
+and the third in `aggregation/durable_tests.rs`, because `decode_sum` is not public:
 * `local_update` over all 65³ inputs: SHA-256 `98bbcf9b…`.
 * `round_even` for every d ∈ [1, 16] and n ∈ [−80d, 80d]: SHA-256 `cb7dcdf2…`.
+* `decode_sum` for all 64 weight vectors and every accepted E: SHA-256 `ed41f37c…`.
+
+The three digests are part of `released_function`. A change of the arithmetic therefore fails
+these tests, and a new digest makes `require_compatible` and the DP gate refuse the old bound.
+
+Two more tests cover the path around `decode_sum`:
+* `every_share_subset_decodes_to_the_weighted_sum_of_the_updates` shares updates with random
+  polynomials and decodes each of the four permitted recipient subsets.
+* `crates/fzkml-core/tests/aggregate_decoding.rs` runs the four `runtime_rounds` of the record
+  through the public API, with real proofs. The first two rounds differ in one client's record.
+  Both release, and their weighted sums differ by 200, the bound below. The other two are
+  neighbours of which one releases and one aborts.
 
 The demo round (w = 8, weights (1, 2, 1), records (16, 16), (−8, −16), (24, 8)) gives updates
 (10, 10, 6), S = 36, D = 4 and model 9. These are the values `demo.rs` asserts.
@@ -49,7 +62,7 @@ every weight vector.
 | reachable updates, all parents | [−34, 34] (the declared output check allows [−80, 80]) |
 | largest update width for one parent | 50 (w = ±32) |
 | weighted-sum sensitivity (coordinator view) | **200** (w = −32, c = (1, 1, 4)). Bounding by the declared range would give 4·160 = 640. |
-| model sensitivity, v1 (`main`) | **34** (w = −32, c = (1, 1, 4)) |
+| model sensitivity without the range abort (v1) | **34** (w = −32, c = (1, 1, 4)) |
 | model sensitivity, v2, both neighbours released | 34 |
 | demo parameters (w = 8, c = (1, 2, 1)) | sum 64, model 16; the declared-cap bound of #225 (`FixedMean(80, c)`) gives 80 |
 | v2 release/abort split | **256** neighbouring cases at w ∈ {−32, −31, 31, 32}, where one input releases and its neighbour aborts. None for \|w\| ≤ 30. |
@@ -89,5 +102,6 @@ record and tests before it can rely on a sensitivity claim.
   bound (cᵢ · 160).
 * Only one round is covered. Composition across rounds and across observers is #57 and
   #113.
-* The Rust test covers `local_update` and `round_even`, not `decode_sum`, which is not
-  public. The demo round checks the aggregate on one input.
+* The tables show that Rust and Python compute the same function. They do not show that the
+  bound is derived correctly, and they are no privacy guarantee. Review packet:
+  `reviews/fzk-r026/README.md`.
