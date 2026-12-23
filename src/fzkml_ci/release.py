@@ -101,7 +101,7 @@ def verify_evidence(directory: Path, commit: str) -> None:
     receipt = load(directory / "proof-check.json")
     proof_receipt(receipt, commit)
     require(
-        results["schema_version"] == "1.1.0"
+        results["schema_version"] in {"1.1.0", "1.2.0"}
         and type(receipt["workflow_run"]) is int
         and receipt["workflow_run"] > 0,
         "release-hosted-proof-receipt-required",

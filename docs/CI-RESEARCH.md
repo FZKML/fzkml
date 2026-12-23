@@ -104,7 +104,7 @@ can occur. There is no GPU dependency in required CPU checks.
 The qualified entry point is `./scripts/ci-evidence`, which invokes Session 01's
 `fzkml_ci.evidence_gates.matched_benchmark`. It reuses the lower-level
 `fzkml_ci.benchmark.compare` over the shared result schema, extended with
-optional `benchmark` declarations. Match relation/statement, numerical semantics,
+`benchmark` declarations (result 1.0.0 and 1.2.0; see [records](records.md)). Match relation/statement, numerical semantics,
 security parameters, dataset/model versions, workload, quality threshold and
 hardware. Backend identity may differ; unmatched proof statements cannot be ranked.
 Security equivalence still requires human review. Declare warmups, cached work,

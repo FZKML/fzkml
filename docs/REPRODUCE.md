@@ -11,8 +11,10 @@ Run `./scripts/reproduce --contract-only` for an isolated source checkout, new
 virtual environments and hash-locked package install. It regenerates and verifies
 CI-04 semantic summaries/reports using the synthetic reference fixture. This is
 metadata pipeline reproduction only. Run `./scripts/reproduce --full` for the
-reference proof gate; missing backend/authorized input returns UNREPRODUCIBLE
-and a nonzero exit. The reviewed public-arithmetic adapter is now available;
+reference proof gate. Any failed step, including a missing or changed authorized
+input and an unavailable backend, prints `UNREPRODUCIBLE: phase=... exit=...` on
+stderr and exits nonzero. `./scripts/reproduce-models` prints the same verdict and
+also writes it to `status.txt`. The reviewed public-arithmetic adapter is now available;
 full mode covers that bounded reference, not a private/protected deployment.
 Large datasets
 and weights stay outside git. No third-party model or dataset is required by the
@@ -24,6 +26,16 @@ Compare declared accepted outputs, relation identities, numerical tolerances and
 repeated measurement distributions. Randomized proof bytes need not match. The
 artifact verifier checks byte integrity for the bundle that was actually published;
 that does not impose byte-identical proofs on a new reproduction.
+
+After the proof gate, full mode runs the `weekly-proof` profile: three more genuine
+proofs, each with a fresh setup. A failed proof fails the reproduction. It then
+prints the count, minimum, median, maximum and raw values of the setup, witness,
+prove, verify and end-to-end times. This timing distribution is a diagnostic and never decides
+acceptance. A declared distribution would be `rep-N-proof-results.json` records in
+`evidence/reference-proof-timing-v1/`. **None is recorded today**, so the command
+says so and makes no comparison. If one is added, it is printed next to the new
+one, with a note when the recorded hardware differs. `tests/test_benchmark_evidence.py`
+checks the refusals of both scripts with stubbed installers and no native toolchain.
 
 Tagged evidence is published only from protected version tags whose commit is an
 ancestor of the protected default branch, after `release-evidence` environment

@@ -4249,6 +4249,15 @@
       ],
       "notice_files": []
     },
+    "schemas/bundle-1.2.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "schemas/ci-proof-1.0.0.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8112,6 +8121,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_benchmark_evidence.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_multiprocess_ci.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9543,6 +9561,15 @@
       ],
       "notice_files": []
     },
+    "schemas/result-1.2.0.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/fixtures/canary_harness/result-incomplete.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9862,6 +9889,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "src/fzkml_ci/reproduction.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
