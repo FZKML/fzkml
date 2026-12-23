@@ -112,8 +112,8 @@ and a result for each question.
 
 | Material | Helps with | Where |
 | --- | --- | --- |
-| Whole-domain comparison of oracle, host and circuit; one admitted result per rounding | #26, #34, #36 | branch `claude/bold-archimedes-ly6l7o-numeric-domain` |
-| Compatibility matrix: 94 changed fields or versions with the boundary and code that refuses each | #35, #44, #45, #47, #48 | branch `claude/bold-archimedes-ly6l7o-compat-matrix` |
+| Whole-domain comparison of oracle, host and circuit; one admitted result per rounding | #26, #34, #36 | #443 |
+| Compatibility matrix: 94 changed fields or versions with the boundary and code that refuses each | #35, #44, #45, #47, #48 | #442 |
 | Pinned constraint digests, historical receipts and malformed keys and proofs | #33, #35, #44, #50 | #441 |
 | Negative cases for each relation, with the gaps that remain | #36, #44 | #400 |
 
