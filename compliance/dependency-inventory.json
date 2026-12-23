@@ -717,7 +717,7 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
+    "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
     "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
   },
@@ -730,7 +730,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/c2c54e3ea9b3117a044e3d0709056a999c86ce927752f4c714e075fe780c08a4",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/e0937cd05af129eaf6b618212f6a5a78d671f86dce5993bab0dac61c6543f41f",
     "name": "fzkml-locked-dependencies",
     "packages": [
       {
@@ -1284,7 +1284,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/ark-crypto-primitives@0.5.0",
+            "referenceLocator": "pkg:cargo/ark-crypto-primitives@0.5.1",
             "referenceType": "purl"
           }
         ],
@@ -1292,7 +1292,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "ark-crypto-primitives",
-        "versionInfo": "0.5.0"
+        "versionInfo": "0.5.1"
       },
       {
         "SPDXID": "SPDXRef-cargo-ark-crypto-primitives-macros",
