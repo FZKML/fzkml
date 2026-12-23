@@ -1,4 +1,4 @@
-# Proof systems, exact kernels and joint proving on one relation (#64, #65, #81)
+# Proof systems, exact kernels, joint proving and recursion on small relations (#64, #65, #78, #81)
 
 An isolated crate with its own lock. It is not a workspace member, and no project crate,
 wheel, image or release depends on it. It adds 35 crates that the project does not
@@ -136,3 +136,61 @@ protocol or network.
 
 A corrupted share gives a proof that every party rejects. A missing party stops the run with
 no proof. Both are kept in `collaborative-observed-v1.json`.
+
+## One proof that checks other proofs (#78)
+
+`src/bin/recursion.rs` builds a real two-layer certificate. Each leaf is a Groth16 proof over
+BLS12-377 of one private step in a running sum. The root is a Groth16 proof over BW6-761 whose
+circuit runs the leaf verifier on every leaf and joins their states.
+
+```sh
+uv run --locked python experiments/s05_backends/recursion.py --output /tmp/recursion.json
+```
+
+A leaf proves: the state after equals the state before plus a private value below 128, and the
+public digest commits to that value, its slot and the context. The root's public values are the
+context, the first and last states, and one digest per leaf in slot order. The leaf verifying
+key and the slot numbers are constants of the root circuit.
+
+**What is refused**
+
+| Change | Refused by |
+| --- | --- |
+| Disconnected states, a duplicate leaf, a wrong sum, a wrong digest, mixed contexts | The root circuit has no valid witness |
+| A leaf proof under another verifying key, or an altered leaf proof | The root circuit has no valid witness |
+| A wrong final state for a finished root proof | The pairing check |
+| A leaf whose data object nobody holds, or digests in another order | The outside verifier, before the pairing check |
+
+Data availability cannot be proved by the root. The verifier has to hold or fetch the object
+behind each digest, so that check stays outside the circuit.
+
+**Cost.** Medians of two runs with the parallel kernels on 4 CPUs:
+
+| | 2 leaves | 4 leaves |
+| --- | ---: | ---: |
+| Leaf constraints, each | 554 | 554 |
+| Root constraints | 78,261 | 153,499 |
+| Setup: leaf circuit, once | 0.07 s | 0.08 s |
+| Setup: root circuit | 15.7 s | 34.0 s |
+| Prove all leaves | 0.14 s | 0.28 s |
+| **Finalize: prove the root** | **16.7 s** | **30.0 s** |
+| Verify: root / every leaf directly | 29 ms / 6 ms | 30 ms / 13 ms |
+| Proof bytes: root / all leaves | 288 / 384 | 288 / 768 |
+| Peak memory | 0.9 GiB | 1.8 GiB |
+
+The short root proof is not free. It costs over 100 times more proving than the leaves
+themselves, and the cost grows with the number of leaves. For these sizes, checking every leaf
+directly is faster too. Extending both lines, the root would verify faster from about ten
+leaves. That is an extrapolation and was not run. The public values still grow by one digest
+per leaf.
+
+**Zero knowledge.** Every proof uses fresh blinders. The leaf proofs and middle states are
+private witnesses of the root, so they stay hidden if Groth16 is zero knowledge over BW6-761
+and its setup was honest. The first and last states and the digests are public. A digest hides
+its value only through its random blind. If the leaf proofs are also published, then
+the middle states are public as well. Soundness of the tree needs both setups to be honest and
+Groth16 to be knowledge sound at both layers.
+
+This is one fixed tree shape. It is not incremental: a new round needs a new root proof, and
+another number of leaves needs a new root setup. The leaf relation is a small example and not
+the project's own protocol relation, which is over BN254 and has no matching outer curve here.
