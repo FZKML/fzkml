@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import tempfile
@@ -9,6 +10,7 @@ import unittest
 from itertools import product
 from pathlib import Path
 
+from fzkml_ci.publication import check_round_policy, observer_public_column
 from fzkml_transcript import run_observers as ro
 from fzkml_transcript.release_identity import ReleaseIdentityError
 
@@ -126,6 +128,46 @@ class Coalitions(unittest.TestCase):
     def test_unknown_role_is_refused(self) -> None:
         with self.assertRaises(ReleaseIdentityError):
             ro.held("recipient-4")
+
+
+class PublicationProposal(unittest.TestCase):
+    """The prepared answer to the four undecided fields of #219. It is not applied."""
+
+    def setUp(self) -> None:
+        path = ro.ROOT / "specs/privacy/observer-publication-proposal-v1.json"
+        self.proposal = json.loads(path.read_text(encoding="utf-8"))
+        self.table = (ro.ROOT / self.proposal["base"]["file"]).read_text(encoding="utf-8")
+        policy = ro.ROOT / "ci/publication-policy-round-v1.json"
+        self.policy = json.loads(policy.read_text(encoding="utf-8"))
+
+    def result(self) -> str:
+        text: str = self.table
+        for change in self.proposal["changes"]:
+            self.assertEqual(text.count(change["old"]), 1, change["field"])
+            text = text.replace(change["old"], change["new"])
+        return text
+
+    def test_the_table_on_disk_is_unchanged_and_still_undecided(self) -> None:
+        digest = hashlib.sha256(self.table.encode()).hexdigest()
+        self.assertEqual(digest, self.proposal["base"]["sha256"])
+        _, undecided = observer_public_column(json.loads(self.table))
+        self.assertEqual(undecided, {c["field"] for c in self.proposal["changes"]})
+        self.assertEqual(undecided, {"model", "denominator", "accountant_root", "timing"})
+
+    def test_the_result_publishes_no_further_field(self) -> None:
+        text = self.result()
+        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), self.proposal["result_sha256"])
+        before, after = json.loads(self.table), json.loads(text)
+        public, undecided = observer_public_column(after)
+        self.assertEqual((public, undecided), (set(self.policy["public_fields"]), set()))
+        self.assertEqual(before | {"fields": None}, after | {"fields": None})
+        check_round_policy(self.policy, after)
+        self.assertIsNone(self.policy["human_approval"])
+
+    def test_every_file_that_pins_the_table_is_named(self) -> None:
+        pinned = self.proposal["base"]["sha256"]
+        for name in self.proposal["digests_to_refresh"]:
+            self.assertIn(pinned, (ro.ROOT / name).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

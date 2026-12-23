@@ -15,7 +15,7 @@ and the FZK-R069 review packet pin its digest, so it stays unchanged. This table
 | operator | weighted sum | visible in the status view | not in status; the demo console still prints it |
 | public | weighted sum | in the published file (F1) | not published; the model still limits it to a few values (F5) |
 | recipient | packet shares | stored in plaintext | stored sealed; the key lies next to the store for the same OS user |
-| client | its three sealed frames | not listed | kept in `run/client-retry/`, never deleted |
+| client | its three sealed frames | not listed | kept in `run/client-retry/` until `client-forget` (PR #432, not on `main`) |
 | operator | role stdout and stderr | not listed | kept in `run/output/` |
 
 ## Who can compute what
@@ -53,12 +53,19 @@ All other roles run on the single trusted host of the local round.
 The table separates roles, not users. The host user can read every key and store, so it learns
 everything.
 
+## The four undecided public fields (#219)
+
+`observer-publication-proposal-v1.json` holds the exact edits that mark `model`, `denominator`,
+`accountant_root` and `timing` as not public, and the digest of the resulting table. **It is not
+applied.** It needs the recorded DEC-9 answer. After that, the same change refreshes the digest in
+`ci/publication-policy-round-v1.json` and in the FZK-R069 packet. No further field is published.
+
 ## Limits
 
 * Declared holders of honest processes. A compromised role can copy what it holds.
 * Only files left by a demo run. Process memory, sockets, swap and deleted blocks are out.
-* The demo never rotates keys, so no scan has seen a rotated setup. Its retired, pending and
-  abandoned authority keys fall under the general row `setup-keys` (`setup/keys/*.key`). Who
+* The disclosure harness also scans a rotated setup, ledger copies and operator output. Retired,
+  pending and abandoned authority keys fall under the general row `setup-keys` (`setup/keys/*.key`). Who
   keeps a retired key is an open decision (#346).
 * No DP mechanism runs, so nothing here is a differential-privacy statement.
 * No independent security review (DEC-10 is open).

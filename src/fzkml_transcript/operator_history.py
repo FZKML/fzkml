@@ -5,7 +5,8 @@
 * every operator command runs as its own process, and what it prints is kept with the output of
   the roles, where the canary scan reads it;
 * a checkpoint, a stopped and a finished backup, stopped and finished restores, a key rotation;
-* a second round whose authority stops after the reservation, then `cancel` and `skip`.
+* a second round whose authority stops after the reservation, then `cancel` and,
+  if the runtime has it, `skip`.
 
 The binary must be a `fault-injection` build. One host, synthetic inputs, honest processes.
 """
@@ -139,7 +140,9 @@ class History:
         self.command("cancel")
         self.command("status")
         self.command("events")
-        self.command("skip", "--out", self.out / "skip.json")
+        usage = subprocess.run([str(self.binary)], capture_output=True, check=False, timeout=30)
+        if b"\n  skip " in usage.stdout + usage.stderr:  # PR #393; a runtime may not have it yet.
+            self.command("skip", "--out", self.out / "skip.json")
         self.command("accounting-rows")
 
 

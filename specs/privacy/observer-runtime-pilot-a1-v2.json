@@ -247,7 +247,7 @@
       "observer": "client-j",
       "item": "sealed-packet-share",
       "v1": "not listed",
-      "now": "kept in run/client-retry/ with no deletion",
+      "now": "kept in run/client-retry/ until client-forget (PR #432, not on main)",
       "evidence": "crates/fzkml-run/src/client_retry.rs"
     },
     {

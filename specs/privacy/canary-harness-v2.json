@@ -71,7 +71,7 @@
         "<run>",
         "<history>"
       ],
-      "description": "a copy of the clean run, extended by every operator status, export, checkpoint, backup, restore and rotation command, then by a second round that is aborted after its reservation and skipped"
+      "description": "a copy of the clean run, extended by every operator status, export, checkpoint, backup, restore and rotation command, then by a second round that is aborted after its reservation and, if the runtime has the command, skipped"
     }
   ],
   "checks": [
