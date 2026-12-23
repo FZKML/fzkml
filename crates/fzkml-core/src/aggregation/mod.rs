@@ -8,6 +8,9 @@
 //! for v1 only and is refused here.
 #[cfg(test)]
 mod chain_tests;
+pub mod context_v3;
+#[cfg(test)]
+mod context_v3_tests;
 #[cfg(test)]
 mod continuation_tests;
 mod crypto;
@@ -603,6 +606,7 @@ pub mod binding_v3 {
 
     pub const ROSTER_BYTES: usize = 275;
     const ROSTER_DOMAIN: &[u8] = b"FZKML/roster-snapshot-root/v1\0";
+    const SCHEMA_DOMAIN: &[u8] = b"FZK-S02-DATA-01\0schema\0";
     const DAG_DOMAIN: &[u8] = b"FZK-S02-DATA-01\0dag\0";
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -613,19 +617,24 @@ pub mod binding_v3 {
     }
 
     impl FixedDataBinding {
-        /// Hash bytes already validated by the authoritative admission policy.
-        /// The admitted schema is hashed exactly. The DAG is S02's canonical JSON.
+        /// Hash bytes already validated by the authoritative admission policy. Both
+        /// arguments are S02's canonical JSON (`data_lineage.canonical`), and both digests
+        /// are S02's domain-separated `data_lineage.digest`. A plain SHA-256 of the schema
+        /// file is a file pin only and is never a `schema` value.
         pub fn from_admitted(
-            approved_schema: &[u8],
+            canonical_admitted_schema: &[u8],
             canonical_admitted_dag: &[u8],
             policy: Id,
         ) -> Self {
-            let mut dag = Sha256::new();
-            dag.update(DAG_DOMAIN);
-            dag.update(canonical_admitted_dag);
+            let digest = |domain: &[u8], bytes: &[u8]| -> Id {
+                let mut hash = Sha256::new();
+                hash.update(domain);
+                hash.update(bytes);
+                hash.finalize().into()
+            };
             Self {
-                schema: Sha256::digest(approved_schema).into(),
-                preprocessing: dag.finalize().into(),
+                schema: digest(SCHEMA_DOMAIN, canonical_admitted_schema),
+                preprocessing: digest(DAG_DOMAIN, canonical_admitted_dag),
                 policy,
             }
         }
@@ -805,9 +814,10 @@ pub mod binding_v3 {
             );
             let policy = id("89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7");
             let genesis = FixedDataBinding::from_admitted(schema, dag.as_bytes(), policy);
+            // S02's `schema_digest` (`tests/vectors/synthetic/snapshot-stream-replay-v1.json`).
             assert_eq!(
                 hex(&genesis.schema),
-                "68dd30c07285e134363fd87d071cfe6901af5644e26d2855ef2dd598f0fc32d0"
+                "671215e19c9a5ab99302d65edf363111a857b9dcd8354081f8c9588009b9c611"
             );
             assert_eq!(
                 hex(&genesis.preprocessing),

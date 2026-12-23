@@ -1066,6 +1066,42 @@
         "date": "2026-12-10",
         "decision": "Public operational metadata of the project's own runs; terms and integrity metadata only. Not a scientific, security or privacy review."
       }
+    },
+    {
+      "id": "s01-context-state-v3-candidate",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic vector for the candidate Context/State v3 encoding",
+      "version": "context-state-v3-candidate-1",
+      "path": "tests/vectors/synthetic/context-state-v3-candidate.json",
+      "sha256": "24a39e13288f988daa40cb676eb63d65a731a6162e8d3cf43e89a070b5788af5",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original constants and digests written by python/fzkml_math/state_v3.py; no manuscript values or private data.",
+      "intended_use": "Conformance of the candidate v3 identities between Python and Rust. Not activated; not a key, proof, receipt or privacy guarantee.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "PYTHONPATH=. python -m python.fzkml_math.state_v3",
+        "configuration": {
+          "contexts": 3,
+          "substitutions": 47,
+          "seed": "none; fixed public constants"
+        }
+      },
+      "source_inputs": "specs/aggregation-v3-candidate.json, specs/aggregation-v2.json, specs/profiles/pilot-a1.json, specs/models/model-registry-v1.json, specs/policy/consent-policy-history.json and python/fzkml_math/data_lineage.py.",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Session01 (original synthetic fixture terms only)",
+        "date": "2026-12-23",
+        "decision": "Original Apache-2.0 synthetic fixture; no manuscript numbers or private data. Terms only; independent protocol review of v3 is open (DEC-10)."
+      }
     }
   ]
 }

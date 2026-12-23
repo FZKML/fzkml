@@ -349,6 +349,65 @@ pub(crate) fn verify_proof(
         .map_err(|_| ContractError("private-transition-verification"))
 }
 
+/// Test only: relation C over an arbitrary context ID, so that the candidate v3 identity
+/// can be exercised with real proofs while `prove` and `verify` accept `Context` v2 only.
+#[cfg(test)]
+pub(crate) mod statement_probe {
+    use super::*;
+
+    pub(crate) struct Probe {
+        proof: Proof<Bn254>,
+        output: Point,
+        data: Point,
+    }
+    fn scalars(id: Id) -> (CircuitField, Scalar) {
+        (
+            CircuitField::from_le_bytes_mod_order(&id[..31]),
+            Scalar::from_le_bytes_mod_order(&id[..31]),
+        )
+    }
+    pub(crate) fn prove(parameters: &Parameters, id: Id, w: i64, witness: &Witness) -> Probe {
+        let (context, scalar) = scalars(id);
+        let update = local_update(w, witness.x, witness.y).unwrap();
+        let packed = (witness.x + 32) + 65 * (witness.y + 32);
+        let output = commit(Scalar::from((update + 80) as u64) + scalar, witness.blind);
+        let data = commit(Scalar::from(packed as u64), witness.data_blind);
+        let circuit = Circuit {
+            context,
+            w,
+            x: witness.x,
+            y: witness.y,
+            blind: witness.blind,
+            data_blind: witness.data_blind,
+            output,
+            data,
+        };
+        let proof = Groth16::<Bn254>::create_random_proof_with_reduction(
+            circuit,
+            &parameters.pk,
+            &mut OsRng,
+        )
+        .unwrap();
+        Probe {
+            proof,
+            output,
+            data,
+        }
+    }
+    pub(crate) fn verifies(parameters: &Parameters, id: Id, w: i64, probe: &Probe) -> bool {
+        let (output, data) = (probe.output.into_affine(), probe.data.into_affine());
+        let public = [
+            scalars(id).0,
+            field(w.into()),
+            output.x,
+            output.y,
+            data.x,
+            data.y,
+        ];
+        Groth16::<Bn254>::verify_proof(&parameters.vk, &probe.proof, &public).unwrap()
+    }
+}
+
 #[cfg(test)]
 mod constraint_tests {
     use super::*;
