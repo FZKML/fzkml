@@ -16,7 +16,8 @@ claim. Issue: OS-08 (#196). Parents: #25, #101.
 | Digest, inventory and deletion code | `python/fzkml_math/data_policy.py` |
 | Exercise command | `scripts/exercise_data_policy.py` |
 | Exercise report schema | `schemas/data-policy-exercise-report-1.0.0.json` |
-| Tests | `tests/test_data_policy.py` |
+| Tests | `tests/test_data_policy.py`, `tests/test_data_policy_run.py`, `tests/test_correction_log.py` |
+| Open decisions | `docs/DEC-9-RETENTION-PACKET.md` |
 
 The `consent_policy_digest` that OS-05 (#193) binds into a round is
 `data_lineage.digest("consent-policy", document)`: SHA-256 over
@@ -100,7 +101,9 @@ there changes or a table is added without an inventory entry.
    instance is byte-identical before and after.
 
 Correction: a wrong record is corrected by appending a new signed record that
-references it; the original stays.
+references it; the original stays. `python/fzkml_math/correction_log.py` is a reference for
+synthetic runs. It chains records by hash but does not sign them, and it refuses every
+correction until the caller names an authorized person. The runtime has no correction command.
 
 ## Reproduction
 
@@ -131,7 +134,10 @@ test exercised a live nonterminal refusal, in-use refusal and a fresh-process
 recovery after fault F1 between deletion and purge.
 
 The scan matched 18 distinct 32-byte ciphertext slices before deletion and
-zero afterward in the copied recipient SQLite databases and sidecars. It
+zero afterward in the copied recipient SQLite databases and sidecars. **All 18 slices are
+still in the clients' retry caches** (`run/client-retry/client-N/material.json`), because
+`recipient-forget` does not reach them. The report lists them under `still_in_other_files`.
+The open decisions are in `docs/DEC-9-RETENTION-PACKET.md`. The scan
 does not cover backups, other recipients' copies, operating-system caches or
 physical storage. Tombstone retention and data-rights ownership remain policy
 decisions. The consent-policy version and digest are unchanged.

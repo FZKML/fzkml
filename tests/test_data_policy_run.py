@@ -19,6 +19,7 @@ from pathlib import Path
 from python.fzkml_math.data_policy import LEDGER_DDL, load_policy, request_deletion
 from python.fzkml_math.run_data_policy import (
     exercise_run,
+    frames_elsewhere,
     run_inventory,
     uninventoried,
 )
@@ -102,6 +103,24 @@ class RunDataPolicyTests(unittest.TestCase):
         self.assertTrue(all(r["decision"] == "open" for r in rows))
 
 
+class ResidualFrameTests(unittest.TestCase):
+    def test_copies_outside_the_recipient_stores_are_listed(self) -> None:
+        markers = [bytes([n]) * 32 for n in (7, 8, 9)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cache = out / "run/client-retry/client-1/material.json"
+            cache.parent.mkdir(parents=True)
+            (out / "run/recipient-1.sqlite").write_bytes(b"".join(markers))
+            self.assertEqual(frames_elsewhere(out, markers), {})
+            cache.write_text(json.dumps({"frames": [list(markers[0]), list(markers[1])]}, indent=1))
+            (out / "run/backup.bin").write_bytes(b"x" + markers[2] + markers[2])
+            (out / "run/short.bin").write_bytes(markers[2][:-1])
+            self.assertEqual(
+                frames_elsewhere(out, [*markers, markers[0]]),
+                {"run/client-retry/client-1/material.json": 2, "run/backup.bin": 1},
+            )
+
+
 @unittest.skipUnless(
     all(os.environ.get(name) for name in ("FZKML_RUN_DIR", "FZKML_RUNTIME", "FZKML_VERIFY")),
     "set FZKML_RUN_DIR, FZKML_RUNTIME and FZKML_VERIFY",
@@ -132,6 +151,11 @@ class RealRunDataPolicyTests(unittest.TestCase):
         self.assertEqual(report["packets_after"], 0)
         self.assertEqual(report["sealed_packet_byte_scan"]["present_before"], 18)
         self.assertEqual(report["sealed_packet_byte_scan"]["present_after"], 0)
+        # Forgetting does not reach the clients' retry caches: six slices each (DEC-9).
+        self.assertEqual(
+            report["sealed_packet_byte_scan"]["still_in_other_files"],
+            {f"run/client-retry/client-{i}/material.json": 6 for i in (1, 2, 3)},
+        )
         self.assertTrue(report["retained_unchanged"])
         results = report["receipt"]["results"]
         self.assertTrue(results)

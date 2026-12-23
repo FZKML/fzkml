@@ -195,6 +195,24 @@ def residue(out: Path, markers: list[bytes]) -> int:
     return sum(any(marker in contents for contents in data) for marker in set(markers))
 
 
+def frames_elsewhere(out: Path, markers: list[bytes]) -> dict[str, int]:
+    """Distinct matches in every other file of the run, as raw bytes or as a JSON byte array.
+
+    ``recipient-forget`` reaches the recipient stores only. A client keeps the same sealed
+    frames in ``run/client-retry/``, and the recipient keys that open them stay in ``setup/``.
+    """
+    stores = {p for p in (out / "run").glob("recipient-*.sqlite*")}
+    forms = [(m, ",".join(map(str, m)).encode()) for m in sorted(set(markers))]
+    found = {}
+    for path in sorted(p for p in out.rglob("*") if p.is_file() and p not in stores):
+        data = path.read_bytes()
+        flat = data.translate(None, b" \t\r\n")
+        count = sum(raw in data or text in flat for raw, text in forms)
+        if count:
+            found[path.relative_to(out).as_posix()] = count
+    return found
+
+
 def _forget(runtime: Path, out: Path, store: Path, context: bytes) -> dict[str, Any]:
     completed = subprocess.run(
         [
@@ -332,7 +350,7 @@ def exercise_run(
                 if str(error) == "retained-artifact-deletion":
                     refused.add(item["artifact"])
     return {
-        "schema_version": "data-policy-run-exercise-2.0.0",
+        "schema_version": "data-policy-run-exercise-2.1.0",
         "policy_id": document["policy_id"],
         "policy_version": document["version"],
         "policy_digest": policy_digest(document),
@@ -349,6 +367,7 @@ def exercise_run(
             "present_before": present,
             "present_after": residue(out, markers),
             "scope": "copied-recipient-sqlite-files-and-sidecars",
+            "still_in_other_files": frames_elsewhere(out, markers),
         },
         "retained_unchanged": retained_digest(before) == retained_digest(after),
         "retained_refused": sorted(refused),
@@ -358,6 +377,8 @@ def exercise_run(
             "Synthetic run, using fzkml-run recipient-forget on disposable copied stores.",
             "Byte search covers two 32-byte ciphertext slices per packet, only in copied "
             "recipient databases and sidecars. It does not establish physical erasure.",
+            "The same sealed frames stay in the files listed under still_in_other_files. "
+            "Whoever holds one and the recipient's encryption key can still open it.",
             "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 (not decided).",
             "Deletion does not reach copies held by other parties, backups, or released "
             "aggregates and models.",
