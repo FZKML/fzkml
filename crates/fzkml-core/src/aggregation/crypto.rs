@@ -298,6 +298,44 @@ mod constraint_tests {
             assert_eq!(fzkml_verifier::primitives::field(v), field(v.into()), "{v}");
         }
     }
+    /// Dependency acceptance: compiled relation v2 and its public-input order
+    /// (`docs/DEPENDENCY-ACCEPTANCE.md`).
+    #[test]
+    fn compiled_relation_matches_the_pinned_constraint_system() {
+        let circuit = |context: u64, w: i64, x: i64, y: i64, blind: u64| {
+            let encoded = (local_update(w, x, y).unwrap() + 80) as u64;
+            let (blind, data_blind) = (Scalar::from(blind), Scalar::from(blind + 6));
+            Circuit {
+                context: CircuitField::from(context),
+                w,
+                x,
+                y,
+                blind,
+                data_blind,
+                output: commit(Scalar::from(encoded + context), blind),
+                data: commit(Scalar::from((x + 32 + 65 * (y + 32)) as u64), data_blind),
+            }
+        };
+        let fixed = circuit(5, 8, 16, 16, 17);
+        let (output, data) = (fixed.output.into_affine(), fixed.data.into_affine());
+        let inputs = crate::private::constraint_identity::check(
+            "protected-aggregation-v2",
+            fixed,
+            circuit(9, -32, -31, 32, 40),
+        );
+        // The order `verify_proof` uses.
+        assert_eq!(
+            inputs,
+            [
+                CircuitField::from(5u64),
+                field(8),
+                output.x,
+                output.y,
+                data.x,
+                data.y
+            ]
+        );
+    }
     #[test]
     fn private_relation_rejects_forged_output_and_data() {
         let blind = Scalar::from(17u64);
