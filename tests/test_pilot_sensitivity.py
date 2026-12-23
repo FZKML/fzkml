@@ -1,7 +1,7 @@
 """FZK-R026 (#54): sensitivity of the released pilot-a1 integer function.
 
-The table digests were printed by the Rust functions on `main` `ffebb22`
-(`aggregation::local_update` and `round_even`, temporary probe test, not committed).
+`crates/fzkml-core/tests/sensitivity_tables.rs` checks the same table digests against the
+Rust functions `aggregation::local_update` and `round_even`.
 Reference calculation; independent mathematical review is pending.
 """
 

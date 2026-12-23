@@ -17,8 +17,9 @@ The function is the one the runtime actually computes and releases, not the decl
 | rounding | `lib.rs:104-110` (`round_even`) | ties to even |
 | v2 only | PR #244 `abort_out_of_range` | if the model is outside [−32, 32], the reserved round aborts after reconstruction |
 
-The Python model is written from these definitions. Its full tables are compared with the
-Rust functions on `main` `ffebb22`, where a temporary probe test printed them:
+The Python model is written from these definitions. Its full tables and those of the Rust
+functions must have the digests in the record. `tests/test_pilot_sensitivity.py` checks the
+Python side and `crates/fzkml-core/tests/sensitivity_tables.rs` the Rust side:
 * `local_update` over all 65³ inputs: SHA-256 `98bbcf9b…`.
 * `round_even` for every d ∈ [1, 16] and n ∈ [−80d, 80d]: SHA-256 `cb7dcdf2…`.
 
@@ -88,5 +89,5 @@ record and tests before it can rely on a sensitivity claim.
   bound (cᵢ · 160).
 * Only one round is covered. Composition across rounds and across observers is #57 and
   #113.
-* The Rust digests come from a temporary probe, not a committed Rust test. Request to S01: pin
-  both table digests in a Rust test.
+* The Rust test covers `local_update` and `round_even`, not `decode_sum`, which is not
+  public. The demo round checks the aggregate on one input.

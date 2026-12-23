@@ -7644,6 +7644,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/tests/sensitivity_tables.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specs/contribution-envelope-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
