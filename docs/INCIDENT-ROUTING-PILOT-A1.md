@@ -186,6 +186,17 @@ cargo build --release --locked -p fzkml-core --bin fzkml-verify
 OUT="$(mktemp -d)"
 ```
 
+One command runs all four exercises below and writes one outcome record each
+(`SYN-1.json` to `SYN-4.json`). It exits 1 if any observation differs from the expected
+one. Its directory must not exist yet and holds synthetic private keys: attach the
+records, never the directory.
+
+```bash
+scripts/incident-exercise "$OUT/exercise"
+```
+
+The steps can also be typed by hand.
+
 **SYN-1, authority crash at K4 (SEV-3) and a tampered receipt (SEV-2).**
 
 ```bash
@@ -230,6 +241,15 @@ target/release/fzkml-run demo --out "$OUT/b" --variant b
 Expected: clients refused with `role-unavailable`; operator cancel; `phase:
 aborted`, `disclosure_class: none`, `terminal: true`.
 
+**SYN-4, abort after the clean sum was seen (SEV-2).** Run
+`scripts/incident-exercise "$OUT/syn-4" SYN-4`. It starts every role as its own process,
+with `FZKML_FAULT=K3` for the authority, so the authority stops after it recorded the
+clean sum and before the release commits; then it runs `fzkml-run cancel` on the ledger.
+
+Expected: the authority exits 86; before the cancel the phase is `observing`; after it
+`phase: aborted`, `disclosure_class: exposed-clean-sum`, outbox `none` and no published
+file. Treat the round's inputs as exposed (runbook 7).
+
 **Outcome record.** One JSON object per exercise, kept with the issue evidence,
 holding only fields from "May contain":
 
@@ -238,12 +258,12 @@ holding only fields from "May contain":
   "version": "incident-exercise-record-draft-0",
   "status": "synthetic exercise; route owner PLACEHOLDER-DEC-5 (unapproved)",
   "commit": "<git rev-parse HEAD>",
+  "dirty": false,
   "scenario": "SYN-1",
+  "as_expected": true,
   "severity_class": ["SEV-3", "SEV-2"],
-  "run_id": "<hex>",
   "release_id": "<hex>",
-  "authority_fault_exit": 86,
-  "final": {"phase": "released", "terminal": true, "retry_safe": true,
+  "final": {"run_id": "<hex>", "phase": "released", "terminal": true, "retry_safe": true,
             "disclosure_class": "exposed-clean-sum", "outbox": "published",
             "event_head": "<hex>"},
   "verifier_exit_genuine": 0,
