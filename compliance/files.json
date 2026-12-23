@@ -9120,6 +9120,15 @@
       ],
       "notice_files": []
     },
+    "docs/RECOVERY-MATRIX-PILOT-A1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "python/fzkml_math/pilot_sensitivity.py": {
       "license": "Apache-2.0",
       "origin": "original",
