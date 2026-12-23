@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -39,8 +40,9 @@ from jsonschema import Draft202012Validator
 from .publication import canonical_digest, observer_public_column, policy_digest
 from .validate import MAX_TOTAL, ROOT, Invalid, bounded_file, load, public_tree
 
-SCHEMA_VERSION = "export-1.0.0"
-SCHEMA_PATH = ROOT / "schemas" / f"{SCHEMA_VERSION}.json"
+# New bundles use this version. `verify` and `withdraw` follow the version a bundle
+# declares, so a released schema file and its `Contract` below are never edited.
+SCHEMA_VERSION = "export-2.0.0"
 PRODUCER = "src/fzkml_ci/export.py"
 PROFILE = "protected-aggregation-v1-candidate"
 LABEL = "pilot-a1"
@@ -183,6 +185,57 @@ PROTOCOL_NOTICES = (
 )
 
 
+@dataclass(frozen=True)
+class Contract:
+    """What one declared bundle version promises; frozen once a bundle was built under it."""
+
+    allowlist: dict[str, Any]
+    limitations: tuple[str, ...]
+    protocol_notices: tuple[str, ...]
+    # export-1.0.0 recorded `model_id: null` for protocol runs.
+    protocol_model_id_may_be_null: bool
+    # The current allowlist claims to equal the live observer table. A superseded one is
+    # compared with its own frozen value only, so editing the table cannot invalidate it.
+    follows_observer_table: bool
+
+    @property
+    def publishable(self) -> bool:
+        return self.follows_observer_table
+
+
+CONTRACTS: dict[str, Contract] = {
+    "export-1.0.0": Contract(
+        allowlist={
+            **ALLOWLIST,
+            "id": "round-projection-allowlist-v0",
+            "status": "provisional-until-observer-table",
+        },
+        limitations=(
+            *LIMITATIONS[:3],
+            "The field allowlist is provisional-until-observer-table "
+            f"({OBSERVER_TABLE}); it follows the DEC-9 default (model id, release_id and "
+            "roots) and is not a privacy analysis.",
+            *LIMITATIONS[4:],
+        ),
+        protocol_notices=(
+            *PROTOCOL_NOTICES[:2],
+            "Role identifiers are positional labels derived from the receipt's client and "
+            "recipient counts, not identities. model_id is null: receipt-v1 carries no model "
+            "identifier.",
+        ),
+        protocol_model_id_may_be_null=True,
+        follows_observer_table=False,
+    ),
+    SCHEMA_VERSION: Contract(
+        allowlist=ALLOWLIST,
+        limitations=LIMITATIONS,
+        protocol_notices=PROTOCOL_NOTICES,
+        protocol_model_id_may_be_null=False,
+        follows_observer_table=True,
+    ),
+}
+
+
 class Rejected(Invalid):
     """A verdict-bearing rejection: a fixed code and the bundle path it concerns."""
 
@@ -287,7 +340,9 @@ def check_roles(clients: Any, recipients: Any, threshold: Any, path: str) -> Non
     reject(type(threshold) is int and threshold == THRESHOLD, "export-threshold", path)
 
 
-def check_projection(projection: Any, path: str = PROJECTION) -> None:
+def check_projection(
+    projection: Any, path: str = PROJECTION, contract: Contract = CONTRACTS[SCHEMA_VERSION]
+) -> None:
     """Closed allowlist: unknown or forbidden fields are rejected, never dropped silently."""
     reject(isinstance(projection, dict), "export-projection-shape", path)
     forbidden_keys(projection, path)
@@ -314,8 +369,10 @@ def check_projection(projection: Any, path: str = PROJECTION) -> None:
         and isinstance(projection["synthetic"], bool)
         # A protocol run is exported only with synthetic inputs: no participant data.
         and (projection["synthetic"] is True or not protocol)
-        and isinstance(model_id, str)
-        and 0 < len(model_id) <= 128,
+        and (
+            (isinstance(model_id, str) and 0 < len(model_id) <= 128)
+            or (model_id is None and protocol and contract.protocol_model_id_may_be_null)
+        ),
         "export-projection-scope",
         path,
     )
@@ -973,12 +1030,19 @@ def _package(
     return files
 
 
+def check_manifest(manifest: Any) -> Contract:
+    """Validate a manifest under the schema version it declares; unknown versions reject."""
+    version = manifest.get("schema_version") if isinstance(manifest, dict) else None
+    contract = CONTRACTS.get(version) if isinstance(version, str) else None
+    if contract is None:
+        raise Rejected("export-schema-version-unsupported", MANIFEST)
+    schema = load(ROOT / "schemas" / f"{version}.json")
+    reject(Draft202012Validator(schema).is_valid(manifest), "export-manifest-schema", MANIFEST)
+    return contract
+
+
 def finish_manifest(manifest: dict[str, Any]) -> bytes:
-    reject(
-        Draft202012Validator(load(SCHEMA_PATH)).is_valid(manifest),
-        "export-manifest-schema",
-        MANIFEST,
-    )
+    check_manifest(manifest)
     return canonical(manifest)
 
 
@@ -1069,7 +1133,7 @@ def build(
     }
 
 
-def _manifest(bundle: Path) -> tuple[bytes, dict[str, Any]]:
+def _manifest(bundle: Path) -> tuple[bytes, dict[str, Any], Contract]:
     if not bundle.is_dir():
         raise UsageError("bundle-not-found")
     path = bundle / MANIFEST
@@ -1077,12 +1141,7 @@ def _manifest(bundle: Path) -> tuple[bytes, dict[str, Any]]:
         raise UsageError("manifest-not-found")
     data = read(path, MANIFEST)
     manifest = parse(data, MANIFEST)
-    reject(
-        Draft202012Validator(load(SCHEMA_PATH)).is_valid(manifest),
-        "export-manifest-schema",
-        MANIFEST,
-    )
-    return data, manifest
+    return data, manifest, check_manifest(manifest)
 
 
 def verify(
@@ -1091,7 +1150,7 @@ def verify(
     for_publication: bool = False,
 ) -> dict[str, Any]:
     """Re-derive every digest from the bytes on disk. Raises Rejected or UsageError."""
-    manifest_bytes, manifest = _manifest(bundle)
+    manifest_bytes, manifest, contract = _manifest(bundle)
     found = listing(bundle)
     reject(ANCHOR in found, "export-bundle-incomplete", ANCHOR)
     reject(read(found[ANCHOR], ANCHOR) == anchor(manifest_bytes), "export-anchor-mismatch", ANCHOR)
@@ -1102,7 +1161,7 @@ def verify(
             "export-manifest-anchor-mismatch",
             MANIFEST,
         )
-    reject(manifest["allowlist"] == ALLOWLIST, "export-allowlist-version", MANIFEST)
+    reject(manifest["allowlist"] == contract.allowlist, "export-allowlist-version", MANIFEST)
     entries = {e["path"]: e for e in manifest["files"]}
     reject(len(entries) == len(manifest["files"]), "export-duplicate-path", MANIFEST)
     reject(not ({MANIFEST, ANCHOR} & set(entries)), "export-manifest-self-listed", MANIFEST)
@@ -1137,7 +1196,7 @@ def verify(
     protocol: bool | None = None
     if PROJECTION in documents:
         projection = documents[PROJECTION]
-        check_projection(projection)
+        check_projection(projection, contract=contract)
         reject(
             projection["release_id"] == manifest["release_id"]
             and projection["synthetic"] == manifest["synthetic"],
@@ -1145,7 +1204,8 @@ def verify(
             PROJECTION,
         )
         protocol = projection["format"] == PROTOCOL_PROJECTION_FORMAT
-    observer_check(observer_table(), f"repository:{OBSERVER_TABLE}")
+    if contract.follows_observer_table:
+        observer_check(observer_table(), f"repository:{OBSERVER_TABLE}")
     if EVIDENCE in documents:
         ids = _check_evidence(documents[EVIDENCE], entries, protocol)
         if PROJECTION in documents:
@@ -1157,11 +1217,11 @@ def verify(
             )
     if LIMITATIONS_FILE in content:
         lines = content[LIMITATIONS_FILE].decode("utf-8", "replace").splitlines()
-        notices = [(SYNTHETIC_NOTICE,), PROTOCOL_NOTICES]
+        notices = [(SYNTHETIC_NOTICE,), contract.protocol_notices]
         if protocol is not None:
-            notices = [PROTOCOL_NOTICES if protocol else (SYNTHETIC_NOTICE,)]
+            notices = [contract.protocol_notices if protocol else (SYNTHETIC_NOTICE,)]
         reject(
-            all(sentence in lines for sentence in LIMITATIONS)
+            all(sentence in lines for sentence in contract.limitations)
             and (
                 not manifest["synthetic"]
                 or any(all(n in lines for n in notice) for notice in notices)
@@ -1174,11 +1234,14 @@ def verify(
     if for_publication:
         reject(approved, "export-publication-human-review-pending", MANIFEST)
         reject(not withdrawn, "export-payload-withdrawn", withdrawn[0] if withdrawn else MANIFEST)
+        # A superseded version stays verifiable but is rebuilt before it is published.
+        reject(contract.publishable, "export-publication-superseded-version", MANIFEST)
     return {
         "verdict": "withdrawn" if withdrawn else "accepted",
         "approved": approved,
         "withdrawn": withdrawn,
         "manifest_sha256": sha256(manifest_bytes),
+        "schema_version": manifest["schema_version"],
     }
 
 
@@ -1347,7 +1410,7 @@ def withdraw(bundle: Path, relative: str, reason: str, date: str) -> dict[str, A
     """Retention exercise: delete one payload, keep a digest tombstone and a correction."""
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) is None or not 0 < len(reason.strip()) <= 300:
         raise UsageError("withdraw-date-or-reason")
-    manifest_bytes, manifest = _manifest(bundle)
+    manifest_bytes, manifest, _ = _manifest(bundle)
     entries = {e["path"]: e for e in manifest["files"]}
     reject(
         relative in entries
