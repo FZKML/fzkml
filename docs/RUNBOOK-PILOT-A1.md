@@ -397,8 +397,14 @@ re-run just to be sure, because that rotates again. The newest
 `keys/authority.retired-<sequence>.key` shows the last finished rotation.
 
 While a pending file exists, the setup's `authority.key` may not open the ledger
-(`wrong-ledger-authority-or-genesis`). An enrollment signed by a retired issuer is
+(`wrong-ledger-authority-or-genesis`), and `next-round` refuses that setup (`setup-read`)
+so that an unresolved key is not copied into another setup. An enrollment signed by a retired issuer is
 refused (`retired-issuer`). Private key files must be `0600` (`private-file-permissions`).
+
+`next-round` still copies every retired and abandoned authority key into the setup it
+derives. Whether they are kept, moved or destroyed is an open maintainer decision:
+[PROPOSAL-RETIRED-AUTHORITY-KEYS.md](PROPOSAL-RETIRED-AUTHORITY-KEYS.md). Until it is
+recorded, delete none of them and protect every setup directory like the first.
 
 ### Next round, with or without a rotation (#344)
 

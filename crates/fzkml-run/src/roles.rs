@@ -375,7 +375,8 @@ fn keep_copy(keys: &Path, path: &Path, old: &[u8]) -> Result<()> {
 /// 1. write the new key to `keys/authority.pending.key` (create-new, synced);
 /// 2. commit the rotation in the ledger (fault point `R1` is inside that transaction);
 /// 3. copy the old key to `keys/authority.retired-<sequence>.key` (fault point `R2` is
-///    just before it), then rename the pending file over `keys/authority.key`.
+///    just before it), then rename the pending file over `keys/authority.key` (fault
+///    points `R3` just before the rename and `R4` just after it).
 ///
 /// Until 3 ends, `keys/authority.key` still holds the old key. Before 1, a retired file
 /// name that is taken by a different key is refused (`setup-write`) and nothing is
@@ -479,7 +480,9 @@ pub fn rotate_authority(setup: &Setup, ledger: &Path) -> Result<RotationRecord> 
 fn install(keys: &Path, current: &Path, pending: &Path, sequence: u64) -> Result<()> {
     let old = crate::keys::read_private(current)?;
     keep_copy(keys, &keys.join(retired_authority_key(sequence)), &old)?;
+    fzkml_core::aggregation::fault_point("R3");
     std::fs::rename(pending, current).map_err(|_| ContractError("setup-write"))?;
+    fzkml_core::aggregation::fault_point("R4");
     let _ = sync_dir(keys);
     Ok(())
 }
@@ -582,9 +585,11 @@ pub struct NextRoundReport {
 /// `from`'s `keys/authority.key` must be the ledger's current authority: the hand-over
 /// records followed from the setup's trust anchor (`verify_authority_chain`), and the
 /// head's release certificate must be signed by a key on that chain; otherwise
-/// `wrong-ledger-authority-or-genesis`. A `dir` that exists and is not empty is refused
-/// (`setup-write`). These checks come before anything is written. A refusal while the
-/// setup is written (a source setup with an unreadable manifest, key or credential)
+/// `wrong-ledger-authority-or-genesis`. A `from` that holds `authority.pending.key`, an
+/// interrupted rotation, is refused (`setup-read`) until `rotate-authority` is run again:
+/// the derived setup would get a second copy of a key whose rotation is unresolved
+/// (#346). A `dir` that exists and is not empty is refused (`setup-write`). These checks
+/// come before anything is written. A refusal while the setup is written (a source setup with an unreadable manifest, key or credential)
 /// removes what was written: `dir` is removed if it did not exist, or emptied again
 /// if it existed empty, so no partial setup or copied private key is left behind.
 pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundReport> {
@@ -596,6 +601,10 @@ pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundRe
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
         Err(_) => return Err(ContractError("setup-write")),
     };
+    ensure(
+        std::fs::symlink_metadata(from.0.join("keys").join(PENDING_AUTHORITY_KEY)).is_err(),
+        "setup-read",
+    )?;
     let anchors: TrustAnchors = serde_json::from_slice(&read_file(&from.0.join("anchors.json"))?)
         .map_err(|_| ContractError("setup-read"))?;
     let authority = from.key("authority")?.verifying_key().to_bytes();
