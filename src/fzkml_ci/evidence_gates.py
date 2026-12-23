@@ -40,6 +40,7 @@ S02_REPLAY_FIXTURE_SHA = "2a887e567df73eee306b7c82870b83942285de81a3fde2361135c6
 S02_REPLAY_LOGICAL_DIGEST = "18103b0de5796082e202387d08dac460563863396cded0c3eb84e5b1fcafbec9"
 DOC = dict[str, Any]
 WINDOW = 5
+ISSUES = "https://github.com/FZKML/fzkml/issues/"
 
 
 def canonical(value: Any) -> bytes:
@@ -309,7 +310,36 @@ def claim_portal(registry: DOC, trace: DOC, source: DOC) -> list[DOC]:
     return rows
 
 
-def render_portal(rows: list[DOC], commit: str, gates: list[DOC]) -> str:
+def manuscript_coverage(value: DOC, source_version: str, claims: set[str]) -> list[DOC]:
+    """Return one row per chapter and exercise. A row states extraction, never proof."""
+    require(value["source_version"] == source_version, "coverage-source-version")
+    items = value["items"]
+    keys = [(item["kind"], item["number"]) for item in items]
+    planned = [("chapter", n) for n in range(1, 81)] + [("exercise", n) for n in range(1, 49)]
+    require(sorted(keys) == planned, "coverage-items")
+    rows = []
+    for item in sorted(items, key=lambda i: (i["kind"], i["number"])):
+        require(
+            item["extraction_status"] in {"pending-extraction", "partial", "extracted"},
+            "coverage-status",
+        )
+        require(set(item["claim_ids"]) <= claims, "coverage-unknown-claim")
+        rows.append(
+            {
+                "kind": item["kind"],
+                "number": item["number"],
+                "extraction": item["extraction_status"],
+                "planned_issues": item["planned_issues"],
+                "claims": item["claim_ids"],
+            }
+        )
+    public_tree(rows)
+    return rows
+
+
+def render_portal(
+    rows: list[DOC], commit: str, gates: list[DOC], coverage: list[DOC] | None = None
+) -> str:
     def esc(value: Any) -> str:
         return html.escape(str(value), quote=True)
 
@@ -323,10 +353,31 @@ def render_portal(rows: list[DOC], commit: str, gates: list[DOC]) -> str:
     ]
     for gate in gates:
         parts.append(f"<li>#{esc(gate['issue'])} {esc(gate['observed'])}: {esc(gate['id'])}</li>")
-    parts.append("</ul><h2>Manuscript claim coverage</h2>")
+    parts.append("</ul><h2>Chapter and exercise coverage</h2>")
+    if coverage is None:
+        parts.append("<p>unavailable</p>")
+    else:
+        parts.append(
+            "<p>Extraction status from docs/research/coverage.json. It says whether claims were"
+            " taken from the manuscript. It does not say that a chapter was reviewed or proved.</p>"
+            "<table><tr><th>Item</th><th>Extraction</th><th>Issues</th><th>Claims</th></tr>"
+        )
+        for item in coverage:
+            issues = " ".join(
+                f'<a href="{ISSUES}{esc(n)}">#{esc(n)}</a>' for n in item["planned_issues"]
+            )
+            links = " ".join(f'<a href="#{esc(c)}">{esc(c)}</a>' for c in item["claims"])
+            parts.append(
+                f"<tr><td>{esc(item['kind'])} {esc(item['number'])}</td>"
+                f"<td>{esc(item['extraction'])}</td>"
+                f"<td>{issues or 'none'}</td><td>{links or 'none'}</td></tr>"
+            )
+        parts.append("</table>")
+    parts.append("<h2>Manuscript claim coverage</h2>")
     for row in rows:
         parts.append(
-            f"<article><h3>{esc(row['id'])}</h3><p>{esc(row['status'])} · {esc(row['class'])}</p>"
+            f'<article id="{esc(row["id"])}"><h3>{esc(row["id"])}</h3>'
+            f"<p>{esc(row['status'])} · {esc(row['class'])}</p>"
         )
         parts.append(f"<p>{esc(row['statement'])}</p>")
         parts.append("<ul>")
@@ -840,6 +891,9 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
     source: DOC = json.loads(bounded_file(ROOT / "claims/source-map-v1.json"))
     require(len(source["nodes"]) <= 2048, "source-map-size")
     claims = claim_portal(registry, trace, source)
+    # Like the source map, this checked index is larger than the public artifact budget.
+    index: DOC = json.loads(bounded_file(ROOT / "docs/research/coverage.json"))
+    coverage = manuscript_coverage(index, trace["source_version"], {c["id"] for c in claims})
     gate(
         120,
         "authoritative-claim-coverage",
@@ -851,6 +905,12 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
             "status_counts": {
                 status: sum(row["status"] == status for row in claims)
                 for status in sorted({row["status"] for row in claims})
+            },
+            "manuscript_items": {
+                f"{kind}-{status}": sum(
+                    (row["kind"], row["extraction"]) == (kind, status) for row in coverage
+                )
+                for kind, status in sorted({(r["kind"], r["extraction"]) for r in coverage})
             },
         },
     )
@@ -918,6 +978,7 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
                 "claims/registry.json",
                 "claims/traceability-v1.json",
                 "claims/source-map-v1.json",
+                "docs/research/coverage.json",
                 "specs/numeric-contract-v1.json",
             )
         },
@@ -931,7 +992,7 @@ def build(binary: Path, mutation: str | None = None) -> tuple[DOC, str]:
         ],
     }
     validate_report(report)
-    return report, render_portal(claims, commit, gates)
+    return report, render_portal(claims, commit, gates, coverage)
 
 
 def main() -> int:

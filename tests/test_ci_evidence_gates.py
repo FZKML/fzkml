@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import copy
+import json
 import unittest
+from typing import Any
 
 from fzkml_ci.benchmark import compare
 from fzkml_ci.evidence_gates import (
@@ -11,13 +13,14 @@ from fzkml_ci.evidence_gates import (
     Lineage,
     benchmark_row,
     complete_arm,
+    manuscript_coverage,
     matched_benchmark,
     numeric_trace,
     release_gate,
     render_portal,
     strength_gate,
 )
-from fzkml_ci.validate import Invalid, load
+from fzkml_ci.validate import ROOT, Invalid, load
 
 
 class EvidenceTests(unittest.TestCase):
@@ -194,6 +197,35 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", page)
         self.assertIn("unavailable", page)
         self.assertIn("failed", page)
+
+    def test_portal_links_every_chapter_and_exercise_without_promoting_it(self) -> None:
+        index = json.loads((ROOT / "docs/research/coverage.json").read_text())
+        registry = json.loads((ROOT / "claims/registry.json").read_text())
+        claims = {claim["id"] for claim in registry["claims"]}
+        version = index["source_version"]
+        rows = manuscript_coverage(index, version, claims)
+        self.assertEqual(128, len(rows))
+        page = render_portal([], "abc", [], rows)
+        for item in index["items"]:
+            self.assertIn(f"<td>{item['kind']} {item['number']}</td>", page)
+        pending = sum(item["extraction_status"] == "pending-extraction" for item in index["items"])
+        self.assertEqual(pending, page.count("<td>pending-extraction</td>"))
+        self.assertIn("does not say that a chapter was reviewed or proved", page)
+        self.assertIn("<p>unavailable</p>", render_portal([], "abc", []))
+
+        def changed(**values: object) -> dict[str, Any]:
+            first = dict(index["items"][0], **values)
+            return dict(index, items=[first, *index["items"][1:]])
+
+        for value, code in (
+            (dict(index, items=index["items"][1:]), "coverage-items"),
+            (dict(index, items=[*index["items"], index["items"][0]]), "coverage-items"),
+            (dict(index, source_version="other"), "coverage-source-version"),
+            (changed(extraction_status="proved"), "coverage-status"),
+            (changed(claim_ids=["FZK-UNKNOWN"]), "coverage-unknown-claim"),
+        ):
+            with self.subTest(code=code), self.assertRaisesRegex(Invalid, code):
+                manuscript_coverage(value, version, claims)
 
 
 if __name__ == "__main__":
