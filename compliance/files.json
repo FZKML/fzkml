@@ -6042,6 +6042,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/src/aggregation/demo.rs": {
       "license": "Apache-2.0",
       "origin": "original",

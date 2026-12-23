@@ -45,7 +45,7 @@ CI tiers: `pr-debug` is `scripts/validate` (debug `cargo test --workspace`);
 | R-in-y | `proof.rs::arithmetic` `bound(y, -32, 32)` | `crates/fzkml-core/src/private_transition/tests.rs::private_circuit_rejects_out_of_range_private_witness`; `crates/fzkml-core/src/private_transition/gadget_mutants.rs::input_bounds_are_the_sole_guard_for_out_of_range_private_values` | y = +/-33: unsatisfied, exactly one violated row | `evaluate` returns `input-range` | pr-debug, pr-release | covered |
 | R-count | `proof.rs::arithmetic` `bound(count, 1, 4)` | `crates/fzkml-core/src/private_transition/gadget_mutants.rs::count_bounds_reject_zero_and_five` | count 0 or 5: exactly two violated rows | `evaluate` returns `count-range` | pr-debug, pr-release | covered |
 | R-mid-range | `proof.rs::arithmetic` prediction +/-64, residual +/-96, gradient +/-192, update +/-80 bounds | `crates/fzkml-core/src/private_transition/gadget_mutants.rs::intermediate_bounds_are_implied_and_each_rejects_one_past_its_limit` | prediction 66, residual 97, gradient 198 and update 81 each violate their own row in addition to the input row. The bounds are implied by the input bounds: over all 65^3 in-range (w, x, y) the largest magnitudes are 64, 96, 192 and 34, so the first three are attained and the update bound is loose. No in-range witness exceeds them | `round_even`; `evaluate` returns `input-range` | pr-debug, pr-release | covered |
-| R-rne-div | `proof.rs::rounded` `n == d*q + r` | `crates/fzkml-core/src/proof.rs::constraints_reject_changed_output_and_witness`; `crates/fzkml-core/src/private_transition/tests.rs::omitted_remainder_range_and_exception_mutants_have_counterexamples` | changed gradient witness unsatisfied; toy missing-divisor check admits 0 = 0*q | `round_even` rejects d = 0 | pr-debug, pr-release | covered |
+| R-rne-div | `proof.rs::rounded` `n == d*q + r` | `crates/fzkml-core/src/private_transition/gadget_mutants.rs::division_mutant_admits_an_unrelated_quotient`; `crates/fzkml-core/src/proof.rs::constraints_reject_changed_output_and_witness`; `crates/fzkml-core/src/private_transition/tests.rs::omitted_remainder_range_and_exception_mutants_have_counterexamples` | 36/4: q = 10, r = 0 admitted by mutant, real rejects (one row); changed gradient witness unsatisfied; toy missing-divisor check admits 0 = 0*q | `round_even` rejects d = 0 | pr-debug, pr-release | covered |
 | R-rne-q-range | `proof.rs::rounded` `bound(q, -1024, 1024)` | `crates/fzkml-core/src/private_transition/gadget_mutants.rs::quotient_range_mutant_admits_a_wrapped_quotient` | 17/16 with q = 17/16 in the field: mutant satisfied, real gadget rejects. Downstream circuit bounds not exercised | `round_even(17, 16)` = 1 | pr-debug, pr-release | covered |
 | R-rne-r-low | `proof.rs::rounded` `bound(r, 0, max_d - 1)` | `crates/fzkml-core/src/private_transition/gadget_mutants.rs::remainder_range_mutants_admit_wrong_rounding_that_the_gadget_rejects`; `crates/fzkml-core/src/private_transition/tests.rs::omitted_remainder_range_and_exception_mutants_have_counterexamples` | 36/4 (d < max_d = 12): q = 10, r = -4 admitted by mutant, real rejects (one row) | `round_even(36, 4)` = 9 | pr-debug, pr-release | covered |
 | R-rne-r-low-const | `proof.rs::rounded` `bound(r, 0, 15)` with constant d = 16 | `crates/fzkml-core/src/private_transition/gadget_mutants.rs::constant_divisor_still_rejects_negative_remainder_without_low_bound` | 104 = 16*7 - 8 still rejected without bound(r): `bound(d - 1 - r)` and the gap range also exclude r < 0 | `round_even(104, 16)` = 6 | pr-debug, pr-release | no-counterexample |
@@ -88,14 +88,34 @@ the others:
 - Context input of 2^248 or more, with 2^248 - 1 accepted as the control:
   `crates/fzkml-core/src/aggregation/crypto.rs::context_input_above_248_bits_is_rejected`.
 
-These tests show that a changed value is rejected. They do not isolate the violated
-row, and there are no omitted-constraint mutants for relation C.
+`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs` restates the whole
+circuit with injected witness values and one omitted constraint.
+`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs::mirror_without_a_fault_is_the_real_circuit` asserts that, without a fault, its R1CS
+matrices and assignment equal those of the real circuit. Each fault marked *covered*
+has a witness that the mutant admits, whose statement is false under `local_update` and
+`commit`, and for which the real circuit fails only in omitted rows
+(`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs::each_omitted_constraint_of_relation_c_admits_a_false_statement`). The others are in
+`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs::implied_bounds_of_relation_c_have_no_counterexample`.
+
+| Omitted constraint | Admitted false statement | Rows that reject it | Status |
+| --- | --- | --- | --- |
+| context bits 248 and above are zero | context + 2^248 with the same output commitment | 1 | covered |
+| `bound(w, -32, 32)` | w = +/-33 | 1 | covered |
+| `bound(x, -32, 32)` | x = +/-33; (33, 0) has the data commitment of (-32, 1) | 1 | covered |
+| `bound(update + 80, 0, 160)` | commitment to update + 1 | 2 | covered |
+| `bound(packed data, 0, 4224)` | data commitment to another record | 2 | covered |
+| `n == d*q + r` in each of the three roundings | update from another prediction, gradient or step | 1 each | covered |
+| output point equality; data point equality | any other point | 2 each | covered |
+| `bound(y, -32, 32)` | none: the prediction, residual and packed-data bounds imply it | y row and packed-data row | no-counterexample |
+| prediction +/-64, residual +/-96, gradient +/-192 | none: the input bounds imply them, checked over all 65^3 inputs | its own row and the input rows | no-counterexample |
+
+A fault without a counterexample means that this constraint repeats others. The circuit
+keeps it: removing a constraint changes the relation and its keys.
 
 ## Known gaps
 
-- Relation C has no omitted-constraint mutants (previous section).
-- The input and intermediate range bounds of relation C have no circuit-level
-  negative: `local_update` refuses an out-of-range value before synthesis, so only
-  that host refusal is exercised.
+- The omitted-constraint mutants drop one constraint at a time. Combinations, and the
+  constraints inside the arkworks curve, bit-decomposition and Boolean gadgets, are not
+  mutated.
 - The `pr-smoke` rows run only `smoke 0`; the 256-case fuzz and the private
   circuit audit run in the `main` tier only.

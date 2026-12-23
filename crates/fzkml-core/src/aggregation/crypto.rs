@@ -350,6 +350,8 @@ pub(crate) fn verify_proof(
 }
 
 #[cfg(test)]
+mod circuit_mutants;
+#[cfg(test)]
 mod constraint_tests {
     use super::*;
     use ark_relations::r1cs::ConstraintSystem;

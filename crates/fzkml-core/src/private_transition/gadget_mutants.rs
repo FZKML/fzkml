@@ -20,7 +20,9 @@ use ark_r1cs_std::boolean::Boolean;
 use ark_relations::r1cs::ConstraintMatrices;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Omit {
+pub(crate) enum Omit {
+    /// `proof.rs` `rounded`: `n == d * q + r` dropped.
+    Division,
     /// `proof.rs` `rounded`: `bound(q, -1024, 1024)` equalities dropped.
     QuotientRange,
     /// `bound(r, 0, max_d - 1)` equalities dropped (the only `r >= 0` check when d < max_d).
@@ -43,7 +45,7 @@ enum Omit {
 
 /// Every free witness value of `rounded`; bound bits are derived from the hints.
 #[derive(Clone, Copy, Debug)]
-struct RoundWitness {
+pub(crate) struct RoundWitness {
     q: Fr,
     q_hint: i128,
     r: i128,
@@ -53,7 +55,7 @@ struct RoundWitness {
     gap: i128,
 }
 impl RoundWitness {
-    fn honest(n: i128, d: i128) -> Self {
+    pub(crate) fn honest(n: i128, d: i128) -> Self {
         let (q, r) = (n.div_euclid(d), n.rem_euclid(d));
         let delta = 2 * r - d;
         Self {
@@ -65,6 +67,10 @@ impl RoundWitness {
             greater: delta > 0,
             gap: (delta.abs() - 1).max(0),
         }
+    }
+    /// The rounded result: the quotient plus the increment the selectors give.
+    pub(crate) fn output(&self) -> i128 {
+        self.q_hint + i128::from(self.greater || (self.equal && self.q_hint & 1 == 1))
     }
     fn small(q: i128, r: i128, less: bool, equal: bool, greater: bool, gap: i128) -> Self {
         Self {
@@ -81,7 +87,7 @@ impl RoundWitness {
 
 /// Same allocations and constraints as `proof::bound`; `enforce = false` drops only
 /// the two bit-sum equalities, keeping the witness layout.
-fn mirror_bound(
+pub(crate) fn mirror_bound(
     cs: ConstraintSystemRef<Fr>,
     v: &FpVar<Fr>,
     value: i128,
@@ -113,7 +119,7 @@ fn mirror_bound(
 }
 
 /// `proof::rounded` with an injected witness and at most one omitted constraint.
-fn mirror_rounded(
+pub(crate) fn mirror_rounded(
     cs: ConstraintSystemRef<Fr>,
     n: &FpVar<Fr>,
     d: &FpVar<Fr>,
@@ -143,7 +149,11 @@ fn mirror_rounded(
         max_d - 1,
         keep(Omit::RemainderHigh),
     )?;
-    n.enforce_equal(&(d * &q + &r))?;
+    // Allocated also when the equality is omitted, to keep the witness layout.
+    let recomposed = d * &q + &r;
+    if keep(Omit::Division) {
+        n.enforce_equal(&recomposed)?;
+    }
     let delta = &r * field(2) - d;
     let less = Boolean::new_witness(cs.clone(), || Ok(w.less))?;
     let equal = Boolean::new_witness(cs.clone(), || Ok(w.equal))?;
@@ -182,11 +192,11 @@ fn mirror_rounded(
 }
 
 /// Finalized matrices and the full assignment `[instance.., witness..]`.
-struct Built {
-    matrices: ConstraintMatrices<Fr>,
-    assignment: Vec<Fr>,
+pub(crate) struct Built {
+    pub(crate) matrices: ConstraintMatrices<Fr>,
+    pub(crate) assignment: Vec<Fr>,
 }
-fn finish(cs: ConstraintSystemRef<Fr>) -> Built {
+pub(crate) fn finish(cs: ConstraintSystemRef<Fr>) -> Built {
     cs.finalize();
     let matrices = cs.to_matrices().expect("matrices");
     let inner = cs.borrow().expect("constraint system");
@@ -198,7 +208,7 @@ fn finish(cs: ConstraintSystemRef<Fr>) -> Built {
     }
 }
 /// Indices and residuals `<a,z>*<b,z> - <c,z>` of every violated row.
-fn violated(matrices: &ConstraintMatrices<Fr>, z: &[Fr]) -> Vec<(usize, Fr)> {
+pub(crate) fn violated(matrices: &ConstraintMatrices<Fr>, z: &[Fr]) -> Vec<(usize, Fr)> {
     assert_eq!(
         z.len(),
         matrices.num_instance_variables + matrices.num_witness_variables,
@@ -288,6 +298,21 @@ fn check_round_mutant(case: Case) -> Vec<(usize, Fr)> {
         "{fault:?}: real gadget admits a wrong output"
     );
     rows
+}
+
+#[test]
+fn division_mutant_admits_an_unrelated_quotient() {
+    // RNE(36/4) = 9. Without n = d * q + r: q = 10, r = 0 gives 10.
+    let rows = check_round_mutant(Case {
+        n: 36,
+        d: 4,
+        d_public: true,
+        max_d: 12,
+        fault: Omit::Division,
+        adversarial: RoundWitness::honest(40, 4),
+        wrong_output: field(10),
+    });
+    assert_eq!(rows.len(), 1);
 }
 
 #[test]

@@ -713,7 +713,7 @@ enum TestFault {
 
 #[cfg(test)]
 #[path = "private_transition/gadget_mutants.rs"]
-mod gadget_mutants;
+pub(crate) mod gadget_mutants;
 #[cfg(test)]
 #[path = "private_transition/tests.rs"]
 mod tests;
