@@ -152,10 +152,11 @@ uv run --locked ruff check $PERFORMANCE
 uv run --locked ruff format --check $PERFORMANCE
 MYPYPATH=src uv run --locked mypy experiments/s05_performance/run.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_performance.py -v
-BACKENDS="experiments/s05_backends/run.py tests/test_s05_backends.py"
+BACKENDS="experiments/s05_backends tests/test_s05_backends.py"
 uv run --locked ruff check $BACKENDS
 uv run --locked ruff format --check $BACKENDS
 MYPYPATH=src uv run --locked mypy experiments/s05_backends/run.py
+MYPYPATH=src uv run --locked mypy experiments/s05_backends/collaborative.py experiments/s05_backends/recursion.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_backends.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v
