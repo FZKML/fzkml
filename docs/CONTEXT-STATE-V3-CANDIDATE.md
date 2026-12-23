@@ -60,7 +60,9 @@ anyone consented, and withdrawal during a chain is not represented in the Contex
 ## Canonical bytes and digest domains
 
 `‖` is concatenation and `0x00` one zero byte. A typed structure is encoded as in v2:
-compact JSON in field order, 32-byte values as arrays of 32 integers.
+compact JSON in field order, 32-byte values as arrays of 32 integers. Every field is present,
+with `null` where there is no value. A reader that accepts another field order computes the
+identity from the canonical bytes, not from the bytes it received.
 
 | Identity | SHA-256 input |
 | --- | --- |
@@ -145,12 +147,18 @@ A released state can be superseded, but the chain never moves back:
 | Released, skipped and genesis lineage | `v3_types_match_the_s02_golden_vectors`, `test_zero_snapshot_after_a_skipped_genesis_round_is_accepted` |
 | Non-canonical schema or DAG bytes are refused | `v3_schema_or_dag_that_is_not_canonical_json_is_refused` |
 | Every field, substituted alone, changes the identity or is refused with a registered code | `v3_every_substituted_field_changes_the_identity_or_is_refused` |
+| Every bit of every digest and key, and every other value, in all five contexts of the vector: the identity changes (also in its first 248 bits) or the context is refused | `v3_every_changed_bit_changes_the_identity_or_is_refused` |
+| An absent, unknown or repeated field is refused at both levels; another field order gives the same object and the same identity | `v3_encoding_admits_exactly_the_declared_fields` |
 | Changed genesis binding, replayed and stale declarations | `v3_data_binding_refuses_changed_genesis_and_replayed_declarations` |
+| Each field of each client's declaration, every order, and every other round's declarations | `v3_each_changed_declaration_is_refused` |
+| A stale, repeated, skipped-ahead or edited state is not a successor, and a context cannot name an older or newer parent | `v3_stale_or_edited_parents_are_not_successors` |
 | A correction advances the sequence | `v3_correction_is_a_successor_and_never_a_rollback` |
 | v2 and v3 objects are refused across versions | `v3_and_v2_objects_are_refused_across_versions`, `test_v2_and_v3_objects_are_refused_across_versions` |
+| Epochs 0 to 4, the v2 relation and the retained v1 round are refused | `v3_refuses_earlier_epochs_relations_and_the_retained_v1_round` |
 | Keys and real proofs do not cross versions, rounds, sessions or data identities | `v3_keys_and_proofs_do_not_cross_versions_rounds_or_fields` |
+| A proof for one context fails for each of the other four, and under another v3 key | `v3_proofs_hold_for_one_context_and_one_key_only` |
 
-The last test makes Groth16 proofs with fresh research keys through a test-only helper, because
+The last two tests make Groth16 proofs with fresh research keys through a test-only helper, because
 `Parameters::prove` accepts only Context v2.
 
 ```sh

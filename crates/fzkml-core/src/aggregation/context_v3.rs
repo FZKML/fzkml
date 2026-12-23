@@ -32,7 +32,10 @@ pub struct StateV3 {
     pub model_version: String,
     pub model: i64,
     pub optimizer: String,
+    /// Always `null` here, but never absent: a shorter spelling of a state is refused.
+    #[serde(deserialize_with = "Option::deserialize")]
     pub momentum: Option<Vec<i64>>,
+    #[serde(deserialize_with = "Option::deserialize")]
     pub error_feedback: Option<Vec<i64>>,
     /// SHA-256 of the admitted canonical schema bytes (new in v3).
     pub schema: Id,

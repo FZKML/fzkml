@@ -447,3 +447,352 @@ fn v3_keys_and_proofs_do_not_cross_versions_rounds_or_fields() {
         Err(ContractError("key-epoch-mismatch"))
     );
 }
+
+const NAMES: [&str; 5] = [
+    "genesis",
+    "second",
+    "correcting",
+    "after-skipped-genesis-round",
+    "correcting-after-skip",
+];
+
+/// Paths of every number, string and null in `value`.
+fn leaves(value: &Value, path: String, found: &mut Vec<String>) {
+    match value {
+        Value::Object(map) => {
+            for (key, value) in map {
+                leaves(value, format!("{path}/{key}"), found);
+            }
+        }
+        Value::Array(list) => {
+            for (i, value) in list.iter().enumerate() {
+                leaves(value, format!("{path}/{i}"), found);
+            }
+        }
+        _ => found.push(path),
+    }
+}
+
+/// Every bit of every digest and key, and every other leaf, in every context of the vector.
+/// The substitution vector changes one value per field; this leaves no byte unbound.
+#[test]
+fn v3_every_changed_bit_changes_the_identity_or_is_refused() {
+    // Fields with one admitted value, or whose change breaks a rule of the same context.
+    const FIXED: [&str; 17] = [
+        "/version",
+        "/profile_digest",
+        "/relation_id",
+        "/round",
+        "/dimensions",
+        "/encoding",
+        "/max_contributions_per_entity",
+        "/parent/version",
+        "/parent/sequence",
+        "/parent/model_id",
+        "/parent/model_version",
+        "/parent/optimizer",
+        "/parent/momentum",
+        "/parent/error_feedback",
+        "/parent/initialization",
+        "/parent/local_steps",
+        "/parent/value_kind",
+    ];
+    for name in NAMES {
+        let base = serde_json::to_value(context(name)).unwrap();
+        let mut seen =
+            std::collections::BTreeSet::from([decoded_id(&base).unwrap()[..31].to_vec()]);
+        let mut paths = Vec::new();
+        leaves(&base, String::new(), &mut paths);
+        for path in paths {
+            let old = base.pointer(&path).unwrap();
+            let in_digest = path.rsplit('/').next().unwrap().parse::<usize>().is_ok()
+                && !path.starts_with("/weights");
+            let values: Vec<Value> = match old {
+                Value::Number(n) if in_digest => (0..8)
+                    .map(|bit| (n.as_u64().unwrap() ^ (1 << bit)).into())
+                    .collect(),
+                // Below the maximum of `expires_at`, so that every number stays in range.
+                Value::Number(n) => vec![(n.as_i64().unwrap() - 1).into()],
+                Value::String(s) => vec![format!("{s}x").into()],
+                Value::Null => vec![vec![9; 32].into()],
+                other => panic!("{path}: {other}"),
+            };
+            for value in values {
+                let mut changed = base.clone();
+                *changed.pointer_mut(&path).unwrap() = value.clone();
+                let result = decoded_id(&changed);
+                if FIXED.iter().any(|field| path.starts_with(field)) {
+                    assert!(result.is_err(), "{name} {path} {value}");
+                }
+                if let Ok(actual) = result {
+                    // The circuit input is the first 31 bytes.
+                    assert!(seen.insert(actual[..31].to_vec()), "{name} {path} {value}");
+                }
+            }
+        }
+        // Free digests: session, three clients, root, three recipients and three encryption
+        // keys, issuer, authority, proof key, and the state's schema, preprocessing, policy.
+        assert!(seen.len() > 17 * 256 / 2, "{name}: {}", seen.len());
+        for free in [
+            "session",
+            "client_snapshot_root",
+            "issuer",
+            "authority",
+            "proof_key",
+            "parent/schema",
+            "parent/preprocessing",
+            "parent/policy",
+        ] {
+            for byte in 0..32 {
+                let mut changed = base.clone();
+                let target = changed.pointer_mut(&format!("/{free}/{byte}")).unwrap();
+                *target = (target.as_u64().unwrap() ^ 1).into();
+                assert!(decoded_id(&changed).is_ok(), "{name} {free} {byte}");
+            }
+        }
+    }
+}
+
+/// Absent, unknown and repeated fields are refused at both levels, and another field order is
+/// the same object with the same identity, never a second one.
+#[test]
+fn v3_encoding_admits_exactly_the_declared_fields() {
+    let base = serde_json::to_value(context("genesis")).unwrap();
+    let expected = decoded_id(&base).unwrap();
+    for level in ["", "/parent"] {
+        let keys: Vec<String> = base
+            .pointer(level)
+            .unwrap()
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        for key in &keys {
+            let mut absent = base.clone();
+            absent
+                .pointer_mut(level)
+                .unwrap()
+                .as_object_mut()
+                .unwrap()
+                .remove(key);
+            assert!(
+                decoded_id(&absent).unwrap_err().contains("missing field"),
+                "{level}/{key}"
+            );
+            // Repeated with the same value: a map-based reader would hide this.
+            let object = base.pointer(level).unwrap().to_string();
+            let repeated = format!(
+                "{{\"{key}\":{},{}",
+                base.pointer(level).unwrap()[key],
+                &object[1..]
+            );
+            let error = if level.is_empty() {
+                serde_json::from_str::<ContextV3>(&repeated).unwrap_err()
+            } else {
+                serde_json::from_str::<StateV3>(&repeated).unwrap_err()
+            };
+            assert!(
+                error.to_string().contains("duplicate field"),
+                "{level}/{key}"
+            );
+        }
+        let mut unknown = base.clone();
+        unknown.pointer_mut(level).unwrap()["extra"] = Value::Null;
+        assert!(decoded_id(&unknown).unwrap_err().contains("unknown field"));
+        let object = base.pointer(level).unwrap().as_object().unwrap();
+        let reversed: Vec<String> = object
+            .iter()
+            .rev()
+            .map(|(k, v)| format!("\"{k}\":{v}"))
+            .collect();
+        let reversed = format!("{{{}}}", reversed.join(","));
+        if level.is_empty() {
+            let context: ContextV3 = serde_json::from_str(&reversed).unwrap();
+            assert_eq!(context.id(profile()).unwrap(), expected);
+        } else {
+            let state: StateV3 = serde_json::from_str(&reversed).unwrap();
+            assert_eq!(state, context("genesis").parent);
+        }
+    }
+}
+
+/// `check_child` admits one successor. Stale, repeated, skipped-ahead and edited states are
+/// refused under both rules.
+#[test]
+fn v3_stale_or_edited_parents_are_not_successors() {
+    let first = context("genesis").parent;
+    let root = context("genesis").client_snapshot_root;
+    let second = first.released_child(9, root).unwrap();
+    let third = second
+        .released_child(10, context("second").client_snapshot_root)
+        .unwrap();
+    let mismatch = Err(ContractError("data-binding-mismatch"));
+    first.check_child(&second, Some(root)).unwrap();
+    for (parent, child) in [
+        (&first, &first),
+        (&first, &third),
+        (&second, &first),
+        (&second, &second),
+        (&third, &first),
+        (&third, &second),
+    ] {
+        for rule in [
+            None,
+            Some(root),
+            Some(child.snapshot).filter(|s| *s != NO_SNAPSHOT),
+        ] {
+            assert_eq!(parent.check_child(child, rule), mismatch);
+        }
+    }
+    type Edit = fn(&mut StateV3);
+    let edits: [(&str, Edit); 5] = [
+        ("schema", |s| s.schema = [9; 32]),
+        ("preprocessing", |s| s.preprocessing = [9; 32]),
+        ("policy", |s| s.policy = [9; 32]),
+        ("snapshot", |s| s.snapshot = [9; 32]),
+        ("sequence", |s| s.sequence += 1),
+    ];
+    let skipped = second.skipped_child().unwrap();
+    second.check_child(&skipped, None).unwrap();
+    for (name, edit) in edits {
+        for (parent, child, rule) in [(&first, &second, Some(root)), (&second, &skipped, None)] {
+            let mut edited = child.clone();
+            edit(&mut edited);
+            assert_eq!(parent.check_child(&edited, rule), mismatch, "{name}");
+        }
+    }
+    // A skip releases nothing, so it cannot change the model.
+    let mut moved = skipped;
+    moved.model += 1;
+    assert_eq!(second.check_child(&moved, None), mismatch);
+    // A context that keeps its round but names an older or newer parent is refused.
+    for (name, parent) in [
+        ("second", &first),
+        ("second", &third),
+        ("correcting", &second),
+    ] {
+        let mut stale = context(name);
+        stale.parent = parent.clone();
+        assert_eq!(
+            stale.validate(profile()),
+            Err(ContractError("unsupported-aggregation-model")),
+            "{name}"
+        );
+    }
+}
+
+/// Each field of each client's declaration, every order of the three, and the declarations of
+/// every other round.
+#[test]
+fn v3_each_changed_declaration_is_refused() {
+    let binding = genesis_binding();
+    let (scope, roster) = ("data-binding-mismatch", "data-binding-roster-encoding");
+    type Change = fn(&mut SnapshotDeclaration);
+    let changes: [(&str, Change, &str); 7] = [
+        ("issuer", |d| d.scope.issuer[31] ^= 1, scope),
+        ("session", |d| d.scope.session[31] ^= 1, scope),
+        ("round", |d| d.scope.round += 1, scope),
+        ("slot", |d| d.slot ^= 1, roster),
+        ("serial", |d| d.member.serial[31] ^= 1, roster),
+        ("weight", |d| d.member.weight ^= 1, roster),
+        ("commitment", |d| d.commitment[31] ^= 1, scope),
+    ];
+    for name in NAMES {
+        let context = context(name);
+        let good = declarations(name);
+        let check = |rows: &[SnapshotDeclaration]| context.verify_data_binding(&binding, rows, &[]);
+        check(&good).unwrap();
+        for client in 0..3 {
+            for (field, change, code) in changes {
+                let mut rows = good;
+                change(&mut rows[client]);
+                assert_eq!(
+                    check(&rows),
+                    Err(ContractError(code)),
+                    "{name} {client} {field}"
+                );
+            }
+        }
+        for order in [
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+            [0, 0, 2],
+        ] {
+            assert_eq!(
+                check(&order.map(|i| good[i])),
+                Err(ContractError(roster)),
+                "{name}"
+            );
+        }
+        for other in NAMES {
+            let rows = declarations(other);
+            // Two of the vector's contexts share a round and session on purpose.
+            assert_eq!(check(&rows).is_ok(), rows == good, "{name} {other}");
+        }
+    }
+}
+
+/// One proof per context, checked against every context, and against a second v3 key.
+#[test]
+fn v3_proofs_hold_for_one_context_and_one_key_only() {
+    let keys = [Parameters::setup().unwrap(), Parameters::setup().unwrap()];
+    let witness = Witness::new(16, 16);
+    let rows: Vec<(Id, i64)> = NAMES
+        .iter()
+        .map(|name| {
+            let mut context = context(name);
+            context.proof_key = keys[0].key_id;
+            (context.id(profile()).unwrap(), context.parent.model)
+        })
+        .collect();
+    for (i, &(id, w)) in rows.iter().enumerate() {
+        let proof = prove(&keys[0], id, w, &witness);
+        for (j, &(other, other_w)) in rows.iter().enumerate() {
+            assert_eq!(
+                verifies(&keys[0], other, other_w, &proof),
+                i == j,
+                "{i} {j}"
+            );
+            // The context alone is enough: the model value is held at the proved one.
+            assert_eq!(verifies(&keys[0], other, w, &proof), i == j, "{i} {j}");
+        }
+        assert!(!verifies(&keys[1], id, w, &proof));
+        let mut swapped = context(NAMES[i]);
+        swapped.proof_key = keys[1].key_id;
+        let swapped = swapped.id(profile()).unwrap();
+        assert!(!verifies(&keys[0], swapped, w, &proof));
+        assert!(!verifies(&keys[1], swapped, w, &proof));
+    }
+}
+
+/// Epochs 1 to 4 belong to v1 and v2, and the retained v1 round is not a v3 object.
+#[test]
+fn v3_refuses_earlier_epochs_relations_and_the_retained_v1_round() {
+    for epoch in 0..FIRST_V3_KEY_EPOCH {
+        let mut old = context("genesis");
+        old.key_epoch = epoch;
+        assert_eq!(old.id(profile()), Err(ContractError("key-epoch-mismatch")));
+    }
+    let round: Value = serde_json::from_str(include_str!(
+        "../../../../specs/vectors/historical-v1/round.json"
+    ))
+    .unwrap();
+    let mut v1 = round["context"].clone();
+    assert!(v1["parent"].is_object());
+    for version in [1, 2, 3] {
+        v1["version"] = version.into();
+        v1["parent"]["version"] = version.into();
+        assert!(serde_json::from_value::<ContextV3>(v1.clone()).is_err());
+        assert!(serde_json::from_value::<StateV3>(v1["parent"].clone()).is_err());
+    }
+    let mut relation = context("genesis");
+    relation.relation_id = Parameters::relation_id().unwrap();
+    assert_eq!(
+        relation.id(profile()),
+        Err(ContractError("relation-mismatch"))
+    );
+}
