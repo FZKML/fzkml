@@ -78,6 +78,12 @@ class DataRunTests(unittest.TestCase):
         found = self.of("FZK-R064")
         self.assertEqual(found["replication_gain"], "1/6")
         self.assertTrue(found["payout_reveals_private_utility"])
+        self.assertEqual(found["payments_executed"], 0)
+        # Criterion 2 of #102: recipients, credentials and each observer are stated.
+        text = (cli.ROOT / "experiments/s02-data-run/README.md").read_text("utf-8")
+        self.assertEqual(len(found["reward_views"]), 7)
+        for name, view in found["reward_views"].items():
+            self.assertIn(f"| {name} | {view} |", text)
 
     def test_a_missing_refusal_fails_the_run(self) -> None:
         rows = data_run.refusals(

@@ -30,3 +30,18 @@ an unexpected reason. `scripts/validate` runs it with three repetitions.
   reveal that record.
 - One person listed under two names counts as two privacy units until a trusted map joins them.
 - A deletion adds a new snapshot. The old snapshot and the earlier release stay on record.
+
+## Rewards: recipients, credentials and visibility (#102)
+
+Nobody is paid. This table says what each party would learn if a payment followed the
+allocation. A real payment needs a separately approved design and experiment.
+
+| Item or observer | What holds |
+| --- | --- |
+| reward_recipients | A, B and C are labels in a table, not people entitled to a payment |
+| credentials | none are checked; one owner can use several labels (#47) |
+| each player | its own payout, which can reveal its private utility |
+| payer | every payout and which player gets it |
+| credential issuer | who holds which credential |
+| reader of this record | every allocation, error and utility-derived value |
+| public payment ledger | amounts, times and links between payments, if one were used |

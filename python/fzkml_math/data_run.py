@@ -535,6 +535,18 @@ def deletion(repeats: int) -> dict[str, Any]:
     }
 
 
+# #102: who would see what, if a payment followed the allocation. Nothing is paid here.
+REWARD_VIEWS = {
+    "reward_recipients": "A, B and C are labels in a table, not people entitled to a payment",
+    "credentials": "none are checked; one owner can use several labels (#47)",
+    "each player": "its own payout, which can reveal its private utility",
+    "payer": "every payout and which player gets it",
+    "credential issuer": "who holds which credential",
+    "reader of this record": "every allocation, error and utility-derived value",
+    "public payment ledger": "amounts, times and links between payments, if one were used",
+}
+
+
 def valuation(repeats: int) -> dict[str, Any]:
     """#102: exact allocation of a declared utility table, not a measured contribution."""
     values = do.valuation_examples()
@@ -548,6 +560,7 @@ def valuation(repeats: int) -> dict[str, Any]:
             "replication_gain": str(
                 F(values["cloned_entity_allocation"]) - F(values["original_entity_allocation"])
             ),
+            "reward_views": REWARD_VIEWS,
             "payout_reveals_private_utility": payout["A"] == table[frozenset("A")],
             "utility_evaluations": len(do.coalitions(("A", "B", "C"))),
             "confidence_interval": None,
