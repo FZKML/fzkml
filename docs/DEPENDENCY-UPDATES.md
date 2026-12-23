@@ -152,3 +152,31 @@ tried locally on a branch from `main`. The maintainer decided all four.
 | #314 | mypy 1.18.2 → 2.4.1 | every job: `uv.lock` not updated (`uv sync --locked`); dco | Superseded by #317: signed-off bump with `uv.lock`, the two new dependencies (librt 0.17.0, ast-serialize 0.13.1) and their licence texts. No source changes; every mypy target passes |
 | #315 | rand 0.8.5 → 0.10.4 | validate, proof, conformance, required-cpu: E0432/E0425/E0599/E0277, because 0.10 removes `rand::RngCore` and `rand::rngs::OsRng` and its `rand_core` traits do not meet the `rand_core` 0.6 bounds of arkworks 0.5 (9 errors in the `fzkml-core` library, 14 in its tests, 1 in `fzkml-models`); governance: inventory differs; dco | Closed: rand 0.9 keeps those paths but already moves to `rand_core` 0.9, which `ed25519-dalek` 2 and arkworks 0.5 (`rand_core` 0.6) cannot use, so any move past 0.8 is a port of the randomness under them and `hpke`: S01 work with #107 review. `ignore` rule `rand` `>=0.9.0` |
 | #316 | maturin 1.8.3 → 1.16.0 | every job: `uv.lock` not updated; dco | Superseded by #318: both pins (`pyproject.toml` dev group, `bindings/pyproject.toml` build-system) with `uv.lock`; licence texts byte-identical. maturin 1.16 adds a CycloneDX SBOM to the wheel; the extension module is byte-identical |
+
+## Dispositions of the Dependabot PRs opened on 2026-12-12
+
+Read the same way. #371 (ed25519-dalek 3.0.0) is evaluated in its own PR.
+
+| PR | Bump | Failing checks and cause | Disposition |
+| --- | --- | --- | --- |
+| #369 | github/codeql-action `init` and `analyze` to 4.39.7 (grouped) | `ci/workflow-digests.json` not refreshed; dco | Superseded by #376; on `main` |
+| #370 | types-pyyaml 6.0.12.20261122 → 6.0.12.20261217 | `uv.lock` not updated; dco | Superseded by #375; on `main` |
+| #372 | ark-crypto-primitives 0.5.0 → 0.5.1 | governance, validate, required-cpu: `Rust dependency inventory differs from Cargo.lock`; dco. proof and conformance pass | Superseded by the signed-off PR that adds this row; see the advisory note below |
+| #373 | referencing 0.35.1 → 0.37.0 | `uv.lock` not updated; dco | Superseded by #374; on `main` |
+
+### Advisory GHSA-h586-79f8-86p4 (2026-12-23)
+
+ark-crypto-primitives 0.5.0 `MultiPath::verify` accepted multi-proofs in which
+only the first opening was valid. 0.5.1 fixes that and makes `Path::verify`
+reject leaf indexes outside the tree.
+
+- **Is the affected API called?** No. Both functions are in the `merkle_tree`
+  module, which is behind the `merkle_tree` feature. `cargo metadata --locked`
+  resolves only `crh`, `r1cs`, `snark`, `sponge` and their defaults for this
+  crate, so the module is not compiled. The repository uses one item from the
+  crate, `crh::sha256::constraints::Sha256Gadget`.
+- **What changes in compiled code?** Nothing. The published 0.5.0 and 0.5.1
+  archives differ only in `src/merkle_tree/`, its tests, and packaging metadata;
+  the SHA-256 gadget is byte-identical, so the circuits are unchanged.
+- **Why update?** A later change that enables `merkle_tree` would otherwise pick
+  up the flawed verifier.
