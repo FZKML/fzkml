@@ -601,12 +601,12 @@ pub mod binding_v3 {
     //! Candidate #193 preflight. Inputs must come from the authenticated admission
     //! layer. These types are independent of the active v2 Context and State.
 
-    use super::{Id, Result, ensure};
+    use super::{Id, Result, encoded, ensure};
+    use crate::ContractError;
     use sha2::{Digest, Sha256};
 
     pub const ROSTER_BYTES: usize = 275;
     const ROSTER_DOMAIN: &[u8] = b"FZKML/roster-snapshot-root/v1\0";
-    const SCHEMA_DOMAIN: &[u8] = b"FZK-S02-DATA-01\0schema\0";
     const DAG_DOMAIN: &[u8] = b"FZK-S02-DATA-01\0dag\0";
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -617,26 +617,37 @@ pub mod binding_v3 {
     }
 
     impl FixedDataBinding {
-        /// Hash bytes already validated by the authoritative admission policy. Both
-        /// arguments are S02's canonical JSON (`data_lineage.canonical`), and both digests
-        /// are S02's domain-separated `data_lineage.digest`. A plain SHA-256 of the schema
-        /// file is a file pin only and is never a `schema` value.
+        /// Hash bytes already validated by the authoritative admission policy.
+        /// The admitted schema is hashed exactly. The DAG is S02's canonical JSON.
         pub fn from_admitted(
-            canonical_admitted_schema: &[u8],
+            approved_schema: &[u8],
             canonical_admitted_dag: &[u8],
             policy: Id,
         ) -> Self {
-            let digest = |domain: &[u8], bytes: &[u8]| -> Id {
-                let mut hash = Sha256::new();
-                hash.update(domain);
-                hash.update(bytes);
-                hash.finalize().into()
-            };
+            let mut dag = Sha256::new();
+            dag.update(DAG_DOMAIN);
+            dag.update(canonical_admitted_dag);
             Self {
-                schema: digest(SCHEMA_DOMAIN, canonical_admitted_schema),
-                preprocessing: digest(DAG_DOMAIN, canonical_admitted_dag),
+                schema: Sha256::digest(approved_schema).into(),
+                preprocessing: dag.finalize().into(),
                 policy,
             }
+        }
+
+        /// [`Self::from_admitted`] for bytes that are not yet known to be canonical.
+        /// `State.schema` hashes the exact bytes, while S02's `schema_digest` hashes the
+        /// parsed value, so both name one schema only if other spellings are refused.
+        /// ASCII without escapes is a subset of `data_lineage.canonical`.
+        pub fn admit(schema: &[u8], dag: &[u8], policy: Id) -> Result<Self> {
+            for bytes in [schema, dag] {
+                let value: serde_json::Value = serde_json::from_slice(bytes)
+                    .map_err(|_| ContractError("data-binding-encoding"))?;
+                ensure(
+                    bytes.is_ascii() && encoded(&value)? == bytes,
+                    "data-binding-encoding",
+                )?;
+            }
+            Ok(Self::from_admitted(schema, dag, policy))
         }
 
         /// Any fixed binding change requires a separately admitted genesis.
@@ -717,7 +728,6 @@ pub mod binding_v3 {
     #[cfg(test)]
     mod tests {
         use super::*;
-        use crate::ContractError;
         use crate::aggregation::{hex, unhex};
 
         fn id(value: &str) -> Id {
@@ -814,10 +824,9 @@ pub mod binding_v3 {
             );
             let policy = id("89fb6e1898d1965bf4d1d9fcc11e3efe03cd3f6a49bf66536e0f3172928837d7");
             let genesis = FixedDataBinding::from_admitted(schema, dag.as_bytes(), policy);
-            // S02's `schema_digest` (`tests/vectors/synthetic/snapshot-stream-replay-v1.json`).
             assert_eq!(
                 hex(&genesis.schema),
-                "671215e19c9a5ab99302d65edf363111a857b9dcd8354081f8c9588009b9c611"
+                "68dd30c07285e134363fd87d071cfe6901af5644e26d2855ef2dd598f0fc32d0"
             );
             assert_eq!(
                 hex(&genesis.preprocessing),

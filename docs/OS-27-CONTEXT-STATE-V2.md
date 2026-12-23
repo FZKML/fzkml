@@ -168,8 +168,8 @@ The complete candidate (types, digests, vectors, migration and open decisions) i
 and where the two texts differ the candidate note applies.
 
 The #193 candidate in `aggregation::binding_v3` validates the ordered roster
-against already authenticated declarations. It computes S02's domain-separated digests
-of the canonical admitted schema and DAG bytes. It compares those digests and
+against already authenticated declarations. It hashes the exact admitted schema
+bytes and the existing S02 canonical DAG bytes. It compares those digests and
 the consent-policy digest against one fixed genesis binding. The receipt and
 proof path still use v2. S02's independent source is
 `1f05a0812da317ec74ec2f80a9d24059a62512bb`.

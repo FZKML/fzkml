@@ -11,8 +11,9 @@ use serde::{Deserialize, Serialize};
 pub const VERSION: u32 = 3;
 /// Epochs 1 and 2 are v1, 3 and 4 are v2. Reserved here, not registered anywhere.
 pub const FIRST_V3_KEY_EPOCH: u32 = 5;
-/// Snapshot lineage of a sequence-0 state: no round has contributed data yet.
-pub const GENESIS_SNAPSHOT: Id = [0; 32];
+/// "No round has contributed data yet": the snapshot of a sequence-0 state. A skip keeps the
+/// parent's snapshot, so this value can also occur later and never means "first round".
+pub const NO_SNAPSHOT: Id = [0; 32];
 
 /// `hash("protected-relation-v3", text of specs/aggregation-v3-candidate.json)`.
 pub fn candidate_relation_id() -> Result<Id> {
@@ -33,13 +34,13 @@ pub struct StateV3 {
     pub optimizer: String,
     pub momentum: Option<Vec<i64>>,
     pub error_feedback: Option<Vec<i64>>,
-    /// Domain-separated digest of the admitted schema (new in v3).
+    /// SHA-256 of the admitted canonical schema bytes (new in v3).
     pub schema: Id,
     pub preprocessing: Id,
     pub initialization: Id,
     pub local_steps: u32,
     pub policy: Id,
-    /// `client_snapshot_root` of the round that produced this state.
+    /// `client_snapshot_root` of the last round that released a state; see `check_child`.
     pub snapshot: Id,
     pub value_kind: String,
 }
@@ -67,13 +68,50 @@ impl StateV3 {
         ensure(self.version == VERSION, "unsupported-complete-state")?;
         self.v2_part().validate()?;
         ensure(
-            (self.snapshot == GENESIS_SNAPSHOT) == (self.sequence == 0),
+            self.sequence != 0 || self.snapshot == NO_SNAPSHOT,
             "data-binding-mismatch",
+        )?;
+        ensure(
+            ![self.schema, self.preprocessing, self.policy].contains(&[0; 32]),
+            "data-binding-missing",
         )
     }
     pub fn id(&self) -> Result<Id> {
         self.validate()?;
         hash("complete-state-v3", self)
+    }
+    /// The state that a release with snapshot root `root` accepts: next sequence, the root
+    /// as lineage, every other field unchanged.
+    pub fn released_child(&self, model: i64, root: Id) -> Result<Self> {
+        ensure(root != NO_SNAPSHOT, "data-binding-missing")?;
+        let child = Self {
+            sequence: self.sequence + 1,
+            model,
+            snapshot: root,
+            ..self.clone()
+        };
+        child.validate()?;
+        Ok(child)
+    }
+    /// The successor of an aborted and skipped round: only the sequence changes.
+    pub fn skipped_child(&self) -> Result<Self> {
+        let child = Self {
+            sequence: self.sequence + 1,
+            ..self.clone()
+        };
+        child.validate()?;
+        Ok(child)
+    }
+    /// What a ledger has to check between two states, since a state alone cannot show it:
+    /// `released_root` is the round's root, or `None` when the round was skipped.
+    pub fn check_child(&self, child: &Self, released_root: Option<Id>) -> Result<()> {
+        self.validate()?;
+        child.validate()?;
+        let expected = match released_root {
+            Some(root) => self.released_child(child.model, root)?,
+            None => self.skipped_child()?,
+        };
+        ensure(*child == expected, "data-binding-mismatch")
     }
 }
 
@@ -155,8 +193,8 @@ impl ContextV3 {
         ensure(self.key_epoch >= FIRST_V3_KEY_EPOCH, "key-epoch-mismatch")?;
         self.v2_part()?.validate()?;
         ensure(
-            self.client_snapshot_root != GENESIS_SNAPSHOT,
-            "data-binding-mismatch",
+            self.client_snapshot_root != NO_SNAPSHOT,
+            "data-binding-missing",
         )?;
         ensure(
             self.corrects.is_none() || (self.supersedes.is_none() && self.parent.sequence > 0),
@@ -196,14 +234,8 @@ impl ContextV3 {
             "data-binding-mismatch",
         )
     }
-    /// The state this round releases at `model`: next sequence, this round's snapshot root
-    /// as lineage, every other field unchanged.
+    /// The state this round releases at `model`.
     pub fn child(&self, model: i64) -> Result<StateV3> {
-        let mut child = self.parent.clone();
-        child.sequence += 1;
-        child.model = model;
-        child.snapshot = self.client_snapshot_root;
-        child.validate()?;
-        Ok(child)
+        self.parent.released_child(model, self.client_snapshot_root)
     }
 }

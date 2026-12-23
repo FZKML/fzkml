@@ -10,9 +10,11 @@ This note makes no privacy, security or production claim.
 | --- | --- |
 | Draft relation text | `specs/aggregation-v3-candidate.json` |
 | Rust types and checks | `crates/fzkml-core/src/aggregation/context_v3.rs`, `binding_v3` in `aggregation/mod.rs` |
-| Independent Python model | `python/fzkml_math/state_v3.py` |
-| Synthetic vector (written by Python, read by Rust) | `tests/vectors/synthetic/context-state-v3-candidate.json` |
-| Tests | `aggregation/context_v3_tests.rs`, `tests/test_state_v3.py` |
+| Data-binding reference by S02 (State, roster root, Context without `corrects`) | `python/fzkml_math/state_v3.py`, [DATA-BINDING.md](DATA-BINDING.md) |
+| Context rules in Python, on top of the S02 reference | `python/fzkml_math/context_v3.py` |
+| S02 golden vectors | `tests/vectors/synthetic/data-binding-v3-candidate.json` |
+| Context vector with every substitution (written by Python, read by Rust) | `tests/vectors/synthetic/context-state-v3-candidate.json` |
+| Tests | `aggregation/context_v3_tests.rs`, `tests/binding_v3_vectors.rs`, `tests/test_context_v3.py`, `tests/test_state_v3.py` |
 
 ## What v2 does not bind
 
@@ -29,12 +31,31 @@ All v2 fields keep their encoding and order. `version` is 3 in both structures.
 
 | Structure | New field | Position | Meaning |
 | --- | --- | --- | --- |
-| State | `schema` | before `preprocessing` | digest of the admitted schema |
+| State | `schema` | before `preprocessing` | SHA-256 of the admitted schema bytes |
 | Context | `client_snapshot_root` | after `weights` | root of this round's three hiding snapshot commitments |
 | Context | `corrects` | after `supersedes` | `null`, or the release ID of a released round that this round corrects |
 
-`State.snapshot` changes meaning: 32 zero bytes at sequence 0, otherwise the
-`client_snapshot_root` of the round that produced the state.
+### Snapshot lineage
+
+| Transition | `State.snapshot` of the new state |
+| --- | --- |
+| Genesis, sequence 0 | 32 zero bytes (`data-binding-mismatch` otherwise) |
+| Released round | the `client_snapshot_root` of that round, never zero |
+| Aborted and skipped round | the parent's value, unchanged |
+
+Zero therefore means "no round has contributed data yet", not "first round": skipping round 0
+gives a zero snapshot at sequence 1. A state alone cannot show which rule applied.
+`StateV3::check_child` states the rule, and the ledger has to call it (S03). An earlier revision
+of this candidate refused every zero after sequence 0, which would have blocked a chain whose
+first round was skipped. S02 found this.
+
+### Consent policy
+
+`State.policy` is the digest of the admitted consent-policy version, as in v2. It is fixed at
+genesis together with `schema` and `preprocessing`: another value is refused with
+`data-binding-mismatch`, and needs a new, separately authorized genesis. None of the three may
+be zero (`data-binding-missing`). The digest identifies a policy text. It does not show that
+anyone consented, and withdrawal during a chain is not represented in the Context.
 
 ## Canonical bytes and digest domains
 
@@ -46,7 +67,7 @@ compact JSON in field order, 32-byte values as arrays of 32 integers.
 | State v3 ID | `complete-state-v3` ‖ 0x00 ‖ State JSON |
 | Context v3 ID | `aggregation-context-v3` ‖ 0x00 ‖ Context JSON |
 | Relation v3 ID | `protected-relation-v3` ‖ 0x00 ‖ JSON string of the relation file's text |
-| `schema` | `FZK-S02-DATA-01` ‖ 0x00 ‖ `schema` ‖ 0x00 ‖ canonical schema JSON |
+| `schema` | the canonical schema JSON, no prefix |
 | `preprocessing` | `FZK-S02-DATA-01` ‖ 0x00 ‖ `dag` ‖ 0x00 ‖ canonical DAG JSON |
 | `client_snapshot_root` | `FZKML/roster-snapshot-root/v1` ‖ 0x00 ‖ 275 bytes (below) |
 
@@ -55,20 +76,19 @@ whitespace. The 275 bytes are issuer (32), session (32), round (u32 little-endia
 each client in `Context.clients` order: slot 1 to 3 (u8), serial (32), weight (u32
 little-endian), snapshot commitment (32).
 
-### Schema digest: one identity, one file pin
-
-Two values existed for the same schema bytes:
+### Schema digest: two names, one schema
 
 | Construction | Value | Used by |
 | --- | --- | --- |
-| Domain-separated `data_lineage.digest("schema", …)` | `671215e1…` | S02 snapshots, `data-binding-1.0.0` |
-| Plain SHA-256 of the bytes | `68dd30c0…` | the first Rust candidate |
+| SHA-256 of the canonical bytes | `68dd30c0…` | `State.schema` (this candidate, and `binding_v3` on main) |
+| Domain-separated `data_lineage.digest("schema", …)` | `671215e1…` | `schema_digest` in S02 snapshots and `data-binding-1.0.0` |
 
-This candidate uses the domain-separated value as the identity everywhere. A plain SHA-256
-may pin a file, but is never a `schema` value. Relation v2 already follows this rule: the
-registry pins the file with a plain digest, and the context binds the domain-separated
-relation ID. The choice needs no change to S02's published digests. It replaces the plain
-digest proposed in the #193 comment of 2026-12-05.
+Both are kept, as agreed on #193 and implemented by S02 in `schema_identities`. They name the
+same schema only while the bytes are canonical: the first changes with whitespace, the second is
+computed after parsing. `FixedDataBinding::admit` therefore refuses non-canonical bytes with
+`data-binding-encoding`. It also refuses escapes and non-ASCII text, which the admitted schema
+does not use. A previous revision of this candidate proposed the prefixed value instead. That
+proposal is withdrawn.
 
 ## Relation, proof and keys
 
@@ -114,7 +134,9 @@ A released state can be superseded, but the chain never moves back:
 
 | Property | Test |
 | --- | --- |
-| Rust and Python agree on bytes and identities | `v3_identities_match_the_independent_python_vector`, `test_checked_in_vector_is_reproduced` |
+| Rust agrees with S02's golden states and contexts, and with the context vector | `v3_types_match_the_s02_golden_vectors`, `v3_identities_match_the_independent_python_vector`, `test_context_is_s02s_context_plus_the_correction_field` |
+| Released, skipped and genesis lineage | `v3_types_match_the_s02_golden_vectors`, `test_zero_snapshot_after_a_skipped_genesis_round_is_accepted` |
+| Non-canonical schema or DAG bytes are refused | `v3_schema_or_dag_that_is_not_canonical_json_is_refused` |
 | Every field, substituted alone, changes the identity or is refused with a registered code | `v3_every_substituted_field_changes_the_identity_or_is_refused` |
 | Changed genesis binding, replayed and stale declarations | `v3_data_binding_refuses_changed_genesis_and_replayed_declarations` |
 | A correction advances the sequence | `v3_correction_is_a_successor_and_never_a_rollback` |
@@ -126,11 +148,12 @@ The last test makes Groth16 proofs with fresh research keys through a test-only 
 
 ```sh
 cargo test --release --locked -p fzkml-core --lib -- v3
-PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v3.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_*_v3.py' -v
 ```
 
-Limits: all data is synthetic. The Python model and the Rust code were written in the same
-session, so their agreement is not independent review. Nothing here proves snapshot membership,
+Limits: all data is synthetic. S02 wrote the data-binding reference separately from
+the Rust code. S01 wrote both sides of the context rules. Neither agreement is an independent
+review. Nothing here proves snapshot membership,
 schema conformance or that a commitment is salted. Ledger, receipt and run behavior under v3 is
 not implemented.
 
@@ -141,7 +164,7 @@ All are open.
 | Decision | Recommendation | Who |
 | --- | --- | --- |
 | Activate v3, with these fields and domains | After independent review | maintainer, DEC-10 reviewer |
-| Schema digest construction | Domain-separated, as above | maintainer, S02 |
+| Schema digest construction | Plain SHA-256 of canonical bytes, as above | maintainer |
 | Whether a released round may be corrected, and how its disclosure is counted | Allow it as a new successor, and count it as a full additional disclosure | maintainer |
 | 248-bit context input | Keep; ask the reviewer to confirm | DEC-10 reviewer |
 | New profile version, ledger genesis, declaration admission and receipt format | Design after the first decision | S01, S02, S03 |

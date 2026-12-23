@@ -10,9 +10,9 @@ import json
 import unittest
 from typing import Any
 
+from python.fzkml_math import context_v3 as v3
 from python.fzkml_math import state_v2 as v2
-from python.fzkml_math import state_v3 as v3
-from python.fzkml_math.data_lineage import Policy, snapshot, synthetic_parts
+from python.fzkml_math import state_v3 as s02
 
 CODES = {
     c["code"]
@@ -36,14 +36,25 @@ class ContextStateV3Tests(unittest.TestCase):
     def test_checked_in_vector_is_reproduced(self) -> None:
         self.assertEqual(v3.VECTOR_PATH.read_text(encoding="utf-8"), v3.render())
 
-    def test_schema_and_dag_digests_are_those_of_a_real_lineage_snapshot(self) -> None:
-        policy = Policy()
-        manifest = snapshot(synthetic_parts(), policy)["manifest"]
-        self.assertEqual(self.vector["schema_digest"], manifest["schema_digest"])
-        self.assertEqual(self.vector["preprocessing_digest"], manifest["preprocessing_digest"])
-        self.assertNotEqual(
-            self.vector["schema_file_pin_not_an_identity"], manifest["schema_digest"]
-        )
+    def test_context_is_s02s_context_plus_the_correction_field(self) -> None:
+        """S02's golden contexts with `corrects: null` added are this candidate's bytes."""
+        path = v2.ROOT / "tests/vectors/synthetic/data-binding-v3-candidate.json"
+        for row in json.loads(path.read_text(encoding="utf-8"))["contexts"]:
+            value = json.loads(row["encoded"])
+            ours = {k: value.get(k) for k in v3.CONTEXT_FIELDS}
+            ours_without = {k: v for k, v in ours.items() if k != "corrects"}
+            self.assertIsNone(ours["corrects"])
+            self.assertEqual(s02.encode_context(ours_without), row["encoded"])
+            self.assertEqual(v2.compact(ours_without).decode(), row["encoded"])
+
+    def test_zero_snapshot_after_a_skipped_genesis_round_is_accepted(self) -> None:
+        context = self.context("after-skipped-genesis-round")
+        self.assertEqual(context["parent"]["sequence"], 1)
+        self.assertEqual(context["parent"]["snapshot"], v3.ZERO)
+        v3.context_id(context, v3.PROFILE)
+        context["parent"] |= {"sequence": 0, "snapshot": [9] * 32}
+        with self.assertRaisesRegex(ValueError, "data-binding-mismatch"):
+            s02.state_id(context["parent"])
 
     def test_every_field_is_substituted_and_changes_the_identity_or_is_refused(self) -> None:
         rows = self.vector["substitutions"]
@@ -58,7 +69,7 @@ class ContextStateV3Tests(unittest.TestCase):
     def test_v2_and_v3_objects_are_refused_across_versions(self) -> None:
         state = v2.state(8)
         with self.assertRaisesRegex(ValueError, "unsupported-complete-state"):
-            v3.state_id(state)
+            s02.state_id(state)
         genesis = self.context("genesis")
         with self.assertRaisesRegex(ValueError, "unsupported-complete-state"):
             v2.state_id(genesis["parent"])
@@ -68,7 +79,7 @@ class ContextStateV3Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported-complete-state"):
             v2.state_id(genesis["parent"] | {"version": 2})
         with self.assertRaisesRegex(ValueError, "unsupported-complete-state"):
-            v3.state_id(state | {"version": 3})
+            s02.state_id(state | {"version": 3})
 
     def test_roster_root_changes_with_scope_order_weight_and_commitment(self) -> None:
         context = self.context("second")

@@ -31,11 +31,12 @@ fn context(name: &str) -> ContextV3 {
 }
 fn genesis_binding() -> FixedDataBinding {
     let vector = vector();
-    FixedDataBinding::from_admitted(
+    FixedDataBinding::admit(
         vector["schema_json"].as_str().unwrap().as_bytes(),
         vector["dag_json"].as_str().unwrap().as_bytes(),
         context("genesis").parent.policy,
     )
+    .unwrap()
 }
 /// The vector's authenticated declarations for the round of `name`.
 fn declarations(name: &str) -> [SnapshotDeclaration; 3] {
@@ -69,13 +70,10 @@ fn v3_identities_match_the_independent_python_vector() {
     let vector = vector();
     assert_eq!(candidate_relation_id().unwrap(), id(&vector["relation_id"]));
     let binding = genesis_binding();
-    assert_eq!(binding.schema, id(&vector["schema_digest"]));
-    assert_eq!(binding.preprocessing, id(&vector["preprocessing_digest"]));
-    // The plain SHA-256 of the same bytes is a file pin, never the bound identity.
-    assert_ne!(
-        binding.schema,
-        id(&vector["schema_file_pin_not_an_identity"])
-    );
+    let fixed = &vector["fixed"];
+    assert_eq!(binding.schema, id(&fixed["schema"]));
+    assert_eq!(binding.preprocessing, id(&fixed["preprocessing"]));
+    assert_eq!(binding.policy, id(&fixed["policy"]));
     for row in vector["contexts"].as_array().unwrap() {
         let context: ContextV3 = serde_json::from_value(row["context"].clone()).unwrap();
         let bytes: Id = Sha256::digest(encoded(&context).unwrap()).into();
@@ -95,6 +93,89 @@ fn v3_identities_match_the_independent_python_vector() {
         context("second").child(10).unwrap(),
         context("correcting").parent
     );
+}
+
+/// S02's golden file (`python/fzkml_math/state_v3.py`): same state bytes and IDs, and same
+/// context bytes once the S01 field `corrects` is taken out.
+#[test]
+fn v3_types_match_the_s02_golden_vectors() {
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../../tests/vectors/synthetic/data-binding-v3-candidate.json"
+    ))
+    .unwrap();
+    let states: Vec<StateV3> = file["states"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            let text = row["encoded"].as_str().unwrap();
+            let state: StateV3 = serde_json::from_str(text).unwrap();
+            assert_eq!(encoded(&state).unwrap(), text.as_bytes());
+            assert_eq!(state.id().unwrap(), id(&row["id"]));
+            state
+        })
+        .collect();
+    let [genesis, released, skipped] = states.as_slice() else {
+        panic!("three states");
+    };
+    let mismatch = Err(ContractError("data-binding-mismatch"));
+    genesis
+        .check_child(released, Some(released.snapshot))
+        .unwrap();
+    genesis.check_child(skipped, None).unwrap();
+    assert_eq!((skipped.sequence, skipped.snapshot), (1, NO_SNAPSHOT));
+    // Each child under the other rule, or under another root, is refused.
+    assert_eq!(genesis.check_child(released, None), mismatch);
+    assert_eq!(
+        genesis.check_child(skipped, Some(released.snapshot)),
+        mismatch
+    );
+    assert_eq!(genesis.check_child(released, Some([9; 32])), mismatch);
+    assert_eq!(
+        genesis.check_child(released, Some(NO_SNAPSHOT)),
+        Err(ContractError("data-binding-missing"))
+    );
+    for row in file["contexts"].as_array().unwrap() {
+        let text = row["encoded"].as_str().unwrap();
+        let end = text.rfind(",\"expires_at\"").unwrap();
+        let ours = format!("{},\"corrects\":null{}", &text[..end], &text[end..]);
+        let context: ContextV3 = serde_json::from_str(&ours).unwrap();
+        assert_eq!(encoded(&context).unwrap(), ours.as_bytes());
+        let mut hash = Sha256::new();
+        hash.update(b"aggregation-context-v3\0");
+        hash.update(text);
+        assert_eq!(Id::from(hash.finalize()), id(&row["id"]));
+    }
+}
+
+/// The two published names of one schema stay in step only for canonical bytes.
+#[test]
+fn v3_schema_or_dag_that_is_not_canonical_json_is_refused() {
+    let vector = vector();
+    let text = |name: &str| vector[name].as_str().unwrap().to_string();
+    let (schema, dag) = (text("schema_json"), text("dag_json"));
+    let admit = |schema: &str, dag: &str| {
+        FixedDataBinding::admit(schema.as_bytes(), dag.as_bytes(), [1; 32]).map(|_| ())
+    };
+    admit(&schema, &dag).unwrap();
+    let repeated = schema.replacen('{', "{\"version\":\"raw-row-1\",", 1);
+    let reordered = "{\"b\":1,\"a\":2}";
+    let escaped = schema.replacen("cm", "\\u0063m", 1);
+    let foreign = schema.replacen("cm", "\u{e9}", 1);
+    for changed in [
+        format!("{schema} "),
+        schema.replacen(':', ": ", 1),
+        schema[1..].to_string(),
+        repeated,
+        reordered.into(),
+        escaped,
+        foreign,
+    ] {
+        assert_ne!(changed, schema);
+        let refused = Err(ContractError("data-binding-encoding"));
+        assert_eq!(admit(&changed, &dag), refused, "{changed}");
+        assert_eq!(admit(&schema, &changed), refused, "{changed}");
+    }
 }
 
 #[test]
