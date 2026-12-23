@@ -615,29 +615,29 @@
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.0/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.1/LICENSE-APACHE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/ark-crypto-primitives/ark-crypto-primitives-0.5.0.crate#LICENSE-APACHE",
-      "version": "0.5.0",
+      "source": "https://static.crates.io/crates/ark-crypto-primitives/ark-crypto-primitives-0.5.1.crate#LICENSE-APACHE",
+      "version": "0.5.1",
       "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
       "attribution": "ark-crypto-primitives upstream copyright/attribution retained.",
       "modifications": "none; upstream bytes preserved",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.0/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.1/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.0/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.1/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/ark-crypto-primitives/ark-crypto-primitives-0.5.0.crate#LICENSE-MIT",
-      "version": "0.5.0",
+      "source": "https://static.crates.io/crates/ark-crypto-primitives/ark-crypto-primitives-0.5.1.crate#LICENSE-MIT",
+      "version": "0.5.1",
       "sha256": "8f71659370c5268d9a1dc962a46232540e8fca63462586d8efaa95aab492a208",
       "attribution": "ark-crypto-primitives upstream copyright/attribution retained.",
       "modifications": "none; upstream bytes preserved",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.0/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/ark-crypto-primitives-0.5.1/LICENSE-MIT"
       ],
       "notice_files": []
     },
