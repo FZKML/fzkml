@@ -28,9 +28,14 @@ The existing three-client protected round, one cold process each time:
 | Setup (cold) | 0.872 | 35.3% |
 | Three proofs | 1.518 | 61.5% |
 | Verification | 0.047 | 1.9% |
-| Data, training, witness inputs, encoding, aggregation and release | 0.010 | 0.4% |
+| Reference calculation, witness inputs, envelope encoding, freeze and reserve, aggregation, release | 0.010 | 0.4% |
 | **Whole process**, including start-up | **2.468** | |
 
+- **What the fixture's phase names mean.** `train` times the public reference calculation of
+  all three updates; each client's own fixed-point step runs inside `prove`, with circuit
+  witness construction, commitments, signatures and shares. `witness` is only the private
+  input and blinding. `prepare` is the authority's freeze and reserve step. No phase times
+  float-to-fixed conversion.
 - **Resources.** 2.43 s CPU, 22.8 MiB peak RSS, 180,224 bytes of ledger and 35.3 to 35.7 KB
   of logical messages. With a warm setup the round would take 1.60 s.
 - **Amdahl.** Halving proving time would make the round 1.44 times faster. Free proving
