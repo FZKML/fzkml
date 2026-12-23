@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "main_revision": "329ff3ea2562ec25d4f15f39f1b7d8de6a7d5e49",
+  "main_revision": "748dc2ba88337e0599300cdc60dd7988b74b3f30",
   "recorded_on": "2026-12-23",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
@@ -2974,58 +2974,6 @@
           229
         ],
         "open": [],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 59,
-      "title": "[FZK-R031] Model completion-aware sampling and learned-population bias",
-      "owner": "S02",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
-      "prs": [
-        390,
-        433
-      ],
-      "criteria": [
-        {
-          "text": "Reproduce dependent-inclusion variance and show bias from an unmodeled completion filter.",
-          "status": "verified-on-main",
-          "evidence": "The dependent-inclusion variance and the bias are in the transcript tests."
-        },
-        {
-          "text": "Any DP amplification claim states the actual sampling and independence conditions.",
-          "status": "verified-on-main",
-          "evidence": "No amplification is claimed."
-        },
-        {
-          "text": "Weighting experiments report variance, coverage and resource/availability bias rather than assuming correction is free.",
-          "status": "branch-only",
-          "evidence": "#390 adds the matched-seed comparison and the weight-drift case."
-        }
-      ],
-      "next_action": "Maintainer: review and merge #390.",
-      "history": {
-        "merged-to-main": [
-          378
-        ],
-        "merged-to-session-branch": [
-          70,
-          71,
-          72,
-          73,
-          124,
-          144,
-          167,
-          168,
-          169,
-          185
-        ],
-        "open": [
-          390,
-          433
-        ],
         "closed-unmerged": []
       }
     },

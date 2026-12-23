@@ -112,6 +112,11 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pi
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_mechanism.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_entropy.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_accounting.py -v
+# Matched-seed completion and weight drift (#59); their tests run with test_s02_*.py.
+MATCHED="scripts/s02_matched_completion.py tests/test_s02_matched_completion.py tests/test_s02_weight_drift.py"
+uv run --locked ruff check $MATCHED
+uv run --locked ruff format --check $MATCHED
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $MATCHED
 # CI-19 (#114): pilot-a1 DP parameter gate; every fixture must give its expected outcome.
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_dp_gate.py -v
 PYTHONPATH=.:src uv run --locked python -m python.fzkml_math.pilot_dp_gate --fixtures --output .tools/dp-gate/result.json

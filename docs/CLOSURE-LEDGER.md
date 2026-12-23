@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `329ff3ea2562ec25d4f15f39f1b7d8de6a7d5e49` on 2026-12-23. 116 open issues.
+Assessed at main `748dc2ba88337e0599300cdc60dd7988b74b3f30` on 2026-12-23. 115 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -13,16 +13,16 @@ Assessed at main `329ff3ea2562ec25d4f15f39f1b7d8de6a7d5e49` on 2026-12-23. 116 o
 | --- | ---: |
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
-| needs-integration | 35 |
+| needs-integration | 34 |
 | awaiting-maintainer | 36 |
 | awaiting-independent-review | 37 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 239 |
+| verified-on-main | 237 |
 | on-main-unverified | 2 |
-| branch-only | 107 |
+| branch-only | 106 |
 | missing | 10 |
 | awaiting-maintainer | 58 |
 | awaiting-independent-review | 55 |
@@ -88,7 +88,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #56 [FZK-R028] Model honest entropy, noise thresholds and selective abort | S02 | awaiting-independent-review | 2 of 4 | Maintainer: merge #421 and name an independent reviewer for the entropy assumptions. |
 | #57 [FZK-R029] Account for the complete observer transcript | S02 | needs-integration | 1 of 6 | Maintainer: merge #421 and decide whether operator and auditor are protected observers; S03 then adds the receipt field. |
 | #58 [FZK-R030] Reproduce correlated-release and coalition covariance geometry | S02 | awaiting-independent-review | 4 of 5 | Maintainer: name an independent mathematical reviewer; S02 knows of no remaining implementation gap. |
-| #59 [FZK-R031] Model completion-aware sampling and learned-population bias | S02 | needs-integration | 2 of 3 | Maintainer: review and merge #390. |
 | #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the compression reference, which is on main. |
 | #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | awaiting-maintainer | 3 of 4 | Maintainer: decide whether the tested reference code is enough to close this issue, with a real audit as separate later work. |
 | #62 [FZK-R034] Implement private evaluation and conditional fairness certificates | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent reviewer for the private-evaluation reference, which is on main. |
@@ -247,7 +246,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#57**, awaiting-maintainer: Also required: decide whether the operator and the auditor are protected observers. Not recorded.
 - **#57**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#58**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#59**, branch-only: Weighting experiments report variance, coverage and resource/availability bias rather than assuming correction is free. #390 adds the matched-seed comparison and the weight-drift case.
 - **#60**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#61**, awaiting-maintainer: Also required: decide whether the tested reference code completes this issue. All present runs are synthetic. S02 asked on 2026-12-23; a real audit would be separate later work.
 - **#62**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
