@@ -1,4 +1,4 @@
-"""Public projection export of an accepted pilot-a1 round (OS-24, provisional).
+"""Public projection export of an accepted pilot-a1 round (OS-24).
 
 `build` turns a round directory into a digest-listed bundle; `verify` re-derives every
 digest from the retrieved bytes. Two input formats are accepted; anything else fails
@@ -12,9 +12,9 @@ closed:
 
 This module does not define, sign or verify a receipt: receipt verification is
 delegated to the `fzkml-verify receipt` binary, and a protocol-run round is exported
-only when that binary accepts the receipt. The field allowlist is provisional until the
-S02 observer table exists; when the table exists, its "Public / verifier" column must
-equal the allowlist. Provenance is not security evidence.
+only when that binary accepts the receipt. The field allowlist must
+equal the "Public / verifier" column of the S02 observer table; without that table
+nothing is built or verified. Provenance is not security evidence.
 
 `verify` exit convention (OS-02): 0 accepted, 3 rejected (named code and path, or a
 withdrawn payload), 2 usage or input/output error with no verdict.
@@ -85,9 +85,9 @@ TOMBSTONES = "tombstones"
 TEMPORARY = ".export-tmp-"
 MAX_ENTRIES = 64
 
-# Closed public projection under the DEC-9 default: model id, release_id and roots, plus
-# the role identifiers kept in separate fields. Provisional until the "Public / verifier"
-# column of the S02 observer table replaces it.
+# Closed public projection as decided under DEC-9: model id, release_id and roots, plus
+# the role identifiers kept in separate fields. `observer_check` requires it to equal the
+# "Public / verifier" column of the S02 observer table on every build and verify.
 PROJECTION_FIELDS = frozenset(
     {
         "format",
@@ -121,8 +121,8 @@ FORBIDDEN_FIELDS = frozenset(
 # Also catches compound keys such as `secret_share` or `client_witness` in any bundle file.
 FORBIDDEN_KEY = re.compile(r"(?:^|_)(?:weighted_sum|witness(?:es)?|shares?|envelopes?)(?:$|_)")
 ALLOWLIST: dict[str, Any] = {
-    "id": "round-projection-allowlist-v0",
-    "status": "provisional-until-observer-table",
+    "id": "round-projection-allowlist-v1",
+    "status": "equals-observer-table-public-column",
     "observer_table": OBSERVER_TABLE,
     "fields": sorted(PROJECTION_FIELDS),
     "root_fields": sorted(ROOT_FIELDS),
@@ -156,9 +156,9 @@ LIMITATIONS = (
     "Provenance is not security evidence: the manifest digests show which bytes were "
     "exported, not that the round, its proofs or its participants are trustworthy.",
     "This bundle makes no privacy, differential-privacy or security statement.",
-    "The field allowlist is provisional-until-observer-table "
-    f"({OBSERVER_TABLE}); it follows the DEC-9 default (model id, release_id and roots) "
-    "and is not a privacy analysis.",
+    "The field allowlist equals the Public / verifier column of the observer table "
+    f"({OBSERVER_TABLE}), as decided under DEC-9 (model id, release_id and roots); it is "
+    "only as correct as that table and is not a privacy analysis.",
     f"Receipt verification is delegated to `{RECEIPT_VERIFIER}`; while that check is "
     "unavailable the bundle records it as unsupported, never as passed.",
     "Integrity checks detect changes relative to the manifest. Without an independently "
@@ -178,7 +178,8 @@ PROTOCOL_NOTICES = (
     "The receipt was accepted by `fzkml-verify receipt` against the operator's anchors.json; "
     "that shows consistency with those anchors, not that the anchors are the right ones.",
     "Role identifiers are positional labels derived from the receipt's client and recipient "
-    "counts, not identities. model_id is null: receipt-v1 carries no model identifier.",
+    "counts, not identities. model_id is the registry identifier of the released model state; "
+    "the model value is not exported.",
 )
 
 
@@ -313,10 +314,8 @@ def check_projection(projection: Any, path: str = PROJECTION) -> None:
         and isinstance(projection["synthetic"], bool)
         # A protocol run is exported only with synthetic inputs: no participant data.
         and (projection["synthetic"] is True or not protocol)
-        and (
-            (isinstance(model_id, str) and 0 < len(model_id) <= 128)
-            or (model_id is None and protocol)
-        ),
+        and isinstance(model_id, str)
+        and 0 < len(model_id) <= 128,
         "export-projection-scope",
         path,
     )
@@ -583,22 +582,22 @@ def observer_check(data: bytes, path: str) -> set[str]:
     return unresolved
 
 
+def observer_table() -> bytes:
+    """The allowlist claims to equal this table's public column, so the table is required."""
+    if not OBSERVER_TABLE_PATH.exists():
+        raise UsageError(f"observer-table-missing:{OBSERVER_TABLE}")
+    return read(OBSERVER_TABLE_PATH, f"repository:{OBSERVER_TABLE}")
+
+
 def observer_row() -> dict[str, Any]:
     subject = f"repository:{OBSERVER_TABLE}"
-    if not OBSERVER_TABLE_PATH.exists():
-        return row(
-            "observer-table",
-            "missing",
-            f"{OBSERVER_TABLE} is not on main (S02)",
-            "fzkml_ci.export",
-            subject,
-        )
-    data = read(OBSERVER_TABLE_PATH, subject)
+    data = observer_table()
     unresolved = observer_check(data, subject)
     return row(
         "observer-table",
         "unsupported" if unresolved else "passed",
-        f"Public / verifier column equals the allowlist; {len(unresolved)} cells unresolved"
+        "Public / verifier column equals the allowlist; unresolved cells, not exported: "
+        + ", ".join(sorted(unresolved))
         if unresolved
         else "Public / verifier column equals the allowlist",
         "fzkml_ci.export",
@@ -649,6 +648,10 @@ def _protocol_round(
         "export-release-certificate-binding",
         where,
     )
+    # State v2 names the registered model. The verifier recomputes this child from the
+    # proved context and refuses an unregistered model or another child.
+    model_id = released["child"].get("model_id")
+    reject(isinstance(model_id, str), "export-receipt-model-id", where)
     clients, recipients = context.get("clients"), context.get("recipients")
     unavailable = context.get("max_unavailable_recipients")
     reject(
@@ -670,7 +673,7 @@ def _protocol_round(
         "synthetic": True,
         "profile": PROFILE,
         "label": LABEL,
-        "model_id": None,
+        "model_id": model_id,
         "release_id": release_id,
         "roots": {
             "context": _hex(certificate["context"]),
@@ -704,7 +707,7 @@ def _protocol_round(
         row(
             "projection-derivation",
             "passed",
-            f"projected under the provisional allowlist {ALLOWLIST['id']}",
+            f"projected under the allowlist {ALLOWLIST['id']}",
             "fzkml_ci.export",
             PROJECTION,
             sha256(canonical(projection)),
@@ -837,7 +840,7 @@ def _stand_in_round(
         row(
             "projection-derivation",
             "passed",
-            f"projected under the provisional allowlist {ALLOWLIST['id']}",
+            f"projected under the allowlist {ALLOWLIST['id']}",
             "fzkml_ci.export",
             PROJECTION,
             sha256(projection_bytes),
@@ -1142,9 +1145,7 @@ def verify(
             PROJECTION,
         )
         protocol = projection["format"] == PROTOCOL_PROJECTION_FORMAT
-    if OBSERVER_TABLE_PATH.exists():
-        subject = f"repository:{OBSERVER_TABLE}"
-        observer_check(read(OBSERVER_TABLE_PATH, subject), subject)
+    observer_check(observer_table(), f"repository:{OBSERVER_TABLE}")
     if EVIDENCE in documents:
         ids = _check_evidence(documents[EVIDENCE], entries, protocol)
         if PROJECTION in documents:

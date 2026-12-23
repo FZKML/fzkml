@@ -1,4 +1,4 @@
-"""Check one real ``fzkml-run`` round against the pilot-a1 observer table (S02-E1, OS-06).
+"""Check the rounds of a real ``fzkml-run`` ledger against the observer table (S02-E1, OS-06).
 
 This module reads the artifacts that a multi-process pilot-a1 run leaves on disk (the
 authority ledger, recipient stores, logs, metrics, the outbox publication, the receipt
@@ -10,6 +10,10 @@ and the coordinator result) and checks them, without editing them, against
   the certificate, the outbox payload, the publication file, the receipt, the coordinator
   result and the logs carry that one identity, replays the Rust round into the Python
   ``ReleaseLedger`` (attempts and phase must match) and accounts its rows per observer.
+  A runtime ledger may hold several rounds. A skipped round (rule D, #195) must show its
+  abort, its skip event and attempt, one public ``no-release-successor`` row and one skip
+  certificate with the same identities, and every reservation must be on the head that the
+  release or skip before it left.
 * ``canaries``: per-client packet share and blind scalars (high-entropy bytes held only by
   the addressed recipient) must not appear in any other artifact, in raw, hex, base64 or
   JSON byte-array form; aggregate shares must not appear in public or log artifacts.
@@ -25,6 +29,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import sqlite3
 import tempfile
 from collections.abc import Iterable, Iterator
@@ -51,7 +56,7 @@ Id = bytes
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "specs/privacy/observer-views-pilot-a1-v1.json"
 EXPORT_VERSION = "run-privacy-export-v1"
-RUNTIME_EXPORT_VERSION = "run-privacy-export-v2"
+RUNTIME_EXPORT_VERSION = "run-privacy-export-v3"
 PUBLICATION_VERSION = "fzkml-release-publication-v2"
 PUBLIC_FIELDS = frozenset({"version", "release_id", "model_id", "model", "roots"})
 ROOT_FIELDS = frozenset({"context", "accepted_root", "parent_state", "child_state"})
@@ -64,7 +69,12 @@ CERTIFICATE_ID_FIELDS = (
     "session",
     "round",
 )
+SKIP_CERTIFICATE_VERSION = "fzkml-skip-certificate-v1"
+SKIP_ID_FIELDS = ("context", "accepted_root", "release_id", "parent", "child")
+SKIP_OBSERVATION = "no-release-successor"
 LEDGER = "authority/ledger.sqlite"
+# One socket directory per round: ``run`` for the first, then ``run-2``, ``run-3``, ...
+RUN_DIR = re.compile(r"run(-[0-9]+)?")
 # Packet frame layout (crates/fzkml-core/src/aggregation/wire.rs): magic(8), context,
 # serial, body (3 x 32), recipient (1), share (32), blind (32).
 FRAME_SHARE = slice(105, 137)
@@ -112,7 +122,35 @@ def _json_files(directory: Path) -> Iterator[tuple[Path, dict[str, Any]]]:
             yield path, value
 
 
+def run_dirs(out: Path) -> list[Path]:
+    """The per-round directories that hold recipient stores, logs and coordinator results."""
+    return sorted(p for p in out.glob("run*") if p.is_dir() and RUN_DIR.fullmatch(p.name))
+
+
 # --------------------------------------------------------------------------- export
+
+
+def _skips(db: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Skip certificates (rule D, #195); a ledger made before that table has none."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='skips'").fetchone():
+        return []
+    rows = []
+    for rid, context, parent, child, raw in db.execute(
+        "SELECT release_id, round, parent, child, certificate FROM skips ORDER BY release_id"
+    ):
+        certificate = json.loads(raw)
+        ensure(certificate["version"] == SKIP_CERTIFICATE_VERSION, "unknown-run-artifact")
+        rows.append(
+            {
+                "release_id": bytes(rid).hex(),
+                "round": bytes(context).hex(),
+                "parent": bytes(parent).hex(),
+                "child": bytes(child).hex(),
+                "observation": certificate["observation"],
+                "certificate": {k: as_id(certificate[k]).hex() for k in SKIP_ID_FIELDS},
+            }
+        )
+    return rows
 
 
 def _observations(db: sqlite3.Connection) -> tuple[bool, list[dict[str, Any]]]:
@@ -254,6 +292,7 @@ def export_run(out: Path) -> dict[str, Any]:
             {"parent": bytes(r[0]).hex(), "round": bytes(r[1]).hex()}
             for r in db.execute("SELECT parent, round FROM disclosure_slots")
         ]
+        skips = _skips(db)
     finally:
         db.close()
     publications = {
@@ -279,17 +318,27 @@ def export_run(out: Path) -> dict[str, Any]:
         for p, v in _json_files(out)
         if v.get("version") == "fzkml-receipt-v1" and p.name != "receipt.json"
     }
-    coordinator = None
-    result = out / "run/coordinator-result.json"
-    if result.exists():
-        value = json.loads(result.read_text(encoding="utf-8"))
-        coordinator = {"fields": sorted(value), "release_id": as_id(value["release_id"]).hex()}
+    coordinators: dict[str, dict[str, Any]] = {}
     log_ids: dict[str, list[str]] = {}
-    for log in sorted((out / "run/logs").glob("*.log")):
-        for line in log.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
-            if "release_id" in row:
-                log_ids.setdefault(log.stem, []).append(row["release_id"])
+    for directory in run_dirs(out):
+        result = directory / "coordinator-result.json"
+        if result.exists():
+            value = json.loads(result.read_text(encoding="utf-8"))
+            coordinators[directory.name] = {
+                "fields": sorted(value),
+                "release_id": as_id(value["release_id"]).hex(),
+            }
+        for log in sorted((directory / "logs").glob("*.log")):
+            role = log.stem if directory.name == "run" else f"{directory.name}/{log.stem}"
+            for line in log.read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                if "release_id" in row:
+                    log_ids.setdefault(role, []).append(row["release_id"])
+    results: dict[str, Any] = (
+        {"skips": skips, "coordinator_results": coordinators}
+        if runtime
+        else {"coordinator_result": coordinators.get("run")}
+    )
     return {
         "version": RUNTIME_EXPORT_VERSION if runtime else EXPORT_VERSION,
         "rounds": rounds,
@@ -301,7 +350,7 @@ def export_run(out: Path) -> dict[str, Any]:
         "disclosure_slots": slots,
         "publications": publications,
         "receipts": receipts,
-        "coordinator_result": coordinator,
+        **results,
         "log_release_ids": log_ids,
     }
 
@@ -545,32 +594,30 @@ def _runtime_rows(
     round_row: dict[str, Any], rows: list[dict[str, Any]], kinds: dict[str, list[dict[str, Any]]]
 ) -> list[tuple[str, str]]:
     phase = round_row["phase"]
-    ensure(phase in {"open", "frozen", "observing", "released", "aborted"}, "unknown-run-artifact")
     ensure(
-        all(
-            len(kinds.get(kind, [])) <= 1
-            for kind in (
-                "disclosure-reserved",
-                "clean-sum-observed",
-                "round-released",
-                "round-aborted",
-            )
-        ),
-        "release-identity-conflict",
+        phase in {"open", "frozen", "observing", "released", "aborted", "skipped"},
+        "unknown-run-artifact",
     )
-    identity_order = [
-        kinds[kind][0]["sequence"]
-        for kind in ("disclosure-reserved", "clean-sum-observed", "round-released", "round-aborted")
-        if kind in kinds
-    ]
+    order = (
+        "disclosure-reserved",
+        "clean-sum-observed",
+        "round-released",
+        "round-aborted",
+        "round-skipped",
+    )
+    ensure(all(len(kinds.get(kind, [])) <= 1 for kind in order), "release-identity-conflict")
+    identity_order = [kinds[kind][0]["sequence"] for kind in order if kind in kinds]
     ensure(identity_order == sorted(identity_order), "release-identity-conflict")
     reserved = bool(kinds.get("disclosure-reserved"))
     exposed = bool(kinds.get("clean-sum-observed"))
     ensure(not exposed or reserved, "release-identity-conflict")
     ensure(exposed or phase != "released", "release-identity-conflict")
-    ensure(reserved or phase != "observing", "release-identity-conflict")
+    ensure(reserved or phase not in ("observing", "skipped"), "release-identity-conflict")
     ensure(bool(kinds.get("round-released")) == (phase == "released"), "release-identity-conflict")
-    ensure(bool(kinds.get("round-aborted")) == (phase == "aborted"), "release-identity-conflict")
+    # A skip ends an aborted round, so a skipped round has both events (rule D, #195).
+    aborted = phase in ("aborted", "skipped")
+    ensure(bool(kinds.get("round-aborted")) == aborted, "release-identity-conflict")
+    ensure(bool(kinds.get("round-skipped")) == (phase == "skipped"), "release-identity-conflict")
     expected = list(RESERVATION_ROWS) if reserved else []
     if exposed:
         expected.extend(
@@ -581,15 +628,57 @@ def _runtime_rows(
             (observer, "released-child-state")
             for observer in ("authority", "coordinator", "public")
         )
-    elif phase == "aborted" and reserved:
+    elif aborted and reserved:
         abort = _one((r for r in rows if r["kind"].startswith("abort-")), "missing-observation")
         ensure(
             abort["kind"] in ("abort-public-reason", "abort-private-reason"),
             "unclassified-observation",
         )
         expected.append(("public", abort["kind"]))
+        if phase == "skipped":
+            expected.append(("public", SKIP_OBSERVATION))
     ensure([(r["observer"], r["kind"]) for r in rows] == expected, "missing-observation")
     return expected
+
+
+def _skipped_child(export: dict[str, Any], round_id: str, rid: str, root: str, parent: str) -> str:
+    """The one skip certificate of a skipped round, against the round it ends.
+
+    Identities only: the signature, the authority window and the successor state are
+    checked by ``fzkml-verify receipt --chain --skip``.
+    """
+    skip = _one((s for s in export["skips"] if s["round"] == round_id), "release-identity-conflict")
+    child: str = skip["child"]
+    ensure(
+        skip["release_id"] == rid
+        and skip["parent"] == parent
+        and child != parent
+        and skip["observation"] == SKIP_OBSERVATION
+        and skip["certificate"]
+        == {
+            "context": round_id,
+            "accepted_root": root,
+            "release_id": rid,
+            "parent": parent,
+            "child": child,
+        },
+        "release-identity-conflict",
+    )
+    return child
+
+
+def _check_heads(moves: list[tuple[int, str, tuple[int, str] | None]]) -> None:
+    """Each reservation is on the head left by the round before it.
+
+    One entry per reserved round: reservation event, parent, and the event and child of
+    the release or skip that moved the head (None for a round that never moved it).
+    """
+    head: tuple[int, str] | None = None
+    blocked = False
+    for reserved, parent, moved in sorted(moves):
+        ensure(not blocked, "stale-parent")
+        ensure(head is None or (head[0] < reserved and head[1] == parent), "stale-parent")
+        head, blocked = moved, moved is None
 
 
 def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) -> BridgeReport:
@@ -599,7 +688,13 @@ def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) ->
     rows = export["observations"]
     ensure([r["ordinal"] for r in rows] == list(range(len(rows))), "missing-observation")
     contexts = {r["id"] for r in export["rounds"]}
-    ensure(len(contexts) == len(export["rounds"]) == 1, "unknown-run-artifact")
+    ensure(len(contexts) == len(export["rounds"]) >= 1, "unknown-run-artifact")
+    ensure(
+        {s["round"] for s in export["skips"]}
+        == {r["id"] for r in export["rounds"] if r["phase"] == "skipped"},
+        "release-identity-conflict",
+    )
+    moves: list[tuple[int, str, tuple[int, str] | None]] = []
     ensure(all(r["round"] in contexts for r in rows), "missing-observation")
     attempts = sorted(export["attempts"])
     released_ids: set[str] = set()
@@ -634,7 +729,12 @@ def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) ->
                 sum(s["parent"] == slot["parent"] for s in export["disclosure_slots"]) == 1,
                 "release-identity-conflict",
             )
-            for kind in ("disclosure-reserved", "clean-sum-observed", "round-released"):
+            for kind in (
+                "disclosure-reserved",
+                "clean-sum-observed",
+                "round-released",
+                "round-skipped",
+            ):
                 ensure(
                     all(e["subject"] == rid for e in kinds.get(kind, [])),
                     "release-identity-conflict",
@@ -647,8 +747,20 @@ def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) ->
                 and ("accounted" in status) == (round_row["accountant_root"] is not None),
                 "missing-observation",
             )
+            skipped = round_row["phase"] == "skipped"
+            ensure(
+                any(a[0] == context and a[2] == "skipped" for a in attempts) == skipped,
+                "release-identity-conflict",
+            )
+            moved: tuple[int, str] | None = None
+            if skipped:
+                child = _skipped_child(export, context, rid, root, slot["parent"])
+                moved = (kinds["round-skipped"][0]["sequence"], child)
+                checked.add("skip-certificate")
             if round_row["phase"] == "released":
                 released_by_id[rid] = _runtime_release(export, context, rid, root, slot["parent"])
+                child = as_id(released_by_id[rid]["certificate"]["child"]).hex()
+                moved = (kinds["round-released"][0]["sequence"], child)
                 released_ids.add(rid)
                 checked.update(("certificate", "ledger-release", "public-projection"))
             else:
@@ -656,6 +768,7 @@ def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) ->
                     not any(r["round"] == context for r in export["releases"]),
                     "release-identity-conflict",
                 )
+            moves.append((kinds["disclosure-reserved"][0]["sequence"], slot["parent"], moved))
             for row in mine:
                 entry = {key: row[key] for key in ("observer", "kind", "release_id", "round")}
                 spec = ROW_CLASSES[(row["observer"], row["kind"])]
@@ -683,6 +796,9 @@ def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) ->
                 and all(e["subject"] == rid for e in published_events),
                 "release-identity-conflict",
             )
+        _check_heads(moves)
+        if len(moves) > 1:
+            checked.add("parent-chain")
         ensure(
             {r["release_id"] for r in export["releases"]} == released_ids
             and {o["release_id"] for o in export["outbox"]} == released_ids
@@ -717,8 +833,7 @@ def _bridge_runtime(export: dict[str, Any], extra_observers: tuple[str, ...]) ->
                         }
                     ),
                 )
-        coordinator = export.get("coordinator_result")
-        if coordinator is not None:
+        for coordinator in export["coordinator_results"].values():
             ensure(coordinator["release_id"] in released_ids, "release-identity-conflict")
             checked.add("coordinator-result")
         for role, ids in export["log_release_ids"].items():
@@ -790,13 +905,13 @@ class Canary:
 def packet_canaries(out: Path) -> list[Canary]:
     """Share and blind scalars of every packet frame held by a durable recipient store."""
     canaries: list[Canary] = []
-    for store in sorted((out / "run").glob("recipient-*.sqlite")):
+    for store in (s for d in run_dirs(out) for s in sorted(d.glob("recipient-*.sqlite"))):
         recipient = store.stem
         db = _readonly(store)
         try:
             for serial, frame in db.execute("SELECT serial, frame FROM packets ORDER BY serial"):
                 frame = bytes(frame)
-                tag = f"{recipient}:{bytes(serial).hex()[:8]}"
+                tag = f"{store.parent.name}/{recipient}:{bytes(serial).hex()[:8]}"
                 if len(frame) == SEALED_FRAME_BYTES and frame[0] == 1:
                     canaries.append(Canary(f"sealed-packet:{tag}", frame, frozenset({recipient})))
                     continue
@@ -814,31 +929,38 @@ def packet_canaries(out: Path) -> list[Canary]:
 
 
 def aggregate_canaries(out: Path) -> list[Canary]:
-    """Aggregate share scalars from the receipt: coordinator view, never public or logged."""
+    """Aggregate share scalars of every receipt: coordinator view, never public or logged."""
     canaries: list[Canary] = []
+    seen: set[str] = set()
     for _path, value in _json_files(out):
         if value.get("version") != "fzkml-receipt-v1":
             continue
+        # The demo stores one receipt under two names; count each release once.
+        release = as_id(value["certificate"]["release_id"]).hex()
+        if release in seen:
+            continue
+        seen.add(release)
         for share in value["shares"]:
             for part in ("share", "blind"):
                 canaries.append(
                     Canary(
-                        f"aggregate-{part}:recipient-{share['recipient']}",
+                        f"aggregate-{part}:recipient-{share['recipient']}:{release[:8]}",
                         bytes(share[part]),
                         frozenset({"coordinator-view"}),
                     )
                 )
-        break
     return canaries
 
 
 def artifact_holder(out: Path, path: Path) -> str:
     """Map a run file to the observer that holds it (see the table's ``artifacts``)."""
     rel = path.relative_to(out).as_posix()
-    if rel.startswith("run/recipient-"):
-        return rel.split("/")[1].split(".")[0]
-    if rel.startswith(("run/logs/", "run/metrics/")):
-        return "log-reader"
+    parts = rel.split("/")
+    if len(parts) > 1 and RUN_DIR.fullmatch(parts[0]):
+        if parts[1].startswith("recipient-"):
+            return parts[1].split(".")[0]
+        if parts[1] in ("logs", "metrics"):
+            return "log-reader"
     if rel.startswith("published/"):
         return "public"
     return "coordinator-view"
@@ -890,7 +1012,11 @@ def field_findings(out: Path, table: dict[str, Any]) -> list[dict[str, Any]]:
         pattern = artifact.get("check_glob")
         if pattern is None:
             continue
-        for path in sorted(out.glob(pattern)):
+        # The table names ``run/``; a later round keeps the same files in ``run-2``, ...
+        globs = [pattern]
+        if pattern.startswith("run/"):
+            globs = [f"{d.name}/{pattern[4:]}" for d in run_dirs(out)]
+        for path in (p for g in globs for p in sorted(out.glob(g))):
             value = json.loads(path.read_text(encoding="utf-8"))
             version = artifact.get("check_version")
             if version is not None and (

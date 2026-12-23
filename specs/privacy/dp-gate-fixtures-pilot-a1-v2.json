@@ -1,5 +1,5 @@
 {
-  "version": "dp-gate-fixtures-pilot-a1-v1",
+  "version": "dp-gate-fixtures-pilot-a1-v2",
   "issue": "CI-19 (#114), S02-E2",
   "note": "Each fixture starts from a named base rebuilt from the #54/#55/#57 references by pilot_dp_gate.bases(), applies its patch, and must give exactly the expected outcome and codes. 'rehash' recomputes one digest after a patch, so the semantic check and not the digest is what fails.",
   "fixtures": [
@@ -888,6 +888,311 @@
       "expected_outcome": "rejected",
       "expected_codes": [
         "profile-digest-mismatch"
+      ]
+    },
+    {
+      "id": "support-truncated",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "support"
+          ],
+          "value": "truncated-at-1024"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "truncated noise breaks the full-support condition of the theorem",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "noise-support-not-full"
+      ]
+    },
+    {
+      "id": "arithmetic-wrapping-i16",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "arithmetic"
+          ],
+          "value": "wrapping-i16"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "silent overflow before the declared modulus is outside the theorem",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "arithmetic-may-overflow"
+      ]
+    },
+    {
+      "id": "undeclared-truncation",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "truncate_noise_at"
+          ],
+          "value": 1024
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "v1 ignored this field and accepted the configuration",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "undeclared-parameter: mechanism.truncate_noise_at"
+      ]
+    },
+    {
+      "id": "undeclared-subsampling",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "subsampling_rate"
+          ],
+          "value": "1/10"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "an amplification claim under a field name v1 ignored",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "undeclared-parameter: accountant.subsampling_rate"
+      ]
+    },
+    {
+      "id": "undeclared-epsilon-override",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "epsilon_override"
+          ],
+          "value": "1/1000"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a second epsilon at the top level, ignored by v1",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "undeclared-parameter: epsilon_override"
+      ]
+    },
+    {
+      "id": "undeclared-semantics",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "semantics",
+            "stochastic_rounding"
+          ],
+          "value": true
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a rounding rule the recomputed table does not cover",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "undeclared-parameter: semantics.stochastic_rounding"
+      ]
+    },
+    {
+      "id": "unprotected-with-dp-parameters",
+      "kind": "negative",
+      "base": "unprotected",
+      "patch": [
+        {
+          "path": [
+            "epsilon_per_release"
+          ],
+          "value": "1"
+        }
+      ],
+      "allow_synthetic": false,
+      "why": "the unprotected mode makes no DP claim, so it must not carry a DP parameter",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "undeclared-parameter: epsilon_per_release"
+      ]
+    },
+    {
+      "id": "observer-coordinator",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "observer"
+          ],
+          "value": "coordinator"
+        },
+        {
+          "rehash": "accountant_policy_sha256"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "the coordinator reconstructs the clean sum, so no protected-release claim covers it",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "observer-not-protected",
+        "attestation-reviewed-digest-mismatch"
+      ]
+    },
+    {
+      "id": "observer-unknown",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "observer"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "no observer named; no ledger policy can be built",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "observer-not-protected",
+        "accountant-policy-invalid"
+      ]
+    },
+    {
+      "id": "released-function-absent",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "released_function"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "nothing to compare with #54",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "released-function-missing"
+      ]
+    },
+    {
+      "id": "mechanism-absent",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "no mechanism declared",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "mechanism-missing",
+        "accountant-mechanism-mismatch"
+      ]
+    },
+    {
+      "id": "accountant-absent",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant"
+          ],
+          "value": null
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "no accountant declared",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "accountant-missing"
+      ]
+    },
+    {
+      "id": "accountant-rounds-zero",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "accountant",
+            "rounds"
+          ],
+          "value": 0
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "a round count that charges nothing",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "accountant-unparseable"
+      ]
+    },
+    {
+      "id": "epsilon-not-a-number",
+      "kind": "negative",
+      "base": "dp-synthetic-complete",
+      "patch": [
+        {
+          "path": [
+            "mechanism",
+            "epsilon_per_release"
+          ],
+          "value": "small"
+        }
+      ],
+      "allow_synthetic": true,
+      "why": "an epsilon that cannot be compared with the bound",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "epsilon-unparseable"
+      ]
+    },
+    {
+      "id": "profile-other-label",
+      "kind": "negative",
+      "base": "unprotected-other-profile",
+      "patch": [],
+      "allow_synthetic": false,
+      "why": "the records are derived for pilot-a1 only",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "profile-not-pilot-a1"
+      ]
+    },
+    {
+      "id": "profile-dp-mode-unknown",
+      "kind": "negative",
+      "base": "dp-profile-mode-unknown",
+      "patch": [],
+      "allow_synthetic": true,
+      "why": "an unknown profile DP value is refused, not treated as supported",
+      "expected_outcome": "rejected",
+      "expected_codes": [
+        "profile-dp-mode-unknown"
       ]
     }
   ]

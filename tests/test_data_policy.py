@@ -110,6 +110,19 @@ class DataPolicyTests(unittest.TestCase):
             "retained-artifact-deletion", dp.request_deletion, self.policy, self.run_dir, item
         )
 
+    def test_skipped_round_payload_is_deletable_like_the_aborted_round_it_was(self) -> None:
+        connection = sqlite3.connect(self.run_dir / "ledger.sqlite")
+        try:
+            connection.execute("UPDATE rounds SET phase='skipped' WHERE phase='aborted'")
+            connection.commit()
+        finally:
+            connection.close()
+        report = dp.execute(self.policy, self.run_dir, self.log)
+        dp.validate_report(report)
+        deleted = {i["location"] for i in report["deleted"]}
+        self.assertIn("recipients/recipient-2/packets-aborted.json", deleted)
+        self.assertTrue(report["retained_unchanged"])
+
     def test_policy_change_without_version_bump_rejected(self) -> None:
         history = dp.read_json(dp.HISTORY_PATH)
         changed = copy.deepcopy(self.policy)
