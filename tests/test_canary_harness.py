@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import json
+import struct
 import unittest
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from fzkml_transcript import canary_harness as ch
 from fzkml_transcript import run_privacy as rp
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/canary_harness"
+V1 = ch.ROOT / "specs/privacy/canary-harness-v1.json"  # the recorded fixtures follow v1
 SECRET = bytes(range(32))
 CANARY = rp.Canary("aggregate-share:recipient-1", SECRET, frozenset({"coordinator-view"}))
 
@@ -51,7 +53,7 @@ class Console(unittest.TestCase):
 
 
 class Fields(unittest.TestCase):
-    known = ch.load_contract()["known_findings"]
+    known = ch.load_contract(V1)["known_findings"]
 
     def row(self, artifact: str, audience: str, fields: list[str]) -> dict:  # type: ignore[type-arg]
         return {
@@ -128,7 +130,7 @@ class Outcome(unittest.TestCase):
 
     def test_exit_code_needs_explicit_allowance(self) -> None:
         result = fixture("result-incomplete.json")
-        unsupported = set(ch.load_contract()["unsupported_on_main"])
+        unsupported = set(ch.load_contract(V1)["unsupported_on_main"])
         self.assertEqual(ch.exit_code(result, unsupported), 0)
         self.assertEqual(ch.exit_code(result, unsupported - {"role-stderr-captured"}), 5)
         failed = copy.deepcopy(result)
@@ -144,7 +146,7 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(result["outcome"], "incomplete")
         self.assertEqual(
             {k for k, c in result["checks"].items() if c["status"] == "unsupported"},
-            set(ch.load_contract()["unsupported_on_main"]),
+            set(ch.load_contract(V1)["unsupported_on_main"]),
         )
         self.assertEqual(result["checks"]["mutation-detected"]["status"], "passed")
         self.assertEqual(
@@ -168,9 +170,224 @@ class Fixtures(unittest.TestCase):
             ch.validate(bad)
 
 
+class RunDirectory(unittest.TestCase):
+    """A minimal synthetic run directory with a canary side file."""
+
+    def setUp(self) -> None:
+        import tempfile
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.run_dir = Path(self.tmp.name) / "run"
+        (self.run_dir / "run/output").mkdir(parents=True)
+        self.release = {"weighted_sum": 7, "denominator": 4, "model": 2}
+        inputs = [(11, -12), (-13, 14), (15, -16)]
+        self.side = {
+            "version": rp.CANARY_VERSION,
+            "rounds": [
+                self.release
+                | {
+                    "clients": [
+                        {
+                            "index": i,
+                            "x": x,
+                            "y": y,
+                            "text": [f"[{x},{y}]"],
+                            "binary_hex": struct.pack("<qq", x, y).hex(),
+                        }
+                        for i, (x, y) in enumerate(inputs, start=1)
+                    ],
+                    "packets": [
+                        {
+                            "recipient": n % 3 + 1,
+                            "serial": "ab" * 32,
+                            "share_hex": bytes([n + 1] * 32).hex(),
+                            "blind_hex": bytes([n + 101] * 32).hex(),
+                        }
+                        for n in range(9)
+                    ],
+                }
+            ],
+        }
+        self.write_side()
+        self.write("run/coordinator-result.json", self.release)
+        self.write("demo-report.json", {"pids": {"authority": [1], "client-2#refused": [2]}})
+        for name in ("authority.1", "client-2-refused.1"):
+            for stream in ("stdout", "stderr"):
+                (self.run_dir / f"run/output/{name}.{stream}").touch()
+
+    def write(self, name: str, value: object) -> None:
+        (self.run_dir / name).write_text(json.dumps(value), encoding="utf-8")
+
+    def write_side(self) -> None:
+        self.write(rp.CANARY_FILE, self.side)
+
+
+class Planted(RunDirectory):
+    """v2: client inputs, plaintext packet shares and role output (#52)."""
+
+    def statuses(self) -> list[str]:
+        checks = ch.planted_check(self.run_dir, rp.side_file_canaries(self.run_dir))
+        return [
+            checks[k]["status"] for k in ("canary-client-input", "canary-plaintext-packet-share")
+        ]
+
+    def test_complete_side_file_passes(self) -> None:
+        self.assertEqual(self.statuses(), ["passed", "passed"])
+
+    def test_a_release_of_other_inputs_fails(self) -> None:
+        for key in self.release:
+            self.write("run/coordinator-result.json", self.release | {key: 99})
+            self.assertEqual(self.statuses(), ["failed", "passed"], key)
+
+    def test_missing_canaries_fail(self) -> None:
+        self.side["rounds"][0]["packets"].pop()  # type: ignore[index]
+        self.write_side()
+        self.assertEqual(self.statuses(), ["passed", "failed"])
+        (self.run_dir / rp.CANARY_FILE).unlink()
+        self.assertEqual(self.statuses(), ["failed", "failed"])
+
+    def test_a_side_file_that_disagrees_with_itself_is_refused(self) -> None:
+        self.side["rounds"][0]["clients"][0]["x"] = 12  # type: ignore[index]
+        self.write_side()
+        with self.assertRaisesRegex(ValueError, "frame-encoding"):
+            rp.side_file_canaries(self.run_dir)
+        self.side["version"] = "fzkml-client-input-canaries-v1"
+        self.write_side()
+        with self.assertRaisesRegex(ValueError, "unknown-run-artifact"):
+            rp.side_file_canaries(self.run_dir)
+
+    def test_inputs_and_plaintext_shares_have_no_holder(self) -> None:
+        canaries = rp.side_file_canaries(self.run_dir)
+        self.assertEqual(rp.scan_canaries(self.run_dir, canaries), [])  # side file skipped
+        share = bytes([1] * 32)
+        (self.run_dir / "authority").mkdir()
+        for name, data, canary in (
+            ("run/recipient-1.sqlite", b"x" + share, "plaintext-packet-share"),
+            ("authority/ledger.sqlite", share.hex().encode(), "plaintext-packet-share"),
+            ("run/output/authority.1.stderr", b"in [ 11, -12 ]", "client-input"),
+            ("run/recipient-2.sqlite", struct.pack("<qq", -13, 14), "client-input"),
+        ):
+            path = self.run_dir / name
+            path.write_bytes(data)
+            hits = rp.scan_canaries(self.run_dir, canaries)
+            self.assertEqual([h["file"] for h in hits], [name])
+            self.assertTrue(hits[0]["canary"].startswith(canary), hits)
+            path.write_bytes(b"")
+
+    def test_every_process_needs_both_output_files(self) -> None:
+        self.assertEqual(ch.output_check(self.run_dir)["status"], "passed")
+        extra = self.run_dir / "run/output/unknown.1.stderr"
+        extra.touch()
+        self.assertEqual(ch.output_check(self.run_dir)["status"], "failed")
+        extra.unlink()
+        (self.run_dir / "run/output/authority.1.stderr").unlink()
+        self.assertEqual(ch.output_check(self.run_dir)["status"], "failed")
+
+    def leak(self, *places: str) -> str:
+        """Outcome when two aggregate shares are printed to each of ``places``."""
+        shares = [
+            {"recipient": i, "share": [i] * 31 + [9], "blind": [i] * 31 + [8]} for i in (1, 2)
+        ]
+        certificate = {"release_id": "cd" * 32}
+        self.write(
+            "receipt.json",
+            {"version": "fzkml-receipt-v1", "certificate": certificate, "shares": shares},
+        )
+        text = "".join(bytes(s["share"]).hex() + "\n" for s in shares)
+        for place in places:
+            (self.run_dir / place).write_text(text, encoding="utf-8")
+        completed = {"status": "passed", "detail": ""}
+        return str(ch.leak_check(self.run_dir, completed)["status"])
+
+    def test_leak_is_expected_in_one_place_only(self) -> None:
+        stderr = "run/output/coordinator.1.stderr"
+        self.assertEqual(self.leak(), "failed")
+        self.assertEqual(self.leak(stderr), "passed")
+        self.assertEqual(self.leak(stderr, "run/output/authority.1.stdout"), "failed")
+        failed = {"status": "failed", "detail": "exit 3"}
+        self.assertEqual(ch.leak_check(self.run_dir, failed)["status"], "error")
+
+
+class OtherRuns(RunDirectory):
+    """The two-round and aborted runs must be complete, clean and classified."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.ok = {"status": "passed", "detail": ""}
+        self.report: dict[str, object] = {
+            "outcome": "aborted-without-disclosure",
+            "rounds": [],
+            "authority_fault_exit": None,
+        }
+        self.write("demo-report.json", self.report)
+
+    def test_a_run_of_another_kind_does_not_pass(self) -> None:
+        """An option that does not reach the demo gives a plain released round."""
+        changes: list[dict[str, object]] = [
+            {"outcome": "released"},
+            {"rounds": [{}]},
+            {"authority_fault_exit": 86},
+        ]
+        for change in changes:
+            self.write("demo-report.json", self.report | change)
+            self.assertEqual(self.outcome(), "failed", change)
+
+    def outcome(self) -> str:
+        return str(ch.other_check({"aborted": (self.run_dir, self.ok)})["status"])
+
+    def test_clean_classified_run_passes(self) -> None:
+        self.assertEqual(self.outcome(), "passed")
+        self.assertEqual(ch.files_check(self.run_dir)["status"], "passed")
+
+    def test_leak_unknown_file_missing_canaries_or_failure_do_not_pass(self) -> None:
+        log = self.run_dir / "run/output/authority.1.stdout"
+        log.write_bytes(bytes([1] * 32))
+        self.assertEqual(self.outcome(), "failed")
+        log.write_bytes(b"")
+        stray = self.run_dir / "run/debug-dump.bin"
+        stray.touch()
+        self.assertEqual(self.outcome(), "failed")
+        self.assertIn("run/debug-dump.bin", ch.files_check(self.run_dir)["detail"])
+        stray.unlink()
+        (self.run_dir / rp.CANARY_FILE).unlink()
+        self.assertEqual(self.outcome(), "failed")
+        self.ok = {"status": "failed", "detail": "exit 3"}
+        self.assertEqual(self.outcome(), "error")
+        self.assertEqual(ch.other_check({})["status"], "failed")
+
+
 class Contract(unittest.TestCase):
-    def test_contract_is_self_consistent(self) -> None:
+    def test_v2_has_no_unsupported_check_and_no_publication_exception(self) -> None:
         contract = ch.load_contract()
+        self.assertEqual(contract["version"], "canary-harness-v2")
+        self.assertEqual(contract["unsupported_on_main"], {})
+        self.assertEqual({k["id"] for k in contract["known_findings"]}, {"F3", "F2-demo-stdout"})
+        published = {
+            "artifact": "outbox-publication",
+            "audience": "public",
+            "file": "published/x.publication.json",
+            "coordinator_view_fields_present": [
+                "certificate.weighted_sum",
+                "released.weighted_sum",
+            ],
+        }
+        new, _ = ch.field_check([published], contract["known_findings"])
+        self.assertEqual(new, [published])  # F1 is fixed, so its return is a new finding
+
+    def test_a_result_is_checked_against_its_own_schema(self) -> None:
+        result = fixture("result-incomplete.json")
+        result["schema_version"] = ch.RESULT_VERSION
+        with self.assertRaises(jsonschema.ValidationError):
+            ch.validate(result)  # a v1 contract inside a v2 result
+        result["contract"]["version"] = "canary-harness-v2"
+        ch.validate(result)
+        result["schema_version"] = "canary-harness-result-9.0.0"
+        with self.assertRaisesRegex(ValueError, "unknown-result-version"):
+            ch.validate(result)
+
+    def test_v1_contract_is_self_consistent(self) -> None:
+        contract = ch.load_contract(V1)
         ids = {c["id"] for c in contract["checks"]}
         self.assertLessEqual(set(contract["unsupported_on_main"]), ids)
         self.assertLessEqual({k["check"] for k in contract["known_findings"]}, ids)

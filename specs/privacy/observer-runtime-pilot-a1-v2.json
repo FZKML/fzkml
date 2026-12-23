@@ -1,0 +1,335 @@
+{
+  "version": "observer-runtime-pilot-a1-v2",
+  "status": "declared holders of every file one demo run leaves, and exact linear knowledge of colluding roles; synthetic data, no DP mechanism, no privacy guarantee, not independently reviewed",
+  "extends": "specs/privacy/observer-views-pilot-a1-v1.json (pinned by the publication policy and the FZK-R069 review packet, so it is not edited)",
+  "code": "src/fzkml_transcript/run_observers.py",
+  "assumptions": [
+    "Honest role processes on one host under one OS user. That user can read every file, including all private keys, so the holders below separate roles and not users.",
+    "Threshold 2 of 3, fixed weights 1, 2, 1, one released round, honest clients that send consistent shares.",
+    "Sealed frames, commitments and proofs are treated as hiding their contents. No reviewed proof of that is claimed here (#107).",
+    "A role keeps everything it receives, for as long as it wants. Deletion by one role does not limit another."
+  ],
+  "artifacts": [
+    {
+      "id": "setup-keys",
+      "paths": ["setup/keys/*.key", "setup-round-2/keys/*.key"],
+      "holder": "the named role",
+      "audience": "none: private key",
+      "contents": ["private-key"],
+      "policy": "key custody (DEC-5)",
+      "note": "All role keys lie in one directory. Two recipient encryption keys and their stores reveal every client update."
+    },
+    {
+      "id": "setup-public",
+      "paths": [
+        "setup/anchors.json",
+        "setup/genesis.json",
+        "setup/manifest.json",
+        "setup-round-2/anchors.json",
+        "setup-round-2/genesis.json",
+        "setup-round-2/manifest.json",
+        "anchors.json"
+      ],
+      "holder": "issuer",
+      "audience": "every role",
+      "contents": ["context", "public-keys"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)"
+    },
+    {
+      "id": "setup-membership",
+      "paths": [
+        "setup/credentials/client-*.json",
+        "setup/enrollments/client-*.json",
+        "setup-round-2/credentials/client-*.json",
+        "setup-round-2/enrollments/client-*.json",
+        "run/expired-enrollment.json"
+      ],
+      "holder": "issuer",
+      "audience": "every role",
+      "contents": ["client-serial"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)"
+    },
+    {
+      "id": "proof-keys",
+      "paths": ["setup/proof-keys/*", "setup-round-2/proof-keys/*"],
+      "holder": "issuer",
+      "audience": "every role",
+      "contents": ["proof-key"],
+      "policy": "verifying-key (receipt-evidence) for the verifying key and registry; the rest is not listed (DEC-9)",
+      "note": "The setup is a local research setup. Its randomness is not covered here."
+    },
+    {
+      "id": "authority-ledger",
+      "paths": ["authority/ledger.sqlite*"],
+      "holder": "authority",
+      "audience": "coordinator-view",
+      "contents": [
+        "accepted-envelope",
+        "availability-ack",
+        "aggregate-share",
+        "weighted-sum",
+        "release-certificate",
+        "submission-status",
+        "run-events"
+      ],
+      "policy": "listed table by table in consent policy 0.3.0"
+    },
+    {
+      "id": "recipient-store",
+      "paths": ["run/recipient-[123].sqlite*", "run-[2-9]/recipient-[123].sqlite*"],
+      "holder": "recipient-j",
+      "audience": "recipient-j",
+      "contents": ["sealed-packet-share", "accepted-envelope"],
+      "policy": "recipient-private-packet (terminal-deletable)"
+    },
+    {
+      "id": "client-retry",
+      "paths": [
+        "run/client-retry/client-[123]/material.json",
+        "run-[2-9]/client-retry/client-[123]/material.json",
+        "run/client-retry/client-[123]/ack-[123].json",
+        "run-[2-9]/client-retry/client-[123]/ack-[123].json"
+      ],
+      "holder": "client-j",
+      "audience": "client-j",
+      "contents": ["accepted-envelope", "sealed-packet-share", "availability-ack"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)",
+      "note": "Holds the three sealed frames of that client. Not in v1. The runtime never deletes it."
+    },
+    {
+      "id": "coordinator-result",
+      "paths": ["run/coordinator-result.json", "run-[2-9]/coordinator-result.json"],
+      "holder": "coordinator",
+      "audience": "coordinator-view",
+      "contents": ["weighted-sum", "released-model", "release-identity"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)"
+    },
+    {
+      "id": "role-logs",
+      "paths": ["run/logs/*.log", "run-[2-9]/logs/*.log"],
+      "holder": "each role",
+      "audience": "operator",
+      "contents": ["events", "codes", "timing"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)"
+    },
+    {
+      "id": "role-metrics",
+      "paths": ["run/metrics/*.tmp", "run-[2-9]/metrics/*.tmp", "run/metrics/*.json", "run-[2-9]/metrics/*.json"],
+      "holder": "each role",
+      "audience": "operator",
+      "contents": ["counters", "timing"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)",
+      "note": "A role killed while it writes its counters leaves a .tmp file."
+    },
+    {
+      "id": "role-output",
+      "paths": ["run/output/*.stdout", "run-[2-9]/output/*.stdout", "run/output/*.stderr", "run-[2-9]/output/*.stderr"],
+      "holder": "each role",
+      "audience": "operator",
+      "contents": ["submission-status", "codes"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)",
+      "note": "New. Role stderr was dropped before."
+    },
+    {
+      "id": "control-files",
+      "paths": [
+        "run/release.go",
+        "run-[2-9]/release.go",
+        "run/*.sock",
+        "run-[2-9]/*.sock",
+        "run/*.lock",
+        "run-[2-9]/*.lock"
+      ],
+      "holder": "operator",
+      "audience": "operator",
+      "contents": [],
+      "policy": "no content"
+    },
+    {
+      "id": "outbox-publication",
+      "paths": ["published/*.publication.json"],
+      "holder": "authority",
+      "audience": "public",
+      "contents": ["release-identity", "released-model"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)",
+      "note": "No longer carries the weighted sum, the denominator or the certificate."
+    },
+    {
+      "id": "receipt",
+      "paths": ["<id>.json", "mutations/*.json"],
+      "holder": "authority",
+      "audience": "auditor",
+      "contents": ["release-certificate", "accepted-envelope", "aggregate-share", "weighted-sum", "released-model"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)",
+      "note": "Its holder can compute the weighted sum from the shares, even if the sum fields were removed."
+    },
+    {
+      "id": "demo-report",
+      "paths": ["demo-report.json"],
+      "holder": "demo harness",
+      "audience": "coordinator-view",
+      "contents": ["weighted-sum", "released-model", "submission-status", "timing"],
+      "policy": "run-report (operational-deletable)"
+    },
+    {
+      "id": "chain-evidence",
+      "paths": [
+        "chain-mutations/*/receipt-[12].json",
+        "other-ledger/<id>.json",
+        "other-ledger/authority/ledger.sqlite*",
+        "other-ledger/published/*.publication.json",
+        "other-ledger/run/*",
+        "other-ledger/run/*/*",
+        "other-ledger/run/*/*/*"
+      ],
+      "holder": "demo harness",
+      "audience": "coordinator-view",
+      "contents": ["copies of the classes above"],
+      "policy": "not in consent policy 0.3.0 (DEC-9)",
+      "note": "Only in two-round demos: broken receipt chains and a second ledger."
+    },
+    {
+      "id": "canary-side-file",
+      "paths": ["client-input-canaries.json"],
+      "holder": "demo harness",
+      "audience": "none: test secret",
+      "contents": ["client-input", "plaintext-packet-share"],
+      "policy": "test builds only"
+    }
+  ],
+  "changed_since_v1": [
+    {
+      "observer": "client-j",
+      "item": "weighted-sum",
+      "v1": "full, through the client status view",
+      "now": "none; the release block has only release_id and model",
+      "evidence": "crates/fzkml-run/src/api.rs, ReleaseView; checked by checked_operator_view and the canary run"
+    },
+    {
+      "observer": "operator",
+      "item": "weighted-sum",
+      "v1": "full, through the operator status view",
+      "now": "not in status; still printed by the demo console (F2-demo-stdout)",
+      "evidence": "specs/privacy/canary-harness-v2.json"
+    },
+    {
+      "observer": "public",
+      "item": "weighted-sum",
+      "v1": "in the outbox publication (F1)",
+      "now": "not published; model and denominator still leave at most denominator + 1 candidates (F5)",
+      "evidence": "published/*.publication.json of a real run"
+    },
+    {
+      "observer": "recipient-j",
+      "item": "packet-share",
+      "v1": "stored in plaintext",
+      "now": "stored sealed; its key lies in setup/keys/ for the same OS user",
+      "evidence": "crates/fzkml-core/src/aggregation/recipient_store.rs"
+    },
+    {
+      "observer": "client-j",
+      "item": "sealed-packet-share",
+      "v1": "not listed",
+      "now": "kept in run/client-retry/ with no deletion",
+      "evidence": "crates/fzkml-run/src/client_retry.rs"
+    },
+    {
+      "observer": "operator",
+      "item": "role stdout and stderr",
+      "v1": "not listed",
+      "now": "kept in run/output/",
+      "evidence": "crates/fzkml-run/src/demo.rs"
+    }
+  ],
+  "coalitions": {
+    "targets": {
+      "S": "weighted sum of the three updates",
+      "u1": "client 1's exact update",
+      "u2": "client 2's exact update",
+      "u3": "client 3's exact update"
+    },
+    "minimal": {
+      "S": [
+        ["coordinator"],
+        ["authority"],
+        ["auditor"],
+        ["recipient-1", "recipient-2"],
+        ["recipient-1", "recipient-3"],
+        ["recipient-2", "recipient-3"],
+        ["client-1", "client-2", "client-3"]
+      ],
+      "u1": [
+        ["client-1"],
+        ["recipient-1", "recipient-2"],
+        ["recipient-1", "recipient-3"],
+        ["recipient-2", "recipient-3"],
+        ["client-2", "client-3", "coordinator"],
+        ["client-2", "client-3", "authority"],
+        ["client-2", "client-3", "auditor"]
+      ],
+      "u2": [
+        ["client-2"],
+        ["recipient-1", "recipient-2"],
+        ["recipient-1", "recipient-3"],
+        ["recipient-2", "recipient-3"],
+        ["client-1", "client-3", "coordinator"],
+        ["client-1", "client-3", "authority"],
+        ["client-1", "client-3", "auditor"]
+      ],
+      "u3": [
+        ["client-3"],
+        ["recipient-1", "recipient-2"],
+        ["recipient-1", "recipient-3"],
+        ["recipient-2", "recipient-3"],
+        ["client-1", "client-2", "coordinator"],
+        ["client-1", "client-2", "authority"],
+        ["client-1", "client-2", "auditor"]
+      ]
+    },
+    "not_covered": [
+      "Range effects. The updates lie in [-34, 34], so a sum of 136 or -136 fixes all three.",
+      "Client inputs (x, y). An update is a function of them and of the public parent model, so it narrows them down.",
+      "The released model, which bounds the sum but is not a linear form."
+    ]
+  },
+  "provers": {
+    "witness": [
+      "x",
+      "y",
+      "blind",
+      "data_blind"
+    ],
+    "modes": [
+      {
+        "id": "trusted-cluster",
+        "status": "the pilot-a1 runtime: each client proves in its own process",
+        "witness_view": {
+          "one prover": "full",
+          "all provers together": "full"
+        },
+        "assumption": "trust",
+        "text": "The client trusts the machine it proves on, including its administrators, logs and memory."
+      },
+      {
+        "id": "outsourced-prover",
+        "status": "not implemented",
+        "witness_view": {
+          "one prover": "full",
+          "all provers together": "full"
+        },
+        "assumption": "trust or attestation",
+        "text": "The prover receives the whole witness. Zero knowledge hides it from the verifier, not from the prover. The client has to trust the operator, or check an attestation of the prover's code and hardware. No attestation check exists here."
+      },
+      {
+        "id": "collaborative-prover",
+        "status": "not implemented",
+        "witness_view": {
+          "one prover": "one secret share",
+          "all provers together": "full"
+        },
+        "assumption": "cryptographic",
+        "text": "Each prover holds one share. A coalition below the sharing threshold learns nothing only if the multi-party protocol is secure and the provers do not collude. Whoever builds the shares sees the full witness, so that has to be the client."
+      }
+    ]
+  }
+}

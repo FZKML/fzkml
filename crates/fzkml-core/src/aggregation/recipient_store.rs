@@ -38,6 +38,10 @@ fn database<T>(result: rusqlite::Result<T>) -> Result<T> {
 const PRAGMAS: &str = "PRAGMA locking_mode=EXCLUSIVE; PRAGMA secure_delete=ON;
     PRAGMA temp_store=MEMORY; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;";
 
+/// Serial, share and blind of one opened packet (test only).
+#[cfg(feature = "fault-injection")]
+pub type PlaintextPacket = (Id, Vec<u8>, Vec<u8>);
+
 /// Refuse a symlink, a non-regular file, a group/world-accessible file or extra links.
 fn check_file(path: &Path) -> Result<()> {
     let info =
@@ -307,6 +311,41 @@ impl DurableRecipient {
                 .execute_batch("CREATE TABLE IF NOT EXISTS forgotten (context BLOB PRIMARY KEY);"),
         )?;
         erase(&mut connection, context.id()?)
+    }
+    /// Test only: (serial, share, blind) of every stored packet of `context`, in plain
+    /// form, so a disclosure scan can search for the bytes the runtime must keep sealed.
+    #[cfg(feature = "fault-injection")]
+    pub fn plaintext_packets(
+        path: &Path,
+        context: &Context,
+        secret: &RecipientEncryptionKey,
+        index: u8,
+    ) -> Result<Vec<PlaintextPacket>> {
+        use super::crypto::scalar_bytes;
+        check_file(path)?;
+        let connection = database(Connection::open_with_flags(
+            path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        ))?;
+        let mut query = database(
+            connection
+                .prepare("SELECT contribution,frame FROM packets WHERE context=?1 ORDER BY serial"),
+        )?;
+        let rows =
+            database(query.query_map([context.id()?.as_slice()], |r| Ok((r.get(0)?, r.get(1)?))))?;
+        let mut found = Vec::new();
+        for row in rows {
+            let (contribution, frame): (Vec<u8>, Vec<u8>) = database(row)?;
+            let contribution: Contribution = super::durable::parse(&contribution)?;
+            let packet =
+                SealedPacket::from_bytes(frame)?.open(secret, context, &contribution, index)?;
+            found.push((
+                packet.serial,
+                scalar_bytes(packet.share)?,
+                scalar_bytes(packet.blind)?,
+            ));
+        }
+        Ok(found)
     }
     pub fn stored(&self, context: Id) -> Result<usize> {
         database(self.connection.query_row(

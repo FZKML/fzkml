@@ -986,7 +986,10 @@ fn release(
             })
         });
         match share.and_then(take::<AggregateShare>) {
-            Ok(share) => shares.push(share),
+            Ok(share) => {
+                crate::canary::leak(&share);
+                shares.push(share)
+            }
             Err(e) => ops::log(
                 "coordinator",
                 &format!("share-unavailable-{role}"),

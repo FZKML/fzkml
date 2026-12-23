@@ -13,15 +13,18 @@
 //! only.
 use crate::Result;
 use crate::api::Manifest;
-use crate::roles::FIXTURE;
-use fzkml_core::aggregation::{PARENT_RANGE, hex, local_update};
+use crate::roles::{FIXTURE, Setup};
+#[cfg(feature = "fault-injection")]
+use fzkml_core::aggregation::DurableRecipient;
+use fzkml_core::aggregation::{AggregateShare, PARENT_RANGE, hex, local_update};
 use fzkml_core::{Batch, ContractError, evaluate};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+use std::path::Path;
 
 /// Side file under a demo output directory; it holds the canaries, so scanners skip it.
 pub const FILE: &str = "client-input-canaries.json";
-pub const VERSION: &str = "fzkml-client-input-canaries-v1";
+pub const VERSION: &str = "fzkml-client-input-canaries-v2";
 const DOMAIN: &[u8] = b"fzkml-client-input-canary-v1\0";
 
 /// (weighted sum, denominator, model) of the plain computation over `inputs`.
@@ -187,6 +190,57 @@ pub struct RoundCanary {
     pub denominator: u32,
     pub model: i64,
     pub clients: Vec<ClientCanary>,
+    /// Filled once the round is over (`packets`); empty before that.
+    pub packets: Vec<PacketCanary>,
+}
+/// Plaintext Shamir share and blind of one stored packet. Runtime files hold it only
+/// sealed, so its bytes belong in no file but `FILE`.
+#[derive(Serialize)]
+pub struct PacketCanary {
+    pub recipient: u8,
+    pub serial: String,
+    pub share_hex: String,
+    pub blind_hex: String,
+}
+/// Open every packet in the three recipient stores of a finished round with the setup's
+/// recipient keys. Builds without `fault-injection` refuse.
+#[cfg(feature = "fault-injection")]
+pub fn packets(setup: &Setup, sockets: &Path) -> Result<Vec<PacketCanary>> {
+    let context = setup.manifest()?.context;
+    let mut found = Vec::new();
+    for recipient in 1..=3u8 {
+        let store = sockets.join(format!("recipient-{recipient}.sqlite"));
+        if !store.exists() {
+            continue; // variant B starts only two recipients
+        }
+        let secret = setup.encryption_key(recipient)?;
+        for (serial, share, blind) in
+            DurableRecipient::plaintext_packets(&store, &context, &secret, recipient)?
+        {
+            found.push(PacketCanary {
+                recipient,
+                serial: hex(&serial),
+                share_hex: hex(&share),
+                blind_hex: hex(&blind),
+            });
+        }
+    }
+    Ok(found)
+}
+#[cfg(not(feature = "fault-injection"))]
+pub fn packets(_: &Setup, _: &Path) -> Result<Vec<PacketCanary>> {
+    Err(ContractError("unexpected-argument"))
+}
+
+/// Test only: with `FZKML_CANARY_LEAK=stderr`, print an aggregate share to stderr. The
+/// disclosure harness runs once like this to prove that such a leak is caught (#52).
+pub fn leak(share: &AggregateShare) {
+    #[cfg(feature = "fault-injection")]
+    if std::env::var("FZKML_CANARY_LEAK").as_deref() == Ok("stderr") {
+        eprintln!("debug: aggregate share {}", hex(&share.share));
+    }
+    #[cfg(not(feature = "fault-injection"))]
+    let _ = share;
 }
 impl RoundCanary {
     pub fn new(manifest: &Manifest) -> Result<Self> {
@@ -213,6 +267,7 @@ impl RoundCanary {
                     binary_hex: hex(&binary(x, y)),
                 })
                 .collect(),
+            packets: vec![],
         })
     }
     /// Every canary form found in `data`, as "client-N:form".
@@ -247,7 +302,7 @@ pub struct CanaryFile<'a> {
     pub scope: &'static str,
     pub rounds: &'a [RoundCanary],
 }
-pub const SCOPE: &str = "Test only (fault-injection build): per-run synthetic client inputs used as leak canaries. This file is their only legitimate copy; scanners skip it. No privacy guarantee follows from a canary not being found.";
+pub const SCOPE: &str = "Test only (fault-injection build): per-run synthetic client inputs and packet shares used as leak canaries. This file is their only legitimate copy; scanners skip it. No privacy guarantee follows from a canary not being found.";
 
 #[cfg(test)]
 mod tests {
@@ -302,6 +357,7 @@ mod tests {
                 text: text_forms(-23, 17),
                 binary_hex: hex(&binary(-23, 17)),
             }],
+            packets: vec![],
         };
         let pretty = serde_json::to_vec_pretty(&serde_json::json!({"x": -23, "y": 17})).unwrap();
         assert!(!round.find(&pretty).is_empty());
