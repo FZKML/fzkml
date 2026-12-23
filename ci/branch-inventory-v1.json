@@ -35,7 +35,7 @@
         "value": "retire",
         "reason": "Only here: runs and generators of the first S02 references, a private-transition v2 oracle that was never adopted, and three vector files derived from the manuscript, which may not enter main. The five topics of #197 are on main. The other references are ported in #387, #390, #396 and #422. Retire after those four merge."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S02 (#54 to #62, #85)",
       "note": "Issue #209 minimum row. Base of open PRs #168, #169, #179, #180, #185. Branch head moved after PR #124 (later stacked merges). Head moved from aba28ea8009b at the d0d970b pin."
@@ -61,7 +61,7 @@
         "value": "retire",
         "reason": "Only here: runs of the first MPC and HE experiments with their lock files and schemas. #426, #428 and #430 replace the experiments for #80 to #83. Retire after they merge."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S05 (#81, #82, #83)",
       "note": "Issue #209 minimum row. Base of open PRs #162. Head moved from 45345c6b5b0d at the d0d970b pin."
@@ -89,7 +89,7 @@
         "value": "retire",
         "reason": "Only here: first versions of the S02 runs and of the M5 workloads, and an unused toy generator. #387, #396 and #415 port the parts that open issues need. Retire after they merge. Do not merge the branch."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S02 and S05",
       "note": "Issue #209 minimum row. Base of open PRs #158, #160. Branch head moved after PR #72 (later stacked merges). Head moved from cacc8d03f43c at the d0d970b pin."
@@ -123,7 +123,7 @@
         "value": "keep-as-research-branch",
         "reason": "Only here: prose contracts and a reference for M4 scaling (specifications/m4), conformance observations that experiments/m0/scoped-capabilities-v1.json on main cites, and an exact sensitivity simulation for the adoption study. #399 and #414 port what CI and the outcome study need. The rest is a research record that no open criterion asks for. Do not merge the branch."
       },
-      "decision": "undecided",
+      "decision": "keep-as-research-branch",
       "lands_by": null,
       "suggested_owner": "S03 (#76 to #79), S05 (#105)",
       "note": "Issue #209 minimum row. Branch head moved after PR #121 (later stacked merges)."
@@ -150,7 +150,7 @@
         "value": "keep-as-research-branch",
         "reason": "Only here: a bounded queue model (completion.py) with its note. It needs specifications/m4, which is not on main. Unmerged functionality. The native queue tests already on main cover the same cancel, retry and commit cases. S03 ports the model only if #77 needs it."
       },
-      "decision": "undecided",
+      "decision": "keep-as-research-branch",
       "lands_by": null,
       "suggested_owner": "S03 (#77)",
       "note": "Issue #209 minimum row. Branch head moved after PR #154 (later stacked merges)."
@@ -175,7 +175,7 @@
         "value": "retire",
         "reason": "Only here: two outcome-check functions and three tests for #119, in older versions of three files. #143 landed the #117 work, and main already tests a changed checkpoint digest (#118). S04 rewrites the two checks for #119 after #418 merges. Merging the branch would remove newer checks."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S04 (#119)",
       "note": "Issue #209 minimum row. Branch head moved after PR #143 (later stacked merges)."
@@ -201,7 +201,7 @@
         "value": "keep-as-research-branch",
         "reason": "Only here: an evidence index, a review packet draft, a same-host process benchmark and a draft of book text. No open issue asks for them. The export, review packet and benchmark code on main replaced them."
       },
-      "decision": "undecided",
+      "decision": "keep-as-research-branch",
       "lands_by": null,
       "suggested_owner": "S04 (#84, #107, #108)",
       "note": "Issue #209 minimum row. Branch head moved after PR #127 (later stacked merges)."
@@ -232,7 +232,7 @@
         "value": "retire",
         "reason": "Only here: nothing: ten files differ, and all are earlier versions of files on main. Superseded."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S04",
       "note": "Branch head moved after PR #67 (later stacked merges)."
@@ -261,7 +261,7 @@
         "value": "keep-as-research-branch",
         "reason": "Only here: the first M3 and M4 profiling code and one raw native profile. #387, #423 and #425 replace the code. The raw measurements are the reason to keep the branch."
       },
-      "decision": "undecided",
+      "decision": "keep-as-research-branch",
       "lands_by": null,
       "suggested_owner": "S05 (#63 to #65)",
       "note": "Branch head moved after PR #68 (later stacked merges)."
@@ -288,7 +288,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/m0-scientific-specifications, which carries all 15 absent and 3 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -318,7 +318,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -349,7 +349,7 @@
         "value": "keep-as-research-branch",
         "reason": "Only here: a Python reference for connected histories and for witness visibility, with five notes. The native receipt chain (#51), the observer tables (#52) and #415 (#53) replace them. The history reference is the only independent model of a trusted selection service."
       },
-      "decision": "undecided",
+      "decision": "keep-as-research-branch",
       "lands_by": null,
       "suggested_owner": "S03 (#51), S02 (#52, #54)",
       "note": "Branch head moved after PR #69 (later stacked merges)."
@@ -381,7 +381,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/ci-research-release, which carries all 15 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -408,7 +408,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 1 absent and 9 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -437,7 +437,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (65 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -463,7 +463,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s01/117-s02-lineage. No absent or differing content is left on this head. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -486,7 +486,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s01/117-s02-lineage, which carries all 0 absent and 3 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -509,7 +509,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 83 absent and 14 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from 12f9fcfc759f at the d0d970b pin."
@@ -532,7 +532,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 83 absent and 14 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from 80f935ec5b4e at the d0d970b pin."
@@ -559,7 +559,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -588,7 +588,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s01/90-neural-reproduction, which carries all 10 absent and 10 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -620,7 +620,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 1 absent and 6 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -644,7 +644,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 56 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -668,7 +668,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/59-matched-completion, which carries all 118 absent and 14 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Head moved from 4bd71ff5d1cf at the d0d970b pin."
@@ -691,7 +691,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/compression-trajectory, which carries all 123 absent and 14 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Head moved from ed3721bfb762 at the d0d970b pin."
@@ -715,7 +715,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/59-completion-evidence, which carries all 114 absent and 14 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Head moved from ba944eb98bfe at the d0d970b pin."
@@ -738,7 +738,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 100 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -763,7 +763,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 106 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -787,7 +787,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/exact-math-references, which carries all 125 absent and 14 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Head moved from 9a8d54c830d5 at the d0d970b pin."
@@ -814,7 +814,7 @@
         "value": "retire",
         "reason": "Only here: runs and generators of the data-lineage references. The lineage, join and summary code is on main. #422 records new runs. Retire after it merges."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S02 (#96 to #100)",
       "note": "Branch head moved after PR #132 (later stacked merges)."
@@ -840,7 +840,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 93 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -863,7 +863,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/protected-experiments, which carries all 71 absent and 7 differing paths; decide on that row."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Head moved from 1d635f3665eb at the d0d970b pin."
@@ -886,7 +886,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 79 absent and 13 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -909,7 +909,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded)."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Head moved from b5dbc1b25033 at the d0d970b pin."
@@ -933,7 +933,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 85 absent and 15 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -958,7 +958,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 110 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -982,7 +982,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 108 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1007,7 +1007,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 89 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "OS-09 (#197) for S02 mathematics",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1037,7 +1037,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1067,7 +1067,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1101,7 +1101,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1128,7 +1128,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1155,7 +1155,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 56 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1181,7 +1181,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 45 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1206,7 +1206,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 47 absent and 18 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1233,7 +1233,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1260,7 +1260,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 23 absent and 15 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1283,7 +1283,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 56 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1309,7 +1309,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 12 absent and 13 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1334,7 +1334,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (167 superseded)."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from e7bf3431e1a1 at the d0d970b pin."
@@ -1360,7 +1360,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1384,7 +1384,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #175 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from 140013d13fa5 at the d0d970b pin. Head moved from cdef70605f1f at the 301d56c pin."
@@ -1409,7 +1409,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 60 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1432,7 +1432,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 59 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1463,7 +1463,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 55 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1489,7 +1489,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #178 merged into main on 2026-12-05."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from aee8b98b33c7 at the d0d970b pin."
@@ -1514,7 +1514,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (99 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1539,7 +1539,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (104 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1564,7 +1564,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (192 superseded)."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from 02ee1636220d at the d0d970b pin."
@@ -1587,7 +1587,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1614,7 +1614,7 @@
         "value": "retire",
         "reason": "Its head is an ancestor of live branch codex/s04/model-capacity, which carries all 12 absent and 9 differing paths; decide on that row. Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1639,7 +1639,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (167 superseded)."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from 7e24d34929a1 at the d0d970b pin."
@@ -1663,7 +1663,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (194 superseded)."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Head moved from 9a0c08e2a022 at the d0d970b pin."
@@ -1687,7 +1687,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (99 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1713,7 +1713,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (97 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1742,7 +1742,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1766,7 +1766,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1796,7 +1796,7 @@
         "value": "retire",
         "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Deleted on origin by 2026-12-04; head is the d0d970b pin."
@@ -1823,7 +1823,7 @@
         "value": "retire",
         "reason": "Only here: one file of candidate claims and its schema. claims/registry.json on main replaced both."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S02",
       "note": "Branch head moved after PR #73 (later stacked merges)."
@@ -1844,7 +1844,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #265 merged into claude/s03-s02-requests on 2026-12-05."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "Session 01",
       "note": "Added from the current origin codex/* snapshot. Head moved from a02f059f295e at the 301d56c pin."
@@ -1865,7 +1865,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #266 merged into main on 2026-12-07."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "Session 01",
       "note": "Added from the current origin codex/* snapshot."
@@ -1886,7 +1886,7 @@
         "value": "retire",
         "reason": "#264 merged into codex/s01/protocol-v2-baseline (not main) on 2026-12-06; this head is an ancestor of that live branch, which carries the same two absent and two differing paths. Decide on codex/s01/protocol-v2-baseline."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "Session 01",
       "note": "Added from the current origin codex/* snapshot. Head moved from 8a1ce0513158 at the 301d56c pin."
@@ -1909,7 +1909,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #269 merged into codex/s01/accountant-receipt-attestation on 2026-12-06."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -1924,7 +1924,7 @@
         "value": "retire",
         "reason": "Only here: one Rust test of the State and Context v2 known answers, and its note. tests/test_state_v2.py on main pins the same digests, and the pinned pilot-a1 envelopes carry them into the Rust tests."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S01 (#193)",
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -1953,7 +1953,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #267 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -1978,7 +1978,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #268 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2009,7 +2009,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #272 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2033,7 +2033,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #275 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2064,7 +2064,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #284 merged into main on 2026-12-09."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2088,7 +2088,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #285 merged into main on 2026-12-07."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2111,7 +2111,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #290 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2134,7 +2134,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #287 merged into main on 2026-12-09."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2158,7 +2158,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #289 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2182,7 +2182,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #288 merged into main on 2026-12-09."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2205,7 +2205,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #291 merged into main on 2026-12-09."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2228,7 +2228,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #282 merged into main on 2026-12-09."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2251,7 +2251,7 @@
         "value": "review-open-pr",
         "reason": "Only here: the code of #276 and one manuscript-derived vector, which may not enter main. #396 recovers the code without that vector. Close #276 when #396 merges, then retire."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S05 (#80)",
       "note": "Added at the 2396e00 re-pin (2026-12-10). Head moved from 29e2ba541598 (fast-forward merge of main) at the fa7a343 re-pin."
@@ -2277,7 +2277,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #277 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2300,7 +2300,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #280 merged into main on 2026-12-08."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2323,7 +2323,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #281 merged into main on 2026-12-09."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2350,7 +2350,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (content-on-main); #293 merged into main on 2026-12-10."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2376,7 +2376,7 @@
         "value": "retire",
         "reason": "No absent or differing content at the 2396e00 pin (superseded-on-main); #292 merged into main on 2026-12-07."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
@@ -2399,7 +2399,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #317 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2422,7 +2422,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #318 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2446,7 +2446,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #319 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2469,7 +2469,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #303 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2492,7 +2492,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #304 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2515,7 +2515,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #305 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2530,7 +2530,7 @@
         "value": "retire",
         "reason": "Only here: nothing: three files differ, and all are earlier versions of files on main. Superseded."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S02",
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2553,7 +2553,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #383 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2577,7 +2577,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #382 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2600,7 +2600,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #384 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2623,7 +2623,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #381 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2644,7 +2644,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #367 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2675,7 +2675,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #224 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2703,7 +2703,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #357 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2726,7 +2726,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #330 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2750,7 +2750,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #300 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2774,7 +2774,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #296 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2797,7 +2797,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #312 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2821,7 +2821,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #354 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2847,7 +2847,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #322 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2871,7 +2871,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #325 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2894,7 +2894,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #355 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2920,7 +2920,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #356 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2947,7 +2947,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #358 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2970,7 +2970,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #331 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -2995,7 +2995,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #343 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3022,7 +3022,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #359 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3045,7 +3045,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #332 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3070,7 +3070,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #328 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3093,7 +3093,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #380 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3120,7 +3120,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #377 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3145,7 +3145,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #379 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3169,7 +3169,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #378 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3198,7 +3198,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #226 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3226,7 +3226,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #228 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3255,7 +3255,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #227 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3283,7 +3283,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #229 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3322,7 +3322,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #223 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3346,7 +3346,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #326 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3374,7 +3374,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #349 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3395,7 +3395,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #252 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3418,7 +3418,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #327 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3442,7 +3442,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #321 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3468,7 +3468,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #323 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3494,7 +3494,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #348 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3517,7 +3517,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #256 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3564,7 +3564,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #222 and #242 and #244 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3588,7 +3588,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #238 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3611,7 +3611,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #363 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3634,7 +3634,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #342 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3657,7 +3657,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #337 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3681,7 +3681,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #360 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3704,7 +3704,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #336 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3727,7 +3727,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #340 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3750,7 +3750,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #335 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3773,7 +3773,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #333 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3797,7 +3797,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #345 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3820,7 +3820,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #347 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3843,7 +3843,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #341 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3867,7 +3867,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #338 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3890,7 +3890,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #362 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3914,7 +3914,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #339 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3935,7 +3935,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #366 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3959,7 +3959,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #364 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -3983,7 +3983,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #334 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4009,7 +4009,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #361 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4038,7 +4038,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #260 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4066,7 +4066,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #263 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4091,7 +4091,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #324 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4116,7 +4116,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #248 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4141,7 +4141,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #255 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4156,7 +4156,7 @@
         "value": "retire",
         "reason": "No absent or differing content. No pull request merged from it."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4181,7 +4181,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #320 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4205,7 +4205,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #351 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4232,7 +4232,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #245 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4255,7 +4255,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #350 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4281,7 +4281,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #353 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4308,7 +4308,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #246 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4335,7 +4335,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #254 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4364,7 +4364,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #352 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4385,7 +4385,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #365 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4409,7 +4409,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #329 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4430,7 +4430,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #262 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4454,7 +4454,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #368 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4477,7 +4477,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #376 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4500,7 +4500,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #374 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4523,7 +4523,7 @@
         "value": "retire",
         "reason": "No absent or differing content. #375 merged."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4544,7 +4544,7 @@
         "value": "retire",
         "reason": "#386 merged the same update on 2026-12-23 and #372 is closed. Dependabot deleted the branch."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4565,7 +4565,7 @@
         "value": "review-open-pr",
         "reason": "Only here: the version change of #371. A major version of the signature library. #389 proposes to defer it. Close #371 with the decision on #389."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S04 with S01 (#208)",
       "note": "Added at the 8568539 re-pin (2026-12-23). Head moved from 84dd262929e6 at the 8568539 pin."
@@ -4601,7 +4601,7 @@
         "value": "retire",
         "reason": "Only here: the version change of #299, which is closed. It needs rustc 1.87, and the workspace pins 1.85.1."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S04",
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4622,7 +4622,7 @@
         "value": "retire",
         "reason": "No absent or differing content. No pull request merged from it."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4648,7 +4648,7 @@
         "value": "retire",
         "reason": "No absent or differing content. No pull request merged from it."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
@@ -4671,7 +4671,7 @@
         "value": "retire",
         "reason": "#388 is closed; #396 has the same recovery with a wider test."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S05 (#80)",
       "note": "First recorded at the 4d7fb55 pin."
@@ -4694,7 +4694,7 @@
         "value": "retire",
         "reason": "Merged as #386."
       },
-      "decision": "undecided",
+      "decision": "retire",
       "lands_by": null,
       "suggested_owner": "S04",
       "note": "First recorded at the 4d7fb55 pin."

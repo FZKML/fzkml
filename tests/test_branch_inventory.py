@@ -375,12 +375,15 @@ class BranchInventoryTests(unittest.TestCase):
             if pr["base"] != "main"
         }
         self.assertLessEqual({185, 181, 180, 179, 169, 168, 162, 160, 158}, stacked_open)
-        # #240: every row carries S04's recommendation beside a decision it never sets.
+        # #240: the maintainer accepted the table on 2026-12-23. An open pull request that
+        # closes with its branch is recorded as "retire".
+        accepted = {"review-open-pr": "retire"}
         for entry in inventory["branches"]:
             with self.subTest(branch=entry["branch"]):
                 self.assertIsNotNone(entry["recommendation"])
                 self.assertIn(entry["remote"], bi.REMOTE_STATES)
-        self.assertEqual({entry["decision"] for entry in inventory["branches"]}, {"undecided"})
+                value = entry["recommendation"]["value"]
+                self.assertEqual(entry["decision"], accepted.get(value, value))
         out = io.StringIO()
         with redirect_stdout(out):
             code = bi.main(["validate", "--inventory", str(ROOT / "ci/branch-inventory-v1.json")])
