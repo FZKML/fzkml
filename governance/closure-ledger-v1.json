@@ -550,7 +550,7 @@
       "title": "[LANG-01] Record the Rust/Python architecture and proof-backend decision",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         417
@@ -895,7 +895,7 @@
       "title": "[FZK-R004] Preregister the matched baseline and outcome experiment design",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         414,
@@ -946,7 +946,7 @@
       "title": "[FZK-R005] Create authorized synthetic and public-data fixture policies",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "yes",
       "prs": [
         422
@@ -1313,7 +1313,7 @@
       "title": "[FZK-R009] Specify integer, fixed-point and field semantics",
       "owner": "S01",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         384,
@@ -1366,7 +1366,7 @@
       "title": "[LANG-04] Package a thin Python binding with PyO3 and maturin",
       "owner": "S01",
       "state": "needs-integration",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "partly",
       "prs": [
         405
@@ -1415,7 +1415,7 @@
       "title": "[LANG-05] Integrate a Python/PyTorch experiment adapter with explicit numeric semantics",
       "owner": "S01",
       "state": "needs-integration",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "partly",
       "prs": [
         405
@@ -1472,7 +1472,7 @@
       "title": "[FZK-R012] Specify hiding commitments and canonical public statements",
       "owner": "S01",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         417
@@ -1521,7 +1521,7 @@
       "title": "[FZK-R013] Prove and verify a tiny complete local training transition",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [],
       "criteria": [
@@ -1576,7 +1576,7 @@
       "title": "[FZK-R011] Audit proof-backend conformance against the independent arithmetic contract",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         331,
@@ -1629,7 +1629,7 @@
       "title": "[FZK-R014] Harden public-input, verifier-key and proof parsing boundaries",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         322,
@@ -1689,7 +1689,7 @@
       "title": "[FZK-R015] Build the underconstraint and wrong-function adversarial corpus",
       "owner": "S01",
       "state": "needs-integration",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "partly",
       "prs": [
         400,
@@ -2125,7 +2125,7 @@
       "title": "[FZK-R016] Bind the proved contribution to the delivered protected payload",
       "owner": "S01",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         343,
@@ -2177,7 +2177,7 @@
       "title": "[FZK-R017] Bind model, optimizer and local state lineage",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         328,
@@ -2231,7 +2231,7 @@
       "title": "[FZK-R018] Complete a minimal protected aggregation vertical slice",
       "owner": "S03",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [
         419,
@@ -2291,7 +2291,7 @@
       "title": "[FZK-R020] Implement admission, duplicate prevention and identity semantics",
       "owner": "S01",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         417
@@ -2343,7 +2343,7 @@
       "title": "[FZK-R021] Verify accepted roster, weights and aggregate conservation",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         332,
@@ -2398,7 +2398,7 @@
       "title": "[FZK-R022] Make retries, dropout and recovery release-idempotent",
       "owner": "S03",
       "state": "ready-for-implementation",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [
         407,
@@ -2454,7 +2454,7 @@
       "title": "[FZK-R019] Extend secure aggregation to the declared malicious and dropout model",
       "owner": "S01",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "partly",
       "prs": [
         417
@@ -2504,7 +2504,7 @@
       "title": "[FZK-R023] Establish connected certified histories and non-equivocation assumptions",
       "owner": "S03",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "yes",
       "prs": [
         410,
@@ -2562,7 +2562,7 @@
       "title": "[FZK-R024] Audit witness, logs and computing-role visibility",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         419
@@ -2615,7 +2615,7 @@
       "title": "[FZK-R025] Demonstrate valid-but-harmful updates and robustness limits",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
         415,
@@ -2663,7 +2663,7 @@
       "title": "[FZK-R026] Derive sensitivity for the exact released function",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [],
       "criteria": [
@@ -2728,7 +2728,7 @@
       "title": "[FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         421,
@@ -2791,7 +2791,7 @@
       "title": "[FZK-R028] Model honest entropy, noise thresholds and selective abort",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         421,
@@ -2848,7 +2848,7 @@
       "title": "[FZK-R029] Account for the complete observer transcript",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         421,
@@ -2923,7 +2923,7 @@
       "title": "[FZK-R030] Reproduce correlated-release and coalition covariance geometry",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "yes",
       "prs": [],
       "criteria": [
@@ -2982,7 +2982,7 @@
       "title": "[FZK-R031] Model completion-aware sampling and learned-population bias",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         390,
@@ -3034,7 +3034,7 @@
       "title": "[FZK-R032] Verify compression, error feedback and dense-update bounds",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         434
@@ -3087,7 +3087,7 @@
       "title": "[FZK-R033] Implement statistically valid empirical privacy audits",
       "owner": "S02",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [],
       "criteria": [
@@ -3099,7 +3099,7 @@
         {
           "text": "Correlated scores from one trained model cannot be mislabeled as independent training runs.",
           "status": "verified-on-main",
-          "evidence": "test_correlated_models_rng_calibration_and_adaptive_threshold_rejected (#387)."
+          "evidence": "test_correlated_models_rng_calibration_and_adaptive_threshold_rejected (#387). Limit: a repeated model, trial or randomization ID is refused, but one model under two IDs is not detected; the caller declares independence."
         },
         {
           "text": "Reports state tested attack, observer, power, sample count and inconclusive outcomes; no privacy-proof badge is generated.",
@@ -3107,12 +3107,12 @@
           "evidence": "test_failed_trials_and_inconclusive_outcome_retained and test_multiplicity_and_power_are_visible (#387)."
         },
         {
-          "text": "Also required: decide who may register a real audit.",
+          "text": "Also required: decide whether the tested reference code completes this issue.",
           "status": "awaiting-maintainer",
-          "evidence": "All present runs are synthetic."
+          "evidence": "All present runs are synthetic. S02 asked on 2026-12-23; a real audit would be separate later work."
         }
       ],
-      "next_action": "Maintainer: decide who may register a real audit. The reference is on main, and every present run is synthetic.",
+      "next_action": "Maintainer: decide whether the tested reference code is enough to close this issue, with a real audit as separate later work.",
       "history": {
         "merged-to-main": [
           387
@@ -3135,7 +3135,7 @@
       "title": "[FZK-R034] Implement private evaluation and conditional fairness certificates",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [],
       "criteria": [
@@ -3189,7 +3189,7 @@
       "title": "[FZK-R035] Profile the complete time and resource path",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         423,
@@ -3253,7 +3253,7 @@
       "title": "[FZK-R036] Compare proof backends on the same adequate relation",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
         423,
@@ -3306,7 +3306,7 @@
       "title": "[FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
         423,
@@ -3363,7 +3363,7 @@
       "title": "[FZK-R038] Compare streaming, recomputation and external-memory proving",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         423,
@@ -3415,7 +3415,7 @@
       "title": "[FZK-R039] Stress bounded verification queues and accepted-state concurrency",
       "owner": "S03",
       "state": "ready-for-implementation",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [],
       "criteria": [
@@ -3457,7 +3457,7 @@
       "title": "[FZK-R040] Compose recursive or aggregated certificates without losing state meaning",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         429
@@ -3507,7 +3507,7 @@
       "title": "[FZK-R041] Separate transport hierarchy from privacy cohorts",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [],
       "criteria": [
@@ -3556,7 +3556,7 @@
       "title": "[FZK-R042] Track certified progress in asynchronous and speculative execution",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
         276,
@@ -3606,7 +3606,7 @@
       "title": "[FZK-R043] Benchmark collaborative proving with protected distributed witnesses",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
         428
@@ -3658,7 +3658,7 @@
       "title": "[FZK-R044] Compare HE, MPC and attested execution for one matched workload",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
         426
@@ -3706,7 +3706,7 @@
       "title": "[FZK-R045] Audit post-quantum claims across the complete stack",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         430
@@ -3754,7 +3754,7 @@
       "title": "[FZK-R046] Evaluate capacity, recovery and distinct scale axes",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         444
@@ -3799,7 +3799,7 @@
       "title": "[FZK-R047] Validate numerical refinement, optimizer assumptions and error budgets",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         423,
@@ -3855,7 +3855,7 @@
       "title": "[FZK-R048] Implement proof-carrying frozen-feature ridge statistics and solver certificates",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "yes",
       "prs": [
         445
@@ -3903,7 +3903,7 @@
       "title": "[FZK-R049] Implement fixed-factor private adapter aggregation",
       "owner": "S05",
       "state": "awaiting-external-research",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         445
@@ -3953,7 +3953,7 @@
       "title": "[FZK-R050] Specify heterogeneous adapter eligibility and hidden-state sensitivity",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "yes",
       "prs": [
         438,
@@ -4003,7 +4003,7 @@
       "title": "[FZK-R051] Compile one robust aggregate under the declared privacy boundary",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4052,7 +4052,7 @@
       "title": "[FZK-R052] Add tiny neural classifier reference and proof workloads",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4101,7 +4101,7 @@
       "title": "[FZK-R053] Evaluate a small language-model adaptation and private-retrieval path",
       "owner": "S05",
       "state": "awaiting-external-research",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4152,7 +4152,7 @@
       "title": "[FZK-R054] Specify preference, distillation and synthetic-data release experiments",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4202,7 +4202,7 @@
       "title": "[FZK-R055] Design self-supervised and multimodal correspondence experiments",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4252,7 +4252,7 @@
       "title": "[FZK-R056] Define graph and recommendation privacy and proof fixtures",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4302,7 +4302,7 @@
       "title": "[FZK-R057] Evaluate time-series and edge learning under uneven resources",
       "owner": "S05",
       "state": "awaiting-external-research",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         415,
@@ -4347,7 +4347,7 @@
       "title": "[FZK-R058] Bound feasibility claims for diffusion, world models and interactive agents",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         426,
@@ -4399,7 +4399,7 @@
       "title": "[FZK-R059] Version big-data snapshots and preprocessing lineage",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "yes",
       "prs": [
         392,
@@ -4459,7 +4459,7 @@
       "title": "[FZK-R060] Implement private-join and entity-contribution bounds",
       "owner": "S02",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "yes",
       "prs": [
         422
@@ -4515,7 +4515,7 @@
       "title": "[FZK-R062] Measure compact summaries, cached witnesses and amortization",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         422
@@ -4563,7 +4563,7 @@
       "title": "[FZK-R063] Verify retained-set deletion and model removal transitions",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         420,
@@ -4616,7 +4616,7 @@
       "title": "[FZK-R064] Reproduce private contribution valuation and reward limitations",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         422
@@ -4673,7 +4673,7 @@
       "title": "[FZK-R065] Separate learning gains from count, diversity and label quality",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         349,
@@ -4732,7 +4732,7 @@
       "title": "[FZK-R066] Prepare sector-specific replication manifests and one runnable pilot",
       "owner": "S05",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "yes",
       "prs": [
         286
@@ -4782,7 +4782,7 @@
       "title": "[FZK-R067] Test whether stronger privacy and verification actually unlock data",
       "owner": "S05",
       "state": "awaiting-external-research",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         414,
@@ -4844,7 +4844,7 @@
       "title": "[FZK-R068] Benchmark certified time to quality on heterogeneous hardware",
       "owner": "S05",
       "state": "awaiting-external-research",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         418,
@@ -5635,7 +5635,7 @@
       "title": "[CI-24] Create matched model-outcome experiments with subgroup results",
       "owner": "S05",
       "state": "needs-integration",
-      "assessed_by": "S04 and S05; the owner checked the row",
+      "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
         405,
@@ -5812,7 +5812,7 @@
       "title": "[OS-01] Ratify the pilot profile protected-aggregation-v1-candidate and reject mismatched fixtures before scheduling",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         417,
@@ -5856,7 +5856,7 @@
       "title": "[OS-03] Persist proving and verifying parameters and resolve keys by relation and epoch",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         417,
@@ -5905,7 +5905,7 @@
       "title": "[OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         392,
@@ -5951,7 +5951,7 @@
       "title": "[OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation",
       "owner": "S03",
       "state": "needs-integration",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [
         393
@@ -5995,7 +5995,7 @@
       "title": "[OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts",
       "owner": "S02",
       "state": "needs-integration",
-      "assessed_by": "S04 and S02; the owner checked the row",
+      "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
         420,
@@ -6050,7 +6050,7 @@
       "title": "[OS-16] Operator runbook and read-only run inspection, validated by a second operator",
       "owner": "S03",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "yes",
       "prs": [
         435
@@ -6147,7 +6147,7 @@
       "title": "[OS-29] Run two connected multi-process rounds and reject a broken chain",
       "owner": "S03",
       "state": "awaiting-independent-review",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "yes",
       "prs": [
         410,
@@ -6317,7 +6317,7 @@
       "title": "[OS-33] Bind model version, optimizer and initialization identifiers into the round and define promotion",
       "owner": "S01",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
+      "assessed_by": "S04; session S01 checked the row",
       "on_main": "yes",
       "prs": [
         417
@@ -6611,7 +6611,7 @@
       "title": "OS-36 · Document pilot incident routing and severity",
       "owner": "S03",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "yes",
       "prs": [
         404
@@ -6793,7 +6793,7 @@
       "title": "[OS-10..17 follow-up] Replace fzkml-run stand-ins for OS-01, OS-03 and OS-28 and move run-level rejection codes to the registry",
       "owner": "S03",
       "state": "needs-integration",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [
         394,
@@ -6850,7 +6850,7 @@
       "title": "[S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve",
       "owner": "S03",
       "state": "needs-integration",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [
         420,
@@ -6900,7 +6900,7 @@
       "title": "[S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups",
       "owner": "S03",
       "state": "ready-for-implementation",
-      "assessed_by": "S04 and S03; the owner checked the row",
+      "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
       "prs": [
         347,

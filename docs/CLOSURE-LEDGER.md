@@ -90,7 +90,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #58 [FZK-R030] Reproduce correlated-release and coalition covariance geometry | S02 | awaiting-independent-review | 4 of 5 | Maintainer: name an independent mathematical reviewer; S02 knows of no remaining implementation gap. |
 | #59 [FZK-R031] Model completion-aware sampling and learned-population bias | S02 | needs-integration | 2 of 3 | Maintainer: review and merge #390. |
 | #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the compression reference, which is on main. |
-| #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | awaiting-maintainer | 3 of 4 | Maintainer: decide who may register a real audit. The reference is on main, and every present run is synthetic. |
+| #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | awaiting-maintainer | 3 of 4 | Maintainer: decide whether the tested reference code is enough to close this issue, with a real audit as separate later work. |
 | #62 [FZK-R034] Implement private evaluation and conditional fairness certificates | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent reviewer for the private-evaluation reference, which is on main. |
 | #63 [FZK-R035] Profile the complete time and resource path | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows. |
 | #64 [FZK-R036] Compare proof backends on the same adequate relation | S05 | awaiting-maintainer | 0 of 5 | Maintainer: decide whether an isolated crate with its own Cargo lock is accepted (#425, stacked on #423); cryptography and provenance review follow. |
@@ -249,7 +249,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#58**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#59**, branch-only: Weighting experiments report variance, coverage and resource/availability bias rather than assuming correction is free. #390 adds the matched-seed comparison and the weight-drift case.
 - **#60**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#61**, awaiting-maintainer: Also required: decide who may register a real audit. All present runs are synthetic.
+- **#61**, awaiting-maintainer: Also required: decide whether the tested reference code completes this issue. All present runs are synthetic. S02 asked on 2026-12-23; a real audit would be separate later work.
 - **#62**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#63**, branch-only: Report wall time, aggregate work, peak live RAM/VRAM, disk, bytes and retries without double counting. #423, on CPU only.
 - **#63**, branch-only: Cold/warm setup, batch latency and time to certified quality are separately labeled. #423; time to quality is in #418.
