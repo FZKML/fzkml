@@ -128,7 +128,7 @@ class ExportTests(BundleTestCase):
         self.assertEqual(report["verdict"], "accepted")
         self.assertFalse(report["approved"])
         self.assertTrue(manifest["synthetic"])
-        self.assertEqual(manifest["allowlist"]["status"], "provisional-until-observer-table")
+        self.assertEqual(manifest["allowlist"]["status"], "equals-observer-table-public-column")
         self.assertEqual(manifest["allowlist"]["observer_table"], export.OBSERVER_TABLE)
         limitations = (retrieved / export.LIMITATIONS_FILE).read_text()
         self.assertIn(export.OPERATOR_WORDING, limitations.splitlines())
@@ -407,6 +407,10 @@ class ExportTests(BundleTestCase):
             table.write_text(json.dumps({"fields": rows}, indent=2) + "\n")
 
         with patch.object(export, "OBSERVER_TABLE_PATH", table):
+            # Without the table the allowlist has no source: no bundle and no verdict.
+            with self.assertRaisesRegex(export.UsageError, "observer-table-missing"):
+                export.build(self.round, self.out)
+            self.assertFalse(self.out.exists())
             write_table(set(export.PROJECTION_FIELDS))
             export.build(self.round, self.out)
             rows = {
@@ -415,10 +419,9 @@ class ExportTests(BundleTestCase):
             self.assertEqual(rows["observer-table"]["status"], "passed")
             self.assertEqual(rows["observer-table"]["subject_sha256"], digest(table.read_bytes()))
             self.assertEqual(export.verify(self.out)["verdict"], "accepted")
-            # The allowlist stays provisional in the manifest until the table is on main.
-            self.assertEqual(
-                self.manifest()["allowlist"]["status"], "provisional-until-observer-table"
-            )
+            table.unlink()
+            with self.assertRaisesRegex(export.UsageError, "observer-table-missing"):
+                export.verify(self.out)
             mismatches = [
                 set(export.PROJECTION_FIELDS) - {"model_id"},
                 set(export.PROJECTION_FIELDS) | {"accepted_root"},
@@ -561,7 +564,10 @@ class ProtocolRoundExportTests(BundleTestCase):
         projection = json.loads((self.out / export.PROJECTION).read_text())
         self.assertEqual(projection["format"], export.PROTOCOL_PROJECTION_FORMAT)
         self.assertIs(projection["synthetic"], True)
-        self.assertIsNone(projection["model_id"])
+        # State v2 of the released child names the registered model (#241, DEC-9).
+        registry = json.loads((ROOT / "specs/models/model-registry-v1.json").read_text())
+        self.assertEqual(projection["model_id"], receipt["released"]["child"]["model_id"])
+        self.assertIn(projection["model_id"], [m["model_id"] for m in registry["models"]])
         self.assertEqual(projection["release_id"], release_id)
         self.assertEqual(projection["threshold"], 2)
         self.assertEqual(
@@ -582,6 +588,10 @@ class ProtocolRoundExportTests(BundleTestCase):
         self.assertEqual(certificate["subject_sha256"], canonical_digest(receipt["certificate"]))
         self.assertEqual(rows["receipt-schema"]["status"], "passed")
         self.assertEqual(rows["observer-table"]["status"], "unsupported")
+        # The unresolved cells are named, and none of them is exported.
+        for cell in ["accountant_root", "denominator", "model", "timing"]:
+            self.assertIn(cell, rows["observer-table"]["reason"])
+            self.assertNotIn(cell, projection)
         for client in projection["training_clients"]:
             self.assertEqual(rows[f"proof-verification:{client}"]["status"], "passed")
         # Only the projection leaves: no weighted sum, share, envelope, packet or key.
@@ -650,6 +660,24 @@ class ProtocolRoundExportTests(BundleTestCase):
                 self.assertIn("export-input-public-string-policy", stdout)
                 self.assertFalse(self.out.exists())
                 del receipt["certificate"][field]
+
+    def test_model_id_comes_only_from_an_accepted_receipt(self) -> None:
+        # Another model name in the child is refused by the verifier, so it is never
+        # exported; a projection without the identifier is outside the closed scope.
+        receipt = self.receipt()
+        receipt["released"]["child"]["model_id"] = "another-model"
+        (self.round / "receipt.json").write_text(json.dumps(receipt))
+        with self.assertRaises(export.ReceiptRejected) as caught:
+            export.build(self.round, self.out)
+        self.assertEqual(caught.exception.row["verifier"]["exit_code"], 3)
+        self.assertFalse(self.out.exists())
+        shutil.copyfile(self.demo / "receipt.json", self.round / "receipt.json")
+        export.build(self.round, self.out)
+        projection = json.loads((self.out / export.PROJECTION).read_text())
+        for missing in (None, ""):
+            with self.subTest(model_id=missing):
+                self.replace(export.PROJECTION, dict(projection, model_id=missing))
+                self.assertRejected("export-projection-scope", export.PROJECTION)
 
     def test_receipt_with_released_model_changed_is_not_exported(self) -> None:
         receipt = self.receipt()
