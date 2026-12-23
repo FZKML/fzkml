@@ -788,6 +788,43 @@
       }
     },
     {
+      "id": "data-binding-v3-candidate",
+      "kind": "synthetic-fixture",
+      "source": "Original public synthetic data-binding vectors for the proposed Context/State v3",
+      "version": "data-binding-v3-candidate-1",
+      "path": "tests/vectors/synthetic/data-binding-v3-candidate.json",
+      "sha256": "d646a53276c316857a1a359616fda36d88502b44a95bfa63820c9125dcab464e",
+      "terms": {
+        "license": "Apache-2.0",
+        "text": "LICENSE"
+      },
+      "attribution": "Original synthetic encoding vectors generated from repeated-byte identifiers, public fixture salts and the pinned synthetic schema and DAG.",
+      "intended_use": "Conformance tests of the inactive v3 data-binding encoding, not production/security/scientific assurance.",
+      "permissions": {
+        "download": "allowed",
+        "experiment": "allowed",
+        "repository": "allowed",
+        "release": "allowed",
+        "generated_outputs": "allowed"
+      },
+      "generation": {
+        "method": "Deterministic dumps() in python/fzkml_math/state_v3.py",
+        "configuration": {
+          "roster_cases": 13,
+          "states": 3,
+          "contexts": 2,
+          "seed": "none"
+        }
+      },
+      "source_inputs": "python/fzkml_math/data_lineage.py synthetic schema and policy, specs/models/model-registry-v1.json and the consent-policy 0.2.0 digest.",
+      "review": {
+        "status": "approved",
+        "reviewer": "Claude Session02 (original synthetic fixture terms only)",
+        "date": "2026-12-23",
+        "decision": "Original Apache-2.0 synthetic fixture; no manuscript numbers or private data. Terms only; independent technical review tracked separately."
+      }
+    },
+    {
       "id": "ci-research-reconcile-cancelled-concurrency",
       "kind": "public-ci-metadata",
       "source": "https://github.com/FZKML/fzkml/actions/runs/48460090157/attempts/1",
