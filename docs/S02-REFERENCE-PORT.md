@@ -14,13 +14,10 @@ file digests below matched. The 13 copied files also matched the cited upstream
 blobs. The 22 port tests and 13 pilot sensitivity tests passed with the pinned
 `uv run --locked` invocations in `scripts/validate`.
 
-**Remaining decision for #197.** S04's PR #245 recommends landing
-`codex/s01/117-s02-lineage`, but records the formal decision as `undecided`.
-PR #143 already landed the #117 lineage changes. The four remaining commits
-on `6c69b99aa1fa685b4bf5ffd88888448bd6fdb3e7` concern #118 provenance and #119
-matched outcomes. The maintainer must record under #240 whether that residual
-belongs in the conditional #197 slice. The separate #54 mathematical review
-remains open.
+**#197 is closed (2026-12-23).** The #117 lineage changes reached `main` in PR #143. The two
+commits with content that are left on `codex/s01/117-s02-lineage` belong to #118 and #119, so no
+decision about that branch under #240 leaves anything to port here. The separate #54 mathematical
+review remains open.
 
 ## Pinned upstream revisions
 
@@ -152,7 +149,7 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s
 | `experiments/s02-observer-privacy/` (evidence record of #54/#55 at E1) and other `experiments/`, `evidence/s02/` records | Evidence, not reference code; its `source_commit` names an upstream revision, so it must be regenerated against a main commit rather than copied. |
 | `scripts/run_s02_*`, `scripts/generate_s02_*`, `scripts/validate-s02*`, `schemas/s02-*` | Evidence writers, generators and their schemas are outside the S02 file scope of this issue (`python/fzkml_math/`, `tests/`). |
 | The evidence records of PRs #179 and #180 | Their `source_commit` names an upstream revision. The test files themselves were copied later (see below). |
-| #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). Awaiting the formal #240 disposition of that residual. |
+| #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). #197 does not ask for them; #240 decides about the branch. |
 
 ## Limitations
 
