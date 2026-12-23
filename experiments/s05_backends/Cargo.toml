@@ -6,6 +6,7 @@ edition = "2024"
 rust-version = "1.85"
 license = "Apache-2.0"
 publish = false
+default-run = "fzkml-backend-bakeoff"
 
 [workspace]
 
@@ -17,7 +18,9 @@ parallel = ["ark-groth16/parallel"]
 fzkml-core = { path = "../../crates/fzkml-core" }
 ark-groth16 = { version = "=0.5.0", default-features = false, features = ["std"] }
 ark-bn254 = "=0.5.0"
+ark-ec = "=0.5.0"
 ark-ff = "=0.5.0"
+ark-poly = "=0.5.0"
 ark-relations = "=0.5.1"
 ark-serialize = "=0.5.0"
 ark-bn254-03 = { package = "ark-bn254", version = "=0.3.0" }
