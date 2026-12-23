@@ -22,7 +22,7 @@ Issue and exit states observed at `856853958433027fef00a1fdc4ea1f3e35be3eac` on 
 | 1 | OS-07 | #195 | open | S03 (runtime), S02 (continuation definition), S01 (v2 field) | issue body is empty; maintainer to confirm | continuation rule after an aborted disclosure reservation written; supersedes field requested from OS-27 (#215) | no |
 | 1 | OS-18 | #206 | closed | S04 | none | protocol-invariants profile reported without blocking main | no |
 | 1 | OS-19 | #207 | closed | S04 with maintainer sign-off | none | DCO check accepts repaired merge commits; Dependabot rule recorded | no |
-| 1 | OS-20 | #208 | open | S04 | none | six red Dependabot PRs triaged; update procedure documented | no |
+| 1 | OS-20 | #208 | closed | S04 | none | six red Dependabot PRs triaged; update procedure documented | no |
 | 1 | OS-21 | #209 | closed | S04 | none | session-branch inventory with land-or-retire decisions | no |
 | 1 | OS-22 | #210 | closed | S04 (S03 owns check_research.py) | none | generated research snapshots self-identifying and drift fails validation | no |
 | 1 | OS-23 | #211 | closed | S04 | none | protected reports and weekly lanes reach a terminal state | no |

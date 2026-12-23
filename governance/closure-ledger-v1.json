@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "main_revision": "4d7fb55ca82ac1a9bb759664344aa2558548bf4a",
+  "main_revision": "329ff3ea2562ec25d4f15f39f1b7d8de6a7d5e49",
   "recorded_on": "2026-12-23",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
@@ -899,7 +899,8 @@
       "on_main": "partly",
       "prs": [
         414,
-        418
+        418,
+        446
       ],
       "criteria": [
         {
@@ -934,7 +935,8 @@
         ],
         "open": [
           414,
-          418
+          418,
+          446
         ],
         "closed-unmerged": []
       }
@@ -1315,7 +1317,8 @@
       "on_main": "yes",
       "prs": [
         384,
-        417
+        417,
+        443
       ],
       "criteria": [
         {
@@ -1352,7 +1355,8 @@
           123
         ],
         "open": [
-          417
+          417,
+          443
         ],
         "closed-unmerged": []
       }
@@ -1575,7 +1579,8 @@
       "assessed_by": "S04 and S01; the owner checked the row",
       "on_main": "yes",
       "prs": [
-        331
+        331,
+        443
       ],
       "criteria": [
         {
@@ -1613,7 +1618,8 @@
           166
         ],
         "open": [
-          417
+          417,
+          443
         ],
         "closed-unmerged": []
       }
@@ -1672,7 +1678,8 @@
           271
         ],
         "open": [
-          417
+          417,
+          442
         ],
         "closed-unmerged": []
       }
@@ -1686,7 +1693,8 @@
       "on_main": "partly",
       "prs": [
         400,
-        417
+        417,
+        443
       ],
       "criteria": [
         {
@@ -1723,7 +1731,8 @@
         ],
         "open": [
           400,
-          417
+          417,
+          443
         ],
         "closed-unmerged": []
       }
@@ -1845,7 +1854,8 @@
         "merged-to-main": [
           122,
           248,
-          386
+          386,
+          389
         ],
         "merged-to-session-branch": [
           67,
@@ -1856,7 +1866,6 @@
           121
         ],
         "open": [
-          389,
           412,
           413
         ],
@@ -2120,7 +2129,9 @@
       "on_main": "yes",
       "prs": [
         343,
-        417
+        417,
+        441,
+        442
       ],
       "criteria": [
         {
@@ -2154,7 +2165,9 @@
         ],
         "open": [
           400,
-          417
+          417,
+          441,
+          442
         ],
         "closed-unmerged": []
       }
@@ -2167,7 +2180,9 @@
       "assessed_by": "S04 and S01; the owner checked the row",
       "on_main": "yes",
       "prs": [
-        328
+        328,
+        441,
+        442
       ],
       "criteria": [
         {
@@ -2204,7 +2219,9 @@
         ],
         "open": [
           402,
-          417
+          417,
+          441,
+          442
         ],
         "closed-unmerged": []
       }
@@ -2261,7 +2278,8 @@
         ],
         "open": [
           419,
-          436
+          436,
+          440
         ],
         "closed-unmerged": [
           401
@@ -2314,7 +2332,8 @@
           161
         ],
         "open": [
-          417
+          417,
+          442
         ],
         "closed-unmerged": []
       }
@@ -2368,7 +2387,8 @@
           273
         ],
         "open": [
-          417
+          417,
+          442
         ],
         "closed-unmerged": []
       }
@@ -2382,7 +2402,8 @@
       "on_main": "partly",
       "prs": [
         407,
-        436
+        436,
+        440
       ],
       "criteria": [
         {
@@ -2422,7 +2443,8 @@
         ],
         "open": [
           407,
-          436
+          436,
+          440
         ],
         "closed-unmerged": []
       }
@@ -2470,7 +2492,9 @@
           270
         ],
         "open": [
-          417
+          417,
+          441,
+          442
         ],
         "closed-unmerged": []
       }
@@ -2483,7 +2507,8 @@
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "yes",
       "prs": [
-        410
+        410,
+        440
       ],
       "criteria": [
         {
@@ -2526,7 +2551,8 @@
         ],
         "open": [
           393,
-          410
+          410,
+          440
         ],
         "closed-unmerged": []
       }
@@ -2592,7 +2618,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
       "prs": [
-        415
+        415,
+        438
       ],
       "criteria": [
         {
@@ -2625,7 +2652,8 @@
           270
         ],
         "open": [
-          415
+          415,
+          438
         ],
         "closed-unmerged": []
       }
@@ -2634,12 +2662,10 @@
       "issue": 54,
       "title": "[FZK-R026] Derive sensitivity for the exact released function",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
-      "prs": [
-        385
-      ],
+      "prs": [],
       "criteria": [
         {
           "text": "Reproduce add/remove versus replacement calculations and the private-denominator counterexample.",
@@ -2648,8 +2674,8 @@
         },
         {
           "text": "The bound applies to the actual transmitted/released integer function, with explicit count and range assumptions.",
-          "status": "branch-only",
-          "evidence": "The bound for the released function is on main; #385 checks its tables against the Rust functions."
+          "status": "verified-on-main",
+          "evidence": "The bound is on main. #385 checks its tables against the Rust functions and is on main since cb9c97d."
         },
         {
           "text": "Any later join, compression, robust estimator or hidden state must supply a compatible sensitivity extension.",
@@ -2662,7 +2688,7 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "S02: finish #385, then ask for the independent review of the sensitivity bound.",
+      "next_action": "Maintainer: name an independent privacy reviewer for reviews/fzk-r026/README.md, which is on main.",
       "history": {
         "merged-to-main": [
           225,
@@ -2673,7 +2699,8 @@
           306,
           311,
           349,
-          377
+          377,
+          385
         ],
         "merged-to-session-branch": [
           69,
@@ -2692,9 +2719,7 @@
           228,
           229
         ],
-        "open": [
-          385
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3008,28 +3033,27 @@
       "issue": 60,
       "title": "[FZK-R032] Verify compression, error feedback and dense-update bounds",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        387,
         434
       ],
       "criteria": [
         {
           "text": "Construct a nonzero kernel vector and reject projected-bound-to-dense-bound inference.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_noninjective_kernel_and_dense_bound_rejected (#387)."
         },
         {
           "text": "Bind error-feedback and compressor randomness/version to sequential state when claimed.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_state_lineage_version_and_randomness_bound (#387)."
         },
         {
           "text": "Sensitivity is rederived for the actual transmitted update under each supported compression mode.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_every_short_history_matches_the_definition_and_the_bound, in all three modes (#387)."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -3037,9 +3061,11 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: review and merge #387.",
+      "next_action": "Maintainer: name an independent privacy reviewer for the compression reference, which is on main.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          387
+        ],
         "merged-to-session-branch": [
           68,
           70,
@@ -3051,7 +3077,6 @@
           180
         ],
         "open": [
-          387,
           434
         ],
         "closed-unmerged": []
@@ -3061,27 +3086,25 @@
       "issue": 61,
       "title": "[FZK-R033] Implement statistically valid empirical privacy audits",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
-      "prs": [
-        387
-      ],
+      "prs": [],
       "criteria": [
         {
           "text": "Confidence calculations match exact/reference values and assumptions.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_audit_bounds_bracket_the_exact_binomial_tail and test_bound_edges_and_invalid_inputs (#387)."
         },
         {
           "text": "Correlated scores from one trained model cannot be mislabeled as independent training runs.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_correlated_models_rng_calibration_and_adaptive_threshold_rejected (#387)."
         },
         {
           "text": "Reports state tested attack, observer, power, sample count and inconclusive outcomes; no privacy-proof badge is generated.",
-          "status": "branch-only",
-          "evidence": "#387 keeps failed tests in the record."
+          "status": "verified-on-main",
+          "evidence": "test_failed_trials_and_inconclusive_outcome_retained and test_multiplicity_and_power_are_visible (#387)."
         },
         {
           "text": "Also required: decide who may register a real audit.",
@@ -3089,9 +3112,11 @@
           "evidence": "All present runs are synthetic."
         }
       ],
-      "next_action": "Maintainer: merge #387, then decide who may register a real audit; the current runs are synthetic.",
+      "next_action": "Maintainer: decide who may register a real audit. The reference is on main, and every present run is synthetic.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          387
+        ],
         "merged-to-session-branch": [
           68,
           70,
@@ -3101,9 +3126,7 @@
           124,
           179
         ],
-        "open": [
-          387
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3111,27 +3134,25 @@
       "issue": 62,
       "title": "[FZK-R034] Implement private evaluation and conditional fairness certificates",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
-      "prs": [
-        387
-      ],
+      "prs": [],
       "criteria": [
         {
           "text": "Reproduce the small-group confidence example and missing-attribute/distribution-shift allowances.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_manuscript_fairness_golden_and_allowances (#387)."
         },
         {
           "text": "Count repeated validation queries in the relevant observer ledger.",
-          "status": "branch-only",
-          "evidence": "#387."
+          "status": "verified-on-main",
+          "evidence": "test_each_new_validation_query_is_charged_once_and_survives_restart (#387)."
         },
         {
           "text": "Distinguish a measured subgroup gap, a conditional confidence statement and a deployment fairness claim.",
-          "status": "branch-only",
-          "evidence": "#387 reports the assumptions, coverage and thresholds."
+          "status": "verified-on-main",
+          "evidence": "test_reports_parameters_threshold_and_assumptions_in_every_outcome (#387)."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -3139,9 +3160,11 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: merge #387, which has the epsilon, alpha, beta and threshold fields; an external review follows.",
+      "next_action": "Maintainer: name an independent reviewer for the private-evaluation reference, which is on main.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          387
+        ],
         "merged-to-session-branch": [
           68,
           70,
@@ -3157,9 +3180,7 @@
           169,
           179
         ],
-        "open": [
-          387
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3172,7 +3193,8 @@
       "on_main": "partly",
       "prs": [
         423,
-        424
+        424,
+        444
       ],
       "criteria": [
         {
@@ -3220,7 +3242,8 @@
         "open": [
           418,
           423,
-          424
+          424,
+          444
         ],
         "closed-unmerged": []
       }
@@ -3344,7 +3367,8 @@
       "on_main": "partly",
       "prs": [
         423,
-        424
+        424,
+        444
       ],
       "criteria": [
         {
@@ -3380,7 +3404,8 @@
           156
         ],
         "open": [
-          423
+          423,
+          444
         ],
         "closed-unmerged": []
       }
@@ -3731,7 +3756,9 @@
       "state": "awaiting-maintainer",
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
+      "prs": [
+        444
+      ],
       "criteria": [
         {
           "text": "Reproduce payload, proof-traffic, verifier-work and queue-utilization examples from the full book assumptions.",
@@ -3761,7 +3788,9 @@
           127,
           283
         ],
-        "open": [],
+        "open": [
+          444
+        ],
         "closed-unmerged": []
       }
     },
@@ -3828,7 +3857,9 @@
       "state": "awaiting-independent-review",
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "yes",
-      "prs": [],
+      "prs": [
+        445
+      ],
       "criteria": [
         {
           "text": "Derive the statistic count and dimension-squared scaling, residual error and communication crossover.",
@@ -3861,7 +3892,9 @@
           127,
           139
         ],
-        "open": [],
+        "open": [
+          445
+        ],
         "closed-unmerged": []
       }
     },
@@ -3872,7 +3905,9 @@
       "state": "awaiting-external-research",
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
+      "prs": [
+        445
+      ],
       "criteria": [
         {
           "text": "Reproduce scalar/matrix cross terms, rank growth and Gram identities.",
@@ -3905,7 +3940,9 @@
         "merged-to-session-branch": [
           127
         ],
-        "open": [],
+        "open": [
+          445
+        ],
         "closed-unmerged": [
           299
         ]
@@ -3918,7 +3955,10 @@
       "state": "awaiting-independent-review",
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "yes",
-      "prs": [],
+      "prs": [
+        438,
+        445
+      ],
       "criteria": [
         {
           "text": "Full-state and declared-initialization delta messages cannot be mixed silently.",
@@ -3951,7 +3991,10 @@
         "merged-to-session-branch": [
           127
         ],
-        "open": [],
+        "open": [
+          438,
+          445
+        ],
         "closed-unmerged": []
       }
     },
@@ -3963,7 +4006,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -3997,7 +4041,8 @@
           129
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": []
       }
@@ -4010,7 +4055,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -4044,7 +4090,8 @@
           158
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": []
       }
@@ -4057,7 +4104,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -4091,7 +4139,8 @@
           147
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": [
           299
@@ -4106,7 +4155,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -4139,7 +4189,8 @@
           129
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": [
           299
@@ -4154,7 +4205,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -4187,7 +4239,8 @@
           129
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": [
           297
@@ -4202,7 +4255,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -4235,7 +4289,8 @@
           129
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": [
           297
@@ -4250,7 +4305,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        415
+        415,
+        445
       ],
       "criteria": [
         {
@@ -4280,7 +4336,8 @@
           160
         ],
         "open": [
-          415
+          415,
+          445
         ],
         "closed-unmerged": []
       }
@@ -4293,7 +4350,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        426
+        426,
+        445
       ],
       "criteria": [
         {
@@ -4327,7 +4385,8 @@
           164
         ],
         "open": [
-          426
+          426,
+          445
         ],
         "closed-unmerged": [
           297,
@@ -4726,7 +4785,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        414
+        414,
+        437
       ],
       "criteria": [
         {
@@ -4770,7 +4830,8 @@
           182
         ],
         "open": [
-          414
+          414,
+          437
         ],
         "closed-unmerged": [
           297,
@@ -4786,7 +4847,8 @@
       "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        418
+        418,
+        446
       ],
       "criteria": [
         {
@@ -4816,7 +4878,8 @@
           133
         ],
         "open": [
-          418
+          418,
+          446
         ],
         "closed-unmerged": [
           297,
@@ -5382,7 +5445,8 @@
         ],
         "open": [
           399,
-          412
+          412,
+          445
         ],
         "closed-unmerged": []
       }
@@ -5576,7 +5640,8 @@
       "prs": [
         405,
         414,
-        418
+        418,
+        446
       ],
       "criteria": [
         {
@@ -5618,7 +5683,8 @@
         ],
         "open": [
           414,
-          418
+          418,
+          446
         ],
         "closed-unmerged": []
       }
@@ -5749,7 +5815,8 @@
       "assessed_by": "S04 and S01; the owner checked the row",
       "on_main": "yes",
       "prs": [
-        417
+        417,
+        442
       ],
       "criteria": [
         {
@@ -5777,7 +5844,9 @@
           273
         ],
         "open": [
-          417
+          417,
+          441,
+          442
         ],
         "closed-unmerged": []
       }
@@ -5790,7 +5859,8 @@
       "assessed_by": "S04 and S01; the owner checked the row",
       "on_main": "yes",
       "prs": [
-        417
+        417,
+        442
       ],
       "criteria": [
         {
@@ -5822,7 +5892,8 @@
         ],
         "open": [
           409,
-          417
+          417,
+          442
         ],
         "closed-unmerged": [
           138
@@ -5913,7 +5984,8 @@
         ],
         "merged-to-session-branch": [],
         "open": [
-          393
+          393,
+          440
         ],
         "closed-unmerged": []
       }
@@ -6020,89 +6092,6 @@
       }
     },
     {
-      "issue": 208,
-      "title": "[OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "partly",
-      "prs": [
-        371,
-        372,
-        386,
-        389
-      ],
-      "paths": [
-        ".github/dependabot.yml",
-        "docs/DEPENDENCY-UPDATES.md",
-        "ci/workflow-digests.json"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Each open Dependabot PR is merged, superseded or closed with a recorded reason.",
-          "status": "awaiting-maintainer",
-          "evidence": "The six original PRs have recorded dispositions. #386 merged on 23 December 2026 as 4d7fb55 and replaced #372. #371 waits for the maintainer's decision on #389."
-        },
-        {
-          "text": "The next update does not fail for procedural reasons.",
-          "status": "verified-on-main",
-          "evidence": "docs/DEPENDENCY-UPDATES.md; #386 followed it, and all its checks pass."
-        },
-        {
-          "text": "The listed tests exist.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_ci_research.py and tests/test_governance.py hold the digest, CodeQL and inventory tests."
-        }
-      ],
-      "next_action": "Maintainer: decide #389 (defer ed25519-dalek 3.0.0); #371 then closes with that reason.",
-      "history": {
-        "merged-to-main": [
-          223,
-          244,
-          248,
-          303,
-          304,
-          305,
-          317,
-          318,
-          319,
-          374,
-          375,
-          376,
-          386
-        ],
-        "merged-to-session-branch": [],
-        "open": [
-          371,
-          389,
-          412
-        ],
-        "closed-unmerged": [
-          134,
-          135,
-          136,
-          137,
-          138,
-          157,
-          230,
-          231,
-          232,
-          239,
-          297,
-          298,
-          299,
-          313,
-          314,
-          315,
-          316,
-          372
-        ]
-      }
-    },
-    {
       "issue": 213,
       "title": "[OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims",
       "owner": "S04",
@@ -6161,7 +6150,8 @@
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "yes",
       "prs": [
-        410
+        410,
+        440
       ],
       "criteria": [
         {
@@ -6203,7 +6193,8 @@
         ],
         "open": [
           393,
-          410
+          410,
+          440
         ],
         "closed-unmerged": []
       }
@@ -6362,7 +6353,8 @@
         ],
         "open": [
           402,
-          417
+          417,
+          442
         ],
         "closed-unmerged": []
       }
@@ -6538,7 +6530,8 @@
           341,
           342,
           343,
-          386
+          386,
+          389
         ],
         "merged-to-session-branch": [
           72,
@@ -6581,7 +6574,6 @@
         ],
         "open": [
           276,
-          389,
           395,
           397,
           399,
@@ -6958,7 +6950,8 @@
         ],
         "open": [
           397,
-          420
+          420,
+          440
         ],
         "closed-unmerged": []
       }

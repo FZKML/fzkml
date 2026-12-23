@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 117 open issues.
+Assessed at main `329ff3ea2562ec25d4f15f39f1b7d8de6a7d5e49` on 2026-12-23. 116 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -13,18 +13,18 @@ Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 117 o
 | --- | ---: |
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
-| needs-integration | 39 |
+| needs-integration | 35 |
 | awaiting-maintainer | 36 |
-| awaiting-independent-review | 34 |
+| awaiting-independent-review | 37 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 231 |
+| verified-on-main | 239 |
 | on-main-unverified | 2 |
-| branch-only | 117 |
+| branch-only | 107 |
 | missing | 10 |
-| awaiting-maintainer | 59 |
+| awaiting-maintainer | 58 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 6 |
 
@@ -83,15 +83,15 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #51 [FZK-R023] Establish connected certified histories and non-equivocation assumptions | S03 | awaiting-independent-review | 3 of 4 | Maintainer: merge #410 and name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md. |
 | #52 [FZK-R024] Audit witness, logs and computing-role visibility | S02 | needs-integration | 0 of 5 | Maintainer: merge #419, then decide whether the console and receipt may show the weighted sum. |
 | #53 [FZK-R025] Demonstrate valid-but-harmful updates and robustness limits | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. S01 confirms the three new relations first. |
-| #54 [FZK-R026] Derive sensitivity for the exact released function | S02 | needs-integration | 2 of 4 | S02: finish #385, then ask for the independent review of the sensitivity bound. |
+| #54 [FZK-R026] Derive sensitivity for the exact released function | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for reviews/fzk-r026/README.md, which is on main. |
 | #55 [FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism | S02 | needs-integration | 2 of 4 | Maintainer: merge #421 and name an independent reviewer. The pilot adds no output noise (decided 2026-12-23), so the sampler does not block it. |
 | #56 [FZK-R028] Model honest entropy, noise thresholds and selective abort | S02 | awaiting-independent-review | 2 of 4 | Maintainer: merge #421 and name an independent reviewer for the entropy assumptions. |
 | #57 [FZK-R029] Account for the complete observer transcript | S02 | needs-integration | 1 of 6 | Maintainer: merge #421 and decide whether operator and auditor are protected observers; S03 then adds the receipt field. |
 | #58 [FZK-R030] Reproduce correlated-release and coalition covariance geometry | S02 | awaiting-independent-review | 4 of 5 | Maintainer: name an independent mathematical reviewer; S02 knows of no remaining implementation gap. |
 | #59 [FZK-R031] Model completion-aware sampling and learned-population bias | S02 | needs-integration | 2 of 3 | Maintainer: review and merge #390. |
-| #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | needs-integration | 0 of 4 | Maintainer: review and merge #387. |
-| #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | needs-integration | 0 of 4 | Maintainer: merge #387, then decide who may register a real audit; the current runs are synthetic. |
-| #62 [FZK-R034] Implement private evaluation and conditional fairness certificates | S02 | needs-integration | 0 of 4 | Maintainer: merge #387, which has the epsilon, alpha, beta and threshold fields; an external review follows. |
+| #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the compression reference, which is on main. |
+| #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | awaiting-maintainer | 3 of 4 | Maintainer: decide who may register a real audit. The reference is on main, and every present run is synthetic. |
+| #62 [FZK-R034] Implement private evaluation and conditional fairness certificates | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent reviewer for the private-evaluation reference, which is on main. |
 | #63 [FZK-R035] Profile the complete time and resource path | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows. |
 | #64 [FZK-R036] Compare proof backends on the same adequate relation | S05 | awaiting-maintainer | 0 of 5 | Maintainer: decide whether an isolated crate with its own Cargo lock is accepted (#425, stacked on #423); cryptography and provenance review follow. |
 | #65 [FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks | S05 | awaiting-maintainer | 1 of 6 | Maintainer: take the same Cargo lock decision as for #64. The kernels run on CPU only; GPU use stays unauthorized (#40). |
@@ -146,7 +146,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #195 [OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation | S03 | needs-integration | 0 of 2 | Maintainer: merge #393 and decide whether the pilot adopts rule D and who may order a skip. |
 | #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | needs-integration | 2 of 4 | Merge #420 and #432. S02 then activates consent policy 0.4.0 with the named data-rights owner. |
 | #204 [OS-16] Operator runbook and read-only run inspection, validated by a second operator | S03 | awaiting-maintainer | 1 of 2 | Maintainer: name a second operator to follow the runbook (DEC-10). |
-| #208 [OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure | S04 | awaiting-maintainer | 2 of 3 | Maintainer: decide #389 (defer ed25519-dalek 3.0.0); #371 then closes with that reason. |
 | #213 [OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name the pilot's participants, reviewer, incident owner and recipient operators (DEC-5, DEC-6, DEC-10). |
 | #217 [OS-29] Run two connected multi-process rounds and reject a broken chain | S03 | awaiting-independent-review | 2 of 4 | Maintainer: name a reviewer outside the implementing sessions, and accept one signed manifest per round in place of a rounds field. |
 | #218 [OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory | S04 | awaiting-maintainer | 2 of 3 | Maintainer: accept the local seeded-defect run as the negative evidence, or authorize one hosted run of a seeded branch. |
@@ -237,7 +236,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#53**, branch-only: Full-training-proof cases distinguish correct execution on harmful inputs from incorrect execution. #415.
 - **#53**, branch-only: Reports separate validity, statistical utility, Byzantine tolerance and source authenticity. #415.
 - **#53**, awaiting-independent-review: Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author. No cryptography review is recorded, and nobody is appointed (DEC-10).
-- **#54**, branch-only: The bound applies to the actual transmitted/released integer function, with explicit count and range assumptions. The bound for the released function is on main; #385 checks its tables against the Rust functions.
 - **#54**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#55**, branch-only: Overflow, truncation, support and modulo effects are covered by the selected analysis or excluded configuration. #421 also refuses a modulus that can wrap.
 - **#55**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
@@ -250,17 +248,8 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#57**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#58**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#59**, branch-only: Weighting experiments report variance, coverage and resource/availability bias rather than assuming correction is free. #390 adds the matched-seed comparison and the weight-drift case.
-- **#60**, branch-only: Construct a nonzero kernel vector and reject projected-bound-to-dense-bound inference. #387.
-- **#60**, branch-only: Bind error-feedback and compressor randomness/version to sequential state when claimed. #387.
-- **#60**, branch-only: Sensitivity is rederived for the actual transmitted update under each supported compression mode. #387.
 - **#60**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#61**, branch-only: Confidence calculations match exact/reference values and assumptions. #387.
-- **#61**, branch-only: Correlated scores from one trained model cannot be mislabeled as independent training runs. #387.
-- **#61**, branch-only: Reports state tested attack, observer, power, sample count and inconclusive outcomes; no privacy-proof badge is generated. #387 keeps failed tests in the record.
 - **#61**, awaiting-maintainer: Also required: decide who may register a real audit. All present runs are synthetic.
-- **#62**, branch-only: Reproduce the small-group confidence example and missing-attribute/distribution-shift allowances. #387.
-- **#62**, branch-only: Count repeated validation queries in the relevant observer ledger. #387.
-- **#62**, branch-only: Distinguish a measured subgroup gap, a conditional confidence statement and a deployment fairness claim. #387 reports the assumptions, coverage and thresholds.
 - **#62**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#63**, branch-only: Report wall time, aggregate work, peak live RAM/VRAM, disk, bytes and retries without double counting. #423, on CPU only.
 - **#63**, branch-only: Cold/warm setup, batch latency and time to certified quality are separately labeled. #423; time to quality is in #418.
@@ -389,7 +378,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#196**, branch-only: Outcome: a versioned data policy, and an exercise that deletes what the policy allows. Policy 0.3 and its exercise are on main. #420 has the draft of 0.4.0 with the decided rules.
 - **#196**, branch-only: Also required: a command that deletes a client's retry files. #432.
 - **#204**, awaiting-maintainer: Outcome: a person who did not write the code completes a run from the runbook and diagnoses a failure. The kit is ready. Nobody is named (DEC-10).
-- **#208**, awaiting-maintainer: Each open Dependabot PR is merged, superseded or closed with a recorded reason. The six original PRs have recorded dispositions. #386 merged on 23 December 2026 as 4d7fb55 and replaced #372. #371 waits for the maintainer's decision on #389.
 - **#213**, awaiting-maintainer: The maintainer signs the complete checklist. Participants, authorizations, reviewer, incident owner and rollback approval are blank, so the validator exits 1 as intended.
 - **#217**, awaiting-maintainer: Also required: accept one signed manifest per round in place of a rounds field. Not recorded.
 - **#217**, awaiting-independent-review: Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author. No protocol review is recorded, and nobody is appointed (DEC-10).

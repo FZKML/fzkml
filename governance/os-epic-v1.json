@@ -317,7 +317,7 @@
       "exit": "six red Dependabot PRs triaged; update procedure documented",
       "stage_source": "issue body",
       "blocked": false,
-      "state": "open"
+      "state": "closed"
     },
     {
       "plan_id": "OS-21",
