@@ -57,10 +57,11 @@ disposition templates. It still needs an independent reviewer and
 same-revision written disposition.
 [Review packet PR #163](https://github.com/FZKML/fzkml/pull/163).
 
-The [pilot review packet v3](../reviews/fzk-r069-v3/README.md) separately
-pins current main, its receipt-v1 implementation and its declared observer
-contract. The packet preserves the original review scope and traces.
-The final v2 runtime composition needs its own selected source pin.
+The [pilot review packet v4](../reviews/fzk-r069-v4/README.md) pins main
+`4d7fb55` and relation v2, which the pilot runtime uses. It asks nine
+questions, each with a starting point in the code. It replaces the
+[v3 packet](../reviews/fzk-r069-v3/README.md) for new reviews; v3 pins
+relation v1 at an older commit and stays unchanged. No reviewer is appointed.
 
 ## Post-quantum inventory
 
