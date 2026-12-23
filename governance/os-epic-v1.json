@@ -196,7 +196,7 @@
       "stage_source": "issue body",
       "note": "issue states stage 1 -> 3; it closes at stage 3",
       "blocked": false,
-      "state": "open"
+      "state": "closed"
     },
     {
       "plan_id": "OS-10",

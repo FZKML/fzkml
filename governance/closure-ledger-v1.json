@@ -2217,7 +2217,8 @@
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        419
+        419,
+        436
       ],
       "criteria": [
         {
@@ -2259,7 +2260,8 @@
           161
         ],
         "open": [
-          419
+          419,
+          436
         ],
         "closed-unmerged": [
           401
@@ -2379,13 +2381,14 @@
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        407
+        407,
+        436
       ],
       "criteria": [
         {
           "text": "Crash/restart and duplicate delivery cannot authorize a second aggregate release.",
-          "status": "verified-on-main",
-          "evidence": "duplicate_finish_after_k4_restart_releases_once and the K5 test (#334, #341)."
+          "status": "branch-only",
+          "evidence": "Every tested crash point releases once on main (#334, #341). #436 reports, and fixes, one gap on main: a stop during restore can show a released round as open."
         },
         {
           "text": "Tests distinguish an abort that discloses no new protected value from an abort that exposes a clean sum.",
@@ -2398,7 +2401,7 @@
           "evidence": "The final accounting record exists only for released rounds. S01 and S02 define it for failed ones."
         }
       ],
-      "next_action": "S01 and S02: define the final accounting record for a round that fails after its reservation; S03 then writes it. #407 can merge before that.",
+      "next_action": "Merge #436 and #407. S01 and S02 then define the final accounting record for a round that fails after its reservation, and S03 writes it.",
       "history": {
         "merged-to-main": [
           165,
@@ -2418,7 +2421,8 @@
           161
         ],
         "open": [
-          407
+          407,
+          436
         ],
         "closed-unmerged": []
       }
@@ -5970,63 +5974,15 @@
       }
     },
     {
-      "issue": 197,
-      "title": "[OS-09] Land the Session 02 privacy and data references on main from pinned revisions",
-      "owner": "S02",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S02; the owner checked the row",
-      "on_main": "partly",
-      "prs": [],
-      "criteria": [
-        {
-          "text": "Outcome: the references that #54, #55, #98 and #100 cite, and the composition of #181, are on main.",
-          "status": "verified-on-main",
-          "evidence": "All 18 files match docs/S02-REFERENCE-PORT.md at main 4d7fb55. #143 landed the #117 lineage tests."
-        },
-        {
-          "text": "Tests: the ported suites pass in the pinned environment, with the three named negative tests.",
-          "status": "verified-on-main",
-          "evidence": "77 tests pass at 4d7fb55, in the hosted validate job and locally."
-        },
-        {
-          "text": "Also required: the decision on one old branch, as docs/S02-REFERENCE-PORT.md states.",
-          "status": "awaiting-maintainer",
-          "evidence": "What is left on that branch belongs to #118 and #119. S02 is asked whether this still blocks the issue."
-        }
-      ],
-      "next_action": "Maintainer: accept the row of codex/s01/117-s02-lineage in the decision table on #240; nothing else is open here.",
-      "history": {
-        "merged-to-main": [
-          143,
-          170,
-          225,
-          245,
-          267
-        ],
-        "merged-to-session-branch": [
-          159,
-          179,
-          181,
-          226,
-          227,
-          228,
-          229
-        ],
-        "open": [
-          387,
-          390
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
       "issue": 204,
       "title": "[OS-16] Operator runbook and read-only run inspection, validated by a second operator",
       "owner": "S03",
       "state": "awaiting-maintainer",
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "yes",
-      "prs": [],
+      "prs": [
+        435
+      ],
       "criteria": [
         {
           "text": "Outcome: a person who did not write the code completes a run from the runbook and diagnoses a failure.",
@@ -6057,7 +6013,8 @@
         ],
         "merged-to-session-branch": [],
         "open": [
-          404
+          404,
+          435
         ],
         "closed-unmerged": []
       }
@@ -6696,7 +6653,8 @@
           254
         ],
         "open": [
-          404
+          404,
+          435
         ],
         "closed-unmerged": []
       }
@@ -6904,7 +6862,8 @@
       "on_main": "partly",
       "prs": [
         420,
-        432
+        432,
+        436
       ],
       "criteria": [
         {
@@ -6938,7 +6897,8 @@
         "merged-to-session-branch": [],
         "open": [
           407,
-          432
+          432,
+          436
         ],
         "closed-unmerged": []
       }

@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 118 open issues.
+Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 117 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -14,17 +14,17 @@ Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 118 o
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
 | needs-integration | 39 |
-| awaiting-maintainer | 37 |
+| awaiting-maintainer | 36 |
 | awaiting-independent-review | 34 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 234 |
+| verified-on-main | 231 |
 | on-main-unverified | 2 |
-| branch-only | 116 |
+| branch-only | 117 |
 | missing | 10 |
-| awaiting-maintainer | 60 |
+| awaiting-maintainer | 59 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 6 |
 
@@ -78,7 +78,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #46 [FZK-R018] Complete a minimal protected aggregation vertical slice | S03 | awaiting-independent-review | 3 of 5 | Maintainer: merge #419, then name an independent protocol reviewer for the multi-process round. |
 | #47 [FZK-R020] Implement admission, duplicate prevention and identity semantics | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent protocol reviewer for admission and duplicate prevention. |
 | #48 [FZK-R021] Verify accepted roster, weights and aggregate conservation | S01 | awaiting-maintainer | 3 of 4 | Maintainer: either close this on its own criteria and leave the review to #107, or name the independent reviewer. |
-| #49 [FZK-R022] Make retries, dropout and recovery release-idempotent | S03 | ready-for-implementation | 2 of 3 | S01 and S02: define the final accounting record for a round that fails after its reservation; S03 then writes it. #407 can merge before that. |
+| #49 [FZK-R022] Make retries, dropout and recovery release-idempotent | S03 | ready-for-implementation | 1 of 3 | Merge #436 and #407. S01 and S02 then define the final accounting record for a round that fails after its reservation, and S03 writes it. |
 | #50 [FZK-R019] Extend secure aggregation to the declared malicious and dropout model | S01 | awaiting-independent-review | 2 of 4 | S01: state in writing whether a malicious coordinator is in scope for the pilot; the present protocol does not cover one. |
 | #51 [FZK-R023] Establish connected certified histories and non-equivocation assumptions | S03 | awaiting-independent-review | 3 of 4 | Maintainer: merge #410 and name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md. |
 | #52 [FZK-R024] Audit witness, logs and computing-role visibility | S02 | needs-integration | 0 of 5 | Maintainer: merge #419, then decide whether the console and receipt may show the weighted sum. |
@@ -145,7 +145,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #193 [OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt | S02 | needs-integration | 0 of 3 | Maintainer: decide whether to activate the v3 candidate in #402, after #392 is merged. |
 | #195 [OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation | S03 | needs-integration | 0 of 2 | Maintainer: merge #393 and decide whether the pilot adopts rule D and who may order a skip. |
 | #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | needs-integration | 2 of 4 | Merge #420 and #432. S02 then activates consent policy 0.4.0 with the named data-rights owner. |
-| #197 [OS-09] Land the Session 02 privacy and data references on main from pinned revisions | S02 | awaiting-maintainer | 2 of 3 | Maintainer: accept the row of codex/s01/117-s02-lineage in the decision table on #240; nothing else is open here. |
 | #204 [OS-16] Operator runbook and read-only run inspection, validated by a second operator | S03 | awaiting-maintainer | 1 of 2 | Maintainer: name a second operator to follow the runbook (DEC-10). |
 | #208 [OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure | S04 | awaiting-maintainer | 2 of 3 | Maintainer: decide #389 (defer ed25519-dalek 3.0.0); #371 then closes with that reason. |
 | #213 [OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name the pilot's participants, reviewer, incident owner and recipient operators (DEC-5, DEC-6, DEC-10). |
@@ -224,6 +223,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#46**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#47**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#48**, awaiting-maintainer: Also required: decide where the independent review is recorded. The checklist does not ask for a review; earlier comments do. The maintainer can close on the checklist and leave the review to #107.
+- **#49**, branch-only: Crash/restart and duplicate delivery cannot authorize a second aggregate release. Every tested crash point releases once on main (#334, #341). #436 reports, and fixes, one gap on main: a stop during restore can show a released round as open.
 - **#49**, missing: Recovery retains privacy-accounting evidence even when the user-facing round is marked failed. The final accounting record exists only for released rounds. S01 and S02 define it for failed ones.
 - **#50**, awaiting-independent-review: Adversarial shares/masks, equivocation, range overflow and unauthorized reconstruction fail as required by the chosen theorem. The malformed cases are refused on main. The criterion refers to a theorem, and nobody independent has checked the match.
 - **#50**, awaiting-maintainer: Also required: say whether a malicious coordinator is in scope. The present protocol does not cover one.
@@ -388,7 +388,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#195**, awaiting-maintainer: Also required: adopt rule D, and say who may order a skip. Not recorded.
 - **#196**, branch-only: Outcome: a versioned data policy, and an exercise that deletes what the policy allows. Policy 0.3 and its exercise are on main. #420 has the draft of 0.4.0 with the decided rules.
 - **#196**, branch-only: Also required: a command that deletes a client's retry files. #432.
-- **#197**, awaiting-maintainer: Also required: the decision on one old branch, as docs/S02-REFERENCE-PORT.md states. What is left on that branch belongs to #118 and #119. S02 is asked whether this still blocks the issue.
 - **#204**, awaiting-maintainer: Outcome: a person who did not write the code completes a run from the runbook and diagnoses a failure. The kit is ready. Nobody is named (DEC-10).
 - **#208**, awaiting-maintainer: Each open Dependabot PR is merged, superseded or closed with a recorded reason. The six original PRs have recorded dispositions. #386 merged on 23 December 2026 as 4d7fb55 and replaced #372. #371 waits for the maintainer's decision on #389.
 - **#213**, awaiting-maintainer: The maintainer signs the complete checklist. Participants, authorizations, reviewer, incident owner and rollback approval are blank, so the validator exits 1 as intended.

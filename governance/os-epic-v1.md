@@ -37,7 +37,7 @@ Issue and exit states observed at `856853958433027fef00a1fdc4ea1f3e35be3eac` on 
 | 2 | OS-31 | #218 | open | S04 | OS-13 (#201) script on main; workflow reviewer named (DEC-2) | one run on refs/heads/main retains demo-report.json and a seeded verifier mutation fails the job | no |
 | 3 | OS-05 | #193 | open | S02 (schema, digests); S01 (Rust field change inside OS-27) | snapshot/preprocessing/consent schema on main (stage 2 part) | digests bound in the round state through OS-27 (#215) | no |
 | 3 | OS-06 | #194 | closed | S02 (specification, accountant, replay export); S03 (durable.rs table) | specification on main (stage 1-2 part, input to OS-12) | one release identity across ledger, observer and export | no |
-| 3 | OS-09 | #197 | open | S02 | pinned S02 revisions identified | S02 privacy and data references on main | no |
+| 3 | OS-09 | #197 | closed | S02 | pinned S02 revisions identified | S02 privacy and data references on main | no |
 | 3 | OS-24 | #212 | closed | S04 | OS-32 (#219) policy as proposed; OS-13 (#201) receipt | accepted-round evidence bundle exported with digest-bound approval | no |
 | 3 | OS-27 | #215 | closed | S01 (single editor); S02 and S03 send field requests | DEC-7; OS-02 (#191) vectors frozen on v1; design note (stage 1) | one PR holds v2 spec, code, vectors and registry pin | no |
 | 3 | OS-32 | #219 | open | S04 with S02 | observer table and receipt schema on main; DEC-9 recorded | policy on main as proposed; publish refused; local export passes | no |
