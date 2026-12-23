@@ -9786,6 +9786,15 @@
       ],
       "notice_files": []
     },
+    "experiments/s05_backends/recursion.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/s05_backends/run.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9796,6 +9805,15 @@
       "notice_files": []
     },
     "experiments/s05_backends/src/bin/collaborative.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s05_backends/src/bin/recursion.rs": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
