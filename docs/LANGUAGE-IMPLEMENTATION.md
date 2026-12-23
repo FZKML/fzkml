@@ -7,7 +7,7 @@ and independently reviewable; architecture/security review remains required.
 
 ## Reproduce on Linux
 
-Use Rust 1.85.1, Python 3.11.14 and uv 0.9.11, as specified by the CI foundation.
+Use Rust 1.85.1, Python 3.11.14 and uv 0.13.17, as specified by the CI foundation.
 From the repository root run:
 
 ```sh

@@ -8,7 +8,7 @@
   ],
   "lock_digests": {
     "Cargo.lock": "0ea2689712d9a232febdb5327b551e0e8cc2bebc23a76cf7f171dab7301eaabf",
-    "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
+    "tools-requirements.txt": "ee2cef7b25141c55a025af943efba4a3a54f94cc1dcce9622404d157da084cbc",
     "uv.lock": "cb0f145448b26b081a852962fbf09262431fcdc5e08d1d297a96f425a8fdd70b"
   },
   "sbom": {
@@ -20,7 +20,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/02376f84378a85f3e583eb478cfc0673895741a196be19f5ed8ecce2fa09e21d",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/8ca8478b9da4216ee908a1a05d7537c09cb87d81feccf4255ad46201e6831cb9",
     "hasExtractedLicensingInfos": [
       {
         "extractedText": "The author disclaims copyright to this source code.  In place of\na legal notice, here is a blessing:\n\n   May you do good and not evil.\n   May you find forgiveness for yourself and forgive others.\n   May you share freely, never taking more than you give.",
@@ -2960,7 +2960,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/uv@0.9.11",
+            "referenceLocator": "pkg:pypi/uv@0.13.17",
             "referenceType": "purl"
           }
         ],
@@ -2968,7 +2968,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "uv",
-        "versionInfo": "0.9.11"
+        "versionInfo": "0.13.17"
       }
     ],
     "relationships": [

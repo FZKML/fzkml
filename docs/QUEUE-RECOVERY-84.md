@@ -5,7 +5,7 @@ It does not change the native cryptographic/ML implementation or study
 time-to-quality (#106). The [fixed protocol](../specs/models/queue-recovery-v1.json)
 is an original synthetic engineering study, not a book-derived deployment claim.
 
-Run from a clean checkout with Rust 1.85.1, Python 3.11.14 and uv 0.9.11:
+Run from a clean checkout with Rust 1.85.1, Python 3.11.14 and uv 0.13.17:
 
 ```sh
 uv sync --locked

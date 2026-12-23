@@ -60,7 +60,7 @@ def verify_run(manifest: dict[str, Any], results: dict[str, Any]) -> dict[str, A
         == "1.85.1"
         and p["uv"]
         == subprocess.check_output(["uv", "--version"], text=True).split()[1]
-        == "0.9.11",
+        == "0.13.17",
         "model-reproduction-pinned-tools",
     )
     # This validates every native receipt AND cryptographically reverifies its

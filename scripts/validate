@@ -16,7 +16,7 @@ for skipped in ${FZKML_VALIDATE_SKIP:-}; do
   case $skipped in governance | registry | release) ;; *) printf 'unknown-validate-lane: %s\n' "$skipped" >&2; exit 1 ;; esac
 done
 fail() { printf '%s\n' "$1" >&2; exit 1; }
-test "$(uv --version | cut -d' ' -f1-2)" = 'uv 0.9.11' || fail unsupported-uv-version
+test "$(uv --version | cut -d' ' -f1-2)" = 'uv 0.13.17' || fail unsupported-uv-version
 test "$(rustc --version | cut -d' ' -f2)" = '1.85.1' || fail unsupported-rust-version
 test "$(uv run --locked python -c 'import platform; print(platform.python_version())')" = '3.11.14' || fail unsupported-python-version
 uv lock --check
