@@ -313,3 +313,27 @@ fn private_circuit_rejects_out_of_range_private_witness() {
         assert!(Statement::decode(&statement.encode()).is_ok());
     }
 }
+
+/// Dependency acceptance (`docs/DEPENDENCY-ACCEPTANCE.md`).
+#[test]
+fn compiled_relation_matches_the_pinned_constraint_system() {
+    let circuit = |batch: Batch, key: u8| {
+        let witness = evaluate(&batch).expect("evaluate");
+        let context = Context::synthetic([key; 32], batch.counts);
+        let statement = opening(batch).statement(context, witness.output);
+        PrivateCircuit::new(opening(batch), witness, statement)
+    };
+    let fixed = circuit(fixture(), 5);
+    let expected = public_inputs(&fixed.statement);
+    let other = circuit(
+        Batch {
+            w: -32,
+            x: [32, -32, 7],
+            y: [-32, 31, 0],
+            counts: [4, 1, 2],
+        },
+        9,
+    );
+    let inputs = crate::private::constraint_identity::check("private-transition-v1", fixed, other);
+    assert_eq!(inputs, expected);
+}
