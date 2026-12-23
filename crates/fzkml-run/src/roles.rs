@@ -375,7 +375,8 @@ fn keep_copy(keys: &Path, path: &Path, old: &[u8]) -> Result<()> {
 /// 1. write the new key to `keys/authority.pending.key` (create-new, synced);
 /// 2. commit the rotation in the ledger (fault point `R1` is inside that transaction);
 /// 3. copy the old key to `keys/authority.retired-<sequence>.key` (fault point `R2` is
-///    just before it), then rename the pending file over `keys/authority.key`.
+///    just before it), then rename the pending file over `keys/authority.key` (fault
+///    points `R3` just before the rename and `R4` just after it).
 ///
 /// Until 3 ends, `keys/authority.key` still holds the old key. Before 1, a retired file
 /// name that is taken by a different key is refused (`setup-write`) and nothing is
@@ -479,7 +480,9 @@ pub fn rotate_authority(setup: &Setup, ledger: &Path) -> Result<RotationRecord> 
 fn install(keys: &Path, current: &Path, pending: &Path, sequence: u64) -> Result<()> {
     let old = crate::keys::read_private(current)?;
     keep_copy(keys, &keys.join(retired_authority_key(sequence)), &old)?;
+    fzkml_core::aggregation::fault_point("R3");
     std::fs::rename(pending, current).map_err(|_| ContractError("setup-write"))?;
+    fzkml_core::aggregation::fault_point("R4");
     let _ = sync_dir(keys);
     Ok(())
 }
@@ -517,6 +520,9 @@ pub fn next_round_setup(
         let entries =
             std::fs::read_dir(from.0.join(sub)).map_err(|_| ContractError("setup-read"))?;
         for entry in entries.flatten() {
+            if sub == "keys" && superseded_authority_file(&entry.file_name()) {
+                continue;
+            }
             copy(&Path::new(sub).join(entry.file_name()))?;
         }
     }
@@ -564,6 +570,14 @@ pub fn next_round_setup(
     Ok(Setup(dir.into()))
 }
 
+/// A `keys/` file of the authority other than its current key: retired, abandoned, pending
+/// or half written. It stays in the setup that made it and no derived setup gets a copy
+/// (#346; DEC-9 decision of 2026-12-23). Nothing here deletes one.
+fn superseded_authority_file(name: &std::ffi::OsStr) -> bool {
+    let name = name.to_string_lossy();
+    name.starts_with("authority.") && name != "authority.key"
+}
+
 /// What `fzkml-run next-round` prints.
 #[derive(Debug, Serialize)]
 pub struct NextRoundReport {
@@ -587,6 +601,10 @@ pub struct NextRoundReport {
 /// setup is written (a source setup with an unreadable manifest, key or credential)
 /// removes what was written: `dir` is removed if it did not exist, or emptied again
 /// if it existed empty, so no partial setup or copied private key is left behind.
+///
+/// A `from` that holds `authority.pending.key`, an interrupted rotation, is refused
+/// (`setup-read`) before anything is written, until `rotate-authority` is run again: the
+/// derived setup would get a second copy of a key whose rotation is unresolved (#346).
 pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundReport> {
     let existed = match std::fs::read_dir(dir) {
         Ok(mut entries) => {
@@ -596,6 +614,10 @@ pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundRe
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
         Err(_) => return Err(ContractError("setup-write")),
     };
+    ensure(
+        std::fs::symlink_metadata(from.0.join("keys").join(PENDING_AUTHORITY_KEY)).is_err(),
+        "setup-read",
+    )?;
     let anchors: TrustAnchors = serde_json::from_slice(&read_file(&from.0.join("anchors.json"))?)
         .map_err(|_| ContractError("setup-read"))?;
     let authority = from.key("authority")?.verifying_key().to_bytes();
