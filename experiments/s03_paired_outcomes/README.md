@@ -80,3 +80,35 @@ retained 64 row gradients and no outcome. No attempt failed unexpectedly.
 In the ordinary federated arm, the four site-holdout diversity contrasts ranged
 from 0.01151 to 0.01926 MSE. Every descriptive interval crossed zero and the
 0.01 minimum-useful threshold. The estimates leave that threshold inconclusive.
+
+In the local arm, all four contrasts at 32 records lie wholly above 0.01. They still
+support no decision, because this pilot has no established power.
+
+## Confirmatory run
+
+The pilot was too small to decide, so [a new plan](confirmatory-plan-v1.json) fixed 4,000
+new seeds, one primary metric, the interval and the decision rule. It was committed and
+pushed in `3303521` before any of its seeds were run. All 64,000 attempts completed.
+
+```sh
+PYTHONPATH=.:src uv run --locked python experiments/s03_paired_outcomes/confirm.py
+```
+
+Primary: site-holdout MSE under federation, one source minus four sources. Intervals
+cover all four contrasts jointly at 95 percent.
+
+| Training count | Labels | Mean gain | Interval | Decision at 0.01 |
+| ---: | --- | ---: | --- | --- |
+| 8 | Exact | 0.00887 | 0.00532 to 0.01241 | Inconclusive |
+| 8 | Quarter-corrupted | 0.00691 | 0.00263 to 0.01119 | Inconclusive |
+| 32 | Exact | 0.01242 | 0.00871 to 0.01614 | Inconclusive |
+| 32 | Quarter-corrupted | 0.01186 | 0.00792 to 0.01580 | Inconclusive |
+
+Every interval is above zero, so for this generator more sources lower the error at a
+matched record count. Every interval also contains 0.01, so the run neither supports nor
+refutes the preregistered useful size. The plan allows no added seeds.
+
+[The result](confirmatory-result-v1.json) also has the local arm, the future split and
+worst-site error. They support no decision. The local gains are larger (0.049 to 0.061),
+but in that arm one source means that all four local models learn the same slope while
+the evaluation rows use four. That is a property of the generator and its routing.

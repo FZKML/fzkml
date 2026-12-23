@@ -9750,6 +9750,15 @@
       ],
       "notice_files": []
     },
+    "experiments/s03_paired_outcomes/confirmatory-result-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/s03_paired_outcomes/factorial-observations-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
