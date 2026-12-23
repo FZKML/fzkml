@@ -14,13 +14,10 @@ file digests below matched. The 13 copied files also matched the cited upstream
 blobs. The 22 port tests and 13 pilot sensitivity tests passed with the pinned
 `uv run --locked` invocations in `scripts/validate`.
 
-**Remaining decision for #197.** S04's PR #245 recommends landing
-`codex/s01/117-s02-lineage`, but records the formal decision as `undecided`.
-PR #143 already landed the #117 lineage changes. The four remaining commits
-on `6c69b99aa1fa685b4bf5ffd88888448bd6fdb3e7` concern #118 provenance and #119
-matched outcomes. The maintainer must record under #240 whether that residual
-belongs in the conditional #197 slice. The separate #54 mathematical review
-remains open.
+**#197 is closed (2026-12-23).** The #117 lineage changes reached `main` in PR #143. The two
+commits with content that are left on `codex/s01/117-s02-lineage` belong to #118 and #119, so no
+decision about that branch under #240 leaves anything to port here. The separate #54 mathematical
+review remains open.
 
 ## Pinned upstream revisions
 
@@ -75,6 +72,43 @@ reference reuse, and it is new code, not an edit of a main file. The existing
 (`scripts/check_governance.py`); `compliance/files.json` gained one record per
 new file, reusing the upstream record where one existed.
 
+## Research references for #60, #61 and #62
+
+Copied after the five topics. "Copied" means byte-identical in the commit that adds the file.
+Later commits changed `audit.py` and `evaluation.py`, so those two no longer match.
+
+| Issue | File | Kind | Upstream | Blob |
+|---|---|---|---|---|
+| #60 | `src/fzkml_research/compression.py` | copied | U1 | `97601fab30ebd272c4879f1dd8cab438b85d850c` |
+| #61 | `src/fzkml_research/audit.py` | copied, then extended | U1 | `37d5c56b7fc5a51009fc55e8e0b94ab30030a72c` |
+| #61 | `src/fzkml_research/statistics.py` | copied | U1 | `a1813810c50a910312ecf9f02e6556e0da2ec297` |
+| #62 | `src/fzkml_research/evaluation.py` | copied, then extended | U1 | `d2f303f985152b7c9c8776accb4dc97d1d9caf86` |
+| all | `src/fzkml_research/__init__.py` | copied | U1 | `3201b03ab80ef8afed69e9e996232ab83bc40105` |
+| #60 | `tests/test_s02_compression_trajectory.py` | copied | `fe2d27d2` (PR #180) | `3c0e60bca1156901e91317a046a310202c7e70c8` |
+| #61, #62 | `tests/test_s02_observer_outcomes.py` | copied | `fe2d27d2` (PR #179) | `4b3ae915dbb9918fb1164ea94d5fdf566deef988` |
+| all | `tests/test_s02_research_contracts.py` | extracted four classes from `tests/test_privacy_performance.py` | `6274a553` | — |
+| all | `tests/test_s02_research_checks.py` | new | — | — |
+
+What was added here:
+
+- **Compression (#60).** An integer recurrence written from the definition covers every
+  history of up to three rounds on a 13-point domain. `CompressionChain` matches it for every
+  history of up to two rounds. The sent sum plus the residual equals the dense sum in each
+  mode, and the sensitivity bound covers the largest difference.
+- **Audits (#61).** `AuditRegistry` fixes every test of a family, its sample size and its
+  calibration runs under one digest. `audit_family` refuses a changed registry, an
+  unregistered or missing test and another sample size. Failed and unrun tests stay in the
+  report. An exact calculation gives a family error above 5% for 50 null tests that each
+  declare a count of one, and at most 5% with the registered count. The digest does not show
+  when it was published, and how it is published is not decided.
+- **Certificates (#62).** Every outcome reports ε, α, β, the noise bound, the denominator
+  threshold 2b, the noisy denominators, the assumptions and the adjacency. The noise scale
+  covers adding or removing one record. Replacing a record can change the counts by 4, not 2,
+  so the certificate does not cover replacement.
+
+These are reference calculations on synthetic inputs. The noise law is assumed, no training
+run was audited, and independent review stays open on #60 and #62.
+
 ## Tests
 
 All ported suites pass under the pinned environment:
@@ -110,12 +144,12 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s
 |---|---|
 | `python/fzkml_math/numeric.py` | Promoting it to the canonical oracle needs `reference/numeric.py` on main rewritten as a shim, which edits an existing main file. The counterexample test uses the existing oracle instead. |
 | `python/__init__.py`, `python/README.md`, `python/reference-sources.json` | `python/__init__.py` changes how every existing `python.fzkml_math` module resolves; the README and source map describe the whole upstream tree, much of which is not ported. This document carries the provenance instead. |
-| `python/fzkml_math/{collaborative,cost_accounting,costs,data_experiment_contract,datasets,pq_audit,private_v2,progress,protected,refinement,toy_generation}.py` and `src/fzkml_research/` | Outside the five topics the issue names; several feed M4 experiments or the private-transition v2 work. |
+| `python/fzkml_math/{collaborative,cost_accounting,costs,data_experiment_contract,datasets,pq_audit,private_v2,progress,protected,refinement,toy_generation}.py` and the rest of `src/fzkml_research/` | Outside the five topics the issue names; several feed M4 experiments or the private-transition v2 work. |
 | The rest of `tests/test_s02_math.py` and `tests/test_s02_data.py` | Their other classes import modules not ported (row above). Only the topic classes were extracted. |
 | `experiments/s02-observer-privacy/` (evidence record of #54/#55 at E1) and other `experiments/`, `evidence/s02/` records | Evidence, not reference code; its `source_commit` names an upstream revision, so it must be regenerated against a main commit rather than copied. |
 | `scripts/run_s02_*`, `scripts/generate_s02_*`, `scripts/validate-s02*`, `schemas/s02-*` | Evidence writers, generators and their schemas are outside the S02 file scope of this issue (`python/fzkml_math/`, `tests/`). |
-| PR #179 (`tests/test_s02_observer_outcomes.py` and its evidence) | Open, unmerged into U1, not one of the named topics. |
-| #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). Awaiting the formal #240 disposition of that residual. |
+| The evidence records of PRs #179 and #180 | Their `source_commit` names an upstream revision. The test files themselves were copied later (see below). |
+| #117 lineage negatives, `codex/s01/117-s02-lineage` head `6c69b99a` | The #117 change itself reached main in PR #143. The four commits on that branch that are not on main are #118 provenance and #119 matched-outcome work, and they edit existing main files (`specs/ci/evidence-gates-v1.md`, `src/fzkml_ci/evidence_gates.py`, `tests/test_ci_evidence_gates.py`). #197 does not ask for them; #240 decides about the branch. |
 
 ## Matched completion (#59)
 
