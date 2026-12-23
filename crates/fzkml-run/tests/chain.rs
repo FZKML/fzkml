@@ -1046,9 +1046,10 @@ fn three_rounds_with_two_rotations_verify_as_overlapping_pairs() {
         refused(&paths[1], &path, code);
     }
     // Both retired keys: round 1's, and round 2's (retired just before round 3).
-    for sequence in 1..=2 {
-        let name = format!("keys/authority.retired-{sequence}.key");
-        let (retired, _) = RoleKeyFile::load(&cluster.setup.0.join(name)).unwrap();
+    // Each is read from the setup that retired it, the only one that has to keep it (#346).
+    for (setup, sequence) in [("setup", 1), ("setup-round-2", 2)] {
+        let name = format!("{setup}/keys/authority.retired-{sequence}.key");
+        let (retired, _) = RoleKeyFile::load(&root.join(name)).unwrap();
         let mut forged = receipts[2].clone();
         forged.certificate.authority = retired.verifying_key().to_bytes();
         forged.certificate.signature = vec![];
