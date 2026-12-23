@@ -20,23 +20,23 @@ the roles that report them, so they can exceed elapsed time.
 
 | Step | Seconds |
 | --- | --- |
-| Load the proving key (three clients, three recipients) | 9.0 |
-| Create witnesses and prove (three clients) | 1.86 |
-| Receive and check packets | 0.061 |
-| Reserve to durable release | 0.027 |
-| Verify the receipt | 0.018 |
-| Restore from backup | 0.006 |
-| Publish | 0.003 |
+| Load the proving key (three clients, three recipients) | 7.8 |
+| Create witnesses and prove (three clients) | 1.56 |
+| Receive and check packets | 0.041 |
+| Reserve to durable release | 0.025 |
+| Verify the receipt | 0.017 |
+| Restore from backup | 0.003 |
+| Publish | 0.001 |
 | Seal packets | 0.001 |
-| Whole round, elapsed | 9.5 |
+| Whole round, elapsed | 8.0 |
 
-- **The bottleneck is key loading, not proving.** It costs almost five times as much as proving.
+- **The bottleneck is key loading, not proving.** It costs five times as much as proving.
   Loading decompresses the 1.1 MB proving key and checks every point.
-- Recipients use 4.87 s of CPU and spend 4.78 s of it loading this key. They only verify, so
+- Recipients use 3.97 s of CPU and spend 3.90 s loading this key. They only verify, so
   the much smaller verifying key would do. That is a change for the runtime owners, not made here.
-- A faster prover, a GPU included, could remove at most the 1.86 s row.
+- A faster prover, a GPU included, could remove at most the 1.56 s row.
 - All five rounds whose authority was killed after the durable release (`K4`) released exactly
-  once after restart. Reopening the ledger and publishing took 0.010 s.
+  once after restart. Reopening the ledger and publishing took 0.003 s.
 - Rounds with an 8 s deadline timed out in 3 of 3 attempts. With 11, 13 and 16 s, all 9
   completed. Those 12 attempts locate the limit on this host; they do not estimate a rate.
 
