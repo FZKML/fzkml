@@ -7,9 +7,8 @@ use super::durable::{
     LedgerRead, ReleaseCertificate, Released, RotationRecord, SkipCertificate, decode_sum,
     skip_successor, verify_authority_chain,
 };
-use super::keys::Verifier;
 use super::roles::{accepted_root, reconstruct, verify_signature};
-use super::{AggregateShare, Context, Contribution, Id, Permit, Result, ensure, hex};
+use super::{AggregateShare, Context, Contribution, Id, Permit, Result, Verifier, ensure, hex};
 use crate::ContractError;
 use serde::{Deserialize, Serialize};
 

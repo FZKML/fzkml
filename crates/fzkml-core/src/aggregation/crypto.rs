@@ -1,3 +1,7 @@
+pub(crate) use fzkml_verifier::primitives::{
+    context_field, context_scalar, decode_point, encode_point, verify_proof,
+};
+
 use super::{Context, Contribution, Id, Result, ensure, hash};
 use crate::{
     ContractError,
@@ -10,7 +14,7 @@ use ark_ed_on_bn254::{
     EdwardsAffine, EdwardsProjective as Point, Fr as Scalar, constraints::EdwardsVar,
 };
 use ark_ff::{AdditiveGroup, BigInteger, PrimeField, UniformRand};
-use ark_groth16::{Groth16, PreparedVerifyingKey, Proof, ProvingKey, prepare_verifying_key};
+use ark_groth16::{Groth16, PreparedVerifyingKey, ProvingKey, prepare_verifying_key};
 use ark_r1cs_std::{
     alloc::AllocVar, boolean::Boolean, eq::EqGadget, fields::fp::FpVar, groups::CurveVar,
     prelude::ToBitsGadget,
@@ -41,24 +45,6 @@ pub(crate) fn h_generator() -> Point {
 pub(crate) fn commit(value: Scalar, blind: Scalar) -> Point {
     Point::generator() * value + h_generator() * blind
 }
-pub(crate) fn encode_point(point: Point) -> Result<Vec<u8>> {
-    let mut out = Vec::new();
-    point
-        .into_affine()
-        .serialize_compressed(&mut out)
-        .map_err(|_| ContractError("point-encoding"))?;
-    Ok(out)
-}
-pub(crate) fn decode_point(bytes: &[u8]) -> Result<Point> {
-    ensure(bytes.len() == 32, "point-length")?;
-    let point = EdwardsAffine::deserialize_compressed(bytes)
-        .map(|p| p.into_group())
-        .map_err(|_| ContractError("point-subgroup-encoding"))?;
-    // The decoder ignores the sign bit when x = 0, so the identity has two encodings;
-    // only the one `encode_point` writes is accepted (#35, noncanonical encodings).
-    ensure(encode_point(point)? == bytes, "point-subgroup-encoding")?;
-    Ok(point)
-}
 pub(crate) fn scalar_bytes(value: Scalar) -> Result<Vec<u8>> {
     let mut out = Vec::new();
     value
@@ -69,12 +55,6 @@ pub(crate) fn scalar_bytes(value: Scalar) -> Result<Vec<u8>> {
 pub(crate) fn scalar_decode(bytes: &[u8]) -> Result<Scalar> {
     ensure(bytes.len() == 32, "scalar-length")?;
     Scalar::deserialize_compressed(bytes).map_err(|_| ContractError("noncanonical-scalar"))
-}
-pub(crate) fn context_scalar(context: &Context) -> Result<Scalar> {
-    Ok(Scalar::from_le_bytes_mod_order(&context.id()?[..31]))
-}
-fn context_field(context: &Context) -> Result<CircuitField> {
-    Ok(CircuitField::from_le_bytes_mod_order(&context.id()?[..31]))
 }
 
 pub fn local_update(w: i64, x: i64, y: i64) -> Result<i64> {
@@ -294,13 +274,7 @@ impl Parameters {
     /// Relation v2 identifier: `hash("protected-relation-v2", text of
     /// specs/aggregation-v2.json)` (DEC-7). Bound in every `Context`.
     pub fn relation_id() -> Result<Id> {
-        static ID: std::sync::OnceLock<Result<Id>> = std::sync::OnceLock::new();
-        *ID.get_or_init(|| {
-            hash(
-                "protected-relation-v2",
-                &include_str!("../../../../specs/aggregation-v2.json"),
-            )
-        })
+        fzkml_verifier::relation_id()
     }
     /// Identifier of the superseded relation v1 (`specs/aggregation-v1.json`, unchanged).
     /// This build implements no v1 context; the value lets a key registry or verifier
@@ -313,46 +287,17 @@ impl Parameters {
     }
 }
 
-pub(crate) fn verify_proof(
-    vk: &PreparedVerifyingKey<Bn254>,
-    key_id: Id,
-    context: &Context,
-    contribution: &Contribution,
-) -> Result<bool> {
-    context.validate()?;
-    ensure(
-        context.proof_key == key_id && contribution.context == context.id()?,
-        "proof-context",
-    )?;
-    ensure(contribution.proof.len() == 128, "proof-length")?;
-    let output = decode_point(&contribution.output)?.into_affine();
-    let data = decode_point(&contribution.data)?.into_affine();
-    let proof = Proof::<Bn254>::deserialize_compressed(contribution.proof.as_slice())
-        .map_err(|_| ContractError("proof-canonical-encoding"))?;
-    // An element with the infinity flag decodes to the identity whatever its x bits, so
-    // the decoder alone accepts noncanonical proofs; re-encode and compare, as the
-    // private-transition envelope does (`private.rs`, `noncanonical-proof`).
-    let mut canonical = Vec::with_capacity(128);
-    proof
-        .serialize_compressed(&mut canonical)
-        .map_err(|_| ContractError("proof-canonical-encoding"))?;
-    ensure(canonical == contribution.proof, "proof-canonical-encoding")?;
-    let public = vec![
-        context_field(context)?,
-        field(context.parent.model.into()),
-        output.x,
-        output.y,
-        data.x,
-        data.y,
-    ];
-    Groth16::<Bn254>::verify_proof(vk, &proof, &public)
-        .map_err(|_| ContractError("private-transition-verification"))
-}
-
 #[cfg(test)]
 mod constraint_tests {
     use super::*;
     use ark_relations::r1cs::ConstraintSystem;
+    /// The verifier's public input for the parent model is the prover's field element.
+    #[test]
+    fn verifier_and_prover_encode_the_parent_model_alike() {
+        for v in [i64::MIN, -33, -32, -1, 0, 1, 32, 33, i64::MAX] {
+            assert_eq!(fzkml_verifier::primitives::field(v), field(v.into()), "{v}");
+        }
+    }
     #[test]
     fn private_relation_rejects_forged_output_and_data() {
         let blind = Scalar::from(17u64);

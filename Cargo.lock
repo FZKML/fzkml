@@ -602,6 +602,7 @@ dependencies = [
  "ark-relations",
  "ark-serialize",
  "ed25519-dalek",
+ "fzkml-verifier",
  "hpke",
  "rand",
  "rusqlite",
@@ -642,6 +643,23 @@ dependencies = [
  "fzkml-core",
  "rand",
  "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "fzkml-verifier"
+version = "0.1.0"
+dependencies = [
+ "ark-bn254",
+ "ark-ec",
+ "ark-ed-on-bn254",
+ "ark-ff",
+ "ark-groth16",
+ "ark-serialize",
+ "ed25519-dalek",
+ "once_cell",
  "serde",
  "serde_json",
  "sha2",

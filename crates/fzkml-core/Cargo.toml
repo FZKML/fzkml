@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+fzkml-verifier = { path = "../fzkml-verifier", features = ["hosted"] }
 ark-bn254 = "=0.5.0"
 ark-crypto-primitives = { version = "=0.5.0", features = ["crh", "r1cs"] }
 ark-ff = "=0.5.0"

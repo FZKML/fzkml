@@ -17,14 +17,7 @@ pub fn contract_digest() -> String {
     )
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ContractError(pub &'static str);
-impl std::fmt::Display for ContractError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.0)
-    }
-}
-impl std::error::Error for ContractError {}
+pub use fzkml_verifier::ContractError;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Batch {

@@ -1,12 +1,17 @@
 //! Pinned pilot-a1 profile (OS-01). A context, fixture or credential that does not
 //! match is rejected with `unsupported-profile` before any key lookup or proof.
-use super::{Context, Credential, Id, Parameters, Result, ensure};
-use crate::ContractError;
+use crate::proof::relation_id;
+use crate::{Context, ContractError, Credential, Id, Result, ensure};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
+use once_cell::race::OnceBox;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 /// Exact bytes of `specs/profiles/pilot-a1.json`; their SHA-256 is the profile digest.
-pub const PILOT_A1: &str = include_str!("../../../../specs/profiles/pilot-a1.json");
+pub const PILOT_A1: &str = include_str!("../../../specs/profiles/pilot-a1.json");
 pub const PILOT_A1_REGISTRY_ID: &str = "protected-aggregation-v1-candidate";
 
 const UNSUPPORTED: ContractError = ContractError("unsupported-profile");
@@ -54,7 +59,7 @@ fn range(value: &Value, pointer: &str) -> Result<(i64, i64)> {
     ensure(low <= high, "unsupported-profile")?;
     Ok((low, high))
 }
-pub(crate) fn hex_id(text: &str) -> Result<Id> {
+pub fn hex_id(text: &str) -> Result<Id> {
     ensure(
         text.len() == 64
             && text
@@ -79,8 +84,8 @@ pub fn hex(id: &[u8]) -> String {
 impl Profile {
     /// SHA-256 of the pinned profile file compiled into this build.
     pub fn pinned_digest() -> Id {
-        static DIGEST: std::sync::OnceLock<Id> = std::sync::OnceLock::new();
-        *DIGEST.get_or_init(|| Sha256::digest(PILOT_A1.as_bytes()).into())
+        static DIGEST: OnceBox<Id> = OnceBox::new();
+        *DIGEST.get_or_init(|| Box::new(Sha256::digest(PILOT_A1.as_bytes()).into()))
     }
     pub fn pilot_a1() -> Result<Self> {
         Self::load(PILOT_A1.as_bytes())
@@ -118,9 +123,9 @@ impl Profile {
         // The compiled relation and fixed array sizes must describe the same profile.
         ensure(
             profile.registry_profile == PILOT_A1_REGISTRY_ID
-                && profile.relation_id == Parameters::relation_id()?
-                && profile.version == super::CONTEXT_VERSION
-                && profile.state_version == super::STATE_VERSION
+                && profile.relation_id == relation_id()?
+                && profile.version == crate::CONTEXT_VERSION
+                && profile.state_version == crate::STATE_VERSION
                 && profile.training_clients == 3
                 && profile.recipients == 3
                 && profile.threshold == 2,
