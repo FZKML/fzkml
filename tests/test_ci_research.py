@@ -1298,6 +1298,7 @@ class PolicyTests(unittest.TestCase):
                 "rusqlite": [">=0.33.0"],
                 "rand": [">=0.9.0"],
                 "hpke": [">=0.14.0"],
+                "ed25519-dalek": [">=3.0.0"],
             },
         )
 
