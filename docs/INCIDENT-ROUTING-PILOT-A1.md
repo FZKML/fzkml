@@ -22,7 +22,7 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | [RUNBOOK-PILOT-A1.md](RUNBOOK-PILOT-A1.md) | Operator actions. Each severity class below names the runbook section to follow. |
 | `specs/rejection-codes-v1.json` | Codes cited below. |
 | `specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1, `views`, `coordinator_view_only_fields`); `specs/privacy/release-identity-v1.md`, "Declared observers and row classes"; `docs/PROTECTED-AGGREGATION.md`, "State, admission and observer views" | Who may see what; basis of the report rules. |
-| `docs/DATA-POLICY.md` (DEC-9 placeholders) | Retention classes; what must never be deleted during an incident. |
+| `docs/DATA-POLICY.md` (policy 0.3.0, still with DEC-9 placeholders) | Retention classes; what must never be deleted during an incident. |
 | `governance/pilot-readiness-v1.json`, field `incident` | Filled from DEC-5 when it is decided; empty today. |
 
 ## Decisions this document depends on
@@ -34,7 +34,8 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | DEC-1 pilot profile and privacy label | open | same; `docs/ADR-002-PILOT-PROFILE.md` status |
 | DEC-10 independent reviewer, approver, outside auditor | open | same |
 | DEC-9 release audience and receipt contents | decided 2026-12-04 (default): published evidence carries model, `release_id` and roots only; an outside auditor may receive the receipt; accepted envelopes, aggregate shares and the weighted sum never leave the coordinator view | same |
-| DEC-9 retention periods and data-rights owner | open (`PLACEHOLDER-DEC-9`) | same; `docs/DATA-POLICY.md` |
+| DEC-9 retention periods | decided 2026-12-23: private packets and client retry copies are deleted at most 7 days after the round ends; logs and role output are kept 30 days; receipts and observations for the ledger's lifetime. In force with policy 0.4.0, not before | [record on #234](https://github.com/FZKML/fzkml/issues/234#issuecomment-8000477286) |
+| DEC-9 data-rights owner | open (`PLACEHOLDER-DEC-9`): nobody can approve a deletion request or a correction yet | same; `docs/DATA-POLICY.md` |
 | DEC-4 runtime in scope (ADR-003 option A) | decided 2026-12-04 | same |
 | DEC-2 workflow review by the maintainer (not independent review) | decided 2026-12-04 | same |
 
