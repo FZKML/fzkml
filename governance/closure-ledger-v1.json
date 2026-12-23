@@ -5901,11 +5901,12 @@
       "issue": 196,
       "title": "[OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts",
       "owner": "S02",
-      "state": "awaiting-maintainer",
+      "state": "ready-for-implementation",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        420
+        420,
+        432
       ],
       "criteria": [
         {
@@ -5925,11 +5926,11 @@
         },
         {
           "text": "Also required: DEC-9, the data-rights owner.",
-          "status": "awaiting-maintainer",
-          "evidence": "Not on the decision record yet."
+          "status": "verified-on-main",
+          "evidence": "#234 comment 8002407748 names the repository maintainer. Runs and requests of the maintainer need a second approver, and stay refused until one is named."
         }
       ],
-      "next_action": "Maintainer: name the data-rights owner. The periods and rules are decided; the client deletion command (S03) and policy 0.4.0 with v3 follow.",
+      "next_action": "Merge #420 and #432. S02 then activates consent policy 0.4.0 with the named data-rights owner.",
       "history": {
         "merged-to-main": [
           224,
@@ -6469,10 +6470,10 @@
         {
           "text": "Every maintainer decision is recorded.",
           "status": "awaiting-maintainer",
-          "evidence": "DEC-1, DEC-5, DEC-6 and DEC-10 have no maintainer record, and the data-rights owner under DEC-9 is not named."
+          "evidence": "DEC-1, DEC-5, DEC-6 and DEC-10 have no maintainer record."
         }
       ],
-      "next_action": "Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10, and name the data-rights owner (the open part of DEC-9), in one comment here.",
+      "next_action": "Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10 in one comment here.",
       "history": {
         "merged-to-main": [
           140,

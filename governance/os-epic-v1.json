@@ -97,7 +97,7 @@
       "id": "DEC-9",
       "subject": "release audience, receipt contents, retention and data-rights owner",
       "owner": "repository maintainer",
-      "status": "decided 2026-12-04 for release audience and receipt contents (default); decided 2026-12-23 for retention and correction rules (#234 comment 8000477286); data-rights owner open"
+      "status": "decided 2026-12-04 for release audience and receipt contents (default); decided 2026-12-23 for retention and correction rules (#234 comment 8000477286); data-rights owner decided 2026-12-23 as the repository maintainer (#234 comment 8002407748), who needs a second approver for their own runs and requests; none is named"
     },
     {
       "id": "DEC-10",
