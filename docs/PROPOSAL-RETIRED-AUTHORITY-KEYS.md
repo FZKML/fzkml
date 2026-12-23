@@ -29,6 +29,24 @@ Copy C needs no copying step. Excluding A and B from derived setups does not rem
 `authority.pending.key` is not part of this proposal: `next-round` refuses a setup that
 holds one (`setup-read`).
 
+## Three kinds of material, kept apart
+
+| Kind | What | Needed for | Holder and period |
+| --- | --- | --- | --- |
+| Active private key | `keys/authority.key` of the newest setup | signing releases, checkpoints and the next hand-over | the authority operator; until it is rotated |
+| Historical public material | trust anchors, hand-over records in the ledger and in receipts, release certificates | checking any earlier receipt, also after several rotations | anyone; keep it as long as a receipt may be checked. It holds no secret |
+| Retired private material | copies A, B and C above | nothing in normal operation | open: DEC-5 (holder), DEC-9 (destroyed after the rotation is confirmed and a ledger backup exists) |
+
+Destroying the third kind does not affect the second: receipts from before a rotation
+verify from public material only.
+
+**Proposed order for a later destruction step (not built).** For one retired key at a
+time: (1) the hand-over is in the ledger, and the new key opens it; (2) a backup and a
+checkpoint signed by the new key exist and reconcile; (3) every receipt made under the
+old key verifies in a fresh process; (4) copies A, B and C are listed for the holder;
+(5) the holder confirms by name; (6) the files are deleted and a record without key
+bytes is kept. If any step fails, nothing is deleted.
+
 ## What a retired key can still do
 
 - It cannot open the ledger, sign a new release or start a round: the ledger answers to
