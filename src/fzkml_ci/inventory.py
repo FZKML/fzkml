@@ -25,6 +25,17 @@ EXTRACTED_LICENSES = {
 }
 
 
+# Workspace packages; each inherits the repository license.
+LOCAL_PACKAGES = {
+    "fzkml-assurance",
+    "fzkml-ci",
+    "fzkml-core",
+    "fzkml-models",
+    "fzkml-python",
+    "fzkml-run",
+}
+
+
 def generate(root: Path = ROOT) -> dict[str, Any]:
     lock = tomllib.loads((root / "uv.lock").read_text())
     rust = tomllib.loads((root / "Cargo.lock").read_text())
@@ -59,7 +70,7 @@ def generate(root: Path = ROOT) -> dict[str, Any]:
         identifier = f"SPDXRef-{ecosystem}-{name}"
         license_id, selected = (
             ("Apache-2.0", "NOASSERTION")
-            if name in {"fzkml-core", "fzkml-ci", "fzkml-models", "fzkml-assurance", "fzkml-run"}
+            if name in LOCAL_PACKAGES
             else licenses.get(
                 (ecosystem, name.lower().replace("_", "-"), version), ("NOASSERTION", "NOASSERTION")
             )

@@ -1,11 +1,5 @@
 {
-  "findings": [
-    {
-      "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-fzkml-python",
-      "status": "unresolved-license"
-    }
-  ],
+  "findings": [],
   "limitations": [
     "Includes all lock packages, including platform-conditional dependencies.",
     "No compatibility/rights conclusion; datasets and model terms are separate.",
@@ -1459,7 +1453,7 @@
         ],
         "filesAnalyzed": false,
         "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
+        "licenseDeclared": "Apache-2.0",
         "name": "fzkml-python",
         "versionInfo": "0.1.0"
       },
