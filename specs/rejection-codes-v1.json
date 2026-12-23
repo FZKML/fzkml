@@ -1203,7 +1203,7 @@
     {
       "code": "restore-write",
       "scope": "run-operations",
-      "description": "The replaced ledger could not be moved aside during restore (OS-15)."
+      "description": "The restored ledger could not be staged or installed, or the replaced ledger could not be moved aside (OS-15)."
     },
     {
       "code": "checkpoint-read",
@@ -1223,17 +1223,17 @@
     {
       "code": "recipient-forget-not-terminal",
       "scope": "run-operations",
-      "description": "recipient-forget: the authority ledger does not show the round released or aborted; no recipient frame is deleted (#196, #259)."
+      "description": "recipient-forget or client-forget: the authority ledger does not show the round released, aborted or skipped; nothing is deleted (#196, #259, #195)."
     },
     {
       "code": "recipient-forget-unknown-round",
       "scope": "run-operations",
-      "description": "recipient-forget: the authority ledger has no round with this context id; no recipient frame is deleted (#196, #259)."
+      "description": "recipient-forget or client-forget: the authority ledger has no round with this context id; nothing is deleted (#196, #259)."
     },
     {
       "code": "setup-read",
       "scope": "run-storage",
-      "description": "A setup, key or role output file or directory could not be read (OS-11, OS-13)."
+      "description": "A setup, key or role output file or directory could not be read, a command was given a path that holds no ledger, or a ledger restore is unfinished (OS-11, OS-13, OS-15)."
     },
     {
       "code": "setup-write",
@@ -1254,6 +1254,16 @@
       "code": "skip-certificate-encoding",
       "scope": "release",
       "description": "The skip certificate file does not decode (fzkml-verify receipt --chain --skip, OS-07 rule D)."
+    },
+    {
+      "code": "verification-queue-full",
+      "scope": "run-transport",
+      "description": "The authority has as many waiting submissions or reserved bytes as it accepts; nothing was verified or recorded, and an exact retry is safe (#77)."
+    },
+    {
+      "code": "connection-limit",
+      "scope": "run-transport",
+      "description": "The role already serves as many simultaneous connections as it accepts; the frame was not read (#77)."
     }
   ]
 }
