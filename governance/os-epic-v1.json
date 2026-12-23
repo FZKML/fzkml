@@ -127,7 +127,7 @@
       "exit": "contribution envelope v1 and cross-process verifier with stable rejection codes on main",
       "stage_source": "issue body",
       "blocked": false,
-      "state": "open"
+      "state": "closed"
     },
     {
       "plan_id": "OS-03",

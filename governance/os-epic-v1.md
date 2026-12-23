@@ -27,7 +27,7 @@ Issue and exit states observed at `856853958433027fef00a1fdc4ea1f3e35be3eac` on 
 | 1 | OS-22 | #210 | closed | S04 (S03 owns check_research.py) | none | generated research snapshots self-identifying and drift fails validation | no |
 | 1 | OS-23 | #211 | closed | S04 | none | protected reports and weekly lanes reach a terminal state | no |
 | 1 | OS-26 | #214 | closed | S04; maintainer owns charter decision | DEC-4 asked of the maintainer | ADR-003 merged, epic open, check_os_epic.py passes on an issue export | no |
-| 2 | OS-02 | #191 | open | S01 | OS-01 (#190) on main | contribution envelope v1 and cross-process verifier with stable rejection codes on main | no |
+| 2 | OS-02 | #191 | closed | S01 | OS-01 (#190) on main | contribution envelope v1 and cross-process verifier with stable rejection codes on main | no |
 | 2 | OS-03 | #192 | open | S01 | OS-01 (#190) on main | parameters persisted; keys resolved by relation and epoch | no |
 | 2 | OS-10 | #198 | closed | S03; reviewer maintainer | stage 1 exit | operator run API, CLI and run event schema on main | no |
 | 2 | OS-11 | #199 | closed | S03; cryptographic reviewer under #107 (DEC-10) | OS-10 (#198) | pilot-a1 roles run as separate authenticated processes | no |
