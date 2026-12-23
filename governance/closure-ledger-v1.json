@@ -765,7 +765,7 @@
         {
           "text": "A sample dependency update triggers the required CPU lane and requires review of protocol/numerical changes.",
           "status": "person",
-          "evidence": "#386 ran the required CPU lane; no review of its cryptographic effect is recorded."
+          "evidence": "#386 is merged and ran the required CPU lane; no review of its cryptographic effect is recorded."
         },
         {
           "text": "Dependency inventory includes transitive packages and records unresolved or incompatible license findings.",
@@ -973,10 +973,9 @@
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        401,
         419
       ],
-      "next_action": "Merge #419 or #401 (see #113), then the maintainer names an independent protocol reviewer for the multi-process round."
+      "next_action": "Maintainer: merge #419, then name an independent protocol reviewer for the multi-process round."
     },
     {
       "issue": 47,
@@ -1047,10 +1046,9 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        401,
         419
       ],
-      "next_action": "Merge #419 or #401 (see #113); the maintainer then decides whether the console and receipt may show the weighted sum."
+      "next_action": "Maintainer: merge #419, then decide whether the console and receipt may show the weighted sum."
     },
     {
       "issue": 53,
@@ -1792,7 +1790,6 @@
       "assessed_by": "S04, at the recorded main revision",
       "on_main": "partly",
       "prs": [
-        401,
         419
       ],
       "paths": [
@@ -1830,7 +1827,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: choose #419 or #401, which do the same job and conflict; S03, the author of #401, recommends #419."
+      "next_action": "Merge #419, which makes the harness detect a private value that a role prints and classifies every run file."
     },
     {
       "issue": 114,
@@ -2258,7 +2255,7 @@
         {
           "text": "Each open Dependabot PR is merged, superseded or closed with a recorded reason.",
           "status": "person",
-          "evidence": "The six original PRs have recorded dispositions. #371 and #372 wait for the maintainer's decision on #389 and #386."
+          "evidence": "The six original PRs have recorded dispositions. #386 merged on 23 December 2026 as 4d7fb55 and replaced #372. #371 waits for the maintainer's decision on #389."
         },
         {
           "text": "The next update does not fail for procedural reasons.",
@@ -2271,7 +2268,7 @@
           "evidence": "tests/test_ci_research.py and tests/test_governance.py hold the digest, CodeQL and inventory tests."
         }
       ],
-      "next_action": "Maintainer: decide #386 (security update) and #389 (defer ed25519-dalek 3.0.0); #371 and #372 then close with those reasons."
+      "next_action": "Maintainer: decide #389 (defer ed25519-dalek 3.0.0); #371 then closes with that reason."
     },
     {
       "issue": 213,
