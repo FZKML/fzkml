@@ -35,6 +35,8 @@ pub enum KeyKind {
     Verifying = 2,
     /// Reserved for Ed25519 role keys (OS-17); no file of this kind is written here.
     RoleSigning = 3,
+    /// Reserved for recipient HPKE keys (OS-28); no file of this kind is written here.
+    RecipientEncryption = 4,
 }
 impl KeyKind {
     fn from_byte(byte: u8) -> Result<Self> {
@@ -42,6 +44,7 @@ impl KeyKind {
             1 => Ok(Self::Proving),
             2 => Ok(Self::Verifying),
             3 => Ok(Self::RoleSigning),
+            4 => Ok(Self::RecipientEncryption),
             _ => Err(ContractError("key-file-header")),
         }
     }
