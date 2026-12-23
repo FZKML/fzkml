@@ -5901,7 +5901,7 @@
       "issue": 196,
       "title": "[OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts",
       "owner": "S02",
-      "state": "ready-for-implementation",
+      "state": "needs-integration",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [

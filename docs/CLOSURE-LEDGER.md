@@ -13,18 +13,18 @@ Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 118 o
 | --- | ---: |
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
-| needs-integration | 38 |
-| awaiting-maintainer | 38 |
+| needs-integration | 39 |
+| awaiting-maintainer | 37 |
 | awaiting-independent-review | 34 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 233 |
+| verified-on-main | 234 |
 | on-main-unverified | 2 |
 | branch-only | 116 |
 | missing | 10 |
-| awaiting-maintainer | 60 |
+| awaiting-maintainer | 59 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 6 |
 
@@ -144,7 +144,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #192 [OS-03] Persist proving and verifying parameters and resolve keys by relation and epoch | S01 | awaiting-maintainer | 2 of 3 | Maintainer: record DEC-5, which names who holds the keys and runs the setup. |
 | #193 [OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt | S02 | needs-integration | 0 of 3 | Maintainer: decide whether to activate the v3 candidate in #402, after #392 is merged. |
 | #195 [OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation | S03 | needs-integration | 0 of 2 | Maintainer: merge #393 and decide whether the pilot adopts rule D and who may order a skip. |
-| #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | awaiting-maintainer | 1 of 4 | Maintainer: name the data-rights owner. The periods and rules are decided; the client deletion command (S03) and policy 0.4.0 with v3 follow. |
+| #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | needs-integration | 2 of 4 | Merge #420 and #432. S02 then activates consent policy 0.4.0 with the named data-rights owner. |
 | #197 [OS-09] Land the Session 02 privacy and data references on main from pinned revisions | S02 | awaiting-maintainer | 2 of 3 | Maintainer: decide the row of codex/s02/protected-experiments in the branch inventory (#240). |
 | #204 [OS-16] Operator runbook and read-only run inspection, validated by a second operator | S03 | awaiting-maintainer | 1 of 2 | Maintainer: name a second operator to follow the runbook (DEC-10). |
 | #208 [OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure | S04 | awaiting-maintainer | 2 of 3 | Maintainer: decide #389 (defer ed25519-dalek 3.0.0); #371 then closes with that reason. |
@@ -154,7 +154,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #219 [OS-32] Write a digest-bound publication policy for accepted-round evidence | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a publication approver who is not the producer's author (DEC-10). |
 | #220 [OS-33] Bind model version, optimizer and initialization identifiers into the round and define promotion | S01 | awaiting-maintainer | 2 of 3 | Maintainer: name the person who may approve a model promotion. |
 | #221 [OS-34] Auditor walkthrough: verify one round receipt and one export bundle from documentation only | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a person outside the project to follow docs/AUDITOR-GUIDE-PILOT-A1.md on a clean machine. |
-| #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10, and name the data-rights owner (the open part of DEC-9), in one comment here. |
+| #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10 in one comment here. |
 | #237 OS-36 · Document pilot incident routing and severity | S03 | awaiting-maintainer | 1 of 3 | Maintainer: record DEC-5, which names the incident owner and contact; #404 adds a one-command exercise. |
 | #240 [OS-21 follow-up] Re-pin the branch inventory to current main and record a maintainer decision per branch | S04 | needs-integration | 1 of 3 | Merge #403, then the maintainer accepts or changes each row's recommendation in one comment. |
 | #241 [OS-24 follow-up] Run export-evidence on a real accepted round once the receipt, verifier, observer table and policy exist | S04 | needs-integration | 2 of 4 | Merge #395, then #219 needs an approver before the export can record an approval. |
@@ -388,7 +388,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#195**, awaiting-maintainer: Also required: adopt rule D, and say who may order a skip. Not recorded.
 - **#196**, branch-only: Outcome: a versioned data policy, and an exercise that deletes what the policy allows. Policy 0.3 and its exercise are on main. #420 has the draft of 0.4.0 with the decided rules.
 - **#196**, branch-only: Also required: a command that deletes a client's retry files. #432.
-- **#196**, awaiting-maintainer: Also required: DEC-9, the data-rights owner. Not on the decision record yet.
 - **#197**, awaiting-maintainer: Also required: the decision on one old branch, as docs/S02-REFERENCE-PORT.md states. What is left on that branch belongs to #118 and #119. S02 is asked whether this still blocks the issue.
 - **#204**, awaiting-maintainer: Outcome: a person who did not write the code completes a run from the runbook and diagnoses a failure. The kit is ready. Nobody is named (DEC-10).
 - **#208**, awaiting-maintainer: Each open Dependabot PR is merged, superseded or closed with a recorded reason. The six original PRs have recorded dispositions. #386 merged on 23 December 2026 as 4d7fb55 and replaced #372. #371 waits for the maintainer's decision on #389.
@@ -400,7 +399,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#220**, awaiting-maintainer: Also required: a person who may approve a promotion. Nobody is named.
 - **#221**, awaiting-maintainer: A named outside person records a walkthrough. Nobody has done the walkthrough.
 - **#234**, missing: All stage exits are reached. Fifteen operating-system issues are open.
-- **#234**, awaiting-maintainer: Every maintainer decision is recorded. DEC-1, DEC-5, DEC-6 and DEC-10 have no maintainer record, and the data-rights owner under DEC-9 is not named.
+- **#234**, awaiting-maintainer: Every maintainer decision is recorded. DEC-1, DEC-5, DEC-6 and DEC-10 have no maintainer record.
 - **#237**, awaiting-maintainer: A maintainer-approved contact, severity classes and runbook sections. They are written; the contact (DEC-5) and the classes are not approved.
 - **#237**, branch-only: The route is exercised with a synthetic incident. #404 runs the technical steps. The report itself needs an approved contact.
 - **#240**, branch-only: The inventory is pinned to current main. #383 pinned it to an earlier revision; #403 re-pins it and adds a recommendation for every row.
