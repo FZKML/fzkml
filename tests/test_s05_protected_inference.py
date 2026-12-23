@@ -30,8 +30,7 @@ run = load("s05_protected_inference")
 
 class ProtectedInferenceTests(unittest.TestCase):
     def test_all_arms_give_the_reference_score(self) -> None:
-        # A small key keeps the test quick. The measured run uses 2048 bits.
-        key = Paillier.generate(256)
+        key = Paillier.generate()
         expected = [run.reference(record) for record in run.RECORDS]
         self.assertEqual(
             [run.under_encryption(key, record)["score"] for record in run.RECORDS], expected
