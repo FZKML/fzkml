@@ -10,6 +10,8 @@ module applies the same policy to the files a multi-process pilot-a1 run actuall
 * call the runtime's terminal ``recipient-forget`` command on the copied store, inventory
   the tombstone, and repeat in a fresh process; scan the copied SQLite files for the
   sealed byte segments present before deletion;
+* call ``client-forget`` for each client, if the runtime has it, and list every other file that
+  still holds a sealed segment;
 * refuse to delete a retained artifact (a released observation, receipt evidence);
 * re-verify the receipt with ``fzkml-verify receipt`` after the deletion, when a verifier
   binary is given.
@@ -280,6 +282,42 @@ def forget_terminal(out: Path, runtime: Path, contexts: set[bytes]) -> list[dict
     return results
 
 
+def forget_clients(out: Path, runtime: Path) -> list[dict[str, Any]] | str:
+    """Delete the clients' retry copies with ``client-forget``, twice per client.
+
+    An older runtime has no such command; its copies then stay and are reported.
+    """
+    usage = subprocess.run([str(runtime)], capture_output=True, text=True, check=False, timeout=30)
+    if "client-forget" not in usage.stdout + usage.stderr:
+        return "not-supported-by-this-runtime"
+    results = []
+    for index in (1, 2, 3):
+        counts = []
+        for _ in range(2):
+            command = [str(runtime), "client-forget", "--setup", str(out / "setup")]
+            command += ["--ledger", str(out / LEDGER), "--sockets", str(out / "run")]
+            done = subprocess.run(
+                [*command, "--index", str(index)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            )
+            if done.returncode != 0:
+                raise ValueError(f"client-forget-exit-{done.returncode}")
+            report = json.loads(done.stdout)
+            if report["phase"] not in TERMINAL_PHASES or report["client"] != index:
+                raise ValueError("invalid-client-forget-report")
+            counts.append((report["removed"], report["left"]))
+        directory = out / f"run/client-retry/client-{index}"
+        if not directory.is_dir() or any(directory.iterdir()) or counts[1] != (0, 0):
+            raise ValueError("client-forget-postcondition")
+        results.append(
+            {"client": index, "files": counts[0][0], "reopened_command_files": counts[1][0]}
+        )
+    return results
+
+
 def verify_receipt(out: Path, verifier: Path) -> dict[str, Any]:
     receipts = [
         p for p in sorted(out.glob("*.json")) if p.name != "receipt.json" and _is_receipt(p)
@@ -340,6 +378,7 @@ def exercise_run(
     if not markers or present != len(set(markers)):
         raise ValueError("sealed-marker-baseline-missing")
     deleted = forget_terminal(out, runtime, contexts)
+    client_copies = forget_clients(out, runtime)
     after = run_inventory(document, out)
     refused = set()
     for item in after:
@@ -350,7 +389,7 @@ def exercise_run(
                 if str(error) == "retained-artifact-deletion":
                     refused.add(item["artifact"])
     return {
-        "schema_version": "data-policy-run-exercise-2.1.0",
+        "schema_version": "data-policy-run-exercise-2.2.0",
         "policy_id": document["policy_id"],
         "policy_version": document["version"],
         "policy_digest": policy_digest(document),
@@ -360,6 +399,7 @@ def exercise_run(
         },
         "terminal_rounds": sorted(c.hex() for c in contexts),
         "deleted": deleted,
+        "client_copies": client_copies,
         "packets_before": sum(1 for i in before if i["artifact"] == "recipient-private-packet"),
         "packets_after": sum(1 for i in after if i["artifact"] == "recipient-private-packet"),
         "sealed_packet_byte_scan": {
@@ -374,10 +414,10 @@ def exercise_run(
         "uninventoried": uninventoried(out, after),
         "receipt": verify_receipt(out, verifier) if verifier is not None else "not-run",
         "limitations": [
-            "Synthetic run, using fzkml-run recipient-forget on disposable copied stores.",
+            "Synthetic run, using the fzkml-run forget commands on a disposable copy.",
             "Byte search covers two 32-byte ciphertext slices per packet, only in copied "
             "recipient databases and sidecars. It does not establish physical erasure.",
-            "The same sealed frames stay in the files listed under still_in_other_files. "
+            "Sealed frames stay in the files listed under still_in_other_files, if any. "
             "Whoever holds one and the recipient's encryption key can still open it.",
             "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 in this "
             "policy version.",

@@ -151,11 +151,16 @@ class RealRunDataPolicyTests(unittest.TestCase):
         self.assertEqual(report["packets_after"], 0)
         self.assertEqual(report["sealed_packet_byte_scan"]["present_before"], 18)
         self.assertEqual(report["sealed_packet_byte_scan"]["present_after"], 0)
-        # Forgetting does not reach the clients' retry caches: six slices each (DEC-9).
-        self.assertEqual(
-            report["sealed_packet_byte_scan"]["still_in_other_files"],
-            {f"run/client-retry/client-{i}/material.json": 6 for i in (1, 2, 3)},
-        )
+        left = report["sealed_packet_byte_scan"]["still_in_other_files"]
+        if report["client_copies"] == "not-supported-by-this-runtime":
+            # recipient-forget does not reach the clients' retry caches: six slices each.
+            self.assertEqual(
+                left, {f"run/client-retry/client-{i}/material.json": 6 for i in (1, 2, 3)}
+            )
+        else:
+            self.assertEqual([row["client"] for row in report["client_copies"]], [1, 2, 3])
+            self.assertTrue(all(row["files"] >= 1 for row in report["client_copies"]))
+            self.assertEqual(left, {})
         self.assertTrue(report["retained_unchanged"])
         results = report["receipt"]["results"]
         self.assertTrue(results)

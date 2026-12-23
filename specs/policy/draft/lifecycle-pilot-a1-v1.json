@@ -1,0 +1,583 @@
+{
+  "version": "lifecycle-pilot-a1-v1",
+  "issue": "#193, #196",
+  "status": "draft; follows consent policy 0.4.0, which is not active",
+  "policy": "specs/policy/draft/consent-policy-pilot-a1-0.4.0.json",
+  "scope": "Permitted readers are a rule, not an access check. On one host, the operator can read every file.",
+  "request_rules": {
+    "approved_by": "data-rights owner",
+    "approver_is_not": [
+      "the person who asks",
+      "the operator of the run"
+    ],
+    "second_approver": null
+  },
+  "topics": {
+    "source-snapshots": [
+      "client-source-partition",
+      "client-snapshot-opening",
+      "field:snapshot"
+    ],
+    "salted-commitments": [
+      "field:salted-commitment",
+      "client-snapshot-opening"
+    ],
+    "schema-identity": [
+      "field:schema"
+    ],
+    "preprocessing-identity": [
+      "field:preprocessing"
+    ],
+    "consent-versions": [
+      "field:consent-policy"
+    ],
+    "per-round-metadata": [
+      "field:round-metadata",
+      "ledger-rounds",
+      "ledger-runs"
+    ],
+    "recipient-packet-stores": [
+      "recipient-private-packet",
+      "recipient-store-meta",
+      "recipient-forgotten-marker"
+    ],
+    "client-retry-caches": [
+      "client-retry-cache"
+    ],
+    "ledger-observations": [
+      "ledger-observations",
+      "observer-journal"
+    ],
+    "retired-key-material": [
+      "retired-authority-key"
+    ],
+    "derived-artifacts": [
+      "published-release",
+      "exported-receipt",
+      "coordinator-result",
+      "run-report",
+      "role-logs"
+    ],
+    "correction-records": [
+      "correction-record"
+    ],
+    "deletion-requests": [
+      "deletion-log"
+    ]
+  },
+  "fields": [
+    {
+      "id": "snapshot",
+      "where": "State.snapshot: v2 a synthetic digest; v3 the root over the three salted commitments",
+      "changes": "per-round",
+      "readers": [
+        "public"
+      ],
+      "private_opening": "client-snapshot-opening",
+      "effect_of_deleting_the_opening": "the receipt still verifies; nobody can show which rows the commitment covers"
+    },
+    {
+      "id": "salted-commitment",
+      "where": "v3 only: one per client in the roster encoding",
+      "changes": "per-round",
+      "readers": [
+        "public"
+      ],
+      "private_opening": "client-snapshot-opening",
+      "effect_of_deleting_the_opening": "as for the snapshot; without the salt a small data domain cannot be searched either"
+    },
+    {
+      "id": "schema",
+      "where": "v3 only; v2 binds no schema",
+      "changes": "fixed-per-ledger",
+      "readers": [
+        "public"
+      ],
+      "private_opening": null,
+      "effect_of_deleting_the_opening": null
+    },
+    {
+      "id": "preprocessing",
+      "where": "State.preprocessing: v2 a synthetic digest; v3 the digest of the admitted steps",
+      "changes": "fixed-per-ledger",
+      "readers": [
+        "public"
+      ],
+      "private_opening": null,
+      "effect_of_deleting_the_opening": null
+    },
+    {
+      "id": "consent-policy",
+      "where": "State.policy: the digest of the highest version in the history file",
+      "changes": "fixed-per-ledger",
+      "readers": [
+        "public"
+      ],
+      "private_opening": null,
+      "effect_of_deleting_the_opening": null
+    },
+    {
+      "id": "round-metadata",
+      "where": "Context: session, round, parent, parent_release, supersedes, expires_at",
+      "changes": "per-round",
+      "readers": [
+        "public"
+      ],
+      "private_opening": null,
+      "effect_of_deleting_the_opening": null
+    }
+  ],
+  "artifacts": {
+    "client-source-partition": {
+      "readers": [
+        "training-client"
+      ],
+      "copies": [
+        "external: released aggregates and models derived from the rows"
+      ],
+      "delete": {
+        "precondition": "the round is released, aborted or skipped",
+        "how": "the client deletes its own file",
+        "state": "manual"
+      },
+      "effect_of_loss": "commitment-cannot-be-opened"
+    },
+    "client-snapshot-opening": {
+      "readers": [
+        "training-client"
+      ],
+      "copies": [
+        "external: released aggregates and models derived from the rows"
+      ],
+      "delete": {
+        "precondition": "the round is released, aborted or skipped",
+        "how": "the client deletes its own file",
+        "state": "manual"
+      },
+      "effect_of_loss": "commitment-cannot-be-opened"
+    },
+    "recipient-private-packet": {
+      "readers": [
+        "aggregation-recipient"
+      ],
+      "copies": [
+        "client-retry-cache"
+      ],
+      "delete": {
+        "precondition": "the round is released, aborted or skipped",
+        "how": "fzkml-run recipient-forget",
+        "state": "implemented"
+      },
+      "effect_of_loss": "cannot-resend"
+    },
+    "client-retry-cache": {
+      "readers": [
+        "training-client"
+      ],
+      "copies": [
+        "recipient-private-packet"
+      ],
+      "delete": {
+        "precondition": "the round is released, aborted or skipped",
+        "how": "fzkml-run client-forget",
+        "state": "pending-pr-432"
+      },
+      "effect_of_loss": "cannot-resend"
+    },
+    "recipient-store-meta": {
+      "readers": [
+        "aggregation-recipient"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "the round is released, aborted or skipped",
+        "how": "fzkml-run recipient-forget",
+        "state": "implemented"
+      },
+      "effect_of_loss": "cannot-resend",
+      "note": "The command removes the context rows. The identity row stays with the store."
+    },
+    "recipient-forgotten-marker": {
+      "readers": [
+        "aggregation-recipient",
+        "operator"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "exposure-understated",
+      "note": "Without it, a restarted recipient could accept the same packets again."
+    },
+    "ledger-meta": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-rounds": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-accepted": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup",
+        "exported-receipt"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-revoked": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-attempts": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-session-slots": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-disclosure-slots": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-runs": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-events": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-rejections": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-releases": {
+      "readers": [
+        "authority",
+        "coordinator",
+        "operator",
+        "auditor"
+      ],
+      "copies": [
+        "ledger-backup",
+        "exported-receipt"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable",
+      "note": "Holds aggregate shares, which rebuild the clean sum."
+    },
+    "ledger-outbox": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup",
+        "published-release"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-rotations": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup",
+        "exported-receipt"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-skips": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [
+        "ledger-backup",
+        "external: exported skip certificates"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-observations": {
+      "readers": [
+        "authority",
+        "operator",
+        "observer-accountant"
+      ],
+      "copies": [
+        "ledger-backup",
+        "observer-journal"
+      ],
+      "delete": null,
+      "effect_of_loss": "exposure-understated"
+    },
+    "observer-journal": {
+      "readers": [
+        "observer-accountant"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "exposure-understated"
+    },
+    "verifying-key": {
+      "readers": [
+        "public"
+      ],
+      "copies": [
+        "setup-public"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "run-report": {
+      "readers": [
+        "operator"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "30 days have passed",
+        "how": "the operator deletes the file",
+        "state": "manual"
+      },
+      "effect_of_loss": "diagnosis-lost"
+    },
+    "coordinator-result": {
+      "readers": [
+        "coordinator",
+        "operator"
+      ],
+      "copies": [
+        "exported-receipt"
+      ],
+      "delete": {
+        "precondition": "30 days have passed",
+        "how": "the operator deletes the file",
+        "state": "manual"
+      },
+      "effect_of_loss": "diagnosis-lost",
+      "note": "Holds the clean weighted sum. Deleting it does not remove the sum from the receipt."
+    },
+    "role-logs": {
+      "readers": [
+        "operator"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "30 days have passed",
+        "how": "the operator deletes the files",
+        "state": "manual"
+      },
+      "effect_of_loss": "diagnosis-lost"
+    },
+    "enrollments": {
+      "readers": [
+        "training-client",
+        "issuer"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "30 days have passed",
+        "how": "the operator deletes the files",
+        "state": "manual"
+      },
+      "effect_of_loss": "diagnosis-lost"
+    },
+    "published-release": {
+      "readers": [
+        "public"
+      ],
+      "copies": [
+        "external: anyone who downloaded it"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "exported-receipt": {
+      "readers": [
+        "coordinator",
+        "auditor"
+      ],
+      "copies": [
+        "external: anyone who received it"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable",
+      "note": "Coordinator view: the shares rebuild the clean sum."
+    },
+    "setup-public": {
+      "readers": [
+        "public"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "client-credentials": {
+      "readers": [
+        "training-client",
+        "authority",
+        "auditor"
+      ],
+      "copies": [
+        "ledger-accepted",
+        "exported-receipt"
+      ],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "ledger-backup": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "receipt-or-chain-unverifiable"
+    },
+    "correction-record": {
+      "readers": [
+        "authority",
+        "auditor",
+        "operator"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "exposure-understated",
+      "note": "A correction names the original by digest and never replaces it."
+    },
+    "deletion-log": {
+      "readers": [
+        "operator",
+        "auditor"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "exposure-understated",
+      "note": "Shows what was deleted and when. It holds digests, not contents."
+    },
+    "retired-authority-key": {
+      "readers": [
+        "authority"
+      ],
+      "copies": [
+        "external: setups copied by next-round before PR #397"
+      ],
+      "delete": {
+        "precondition": "the rotation is confirmed and a ledger backup exists",
+        "how": "the authority destroys the file",
+        "state": "manual"
+      },
+      "effect_of_loss": "none",
+      "note": "A holder could sign a second history up to the hand-over."
+    },
+    "active-private-keys": {
+      "readers": [
+        "training-client",
+        "aggregation-recipient",
+        "authority",
+        "issuer"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "the key is replaced; custody is not decided (DEC-5)",
+        "how": "none",
+        "state": "undecided"
+      },
+      "effect_of_loss": "cannot-resend",
+      "note": "Each role reads only its own key. A recipient key opens that recipient's packets from every round."
+    }
+  },
+  "not_in_policy": {
+    "correction-record": {
+      "owner": "data-rights-owner",
+      "class": "receipt-evidence",
+      "store": "append-only log (python/fzkml_math/correction_log.py); no runtime store yet"
+    },
+    "deletion-log": {
+      "owner": "operator",
+      "class": "receipt-evidence",
+      "store": "append-only log of the exercise (python/fzkml_math/data_policy.py); no runtime store yet"
+    },
+    "retired-authority-key": {
+      "owner": "authority",
+      "class": "key-custody (DEC-5)",
+      "store": "setup/keys/authority.retired-N.key"
+    },
+    "active-private-keys": {
+      "owner": "each role",
+      "class": "key-custody (DEC-5)",
+      "store": "setup/keys/"
+    }
+  }
+}

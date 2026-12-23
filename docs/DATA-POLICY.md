@@ -20,6 +20,7 @@ claim. Issue: OS-08 (#196). Parents: #25, #101.
 | Tests | `tests/test_data_policy.py`, `tests/test_data_policy_run.py`, `tests/test_correction_log.py` |
 | Next version (draft, not in the history file, not bound by any State) | `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json` |
 | Accepted decisions and open points | `docs/DEC-9-RETENTION-PACKET.md` |
+| Owner, readers, copies and deletion of every artifact | `docs/LIFECYCLE-PILOT-A1.md` |
 
 The `consent_policy_digest` that OS-05 (#193) binds into a round is
 `data_lineage.digest("consent-policy", document)`: SHA-256 over
@@ -140,6 +141,8 @@ The scan matched 18 distinct 32-byte ciphertext slices before deletion and
 zero afterward in the copied recipient SQLite databases and sidecars. **All 18 slices are
 still in the clients' retry caches** (`run/client-retry/client-N/material.json`), because
 `recipient-forget` does not reach them. The report lists them under `still_in_other_files`.
-The accepted rule is to delete both together (`docs/DEC-9-RETENTION-PACKET.md`); no command does. The scan
+The accepted rule is to delete both (`docs/DEC-9-RETENTION-PACKET.md`). With the
+`client-forget` command of PR #432, the exercise deletes both and finds no slice in any file of
+the copied run (`docs/LIFECYCLE-PILOT-A1.md`). The scan
 does not cover backups, other recipients' copies, operating-system caches or
 physical storage. The data-rights owner is the maintainer from version 0.4.0 on. The consent-policy version and digest are unchanged.
