@@ -5,7 +5,7 @@
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
     "Criteria text is copied from each issue. Issues without a criteria list are summarized from their outcome and tests.",
-    "Rows of S01, S02 and S03 include corrections that those sessions sent on 23 December 2026. Rows of S05 wait for its confirmation.",
+    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review.",
     "Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review."
   ],
   "issues": [
@@ -328,13 +328,14 @@
       "issue": 19,
       "title": "[FZK-R004] Preregister the matched baseline and outcome experiment design",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        414
+        414,
+        418
       ],
-      "next_action": "Merge #414; S05 then lists which preregistered arms were run and which cannot run."
+      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #414 and #418; the merge follows."
     },
     {
       "issue": 20,
@@ -591,18 +592,6 @@
         417
       ],
       "next_action": "Maintainer: name an independent arithmetic reviewer for specs/NUMERIC-CONTRACT.md and the range ledger merged in #384."
-    },
-    {
-      "issue": 28,
-      "title": "[FZK-R010] Implement an independent exact reference training step",
-      "owner": "S01",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04 and S01; the owner checked the row",
-      "on_main": "yes",
-      "prs": [
-        417
-      ],
-      "next_action": "Maintainer: decide which reading of the pooled-data criterion applies. The federated output equals the count-weighted mean on all 261 vectors, but differs by 1 from one pooled step on 35 of them."
     },
     {
       "issue": 30,
@@ -1054,13 +1043,13 @@
       "issue": 53,
       "title": "[FZK-R025] Demonstrate valid-but-harmful updates and robustness limits",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which has the harmful-update cases; S05 then posts the three criteria."
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. S01 confirms the three new relations first."
     },
     {
       "issue": 54,
@@ -1172,41 +1161,53 @@
       "issue": 63,
       "title": "[FZK-R035] Profile the complete time and resource path",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
-      "next_action": "S05: retain one hosted run of scripts/measure_round_cost.py at a pinned main revision, with separate cost rows."
+      "prs": [
+        423,
+        424
+      ],
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows."
     },
     {
       "issue": 64,
       "title": "[FZK-R036] Compare proof backends on the same adequate relation",
       "owner": "S05",
-      "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
-      "prs": [],
-      "next_action": "S05: name the second proof backend to compare on the same relation; none is selected."
+      "prs": [
+        423,
+        425
+      ],
+      "next_action": "Maintainer: decide whether an isolated crate with its own Cargo lock is accepted (#425, stacked on #423); cryptography and provenance review follow."
     },
     {
       "issue": 65,
       "title": "[FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks",
       "owner": "S05",
-      "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
-      "prs": [],
-      "next_action": "S05: wait for a selected accelerator workload; GPU use is not authorized (#40)."
+      "prs": [
+        423,
+        425
+      ],
+      "next_action": "Maintainer: take the same Cargo lock decision as for #64. The kernels run on CPU only; GPU use stays unauthorized (#40)."
     },
     {
       "issue": 76,
       "title": "[FZK-R038] Compare streaming, recomputation and external-memory proving",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
-      "next_action": "S05: add memory and recovery measurements with a real prover to the checkpoint reference on main."
+      "prs": [
+        423,
+        424
+      ],
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows."
     },
     {
       "issue": 77,
@@ -1222,208 +1223,221 @@
       "issue": 78,
       "title": "[FZK-R040] Compose recursive or aggregated certificates without losing state meaning",
       "owner": "S05",
-      "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
-      "next_action": "S05: choose a pinned recursive proof backend; the structural reference has no real recursive proof."
+      "prs": [
+        429
+      ],
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #429; the merge follows, after #423, #425 and #428."
     },
     {
       "issue": 79,
       "title": "[FZK-R041] Separate transport hierarchy from privacy cohorts",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [],
-      "next_action": "S05: connect the relay-topology reference to real receipts from the multi-process round."
+      "next_action": "Maintainer, with S01: decide whether the protocol gets a 12-client profile. It is fixed at three clients, so no real hierarchical transport can run."
     },
     {
       "issue": 80,
       "title": "[FZK-R042] Track certified progress in asynchronous and speculative execution",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
       "prs": [
         276,
         396
       ],
-      "next_action": "Maintainer: review and merge #396; #276 then closes as superseded."
+      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #396; the merge follows; #276 then closes as superseded."
     },
     {
       "issue": 81,
       "title": "[FZK-R043] Benchmark collaborative proving with protected distributed witnesses",
       "owner": "S05",
-      "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
-      "prs": [],
-      "next_action": "S05: port the collaborative-proving benchmark, or record which external prover it needs."
+      "prs": [
+        428
+      ],
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #428; the merge follows, after #423 and #425."
     },
     {
       "issue": 82,
       "title": "[FZK-R044] Compare HE, MPC and attested execution for one matched workload",
       "owner": "S05",
-      "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "no",
-      "prs": [],
-      "next_action": "S05: choose a compatible MPC evaluator; no matched HE, MPC or attested run exists."
+      "prs": [
+        426
+      ],
+      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #426; the merge follows. An attested arm needs enclave hardware and is not run."
     },
     {
       "issue": 83,
       "title": "[FZK-R045] Audit post-quantum claims across the complete stack",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
-      "on_main": "yes",
-      "prs": [],
-      "next_action": "S05: check the post-quantum audit on main (tests/test_pq_audit.py) against the three criteria and post the result."
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
+      "on_main": "partly",
+      "prs": [
+        430
+      ],
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #430; the merge follows."
     },
     {
       "issue": 84,
       "title": "[FZK-R046] Evaluate capacity, recovery and distinct scale axes",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [],
-      "next_action": "S05: measure burst, straggler, dropout and restart on the multi-process round now on main."
+      "next_action": "Maintainer: confirm the source edition for the numeric examples; the service measurements are in docs/QUEUE-RECOVERY-84.md."
     },
     {
       "issue": 85,
       "title": "[FZK-R047] Validate numerical refinement, optimizer assumptions and error budgets",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
-      "next_action": "S05: add a non-quadratic optimizer example and the matched circuit cost for each precision."
+      "prs": [
+        423,
+        427
+      ],
+      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #423 and #427; the merge follows."
     },
     {
       "issue": 86,
       "title": "[FZK-R048] Implement proof-carrying frozen-feature ridge statistics and solver certificates",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
-      "on_main": "partly",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
+      "on_main": "yes",
       "prs": [],
-      "next_action": "S05: check src/fzkml_models/ridge.py on main against the three criteria and post what is missing."
+      "next_action": "Maintainer: name an independent cryptography reviewer for the merged ridge reference; the owner reports its criteria met."
     },
     {
       "issue": 87,
       "title": "[FZK-R049] Implement fixed-factor private adapter aggregation",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [],
-      "next_action": "S05: add a proof and protected transport for one fixed-factor adapter update, or record it as future work."
+      "next_action": "Maintainer: approve a licensed small backbone to measure, or decide that the synthetic one is enough; cryptography review follows."
     },
     {
       "issue": 88,
       "title": "[FZK-R050] Specify heterogeneous adapter eligibility and hidden-state sensitivity",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
-      "on_main": "partly",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
+      "on_main": "yes",
       "prs": [],
-      "next_action": "S05: add mask authentication and persistent-state lineage cases to the adapter reference."
+      "next_action": "Maintainer: name an independent privacy reviewer for the sensitivity treatment; the owner reports the criteria met as a reference."
     },
     {
       "issue": 89,
       "title": "[FZK-R051] Compile one robust aggregate under the declared privacy boundary",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows."
     },
     {
       "issue": 90,
       "title": "[FZK-R052] Add tiny neural classifier reference and proof workloads",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: choose one licensed public dataset for the utility comparison; cryptography review of #415 follows."
     },
     {
       "issue": 91,
       "title": "[FZK-R053] Evaluate a small language-model adaptation and private-retrieval path",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: approve one licensed small transformer checkpoint and a machine to run it on."
     },
     {
       "issue": 92,
       "title": "[FZK-R054] Specify preference, distillation and synthetic-data release experiments",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows."
     },
     {
       "issue": 93,
       "title": "[FZK-R055] Design self-supervised and multimodal correspondence experiments",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #415; the merge follows."
     },
     {
       "issue": 94,
       "title": "[FZK-R056] Define graph and recommendation privacy and proof fixtures",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows."
     },
     {
       "issue": 95,
       "title": "[FZK-R057] Evaluate time-series and edge learning under uneven resources",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-external-research",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         415
       ],
-      "next_action": "Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it."
+      "next_action": "Maintainer: provide two physical edge devices with different resources and allow their use."
     },
     {
       "issue": 96,
       "title": "[FZK-R058] Bound feasibility claims for diffusion, world models and interactive agents",
       "owner": "S05",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
-      "prs": [],
-      "next_action": "S05: check the bounded claims for generative and interactive models on main against the three criteria."
+      "prs": [
+        426
+      ],
+      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #426; the merge follows."
     },
     {
       "issue": 97,
@@ -1491,48 +1505,52 @@
       "issue": 103,
       "title": "[FZK-R065] Separate learning gains from count, diversity and label quality",
       "owner": "S05",
-      "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "state": "awaiting-maintainer",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         349,
-        414
+        414,
+        418,
+        431
       ],
-      "next_action": "Merge #414; the protected and proof arms stay recorded as not run."
+      "next_action": "Maintainer, with S01: decide whether a protected mode without proofs should exist; that arm of the criterion cannot run today."
     },
     {
       "issue": 104,
       "title": "[FZK-R066] Prepare sector-specific replication manifests and one runnable pilot",
       "owner": "S05",
-      "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
-      "on_main": "partly",
-      "prs": [],
-      "next_action": "S05: find a sector dataset whose licence allows a replication; none has been adopted."
+      "state": "awaiting-independent-review",
+      "assessed_by": "S04 and S05; the owner checked the row",
+      "on_main": "yes",
+      "prs": [
+        286
+      ],
+      "next_action": "Maintainer: record the rights and domain review that #286 left open; the owner reports the three criteria met."
     },
     {
       "issue": 105,
       "title": "[FZK-R067] Test whether stronger privacy and verification actually unlock data",
       "owner": "S05",
       "state": "awaiting-maintainer",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         414
       ],
-      "next_action": "Maintainer: decide whether the study with consenting participants may start; no launch is authorized. #414 adds its contracts."
+      "next_action": "Maintainer: decide whether the study with consenting participants may start. It needs an institution roster, ethics or legal authorization and a design reviewer; no launch is authorized."
     },
     {
       "issue": 106,
       "title": "[FZK-R068] Benchmark certified time to quality on heterogeneous hardware",
       "owner": "S05",
       "state": "awaiting-external-research",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
-      "on_main": "no",
+      "assessed_by": "S04 and S05; the owner checked the row",
+      "on_main": "partly",
       "prs": [
         418
       ],
-      "next_action": "S05: run #418 on two physically different machines once the maintainer names the hardware."
+      "next_action": "Maintainer: provide two physically different machines and allow their use; S05 then runs #418 on them."
     },
     {
       "issue": 107,
@@ -2056,14 +2074,14 @@
       "title": "[CI-24] Create matched model-outcome experiments with subgroup results",
       "owner": "S05",
       "state": "needs-integration",
-      "assessed_by": "S04, from comments, files and pull requests; not yet confirmed by the owner",
+      "assessed_by": "S04 and S05; the owner checked the row",
       "on_main": "partly",
       "prs": [
         405,
         414,
         418
       ],
-      "next_action": "Merge #414 and #418, which runs the protected and proved arm; S05 then posts each criterion."
+      "next_action": "Merge #414 and #418; S04 then updates src/fzkml_ci/evidence_gates.py to use the matched protected arm, and the review against the prerequisites is recorded."
     },
     {
       "issue": 120,
@@ -2582,13 +2600,14 @@
       "issue": 259,
       "title": "[S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve",
       "owner": "S03",
-      "state": "ready-for-implementation",
+      "state": "needs-integration",
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        420
+        420,
+        432
       ],
-      "next_action": "S03: add a client command that deletes the retry cache once the round is terminal, at most 7 days later (decided 2026-12-23 under DEC-9)."
+      "next_action": "Merge #432, which adds the client command that deletes a finished round's retry files."
     },
     {
       "issue": 346,

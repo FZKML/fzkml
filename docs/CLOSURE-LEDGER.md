@@ -1,21 +1,21 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 open issues.
+Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 118 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a criteria list are summarized from their outcome and tests.
-- Rows of S01, S02 and S03 include corrections that those sessions sent on 23 December 2026. Rows of S05 wait for its confirmation.
+- Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review.
 - Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review.
 
 | State | Issues |
 | --- | ---: |
 | ready-for-closure | 0 |
-| ready-for-implementation | 10 |
-| needs-integration | 52 |
-| awaiting-maintainer | 28 |
-| awaiting-independent-review | 22 |
-| awaiting-external-research | 7 |
+| ready-for-implementation | 0 |
+| needs-integration | 41 |
+| awaiting-maintainer | 33 |
+| awaiting-independent-review | 40 |
+| awaiting-external-research | 4 |
 
 ## Next action for each issue
 
@@ -29,7 +29,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #12 [FZK-R001] Extract and populate the scientific claim register from the book | S04 | needs-integration | 3 of 4 | Merge #411, then the maintainer confirms the 23 claims in claims/first-release-v1.json as the first-release set. |
 | #13 [FZK-R002] Specify one deployment, threat model and reactive functionality | S04 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent reviewer for the threat model, or record that this specification closes without one. |
 | #17 [CI-06] Generate readable CI summaries and versioned research reports | S04 | needs-integration | 4 of 5 | Merge #416, then the maintainer approves the publication policy so that the v0.1 report can be published. |
-| #19 [FZK-R004] Preregister the matched baseline and outcome experiment design | S05 | needs-integration | owner | Merge #414; S05 then lists which preregistered arms were run and which cannot run. |
+| #19 [FZK-R004] Preregister the matched baseline and outcome experiment design | S05 | awaiting-independent-review | owner | Maintainer: name an independent learning-validity reviewer and have the review recorded in #414 and #418; the merge follows. |
 | #20 [FZK-R005] Create authorized synthetic and public-data fixture policies | S02 | awaiting-independent-review | owner | Maintainer: name a reviewer for the fixture provenance policy in specs/m0/fixtures-v0.1.md. |
 | #21 [FZK-R006] Define the model and assurance capability registry | S04 | needs-integration | 2 of 3 | Merge #411, which corrects the readiness row for this issue, then close. |
 | #22 [FZK-R007] Register primary-source replications and their scope | S04 | needs-integration | 2 of 3 | Merge #411, then a person with access to the discrete-Gaussian paper fills that card's population counts or records them as unobtainable. |
@@ -37,7 +37,6 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #24 [GOV-07] Publish the security and assurance statement | S04 | needs-integration | 3 of 7 | Merge #411, then the maintainer records a disposition of docs/assurance.md 1.1.0 by someone other than its author. |
 | #25 [GOV-10] Define the release and evidence-publication policy | S04 | needs-integration | 1 of 7 | Merge #408 and #416, then the maintainer approves the publication policy. |
 | #26 [FZK-R009] Specify integer, fixed-point and field semantics | S01 | awaiting-independent-review | owner | Maintainer: name an independent arithmetic reviewer for specs/NUMERIC-CONTRACT.md and the range ledger merged in #384. |
-| #28 [FZK-R010] Implement an independent exact reference training step | S01 | awaiting-maintainer | owner | Maintainer: decide which reading of the pooled-data criterion applies. The federated output equals the count-weighted mean on all 261 vectors, but differs by 1 from one pooled step on 35 of them. |
 | #30 [LANG-04] Package a thin Python binding with PyO3 and maturin | S01 | needs-integration | owner | Merge #405, which tests that a Rust panic is contained; S01 then records the criteria. |
 | #31 [LANG-05] Integrate a Python/PyTorch experiment adapter with explicit numeric semantics | S01 | needs-integration | owner | Merge #405, which adds the pilot workload adapter; S01 then records the criteria. |
 | #32 [FZK-R012] Specify hiding commitments and canonical public statements | S01 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer for the commitment and statement encoding. |
@@ -60,7 +59,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #50 [FZK-R019] Extend secure aggregation to the declared malicious and dropout model | S01 | awaiting-independent-review | owner | S01: state in writing whether a malicious coordinator is in scope for the pilot; the present protocol does not cover one. |
 | #51 [FZK-R023] Establish connected certified histories and non-equivocation assumptions | S03 | awaiting-independent-review | owner | Maintainer: merge #410 and name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md. |
 | #52 [FZK-R024] Audit witness, logs and computing-role visibility | S02 | needs-integration | owner | Maintainer: merge #419, then decide whether the console and receipt may show the weighted sum. |
-| #53 [FZK-R025] Demonstrate valid-but-harmful updates and robustness limits | S05 | needs-integration | owner | Merge #415, which has the harmful-update cases; S05 then posts the three criteria. |
+| #53 [FZK-R025] Demonstrate valid-but-harmful updates and robustness limits | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. S01 confirms the three new relations first. |
 | #54 [FZK-R026] Derive sensitivity for the exact released function | S02 | needs-integration | owner | S02: finish #385, then ask for the independent review of the sensitivity bound. |
 | #55 [FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism | S02 | needs-integration | owner | Maintainer: merge #421 and name an independent reviewer. The pilot adds no output noise (decided 2026-12-23), so the sampler does not block it. |
 | #56 [FZK-R028] Model honest entropy, noise thresholds and selective abort | S02 | awaiting-independent-review | owner | Maintainer: merge #421 and name an independent reviewer for the entropy assumptions. |
@@ -70,39 +69,39 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | needs-integration | owner | Maintainer: review and merge #387. |
 | #61 [FZK-R033] Implement statistically valid empirical privacy audits | S02 | needs-integration | owner | Maintainer: merge #387, then decide who may register a real audit; the current runs are synthetic. |
 | #62 [FZK-R034] Implement private evaluation and conditional fairness certificates | S02 | needs-integration | owner | Maintainer: merge #387, which has the epsilon, alpha, beta and threshold fields; an external review follows. |
-| #63 [FZK-R035] Profile the complete time and resource path | S05 | ready-for-implementation | owner | S05: retain one hosted run of scripts/measure_round_cost.py at a pinned main revision, with separate cost rows. |
-| #64 [FZK-R036] Compare proof backends on the same adequate relation | S05 | awaiting-external-research | owner | S05: name the second proof backend to compare on the same relation; none is selected. |
-| #65 [FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks | S05 | awaiting-external-research | owner | S05: wait for a selected accelerator workload; GPU use is not authorized (#40). |
-| #76 [FZK-R038] Compare streaming, recomputation and external-memory proving | S05 | needs-integration | owner | S05: add memory and recovery measurements with a real prover to the checkpoint reference on main. |
+| #63 [FZK-R035] Profile the complete time and resource path | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows. |
+| #64 [FZK-R036] Compare proof backends on the same adequate relation | S05 | awaiting-maintainer | owner | Maintainer: decide whether an isolated crate with its own Cargo lock is accepted (#425, stacked on #423); cryptography and provenance review follow. |
+| #65 [FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks | S05 | awaiting-maintainer | owner | Maintainer: take the same Cargo lock decision as for #64. The kernels run on CPU only; GPU use stays unauthorized (#40). |
+| #76 [FZK-R038] Compare streaming, recomputation and external-memory proving | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows. |
 | #77 [FZK-R039] Stress bounded verification queues and accepted-state concurrency | S03 | needs-integration | owner | S01: register two refusal codes; S03 then connects the bounded queue to the live authority, which has no connection limit today. |
-| #78 [FZK-R040] Compose recursive or aggregated certificates without losing state meaning | S05 | awaiting-external-research | owner | S05: choose a pinned recursive proof backend; the structural reference has no real recursive proof. |
-| #79 [FZK-R041] Separate transport hierarchy from privacy cohorts | S05 | ready-for-implementation | owner | S05: connect the relay-topology reference to real receipts from the multi-process round. |
-| #80 [FZK-R042] Track certified progress in asynchronous and speculative execution | S05 | needs-integration | owner | Maintainer: review and merge #396; #276 then closes as superseded. |
-| #81 [FZK-R043] Benchmark collaborative proving with protected distributed witnesses | S05 | awaiting-external-research | owner | S05: port the collaborative-proving benchmark, or record which external prover it needs. |
-| #82 [FZK-R044] Compare HE, MPC and attested execution for one matched workload | S05 | awaiting-external-research | owner | S05: choose a compatible MPC evaluator; no matched HE, MPC or attested run exists. |
-| #83 [FZK-R045] Audit post-quantum claims across the complete stack | S05 | ready-for-implementation | owner | S05: check the post-quantum audit on main (tests/test_pq_audit.py) against the three criteria and post the result. |
-| #84 [FZK-R046] Evaluate capacity, recovery and distinct scale axes | S05 | ready-for-implementation | owner | S05: measure burst, straggler, dropout and restart on the multi-process round now on main. |
-| #85 [FZK-R047] Validate numerical refinement, optimizer assumptions and error budgets | S05 | ready-for-implementation | owner | S05: add a non-quadratic optimizer example and the matched circuit cost for each precision. |
-| #86 [FZK-R048] Implement proof-carrying frozen-feature ridge statistics and solver certificates | S05 | ready-for-implementation | owner | S05: check src/fzkml_models/ridge.py on main against the three criteria and post what is missing. |
-| #87 [FZK-R049] Implement fixed-factor private adapter aggregation | S05 | ready-for-implementation | owner | S05: add a proof and protected transport for one fixed-factor adapter update, or record it as future work. |
-| #88 [FZK-R050] Specify heterogeneous adapter eligibility and hidden-state sensitivity | S05 | ready-for-implementation | owner | S05: add mask authentication and persistent-state lineage cases to the adapter reference. |
-| #89 [FZK-R051] Compile one robust aggregate under the declared privacy boundary | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #90 [FZK-R052] Add tiny neural classifier reference and proof workloads | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #91 [FZK-R053] Evaluate a small language-model adaptation and private-retrieval path | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #92 [FZK-R054] Specify preference, distillation and synthetic-data release experiments | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #93 [FZK-R055] Design self-supervised and multimodal correspondence experiments | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #94 [FZK-R056] Define graph and recommendation privacy and proof fixtures | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #95 [FZK-R057] Evaluate time-series and edge learning under uneven resources | S05 | needs-integration | owner | Merge #415, which recovers the proof relation and workload case; S05 then posts each criterion against it. |
-| #96 [FZK-R058] Bound feasibility claims for diffusion, world models and interactive agents | S05 | ready-for-implementation | owner | S05: check the bounded claims for generative and interactive models on main against the three criteria. |
+| #78 [FZK-R040] Compose recursive or aggregated certificates without losing state meaning | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #429; the merge follows, after #423, #425 and #428. |
+| #79 [FZK-R041] Separate transport hierarchy from privacy cohorts | S05 | awaiting-maintainer | owner | Maintainer, with S01: decide whether the protocol gets a 12-client profile. It is fixed at three clients, so no real hierarchical transport can run. |
+| #80 [FZK-R042] Track certified progress in asynchronous and speculative execution | S05 | awaiting-independent-review | owner | Maintainer: name an independent learning-validity reviewer and have the review recorded in #396; the merge follows; #276 then closes as superseded. |
+| #81 [FZK-R043] Benchmark collaborative proving with protected distributed witnesses | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #428; the merge follows, after #423 and #425. |
+| #82 [FZK-R044] Compare HE, MPC and attested execution for one matched workload | S05 | awaiting-independent-review | owner | Maintainer: name an independent privacy reviewer and have the review recorded in #426; the merge follows. An attested arm needs enclave hardware and is not run. |
+| #83 [FZK-R045] Audit post-quantum claims across the complete stack | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #430; the merge follows. |
+| #84 [FZK-R046] Evaluate capacity, recovery and distinct scale axes | S05 | awaiting-maintainer | owner | Maintainer: confirm the source edition for the numeric examples; the service measurements are in docs/QUEUE-RECOVERY-84.md. |
+| #85 [FZK-R047] Validate numerical refinement, optimizer assumptions and error budgets | S05 | awaiting-independent-review | owner | Maintainer: name an independent learning-validity reviewer and have the review recorded in #423 and #427; the merge follows. |
+| #86 [FZK-R048] Implement proof-carrying frozen-feature ridge statistics and solver certificates | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer for the merged ridge reference; the owner reports its criteria met. |
+| #87 [FZK-R049] Implement fixed-factor private adapter aggregation | S05 | awaiting-external-research | owner | Maintainer: approve a licensed small backbone to measure, or decide that the synthetic one is enough; cryptography review follows. |
+| #88 [FZK-R050] Specify heterogeneous adapter eligibility and hidden-state sensitivity | S05 | awaiting-independent-review | owner | Maintainer: name an independent privacy reviewer for the sensitivity treatment; the owner reports the criteria met as a reference. |
+| #89 [FZK-R051] Compile one robust aggregate under the declared privacy boundary | S05 | awaiting-independent-review | owner | Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. |
+| #90 [FZK-R052] Add tiny neural classifier reference and proof workloads | S05 | awaiting-maintainer | owner | Maintainer: choose one licensed public dataset for the utility comparison; cryptography review of #415 follows. |
+| #91 [FZK-R053] Evaluate a small language-model adaptation and private-retrieval path | S05 | awaiting-external-research | owner | Maintainer: approve one licensed small transformer checkpoint and a machine to run it on. |
+| #92 [FZK-R054] Specify preference, distillation and synthetic-data release experiments | S05 | awaiting-independent-review | owner | Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows. |
+| #93 [FZK-R055] Design self-supervised and multimodal correspondence experiments | S05 | awaiting-independent-review | owner | Maintainer: name an independent learning-validity reviewer and have the review recorded in #415; the merge follows. |
+| #94 [FZK-R056] Define graph and recommendation privacy and proof fixtures | S05 | awaiting-independent-review | owner | Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows. |
+| #95 [FZK-R057] Evaluate time-series and edge learning under uneven resources | S05 | awaiting-external-research | owner | Maintainer: provide two physical edge devices with different resources and allow their use. |
+| #96 [FZK-R058] Bound feasibility claims for diffusion, world models and interactive agents | S05 | awaiting-independent-review | owner | Maintainer: name an independent learning-validity reviewer and have the review recorded in #426; the merge follows. |
 | #97 [FZK-R059] Version big-data snapshots and preprocessing lineage | S02 | awaiting-independent-review | owner | Maintainer: name the authority for the trusted data inventory. Proof overhead is unmeasured, because no proof covers preprocessing. |
 | #98 [FZK-R060] Implement private-join and entity-contribution bounds | S02 | awaiting-independent-review | owner | Maintainer: name an independent reviewer for the private-join bounds. |
 | #100 [FZK-R062] Measure compact summaries, cached witnesses and amortization | S02 | needs-integration | owner | Merge #422, which measures the three criteria; S02 then checks them on main. Proof amortization stays open. |
 | #101 [FZK-R063] Verify retained-set deletion and model removal transitions | S02 | needs-integration | owner | Maintainer: merge #422 and name an external reviewer; S03 then adds the client deletion command for the decided purge rule. |
 | #102 [FZK-R064] Reproduce private contribution valuation and reward limitations | S02 | needs-integration | owner | Merge #422, which states reward recipients, credentials and payment visibility (criterion 2); an external review follows. |
-| #103 [FZK-R065] Separate learning gains from count, diversity and label quality | S05 | needs-integration | owner | Merge #414; the protected and proof arms stay recorded as not run. |
-| #104 [FZK-R066] Prepare sector-specific replication manifests and one runnable pilot | S05 | awaiting-external-research | owner | S05: find a sector dataset whose licence allows a replication; none has been adopted. |
-| #105 [FZK-R067] Test whether stronger privacy and verification actually unlock data | S05 | awaiting-maintainer | owner | Maintainer: decide whether the study with consenting participants may start; no launch is authorized. #414 adds its contracts. |
-| #106 [FZK-R068] Benchmark certified time to quality on heterogeneous hardware | S05 | awaiting-external-research | owner | S05: run #418 on two physically different machines once the maintainer names the hardware. |
+| #103 [FZK-R065] Separate learning gains from count, diversity and label quality | S05 | awaiting-maintainer | owner | Maintainer, with S01: decide whether a protected mode without proofs should exist; that arm of the criterion cannot run today. |
+| #104 [FZK-R066] Prepare sector-specific replication manifests and one runnable pilot | S05 | awaiting-independent-review | owner | Maintainer: record the rights and domain review that #286 left open; the owner reports the three criteria met. |
+| #105 [FZK-R067] Test whether stronger privacy and verification actually unlock data | S05 | awaiting-maintainer | owner | Maintainer: decide whether the study with consenting participants may start. It needs an institution roster, ethics or legal authorization and a design reviewer; no launch is authorized. |
+| #106 [FZK-R068] Benchmark certified time to quality on heterogeneous hardware | S05 | awaiting-external-research | owner | Maintainer: provide two physically different machines and allow their use; S05 then runs #418 on them. |
 | #107 [FZK-R069] Obtain independent review for the concrete security and arithmetic claims | S04 | awaiting-independent-review | 1 of 4 | Maintainer: name an independent cryptography reviewer and the candidate commit; S04 then re-pins the review packet to it. |
 | #108 [FZK-R070] Publish a claim-linked evidence report back to the book | S04 | awaiting-independent-review | 1 of 3 | Wait for the independent review in #107 and the experiment results of the research issues; none of the 23 claims has a scientific run. |
 | #109 [CI-14] Create a versioned numerical-golden-vector generator | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of CI-14 against its prerequisite issues, naming the reviewer. |
@@ -115,7 +114,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #116 [CI-21] Add counterexample-first benchmark validity tests | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of the benchmark gate against #42 and #63, naming the reviewer. |
 | #117 [CI-22] Implement big-data snapshot and streaming lineage CI | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of the lineage gate against its prerequisite issues, naming the reviewer. |
 | #118 [CI-23] Add dataset/model provenance and leakage release gates | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of the provenance gate against its prerequisite issues, naming the reviewer. |
-| #119 [CI-24] Create matched model-outcome experiments with subgroup results | S05 | needs-integration | owner | Merge #414 and #418, which runs the protected and proved arm; S05 then posts each criterion. |
+| #119 [CI-24] Create matched model-outcome experiments with subgroup results | S05 | needs-integration | owner | Merge #414 and #418; S04 then updates src/fzkml_ci/evidence_gates.py to use the matched protected arm, and the review against the prerequisites is recorded. |
 | #120 [CI-25] Publish book-claim coverage and evidence portal | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of the claim report against its prerequisite issues, naming the reviewer. |
 | #149 Report which research CI gates have actually reached the default branch | S04 | needs-integration | 2 of 3 | Merge #399, which adds the CI-16 to CI-20 rows, then record one observation of main and close. |
 | #190 [OS-01] Ratify the pilot profile protected-aggregation-v1-candidate and reject mismatched fixtures before scheduling | S01 | awaiting-maintainer | owner | Maintainer: record DEC-1, which ratifies the pilot profile or names the change it needs. |
@@ -137,7 +136,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #240 [OS-21 follow-up] Re-pin the branch inventory to current main and record a maintainer decision per branch | S04 | needs-integration | 1 of 3 | Merge #403, then the maintainer accepts or changes each row's recommendation in one comment. |
 | #241 [OS-24 follow-up] Run export-evidence on a real accepted round once the receipt, verifier, observer table and policy exist | S04 | needs-integration | 2 of 4 | Merge #395, then #219 needs an approver before the export can record an approval. |
 | #243 [OS-10..17 follow-up] Replace fzkml-run stand-ins for OS-01, OS-03 and OS-28 and move run-level rejection codes to the registry | S03 | needs-integration | owner | Maintainer: merge #394 and #398, after S01 has reviewed the new key kind. |
-| #259 [S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve | S03 | ready-for-implementation | owner | S03: add a client command that deletes the retry cache once the round is terminal, at most 7 days later (decided 2026-12-23 under DEC-9). |
+| #259 [S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve | S03 | needs-integration | owner | Merge #432, which adds the client command that deletes a finished round's retry files. |
 | #346 [S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups | S03 | needs-integration | owner | S03: after #397 merges, stop next-round from copying retired authority keys (decided 2026-12-23); do not automate their destruction yet. |
 | #391 Portable no_std verifier crate: interface and dependency rules | unassigned | awaiting-maintainer | owner | Maintainer: accept the proposed crate interface and name an owner; #409 is a draft that waits for both. |
 
