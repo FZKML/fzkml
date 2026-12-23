@@ -47,6 +47,10 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pack
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_edges.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_domain.py -v
+uv run --locked ruff check scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
+uv run --locked ruff format --check scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
+MYPYPATH=.:src:scripts uv run --locked mypy --explicit-package-bases scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
