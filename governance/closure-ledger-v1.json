@@ -973,9 +973,10 @@
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        401
+        401,
+        419
       ],
-      "next_action": "Merge #401, then the maintainer names an independent protocol reviewer for the multi-process round."
+      "next_action": "Merge #419 or #401 (see #113), then the maintainer names an independent protocol reviewer for the multi-process round."
     },
     {
       "issue": 47,
@@ -1046,9 +1047,10 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
+        401,
         419
       ],
-      "next_action": "Merge #419 and #401; the maintainer then decides whether the console and receipt may show the weighted sum."
+      "next_action": "Merge #419 or #401 (see #113); the maintainer then decides whether the console and receipt may show the weighted sum."
     },
     {
       "issue": 53,
@@ -1828,7 +1830,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Merge #401, which makes the harness detect a share that a role prints; then merge #419, which classifies every run file."
+      "next_action": "Maintainer: choose #419 or #401, which do the same job and conflict; S03, the author of #401, recommends #419."
     },
     {
       "issue": 114,
