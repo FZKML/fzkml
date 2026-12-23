@@ -87,6 +87,13 @@ are eligible for it. The proof enforces these rules, and a test breaks each one:
 One of three clients is excluded from each component. The largest influence share is 1/2
 for the first component and 2/3 for the second, so exclusion concentrates influence.
 
+For a full-state message, the norm bound limits the state itself, not its change from the
+initial state.
+
+The public inputs of all four relations are only the commitment and the output. No session,
+round, relation or key identifier is bound, so a valid proof can be reused in another round. Use
+in a protocol needs a context digest as a public input, which would be a new relation.
+
 Eligibility bits, weights and hidden state are private inputs that nothing authenticates.
 A client could declare a false hidden state. Binding them to a roster and to the previous
 round needs an authenticated state protocol.

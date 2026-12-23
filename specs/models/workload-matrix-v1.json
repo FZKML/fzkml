@@ -51,6 +51,7 @@
    "writes": "standard output"
   }
  },
+ "replay": "The M5 relations (coordinate-median, tiny-relu-classifier, heterogeneous-eligibility) bind no session, round or key identifier, so a valid proof can be reused. The two fzkml-models relations bind only the digest of their fixed contract.",
  "records": {
   "experiments/m5/observed-x86_64.json": {
    "sha256": "f3e3ff6d83454dafeb77ca4dd8bb1dc843c0f52744b11b20a28c587efff69b6b",
@@ -444,7 +445,7 @@
     "relation": "eligibility",
     "source": "crates/fzkml-core/src/model_workloads.rs",
     "statement": "Each component's public numerator and weight count exactly the eligible clients of the committed messages, with one message kind, one initial state and bounded delivered values.",
-    "not_proved": "Where eligibility bits, weights and hidden state came from."
+    "not_proved": "Where eligibility bits, weights and hidden state came from. For full-state messages the norm bound limits the state, not its change."
    },
    "privacy": "No privacy mechanism. The verifier sees the numerators and weights. The prover sees every message. The unit is a whole client, hidden state included.",
    "functions": [
