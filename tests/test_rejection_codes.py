@@ -6,6 +6,7 @@ file `specs/run/rejection-codes-request-v1.json` is gone.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unittest
@@ -21,6 +22,33 @@ SOURCES = sorted((ROOT / "crates/fzkml-core/src/aggregation").glob("*.rs")) + [
 ]
 RUN_SOURCES = sorted((ROOT / "crates/fzkml-run/src").glob("*.rs"))
 REQUEST_FILE = ROOT / "specs/run/rejection-codes-request-v1.json"
+# The codes that were registered first, in file order, one per line. Codes are never
+# removed, renamed or reordered, so this digest stays; only new codes are appended. After
+# adding codes, raise the count and recompute the digest to protect them as well.
+STABLE_COUNT = 251
+STABLE_DIGEST = "948b804f155fbbfa329815ba8cc63276b3778c96d6ac4b541a6a9d135f92463c"
+SCOPES = {
+    "cli",
+    "context",
+    "contribution",
+    "credential",
+    "data-binding",
+    "data-policy",
+    "demo",
+    "encoding",
+    "envelope",
+    "keys",
+    "ledger",
+    "profile",
+    "proof",
+    "recipient",
+    "release",
+    "release-identity",
+    "run-manifest",
+    "run-operations",
+    "run-storage",
+    "run-transport",
+}
 LITERAL = re.compile(r'^"([a-z0-9]+(?:-[a-z0-9]+)*)"$')
 
 
@@ -72,6 +100,10 @@ def registry() -> Any:
     return json.loads(REGISTRY.read_text())
 
 
+def stable_digest(names: list[str]) -> str:
+    return hashlib.sha256("\n".join(names[:STABLE_COUNT]).encode()).hexdigest()
+
+
 class RejectionCodeRegistryTests(unittest.TestCase):
     def test_registry_is_well_formed_and_unique(self) -> None:
         data = registry()
@@ -82,7 +114,33 @@ class RejectionCodeRegistryTests(unittest.TestCase):
             self.assertEqual(set(entry), {"code", "scope", "description"})
             self.assertRegex(entry["code"], LITERAL.pattern[2:-2])
             self.assertTrue(entry["description"])
+            self.assertIn(entry["scope"], SCOPES)
         self.assertEqual(set(data["verifier_exit_convention"]), {"0", "2", "3", "other"})
+
+    def test_registered_codes_are_append_only(self) -> None:
+        names = [entry["code"] for entry in registry()["codes"]]
+        self.assertGreaterEqual(len(names), STABLE_COUNT)
+        self.assertEqual(stable_digest(names), STABLE_DIGEST)
+        # An appended code keeps the digest; a removal, a rename or a new order does not.
+        self.assertEqual(stable_digest([*names, "appended-code"]), STABLE_DIGEST)
+        renamed = [*names[:7], names[7] + "-renamed", *names[8:]]
+        reordered = [names[1], names[0], *names[2:]]
+        for changed in (names[1:], names[: STABLE_COUNT - 1], renamed, reordered):
+            self.assertNotEqual(stable_digest(changed), STABLE_DIGEST)
+
+    def test_bounded_queue_refusals_are_registered_exactly(self) -> None:
+        """#77: a peer's code counts only when it equals a registry entry."""
+        entries = {entry["code"]: entry for entry in registry()["codes"]}
+        for code in ("verification-queue-full", "connection-limit"):
+            self.assertEqual(entries[code]["scope"], "run-transport")
+            near = (code.upper(), code + " ", " " + code, code[:-1], code + "s", f'"{code}"')
+            for other in (*near, code.replace("-", "_")):
+                self.assertNotIn(other, entries)
+        # What a client may do next differs, so each text states its own guarantee.
+        self.assertIn(
+            "nothing was verified or recorded", entries["verification-queue-full"]["description"]
+        )
+        self.assertIn("the frame was not read", entries["connection-limit"]["description"])
 
     def test_every_code_used_in_aggregation_is_listed(self) -> None:
         listed = {entry["code"] for entry in registry()["codes"]}
