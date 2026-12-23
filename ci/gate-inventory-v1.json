@@ -16,6 +16,123 @@
     "command": "./scripts/assurance proof"
   },
   {
+    "id": "CI-16-reference",
+    "implementation": "specifications/ci_assurance/rounds.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "conformance",
+    "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
+    "command": "./scripts/assurance contracts",
+    "limits": "Reference state machine on synthetic traces; no aggregation, admission or durable storage."
+  },
+  {
+    "id": "CI-16-native",
+    "implementation": "src/fzkml_ci/native_cases.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "Named fault tests of the role binaries on one host; reference traces are not replayed step by step."
+  },
+  {
+    "id": "CI-17-reference",
+    "implementation": "specifications/ci_assurance/rounds.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "conformance",
+    "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
+    "command": "./scripts/assurance contracts",
+    "limits": "Two clients, two shares and one trusted authority; no liveness or consensus property."
+  },
+  {
+    "id": "CI-17-native",
+    "implementation": "src/fzkml_ci/native_cases.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "Named race tests of the single-writer SQLite ledger; not a model check."
+  },
+  {
+    "id": "CI-18-reference",
+    "implementation": "specifications/ci_assurance/disclosure.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "conformance",
+    "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
+    "command": "./scripts/assurance contracts",
+    "limits": "Known byte encodings in declared synthetic files only."
+  },
+  {
+    "id": "CI-18-native",
+    "implementation": "src/fzkml_transcript/canary_harness.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "Three checks are declared unsupported (client input, plaintext packet share, role stderr), so the harness outcome is incomplete, not passed."
+  },
+  {
+    "id": "CI-19",
+    "implementation": "python/fzkml_math/pilot_dp_gate.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Require the validation lane",
+    "command": "./scripts/validate",
+    "limits": "Refuses parameters outside the reviewed contract; no differential-privacy guarantee."
+  },
+  {
+    "id": "CI-20",
+    "implementation": "src/fzkml_ci/matrix.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "conformance",
+    "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
+    "command": "./scripts/assurance contracts",
+    "limits": "Runs the synthetic matrix only. No matrix has a human approval and GPU work is refused."
+  },
+  {
+    "id": "CI-21",
+    "implementation": "src/fzkml_ci/evidence_gates.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Check bounded research evidence and render the claim preview",
+    "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
+    "limits": "Synthetic comparison rows; no benchmark result."
+  },
+  {
+    "id": "CI-22",
+    "implementation": "python/fzkml_math/lineage_check.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Require the validation lane",
+    "command": "./scripts/validate",
+    "limits": "Synthetic snapshots and streams only."
+  },
+  {
+    "id": "CI-23",
+    "implementation": "src/fzkml_ci/evidence_gates.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Check bounded research evidence and render the claim preview",
+    "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
+    "limits": "Synthetic asset records; no dataset or model is approved."
+  },
+  {
+    "id": "CI-24",
+    "implementation": "src/fzkml_ci/evidence_gates.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Check bounded research evidence and render the claim preview",
+    "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
+    "limits": "Bounded synthetic outcome pilot; not a model-quality study."
+  },
+  {
+    "id": "CI-25",
+    "implementation": "src/fzkml_ci/evidence_gates.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Check bounded research evidence and render the claim preview",
+    "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
+    "limits": "Renders a preview from the registry. Nothing is published and no claim is promoted."
+  },
+  {
     "id": "OS-31",
     "implementation": "src/fzkml_ci/multiprocess.py",
     "workflow": ".github/workflows/research.yml",

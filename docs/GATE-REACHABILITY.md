@@ -104,3 +104,24 @@ reports `pending`: no scheduled research run had started at that revision when
 this was recorded, and a push receipt cannot stand in for it. The `6bf5c64`
 observations checked against this revision report every gate `mismatched` with
 `source-commit-differs`, as designed. The same limits apply as above.
+
+## Gate dispositions for CI-14 to CI-25 and OS-31
+
+`ci/gate-inventory-v1.json` has a row for each gate that a hosted workflow step really
+runs. A gate with two rows has a reference part and a part on the native binaries.
+`limits` says what a success does not show. All CPU rows are in jobs that the required
+`required-cpu` check aggregates; OS-31 runs only on the schedule.
+
+| Gate | Hosted by | Open part |
+| --- | --- | --- |
+| CI-14, CI-15 | `scripts/assurance golden`, `proof` | none in the gate; prerequisite review is recorded in the issues |
+| CI-16, CI-17 | `scripts/assurance contracts`; named native tests in `scripts/validate-aggregation` | reference traces are not replayed step by step against the ledger |
+| CI-18 | `scripts/assurance contracts`; canary harness in `scripts/validate-aggregation` | three harness checks are `unsupported`, so its outcome is `incomplete` |
+| CI-19, CI-22 | `scripts/validate` | theorem and native lineage review |
+| CI-20 | `scripts/assurance contracts` | no approved matrix exists |
+| CI-21, CI-23, CI-24, CI-25 | `scripts/ci-evidence` | synthetic inputs; nothing is published |
+| OS-31 | `scripts/research verify-demo-report` | schedule and manual dispatch only |
+
+The GPU lane (#40) and tagged release (#41) have no row: neither has a successful hosted
+execution to observe. Rows added after a revision report `unverified` for that revision,
+because its workflow does not contain the step.
