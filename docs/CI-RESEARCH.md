@@ -77,6 +77,11 @@ summary/journal-validation steps attempt final retention, but uploads cannot be
 guaranteed after runner loss or cancellation. Guarded public artifact validation
 continues to reject unapproved scientific proof results; it is not an approval
 bypass. Operational journals are uploaded separately from scientific candidates.
+The `weekly` and `multiprocess-round` jobs also upload the failure reproducer on its
+own, after `verify-reproducer` ties it to a failed repetition of that journal. A failed
+round therefore leaves its journal and reproducer even though the report gate fails,
+and a withheld weekly evidence tree no longer hides the reproducer. Neither file
+contains command output, receipts or proof results.
 
 The default-branch workflow_run reconciler has a 5-minute timeout, contents/actions
 read permissions and no artifact execution/download. It records success, failure,

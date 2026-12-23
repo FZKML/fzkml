@@ -45,6 +45,7 @@ from fzkml_ci.research import (
     reconcile_run,
     reconcile_summary,
     run,
+    verify_reproducer,
     write,
 )
 from fzkml_ci.s04 import artifact_tree, summary
@@ -136,6 +137,24 @@ class JournalTests(unittest.TestCase):
                 [r["status"] for r in final["repetitions"]], ["completed", "failed", "timed-out"]
             )
             self.assertLess((path.parent / "reproducer.json").stat().st_size, 1000)
+            record = load(path.parent / "reproducer.json")
+            verify_reproducer(final, record)
+            argv = ["verify-reproducer", "--output", str(path)]
+            self.assertEqual(run_cli(argv, path.parent)[0], 0)
+            # A completed repetition, another commit, another profile or free text is refused.
+            for change, code in [
+                ({"repetition": 0}, "reproducer-not-from-this-journal"),
+                ({"source_sha": "0" * 40}, "reproducer-not-from-this-journal"),
+                (
+                    {"profile": "conformance", "command": "./scripts/research run conformance"},
+                    "reproducer-not-from-this-journal",
+                ),
+                ({"stderr": "free text"}, "reproducer-fields"),
+            ]:
+                with self.subTest(change=change), self.assertRaisesRegex(Invalid, code):
+                    verify_reproducer(final, dict(record, **change))
+            (path.parent / "reproducer.json").unlink()
+            self.assertEqual(run_cli(argv, path.parent)[0], 1)
 
     def test_partial_journal_survives_interrupted_execution(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
