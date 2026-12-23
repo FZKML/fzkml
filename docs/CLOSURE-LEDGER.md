@@ -11,9 +11,9 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | State | Issues |
 | --- | ---: |
 | ready-for-closure | 0 |
-| ready-for-implementation | 9 |
-| needs-integration | 49 |
-| awaiting-maintainer | 32 |
+| ready-for-implementation | 10 |
+| needs-integration | 52 |
+| awaiting-maintainer | 28 |
 | awaiting-independent-review | 22 |
 | awaiting-external-research | 7 |
 
@@ -62,9 +62,9 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #52 [FZK-R024] Audit witness, logs and computing-role visibility | S02 | needs-integration | owner | Maintainer: merge #419, then decide whether the console and receipt may show the weighted sum. |
 | #53 [FZK-R025] Demonstrate valid-but-harmful updates and robustness limits | S05 | needs-integration | owner | Merge #415, which has the harmful-update cases; S05 then posts the three criteria. |
 | #54 [FZK-R026] Derive sensitivity for the exact released function | S02 | needs-integration | owner | S02: finish #385, then ask for the independent review of the sensitivity bound. |
-| #55 [FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism | S02 | awaiting-maintainer | owner | Maintainer: set epsilon, delta and the number of rounds, using the packet in #421; S01 and S03 then finish the sampler and its connection. |
-| #56 [FZK-R028] Model honest entropy, noise thresholds and selective abort | S02 | awaiting-independent-review | owner | Maintainer: name an independent reviewer for the entropy assumptions. The S03 ledger binding and the S01 sampler are also still missing. |
-| #57 [FZK-R029] Account for the complete observer transcript | S02 | needs-integration | owner | Merge #421; S03 then connects the accountant to the runtime and adds a receipt field. |
+| #55 [FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism | S02 | needs-integration | owner | Maintainer: merge #421 and name an independent reviewer. The pilot adds no output noise (decided 2026-12-23), so the sampler does not block it. |
+| #56 [FZK-R028] Model honest entropy, noise thresholds and selective abort | S02 | awaiting-independent-review | owner | Maintainer: merge #421 and name an independent reviewer for the entropy assumptions. |
+| #57 [FZK-R029] Account for the complete observer transcript | S02 | needs-integration | owner | Maintainer: merge #421 and decide whether operator and auditor are protected observers; S03 then adds the receipt field. |
 | #58 [FZK-R030] Reproduce correlated-release and coalition covariance geometry | S02 | awaiting-independent-review | owner | Maintainer: name an independent mathematical reviewer; S02 knows of no remaining implementation gap. |
 | #59 [FZK-R031] Model completion-aware sampling and learned-population bias | S02 | needs-integration | owner | Maintainer: review and merge #390. |
 | #60 [FZK-R032] Verify compression, error feedback and dense-update bounds | S02 | needs-integration | owner | Maintainer: review and merge #387. |
@@ -97,7 +97,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #97 [FZK-R059] Version big-data snapshots and preprocessing lineage | S02 | awaiting-independent-review | owner | Maintainer: name the authority for the trusted data inventory. Proof overhead is unmeasured, because no proof covers preprocessing. |
 | #98 [FZK-R060] Implement private-join and entity-contribution bounds | S02 | awaiting-independent-review | owner | Maintainer: name an independent reviewer for the private-join bounds. |
 | #100 [FZK-R062] Measure compact summaries, cached witnesses and amortization | S02 | needs-integration | owner | Merge #422, which measures the three criteria; S02 then checks them on main. Proof amortization stays open. |
-| #101 [FZK-R063] Verify retained-set deletion and model removal transitions | S02 | awaiting-maintainer | owner | Maintainer: decide the purge rule for old snapshots and caches (rest of DEC-9, #196). |
+| #101 [FZK-R063] Verify retained-set deletion and model removal transitions | S02 | needs-integration | owner | Maintainer: merge #422 and name an external reviewer; S03 then adds the client deletion command for the decided purge rule. |
 | #102 [FZK-R064] Reproduce private contribution valuation and reward limitations | S02 | needs-integration | owner | Merge #422, which states reward recipients, credentials and payment visibility (criterion 2); an external review follows. |
 | #103 [FZK-R065] Separate learning gains from count, diversity and label quality | S05 | needs-integration | owner | Merge #414; the protected and proof arms stay recorded as not run. |
 | #104 [FZK-R066] Prepare sector-specific replication manifests and one runnable pilot | S05 | awaiting-external-research | owner | S05: find a sector dataset whose licence allows a replication; none has been adopted. |
@@ -122,7 +122,7 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #192 [OS-03] Persist proving and verifying parameters and resolve keys by relation and epoch | S01 | awaiting-maintainer | owner | Maintainer: record DEC-5, which names who holds the keys and runs the setup. |
 | #193 [OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt | S02 | needs-integration | owner | Maintainer: decide whether to activate the v3 candidate in #402, after #392 is merged. |
 | #195 [OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation | S03 | needs-integration | owner | Maintainer: merge #393 and decide whether the pilot adopts rule D and who may order a skip. |
-| #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | awaiting-maintainer | owner | Maintainer: decide the retention part of DEC-9 with the packet in #420, and name a data-rights owner. |
+| #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | awaiting-maintainer | owner | Maintainer: name the data-rights owner. The periods and rules are decided; the client deletion command (S03) and policy 0.4.0 with v3 follow. |
 | #197 [OS-09] Land the Session 02 privacy and data references on main from pinned revisions | S02 | awaiting-maintainer | owner | Maintainer: decide the row of codex/s02/protected-experiments in the branch inventory (#240). |
 | #204 [OS-16] Operator runbook and read-only run inspection, validated by a second operator | S03 | awaiting-maintainer | owner | Maintainer: name a second operator to follow the runbook (DEC-10). |
 | #208 [OS-20] Triage the six red Dependabot PRs and document the dependency-update procedure | S04 | awaiting-maintainer | 2 of 3 | Maintainer: decide #389 (defer ed25519-dalek 3.0.0); #371 then closes with that reason. |
@@ -132,13 +132,13 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 | #219 [OS-32] Write a digest-bound publication policy for accepted-round evidence | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a publication approver who is not the producer's author (DEC-10). |
 | #220 [OS-33] Bind model version, optimizer and initialization identifiers into the round and define promotion | S01 | awaiting-maintainer | owner | Maintainer: name the person who may approve a model promotion. |
 | #221 [OS-34] Auditor walkthrough: verify one round receipt and one export bundle from documentation only | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a person outside the project to follow docs/AUDITOR-GUIDE-PILOT-A1.md on a clean machine. |
-| #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6, the retention and rights part of DEC-9, and DEC-10 in one comment here. |
+| #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10, and name the data-rights owner (the open part of DEC-9), in one comment here. |
 | #237 OS-36 · Document pilot incident routing and severity | S03 | awaiting-maintainer | owner | Maintainer: record DEC-5, which names the incident owner and contact; #404 adds a one-command exercise. |
 | #240 [OS-21 follow-up] Re-pin the branch inventory to current main and record a maintainer decision per branch | S04 | needs-integration | 1 of 3 | Merge #403, then the maintainer accepts or changes each row's recommendation in one comment. |
 | #241 [OS-24 follow-up] Run export-evidence on a real accepted round once the receipt, verifier, observer table and policy exist | S04 | needs-integration | 2 of 4 | Merge #395, then #219 needs an approver before the export can record an approval. |
 | #243 [OS-10..17 follow-up] Replace fzkml-run stand-ins for OS-01, OS-03 and OS-28 and move run-level rejection codes to the registry | S03 | needs-integration | owner | Maintainer: merge #394 and #398, after S01 has reviewed the new key kind. |
-| #259 [S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve | S03 | awaiting-maintainer | owner | Maintainer: decide how long the client retry cache and the recipient stores are kept (rest of DEC-9). |
-| #346 [S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups | S03 | awaiting-maintainer | owner | Maintainer: merge #397 and choose one of its options for retired keys in derived setups (part 3). |
+| #259 [S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve | S03 | ready-for-implementation | owner | S03: add a client command that deletes the retry cache once the round is terminal, at most 7 days later (decided 2026-12-23 under DEC-9). |
+| #346 [S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups | S03 | needs-integration | owner | S03: after #397 merges, stop next-round from copying retired authority keys (decided 2026-12-23); do not automate their destruction yet. |
 | #391 Portable no_std verifier crate: interface and dependency rules | unassigned | awaiting-maintainer | owner | Maintainer: accept the proposed crate interface and name an owner; #409 is a draft that waits for both. |
 
 ## Criteria not met in S04 issues
@@ -215,8 +215,8 @@ Assessed at main `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23. 119 o
 - **#218**, needs a person: A second run on a branch with one seeded verifier mutation fails. Reproduced locally on 2026-12-23 with the job's own commands, which both exit 1. No hosted run shows it: the hosted job runs only on main.
 - **#219**, needs a person: An identified approver signs the policy digest. No approver is named, and DEC-10 is open.
 - **#221**, needs a person: A named outside person records a walkthrough. Nobody has done the walkthrough.
-- **#234**, needs engineering: All stage exits are reached. Sixteen operating-system issues are open.
-- **#234**, needs a person: Every maintainer decision is recorded. DEC-1, DEC-5, DEC-6, part of DEC-9 and DEC-10 have no maintainer record.
+- **#234**, needs engineering: All stage exits are reached. Fifteen operating-system issues are open.
+- **#234**, needs a person: Every maintainer decision is recorded. DEC-1, DEC-5, DEC-6 and DEC-10 have no maintainer record, and the data-rights owner under DEC-9 is not named.
 - **#240**, needs engineering: The inventory is pinned to current main. #383 pinned it to an earlier revision; #403 re-pins it and adds a recommendation for every row.
 - **#240**, needs a person: Every row has a maintainer decision. Every decision is still undecided.
 - **#241**, needs engineering: Bundles written under an earlier schema version stay verifiable. #395 verifies each bundle under the version that it declares.

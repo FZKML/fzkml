@@ -79,7 +79,7 @@ OS-31 (#218) also tracks #235. Closed report-adapter implementation. #218 owns h
 | DEC-6 | recipient operators | repository maintainer | open |
 | DEC-7 | Context/State v2 and which relation digest is the identifier | repository maintainer | decided 2026-12-04: v2 as in docs/OS-27-CONTEXT-STATE-V2.md |
 | DEC-8 | new dependency for client-to-recipient packet encryption | repository maintainer | decided 2026-12-04: an HPKE crate may be added |
-| DEC-9 | release audience and receipt contents | repository maintainer | decided 2026-12-04 for release audience and receipt contents (default); data-policy retention and rights owner open |
+| DEC-9 | release audience, receipt contents, retention and data-rights owner | repository maintainer | decided 2026-12-04 for release audience and receipt contents (default); decided 2026-12-23 for retention and correction rules (#234 comment 8000477286); data-rights owner open |
 | DEC-10 | independent reviewer, approver and outside auditor | repository maintainer | open |
 
 ## Limitations

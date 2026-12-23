@@ -1078,13 +1078,13 @@
       "issue": 55,
       "title": "[FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism",
       "owner": "S02",
-      "state": "awaiting-maintainer",
+      "state": "needs-integration",
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
         421
       ],
-      "next_action": "Maintainer: set epsilon, delta and the number of rounds, using the packet in #421; S01 and S03 then finish the sampler and its connection."
+      "next_action": "Maintainer: merge #421 and name an independent reviewer. The pilot adds no output noise (decided 2026-12-23), so the sampler does not block it."
     },
     {
       "issue": 56,
@@ -1096,7 +1096,7 @@
       "prs": [
         421
       ],
-      "next_action": "Maintainer: name an independent reviewer for the entropy assumptions. The S03 ledger binding and the S01 sampler are also still missing."
+      "next_action": "Maintainer: merge #421 and name an independent reviewer for the entropy assumptions."
     },
     {
       "issue": 57,
@@ -1108,7 +1108,7 @@
       "prs": [
         421
       ],
-      "next_action": "Merge #421; S03 then connects the accountant to the runtime and adds a receipt field."
+      "next_action": "Maintainer: merge #421 and decide whether operator and auditor are protected observers; S03 then adds the receipt field."
     },
     {
       "issue": 58,
@@ -1466,14 +1466,14 @@
       "issue": 101,
       "title": "[FZK-R063] Verify retained-set deletion and model removal transitions",
       "owner": "S02",
-      "state": "awaiting-maintainer",
+      "state": "needs-integration",
       "assessed_by": "S04 and S02; the owner checked the row",
-      "on_main": "yes",
+      "on_main": "partly",
       "prs": [
         420,
         422
       ],
-      "next_action": "Maintainer: decide the purge rule for old snapshots and caches (rest of DEC-9, #196)."
+      "next_action": "Maintainer: merge #422 and name an external reviewer; S03 then adds the client deletion command for the decided purge rule."
     },
     {
       "issue": 102,
@@ -2208,7 +2208,7 @@
       "prs": [
         420
       ],
-      "next_action": "Maintainer: decide the retention part of DEC-9 with the packet in #420, and name a data-rights owner."
+      "next_action": "Maintainer: name the data-rights owner. The periods and rules are decided; the client deletion command (S03) and policy 0.4.0 with v3 follow."
     },
     {
       "issue": 197,
@@ -2462,15 +2462,15 @@
         {
           "text": "All stage exits are reached.",
           "status": "open",
-          "evidence": "Sixteen operating-system issues are open."
+          "evidence": "Fifteen operating-system issues are open."
         },
         {
           "text": "Every maintainer decision is recorded.",
           "status": "person",
-          "evidence": "DEC-1, DEC-5, DEC-6, part of DEC-9 and DEC-10 have no maintainer record."
+          "evidence": "DEC-1, DEC-5, DEC-6 and DEC-10 have no maintainer record, and the data-rights owner under DEC-9 is not named."
         }
       ],
-      "next_action": "Maintainer: answer DEC-1, DEC-5, DEC-6, the retention and rights part of DEC-9, and DEC-10 in one comment here."
+      "next_action": "Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10, and name the data-rights owner (the open part of DEC-9), in one comment here."
     },
     {
       "issue": 237,
@@ -2582,17 +2582,19 @@
       "issue": 259,
       "title": "[S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve",
       "owner": "S03",
-      "state": "awaiting-maintainer",
+      "state": "ready-for-implementation",
       "assessed_by": "S04 and S03; the owner checked the row",
-      "on_main": "yes",
-      "prs": [],
-      "next_action": "Maintainer: decide how long the client retry cache and the recipient stores are kept (rest of DEC-9)."
+      "on_main": "partly",
+      "prs": [
+        420
+      ],
+      "next_action": "S03: add a client command that deletes the retry cache once the round is terminal, at most 7 days later (decided 2026-12-23 under DEC-9)."
     },
     {
       "issue": 346,
       "title": "[S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups",
       "owner": "S03",
-      "state": "awaiting-maintainer",
+      "state": "needs-integration",
       "assessed_by": "S04 and S03; the owner checked the row",
       "on_main": "partly",
       "prs": [
@@ -2600,7 +2602,7 @@
         381,
         397
       ],
-      "next_action": "Maintainer: merge #397 and choose one of its options for retired keys in derived setups (part 3)."
+      "next_action": "S03: after #397 merges, stop next-round from copying retired authority keys (decided 2026-12-23); do not automate their destruction yet."
     },
     {
       "issue": 391,
