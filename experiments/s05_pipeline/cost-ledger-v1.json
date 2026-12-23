@@ -17,8 +17,8 @@
   "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
  },
  "inputs": {
-  "experiments/s05_performance/observed-v1.json": "bb6f7fd0a3c795f4941cfcc296c5162f20b45227f4910496a7fd1b51ccb49d72",
-  "experiments/s05_pipeline/observed-v1.json": "dc1f32fa759ddeca0366500dc6ac5abefe920598355455c8264c3c454d217d0d"
+  "experiments/s05_performance/observed-v1.json": "sha256:bb6f7fd0a3c795f4941cfcc296c5162f20b45227f4910496a7fd1b51ccb49d72",
+  "experiments/s05_pipeline/observed-v1.json": "sha256:dc1f32fa759ddeca0366500dc6ac5abefe920598355455c8264c3c454d217d0d"
  },
  "ledger": {
   "failures": {
@@ -55,12 +55,12 @@
    "cold_setup": {
     "basis": "fresh process",
     "communication_bytes": null,
-    "cpu_seconds": 0.659588,
-    "disk_bytes": 1116986.0,
+    "cpu_seconds": 0.7037169999999999,
+    "disk_bytes": 1117000.0,
     "note": "Proving parameters, every role key and enrollment. Local test setup.",
-    "peak_rss_bytes": 16936960.0,
+    "peak_rss_bytes": 17059840.0,
     "proof_bytes": null,
-    "wall_seconds": 0.6632786489999489,
+    "wall_seconds": 0.7086728939998466,
     "within": null
    },
    "conversion": {
@@ -88,12 +88,12 @@
    "key_generation": {
     "basis": "fresh process",
     "communication_bytes": null,
-    "cpu_seconds": 0.0021939999999999998,
+    "cpu_seconds": 0.0022129999999999997,
     "disk_bytes": 142.0,
     "note": "One role signing key alone, process start included.",
-    "peak_rss_bytes": 4034560.0,
+    "peak_rss_bytes": 4100096.0,
     "proof_bytes": null,
-    "wall_seconds": 0.002860485999917728,
+    "wall_seconds": 0.0029184579998400295,
     "within": "cold_setup"
    },
    "load_proving_key": {
@@ -197,9 +197,9 @@
    }
   },
   "total": {
-   "cpu_seconds_at_least": 10.145699,
+   "cpu_seconds_at_least": 10.189828,
    "largest_process_rss_bytes": 23318528.0,
-   "wall_seconds": 8.71685123299995
+   "wall_seconds": 8.762245477999848
   },
   "total_counts": [
    "cold_setup",
@@ -211,80 +211,80 @@
  "operator_steps": {
   "cold_setup": [
    {
-    "cpu_seconds": 0.662658,
-    "disk_bytes": 1116956,
+    "cpu_seconds": 0.717896,
+    "disk_bytes": 1117000,
     "exit_code": 0,
-    "peak_rss_bytes": 16904192,
-    "wall_seconds": 0.6667738620001273
+    "peak_rss_bytes": 17059840,
+    "wall_seconds": 0.7223657330000606
    },
    {
-    "cpu_seconds": 0.660584,
-    "disk_bytes": 1116958,
+    "cpu_seconds": 0.702699,
+    "disk_bytes": 1117004,
     "exit_code": 0,
-    "peak_rss_bytes": 16936960,
-    "wall_seconds": 0.6651036170001134
+    "peak_rss_bytes": 17199104,
+    "wall_seconds": 0.7084442760001366
    },
    {
-    "cpu_seconds": 0.659588,
-    "disk_bytes": 1116988,
+    "cpu_seconds": 0.7037169999999999,
+    "disk_bytes": 1117005,
     "exit_code": 0,
-    "peak_rss_bytes": 16936960,
-    "wall_seconds": 0.6632786489999489
+    "peak_rss_bytes": 16896000,
+    "wall_seconds": 0.7086728939998466
    },
    {
-    "cpu_seconds": 0.658651,
-    "disk_bytes": 1116986,
+    "cpu_seconds": 0.7183149999999999,
+    "disk_bytes": 1116973,
     "exit_code": 0,
-    "peak_rss_bytes": 17039360,
-    "wall_seconds": 0.6621956950000367
+    "peak_rss_bytes": 16814080,
+    "wall_seconds": 0.726075561000016
    },
    {
-    "cpu_seconds": 0.659463,
-    "disk_bytes": 1116989,
+    "cpu_seconds": 0.70061,
+    "disk_bytes": 1116991,
     "exit_code": 0,
-    "peak_rss_bytes": 16924672,
-    "wall_seconds": 0.6630226400000083
+    "peak_rss_bytes": 17154048,
+    "wall_seconds": 0.7058138240001881
    }
   ],
   "key_generation": [
    {
-    "cpu_seconds": 0.0021939999999999998,
+    "cpu_seconds": 0.002114,
     "disk_bytes": 142,
     "exit_code": 0,
-    "peak_rss_bytes": 4112384,
-    "wall_seconds": 0.00263115600000674
+    "peak_rss_bytes": 4100096,
+    "wall_seconds": 0.0028115860000070825
    },
    {
-    "cpu_seconds": 0.002302,
+    "cpu_seconds": 0.0022129999999999997,
     "disk_bytes": 142,
     "exit_code": 0,
-    "peak_rss_bytes": 4083712,
-    "wall_seconds": 0.0030356620000020484
+    "peak_rss_bytes": 4132864,
+    "wall_seconds": 0.0029015899999649264
    },
    {
-    "cpu_seconds": 0.00218,
+    "cpu_seconds": 0.002072,
     "disk_bytes": 142,
     "exit_code": 0,
-    "peak_rss_bytes": 3960832,
-    "wall_seconds": 0.0027626780001810403
+    "peak_rss_bytes": 3969024,
+    "wall_seconds": 0.0029184579998400295
    },
    {
-    "cpu_seconds": 0.002232,
+    "cpu_seconds": 0.0027229999999999997,
     "disk_bytes": 142,
     "exit_code": 0,
-    "peak_rss_bytes": 4034560,
-    "wall_seconds": 0.002863174999902185
+    "peak_rss_bytes": 4026368,
+    "wall_seconds": 0.003506968000010602
    },
    {
-    "cpu_seconds": 0.002191,
+    "cpu_seconds": 0.002436,
     "disk_bytes": 142,
     "exit_code": 0,
-    "peak_rss_bytes": 4001792,
-    "wall_seconds": 0.002860485999917728
+    "peak_rss_bytes": 4276224,
+    "wall_seconds": 0.0032215759999871807
    }
   ]
  },
  "source_dirty": false,
- "source_head": "a999d680daa258672a23a20df09f5554ba0c59ae",
+ "source_head": "ea21853001c6422e546233a1c4a431a90b4ecc35",
  "version": "fzkml-s05-cost-ledger-1"
 }
