@@ -616,124 +616,6 @@ fn authority_rotation_between_rounds_chain_verifies_against_first_anchor() {
     );
 }
 
-/// #51, #217: three connected rounds on one ledger, every role and operator command its
-/// own process, with a `rotate-authority` before round 2 and another before round 3.
-///
-/// The verifier takes two receipts, so a longer history is checked as overlapping pairs:
-/// (1, 2) and (2, 3) are accepted against round 1's anchors. Leaving out the middle
-/// round, reversing a pair, altering round 3's parent, dropping either hand-over from
-/// receipt 3, or signing round 3 with a retired key is refused. `next-round` cannot start
-/// from round 1's or round 2's setup once a later rotation retired its key.
-#[test]
-fn three_rounds_with_two_rotations_verify_as_overlapping_pairs() {
-    use ed25519_dalek::Signer;
-    use fzkml_core::aggregation::{export_receipt, hash};
-    use fzkml_run::demo::Cluster;
-    use fzkml_run::keys::RoleKeyFile;
-    let limit = std::time::Duration::from_secs(180);
-    let root = scratch("three-rounds");
-    let anchors = root.join("setup/anchors.json");
-    let mut cluster = Cluster::new(&bin(), &root).unwrap();
-    let mut receipts: Vec<Receipt> = Vec::new();
-    let mut paths: Vec<PathBuf> = Vec::new();
-    let write = |name: &str, receipt: &Receipt| -> PathBuf {
-        let path = root.join(name);
-        std::fs::write(&path, serde_json::to_vec_pretty(receipt).unwrap()).unwrap();
-        path
-    };
-    for round in 1..=3 {
-        if round > 1 {
-            let from = cluster.setup.0.clone();
-            // The setup as it was before this rotation still holds the key it retires.
-            let stale = root.join(format!("setup-stale-{round}"));
-            let (exit, value) = next_round_cli(&from, &cluster.ledger, &stale);
-            assert_eq!(exit, Some(0), "{value}");
-            let output = Command::new(bin())
-                .arg("rotate-authority")
-                .arg("--setup")
-                .arg(&from)
-                .arg("--ledger")
-                .arg(&cluster.ledger)
-                .output()
-                .unwrap();
-            assert_eq!(output.status.code(), Some(0));
-            let out = root.join(format!("setup-from-stale-{round}"));
-            let (exit, value) = next_round_cli(&stale, &cluster.ledger, &out);
-            assert_eq!(
-                (exit, value["code"].as_str()),
-                (Some(3), Some("wrong-ledger-authority-or-genesis")),
-                "{value}"
-            );
-            assert!(!out.exists());
-            let next = root.join(format!("setup-round-{round}"));
-            let (exit, value) = next_round_cli(&from, &cluster.ledger, &next);
-            assert_eq!(exit, Some(0), "{value}");
-            cluster
-                .next_round(Setup(next), root.join(format!("run-{round}")))
-                .unwrap();
-        }
-        let released = cluster.release_round(limit).unwrap();
-        cluster.kill_all();
-        let view = LedgerView::open(&cluster.ledger).unwrap();
-        let key = cluster.setup.verifier().unwrap();
-        let receipt = export_receipt(&view, released.context, &key).unwrap();
-        paths.push(write(&format!("receipt-{round}.json"), &receipt));
-        receipts.push(receipt);
-    }
-    let models: Vec<i64> = receipts.iter().map(|r| r.released.model as i64).collect();
-    assert_eq!(models, [9, 10, 11]);
-    assert_eq!(receipts[2].authority_chain.len(), 2);
-    let view = LedgerView::open(&cluster.ledger).unwrap();
-    assert_eq!(view.releases().unwrap().len(), 3);
-    assert_eq!(view.current_head().unwrap(), receipts[2].released.child);
-
-    let accepted = |pair: [&Path; 2]| {
-        let (exit, value) = verify(&pair, &anchors);
-        assert_eq!(exit, Some(0), "{value}");
-        assert_eq!(value["accepted"], true);
-    };
-    accepted([&paths[0], &paths[1]]);
-    accepted([&paths[1], &paths[2]]);
-
-    let refused = |first: &Path, second: &Path, code: &str| {
-        let (exit, value) = verify(&[first, second], &anchors);
-        assert_eq!(
-            (exit, value["code"].as_str()),
-            (Some(3), Some(code)),
-            "{value}"
-        );
-    };
-    refused(&paths[0], &paths[2], "receipt-chain-order");
-    refused(&paths[2], &paths[1], "receipt-chain-order");
-    let mut altered = receipts[2].clone();
-    altered.context.parent.model += 1;
-    let path = write("altered-parent.json", &altered);
-    refused(&paths[1], &path, "receipt-chain-parent");
-    // Without the first hand-over the two receipts disagree on the key chain; without the
-    // second, certificate 3 certifies a rotation that its receipt does not carry.
-    for (dropped, code) in [
-        (0, "receipt-chain-authority"),
-        (1, "authority-rotation-chain"),
-    ] {
-        let mut missing = receipts[2].clone();
-        missing.authority_chain.remove(dropped);
-        let path = write(&format!("missing-handover-{dropped}.json"), &missing);
-        refused(&paths[1], &path, code);
-    }
-    // Both retired keys: round 1's, and round 2's (retired just before round 3).
-    for sequence in 1..=2 {
-        let name = format!("keys/authority.retired-{sequence}.key");
-        let (retired, _) = RoleKeyFile::load(&cluster.setup.0.join(name)).unwrap();
-        let mut forged = receipts[2].clone();
-        forged.certificate.authority = retired.verifying_key().to_bytes();
-        forged.certificate.signature = vec![];
-        let body = hash("release-certificate-v1", &forged.certificate).unwrap();
-        forged.certificate.signature = retired.sign(&body).to_bytes().to_vec();
-        let path = write(&format!("retired-{sequence}.json"), &forged);
-        refused(&paths[1], &path, "receipt-chain-authority");
-    }
-}
-
 /// `fzkml-run next-round --setup DIR --ledger FILE --out DIR` as its own process:
 /// (exit code, stdout JSON).
 fn next_round_cli(setup: &Path, ledger: &Path, out: &Path) -> (Option<i32>, serde_json::Value) {
@@ -1057,4 +939,122 @@ fn equivocating_ledgers_under_one_authority_key_each_verify_alone() {
     // A mixed pair is refused by the certificate link, in both directions.
     chain_rejects(&a1_path, &b2_path, "receipt-chain-predecessor");
     chain_rejects(&b1_path, &a2_path, "receipt-chain-predecessor");
+}
+
+/// #51, #217: three connected rounds on one ledger, every role and operator command its
+/// own process, with a `rotate-authority` before round 2 and another before round 3.
+///
+/// The verifier takes two receipts, so a longer history is checked as overlapping pairs:
+/// (1, 2) and (2, 3) are accepted against round 1's anchors. Leaving out the middle
+/// round, reversing a pair, altering round 3's parent, dropping either hand-over from
+/// receipt 3, or signing round 3 with a retired key is refused. `next-round` cannot start
+/// from round 1's or round 2's setup once a later rotation retired its key.
+#[test]
+fn three_rounds_with_two_rotations_verify_as_overlapping_pairs() {
+    use ed25519_dalek::Signer;
+    use fzkml_core::aggregation::{export_receipt, hash};
+    use fzkml_run::demo::Cluster;
+    use fzkml_run::keys::RoleKeyFile;
+    let limit = std::time::Duration::from_secs(180);
+    let root = scratch("three-rounds");
+    let anchors = root.join("setup/anchors.json");
+    let mut cluster = Cluster::new(&bin(), &root).unwrap();
+    let mut receipts: Vec<Receipt> = Vec::new();
+    let mut paths: Vec<PathBuf> = Vec::new();
+    let write = |name: &str, receipt: &Receipt| -> PathBuf {
+        let path = root.join(name);
+        std::fs::write(&path, serde_json::to_vec_pretty(receipt).unwrap()).unwrap();
+        path
+    };
+    for round in 1..=3 {
+        if round > 1 {
+            let from = cluster.setup.0.clone();
+            // The setup as it was before this rotation still holds the key it retires.
+            let stale = root.join(format!("setup-stale-{round}"));
+            let (exit, value) = next_round_cli(&from, &cluster.ledger, &stale);
+            assert_eq!(exit, Some(0), "{value}");
+            let output = Command::new(bin())
+                .arg("rotate-authority")
+                .arg("--setup")
+                .arg(&from)
+                .arg("--ledger")
+                .arg(&cluster.ledger)
+                .output()
+                .unwrap();
+            assert_eq!(output.status.code(), Some(0));
+            let out = root.join(format!("setup-from-stale-{round}"));
+            let (exit, value) = next_round_cli(&stale, &cluster.ledger, &out);
+            assert_eq!(
+                (exit, value["code"].as_str()),
+                (Some(3), Some("wrong-ledger-authority-or-genesis")),
+                "{value}"
+            );
+            assert!(!out.exists());
+            let next = root.join(format!("setup-round-{round}"));
+            let (exit, value) = next_round_cli(&from, &cluster.ledger, &next);
+            assert_eq!(exit, Some(0), "{value}");
+            cluster
+                .next_round(Setup(next), root.join(format!("run-{round}")))
+                .unwrap();
+        }
+        let released = cluster.release_round(limit).unwrap();
+        cluster.kill_all();
+        let view = LedgerView::open(&cluster.ledger).unwrap();
+        let key = cluster.setup.verifier().unwrap();
+        let receipt = export_receipt(&view, released.context, &key).unwrap();
+        paths.push(write(&format!("receipt-{round}.json"), &receipt));
+        receipts.push(receipt);
+    }
+    let models: Vec<i64> = receipts.iter().map(|r| r.released.model as i64).collect();
+    assert_eq!(models, [9, 10, 11]);
+    assert_eq!(receipts[2].authority_chain.len(), 2);
+    let view = LedgerView::open(&cluster.ledger).unwrap();
+    assert_eq!(view.releases().unwrap().len(), 3);
+    assert_eq!(view.current_head().unwrap(), receipts[2].released.child);
+
+    let accepted = |pair: [&Path; 2]| {
+        let (exit, value) = verify(&pair, &anchors);
+        assert_eq!(exit, Some(0), "{value}");
+        assert_eq!(value["accepted"], true);
+    };
+    accepted([&paths[0], &paths[1]]);
+    accepted([&paths[1], &paths[2]]);
+
+    let refused = |first: &Path, second: &Path, code: &str| {
+        let (exit, value) = verify(&[first, second], &anchors);
+        assert_eq!(
+            (exit, value["code"].as_str()),
+            (Some(3), Some(code)),
+            "{value}"
+        );
+    };
+    refused(&paths[0], &paths[2], "receipt-chain-order");
+    refused(&paths[2], &paths[1], "receipt-chain-order");
+    let mut altered = receipts[2].clone();
+    altered.context.parent.model += 1;
+    let path = write("altered-parent.json", &altered);
+    refused(&paths[1], &path, "receipt-chain-parent");
+    // Without the first hand-over the two receipts disagree on the key chain; without the
+    // second, certificate 3 certifies a rotation that its receipt does not carry.
+    for (dropped, code) in [
+        (0, "receipt-chain-authority"),
+        (1, "authority-rotation-chain"),
+    ] {
+        let mut missing = receipts[2].clone();
+        missing.authority_chain.remove(dropped);
+        let path = write(&format!("missing-handover-{dropped}.json"), &missing);
+        refused(&paths[1], &path, code);
+    }
+    // Both retired keys: round 1's, and round 2's (retired just before round 3).
+    for sequence in 1..=2 {
+        let name = format!("keys/authority.retired-{sequence}.key");
+        let (retired, _) = RoleKeyFile::load(&cluster.setup.0.join(name)).unwrap();
+        let mut forged = receipts[2].clone();
+        forged.certificate.authority = retired.verifying_key().to_bytes();
+        forged.certificate.signature = vec![];
+        let body = hash("release-certificate-v1", &forged.certificate).unwrap();
+        forged.certificate.signature = retired.sign(&body).to_bytes().to_vec();
+        let path = write(&format!("retired-{sequence}.json"), &forged);
+        refused(&paths[1], &path, "receipt-chain-authority");
+    }
 }
