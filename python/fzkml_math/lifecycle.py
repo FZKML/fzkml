@@ -43,7 +43,14 @@ READERS = {
 RETAINED = {"receipt-evidence", "observation-permanent"}
 # Losing one of these breaks later verification or hides an exposure, so it is never deletable.
 FATAL = {"receipt-or-chain-unverifiable", "exposure-understated"}
-HARMLESS = {"commitment-cannot-be-opened", "cannot-resend", "diagnosis-lost", "none"}
+# Past receipts and exposure records stay checkable without these.
+OTHER_EFFECTS = {
+    "commitment-cannot-be-opened",
+    "cannot-resend",
+    "ledger-cannot-continue",
+    "diagnosis-lost",
+    "none",
+}
 STATES = {"implemented", "manual", "undecided"}
 
 
@@ -72,7 +79,7 @@ def _artifact_problems(
         if copy == name or (copy not in names and not copy.startswith("external: ")):
             problems.append("unknown-copy")
     deletion, effect = row["delete"], row["effect_of_loss"]
-    if effect not in FATAL | HARMLESS:
+    if effect not in FATAL | OTHER_EFFECTS:
         problems.append("unknown-effect")
     if deletion is None:
         if kind not in RETAINED:

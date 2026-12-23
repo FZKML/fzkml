@@ -49,7 +49,8 @@
       "observer-journal"
     ],
     "retired-key-material": [
-      "retired-authority-key"
+      "retired-authority-key",
+      "set-aside-authority-key"
     ],
     "derived-artifacts": [
       "published-release",
@@ -438,7 +439,8 @@
         "how": "the operator deletes the files",
         "state": "manual"
       },
-      "effect_of_loss": "diagnosis-lost"
+      "effect_of_loss": "diagnosis-lost",
+      "note": "Includes run/metrics/ and run/output/."
     },
     "enrollments": {
       "readers": [
@@ -503,7 +505,8 @@
       ],
       "copies": [],
       "delete": null,
-      "effect_of_loss": "receipt-or-chain-unverifiable"
+      "effect_of_loss": "receipt-or-chain-unverifiable",
+      "note": "Includes the signed checkpoint file. A restore needs it to refuse an old backup."
     },
     "correction-record": {
       "readers": [
@@ -541,11 +544,59 @@
       "effect_of_loss": "none",
       "note": "A holder could sign a second history up to the hand-over."
     },
+    "active-authority-key": {
+      "readers": [
+        "authority"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "the key is replaced; custody is not decided (DEC-5)",
+        "how": "none",
+        "state": "undecided"
+      },
+      "effect_of_loss": "ledger-cannot-continue"
+    },
+    "set-aside-authority-key": {
+      "readers": [
+        "authority"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "not decided (DEC-5); at least the rotation has finished and no ledger uses the key",
+        "how": "none",
+        "state": "undecided"
+      },
+      "effect_of_loss": "ledger-cannot-continue",
+      "note": "An abandoned key can still be the active key of another ledger. The accepted rule covers retired keys only."
+    },
+    "replaced-ledger": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [],
+      "delete": null,
+      "effect_of_loss": "exposure-understated",
+      "note": "May hold the only copy of events after the backup."
+    },
+    "interrupted-ledger-copy": {
+      "readers": [
+        "authority",
+        "operator"
+      ],
+      "copies": [],
+      "delete": {
+        "precondition": "the interrupted command was run again and finished",
+        "how": "running the command again replaces the file",
+        "state": "undecided"
+      },
+      "effect_of_loss": "none",
+      "note": "Can hold a full copy of the ledger, so the same readers apply."
+    },
     "active-private-keys": {
       "readers": [
         "training-client",
         "aggregation-recipient",
-        "authority",
         "issuer"
       ],
       "copies": [],
@@ -555,7 +606,7 @@
         "state": "undecided"
       },
       "effect_of_loss": "cannot-resend",
-      "note": "Each role reads only its own key. A recipient key opens that recipient's packets from every round."
+      "note": "All role keys except the authority key. Each role reads only its own. A recipient key opens that recipient's packets from every round."
     }
   },
   "not_in_policy": {
@@ -573,6 +624,26 @@
       "owner": "authority",
       "class": "key-custody (DEC-5)",
       "store": "setup/keys/authority.retired-N.key"
+    },
+    "active-authority-key": {
+      "owner": "authority",
+      "class": "key-custody (DEC-5)",
+      "store": "setup/keys/authority.key"
+    },
+    "set-aside-authority-key": {
+      "owner": "authority",
+      "class": "key-custody (DEC-5)",
+      "store": "setup/keys/authority.abandoned-<public key>.key and authority.pending.key"
+    },
+    "replaced-ledger": {
+      "owner": "authority",
+      "class": "receipt-evidence",
+      "store": "<ledger>.replaced-<time> with -wal and -shm (PR #436, not on main)"
+    },
+    "interrupted-ledger-copy": {
+      "owner": "authority",
+      "class": "not decided",
+      "store": "<backup>.partial and <ledger>.restoring (PR #436, not on main)"
     },
     "active-private-keys": {
       "owner": "each role",

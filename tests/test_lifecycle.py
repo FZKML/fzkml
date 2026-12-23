@@ -90,6 +90,30 @@ class Lifecycle(unittest.TestCase):
         rows = lc.remaining_copies(self.contract, {"client-source-partition"})
         self.assertTrue(rows["client-source-partition"][0].startswith("external: "))
 
+    def test_undecided_deletions_name_no_command(self) -> None:
+        """Keys and interrupted copies have no accepted rule, so nothing may claim one."""
+        kinds = lc.classes(self.contract, self.policy)
+        undecided = {
+            name
+            for name, row in self.contract["artifacts"].items()
+            if row["delete"] and row["delete"]["state"] == "undecided"
+        }
+        self.assertEqual(
+            undecided,
+            {
+                "active-authority-key",
+                "active-private-keys",
+                "set-aside-authority-key",
+                "interrupted-ledger-copy",
+            },
+        )
+        for name in undecided:
+            self.assertNotIn("fzkml-run", self.row(name)["delete"]["how"])
+            self.assertIn(kinds[name], {"key-custody (DEC-5)", "not decided"})
+        # `rotate_authority` keeps an abandoned key because another ledger may still use it.
+        effect = self.row("set-aside-authority-key")["effect_of_loss"]
+        self.assertEqual(effect, "ledger-cannot-continue")
+
     def test_topics_and_fields_are_complete(self) -> None:
         self.contract["topics"].pop("deletion-requests")
         self.contract["fields"][0]["private_opening"] = None

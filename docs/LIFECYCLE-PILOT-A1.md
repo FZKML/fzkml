@@ -36,7 +36,10 @@ candidate only (#193).
 | `role-logs` | operator | operator | 30 days have passed | the operator deletes the files (by hand) | none listed | faults are harder to trace |
 | `enrollments` | training-client | training-client, issuer | 30 days have passed | the operator deletes the files (by hand) | none listed | faults are harder to trace |
 | `retired-authority-key` | authority | authority | the rotation is confirmed and a ledger backup exists | the authority destroys the file (by hand) | external: setups copied by next-round before PR #397 | none |
-| `active-private-keys` | each role | training-client, aggregation-recipient, authority, issuer | the key is replaced; custody is not decided (DEC-5) | none (undecided) | none listed | the holder can no longer resend or open packets; the receipt still verifies |
+| `active-authority-key` | authority | authority | the key is replaced; custody is not decided (DEC-5) | none (undecided) | none listed | the ledger cannot be opened for writing, and no release, checkpoint or hand-over can be signed |
+| `set-aside-authority-key` | authority | authority | not decided (DEC-5); at least the rotation has finished and no ledger uses the key | none (undecided) | none listed | a ledger that uses the key can no longer continue |
+| `interrupted-ledger-copy` | authority | authority, operator | the interrupted command was run again and finished | running the command again replaces the file (undecided) | none listed | none |
+| `active-private-keys` | each role | training-client, aggregation-recipient, issuer | the key is replaced; custody is not decided (DEC-5) | none (undecided) | none listed | the holder can no longer resend or open packets; the receipt still verifies |
 
 ## Artifacts that are never deleted
 
@@ -69,6 +72,18 @@ A wrong record is corrected by adding a new one.
 | `ledger-backup` | authority | authority, operator | none listed | without it, a receipt or the round chain can no longer be checked |
 | `correction-record` | data-rights-owner | authority, auditor, operator | none listed | without it, a past exposure or change would be hidden |
 | `deletion-log` | operator | operator, auditor | none listed | without it, a past exposure or change would be hidden |
+| `replaced-ledger` | authority | authority, operator | none listed | without it, a past exposure or change would be hidden |
+
+Some rows cover several files:
+
+- `role-logs` includes `run/metrics/` and `run/output/`.
+- `ledger-backup` includes the signed checkpoint. A restore needs it to refuse an old backup.
+- `set-aside-authority-key` covers `authority.abandoned-<public key>.key` and `authority.pending.key`.
+  An abandoned key can still be the active key of another ledger.
+- `replaced-ledger` (`<ledger>.replaced-<time>`) and `interrupted-ledger-copy` (`<backup>.partial`,
+  `<ledger>.restoring`) come with PR #436, which is not on `main`. Each can hold a full ledger. A
+  replaced ledger may hold the only copy of events after the backup.
+- `active-private-keys` covers all role keys except the authority key.
 
 ## Deletion and correction requests
 
@@ -103,5 +118,6 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --run RU
 1. Who approves when the maintainer operates the run or makes the request?
 2. Who holds private keys, and when are they destroyed? (DEC-5)
 3. What happens to old setups that still hold a retired authority key (#346)?
+   The accepted rule also does not cover abandoned authority keys. Another ledger may still use one.
 4. Should a program enforce the 7 and 30 days? Today the operator must remember them.
 5. Which key signs an approval? The reference log is chained by hash and not signed.
