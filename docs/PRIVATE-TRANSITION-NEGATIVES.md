@@ -88,14 +88,14 @@ the others:
 - Context input of 2^248 or more, with 2^248 - 1 accepted as the control:
   `crates/fzkml-core/src/aggregation/crypto.rs::context_input_above_248_bits_is_rejected`.
 
-`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs` restates the whole
+`crates/fzkml-core/src/aggregation/circuit_mutants.rs` restates the whole
 circuit with injected witness values and one omitted constraint.
-`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs::mirror_without_a_fault_is_the_real_circuit` asserts that, without a fault, its R1CS
+`crates/fzkml-core/src/aggregation/circuit_mutants.rs::mirror_without_a_fault_is_the_real_circuit` asserts that, without a fault, its R1CS
 matrices and assignment equal those of the real circuit. Each fault marked *covered*
 has a witness that the mutant admits, whose statement is false under `local_update` and
 `commit`, and for which the real circuit fails only in omitted rows
-(`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs::each_omitted_constraint_of_relation_c_admits_a_false_statement`). The others are in
-`crates/fzkml-core/src/aggregation/crypto/circuit_mutants.rs::implied_bounds_of_relation_c_have_no_counterexample`.
+(`crates/fzkml-core/src/aggregation/circuit_mutants.rs::each_omitted_constraint_of_relation_c_admits_a_false_statement`). The others are in
+`crates/fzkml-core/src/aggregation/circuit_mutants.rs::implied_bounds_of_relation_c_have_no_counterexample`.
 
 | Omitted constraint | Admitted false statement | Rows that reject it | Status |
 | --- | --- | --- | --- |

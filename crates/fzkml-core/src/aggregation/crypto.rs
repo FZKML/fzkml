@@ -350,6 +350,7 @@ pub(crate) fn verify_proof(
 }
 
 #[cfg(test)]
+#[path = "circuit_mutants.rs"]
 mod circuit_mutants;
 #[cfg(test)]
 mod constraint_tests {
