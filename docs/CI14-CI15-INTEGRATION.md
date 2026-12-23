@@ -33,7 +33,7 @@ actual mock/development/substituted-key candidates from the native producer,
 observe producer exit0 and require the Python authenticity gate to reject them.
 A positive/zero-exit mock receipt cannot satisfy the genuine check.
 
-Reproduce with the repository's pinned uv0.9.11, Python3.11.14 and Rust1.85.1:
+Reproduce with the repository's pinned uv0.13.17, Python3.11.14 and Rust1.85.1:
 
 ```sh
 uv sync --locked

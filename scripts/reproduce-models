@@ -12,9 +12,9 @@ phase=tools
 trap 'code=$?; if test "$code" -eq 0; then printf "VERIFIED source=%s\n" "$source_sha" > "$destination/status.txt"; else printf "UNREPRODUCIBLE phase=%s exit=%s source=%s; see reproduction.log\n" "$phase" "$code" "$source_sha" > "$destination/status.txt"; fi' EXIT
 exec > "$destination/reproduction.log" 2>&1
 fail() { printf 'UNREPRODUCIBLE: %s\n' "$1" >&2; exit 1; }
-command -v uv >/dev/null || fail 'uv 0.9.11 is missing; install tools-requirements.txt with --require-hashes'
+command -v uv >/dev/null || fail 'uv 0.13.17 is missing; install tools-requirements.txt with --require-hashes'
 command -v rustc >/dev/null || fail 'Rust 1.85.1 is missing; use scripts/install-rust-toolchain'
-test "$(uv --version | cut -d' ' -f1-2)" = 'uv 0.9.11' || fail 'uv 0.9.11 required'
+test "$(uv --version | cut -d' ' -f1-2)" = 'uv 0.13.17' || fail 'uv 0.13.17 required'
 test "$(rustc --version | cut -d' ' -f2)" = '1.85.1' || fail 'Rust 1.85.1 required'
 test -z "$(git status --porcelain)" || fail 'source checkout is dirty'
 phase=clone

@@ -218,7 +218,7 @@ do not simulate power loss or prove the storage stack's durability.
 ## Reproduction and evidence
 
 Run `./scripts/validate-aggregation` with the repository's pinned Rust 1.85.1,
-Python 3.11.14 and uv 0.9.11 environment. It checks real release-mode proofs and
+Python 3.11.14 and uv 0.13.17 environment. It checks real release-mode proofs and
 runs three fresh synthetic native processes. The original numeric-v1 fixture
 uses model 8, x=[16,-8,24], y=[16,-16,8], weights=[1,2,1]; local full states are
 [10,10,6], exact weighted sum 36, denominator 4, released model 9. These are original

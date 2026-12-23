@@ -1326,6 +1326,35 @@ class PolicyTests(unittest.TestCase):
             (ROOT / "src/fzkml_ci/review_packet.py").read_text(),
         )
 
+    def test_uv_pins_agree(self) -> None:
+        # The uv version moves in all these files together, and a recorded run made with
+        # an earlier pinned version must keep verifying (#449).
+        lock = (ROOT / "tools-requirements.txt").read_text()
+        match = re.search(r"^uv==(\d+\.\d+\.\d+) ", lock, re.MULTILINE)
+        assert match is not None
+        version = match[1]
+        for path in (
+            "scripts/check_ci_inventory.py",
+            "src/fzkml_assurance/common.py",
+            "src/fzkml_models/queue_recovery.py",
+            "src/fzkml_models/reproduction.py",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(f'"{version}"', (ROOT / path).read_text())
+        for path in ("scripts/validate", "scripts/reproduce-models"):
+            with self.subTest(path=path):
+                self.assertIn(f"= 'uv {version}' ||", (ROOT / path).read_text())
+        for path in (
+            "specs/models/run-schema-v1.json",
+            "ci/assurance/authenticity-run-schema-v1.json",
+            "ci/assurance/golden-run-schema-v1.json",
+        ):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                accepted = re.search(r'"uv": \{\s*"enum": (\[[^\]]*\])', text)
+                assert accepted is not None
+                self.assertEqual({"0.9.11", version}, set(json.loads(accepted[1])))
+
     def test_inventory_includes_transitive_and_tooling(self) -> None:
         document = generate()
         packages = {p["name"] for p in document["sbom"]["packages"]}

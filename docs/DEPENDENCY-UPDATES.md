@@ -18,7 +18,7 @@ signed-off commit, and the bot PR is closed as superseded with a link.
 | --- | --- | --- |
 | GitHub Actions | the workflow file, `ci/workflow-digests.json` (and `ci/publication-policy.json` `producer_files` when `reports.yml` changes); for workflows checked by `check_workflow`, the `ACTIONS` allowlist in `src/fzkml_ci/workflow.py` | `workflow-review-required` in `test_pipeline.py`/`test_ci_research.py`; workflow changes need an eligible reviewer (DEC-2, GOVERNANCE.md) |
 | `github/codeql-action` | `init` and `analyze` move together; `.github/dependabot.yml` groups them (`codeql-action`) | CodeQL aborts: "Loaded a configuration file for version 'X', but running version 'Y'" |
-| pip (`pyproject.toml`) | `pyproject.toml`, `uv.lock` (`uv lock` with uv 0.9.11), `compliance/ci-dependencies.json` (version, artifact hashes, licence files) | `uv sync --locked`: "The lockfile at `uv.lock` needs to be updated"; then `CI dependency inventory differs from uv lock` |
+| pip (`pyproject.toml`) | `pyproject.toml`, `uv.lock` (`uv lock` with uv 0.13.17), `compliance/ci-dependencies.json` (version, artifact hashes, licence files) | `uv sync --locked`: "The lockfile at `uv.lock` needs to be updated"; then `CI dependency inventory differs from uv lock` |
 | Cargo | `Cargo.toml`, `Cargo.lock`, `compliance/rust-dependencies.json` (the file `scripts/check_ci_inventory.py` compares with `Cargo.lock`), and the generated `compliance/dependency-inventory.json` | `governance check failed: Rust dependency inventory differs from Cargo.lock` |
 
 `Cargo.toml`, `Cargo.lock` and the compliance inventories have one editor
@@ -211,7 +211,14 @@ Three advisories cover the pinned uv 0.9.11. Version 0.13.4 fixes all of them.
   attacker would have to be in the lock file first. uv itself comes from pip with
   `--require-hashes`.
 - **Not covered by that:** any uv command run by hand without the lock file.
-- **What a move needs:** the version is also checked in `scripts/validate`,
+- **Proposed move:** 0.13.17, the last 0.13 release, not 0.14.0 from #449. It is past
+  the last fix, and 0.14.0 adds breaking changes that this repository does not need:
+  a new cache layout, duplicate-entry checks in wheels and download size limits.
+- **What the move changes:** `tools-requirements.txt`, `scripts/validate`,
   `scripts/reproduce-models`, `scripts/check_ci_inventory.py`, three modules under
-  `src/`, and three run schemas (`specs/models`, `ci/assurance`). Those schemas
-  describe recorded evidence, so old runs must still verify after the move.
+  `src/`, the inventories and the uv licence text. `uv.lock` does not change. The
+  three run schemas (`specs/models`, `ci/assurance`) accept both versions, because
+  they also describe runs recorded with 0.9.11. `src/fzkml_ci/review_packet.py` keeps
+  0.9.11: it reproduces an older commit with the tools that commit pins.
+  `test_uv_pins_agree` fails when one of these files moves alone.
+- **Not merged without a decision:** the maintainer approves the toolchain move.

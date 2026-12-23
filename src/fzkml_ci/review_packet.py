@@ -222,6 +222,7 @@ def reproduce(output: Path) -> None:
         )
         rust = subprocess.check_output(["rustc", "--version"], text=True).strip()
         uv = subprocess.check_output(["uv", "--version"], text=True).strip()
+        # The tools that the pinned CANDIDATE commit itself requires, not today's pins.
         require(
             rust.split()[1] == "1.85.1"
             and uv.split()[1] == "0.9.11"

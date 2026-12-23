@@ -488,7 +488,7 @@ def run(output: Path) -> None:
     require(
         tools["python"] == "3.11.14"
         and tools["rust"].split()[1] == "1.85.1"
-        and tools["uv"].split()[1] == "0.9.11",
+        and tools["uv"].split()[1] == "0.13.17",
         "study-tool-pins",
     )
     result: dict[str, Any] = {

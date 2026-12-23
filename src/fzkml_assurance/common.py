@@ -46,7 +46,7 @@ def provenance() -> dict[str, Any]:
     rust = subprocess.check_output(["rustc", "--version"], text=True).split()[1]
     uv = subprocess.check_output(["uv", "--version"], text=True).split()[1]
     require(
-        (rust, uv, platform.python_version()) == ("1.85.1", "0.9.11", "3.11.14"),
+        (rust, uv, platform.python_version()) == ("1.85.1", "0.13.17", "3.11.14"),
         "pinned-tools-required",
     )
     return {

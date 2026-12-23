@@ -13,7 +13,7 @@ def validate_ci_inventory(root: Path) -> None:
     inventory = json.loads((root / "compliance/ci-dependencies.json").read_text())
     deps = {(d["name"], d["version"]): d for d in inventory["dependencies"]}
     packages = [p for p in lock["package"] if p["name"] != "fzkml-ci"]
-    if set(deps) != {(p["name"], p["version"]) for p in packages} | {("uv", "0.9.11")}:
+    if set(deps) != {(p["name"], p["version"]) for p in packages} | {("uv", "0.13.17")}:
         raise ValueError("CI dependency inventory differs from uv lock")
     for p in packages:
         entry = deps[p["name"], p["version"]]
@@ -42,7 +42,7 @@ def validate_ci_inventory(root: Path) -> None:
                 raise ValueError("CI direct dependency must match reviewed exact pin")
     bootstrap = (root / "tools-requirements.txt").read_text()
     hashes = set(re.findall(r"--hash=sha256:([a-f0-9]{64})", bootstrap))
-    if not hashes or hashes != set(deps["uv", "0.9.11"]["artifact_hashes"]):
+    if not hashes or hashes != set(deps["uv", "0.13.17"]["artifact_hashes"]):
         raise ValueError("uv bootstrap hash differs from inventory")
     cargo = tomllib.loads((root / "Cargo.lock").read_text())
     local = {(p["name"], p["version"]) for p in cargo["package"] if "source" not in p}

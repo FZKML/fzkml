@@ -19,7 +19,7 @@ Passing the candidate checks does not imply completion of every acceptance item.
 
 ## Reproduce and inspect evidence
 
-Use the pinned Python 3.11.14, uv 0.9.11 and Rust 1.85.1 setup from the repository.
+Use the pinned Python 3.11.14, uv 0.13.17 and Rust 1.85.1 setup from the repository.
 
 ```sh
 uv sync --locked
