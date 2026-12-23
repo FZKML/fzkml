@@ -1,0 +1,61 @@
+{
+  "version": "fzkml-s05-generative-claims-1",
+  "approved": false,
+  "experiment": "experiments/m5_s03_families",
+  "workloads": {
+    "diffusion": {
+      "toy": "denoising",
+      "shape": "one scalar per record, one fitted shrinkage parameter",
+      "data": "original synthetic",
+      "full_path": "4 records through 3 successive denoiser calls",
+      "evaluations": 12,
+      "claims": {
+        "training": {"computed": "transparent reference", "proof": "not-run"},
+        "sampling": {"computed": "transparent reference", "proof": "not-run"},
+        "output_quality": {"computed": "scalar error on synthetic records", "proof": "not-applicable"},
+        "memorization": {"computed": "not-run", "proof": "not-run"},
+        "transcript_privacy": {"computed": "none: every value is public", "proof": "not-run"}
+      }
+    },
+    "world_model_and_agent": {
+      "toy": "world",
+      "shape": "two states, two actions, one table entry per pair",
+      "data": "original synthetic",
+      "full_path": "2 policies over episodes of 3 and 4 steps",
+      "evaluations": 14,
+      "claims": {
+        "training": {"computed": "transparent reference", "proof": "not-run"},
+        "rollout": {"computed": "transparent reference", "proof": "not-run"},
+        "reward_and_environment_authenticity": {"computed": "synthetic simulator only", "proof": "not-run"},
+        "adaptive_transcript_privacy": {"computed": "none: every state, action and reward is public", "proof": "not-run"},
+        "operational_safety": {"computed": "not-run", "proof": "not-applicable"}
+      }
+    }
+  },
+  "untested": [
+    "image or video models",
+    "stochastic sampling",
+    "learned environments that differ from the real one",
+    "an agent whose queries depend on earlier private answers"
+  ],
+  "excluded_claims": ["model-family feasibility", "model-family safety", "real-world control"],
+  "follow_up": {
+    "id": "synthetic-generative-followup-1",
+    "status": "specified, not run",
+    "model": "one fixed small convolution with original weights",
+    "data": "original synthetic geometric arrays",
+    "max_pixels": 16,
+    "denoising_steps": 4,
+    "max_cpu_seconds": 30,
+    "must_include": [
+      "every denoiser call",
+      "numeric conversion between calls",
+      "trace, commitment and proof cost for every call if a proof is added"
+    ],
+    "fails_if": [
+      "the full path exceeds its budget",
+      "any call is missing from the trace",
+      "a training example is copied in the declared attack case"
+    ]
+  }
+}
