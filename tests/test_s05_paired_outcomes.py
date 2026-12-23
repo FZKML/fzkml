@@ -105,7 +105,6 @@ class ConfirmatoryTests(unittest.TestCase):
         self.assertEqual({r["decision"] for r in lost}, {"inconclusive"})
         self.assertEqual({(r["planned_pairs"], r["complete_pairs"]) for r in lost}, {(3, 2)})
 
-
     def test_retained_result_regenerates_from_the_committed_plan(self) -> None:
         count = json.loads(confirm.PLAN.read_bytes())["seeds"]["count"]
         fresh = confirm.execute([1001 * k for k in range(1, count + 1)], 2)
