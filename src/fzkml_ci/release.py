@@ -353,7 +353,11 @@ def recorded_outcomes(lock: dict[str, Any], proof: Any) -> list[dict[str, Any]]:
     run = {"workflow_run": lock["run_id"], "run_attempt": lock["run_attempt"]}
     return [
         {"check": "./scripts/validate", "outcome": "success", **run},
-        {"check": "genuine proof (proof-check.json)", "outcome": proof["status"], **run},
+        {
+            "check": "genuine proof (proof-check.json)",
+            "outcome": "success" if proof["verified"] is True else "failed",
+            **run,
+        },
     ]
 
 

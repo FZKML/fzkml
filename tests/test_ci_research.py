@@ -964,7 +964,7 @@ class ReleaseTests(unittest.TestCase):
                     [(o["check"], o["outcome"]) for o in manifest["test_outcomes"]],
                     [
                         ("./scripts/validate", "success"),
-                        ("genuine proof (proof-check.json)", "successful"),
+                        ("genuine proof (proof-check.json)", "success"),
                     ],
                 )
                 self.assertEqual({o["workflow_run"] for o in manifest["test_outcomes"]}, {17})
@@ -1015,7 +1015,7 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(Invalid, "release-evidence-proof-run"):
                     stage(root / "other", self.commit, 18, tree)
             # The checked-in policy is proposed with no human approval, so staging refuses.
-            proposed = load_policy("fzkml-public-synthetic-report-v1", ROOT)
+            proposed = load_policy("s04-public-synthetic-v1", ROOT)
             with (
                 patch("fzkml_ci.release_input.load_policy", return_value=proposed),
                 self.assertRaisesRegex(Invalid, "human-review-pending"),
