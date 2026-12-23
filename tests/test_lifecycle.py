@@ -114,6 +114,26 @@ class Lifecycle(unittest.TestCase):
         effect = self.row("set-aside-authority-key")["effect_of_loss"]
         self.assertEqual(effect, "ledger-cannot-continue")
 
+    def test_deadlines_follow_the_policy_and_are_left_to_the_operator(self) -> None:
+        for name, change, code in (
+            ("terminal-deletable", {"days": 8}, "deadline-differs-from-policy"),
+            ("operational-deletable", {"enforced_by": "runtime"}, "no-program-enforces-deadlines"),
+        ):
+            self.contract = lc.load()
+            self.contract["deadlines"][name].update(change)
+            self.assertEqual(self.problems(), [f"{name}: {code}"])
+        self.contract = lc.load()
+        del self.contract["deadlines"]["operational-deletable"]
+        self.assertEqual(self.problems(), ["operational-deletable: deadline-missing"])
+
+    def test_overdue_has_exact_limits(self) -> None:
+        contract = lc.load()
+        for kind, days in (("terminal-deletable", 7), ("operational-deletable", 30)):
+            self.assertFalse(lc.overdue(contract, kind, days))
+            self.assertTrue(lc.overdue(contract, kind, days + 0.01))
+        for kind in ("receipt-evidence", "observation-permanent", "source-deletable"):
+            self.assertFalse(lc.overdue(contract, kind, 10_000))
+
     def test_topics_and_fields_are_complete(self) -> None:
         self.contract["topics"].pop("deletion-requests")
         self.contract["fields"][0]["private_opening"] = None

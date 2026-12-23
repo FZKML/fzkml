@@ -64,7 +64,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rele
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_observer_views.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_privacy_skipped.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_canary_harness.py -v
-OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/run_data_policy.py scripts/exercise_data_policy.py python/fzkml_math/state_v2.py python/fzkml_math/state_v3.py tests/test_state_v3.py python/fzkml_math/continuation_v2.py tests/test_data_binding.py tests/test_data_policy.py tests/test_data_policy_run.py tests/test_state_v2.py tests/test_continuation_v2.py tests/test_m0_range_ledger.py"
+OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/run_data_policy.py scripts/exercise_data_policy.py python/fzkml_math/deletion_scenarios.py scripts/exercise_deletion_scenarios.py tests/test_deletion_scenarios.py python/fzkml_math/state_v2.py python/fzkml_math/state_v3.py tests/test_state_v3.py python/fzkml_math/continuation_v2.py tests/test_data_binding.py tests/test_data_policy.py tests/test_data_policy_run.py tests/test_state_v2.py tests/test_continuation_v2.py tests/test_m0_range_ledger.py"
 uv run --locked ruff check $OS_PY
 uv run --locked ruff format --check $OS_PY
 MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $OS_PY
@@ -72,6 +72,7 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_m0
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy_run.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_deletion_scenarios.py -v
 # Correction records on synthetic runs (#196).
 CORRECTIONS="python/fzkml_math/correction_log.py tests/test_correction_log.py python/fzkml_math/lifecycle.py tests/test_lifecycle.py"
 uv run --locked ruff check $CORRECTIONS

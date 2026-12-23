@@ -58,6 +58,15 @@ UNINVENTORIED_PROPOSALS: dict[str, tuple[str, str]] = {
     "setup/credentials/": ("receipt-evidence", "client credentials named by accepted rows"),
     "setup/enrollments/": ("operational-deletable", "time-bounded enrollments"),
     "setup/": ("receipt-evidence", "manifest, parameters, genesis, anchors"),
+    "authority/ledger-sidecar": (
+        "receipt-evidence",
+        "SQLite -wal and -shm of the ledger; the -wal can hold committed rows the ledger lacks",
+    ),
+    "authority/replaced-ledger": (
+        "receipt-evidence",
+        "ledger a restore moved aside, with its -wal and -shm",
+    ),
+    "authority/interrupted-copy": ("not decided", "partial backup or staged restore"),
     "authority/backup": ("receipt-evidence", "ledger backup or restored copy (OS-15)"),
     "checkpoint.json": ("receipt-evidence", "signed ledger checkpoint (OS-15)"),
     "anchors.json": ("receipt-evidence", "trust anchors the receipt is verified against"),
@@ -76,8 +85,14 @@ def _readonly(path: Path) -> sqlite3.Connection:
 
 
 def _proposal(out: Path, rel: str) -> tuple[str, str]:
-    if rel.startswith("authority/") and rel != LEDGER and not rel.startswith(LEDGER):
-        return UNINVENTORIED_PROPOSALS["authority/backup"]
+    if rel.startswith("authority/"):
+        name = rel.removeprefix("authority/")
+        if name.endswith((".partial", ".restoring")):
+            return UNINVENTORIED_PROPOSALS["authority/interrupted-copy"]
+        kind = "replaced-ledger" if ".replaced-" in name else "backup"
+        if rel.startswith(LEDGER):
+            kind = "ledger-sidecar"
+        return UNINVENTORIED_PROPOSALS[f"authority/{kind}"]
     if rel.startswith("run/recipient-") and ".sqlite" in rel:
         kind = "forgotten" if "#forgotten/" in rel else "contexts"
         return UNINVENTORIED_PROPOSALS[f"run/recipient-store-{kind}"]
@@ -135,7 +150,8 @@ def run_inventory(document: dict[str, Any], out: Path) -> list[dict[str, str]]:
             db.close()
     for path in sorted(p for p in out.rglob("*") if p.is_file() or p.is_socket()):
         rel = path.relative_to(out).as_posix()
-        if rel.startswith(LEDGER) or (rel.startswith("run/recipient-") and ".sqlite" in rel):
+        # The rows of the ledger and of the stores are listed above, one by one.
+        if rel == LEDGER or (rel.startswith("run/recipient-") and ".sqlite" in rel):
             continue
         if rel == "setup/verifying-key.bin":
             artifact, klass = "verifying-key", artifact_class(document, "verifying-key")

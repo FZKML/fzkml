@@ -8,6 +8,7 @@ later verification. Synthetic runs only. This gives no legal advice and deletes 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -102,6 +103,25 @@ def _artifact_problems(
     return problems
 
 
+def _deadline_problems(contract: dict[str, Any], document: dict[str, Any]) -> list[str]:
+    """The days agree with the policy text, and no deadline claims a program that enforces it."""
+    periods = {row["id"]: row["period"] for row in document["retention_classes"]}
+    timed = {name for name, text in periods.items() if re.search(r"\d+ days", text)}
+    found = [f"{n}: deadline-missing" for n in sorted(timed - set(contract["deadlines"]))]
+    for name, row in contract["deadlines"].items():
+        if f"{row['days']} days" not in periods.get(name, ""):
+            found.append(f"{name}: deadline-differs-from-policy")
+        if row["enforced_by"] != "operator":
+            found.append(f"{name}: no-program-enforces-deadlines")
+    return found
+
+
+def overdue(contract: dict[str, Any], kind: str, elapsed_days: float) -> bool:
+    """Whether an artifact of class `kind` should be gone by now. Reports only."""
+    row = contract["deadlines"].get(kind)
+    return row is not None and elapsed_days > row["days"]
+
+
 def problems(
     contract: dict[str, Any], document: dict[str, Any], runtime: str | None = None
 ) -> list[str]:
@@ -124,6 +144,7 @@ def problems(
             opening is not None and opening not in rows
         ):
             found.append(f"{name}: opening-incomplete")
+    found += _deadline_problems(contract, document)
     if tuple(contract["topics"]) != TOPICS:
         found.append("topics-differ")
     for topic, names in contract["topics"].items():

@@ -80,7 +80,7 @@ Some rows cover several files:
 - `ledger-backup` includes the signed checkpoint. A restore needs it to refuse an old backup.
 - `set-aside-authority-key` covers `authority.abandoned-<public key>.key` and `authority.pending.key`.
   An abandoned key can still be the active key of another ledger.
-- `replaced-ledger` (`<ledger>.replaced-<time>`) and `interrupted-ledger-copy` (`<backup>.partial`,
+- `replaced-ledger` (`ledger.replaced-<time>`) and `interrupted-ledger-copy` (`<backup>.partial`,
   `<ledger>.restoring`) come with PR #436, which is not on `main`. Each can hold a full ledger. A
   replaced ledger may hold the only copy of events after the backup.
 - `active-private-keys` covers all role keys except the authority key.
@@ -94,6 +94,18 @@ approver is named. So every request for a pilot run stays refused. Deletions lis
 
 A deletion does not reach released models, aggregates, exported receipts or downloads. It gives
 no privacy budget back.
+
+## Deadlines are the operator's job
+
+| Rule | Deadline | Enforced by a program? |
+| --- | --- | --- |
+| Packets and retry copies (`terminal-deletable`) | 7 days after the round ends | no |
+| Logs, role output, reports (`operational-deletable`) | 30 days | no |
+| A round must have ended before its packets go | not a deadline | **yes**, both commands refuse otherwise |
+| Receipts and observations are kept | the ledger's lifetime | no command deletes them; the operator still can |
+
+`lifecycle.overdue` says whether an artifact is late. It deletes nothing, and nothing calls it on
+a schedule.
 
 ## Demonstration on a synthetic run
 
@@ -112,6 +124,47 @@ The recipient keys, disk blocks and backups are outside this check.
 
 ```bash
 PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --run RUN_DIR \
+  --runtime fzkml-run --verifier fzkml-verify --output report.json
+```
+
+### Scenarios
+
+`scripts/exercise_deletion_scenarios.py` starts its own synthetic rounds and deletes only what it
+created. `scripts/validate-aggregation` runs it on every pull request. `client-forget` (PR #432) and
+`skip` (PR #393) are not on `main` yet. Until then, that run leaves out the client copies and the
+skipped round, and its report says so.
+
+Result with PRs #393, #432 and #436 (a local merge with `main`, 2026-12-23):
+
+| Scenario | Result |
+| --- | --- |
+| Active round, open or reserved | refused with `recipient-forget-not-terminal`; every copy unchanged |
+| Released | no sealed packet slice left in any file |
+| Aborted after a reservation | same |
+| Skipped | same |
+| Deletion stopped halfway, then run again | same |
+| Deletion repeated | nothing more to delete, no error |
+| Unknown round, or another run's ledger | refused with `recipient-forget-unknown-round` |
+| Another client's cache | refused with `private-file-read`; the cache stays |
+| Unknown file in a client's directory | kept and counted under `left` |
+| Unknown file beside the client directories | kept, but **not** counted |
+| Ledger rows and the receipt | rows identical; the receipt still verifies |
+
+Unauthorized corrections are refused by the reference (`tests/test_correction_log.py`). The runtime
+has no correction command.
+
+The same run stops a backup and a restore at each fault point. These files appear, and the
+inventory lists all of them:
+
+| File | When | Deletable? |
+| --- | --- | --- |
+| `backup.sqlite.partial` | the backup was stopped | not decided; the next backup replaces it |
+| `ledger.sqlite.restoring` | the restore was stopped | not decided; the next restore replaces it |
+| `ledger.replaced-<time>`, `-wal`, `-shm` | after every restore | no |
+| `ledger.sqlite-wal`, `-shm` | while a process has the ledger open, or after a crash | no; the `-wal` can hold committed rows |
+
+```bash
+PYTHONPATH=.:src uv run --locked python scripts/exercise_deletion_scenarios.py \
   --runtime fzkml-run --verifier fzkml-verify --output report.json
 ```
 

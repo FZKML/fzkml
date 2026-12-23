@@ -32,7 +32,7 @@ Context/State v3 needs a new genesis too, so one step avoids doing it twice.
 | `observation-permanent` | at least as long as the receipts | recorded exposure is understated | none |
 | `operational-deletable` | 30 days | faults become harder to trace | logs and role output keep timing and client serials |
 
-No code depends on the 7 and 30 days yet.
+The 7 and 30 days are operational rules. No program enforces them (`docs/LIFECYCLE-PILOT-A1.md`).
 
 ## 2 and 3. Owner and corrections
 

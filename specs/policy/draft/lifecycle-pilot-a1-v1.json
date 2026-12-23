@@ -13,6 +13,18 @@
     "pilot_operator": "data-rights owner",
     "second_approver": null
   },
+  "deadlines": {
+    "terminal-deletable": {
+      "days": 7,
+      "after": "the round is released, aborted or skipped",
+      "enforced_by": "operator"
+    },
+    "operational-deletable": {
+      "days": 30,
+      "after": "the file was written",
+      "enforced_by": "operator"
+    }
+  },
   "topics": {
     "source-snapshots": [
       "client-source-partition",
@@ -639,7 +651,7 @@
     "replaced-ledger": {
       "owner": "authority",
       "class": "receipt-evidence",
-      "store": "<ledger>.replaced-<time> with -wal and -shm (PR #436, not on main)"
+      "store": "ledger.replaced-<time> (the ledger name without its extension) with -wal and -shm (PR #436, not on main)"
     },
     "interrupted-ledger-copy": {
       "owner": "authority",

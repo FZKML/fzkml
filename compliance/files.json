@@ -341,6 +341,15 @@
       ],
       "notice_files": []
     },
+    "scripts/exercise_deletion_scenarios.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "scripts/s02_coalition_value.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -5041,6 +5050,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_deletion_scenarios.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/test_governance.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -6889,6 +6907,15 @@
       "notice_files": []
     },
     "docs/S02-REFERENCE-PORT.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/deletion_scenarios.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
