@@ -64,7 +64,13 @@ pub struct Cluster {
     pub lifetimes: BTreeMap<u32, f64>,
     /// Start clients with `--canary-input` (per-run canary inputs; test builds only).
     pub canary_inputs: bool,
+    /// Captured stdout file of the newest process of each name (`STREAMS`).
+    stdout: BTreeMap<String, PathBuf>,
 }
+/// Directory in a round's sockets directory with each role process's stdout and stderr,
+/// `<name>.<pid>.stdout` and `.stderr` (`#` in a name becomes `-`). Operator view, like
+/// the logs: a role must write no private value there.
+pub const STREAMS: &str = "streams";
 fn private_dir(path: &Path) -> Result<()> {
     std::fs::create_dir_all(path).map_err(|_| ContractError("setup-write"))?;
     use std::os::unix::fs::PermissionsExt;
@@ -99,6 +105,7 @@ impl Cluster {
             started: BTreeMap::new(),
             lifetimes: BTreeMap::new(),
             canary_inputs: false,
+            stdout: BTreeMap::new(),
         };
         cluster.start()?;
         Ok(cluster)
@@ -193,9 +200,32 @@ impl Cluster {
         for (k, v) in env {
             cmd.env(k, v);
         }
-        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
-        let child = cmd.spawn().map_err(|_| ContractError("role-spawn"))?;
+        // Files, not pipes: nothing a role prints is dropped, and a full pipe cannot
+        // block it. The pid is known only after the spawn, so the files are renamed then.
+        let streams = self.sockets.join(STREAMS);
+        private_dir(&streams)?;
+        let base = name.replace('#', "-");
+        let path = |stem: &str, kind: &str| streams.join(format!("{base}.{stem}.{kind}"));
+        for kind in ["stdout", "stderr"] {
+            let file = std::fs::File::create(path("new", kind))
+                .map_err(|_| ContractError("setup-write"))?;
+            if kind == "stdout" {
+                cmd.stdout(file);
+            } else {
+                cmd.stderr(file);
+            }
+        }
+        let mut child = cmd.spawn().map_err(|_| ContractError("role-spawn"))?;
         let pid = child.id();
+        for kind in ["stdout", "stderr"] {
+            if std::fs::rename(path("new", kind), path(&pid.to_string(), kind)).is_err() {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(ContractError("setup-write"));
+            }
+        }
+        self.stdout
+            .insert(name.into(), path(&pid.to_string(), "stdout"));
         self.started.insert(pid, Instant::now());
         self.pids.entry(name.into()).or_default().push(pid);
         self.children.insert(name.into(), child);
@@ -234,12 +264,9 @@ impl Cluster {
         loop {
             if let Ok(Some(status)) = child.try_wait() {
                 self.ended(child.id());
-                let mut out = String::new();
-                if let Some(mut stdout) = child.stdout.take() {
-                    use std::io::Read;
-                    let _ = stdout.read_to_string(&mut out);
-                }
-                return Ok((status.code(), out));
+                let out = self.stdout.get(name).map(std::fs::read).transpose();
+                let out = out.ok().flatten().unwrap_or_default();
+                return Ok((status.code(), String::from_utf8_lossy(&out).into_owned()));
             }
             if start.elapsed() > limit {
                 let _ = child.kill();

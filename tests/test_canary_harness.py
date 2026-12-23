@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 
@@ -19,6 +21,12 @@ from fzkml_transcript import run_privacy as rp
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/canary_harness"
 SECRET = bytes(range(32))
+# Unsupported when the result fixture was recorded; supported since (#46).
+UNSUPPORTED_THEN = {
+    "canary-client-input",
+    "canary-plaintext-packet-share",
+    "role-stderr-captured",
+}
 CANARY = rp.Canary("aggregate-share:recipient-1", SECRET, frozenset({"coordinator-view"}))
 
 
@@ -85,8 +93,6 @@ class Fields(unittest.TestCase):
 
 class Mutation(unittest.TestCase):
     def setUp(self) -> None:
-        import tempfile
-
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.run_dir = Path(self.tmp.name) / "run"
@@ -110,6 +116,67 @@ class Mutation(unittest.TestCase):
         self.assertEqual(ch.mutation_detected(self.run_dir, [])["status"], "error")
 
 
+class RealRoleOutput(unittest.TestCase):
+    """The checks on role output files, client inputs and packet scalars."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.run_dir = Path(self.tmp.name) / "run"
+        self.streams = self.run_dir / "run/streams"
+        self.streams.mkdir(parents=True)
+        (self.run_dir / "run/logs").mkdir()
+        for role in ("client-1", "coordinator"):
+            (self.run_dir / f"run/logs/{role}.log").write_text("{}\n")
+            for kind in ("stdout", "stderr"):
+                (self.streams / f"{role}.7.{kind}").write_text("")
+        self.packets = Path(self.tmp.name) / "packets"
+        self.packets.mkdir()
+        packet = {"recipient": 1, "share": SECRET.hex(), "blind": SECRET[::-1].hex()}
+        dealt = {"client": 1, "packets": [packet]}
+        (self.packets / "client-1-7.json").write_text(json.dumps(dealt))
+        client = {"index": 1, "text": ['"x":-23,"y":17', "x=-23,y=17"], "binary_hex": "e9ff11"}
+        rounds = {"rounds": [{"clients": [client]}]}
+        (self.run_dir / ch.INPUT_CANARIES).write_text(json.dumps(rounds))
+        receipt = {
+            "version": "fzkml-receipt-v1",
+            "certificate": {"release_id": [1] * 32},
+            "shares": [{"recipient": 1, "share": [9] * 32, "blind": [8] * 32}],
+        }
+        (self.run_dir / "receipt.json").write_text(json.dumps(receipt))
+
+    def test_every_logged_role_needs_both_stream_files(self) -> None:
+        self.assertEqual(ch.role_streams(self.run_dir)["status"], "passed")
+        (self.streams / "coordinator.7.stderr").unlink()
+        self.assertEqual(ch.role_streams(self.run_dir)["status"], "failed")
+
+    def test_client_input_is_found_in_a_pretty_file_and_a_stream(self) -> None:
+        self.assertEqual(ch.input_hits(self.run_dir, {"stdout": b"x: 23"}), (1, []))
+        (self.streams / "client-1.7.stdout").write_text('{\n  "x": -23,\n  "y": 17\n}')
+        count, hits = ch.input_hits(self.run_dir, {"stderr": b"\0\xe9\xff\x11"})
+        self.assertEqual(count, 1)
+        self.assertEqual([h["file"] for h in hits], ["run/streams/client-1.7.stdout", "<stderr>"])
+
+    def leak(self) -> dict[str, Any]:
+        return ch.leak_detected(self.run_dir, self.packets, {"status": "passed", "detail": ""})
+
+    def test_leaking_roles_are_found_and_silence_fails(self) -> None:
+        self.assertEqual(self.leak()["status"], "failed")
+        client = self.streams / "client-1.7.stderr"
+        client.write_text(f"leak: x=-23,y=17 share={SECRET.hex()}\n")
+        self.assertIn("missed ['aggregate share']", self.leak()["detail"])
+        coordinator = self.streams / "coordinator.7.stderr"
+        coordinator.write_text(f"aggregate share={'09' * 32}\n")
+        self.assertEqual(self.leak()["status"], "passed", self.leak())
+        # A value that also reaches a log is a finding of its own, not an expected leak.
+        (self.run_dir / "run/logs/client-1.log").write_text(SECRET.hex())
+        self.assertEqual(self.leak()["status"], "failed")
+
+    def test_leaking_round_that_did_not_complete_is_an_error(self) -> None:
+        done = {"status": "failed", "detail": "exit 3"}
+        self.assertEqual(ch.leak_detected(self.run_dir, self.packets, done)["status"], "error")
+
+
 class Outcome(unittest.TestCase):
     def test_unsupported_skipped_and_error_are_never_passed(self) -> None:
         for status in ("unsupported", "skipped"):
@@ -128,7 +195,7 @@ class Outcome(unittest.TestCase):
 
     def test_exit_code_needs_explicit_allowance(self) -> None:
         result = fixture("result-incomplete.json")
-        unsupported = set(ch.load_contract()["unsupported_on_main"])
+        unsupported = set(UNSUPPORTED_THEN)
         self.assertEqual(ch.exit_code(result, unsupported), 0)
         self.assertEqual(ch.exit_code(result, unsupported - {"role-stderr-captured"}), 5)
         failed = copy.deepcopy(result)
@@ -144,7 +211,7 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(result["outcome"], "incomplete")
         self.assertEqual(
             {k for k, c in result["checks"].items() if c["status"] == "unsupported"},
-            set(ch.load_contract()["unsupported_on_main"]),
+            UNSUPPORTED_THEN,
         )
         self.assertEqual(result["checks"]["mutation-detected"]["status"], "passed")
         self.assertEqual(

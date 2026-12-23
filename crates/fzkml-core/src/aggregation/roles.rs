@@ -126,6 +126,18 @@ pub struct Packet {
     pub(crate) share: Scalar,
     pub(crate) blind: Scalar,
 }
+/// Test builds only: the addressed recipient and the plaintext share and blind bytes, so
+/// a leak scanner can search for them. No default build can read a packet's scalars.
+#[cfg(feature = "fault-injection")]
+impl Packet {
+    pub fn canary(&self) -> Result<(u8, Vec<u8>, Vec<u8>)> {
+        Ok((
+            self.recipient,
+            scalar_bytes(self.share)?,
+            scalar_bytes(self.blind)?,
+        ))
+    }
+}
 pub struct Client {
     key: SigningKey,
     pub credential: Credential,

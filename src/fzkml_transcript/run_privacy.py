@@ -959,7 +959,7 @@ def artifact_holder(out: Path, path: Path) -> str:
     if len(parts) > 1 and RUN_DIR.fullmatch(parts[0]):
         if parts[1].startswith("recipient-"):
             return parts[1].split(".")[0]
-        if parts[1] in ("logs", "metrics"):
+        if parts[1] in ("logs", "metrics", "streams"):
             return "log-reader"
     if rel.startswith("published/"):
         return "public"

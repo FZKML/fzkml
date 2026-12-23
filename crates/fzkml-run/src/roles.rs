@@ -986,7 +986,13 @@ fn release(
             })
         });
         match share.and_then(take::<AggregateShare>) {
-            Ok(share) => shares.push(share),
+            Ok(share) => {
+                #[cfg(feature = "fault-injection")]
+                crate::canary::leak("coordinator", || {
+                    format!("aggregate share={}", hex(&share.share))
+                });
+                shares.push(share)
+            }
             Err(e) => ops::log(
                 "coordinator",
                 &format!("share-unavailable-{role}"),
@@ -1202,6 +1208,8 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         let (contribution, packets) =
             client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;
         ops::phase("prove", start.elapsed().as_secs_f64());
+        #[cfg(feature = "fault-injection")]
+        crate::canary::client_dealt(o.index, (x, y), &packets)?;
         let mut frames = [Vec::new(), Vec::new(), Vec::new()];
         for (index, packet) in packets.iter().enumerate() {
             // Sealed to the recipient's HPKE key as certified in the signed manifest.

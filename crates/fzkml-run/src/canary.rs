@@ -240,6 +240,49 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
     !needle.is_empty() && haystack.windows(needle.len()).any(|w| w == needle)
 }
 
+/// Test builds only: directory for the plaintext packet shares and blinds a client dealt,
+/// one 0600 file per client process. A scanner reads them as canaries; the directory must
+/// be outside the run directory it scans.
+#[cfg(feature = "fault-injection")]
+pub const PACKET_DIR_ENV: &str = "FZKML_PACKET_CANARIES";
+/// Test builds only: comma-separated roles that print their private values to stderr on
+/// purpose, so that a scanner is shown a real leak from a real role process.
+#[cfg(feature = "fault-injection")]
+pub const LEAK_ENV: &str = "FZKML_LEAK";
+
+/// Print `text` to stderr if this role is told to leak.
+#[cfg(feature = "fault-injection")]
+pub fn leak(role: &str, text: impl FnOnce() -> String) {
+    if std::env::var(LEAK_ENV).is_ok_and(|roles| roles.split(',').any(|r| r == role)) {
+        eprintln!("deliberate test leak: {}", text());
+    }
+}
+
+/// Client `index` has just proved `(x, y)` and dealt `packets`: record the packet scalars
+/// for the scanner and leak them if told to.
+#[cfg(feature = "fault-injection")]
+pub fn client_dealt(
+    index: usize,
+    (x, y): (i64, i64),
+    packets: &[fzkml_core::aggregation::Packet],
+) -> Result<()> {
+    let role = format!("client-{index}");
+    let mut dealt = Vec::new();
+    for packet in packets {
+        let (recipient, share, blind) = packet.canary()?;
+        leak(&role, || format!("x={x},y={y} share={}", hex(&share)));
+        dealt.push(serde_json::json!({
+            "recipient": recipient, "share": hex(&share), "blind": hex(&blind)
+        }));
+    }
+    if let Some(dir) = std::env::var_os(PACKET_DIR_ENV) {
+        let path = std::path::Path::new(&dir).join(format!("{role}-{}.json", std::process::id()));
+        let value = serde_json::json!({"client": index, "packets": dealt});
+        crate::keys::write_private(&path, value.to_string().as_bytes())?;
+    }
+    Ok(())
+}
+
 /// Contents of `FILE`: the canaries of every round a demo ran with `--canary-inputs`.
 #[derive(Serialize)]
 pub struct CanaryFile<'a> {
