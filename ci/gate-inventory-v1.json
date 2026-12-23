@@ -5,7 +5,17 @@
     "workflow": ".github/workflows/cpu.yml",
     "job": "conformance",
     "step": "Require CI-14 independent numerical goldens and mutation rejection",
-    "command": "./scripts/assurance golden"
+    "command": "./scripts/assurance golden",
+    "issue": 109,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "The Python oracle and the Rust binary agree on every golden vector, and each seeded wrong function is refused.",
+    "fails_when": "Any disagreement, a seeded fault that is accepted, or a changed golden digest exits nonzero.",
+    "prerequisites": [
+      10,
+      26,
+      27,
+      28
+    ]
   },
   {
     "id": "CI-15",
@@ -13,7 +23,16 @@
     "workflow": ".github/workflows/cpu.yml",
     "job": "proof",
     "step": "Require CI-15 genuine proof and zero-exit invalid-receipt rejection",
-    "command": "./scripts/assurance proof"
+    "command": "./scripts/assurance proof",
+    "issue": 110,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "A genuine proof verifies in a fresh process, and every forged, stale or zero-exit receipt is refused.",
+    "fails_when": "An accepted invalid receipt, or a missing genuine proof, exits nonzero.",
+    "prerequisites": [
+      33,
+      35,
+      37
+    ]
   },
   {
     "id": "CI-16-reference",
@@ -22,7 +41,16 @@
     "job": "conformance",
     "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
     "command": "./scripts/assurance contracts",
-    "limits": "Reference state machine on synthetic traces; no aggregation, admission or durable storage."
+    "limits": "Reference state machine on synthetic traces; no aggregation, admission or durable storage.",
+    "issue": 111,
+    "artifacts": ".tools/ci-assurance/report.json in the job; not uploaded",
+    "passes_when": "Every fault trace replays to its recorded outcome, and the seeded duplicate-release mutant is refused.",
+    "fails_when": "A changed trace outcome, an accepted mutant or an inconclusive search exits nonzero.",
+    "prerequisites": [
+      46,
+      48,
+      49
+    ]
   },
   {
     "id": "CI-16-native",
@@ -31,7 +59,19 @@
     "job": "proof",
     "step": "Require native aggregation, fault, race and canary checks",
     "command": "./scripts/validate-aggregation",
-    "limits": "Named fault tests of the role binaries on one host; reference traces are not replayed step by step."
+    "limits": "Named fault tests of the role binaries on one host; reference traces are not replayed step by step.",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 111,
+    "artifacts": ".tools/native-core.log and .tools/native-run.log in the job; not uploaded",
+    "passes_when": "Each fault and replay test named in native-cases-v1.json appears exactly once with ok.",
+    "fails_when": "A failed, renamed, filtered or ignored named test exits nonzero.",
+    "prerequisites": [
+      46,
+      48,
+      49
+    ]
   },
   {
     "id": "CI-17-reference",
@@ -40,7 +80,16 @@
     "job": "conformance",
     "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
     "command": "./scripts/assurance contracts",
-    "limits": "Two clients, two shares and one trusted authority; no liveness or consensus property."
+    "limits": "Two clients, two shares and one trusted authority; no liveness or consensus property.",
+    "issue": 112,
+    "artifacts": ".tools/ci-assurance/report.json in the job; not uploaded",
+    "passes_when": "The bounded search finishes and finds no state that breaks an invariant.",
+    "fails_when": "A violated invariant exits nonzero; an exhausted state bound is inconclusive and also exits nonzero.",
+    "prerequisites": [
+      47,
+      48,
+      51
+    ]
   },
   {
     "id": "CI-17-native",
@@ -49,7 +98,19 @@
     "job": "proof",
     "step": "Require native aggregation, fault, race and canary checks",
     "command": "./scripts/validate-aggregation",
-    "limits": "Named race tests of the single-writer SQLite ledger; not a model check."
+    "limits": "Named race tests of the single-writer SQLite ledger; not a model check.",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 112,
+    "artifacts": ".tools/native-core.log and .tools/native-run.log in the job; not uploaded",
+    "passes_when": "Each race test named in native-cases-v1.json appears exactly once with ok.",
+    "fails_when": "A failed, renamed, filtered or ignored named test exits nonzero.",
+    "prerequisites": [
+      47,
+      48,
+      51
+    ]
   },
   {
     "id": "CI-18-reference",
@@ -58,7 +119,16 @@
     "job": "conformance",
     "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
     "command": "./scripts/assurance contracts",
-    "limits": "Known byte encodings in declared synthetic files only."
+    "limits": "Known byte encodings in declared synthetic files only.",
+    "issue": 113,
+    "artifacts": ".tools/ci-assurance/report.json in the job; not uploaded",
+    "passes_when": "Every planted canary encoding is found, and clean declared files give no finding.",
+    "fails_when": "A missed canary or a finding in a clean file exits nonzero.",
+    "prerequisites": [
+      18,
+      52,
+      57
+    ]
   },
   {
     "id": "CI-18-native",
@@ -67,7 +137,19 @@
     "job": "proof",
     "step": "Require native aggregation, fault, race and canary checks",
     "command": "./scripts/validate-aggregation",
-    "limits": "Three checks are declared unsupported (client input, plaintext packet share, role stderr), so the harness outcome is incomplete, not passed."
+    "limits": "Three checks are declared unsupported (client input, plaintext packet share, role stderr), so the harness outcome is incomplete, not passed.",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 113,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "No canary is found in any scanned file, and the outcome stays incomplete while a check is unsupported.",
+    "fails_when": "A canary found in a scanned file exits nonzero. An unsupported check is never reported as passed.",
+    "prerequisites": [
+      18,
+      52,
+      57
+    ]
   },
   {
     "id": "CI-19",
@@ -76,7 +158,19 @@
     "job": "validate",
     "step": "Require the validation lane",
     "command": "./scripts/validate",
-    "limits": "Refuses parameters outside the reviewed contract; no differential-privacy guarantee."
+    "limits": "Refuses parameters outside the reviewed contract; no differential-privacy guarantee.",
+    "earlier_steps": [
+      "Run ./scripts/validate"
+    ],
+    "issue": 114,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "Each valid synthetic configuration is accepted, and each changed parameter is refused with its registered code.",
+    "fails_when": "An accepted invalid configuration, or an unmapped refusal code, exits nonzero.",
+    "prerequisites": [
+      54,
+      55,
+      57
+    ]
   },
   {
     "id": "CI-20",
@@ -85,7 +179,16 @@
     "job": "conformance",
     "step": "Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection",
     "command": "./scripts/assurance contracts",
-    "limits": "Runs the synthetic matrix only. No matrix has a human approval and GPU work is refused."
+    "limits": "Runs the synthetic matrix only. No matrix has a human approval and GPU work is refused.",
+    "issue": 115,
+    "artifacts": ".tools/ci-assurance/matrix-plan.json and matrix-run.json in the job; not uploaded",
+    "passes_when": "The plan stays inside its declared budget, and the journal covers every planned cell.",
+    "fails_when": "Wildcard hardware, a missing budget, an unapproved matrix or a missing cell exits nonzero.",
+    "prerequisites": [
+      15,
+      38,
+      40
+    ]
   },
   {
     "id": "CI-21",
@@ -94,7 +197,15 @@
     "job": "validate",
     "step": "Check bounded research evidence and render the claim preview",
     "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
-    "limits": "Synthetic comparison rows; no benchmark result."
+    "limits": "Synthetic comparison rows; no benchmark result.",
+    "issue": 116,
+    "artifacts": "$RUNNER_TEMP/fzkml-ci-evidence in the job; not uploaded",
+    "passes_when": "Unmatched and censored comparisons are labelled unmatched or inconclusive, and the scope mutation is refused.",
+    "fails_when": "A comparison reported against its evidence, or an accepted mutation, exits nonzero.",
+    "prerequisites": [
+      42,
+      63
+    ]
   },
   {
     "id": "CI-22",
@@ -103,7 +214,18 @@
     "job": "validate",
     "step": "Require the validation lane",
     "command": "./scripts/validate",
-    "limits": "Synthetic snapshots and streams only."
+    "limits": "Synthetic snapshots and streams only.",
+    "earlier_steps": [
+      "Run ./scripts/validate"
+    ],
+    "issue": 117,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "Changed, missing, late and duplicate records give the recorded refusal, and every trust root matches.",
+    "fails_when": "An accepted altered snapshot, or a changed trust root, exits nonzero.",
+    "prerequisites": [
+      97,
+      99
+    ]
   },
   {
     "id": "CI-23",
@@ -112,7 +234,16 @@
     "job": "validate",
     "step": "Check bounded research evidence and render the claim preview",
     "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
-    "limits": "Synthetic asset records; no dataset or model is approved."
+    "limits": "Synthetic asset records; no dataset or model is approved.",
+    "issue": 118,
+    "artifacts": "$RUNNER_TEMP/fzkml-ci-evidence in the job; not uploaded",
+    "passes_when": "An unknown license, a changed checkpoint digest, a shared entity and a planted canary are each refused.",
+    "fails_when": "An accepted invalid asset record, or an accepted digest mutation, exits nonzero.",
+    "prerequisites": [
+      7,
+      18,
+      91
+    ]
   },
   {
     "id": "CI-24",
@@ -121,7 +252,16 @@
     "job": "validate",
     "step": "Check bounded research evidence and render the claim preview",
     "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
-    "limits": "Bounded synthetic outcome pilot; not a model-quality study."
+    "limits": "Bounded synthetic outcome pilot; not a model-quality study.",
+    "issue": 119,
+    "artifacts": "$RUNNER_TEMP/fzkml-ci-evidence in the job; not uploaded",
+    "passes_when": "The bounded synthetic outcome pilot reproduces its recorded result, with the missing full-state relation stated.",
+    "fails_when": "A changed pilot result or a claim beyond the pilot exits nonzero.",
+    "prerequisites": [
+      15,
+      19,
+      103
+    ]
   },
   {
     "id": "CI-25",
@@ -130,7 +270,16 @@
     "job": "validate",
     "step": "Check bounded research evidence and render the claim preview",
     "command": "./scripts/ci-evidence --output \"$RUNNER_TEMP/fzkml-ci-evidence\" >> \"$GITHUB_STEP_SUMMARY\"",
-    "limits": "Renders a preview from the registry. Nothing is published and no claim is promoted."
+    "limits": "Renders a preview from the registry. Nothing is published and no claim is promoted.",
+    "issue": 120,
+    "artifacts": "$RUNNER_TEMP/fzkml-ci-evidence in the job; not uploaded",
+    "passes_when": "The preview shows every registered claim with its status, limits and negative results.",
+    "fails_when": "A theorem claim without formal evidence, or a source map that does not cover the registry, exits nonzero.",
+    "prerequisites": [
+      16,
+      17,
+      108
+    ]
   },
   {
     "id": "OS-31",
@@ -142,6 +291,112 @@
     "events": [
       "schedule",
       "workflow_dispatch"
+    ],
+    "issue": 218,
+    "artifacts": "demo-report-<attempt>: research/demo-a1/demo-report.json, kept 7 days",
+    "passes_when": "The public report shows two releases, each receipt and chain mutation refused, and the source commit.",
+    "fails_when": "A missing report, a failed round or an accepted mutation exits nonzero.",
+    "prerequisites": [
+      201,
+      235
+    ]
+  },
+  {
+    "id": "RECOVERY-ledger",
+    "implementation": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "Worker processes on one host; no power loss or disk fault.",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 49,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "A crash at each ledger step recovers to the same root and keeps the disclosure class.",
+    "fails_when": "A lost, repeated or reclassified record fails the test run.",
+    "prerequisites": [
+      46,
+      48
+    ]
+  },
+  {
+    "id": "RECOVERY-release",
+    "implementation": "crates/fzkml-run/src/commit.rs",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "K1 and K2 are reached in process only.",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 49,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "A restart after each fault point K0 to K6 gives at most one release.",
+    "fails_when": "A second release, or a release under another ID, fails the test run.",
+    "prerequisites": [
+      46,
+      48
+    ]
+  },
+  {
+    "id": "RECOVERY-roles",
+    "implementation": "crates/fzkml-run/tests/roles.rs",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "One host and synthetic inputs.",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 49,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "Separate role processes stop, restart and retry without a second release or a changed acknowledgment.",
+    "fails_when": "A changed retry result, or a test that times out, fails the test run.",
+    "prerequisites": [
+      46,
+      48
+    ]
+  },
+  {
+    "id": "RECOVERY-key-rotation",
+    "implementation": "crates/fzkml-run/src/keys.rs",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "proof",
+    "step": "Require native aggregation, fault, race and canary checks",
+    "command": "./scripts/validate-aggregation",
+    "limits": "Custody and destruction of retired keys are not decided (DEC-5).",
+    "earlier_steps": [
+      "Run ./scripts/validate-aggregation"
+    ],
+    "issue": 346,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "An interrupted rotation is finished or discarded on the next run, and no retired key is overwritten.",
+    "fails_when": "A lost or overwritten key, or a permit from the old key that is accepted, fails the test run.",
+    "prerequisites": [
+      192
+    ]
+  },
+  {
+    "id": "RECOVERY-proof-queue",
+    "implementation": "tests/test_queue_recovery.py",
+    "workflow": ".github/workflows/cpu.yml",
+    "job": "validate",
+    "step": "Require the validation lane",
+    "command": "./scripts/validate",
+    "limits": "Uses the queue on one host; the live authority has no such queue (#77).",
+    "earlier_steps": [
+      "Run ./scripts/validate"
+    ],
+    "issue": 84,
+    "artifacts": "none retained; the job log and its step summary are the record",
+    "passes_when": "A stopped or repeated queue job keeps its history and never turns an empty receipt into a pass.",
+    "fails_when": "A lost attempt or an accepted mock receipt fails the test run.",
+    "prerequisites": [
+      37
     ]
   }
 ]
