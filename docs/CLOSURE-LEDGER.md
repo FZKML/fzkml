@@ -24,7 +24,7 @@ Assessed at main `4d7fb55ca82ac1a9bb759664344aa2558548bf4a` on 2026-12-23. 118 o
 | on-main-unverified | 2 |
 | branch-only | 116 |
 | missing | 10 |
-| awaiting-maintainer | 59 |
+| awaiting-maintainer | 60 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 6 |
 
@@ -125,7 +125,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #104 [FZK-R066] Prepare sector-specific replication manifests and one runnable pilot | S05 | awaiting-independent-review | 3 of 4 | Maintainer: record the rights and domain review that #286 left open; the owner reports the three criteria met. |
 | #105 [FZK-R067] Test whether stronger privacy and verification actually unlock data | S05 | awaiting-external-research | 2 of 5 | Maintainer: decide whether the study with consenting participants may start. It needs an institution roster, ethics or legal authorization and a design reviewer; no launch is authorized. |
 | #106 [FZK-R068] Benchmark certified time to quality on heterogeneous hardware | S05 | awaiting-external-research | 0 of 3 | Maintainer: provide two physically different machines and allow their use; S05 then runs #418 on them. |
-| #107 [FZK-R069] Obtain independent review for the concrete security and arithmetic claims | S04 | awaiting-independent-review | 1 of 4 | Maintainer: name an independent cryptography reviewer and the candidate commit; S04 then re-pins the review packet to it. |
+| #107 [FZK-R069] Obtain independent review for the concrete security and arithmetic claims | S04 | awaiting-independent-review | 1 of 4 | Maintainer: name one independent cryptography reviewer for packet v4 in #411, and confirm main 4d7fb55 as the commit to review. |
 | #108 [FZK-R070] Publish a claim-linked evidence report back to the book | S04 | awaiting-independent-review | 1 of 3 | Wait for the independent review in #107 and the experiment results of the research issues; none of the 23 claims has a scientific run. |
 | #109 [CI-14] Create a versioned numerical-golden-vector generator | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of CI-14 against its prerequisite issues, naming the reviewer. |
 | #110 [CI-15] Add proof authenticity and fake-receipt fail-closed gate | S04 | awaiting-maintainer | 4 of 5 | Maintainer: record a disposition of CI-15 against its prerequisite issues, naming the reviewer. |
@@ -151,7 +151,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #213 [OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name the pilot's participants, reviewer, incident owner and recipient operators (DEC-5, DEC-6, DEC-10). |
 | #217 [OS-29] Run two connected multi-process rounds and reject a broken chain | S03 | awaiting-independent-review | 2 of 4 | Maintainer: name a reviewer outside the implementing sessions, and accept one signed manifest per round in place of a rounds field. |
 | #218 [OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory | S04 | awaiting-maintainer | 2 of 3 | Maintainer: accept the local seeded-defect run as the negative evidence, or authorize one hosted run of a seeded branch. |
-| #219 [OS-32] Write a digest-bound publication policy for accepted-round evidence | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a publication approver who is not the producer's author (DEC-10). |
+| #219 [OS-32] Write a digest-bound publication policy for accepted-round evidence | S04 | awaiting-maintainer | 2 of 4 | Maintainer: decide whether model, denominator, accountant_root and timing stay unpublished, and name an approver who did not write the exporter (DEC-10). |
 | #220 [OS-33] Bind model version, optimizer and initialization identifiers into the round and define promotion | S01 | awaiting-maintainer | 2 of 3 | Maintainer: name the person who may approve a model promotion. |
 | #221 [OS-34] Auditor walkthrough: verify one round receipt and one export bundle from documentation only | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name a person outside the project to follow docs/AUDITOR-GUIDE-PILOT-A1.md on a clean machine. |
 | #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10 in one comment here. |
@@ -344,7 +344,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#106**, branch-only: Report time to certified quality, resource spend, accepted-population coverage and privacy budgets across matched arms. #418, for nine of ten seeds. The tenth is censored.
 - **#106**, branch-only: Physical devices, virtual clients and scaled extrapolations are unmistakably separated. #418: one host and three simulated clients.
 - **#106**, awaiting-external-resources: Include slow/failed clients, subgroup/source coverage and external evaluation rather than only successful-client throughput. External evaluation and slow physical clients need two different machines.
-- **#107**, awaiting-independent-review: Reviewer scope and unresolved findings are public without exposing private data. The packet is public and marked pending; no reviewer is appointed.
+- **#107**, awaiting-independent-review: Reviewer scope and unresolved findings are public without exposing private data. Packet v3 on main covers relation v1. #411 adds packet v4 for relation v2, with nine questions. No reviewer is appointed.
 - **#107**, awaiting-independent-review: Required remediation has targeted regression evidence. There are no findings yet, so there is nothing to remediate.
 - **#107**, awaiting-independent-review: The release label states reviewed configuration and limitations; review is not generalized to unreviewed backends, models or settings. No release exists to label.
 - **#108**, awaiting-external-resources: Every reported result links exact code/configuration, artifacts, hardware/data provenance and uncertainty or assumptions. All 23 claims have experiment status not-run, so there is no scientific result to link.
@@ -395,6 +395,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#217**, awaiting-maintainer: Also required: accept one signed manifest per round in place of a rounds field. Not recorded.
 - **#217**, awaiting-independent-review: Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author. No protocol review is recorded, and nobody is appointed (DEC-10).
 - **#218**, awaiting-maintainer: A second run on a branch with one seeded verifier mutation fails. Reproduced locally on 2026-12-23 with the job's own commands, which both exit 1. No hosted run shows it: the hosted job runs only on main.
+- **#219**, awaiting-maintainer: Every cell of the public column is decided. DEC-9 publishes the model, release_id and roots. The table still marks the model value, denominator, accountant_root and timing as undecided; none of them is exported.
 - **#219**, awaiting-maintainer: An identified approver signs the policy digest. No approver is named, and DEC-10 is open.
 - **#220**, awaiting-maintainer: Also required: a person who may approve a promotion. Nobody is named.
 - **#221**, awaiting-maintainer: A named outside person records a walkthrough. Nobody has done the walkthrough.

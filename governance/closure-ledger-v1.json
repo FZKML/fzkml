@@ -2702,7 +2702,8 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        421
+        421,
+        433
       ],
       "criteria": [
         {
@@ -2750,7 +2751,8 @@
           227
         ],
         "open": [
-          421
+          421,
+          433
         ],
         "closed-unmerged": []
       }
@@ -2763,7 +2765,8 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        421
+        421,
+        433
       ],
       "criteria": [
         {
@@ -2805,7 +2808,8 @@
           181
         ],
         "open": [
-          421
+          421,
+          433
         ],
         "closed-unmerged": []
       }
@@ -2818,7 +2822,8 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        421
+        421,
+        433
       ],
       "criteria": [
         {
@@ -2878,7 +2883,8 @@
         "open": [
           409,
           419,
-          421
+          421,
+          433
         ],
         "closed-unmerged": []
       }
@@ -2950,7 +2956,8 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        390
+        390,
+        433
       ],
       "criteria": [
         {
@@ -2987,7 +2994,8 @@
           185
         ],
         "open": [
-          390
+          390,
+          433
         ],
         "closed-unmerged": []
       }
@@ -3000,7 +3008,8 @@
       "assessed_by": "S04 and S02; the owner checked the row",
       "on_main": "partly",
       "prs": [
-        387
+        387,
+        434
       ],
       "criteria": [
         {
@@ -3038,7 +3047,8 @@
           180
         ],
         "open": [
-          387
+          387,
+          434
         ],
         "closed-unmerged": []
       }
@@ -4816,8 +4826,10 @@
       "owner": "S04",
       "state": "awaiting-independent-review",
       "assessed_by": "S04, at the recorded main revision",
-      "on_main": "no",
-      "prs": [],
+      "on_main": "partly",
+      "prs": [
+        411
+      ],
       "paths": [
         "reviews/fzk-r069-v3/packet.json",
         "reviews/fzk-r069-v3/README.md"
@@ -4827,7 +4839,7 @@
         {
           "text": "Reviewer scope and unresolved findings are public without exposing private data.",
           "status": "awaiting-independent-review",
-          "evidence": "The packet is public and marked pending; no reviewer is appointed."
+          "evidence": "Packet v3 on main covers relation v1. #411 adds packet v4 for relation v2, with nine questions. No reviewer is appointed."
         },
         {
           "text": "Required remediation has targeted regression evidence.",
@@ -4845,7 +4857,7 @@
           "evidence": "reviews/fzk-r069-v3/ is such a narrower scope, limited to its configuration."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and the candidate commit; S04 then re-pins the review packet to it.",
+      "next_action": "Maintainer: name one independent cryptography reviewer for packet v4 in #411, and confirm main 4d7fb55 as the commit to review.",
       "history": {
         "merged-to-main": [
           163,
@@ -4875,6 +4887,7 @@
         ],
         "open": [
           400,
+          411,
           412
         ],
         "closed-unmerged": [
@@ -5242,7 +5255,8 @@
         "open": [
           399,
           412,
-          419
+          419,
+          434
         ],
         "closed-unmerged": [
           401
@@ -5305,7 +5319,8 @@
           161
         ],
         "open": [
-          412
+          412,
+          434
         ],
         "closed-unmerged": [
           299
@@ -5481,7 +5496,8 @@
           142
         ],
         "open": [
-          412
+          412,
+          434
         ],
         "closed-unmerged": []
       }
@@ -5540,7 +5556,8 @@
           147
         ],
         "open": [
-          412
+          412,
+          434
         ],
         "closed-unmerged": []
       }
@@ -6317,12 +6334,17 @@
           "evidence": "tests/test_round_publication.py; human_approval is null."
         },
         {
+          "text": "Every cell of the public column is decided.",
+          "status": "awaiting-maintainer",
+          "evidence": "DEC-9 publishes the model, release_id and roots. The table still marks the model value, denominator, accountant_root and timing as undecided; none of them is exported."
+        },
+        {
           "text": "An identified approver signs the policy digest.",
           "status": "awaiting-maintainer",
           "evidence": "No approver is named, and DEC-10 is open."
         }
       ],
-      "next_action": "Maintainer: name a publication approver who is not the producer's author (DEC-10).",
+      "next_action": "Maintainer: decide whether model, denominator, accountant_root and timing stay unpublished, and name an approver who did not write the exporter (DEC-10).",
       "history": {
         "merged-to-main": [
           222,
