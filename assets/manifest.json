@@ -1110,7 +1110,7 @@
       "source": "Original public synthetic vector for the candidate Context/State v3 encoding",
       "version": "context-state-v3-candidate-1",
       "path": "tests/vectors/synthetic/context-state-v3-candidate.json",
-      "sha256": "20955a3b7de6c87966384e6858e72ab65059e8a205ee44c3b9005a4c6ccad23f",
+      "sha256": "23e3384ae92f32a1a1576e88c79bd5e7bfb4e8093c7c1619d2986c9b17504175",
       "terms": {
         "license": "Apache-2.0",
         "text": "LICENSE"
@@ -1127,8 +1127,8 @@
       "generation": {
         "method": "PYTHONPATH=. python -m python.fzkml_math.context_v3",
         "configuration": {
-          "contexts": 4,
-          "substitutions": 47,
+          "contexts": 5,
+          "substitutions": 48,
           "seed": "none; fixed public constants"
         }
       },

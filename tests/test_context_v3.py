@@ -47,6 +47,15 @@ class ContextStateV3Tests(unittest.TestCase):
             self.assertEqual(s02.encode_context(ours_without), row["encoded"])
             self.assertEqual(v2.compact(ours_without).decode(), row["encoded"])
 
+    def test_a_correction_may_follow_a_skipped_round(self) -> None:
+        context = self.context("correcting-after-skip")
+        self.assertEqual(context["supersedes"], context["parent_release"])
+        self.assertNotEqual(context["supersedes"], context["corrects"])
+        v3.context_id(context, v3.PROFILE)
+        context["corrects"] = context["supersedes"]
+        with self.assertRaisesRegex(ValueError, "supersedes-lineage-mismatch"):
+            v3.context_id(context, v3.PROFILE)
+
     def test_zero_snapshot_after_a_skipped_genesis_round_is_accepted(self) -> None:
         context = self.context("after-skipped-genesis-round")
         self.assertEqual(context["parent"]["sequence"], 1)

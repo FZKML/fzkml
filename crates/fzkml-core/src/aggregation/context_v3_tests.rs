@@ -276,9 +276,18 @@ fn v3_correction_is_a_successor_and_never_a_rollback() {
     // It corrects round 0 but continues from the head: the sequence still advances.
     assert_eq!(correcting.corrects, context("second").parent_release);
     assert_eq!(correcting.child(8).unwrap().sequence, 3);
-    let mut both = correcting.clone();
-    both.supersedes = correcting.parent_release;
-    assert_eq!(both.validate(profile()), lineage);
+    // Released, skipped, then correcting: the ledger requires `supersedes` after a skip, and
+    // the retry still names the released round. One ID cannot be both.
+    let retry = context("correcting-after-skip");
+    assert_eq!(
+        retry.parent,
+        context("second").parent.skipped_child().unwrap()
+    );
+    assert_eq!(retry.supersedes, retry.parent_release);
+    assert_eq!(retry.corrects, context("second").parent_release);
+    let mut same = retry.clone();
+    same.corrects = same.supersedes;
+    assert_eq!(same.validate(profile()), lineage);
     let mut genesis = context("genesis");
     genesis.corrects = Some([31; 32]);
     assert_eq!(genesis.validate(profile()), lineage);

@@ -141,7 +141,8 @@ pub struct ContextV3 {
     pub max_contributions_per_entity: u32,
     #[serde(deserialize_with = "Option::deserialize")]
     pub supersedes: Option<Id>,
-    /// Release ID of an earlier released round that this round corrects (new in v3).
+    /// Release ID of the earlier released round that this round corrects (new in v3). It may
+    /// be set together with `supersedes`, which names a skipped reservation instead.
     #[serde(deserialize_with = "Option::deserialize")]
     pub corrects: Option<Id>,
     pub expires_at: u64,
@@ -197,7 +198,8 @@ impl ContextV3 {
             "data-binding-missing",
         )?;
         ensure(
-            self.corrects.is_none() || (self.supersedes.is_none() && self.parent.sequence > 0),
+            self.corrects.is_none()
+                || (self.corrects != self.supersedes && self.parent.sequence > 0),
             "supersedes-lineage-mismatch",
         )
     }

@@ -82,7 +82,9 @@ def validate_context(context: dict[str, Any], profile: bytes) -> None:
         raise ValueError("recipient-identity-duplicates")
     if c["client_snapshot_root"] == ZERO:
         raise ValueError("data-binding-missing")
-    if c["corrects"] is not None and (c["supersedes"] is not None or c["parent"]["sequence"] == 0):
+    if c["corrects"] is not None and (
+        c["corrects"] == c["supersedes"] or c["parent"]["sequence"] == 0
+    ):
         raise ValueError("supersedes-lineage-mismatch")
 
 
@@ -190,6 +192,7 @@ EXTRA_CHANGES: list[tuple[str, Any]] = [
     ("profile_digest", "v2"),
     ("client_snapshot_root", ZERO),
     ("parent_release", None),
+    ("supersedes", [31] * 32),
     ("clients", [[2] * 32, [1] * 32, [3] * 32]),
     ("recipients", [[11] * 32, [11] * 32, [13] * 32]),
     ("parent.schema", ZERO),
@@ -217,6 +220,13 @@ def build() -> dict[str, Any]:
     # Round 0 was reserved, aborted and skipped: the next parent still has a zero snapshot.
     after_skip = _context(
         s02.skipped_child(first["parent"]), parent_release=[33] * 32, supersedes=[33] * 32
+    )
+    # Round 0 released, round 1 was a correction that was aborted and skipped: this is its retry.
+    retry = _context(
+        s02.skipped_child(second["parent"]),
+        parent_release=[34] * 32,
+        supersedes=[34] * 32,
+        corrects=[31] * 32,
     )
     pinned = {
         "relation_id": list(
@@ -261,6 +271,7 @@ def build() -> dict[str, Any]:
                 ("second", second),
                 ("correcting", correcting),
                 ("after-skipped-genesis-round", after_skip),
+                ("correcting-after-skip", retry),
             )
         ],
         "substitutions": substitutions,

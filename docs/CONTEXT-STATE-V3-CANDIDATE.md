@@ -110,10 +110,17 @@ A released state can be superseded, but the chain never moves back:
 
 - `parent` and `parent_release` still name the ledger head. The correcting round adds the next
   sequence number.
-- `corrects` names an earlier release. It is refused at sequence 0, and together with
-  `supersedes`.
+- `corrects` names an earlier release. It is refused at sequence 0.
+- `corrects` and `supersedes` may both be set, but not to the same ID. After a skipped round the
+  ledger requires `supersedes`, so the retry of a skipped correction needs both.
+- A repeated correction names the original release again. The correcting round with the highest
+  sequence counts.
+- A correction is not a removal. It continues from the current head, so the effect of the wrong
+  round stays in the model. Removing it needs retraining from an earlier state (#101).
 - The types cannot check that the named release exists, was released and is an ancestor. The
-  ledger must check this at `begin` (S03).
+  ledger must check this at `begin` (S03). It must also require the data-rights owner's approval,
+  which the Context does not carry. Until an approver's signing key is decided (DEC-9), a ledger
+  has to refuse every round that sets `corrects`.
 - A correction discloses another aggregate that is related to the first. Its disclosure
   accounting is an open decision (below).
 
