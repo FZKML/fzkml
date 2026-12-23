@@ -132,6 +132,11 @@ class Lifecycle(unittest.TestCase):
         second = copy.deepcopy(self.contract)
         second["request_rules"]["second_approver"] = "deputy"
         self.assertTrue(lc.may_approve(second, "deputy", "client-1", owner))
+        # The owner operates the pilot runs, so today nobody can approve a request for them.
+        operator = self.contract["request_rules"]["pilot_operator"]
+        self.assertEqual(operator, owner)
+        for approver in (owner, "client-1", "deputy"):
+            self.assertFalse(lc.may_approve(self.contract, approver, "client-2", operator))
 
     def test_synthetic_deletion_follows_the_contract_and_keeps_the_history(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

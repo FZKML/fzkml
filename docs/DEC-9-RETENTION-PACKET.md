@@ -40,8 +40,10 @@ The repository maintainer is the data-rights owner. Version 0.3.0 still says
 `PLACEHOLDER-DEC-9`; the name takes effect with version 0.4.0.
 
 **Limit:** by rows 2 and 3 the owner does not operate the run and never approves their own
-request. If the maintainer operates a run, or asks for a correction or deletion themselves,
-somebody else must approve. No such person is named, so those cases stay refused.
+request. The maintainer decided on 2026-12-23 to operate the pilot runs. So the maintainer stays
+the owner but can approve no request for these runs. Somebody else must approve, and no such
+person is named: **every correction or deletion request for a pilot run stays refused.**
+Deletions that follow the periods in section 1 need no request and go on.
 
 Recommended rules, which the reference already follows:
 
@@ -104,7 +106,8 @@ A backup copies the ledger only, not recipient stores or caches.
 
 ## What happens next
 
-1. **Maintainer:** if you will operate runs yourself, name a second approver for them.
+1. **Maintainer:** name a second approver, because you operate the pilot runs yourself. This
+   person must not operate the runs and must not be the one who asks.
 2. **S02:** the draft is `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json`. It moves into
    the version history together with v3 activation, as recommended above.
 3. **S03:** a client command that deletes the retry cache of a terminal round, and no copy of

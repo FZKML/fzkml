@@ -88,7 +88,9 @@ Some rows cover several files:
 ## Deletion and correction requests
 
 The data-rights owner approves. The approver is never the person who asks, and never the
-operator of the run. No second approver is named, so requests that need one stay refused.
+operator of the run. The owner operates the pilot runs (decided on 2026-12-23), and no second
+approver is named. So every request for a pilot run stays refused. Deletions listed above under
+"When" need no request.
 
 A deletion does not reach released models, aggregates, exported receipts or downloads. It gives
 no privacy budget back.
@@ -115,7 +117,7 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --run RU
 
 ## Still to decide (DEC-9 and DEC-5)
 
-1. Who approves when the maintainer operates the run or makes the request?
+1. Who is the second approver? The maintainer operates the pilot runs and so cannot approve.
 2. Who holds private keys, and when are they destroyed? (DEC-5)
 3. What happens to old setups that still hold a retired authority key (#346)?
    The accepted rule also does not cover abandoned authority keys. Another ledger may still use one.

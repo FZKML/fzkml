@@ -273,7 +273,7 @@
   ],
   "correction": "A wrong record is corrected by appending a new signed record that references it; the original stays. The data-rights owner approves it and is never the requester. A correction of an observation may only add exposure.",
   "limitations": [
-    "Draft of the periods and rules the maintainer accepted on 2026-12-23 (DEC-9). The maintainer is the data-rights owner. A run the maintainer operates, and a request the maintainer makes, need another approver; none is named.",
+    "Draft of the periods and rules the maintainer accepted on 2026-12-23 (DEC-9). The maintainer is the data-rights owner. The maintainer also operates the pilot runs, so requests for them need another approver; none is named.",
     "No legal review; no statement about consent obtained from real people.",
     "Deletion does not reach copies held by other parties or already-released aggregates and models.",
     "Private keys are not listed: custody is DEC-5. DEC-9 row 6 applies to retired authority keys: keep them only in the setup that retired them, then destroy them once the rotation is confirmed and a ledger backup exists."
