@@ -108,8 +108,9 @@ by someone other than its holder. Never edit a checkpoint (runbook "Ledger resto
 refused"); never delete an observation row or ledger evidence: they are
 `receipt-evidence` or `observation-permanent` (`docs/DATA-POLICY.md`, "Retention
 classes"; a request is refused with `retained-artifact-deletion`). An abort after a
-reservation is a dead end for that ledger parent
-(`specs/privacy/aborted-reservation-v1.md`, "Behaviour on main").
+reservation consumes that ledger parent for good. Do not try to continue the ledger as
+part of the response: whether and how it may continue is a maintainer decision (runbook 7,
+`specs/privacy/aborted-reservation-v1.md`).
 
 ### SEV-3: availability, recovered by a documented procedure, disclosure unchanged
 
