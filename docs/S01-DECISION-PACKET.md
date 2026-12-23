@@ -15,6 +15,7 @@ DEC-9 in #234. Written against `main` = `8568539`.
 | 6 | Reading of the reference criterion | maintainer | decided 2026-12-23; #28 is closed |
 | 7 | M0 norm cap | maintainer, with the DEC-10 reviewer | nothing today |
 | 8 | Accept ADR-001 (language and proof backend) | maintainer | #9 |
+| 9 | Context/State v3: correction rule and activation | maintainer, after the DEC-10 review | #193, the released-round part of #220 |
 
 ## 1. DEC-1: pilot profile
 
@@ -107,6 +108,18 @@ them and leave the review to #107. **Recommendation.** Keep them open until a re
 The reviewer must not have written the code, and should record the commit reviewed, the findings
 and a result for each question.
 
+**Material prepared for the reviewer.** The last column says where it is until it merges.
+
+| Material | Helps with | Where |
+| --- | --- | --- |
+| Whole-domain comparison of oracle, host and circuit; one admitted result per rounding | #26, #34, #36 | branch `claude/bold-archimedes-ly6l7o-numeric-domain` |
+| Compatibility matrix: 94 changed fields or versions with the boundary and code that refuses each | #35, #44, #45, #47, #48 | branch `claude/bold-archimedes-ly6l7o-compat-matrix` |
+| Pinned constraint digests, historical receipts and malformed keys and proofs | #33, #35, #44, #50 | #441 |
+| Negative cases for each relation, with the gaps that remain | #36, #44 | #400 |
+
+This material was written by the same author as much of the code. It shows what was tested. It
+does not answer the questions above.
+
 ## 5. Promotion approver and threshold (#220)
 
 No approver is named. The only declared threshold for a measured model is the M0
@@ -150,3 +163,18 @@ exactly 4608. For valid inputs the check never refuses anything.
 and reference math, and arkworks Groth16 over BN254 as the first backend. The code on `main`
 follows it. #9 asks for this decision to be reviewed.
 **Recommendation.** Record acceptance of the ADR for research use, with its setup limits.
+
+## 9. Context/State v3
+
+v2 does not bind the schema digest or the clients' snapshot commitments, and a round cannot name
+a released round that it corrects. The candidate in #402 adds these fields. It builds on S02's
+reference (#392), and the two agree on the same golden vectors. **Nothing is activated.**
+
+| Question | Recommendation |
+| --- | --- |
+| May a released round be corrected? | Yes, but only by a new round after the current head. Never by going back |
+| How is the correction's disclosure counted? | As a full additional disclosure |
+| Is the 248-bit context input enough (about 124 bits of collision resistance)? | Keep it, and ask the DEC-10 reviewer |
+| When may v3 be activated? | After the review. It then needs a new profile version, a new key epoch, a ledger that checks the lineage, and a new genesis |
+
+v2 evidence keeps its meaning and its verifier. A v2 ledger is not converted.
