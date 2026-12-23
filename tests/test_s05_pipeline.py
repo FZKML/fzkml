@@ -1,0 +1,103 @@
+"""The pipeline analysis reproduces from raw rows and refuses drift (#63, #84)."""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from experiments.s05_pipeline.run import (  # noqa: E402
+    CLIENTS,
+    HERE,
+    RECIPIENTS,
+    SEALED_FRAME_BYTES,
+    UNAVAILABLE,
+    analyze,
+    compare,
+    sample,
+)
+
+
+class PipelineTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.run: dict[str, Any] = json.loads((HERE / "observed-v1.json").read_bytes())
+        self.baseline = json.loads((HERE / "baseline-v1.json").read_bytes())
+
+    def test_retained_analysis_reproduces_from_raw_rows(self) -> None:
+        self.assertEqual(analyze(self.run["raw"]), self.run["analysis"])
+        compare(self.baseline, self.run["analysis"])
+        self.assertFalse(self.run["source_dirty"] or self.run["approved"])
+        self.assertEqual(self.run["unavailable"], UNAVAILABLE)
+
+    def test_key_loading_costs_more_than_proving_in_every_clean_round(self) -> None:
+        for row in self.run["raw"]["clean"]:
+            phases = row["phase_seconds"]
+            load = sum(v for k, v in phases.items() if k.endswith(":load-parameters"))
+            prove = sum(v for k, v in phases.items() if k.endswith(":prove"))
+            self.assertGreater(load, 3 * prove)
+
+    def test_calculated_ciphertext_is_never_reported_as_measured_traffic(self) -> None:
+        traffic = self.run["analysis"]["communication"]
+        self.assertEqual(
+            traffic["calculated_sealed_packet_bytes"], CLIENTS * RECIPIENTS * SEALED_FRAME_BYTES
+        )
+        measured = [row["socket_bytes"] for row in self.run["raw"]["clean"]]
+        self.assertEqual(traffic["measured_socket_bytes"]["max"], max(measured))
+        self.assertGreater(min(measured), traffic["calculated_sealed_packet_bytes"])
+
+    def test_failures_and_timeouts_stay_in_the_counts(self) -> None:
+        raw = copy.deepcopy(self.run["raw"])
+        raw["deadlines"][-1]["runs"][0]["outcome"] = "failed"
+        changed = analyze(raw)
+        self.assertEqual(changed["deadlines"][-1]["failed"], 1)
+        self.assertEqual(
+            changed["outcomes"]["failed"], self.run["analysis"]["outcomes"]["failed"] + 1
+        )
+        raw = copy.deepcopy(self.run["raw"])
+        raw["clean"][0]["outcome"] = "timed-out"
+        with self.assertRaisesRegex(ValueError, "clean-round"):
+            analyze(raw)
+        raw = copy.deepcopy(self.run["raw"])
+        raw["crashed"][0]["authority_exit"] = None
+        with self.assertRaisesRegex(ValueError, "crash-recovery"):
+            analyze(raw)
+
+    def test_size_drift_is_refused_and_time_is_only_advice(self) -> None:
+        changed = copy.deepcopy(self.run["analysis"])
+        changed["phases"]["prove"]["median"] *= 100
+        self.assertGreater(compare(self.baseline, changed)["prove"], 99)
+        for name in self.baseline["sizes"]:
+            group, key = name.split("/")
+            changed = copy.deepcopy(self.run["analysis"])
+            value = changed[group][key]
+            if isinstance(value, dict):
+                value["median"] *= 1.06
+            else:
+                changed[group][key] = value * 1.06
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "size-drift"):
+                compare(self.baseline, changed)
+
+    def test_deadline_and_failure_are_recorded_outcomes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            for name, body, deadline, outcome in (
+                ("slow", "sleep 30", 0.2, "timed-out"),
+                ("broken", "exit 1", 20.0, "failed"),
+                ("silent", "exit 0", 20.0, "failed"),
+            ):
+                tool = Path(directory) / name
+                tool.write_text(f"#!/bin/sh\n{body}\n")
+                tool.chmod(0o700)
+                row = sample({"run": tool, "verify": tool}, deadline)
+                with self.subTest(name):
+                    self.assertEqual(row["outcome"], outcome)
+                    self.assertNotIn("phase_seconds", row)
+
+
+if __name__ == "__main__":
+    unittest.main()

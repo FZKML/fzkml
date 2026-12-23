@@ -122,7 +122,7 @@ def sample(
 
 def phase(row: dict[str, Any], name: str) -> float:
     """Total over the roles that report this phase."""
-    return sum(v for key, v in row["phase_seconds"].items() if key.endswith(":" + name))
+    return float(sum(v for key, v in row["phase_seconds"].items() if key.endswith(":" + name)))
 
 
 def role_cost(row: dict[str, Any], kind: str, key: str) -> list[float]:
@@ -256,7 +256,7 @@ def main() -> None:
             for seconds in profile["deadlines"]
         ],
     }
-    report = {
+    report: dict[str, Any] = {
         "version": VERSION,
         "claims": ["FZK-R035", "FZK-R046"],
         "profile": profile,
