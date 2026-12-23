@@ -54,7 +54,8 @@ and is accepted. The lost one was never delivered.
 - Power loss, disk corruption, or a file system that ignores syncs. Faults are process exits.
 - More than one host.
 - How long retry caches and recipient stores are kept. Nothing is forgotten automatically;
-  `recipient-forget` runs only when an operator calls it on a finished round (DEC-9 is open).
+  `recipient-forget` runs only when an operator calls it on a finished round (DEC-9: at most 7 days
+  after the round ends; nothing enforces it).
 - Final accounting evidence for a round that failed after its reservation: the final
   attestation exists for released rounds only (S01 and S02).
 - A bounded verification queue inside the authority (#77). The queue in
