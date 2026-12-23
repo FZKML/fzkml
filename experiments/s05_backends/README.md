@@ -194,3 +194,6 @@ Groth16 to be knowledge sound at both layers.
 This is one fixed tree shape. It is not incremental: a new round needs a new root proof, and
 another number of leaves needs a new root setup. The leaf relation is a small example and not
 the project's own protocol relation, which is over BN254 and has no matching outer curve here.
+
+The retained runs used `ark-crypto-primitives` 0.5.0. The lock has since followed the project to
+0.5.1. Every Rust test here passes on it, and the timings were not repeated.
