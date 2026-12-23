@@ -1,0 +1,16 @@
+{
+  "version": "fzkml-workload-adapter-v1",
+  "status": "research; one synthetic scalar cell. It shows that a workload fits the pilot profile, not that the model is useful or that any data is private",
+  "registry_profile": "protected-aggregation-v1-candidate",
+  "profile_file": "specs/profiles/pilot-a1.json",
+  "adapter": "bindings/python/fzkml_native/torch_adapter.py::export_protected_cell",
+  "features": 1,
+  "records_per_client": 1,
+  "scale": 16,
+  "rounding": "nearest-ties-to-even",
+  "input_range": [-32, 32],
+  "output_range": [-80, 80],
+  "weight_range": [1, 4],
+  "state_kind": "full-state",
+  "rejected": ["more than one feature or record per client", "a value that is not finite or is outside input_range after scaling", "any state kind other than full-state, such as a delta", "any scale, rounding rule or range other than the ones above"]
+}

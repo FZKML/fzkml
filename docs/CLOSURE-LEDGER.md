@@ -1,7 +1,7 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 109 open issues.
+Assessed at main `f11b093d407a50f7b22c20ef086563153d0a00a4` on 2026-12-23. 107 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
@@ -13,16 +13,16 @@ Assessed at main `b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e` on 2026-12-23. 109 o
 | --- | ---: |
 | ready-for-closure | 0 |
 | ready-for-implementation | 3 |
-| needs-integration | 34 |
+| needs-integration | 32 |
 | awaiting-maintainer | 30 |
 | awaiting-independent-review | 37 |
 | awaiting-external-research | 5 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 217 |
+| verified-on-main | 210 |
 | on-main-unverified | 2 |
-| branch-only | 107 |
+| branch-only | 105 |
 | missing | 10 |
 | awaiting-maintainer | 51 |
 | awaiting-independent-review | 55 |
@@ -60,8 +60,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #24 [GOV-07] Publish the security and assurance statement | S04 | needs-integration | 3 of 7 | Merge #411, then the maintainer records a disposition of docs/assurance.md 1.1.0 by someone other than its author. |
 | #25 [GOV-10] Define the release and evidence-publication policy | S04 | needs-integration | 1 of 7 | Merge #408 and #416, then the maintainer approves the publication policy. |
 | #26 [FZK-R009] Specify integer, fixed-point and field semantics | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent arithmetic reviewer for specs/NUMERIC-CONTRACT.md and the range ledger merged in #384. |
-| #30 [LANG-04] Package a thin Python binding with PyO3 and maturin | S01 | needs-integration | 3 of 4 | Merge #405, which tests that a Rust panic is contained; S01 then records the criteria. |
-| #31 [LANG-05] Integrate a Python/PyTorch experiment adapter with explicit numeric semantics | S01 | needs-integration | 4 of 5 | Merge #405, which adds the pilot workload adapter; S01 then records the criteria. |
 | #32 [FZK-R012] Specify hiding commitments and canonical public statements | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the commitment and statement encoding. |
 | #36 [FZK-R015] Build the underconstraint and wrong-function adversarial corpus | S01 | needs-integration | 2 of 4 | Merge #400, which adds the three missing negative cases; the independent review (DEC-10) follows. |
 | #38 [CI-03] Add a bounded scheduled CPU research lane | S04 | needs-integration | 3 of 5 | Merge #406, then link one scheduled run on main that retains the journal. |
@@ -188,8 +186,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#25**, awaiting-maintainer: A pre-publication review checks reports and artifacts for private data, restricted assets, identifiers, and other material outside the approved publication scope. The preflight refuses to publish while the policy has no human approval.
 - **#25**, branch-only: The release checklist consumes the reproducibility and CI evidence defined elsewhere in the project backlog without claiming that those checks replace protocol review or audit. The checklist does not yet consume the staged release evidence; #408 adds that step.
 - **#26**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#30**, branch-only: Malformed or oversized Python inputs fail safely without panics crossing the FFI boundary or uncontrolled allocations. Input limits are tested on main. The panic test is in #405.
-- **#31**, branch-only: Also required: the OS-04 checklist that a comment added on 7 December. #405 has the adapter and its three named negative cases. The checklist says that it changes no acceptance criterion.
 - **#32**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#36**, branch-only: Each required relation has a targeted negative case and a reference-function comparison. Three required relations have no targeted negative on main; #400 adds them.
 - **#36**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).

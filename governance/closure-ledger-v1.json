@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "main_revision": "b1b4d04174fa09c8d4c96ba4d9cb37cd210d242e",
+  "main_revision": "f11b093d407a50f7b22c20ef086563153d0a00a4",
   "recorded_on": "2026-12-23",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
@@ -1357,112 +1357,6 @@
         "open": [
           417,
           443
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 30,
-      "title": "[LANG-04] Package a thin Python binding with PyO3 and maturin",
-      "owner": "S01",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "partly",
-      "prs": [
-        405
-      ],
-      "criteria": [
-        {
-          "text": "A clean virtual environment installs the built wheel and runs the synthetic smoke example.",
-          "status": "verified-on-main",
-          "evidence": "The hosted language gate installs the wheel in a clean environment and runs the example."
-        },
-        {
-          "text": "Python and Rust CLI entry points yield the same semantic outcomes on conformance fixtures.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_language.py and scripts/conformance.py."
-        },
-        {
-          "text": "Malformed or oversized Python inputs fail safely without panics crossing the FFI boundary or uncontrolled allocations.",
-          "status": "branch-only",
-          "evidence": "Input limits are tested on main. The panic test is in #405."
-        },
-        {
-          "text": "The binding does not print private inputs; proof work does not require per-element Python/Rust calls.",
-          "status": "verified-on-main",
-          "evidence": "One 84-byte batch per call, with static error codes."
-        }
-      ],
-      "next_action": "Merge #405, which tests that a Rust panic is contained; S01 then records the criteria.",
-      "history": {
-        "merged-to-main": [
-          284,
-          355,
-          359
-        ],
-        "merged-to-session-branch": [
-          67,
-          72
-        ],
-        "open": [
-          405
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 31,
-      "title": "[LANG-05] Integrate a Python/PyTorch experiment adapter with explicit numeric semantics",
-      "owner": "S01",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S01 checked the row",
-      "on_main": "partly",
-      "prs": [
-        405
-      ],
-      "criteria": [
-        {
-          "text": "The adapter produces exactly the contract inputs expected by the Rust path for the tiny reference scenario.",
-          "status": "verified-on-main",
-          "evidence": "test_exact_export_not_tolerance_comparison."
-        },
-        {
-          "text": "Quantization/rounding quality impact is reported separately from proof validity and is not hidden by loose equality tolerances.",
-          "status": "verified-on-main",
-          "evidence": "profile_tiny reports the rounding difference apart from proof validity."
-        },
-        {
-          "text": "Tests cover unsupported operators and nonfinite/out-of-range values with explicit failures.",
-          "status": "verified-on-main",
-          "evidence": "test_unsupported_operator_shape_dtype_and_bad_values."
-        },
-        {
-          "text": "A profile identifies time spent in training, conversion/copying, witness generation and proving; any accelerator proposal cites a measured bottleneck.",
-          "status": "verified-on-main",
-          "evidence": "scripts/profile_language.py separates the four times; no accelerator is proposed."
-        },
-        {
-          "text": "Also required: the OS-04 checklist that a comment added on 7 December.",
-          "status": "branch-only",
-          "evidence": "#405 has the adapter and its three named negative cases. The checklist says that it changes no acceptance criterion."
-        }
-      ],
-      "next_action": "Merge #405, which adds the pilot workload adapter; S01 then records the criteria.",
-      "history": {
-        "merged-to-main": [
-          284,
-          359
-        ],
-        "merged-to-session-branch": [
-          67,
-          72,
-          160
-        ],
-        "open": [
-          405,
-          415,
-          418,
-          423
         ],
         "closed-unmerged": []
       }
@@ -5261,7 +5155,6 @@
       "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
-        405,
         414,
         418,
         446
