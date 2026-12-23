@@ -43,6 +43,23 @@ the roles that report them, so they can exceed elapsed time.
 Socket traffic is measured: 111 KB per round. The nine sealed packets are calculated at
 9 × 115 = 1,035 bytes. The rest is proofs, statements and framing.
 
+## Cost ledger
+
+[cost-ledger-v1.json](cost-ledger-v1.json) lists every stage once: setup, key generation,
+training, conversion, witness, proof, verification, transfer, persistence, authority work,
+publication and recovery. It gives time, CPU, peak memory, proof bytes, traffic and disk.
+
+```bash
+uv run --locked python experiments/s05_pipeline/ledger.py --output LEDGER.json
+```
+
+- A stage inside another names it in `within`. Totals add only the four outer stages: setup
+  (0.66 s), the round (8.03 s), one receipt check (0.017 s) and a restore (0.003 s). Together
+  they take 8.72 s, and at least 10.1 s of CPU, because the restore's CPU is not measured.
+- Setup's largest process uses 17 MB, the round's 23 MB and the receipt verifier's 3.6 MB.
+- An unmeasured value is null and says why. Conversion has no time at all.
+- Training and witness times come from the one-process run in `experiments/s05_performance`.
+
 ## Regression check
 
 [baseline-v1.json](baseline-v1.json) fails the run when a size moves by more than 5%. Times are
