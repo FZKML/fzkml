@@ -379,7 +379,8 @@ def exercise_run(
             "recipient databases and sidecars. It does not establish physical erasure.",
             "The same sealed frames stay in the files listed under still_in_other_files. "
             "Whoever holds one and the recipient's encryption key can still open it.",
-            "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 in this policy version.",
+            "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 in this "
+            "policy version.",
             "Deletion does not reach copies held by other parties, backups, or released "
             "aggregates and models.",
         ],
