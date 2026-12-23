@@ -4988,7 +4988,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: record a disposition of CI-14 against its prerequisite issues, naming the reviewer.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           140,
@@ -5047,7 +5047,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: record a disposition of CI-15 against its prerequisite issues, naming the reviewer.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           140,
@@ -5306,7 +5306,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: name a reviewer other than the author to check the DP gate against #54, #55 and #57.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           311,
@@ -5426,7 +5426,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: record a disposition of the benchmark gate against #42 and #63, naming the reviewer.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           324,
@@ -5484,7 +5484,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: record a disposition of the lineage gate against its prerequisite issues, naming the reviewer.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           143,
@@ -5544,7 +5544,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: record a disposition of the provenance gate against its prerequisite issues, naming the reviewer.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           189,
@@ -5662,7 +5662,7 @@
           "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
         }
       ],
-      "next_action": "Maintainer: record a disposition of the claim report against its prerequisite issues, naming the reviewer.",
+      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
       "history": {
         "merged-to-main": [
           153,
@@ -5994,7 +5994,7 @@
           "evidence": "What is left on that branch belongs to #118 and #119. S02 is asked whether this still blocks the issue."
         }
       ],
-      "next_action": "Maintainer: decide the row of codex/s02/protected-experiments in the branch inventory (#240).",
+      "next_action": "Maintainer: accept the row of codex/s01/117-s02-lineage in the decision table on #240; nothing else is open here.",
       "history": {
         "merged-to-main": [
           143,
