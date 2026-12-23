@@ -302,6 +302,15 @@ impl Statement {
 
 impl ConstraintSynthesizer<Fr> for Workload {
     fn generate_constraints(self, cs: Cs) -> Result<(), SynthesisError> {
+        let bytes = self.relation.bytes(&self.input);
+        self.constrain(cs, bytes)
+    }
+}
+
+impl Workload {
+    /// `bytes` is the committed message, a free witness. The circuit must tie
+    /// each byte to the input wire that the relation computes on.
+    fn constrain(self, cs: Cs, bytes: Vec<u8>) -> Result<(), SynthesisError> {
         if self.input.len() != self.relation.bounds().len()
             || self.statement.output.len() != self.relation.output_bounds().len()
         {
@@ -325,11 +334,8 @@ impl ConstraintSynthesizer<Fr> for Workload {
         let mut message = UInt8::constant_vec(self.relation.tag());
         message.extend(UInt8::new_witness_vec(cs.clone(), &self.blind)?);
         let mut input_vars = Vec::with_capacity(self.input.len());
-        for ((integer, &(low, high)), byte) in self
-            .input
-            .iter()
-            .zip(self.relation.bounds())
-            .zip(self.relation.bytes(&self.input))
+        for ((integer, &(low, high)), byte) in
+            self.input.iter().zip(self.relation.bounds()).zip(bytes)
         {
             let wire = Wire::allocate(cs.clone(), *integer)?;
             wire.range(cs.clone(), low, high)?;
@@ -356,9 +362,7 @@ impl ConstraintSynthesizer<Fr> for Workload {
         }
         Ok(())
     }
-}
 
-impl Workload {
     fn new(relation: Relation, input: &[i64], blind: [u8; 32]) -> Result<Self, ContractError> {
         let output = relation.evaluate(input)?;
         let statement = Statement {
@@ -681,6 +685,51 @@ mod tests {
             statement: Statement {
                 commitment: Relation::Median.commitment(&input, &blind),
                 output: vec![1, 1],
+            },
+            input,
+            blind,
+        };
+        assert!(!satisfied(workload));
+    }
+
+    #[test]
+    fn committed_bytes_must_be_the_computed_input() {
+        // Every other check holds: the commitment opens to `committed` and the
+        // output is right for `computed`.
+        for (relation, committed, computed) in [
+            (
+                Relation::Median,
+                case("median-opposing-positive"),
+                case("median-opposing-negative"),
+            ),
+            (
+                Relation::Train,
+                case("train-clean-label"),
+                case("train-flipped-label"),
+            ),
+            (Relation::Inference, &[1, 1, -2, 1, 2][..], &[1, 1, 2, 1, 2]),
+        ] {
+            let blind = [9; 32];
+            let mut workload = Workload::new(relation, computed, blind).unwrap();
+            workload.statement.commitment = relation.commitment(committed, &blind);
+            let cs = ConstraintSystem::new_ref();
+            workload
+                .constrain(cs.clone(), relation.bytes(committed))
+                .unwrap();
+            assert!(!cs.is_satisfied().unwrap(), "{relation:?}");
+        }
+    }
+
+    #[test]
+    fn input_outside_its_range_is_rejected_by_the_circuit() {
+        // x=3 exceeds [-2,2]. Its byte, commitment and score are consistent.
+        let input = vec![1, 0, 1, 0, 3];
+        let blind = [5; 32];
+        let workload = Workload {
+            relation: Relation::Inference,
+            statement: Statement {
+                commitment: Relation::Inference.commitment(&input, &blind),
+                output: vec![3],
             },
             input,
             blind,

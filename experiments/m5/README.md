@@ -8,7 +8,8 @@ dataset or model weight is used.
 The relations and references were first published in
 [#129](https://github.com/FZKML/fzkml/pull/129) and
 [#160](https://github.com/FZKML/fzkml/pull/160) on branches that never reached `main`.
-The circuits are unchanged from #160 (`f055006`). `workloads.py` is byte-identical,
+The constraints are unchanged from #160 (`f055006`). The branch choices and committed
+bytes became function arguments so that tests can falsify them. `workloads.py` is byte-identical,
 because `experiments/s06_edge_process` pins its digest.
 
 ## Reproduce
@@ -53,6 +54,11 @@ rounded to nearest with ties to even. All four gradients use the old weights.
 
 For every case the verifier must reject each changed output, a changed commitment, a
 malformed proof, a truncated proof, another key and an earlier case's proof.
+
+The tests also give a prover inconsistent private witnesses: a wrong ReLU branch, a wrong
+sort order, an update over the norm bound, an input outside its range, and committed bytes
+that differ from the computed input. The circuit refuses each one. Removing any of those
+constraints makes a test fail.
 
 **Who sees what.** One prover sees every update, weight, feature, label and blinding.
 The verifier sees the commitment and the exact output. There is no protected
