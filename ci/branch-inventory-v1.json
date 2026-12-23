@@ -1,6 +1,6 @@
 {
   "schema": "fzkml-branch-inventory-v1",
-  "main_revision": "856853958433027fef00a1fdc4ea1f3e35be3eac",
+  "main_revision": "4d7fb55ca82ac1a9bb759664344aa2558548bf4a",
   "recorded_on": "2026-12-23",
   "recorded_from": "Re-pinned for #240 using every origin head and the GitHub PR API on 2026-12-23. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
   "branches": [
@@ -32,12 +32,12 @@
         85
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "Five reference topics landed via #225 and the pinned pilot slice via #261. S02 should identify any residual reference paths that still require a main-target port under #197; retirement requires the maintainer disposition."
+        "value": "retire",
+        "reason": "Only here: runs and generators of the first S02 references, a private-transition v2 oracle that was never adopted, and three vector files derived from the manuscript, which may not enter main. The five topics of #197 are on main. The other references are ported in #387, #390, #396 and #422. Retire after those four merge."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "suggested_owner": "S02 (#54 to #62, #85)",
       "note": "Issue #209 minimum row. Base of open PRs #168, #169, #179, #180, #185. Branch head moved after PR #124 (later stacked merges). Head moved from aba28ea8009b at the d0d970b pin."
     },
     {
@@ -58,12 +58,12 @@
         83
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "S02 protected-experiment results: 71 absent and 7 differing paths. Port through OS-09 (#197) by S02."
+        "value": "retire",
+        "reason": "Only here: runs of the first MPC and HE experiments with their lock files and schemas. #426, #428 and #430 replace the experiments for #80 to #83. Retire after they merge."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "suggested_owner": "S05 (#81, #82, #83)",
       "note": "Issue #209 minimum row. Base of open PRs #162. Head moved from 45345c6b5b0d at the d0d970b pin."
     },
     {
@@ -86,12 +86,12 @@
         31
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "Do not merge the branch: port its owner slices. src/fzkml_research is open as #387 (S02). The M5 neural workloads (experiments/m5, crates/fzkml-core/src/model_workloads.rs) are being ported by S05. The remaining S02 references go through #197. Retire once those ports land."
+        "value": "retire",
+        "reason": "Only here: first versions of the S02 runs and of the M5 workloads, and an unused toy generator. #387, #396 and #415 port the parts that open issues need. Retire after they merge. Do not merge the branch."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S02 and S05, by slice",
+      "suggested_owner": "S02 and S05",
       "note": "Issue #209 minimum row. Base of open PRs #158, #160. Branch head moved after PR #72 (later stacked merges). Head moved from cacc8d03f43c at the d0d970b pin."
     },
     {
@@ -120,12 +120,12 @@
         25
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "Do not merge the branch: port by directory. specifications/ci_assurance and its tests are on claude/s04-ci-assurance-contracts (S04). Left: specifications/m4, specifications/data_outcomes, specifications/conformance, claims/candidate-evidence-v1.json and two experiments. A paired-outcome port is in progress in S05."
+        "value": "keep-as-research-branch",
+        "reason": "Only here: prose contracts and a reference for M4 scaling (specifications/m4), conformance observations that experiments/m0/scoped-capabilities-v1.json on main cites, and an exact sensitivity simulation for the adoption study. #399 and #414 port what CI and the outcome study need. The rest is a research record that no open criterion asks for. Do not merge the branch."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S03 for contracts, S05 for outcomes",
+      "suggested_owner": "S03 (#76 to #79), S05 (#105)",
       "note": "Issue #209 minimum row. Branch head moved after PR #121 (later stacked merges)."
     },
     {
@@ -147,12 +147,12 @@
         77
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "Adds specifications/ci_assurance/completion.py and refinement-replay-parameters-v1.md to the registry branch. Both need specifications/m4, which is not on main. Land them after that directory, then retire."
+        "value": "keep-as-research-branch",
+        "reason": "Only here: a bounded queue model (completion.py) with its note. It needs specifications/m4, which is not on main. Unmerged functionality. The native queue tests already on main cover the same cancel, retry and commit cases. S03 ports the model only if #77 needs it."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S03",
+      "suggested_owner": "S03 (#77)",
       "note": "Issue #209 minimum row. Branch head moved after PR #154 (later stacked merges)."
     },
     {
@@ -173,11 +173,11 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "S02 checked this row on 2026-12-23 (#240). The #117 lineage landed through #143. The rest is an older #118/#119 change whose three files are behind main, so merging it would remove newer checks. Port the two #119 outcome functions separately, then retire."
+        "reason": "Only here: two outcome-check functions and three tests for #119, in older versions of three files. #143 landed the #117 work, and main already tests a changed checkpoint digest (#118). S04 rewrites the two checks for #119 after #418 merges. Merging the branch would remove newer checks."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S02 for the two #119 functions",
+      "suggested_owner": "S04 (#119)",
       "note": "Issue #209 minimum row. Branch head moved after PR #143 (later stacked merges)."
     },
     {
@@ -199,11 +199,11 @@
       ],
       "recommendation": {
         "value": "keep-as-research-branch",
-        "reason": "12 absent paths (ci/assurance, src/fzkml_assurance benchmark, reporting and worker, docs/assurance). No open issue asks for them, and main has its own benchmark policy and export code. Keep as a record rather than add a second implementation."
+        "reason": "Only here: an evidence index, a review packet draft, a same-host process benchmark and a draft of book text. No open issue asks for them. The export, review packet and benchmark code on main replaced them."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S04",
+      "suggested_owner": "S04 (#84, #107, #108)",
       "note": "Issue #209 minimum row. Branch head moved after PR #127 (later stacked merges)."
     },
     {
@@ -229,12 +229,12 @@
         18
       ],
       "recommendation": {
-        "value": "keep-as-research-branch",
-        "reason": "Pre-rewrite CI foundation: 0 absent, 10 differing paths that are earlier versions of files main now holds (cpu.yml, scripts/validate, validate.py, workflow digests). Base of merged #68, #69, #72 history; nothing to port."
+        "value": "retire",
+        "reason": "Only here: nothing: ten files differ, and all are earlier versions of files on main. Superseded."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S04",
       "note": "Branch head moved after PR #67 (later stacked merges)."
     },
     {
@@ -259,11 +259,11 @@
       ],
       "recommendation": {
         "value": "keep-as-research-branch",
-        "reason": "15 absent paths of the first M3/M4 profiling work (src/fzkml_research backends, kernels, profiling; experiments/m3-m4). Main uses later implementations. The raw observations are the reason to keep it."
+        "reason": "Only here: the first M3 and M4 profiling code and one raw native profile. #387, #423 and #425 replace the code. The raw measurements are the reason to keep the branch."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S05 (#63 to #65)",
       "note": "Branch head moved after PR #68 (later stacked merges)."
     },
     {
@@ -347,11 +347,11 @@
       ],
       "recommendation": {
         "value": "keep-as-research-branch",
-        "reason": "Pre-rewrite M0 specifications: 15 absent and 3 differing paths; contains codex/history-witness-dp. main holds later versions of the M0 specifications."
+        "reason": "Only here: a Python reference for connected histories and for witness visibility, with five notes. The native receipt chain (#51), the observer tables (#52) and #415 (#53) replace them. The history reference is the only independent model of a trusted selection service."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S03 (#51), S02 (#52, #54)",
       "note": "Branch head moved after PR #69 (later stacked merges)."
     },
     {
@@ -811,12 +811,12 @@
         100
       ],
       "recommendation": {
-        "value": "land",
-        "reason": "S02 data-lineage base (carries #159): 79 absent and 13 differing paths, largely shared with codex/s02/exact-math-references. Port through OS-09 (#197) by S02 together with that row."
+        "value": "retire",
+        "reason": "Only here: runs and generators of the data-lineage references. The lineage, join and summary code is on main. #422 records new runs. Retire after it merges."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "OS-09 (#197) for S02 mathematics",
+      "suggested_owner": "S02 (#96 to #100)",
       "note": "Branch head moved after PR #132 (later stacked merges)."
     },
     {
@@ -1820,12 +1820,12 @@
         60
       ],
       "recommendation": {
-        "value": "keep-as-research-branch",
-        "reason": "Base of #121 (registry stack): 2 absent and 13 differing paths in specifications/, claims/. Keep while codex/s03/authoritative-research-registry is undecided."
+        "value": "retire",
+        "reason": "Only here: one file of candidate claims and its schema. claims/registry.json on main replaced both."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S02",
       "note": "Branch head moved after PR #73 (later stacked merges)."
     },
     {
@@ -1921,12 +1921,12 @@
       "prs": [],
       "issues": [],
       "recommendation": {
-        "value": "land",
-        "reason": "Two absent files: a Rust test of the Context/State v2 known answers shared with Python, and its note. The seven differing files are older than main. S01 checks whether aggregation/v2_tests.rs already covers those answers, ports the test if not, then retires the branch."
+        "value": "retire",
+        "reason": "Only here: one Rust test of the State and Context v2 known answers, and its note. tests/test_state_v2.py on main pins the same digests, and the pinned pilot-a1 envelopes carry them into the Rust tests."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S01",
+      "suggested_owner": "S01 (#193)",
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
     },
     {
@@ -2249,7 +2249,7 @@
       ],
       "recommendation": {
         "value": "review-open-pr",
-        "reason": "#276 cannot pass governance: its book-derived vector may not enter the asset registry. Its code is ported without that vector in #396 (S05) and #388 (S04, to be withdrawn in favour of #396). Close #276 when #396 merges, then retire."
+        "reason": "Only here: the code of #276 and one manuscript-derived vector, which may not enter main. #396 recovers the code without that vector. Close #276 when #396 merges, then retire."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -2528,11 +2528,11 @@
       "issues": [],
       "recommendation": {
         "value": "retire",
-        "reason": "First S01/S02 integration branch of 2026-12-04. No absent path; its three differing files are older registry and script versions that main has replaced."
+        "reason": "Only here: nothing: three files differ, and all are earlier versions of files on main. Superseded."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S02",
       "note": "Added at the 8568539 re-pin (2026-12-23)."
     },
     {
@@ -4531,18 +4531,18 @@
     {
       "branch": "dependabot/cargo/ark-crypto-primitives-0.5.1",
       "head_sha": "fd3042ede580c33619a18398622b359bdba5ed32",
-      "remote": "present",
+      "remote": "deleted",
       "prs": [
         {
           "number": 372,
           "base": "main",
-          "state": "open"
+          "state": "closed"
         }
       ],
       "issues": [],
       "recommendation": {
-        "value": "review-open-pr",
-        "reason": "The bot commit has no human sign-off. #386 is the contributor-owned replacement. Dependabot closes this pull request when #386 merges."
+        "value": "retire",
+        "reason": "#386 merged the same update on 2026-12-23 and #372 is closed. Dependabot deleted the branch."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -4551,7 +4551,7 @@
     },
     {
       "branch": "dependabot/cargo/ed25519-dalek-3.0.0",
-      "head_sha": "84dd262929e6e49e995fc195412b625b66e1e3d1",
+      "head_sha": "119e79a44dafc70dc5cff3af80e3f3f0a13842d8",
       "remote": "present",
       "prs": [
         {
@@ -4563,12 +4563,12 @@
       "issues": [],
       "recommendation": {
         "value": "review-open-pr",
-        "reason": "The bot commit has no human sign-off. #389 is the contributor-owned replacement. Dependabot closes this pull request when #389 merges."
+        "reason": "Only here: the version change of #371. A major version of the signature library. #389 proposes to defer it. Close #371 with the decision on #389."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
-      "note": "Added at the 8568539 re-pin (2026-12-23)."
+      "suggested_owner": "S04 with S01 (#208)",
+      "note": "Added at the 8568539 re-pin (2026-12-23). Head moved from 84dd262929e6 at the 8568539 pin."
     },
     {
       "branch": "dependabot/cargo/hpke-0.15.2",
@@ -4599,11 +4599,11 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "#299 was closed with a recorded deferral. Dependabot can recreate the branch."
+        "reason": "Only here: the version change of #299, which is closed. It needs rustc 1.87, and the workspace pins 1.85.1."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S04",
       "note": "Added at the 8568539 re-pin (2026-12-23)."
     },
     {
@@ -4652,6 +4652,52 @@
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-80-certified-frontier",
+      "head_sha": "963bfc7696551528f7535578dd74f77424d67354",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 388,
+          "base": "main",
+          "state": "closed"
+        }
+      ],
+      "issues": [
+        80
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "#388 is closed; #396 has the same recovery with a wider test."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S05 (#80)",
+      "note": "First recorded at the 4d7fb55 pin."
+    },
+    {
+      "branch": "claude/s04-ark-crypto-primitives-0.5.1",
+      "head_sha": "9a22355fe7373425fd5ecdecc358d8543f89d2f4",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 386,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "Merged as #386."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": "S04",
+      "note": "First recorded at the 4d7fb55 pin."
     }
   ]
 }
