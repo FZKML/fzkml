@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import tempfile
@@ -184,6 +185,29 @@ class LawTests(unittest.TestCase):
             # One charge is enough for one attempt and too little for more.
             self.assertEqual(ratio > one, attempts > 1)
 
+    def test_two_releases_about_the_same_record_need_two_charges(self) -> None:
+        """The second round starts from the first released model, as a real chain does."""
+        one = SMALL.exp_epsilon(1)
+        joint = []
+        for changed in (0, 1):  # the same client's record moves both weighted sums by one
+            law: dict[tuple[int, int], Fraction] = {}
+            for first, p in SMALL.output_law(changed).items():
+                for second, q in SMALL.output_law(changed + first % 3).items():
+                    law[first, second] = p * q
+            self.assertEqual(sum(law.values()), 1)
+            joint.append(law)
+        ratio = rp.max_ratio(*joint)
+        assert ratio is not None
+        self.assertGreater(ratio, one)
+        self.assertLessEqual(ratio, one**2)
+
+    def test_two_releases_with_the_same_noise_have_no_bound(self) -> None:
+        noise = SMALL.output_law(0)
+        # The sums are (0, 0) or (0, 1). The difference of the two outputs tells which.
+        same = {(r, r): p for r, p in noise.items()}
+        moved = {(r, SMALL.center(r + 1)): p for r, p in noise.items()}
+        self.assertIsNone(rp.max_ratio(same, moved))
+
     def test_law_matches_every_pair_of_draws(self) -> None:
         mech = pm.Mechanism(1, 2, 7)
         law = mech.output_law(1)
@@ -256,6 +280,26 @@ class PacketTests(unittest.TestCase):
             )
             self.assertEqual(row["within_half_unit"], float(unchanged))
             self.assertEqual(row["wraps_below_2^-64"], (total, rounds) != ("1", "10"))
+
+    def test_every_accounting_rule_names_tests_that_exist(self) -> None:
+        text = (ROOT / "docs/DP-DECISION-PACKET.md").read_text("utf-8")
+        section = text.split("## Accounting rules and their tests")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| ([A-Z][^|]+) \| ((?:`[\w.]+`(?:, )?)+) \|$", section, re.M)
+        self.assertEqual(len(rows), 10)
+        for rule, names in rows:
+            for name in re.findall(r"`([\w.]+)`", names):
+                file, test = name.split(".")
+                source = (ROOT / f"tests/{file}.py").read_text("utf-8")
+                self.assertIn(f"def {test}(self)", source, rule)
+
+    def test_receipt_request_names_the_current_files_and_no_dp(self) -> None:
+        path = ROOT / "specs/privacy/receipt-privacy-statement-request-v1.json"
+        request = json.loads(path.read_text("utf-8"))
+        self.assertEqual(request["value"]["label"], "no-dp")
+        for name, file in request["files"].items():
+            digest = hashlib.sha256((ROOT / file).read_bytes()).hexdigest()
+            self.assertEqual(request["value"][name]["sha256"], digest)
+            self.assertEqual(Path(file).stem, request["value"][name]["id"])
 
     def test_gaussian_crossover(self) -> None:
         for total, first in ((1, 14), (4, 16), (16, 21)):

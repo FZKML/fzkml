@@ -4807,6 +4807,15 @@
       ],
       "notice_files": []
     },
+    "specs/privacy/receipt-privacy-statement-request-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specs/privacy/transcript-v0.1.md": {
       "license": "Apache-2.0",
       "origin": "original",

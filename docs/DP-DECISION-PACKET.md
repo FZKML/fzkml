@@ -83,6 +83,30 @@ about its seed.
 | Coordinator, also together with a recipient | **not protected**: it can rebuild the clean sum |
 | Operator logs | **not protected**: status, events and timing depend on private data |
 
+## Accounting rules and their tests
+
+These rules hold in the Python reference. **The runtime has no accountant and adds no noise**, so
+a passing test says nothing about a real round.
+
+| Rule | Tests |
+| --- | --- |
+| Every declared observer has its own journal | `test_pilot_release_plan.test_six_observers_have_separate_journals`, `test_pilot_accounting.test_every_readable_view_is_classified` |
+| An entropy instance is used once | `test_pilot_release_plan.test_reuse_is_refused_after_a_restart`, `test_pilot_entropy.test_registry_refuses_instance_reuse` |
+| A seed is refused if it was used before | `test_pilot_release_plan.test_seed_reuse_leaves_a_charge_and_no_release` |
+| The charge comes before the noise | `test_pilot_release_plan.test_crash_after_a_partial_charge_resumes_once`, `test_pilot_release_plan.test_seed_reuse_leaves_a_charge_and_no_release` |
+| An abort chosen after seeing the noise costs every charge | `test_pilot_release_plan.test_abort_after_seeing_noise_needs_every_charge` |
+| A missing noise share blocks the release and keeps the charge | `test_pilot_release_plan.test_aborts_and_missing_noise_keep_their_charge` |
+| Correlated releases add up, and shared noise has no bound | `test_pilot_release_plan.test_two_releases_about_the_same_record_need_two_charges`, `test_pilot_release_plan.test_two_releases_with_the_same_noise_have_no_bound` |
+| A changing cohort is public and never lowers a charge | `test_pilot_release_plan.test_changing_public_cohort_costs_only_the_rounds_with_the_client`, `test_pilot_release_plan.test_cohort_chosen_from_private_data_has_no_bound` |
+| Charges add up over reservations until the budget ends | `test_pilot_accounting.test_scenario_charges_aborts_and_blocks_on_exhaustion` |
+| A restart forgets no charge | `test_pilot_accounting.test_recovery_keeps_the_spent_budget`, `test_pilot_release_plan.test_aborts_and_missing_noise_keep_their_charge` |
+
+## What a receipt should say (request to S03)
+
+No receipt names the unsupported claims or the observer definition yet.
+`specs/privacy/receipt-privacy-statement-request-v1.json` gives the exact field, both SHA-256
+digests and the verifier rules. The label is `no-dp`, and the verifier refuses any other.
+
 ## Before any DP label
 
 1. The maintainer decides to turn noise on, and names a reviewer (DEC-10). The values above are

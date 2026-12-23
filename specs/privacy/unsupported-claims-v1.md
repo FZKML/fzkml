@@ -3,7 +3,8 @@
 No pilot-a1 receipt, report or publication may state or imply any row below. The list
 describes the runtime on `main`. It is not a review, and an absent row is not a supported
 claim. A change needs a new version of this file, because receipts are meant to name it by
-digest. **They do not do so yet:** that needs a receipt field from S03.
+digest. **They do not do so yet:** that needs a receipt field from S03
+(`receipt-privacy-statement-request-v1.json`).
 
 | ID | Unsupported claim | Why |
 | --- | --- | --- |
