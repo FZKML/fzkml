@@ -9,7 +9,12 @@ from typing import ClassVar
 
 import torch
 from fzkml_native import CanonicalBatch, ResearchSession, _native
-from fzkml_native.torch_adapter import export_tensors, profile_tiny
+from fzkml_native.torch_adapter import (
+    PILOT_WORKLOAD,
+    export_protected_cell,
+    export_tensors,
+    profile_tiny,
+)
 
 from reference.numeric import decode, encode, evaluate, quantize
 
@@ -120,6 +125,70 @@ class TorchAdapterTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 export_tensors(model, bad_x, y, (1, 2, 1))
+
+    def workload(self) -> dict[str, object]:
+        value: dict[str, object] = json.loads(
+            (ROOT / "specs/workloads/adapter-v1.json").read_text()
+        )
+        return value
+
+    def test_adapter_maps_the_scalar_cell_to_pilot_witnesses(self) -> None:
+        workload = self.workload()
+        self.assertEqual({k: workload[k] for k in PILOT_WORKLOAD}, PILOT_WORKLOAD)
+        profile = json.loads((ROOT / str(workload["profile_file"])).read_text())
+        computation = profile["computation"]
+        self.assertEqual(workload["registry_profile"], profile["registry_profile"])
+        self.assertEqual(workload["state_kind"], computation["value_kind"])
+        for name in ("features", "rounding", "input_range", "output_range", "weight_range"):
+            self.assertEqual(workload[name], computation[name])
+        model, x, y = self.fixture()
+        cell = export_protected_cell(workload, model, x, y, (1, 2, 1))
+        self.assertEqual(cell.parent, 8)
+        self.assertEqual(cell.witnesses, ((16, 16), (-8, -16), (24, 8)))
+        self.assertEqual((cell.weights, cell.max_quantization_error), ((1, 2, 1), 0))
+        self.assertNotIn("(16, 16)", repr(cell))
+        xs, ys = zip(*cell.witnesses, strict=True)
+        batch = encode(cell.parent, list(xs), list(ys), list(cell.weights))
+        self.assertEqual(evaluate(batch)["output"], 9)
+
+    def test_adapter_rejects_two_feature_workload(self) -> None:
+        _, x, y = self.fixture()
+        two = torch.nn.Linear(2, 1, bias=False, dtype=torch.float64)
+        declared = self.workload() | {"features": 2}
+        with self.assertRaisesRegex(ValueError, "unsupported-workload: features"):
+            export_protected_cell(declared, two, x.repeat(1, 2), y, (1, 2, 1))
+        # A false declaration does not help: the model itself is checked.
+        with self.assertRaisesRegex(ValueError, "unsupported-operator"):
+            export_protected_cell(self.workload(), two, x.repeat(1, 2), y, (1, 2, 1))
+
+    def test_adapter_rejects_out_of_range_input(self) -> None:
+        model, x, y = self.fixture()
+        for bad in (2.01, -2.01, float("nan"), float("inf")):
+            changed = x.clone()
+            changed[1, 0] = bad
+            for inputs in ((changed, y), (x, changed)):
+                with self.assertRaisesRegex(ValueError, "nonfinite-or-out-of-range"):
+                    export_protected_cell(self.workload(), model, *inputs, (1, 2, 1))
+        with self.assertRaisesRegex(ValueError, "unsupported-workload: input_range"):
+            wide = self.workload() | {"input_range": [-64, 64]}
+            export_protected_cell(wide, model, x, y, (1, 2, 1))
+
+    def test_adapter_rejects_delta_state_kind(self) -> None:
+        model, x, y = self.fixture()
+        for changed in (
+            {"state_kind": "delta"},
+            {"records_per_client": 2},
+            {"rounding": "floor"},
+            {"scale": 32},
+            {"features": True},
+        ):
+            name = next(iter(changed))
+            with self.assertRaisesRegex(ValueError, f"unsupported-workload: {name}"):
+                export_protected_cell(self.workload() | changed, model, x, y, (1, 2, 1))
+        missing = self.workload()
+        del missing["state_kind"]
+        with self.assertRaisesRegex(ValueError, "unsupported-workload: state_kind"):
+            export_protected_cell(missing, model, x, y, (1, 2, 1))
 
     def test_quality_profile_and_rng_settings_restore(self) -> None:
         model, x, y = self.fixture()
