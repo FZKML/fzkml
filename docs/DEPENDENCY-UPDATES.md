@@ -3,7 +3,8 @@
 How a dependency bump reaches `main` without failing for procedural reasons
 (OS-20, #208; child of CI-07, #39). A green dependency PR says nothing about
 cryptographic or numerical equivalence of a new library version; arkworks and
-other protocol dependencies still need #107-style review.
+other protocol dependencies still need #107-style review. Cryptographic crates also need
+the suite in [DEPENDENCY-ACCEPTANCE.md](DEPENDENCY-ACCEPTANCE.md).
 
 ## Procedure per ecosystem
 
