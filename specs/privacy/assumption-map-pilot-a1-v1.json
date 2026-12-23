@@ -1,0 +1,656 @@
+{
+  "version": "assumption-map-pilot-a1-v1",
+  "issue": "#55-#57, #59 (S02 Wave 02)",
+  "evidence_class": "cross-check of declared assumptions against source and test text; no review and no privacy claim",
+  "statuses": {
+    "verified-by-code": "the runtime refuses a violation and a named test exercises it",
+    "declared-by-configuration": "the pinned profile states it; the runtime relies on it",
+    "unsupported": "the runtime does not provide it, or does the opposite",
+    "awaiting-review": "the work is done, but the argument needs an independent reviewer"
+  },
+  "rule": "DP mode stays unsupported while any obligation is unsupported or awaiting review.",
+  "records": {
+    "sensitivity": "specs/privacy/sensitivity-pilot-a1-v1.json",
+    "entropy": "specs/privacy/entropy-pilot-a1-v1.json",
+    "mechanism": "specs/privacy/mechanism-pilot-a1-v1.json",
+    "accounting": "specs/privacy/accounting-pilot-a1-v1.json"
+  },
+  "record_parts": {
+    "sensitivity": [
+      "/assumptions"
+    ],
+    "entropy": [
+      "/assumptions/noise_model",
+      "/assumptions/entropy_policy_fields",
+      "/rules"
+    ],
+    "mechanism": [
+      "/mechanism",
+      "/conditions"
+    ],
+    "accounting": [
+      "/accounting_rules"
+    ]
+  },
+  "not_an_assumption": {
+    "mechanism:/mechanism/query": "defines the query; its bound is sum-sensitivity-200"
+  },
+  "topics": [
+    {
+      "topic": "privacy-unit",
+      "obligations": [
+        {
+          "id": "one-contribution-per-entity",
+          "statement": "A certified entity contributes at most once in a round.",
+          "status": "verified-by-code",
+          "covers": [
+            "sensitivity:/assumptions/1"
+          ],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "\"entity-contribution-quota\""
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/admission_tests.rs",
+              "name": "conflicting_retry_is_refused_by_code",
+              "asserts": "entity-contribution-quota"
+            }
+          ]
+        },
+        {
+          "id": "one-record-per-client",
+          "statement": "A contribution holds exactly one record (x, y), so record and client are the same unit.",
+          "status": "declared-by-configuration",
+          "covers": [
+            "sensitivity:/assumptions/2"
+          ],
+          "config": [
+            {
+              "file": "specs/profiles/pilot-a1.json",
+              "pointer": "/computation/features",
+              "value": 1
+            },
+            {
+              "file": "specs/profiles/pilot-a1.json",
+              "pointer": "/computation/local_steps",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "entity-is-one-person",
+          "statement": "Two certified entities are two different people.",
+          "status": "unsupported",
+          "covers": [],
+          "gap": "The issuer is trusted and nothing checks this. The unit is therefore a record, never a person.",
+          "owner": "S03 (#47)"
+        }
+      ]
+    },
+    {
+      "topic": "adjacency",
+      "obligations": [
+        {
+          "id": "fixed-public-roster",
+          "statement": "The three clients and their weights are public, and a round needs all three.",
+          "status": "verified-by-code",
+          "covers": [
+            "sensitivity:/assumptions/0",
+            "sensitivity:/assumptions/5"
+          ],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/mod.rs",
+              "contains": "\"canonical-roster\""
+            },
+            {
+              "file": "crates/fzkml-core/src/aggregation/roles.rs",
+              "contains": "\"accepted-set-incomplete\""
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/admission_tests.rs",
+              "name": "roster_membership_is_required_at_contribute_admit_and_freeze",
+              "asserts": "canonical-roster"
+            },
+            {
+              "file": "crates/fzkml-core/src/aggregation/admission_tests.rs",
+              "name": "aggregate_share_covers_every_accepted_payload",
+              "asserts": "accepted-set-incomplete"
+            }
+          ]
+        },
+        {
+          "id": "replace-one-record",
+          "statement": "Neighbouring inputs differ in one client's record. Adding or removing a client is not covered.",
+          "status": "awaiting-review",
+          "covers": [
+            "mechanism:/mechanism/adjacency"
+          ],
+          "gap": "The derivation has no independent review.",
+          "owner": "reviewer (DEC-10), #54"
+        }
+      ]
+    },
+    {
+      "topic": "input-sensitivity",
+      "obligations": [
+        {
+          "id": "record-range",
+          "statement": "x and y lie in [-32, 32].",
+          "status": "verified-by-code",
+          "covers": [],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/crypto.rs",
+              "contains": "\"local-input-range\""
+            },
+            {
+              "file": "crates/fzkml-core/src/aggregation/crypto.rs",
+              "contains": "bound(cs.clone(), &x, self.x.into(), -32, 32)?;"
+            },
+            {
+              "file": "crates/fzkml-core/src/aggregation/crypto.rs",
+              "contains": "bound(cs.clone(), &y, self.y.into(), -32, 32)?;"
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/tests.rs",
+              "name": "vss_threshold_privacy_and_malformed_boundaries",
+              "asserts": "local_update(33, 0, 0).is_err()"
+            },
+            {
+              "file": "crates/fzkml-core/src/private_transition/tests.rs",
+              "name": "omitted_remainder_range_and_exception_mutants_have_counterexamples",
+              "asserts": "bound(cs.clone(), &bad, 33, -32, 32)"
+            }
+          ]
+        },
+        {
+          "id": "parent-range",
+          "statement": "The public parent model lies in [-32, 32].",
+          "status": "verified-by-code",
+          "covers": [
+            "sensitivity:/assumptions/3"
+          ],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/mod.rs",
+              "contains": "(PARENT_RANGE.0..=PARENT_RANGE.1).contains(&self.parent.model)"
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/v2_tests.rs",
+              "name": "released_model_outside_next_parent_range_follows_v2_rule",
+              "asserts": "state.validate().is_ok()"
+            }
+          ]
+        },
+        {
+          "id": "weight-range",
+          "statement": "Every weight lies in [1, 4].",
+          "status": "verified-by-code",
+          "covers": [],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/mod.rs",
+              "contains": "self.weights.iter().all(|w| (1..=4).contains(w))"
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-run/src/profile.rs",
+              "name": "ratified_profile_refuses_what_the_run_did_not_check",
+              "asserts": "unsupported-profile"
+            }
+          ]
+        },
+        {
+          "id": "proof-soundness",
+          "statement": "An accepted update equals local_update(w, x, y).",
+          "status": "awaiting-review",
+          "covers": [
+            "sensitivity:/assumptions/4"
+          ],
+          "gap": "Tests reject forged proofs, but the circuit, the setup and the proof system are not reviewed. Without soundness only the declared-range bound of 640 holds.",
+          "owner": "reviewer (DEC-10), #107"
+        },
+        {
+          "id": "sum-sensitivity-200",
+          "statement": "Replacing one record moves the weighted sum by at most 200.",
+          "status": "awaiting-review",
+          "covers": [
+            "mechanism:/conditions/sensitivity",
+            "mechanism:/conditions/clipping"
+          ],
+          "gap": "Exact enumeration and tests exist; the derivation has no independent review.",
+          "owner": "reviewer (DEC-10), #54"
+        }
+      ]
+    },
+    {
+      "topic": "entropy",
+      "obligations": [
+        {
+          "id": "honest-entropy-source",
+          "statement": "A source that is independent of the data and hidden from the observer provides the noise.",
+          "status": "unsupported",
+          "covers": [
+            "entropy:/assumptions/entropy_policy_fields/1",
+            "entropy:/assumptions/entropy_policy_fields/4",
+            "entropy:/assumptions/entropy_policy_fields/6",
+            "entropy:/rules/3"
+          ],
+          "absent": "(?i)laplace|gaussian|geometric_draw|add_noise|noise_share",
+          "gap": "The runtime has no noise source, so there is nothing to bind.",
+          "owner": "S01 and S03 (#55, #56)"
+        },
+        {
+          "id": "entropy-fixed-before-inputs",
+          "statement": "The noise instance is bound to the reservation before the adversary fixes its inputs, and is never used again.",
+          "status": "unsupported",
+          "covers": [
+            "entropy:/assumptions/entropy_policy_fields/0",
+            "entropy:/rules/1"
+          ],
+          "absent": "(?i)entropy_instance|noise_instance|seed_tag",
+          "gap": "Only the Python reference refuses a reused instance or seed.",
+          "owner": "S03 (#56)"
+        },
+        {
+          "id": "independent-noise-shares",
+          "statement": "Contributors draw independent noise, and dropout does not depend on it.",
+          "status": "unsupported",
+          "covers": [
+            "entropy:/assumptions/entropy_policy_fields/2",
+            "entropy:/assumptions/entropy_policy_fields/3",
+            "entropy:/assumptions/noise_model"
+          ],
+          "absent": "(?i)laplace|gaussian|geometric_draw|add_noise|noise_share",
+          "gap": "No contributor adds noise.",
+          "owner": "S01 and S03 (#56)"
+        }
+      ]
+    },
+    {
+      "topic": "noise-distribution",
+      "obligations": [
+        {
+          "id": "discrete-laplace-sampler",
+          "statement": "The noise follows the discrete Laplace law on all integers.",
+          "status": "unsupported",
+          "covers": [
+            "mechanism:/mechanism/noise",
+            "mechanism:/mechanism/sampler",
+            "mechanism:/conditions/support"
+          ],
+          "absent": "(?i)laplace|gaussian|geometric_draw|add_noise|noise_share",
+          "gap": "The sampler exists only in Python.",
+          "owner": "S01 (#55)"
+        },
+        {
+          "id": "noise-before-rounding",
+          "statement": "Noise is added to the integer sum before rounding, before anything derived from the sum leaves the party.",
+          "status": "unsupported",
+          "covers": [
+            "mechanism:/mechanism/placement",
+            "mechanism:/conditions/quantization_and_rounding"
+          ],
+          "contradicts": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/receipt.rs",
+              "contains": "receipt.released.weighted_sum == sum"
+            }
+          ],
+          "gap": "The clean sum is rounded and exported in the receipt.",
+          "owner": "S03 (#55)"
+        }
+      ]
+    },
+    {
+      "topic": "finite-arithmetic",
+      "obligations": [
+        {
+          "id": "clean-sum-does-not-wrap",
+          "statement": "The reconstructed sum is refused if it lies outside [0, 160 D].",
+          "status": "verified-by-code",
+          "covers": [],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "encoded_sum <= 160 * u64::from(denominator)"
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+              "name": "decode_sum_rejects_out_of_range_and_wrapped_aggregate",
+              "asserts": "aggregate-range-overflow"
+            }
+          ]
+        },
+        {
+          "id": "noisy-sum-modulus",
+          "statement": "The noisy sum uses exact or checked arithmetic and a declared odd modulus.",
+          "status": "unsupported",
+          "covers": [
+            "mechanism:/mechanism/release",
+            "mechanism:/conditions/modulo",
+            "mechanism:/conditions/overflow"
+          ],
+          "absent": "(?i)laplace|gaussian|geometric_draw|add_noise|noise_share",
+          "gap": "There is no noisy sum.",
+          "owner": "S01 (#55)"
+        }
+      ]
+    },
+    {
+      "topic": "selective-abort",
+      "obligations": [
+        {
+          "id": "abort-keeps-its-record",
+          "statement": "An abort after a reservation keeps every reservation and exposure row.",
+          "status": "verified-by-code",
+          "covers": [
+            "accounting:/accounting_rules/2"
+          ],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "UPDATE rounds SET phase='aborted' WHERE id=?1"
+            }
+          ],
+          "absent": "DELETE FROM observations|UPDATE observations SET (?!status)",
+          "tests": [
+            {
+              "file": "crates/fzkml-run/src/api.rs",
+              "name": "cancel_after_reservation_records_operator_cancel_and_keeps_rows",
+              "asserts": "rows[..9], reserved[..]"
+            },
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+              "name": "observed_sum_stays_accounted_when_aborted_and_reopened",
+              "asserts": "\"aborted\""
+            }
+          ]
+        },
+        {
+          "id": "abort-does-not-read-clean-data",
+          "statement": "The decision to release or abort is a function of noisy values and public facts.",
+          "status": "unsupported",
+          "covers": [
+            "mechanism:/conditions/abort",
+            "mechanism:/mechanism/model_rule",
+            "entropy:/rules/0",
+            "entropy:/assumptions/entropy_policy_fields/5"
+          ],
+          "contradicts": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "\"released-model-outside-parent-range\""
+            }
+          ],
+          "gap": "The range abort reads the clean model, so the public status can separate neighbouring inputs. A noisy mode needs the clamp instead.",
+          "owner": "S03 (#55, #56)"
+        }
+      ]
+    },
+    {
+      "topic": "recipient-collusion",
+      "obligations": [
+        {
+          "id": "at-most-one-colluding-recipient",
+          "statement": "At most one of the three recipients colludes.",
+          "status": "declared-by-configuration",
+          "covers": [],
+          "config": [
+            {
+              "file": "specs/profiles/pilot-a1.json",
+              "pointer": "/roles/max_colluding_recipients",
+              "value": 1
+            },
+            {
+              "file": "specs/profiles/pilot-a1.json",
+              "pointer": "/roles/aggregation_recipients",
+              "value": 3
+            },
+            {
+              "file": "specs/profiles/pilot-a1.json",
+              "pointer": "/roles/release_threshold",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "one-share-hides-the-update",
+          "statement": "One recipient's share and the commitments hide the update.",
+          "status": "awaiting-review",
+          "covers": [],
+          "gap": "Tests cover the threshold algebra. The hiding of the whole composition is not reviewed.",
+          "owner": "reviewer (DEC-10), #107"
+        },
+        {
+          "id": "sum-holder-is-protected",
+          "statement": "Nobody who could join a coalition sees the clean sum.",
+          "status": "unsupported",
+          "covers": [],
+          "contradicts": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "(\"coordinator\", \"exposed-clean-sum\", \"explicitly-unprotected\")"
+            }
+          ],
+          "gap": "The coordinator, authority and auditor can rebuild the clean sum, so output noise would not protect against them.",
+          "owner": "maintainer (#57)"
+        },
+        {
+          "id": "one-honest-noise-share",
+          "statement": "At least one noise share stays honest and unknown to the coalition.",
+          "status": "unsupported",
+          "covers": [
+            "entropy:/rules/2"
+          ],
+          "absent": "(?i)laplace|gaussian|geometric_draw|add_noise|noise_share",
+          "gap": "No noise shares exist.",
+          "owner": "S01 and S03 (#56)"
+        }
+      ]
+    },
+    {
+      "topic": "sampling",
+      "obligations": [
+        {
+          "id": "no-amplification-claimed",
+          "statement": "Every client takes part in every round, and no amplification is claimed.",
+          "status": "declared-by-configuration",
+          "covers": [
+            "accounting:/accounting_rules/0"
+          ],
+          "config": [
+            {
+              "file": "specs/profiles/pilot-a1.json",
+              "pointer": "/roles/training_clients",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "random-subsampling",
+          "statement": "Clients are sampled at random with a hidden, independent choice.",
+          "status": "unsupported",
+          "covers": [],
+          "absent": "(?i)subsampl|sampling_rate|poisson",
+          "gap": "There is no sampling. Any amplification claim is refused.",
+          "owner": "none planned (#59)"
+        }
+      ]
+    },
+    {
+      "topic": "cohort-membership",
+      "obligations": [
+        {
+          "id": "cohort-bound-to-the-round",
+          "statement": "Only invited clients with a valid credential take part, and the roster is part of the context.",
+          "status": "verified-by-code",
+          "covers": [],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/roles.rs",
+              "contains": "\"accepted-set-order-weight-or-duplicate\""
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/admission_tests.rs",
+              "name": "roster_membership_is_required_at_contribute_admit_and_freeze",
+              "asserts": "uninvited-credential"
+            }
+          ]
+        },
+        {
+          "id": "cohort-chosen-without-private-data",
+          "statement": "The operator chooses the cohort without looking at private data.",
+          "status": "unsupported",
+          "covers": [],
+          "gap": "Nothing records how the roster was chosen. Without this rule a changing cohort has no bound.",
+          "owner": "maintainer (#57, #59)"
+        }
+      ]
+    },
+    {
+      "topic": "repeated-disclosures",
+      "obligations": [
+        {
+          "id": "one-disclosure-per-parent",
+          "statement": "One parent state authorizes at most one disclosure.",
+          "status": "verified-by-code",
+          "covers": [],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "\"parent-already-authorized-other-disclosure\""
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+              "name": "race_two_contexts_same_parent_one_release",
+              "asserts": "parent-already-authorized-other-disclosure"
+            }
+          ]
+        },
+        {
+          "id": "identical-redelivery",
+          "statement": "Delivering the same stored output again adds no event.",
+          "status": "verified-by-code",
+          "covers": [
+            "accounting:/accounting_rules/3"
+          ],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "INSERT OR IGNORE INTO observations"
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+              "name": "redelivery_adds_no_new_accounted_event",
+              "asserts": "ledger.observations(id).unwrap(), rows"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "composition-budget",
+      "obligations": [
+        {
+          "id": "charge-before-disclosure",
+          "statement": "Every reservation is charged before any output that depends on it.",
+          "status": "unsupported",
+          "covers": [
+            "accounting:/accounting_rules/1"
+          ],
+          "absent": "(?i)epsilon|privacy_budget",
+          "gap": "The runtime records each reservation, but it charges no epsilon.",
+          "owner": "S03 (#57)"
+        },
+        {
+          "id": "budget-stops-the-ledger",
+          "statement": "A reservation is refused when the budget is used up.",
+          "status": "unsupported",
+          "covers": [
+            "accounting:/accounting_rules/4"
+          ],
+          "absent": "(?i)epsilon|privacy_budget",
+          "gap": "The accepted limits (epsilon 4 in total, 2 reservations) are policy values that no code enforces.",
+          "owner": "S03 (#57)"
+        }
+      ]
+    },
+    {
+      "topic": "transcript-accounting",
+      "obligations": [
+        {
+          "id": "rows-for-declared-observers",
+          "statement": "Every declared observer has a classified row; an unknown pair is refused.",
+          "status": "verified-by-code",
+          "covers": [],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "\"unclassified-observation\""
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+              "name": "every_written_pair_is_classified_and_unlisted_pair_refused",
+              "asserts": "unclassified-observation"
+            }
+          ]
+        },
+        {
+          "id": "unprotected-row-blocks-the-claim",
+          "statement": "An explicitly unprotected observation blocks a protected-release claim.",
+          "status": "verified-by-code",
+          "covers": [
+            "accounting:/accounting_rules/5"
+          ],
+          "runtime": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable.rs",
+              "contains": "\"explicitly-unprotected\""
+            },
+            {
+              "file": "src/fzkml_transcript/ledger.py",
+              "contains": "unprotected transcript blocks a protected-release claim"
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/fzkml-core/src/aggregation/durable_tests.rs",
+              "name": "explicitly_unprotected_row_blocks_accounted_release",
+              "asserts": "explicitly-unprotected"
+            }
+          ]
+        },
+        {
+          "id": "transcript-is-complete",
+          "statement": "Logs, timing, status and files hold no output outside the observer table.",
+          "status": "awaiting-review",
+          "covers": [],
+          "gap": "Canary scans cover the planted values only. Timing is not covered.",
+          "owner": "reviewer (DEC-10), #52"
+        }
+      ]
+    }
+  ]
+}
