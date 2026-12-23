@@ -1,0 +1,335 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "FZKML bounded M5 workload run",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "approved",
+  "attempts",
+  "claims",
+  "dataset_provenance",
+  "environment",
+  "excluded",
+  "harmful_updates",
+  "native_train_step_seconds",
+  "observations",
+  "participation",
+  "proof_mode",
+  "reproduce",
+  "scope",
+  "source_dirty",
+  "source_files",
+  "source_head",
+  "version"
+ ],
+ "properties": {
+  "version": {
+   "const": "fzkml-m5-run-3"
+  },
+  "claims": {
+   "type": "array",
+   "minItems": 8,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^FZK-R[0-9]{3}$"
+   }
+  },
+  "source_head": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "source_dirty": {
+   "type": "boolean"
+  },
+  "source_files": {
+   "type": "object",
+   "minProperties": 10,
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}$"
+   }
+  },
+  "dataset_provenance": {
+   "type": "string",
+   "minLength": 1
+  },
+  "scope": {
+   "type": "object",
+   "required": [
+    "89",
+    "90",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95"
+   ]
+  },
+  "reproduce": {
+   "type": "string",
+   "minLength": 1
+  },
+  "environment": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "binary_sha256",
+    "cpu",
+    "logical_cpus",
+    "os",
+    "python",
+    "rustc"
+   ],
+   "properties": {
+    "os": {
+     "type": "string",
+     "minLength": 1
+    },
+    "cpu": {
+     "type": "string",
+     "minLength": 1
+    },
+    "logical_cpus": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "rustc": {
+     "type": "string",
+     "minLength": 1
+    },
+    "python": {
+     "type": "string",
+     "minLength": 1
+    },
+    "binary_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   }
+  },
+  "proof_mode": {
+   "const": "genuine-groth16-bn254-local-setup"
+  },
+  "attempts": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 3,
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "outcome",
+       "relation_source_sha256",
+       "relations",
+       "wall_seconds"
+      ],
+      "properties": {
+       "outcome": {
+        "const": "completed"
+       },
+       "wall_seconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "relation_source_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "relations": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "cases",
+          "constraint_count",
+          "relation",
+          "setup_seconds"
+         ],
+         "properties": {
+          "relation": {
+           "enum": [
+            "median",
+            "inference",
+            "train",
+            "eligibility"
+           ]
+          },
+          "constraint_count": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "setup_seconds": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "cases": {
+           "type": "array",
+           "minItems": 1,
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "id",
+             "output",
+             "proof_bytes",
+             "rejected",
+             "verification_seconds",
+             "witness_and_proving_seconds"
+            ],
+            "properties": {
+             "id": {
+              "type": "string",
+              "minLength": 1
+             },
+             "output": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+               "type": "integer"
+              }
+             },
+             "witness_and_proving_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+             },
+             "verification_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+             },
+             "proof_bytes": {
+              "const": 128
+             },
+             "rejected": {
+              "type": "array",
+              "minItems": 5,
+              "items": {
+               "enum": [
+                "output",
+                "commitment",
+                "malformed-proof",
+                "truncated-proof",
+                "other-key",
+                "other-case-proof"
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "exit_code",
+       "outcome",
+       "wall_seconds"
+      ],
+      "properties": {
+       "outcome": {
+        "const": "failed"
+       },
+       "exit_code": {
+        "type": "integer"
+       },
+       "wall_seconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "outcome",
+       "wall_seconds"
+      ],
+      "properties": {
+       "outcome": {
+        "const": "timeout"
+       },
+       "wall_seconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      }
+     }
+    ]
+   }
+  },
+  "native_train_step_seconds": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "observations": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "89",
+    "90",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95"
+   ],
+   "properties": {
+    "89": {
+     "type": "object"
+    },
+    "90": {
+     "type": "object"
+    },
+    "91": {
+     "type": "object"
+    },
+    "92": {
+     "type": "object"
+    },
+    "93": {
+     "type": "object"
+    },
+    "94": {
+     "type": "object"
+    },
+    "95": {
+     "type": "object"
+    }
+   }
+  },
+  "harmful_updates": {
+   "type": "object",
+   "required": [
+    "opposing_updates",
+    "label_poisoning",
+    "findings"
+   ]
+  },
+  "excluded": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "approved": {
+   "const": false
+  },
+  "participation": {
+   "type": "object",
+   "minProperties": 1
+  }
+ }
+}

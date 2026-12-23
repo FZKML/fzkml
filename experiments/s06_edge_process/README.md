@@ -8,8 +8,7 @@ and new-entity split is retained. Its baseline MSE is 5/2 and phase forecast
 MSE is 1/4.
 
 ```sh
-git show f055006ec2ac039ed45ac290206300009d1d5df7:experiments/m5/workloads.py > "$SCHEDULE"
-uv run --locked python experiments/s06_edge_process/run.py --schedule-source "$SCHEDULE"
+uv run --locked python experiments/s06_edge_process/run.py --schedule-source experiments/m5/workloads.py
 ```
 
 Four devices are logically invited. Three distinct local worker processes

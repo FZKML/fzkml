@@ -18,7 +18,7 @@
     "src/fzkml_ci/report.py": "sha256:d782c07f226447d10d6daa5c6c1de38b873d174d3dc93b5a5550c3e08167a68e",
     "src/fzkml_ci/benchmark.py": "sha256:6caea51467a816d6cfaa2c63640e905af4e971634b50a4f0c3d3273ac62c7831",
     "src/fzkml_ci/__main__.py": "sha256:3005e0130ccb393329bcc990c3ea0d2ae90434965e0dd54c0f3dd07c0fad2490",
-    "crates/fzkml-core/src/lib.rs": "sha256:e0f7bff4e8a4c2d4d980da7b257859d7c71a44b3e600a296949fbcb7780a0486",
+    "crates/fzkml-core/src/lib.rs": "sha256:d5b729ad0e9deef899bcd5bb738041c1fb044905ae7b32fc06fecb1bca4fcb16",
     "crates/fzkml-core/src/proof.rs": "sha256:9c2de0266e507f04887e0211aef9914ed8d94f5e3f5c91a495f2984ba4470f94",
     "crates/fzkml-python/src/lib.rs": "sha256:bf25320bce0d26291a80a5ca44c496160cdaf1b4e909e66e52cfff1c646385ff",
     "bindings/python/fzkml_native/__init__.py": "sha256:5d39e0b719b8afb3be8aad6748daa5b0fa35b769be03ae4d22958b436d10d912",

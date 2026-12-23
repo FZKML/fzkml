@@ -1,0 +1,13 @@
+{
+ "kind": "s05-software-files-v1",
+ "files": {
+  "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+  "experiments/m5_s03_adapters/run.py": "7018096e44255cbcee87abe02e8d06592881ebe1cbc5b48ceaa7893a9a523ad8",
+  "experiments/m5_s03_families/run.py": "2cd2ed4638d2caceadb6838fdbb36305ec8302ef6cbeac4cd85b3e53d00d9db1",
+  "experiments/m5_s03_language/run.py": "ecd1a2dd4e75be102f2b6ff2135e15937da2d8a07e04a29a0f22e29eaae77cd8",
+  "src/fzkml_models/__init__.py": "483f4d544cd5d02f6e5f177348b0a4fc7151f251525d2ed16516e85d4db182c2",
+  "src/fzkml_models/adapters.py": "185ca8cfd2e53b92a378491f678251a7a5282adea6828aa0aad88016a1998920",
+  "src/fzkml_models/algebra.py": "fdc3b5d39a507a58d6dd431c9a757d51645f763cf4737d1adbab37e3f44476c5",
+  "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
+ }
+}
