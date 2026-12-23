@@ -1,0 +1,44 @@
+{
+  "version": "s05-adoption-design-1",
+  "issue": 105,
+  "kind": "simulated-design-check",
+  "note": "Assumed rates. No institution was contacted or observed.",
+  "sample_size": {
+    "control_rate": 0.2,
+    "differences": [
+      0.1,
+      0.15,
+      0.2
+    ],
+    "target_power": 0.8,
+    "max_blocks": 180
+  },
+  "simulation": {
+    "blocks": 72,
+    "repetitions": 2000,
+    "seed": 105,
+    "stratum_control_rates": [
+      0.05,
+      0.2,
+      0.35
+    ],
+    "difference": 0.2,
+    "missing_rates": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "exposed_control_shares": [
+      0.1,
+      0.25,
+      0.5
+    ],
+    "sites_per_authority": 3,
+    "treated_negative_withdrawal": 0.3
+  },
+  "expectations": {
+    "valid_size_at_most": 0.05,
+    "interval_coverage_at_least": 0.93,
+    "negative_controls_exceed": 0.1
+  }
+}
