@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fzkml.org/schemas/dp-gate-result-1.0.0.json",
+  "$id": "https://fzkml.org/schemas/dp-gate-result-2.0.0.json",
   "title": "Pilot-a1 DP parameter gate fixture result (CI-19, #114)",
   "type": "object",
   "additionalProperties": false,
@@ -11,12 +11,12 @@
     "codes": {"type": "array", "items": {"type": "string", "minLength": 1}}
   },
   "properties": {
-    "schema_version": {"const": "dp-gate-result-1.0.0"},
+    "schema_version": {"const": "dp-gate-result-2.0.0"},
     "contract": {
       "type": "object",
       "additionalProperties": false,
       "required": ["version", "sha256"],
-      "properties": {"version": {"const": "dp-gate-pilot-a1-v1"}, "sha256": {"$ref": "#/$defs/sha"}}
+      "properties": {"version": {"const": "dp-gate-pilot-a1-v2"}, "sha256": {"$ref": "#/$defs/sha"}}
     },
     "fixtures_sha256": {"$ref": "#/$defs/sha"},
     "source": {
@@ -43,7 +43,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "kind", "expected_outcome", "outcome", "expected_codes", "codes", "checks", "matched"],
+        "required": ["id", "kind", "expected_outcome", "outcome", "expected_codes", "codes", "conditions", "checks", "matched"],
         "properties": {
           "id": {"type": "string", "minLength": 1},
           "kind": {"enum": ["positive", "negative"]},
@@ -51,6 +51,10 @@
           "outcome": {"$ref": "#/$defs/outcome"},
           "expected_codes": {"$ref": "#/$defs/codes"},
           "codes": {"$ref": "#/$defs/codes"},
+          "conditions": {
+            "type": "object",
+            "additionalProperties": {"type": "string", "pattern": "^specs/privacy/[a-z0-9-]+\\.json#/"}
+          },
           "checks": {
             "type": "object",
             "additionalProperties": {

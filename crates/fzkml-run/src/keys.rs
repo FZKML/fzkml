@@ -836,6 +836,13 @@ mod tests {
                 .verifying_key()
                 .to_bytes()
         }
+        fn epoch(&self, name: &str) -> u32 {
+            RoleKeyFile::load(&self.keys(name))
+                .unwrap()
+                .1
+                .header
+                .key_epoch
+        }
         fn open(&self, name: &str) -> Result<Ledger> {
             let (key, _) = RoleKeyFile::load(&self.keys(name))?;
             let manifest = self.setup.manifest()?;
@@ -929,6 +936,44 @@ mod tests {
                 Some(ContractError("wrong-ledger-authority-or-genesis"))
             );
         }
+    }
+
+    /// #346: successive authority keys carry distinct, increasing `key_epoch` values, also
+    /// when an interrupted rotation is finished or replaced by a re-run.
+    #[test]
+    fn successive_authority_keys_have_distinct_epochs() {
+        let r = Rotation::new();
+        assert_eq!(r.epoch("authority.key"), 1);
+        r.rotate().unwrap();
+        assert_eq!((r.epoch(&retired(1)), r.epoch("authority.key")), (1, 2));
+        // Stopped after the commit of rotation 2: the re-run installs that same key.
+        r.rotate_with_fault("R2");
+        assert_eq!(r.epoch(PENDING), 3);
+        r.rotate().unwrap();
+        assert_eq!((r.epoch(&retired(2)), r.epoch("authority.key")), (2, 3));
+        // Stopped before the commit of rotation 3: the key that never signed for the ledger
+        // is set aside, and the one that replaces it takes the same epoch.
+        r.rotate_with_fault("R1");
+        let stale = r.public(PENDING);
+        r.rotate().unwrap();
+        assert_eq!((r.epoch(&retired(3)), r.epoch("authority.key")), (3, 4));
+        assert_eq!(r.epoch(&abandoned(&stale)), 4);
+    }
+
+    /// A setup rotated before #346 holds epoch 1 in its current key although the ledger
+    /// has a rotation: the next key's epoch follows the ledger, so it still differs.
+    #[test]
+    fn authority_epoch_follows_the_ledger_not_the_previous_key_file() {
+        let r = Rotation::new();
+        r.rotate().unwrap();
+        let (key, _) = RoleKeyFile::load(&r.keys("authority.key")).unwrap();
+        std::fs::remove_file(r.keys("authority.key")).unwrap();
+        RoleKeyFile::new(&key, "authority", None, 1)
+            .unwrap()
+            .save(&r.keys("authority.key"))
+            .unwrap();
+        r.rotate().unwrap();
+        assert_eq!((r.epoch(&retired(2)), r.epoch("authority.key")), (1, 3));
     }
 
     #[test]
