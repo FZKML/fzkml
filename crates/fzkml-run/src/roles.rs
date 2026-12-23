@@ -307,6 +307,19 @@ pub fn retired_authority_key(sequence: u64) -> String {
     format!("authority.retired-{sequence}.key")
 }
 
+/// `key_epoch` in the header of the authority key that rotation `sequence` installs
+/// (#346). `setup` writes epoch 1, so the first rotation's key has epoch 2. It follows
+/// the ledger, not the previous key file, so it also grows for a setup whose earlier
+/// rotations all wrote epoch 1. It is a label: the ledger and the hand-over records
+/// identify an authority by its public key. The manifest's `key_epoch` is another
+/// number (the proof parameters' epoch).
+fn authority_key_epoch(sequence: u64) -> Result<u32> {
+    sequence
+        .checked_add(1)
+        .and_then(|epoch| u32::try_from(epoch).ok())
+        .ok_or(ContractError("key-file-header"))
+}
+
 fn sync_dir(dir: &Path) -> Result<()> {
     std::fs::File::open(dir)
         .and_then(|d| d.sync_all())
@@ -422,7 +435,8 @@ pub fn rotate_authority(setup: &Setup, ledger: &Path) -> Result<RotationRecord> 
     let retired = keys.join(retired_authority_key(sequence));
     let old = crate::keys::read_private(&current)?;
     ensure(existing(&retired, &old) != Existing::Other, "setup-write")?;
-    let (new, file) = crate::keys::generate("authority", None, 1)?;
+    let epoch = authority_key_epoch(sequence)?;
+    let (new, file) = crate::keys::generate("authority", None, epoch)?;
     match file.save(&pending) {
         Ok(()) => sync_dir(&keys)?,
         Err(ContractError("private-file-write")) => {

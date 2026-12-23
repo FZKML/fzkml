@@ -400,6 +400,14 @@ check it from the original anchor. The old key file is kept as
 (#346). A name already taken by a different key is refused (`setup-write`) before
 anything is written.
 
+The header of each authority key file carries a `key_epoch`: 1 for the key `setup`
+writes, and `<sequence> + 1` for the key that rotation `<sequence>` installs. Keys
+rotated before this rule all carry 1; the next rotation continues from the ledger's
+sequence. It is a label for telling key files apart: the ledger and the hand-over
+records identify an authority by its public key. It is not the manifest's `key_epoch`,
+which names the proof parameters. An abandoned key (below) has the same epoch as the
+key that replaced it.
+
 The new key is written to `keys/authority.pending.key` before the ledger commits, and
 moved over `keys/authority.key` only after the old key is copied to its retired name.
 If the command is interrupted and `keys/authority.pending.key` exists, run it again

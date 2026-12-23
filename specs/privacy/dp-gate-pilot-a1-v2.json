@@ -1,0 +1,352 @@
+{
+  "version": "dp-gate-pilot-a1-v2",
+  "supersedes": "dp-gate-pilot-a1-v1, last present at commit 4b7839c23c0f9bb4449599a5f7dae58bcd18170e: it ignored undeclared parameters, had no support, overflow or observer rule, and did not map codes to theorem conditions",
+  "issue": "CI-19 (#114), S02-E2",
+  "evidence_class": "reference checker on main's #54/#55/#57 records; no privacy is established, enforced or reviewed",
+  "status": "gate disabled for the pilot: the profile declares DP unsupported, the runtime adds no noise (#55 not integrated) and no reviewer is named (DEC-10)",
+  "code": "python/fzkml_math/pilot_dp_gate.py",
+  "fixtures": "specs/privacy/dp-gate-fixtures-pilot-a1-v2.json",
+  "result_schema": "schemas/dp-gate-result-2.0.0.json",
+  "profile": "specs/profiles/pilot-a1.json",
+  "references": {
+    "released_function": "specs/privacy/sensitivity-pilot-a1-v1.json (#54): released_function, local_update_table_sha256, Delta = 200",
+    "mechanism_theorem": "specs/privacy/mechanism-pilot-a1-v1.json (#55): digest of version, released_function_sha256, mechanism, theorem, conditions",
+    "accountant_policy": "python/fzkml_math/pilot_accounting.py policy(observer, cap, rounds).record() (#57): fixed cohort, no amplification, charge at reservation",
+    "attestation": "reviews/fzk-r069-v2/disposition.template.json shape (#107) plus reviewed_digests over the first three digests; the v2 packet excludes DP, so this field is a proposed interface, not an existing review scope"
+  },
+  "modes": {
+    "exact-aggregate-unprotected": "the pilot as it runs; no DP claim; DP checks are not applicable; outcome accepted-unprotected",
+    "dp-discrete-laplace-v1": "refused unless every check passes; on a real profile the profile-admits-dp check always fails in this version"
+  },
+  "digests": {
+    "released_function_sha256": "SHA-256 of the compact sorted-key JSON of the #54 released_function (the encoding the #55 record pins)",
+    "mechanism_theorem_sha256": "ledger digest (canonical JSON plus newline) of the #55 record's version, released_function_sha256, mechanism, theorem and conditions",
+    "accountant_policy_sha256": "ledger digest of the #57 LedgerPolicy record for the declared observer, epsilon cap and rounds",
+    "attestation_sha256": "ledger digest of the attestation object"
+  },
+  "checks": {
+    "profile": "profile digest matches and the label is pilot-a1",
+    "privacy-mode": "known config version and mode; no undeclared parameter at the top level or in semantics, mechanism and accountant; an unprotected configuration carries no DP parameter",
+    "digests-present": "all four digests non-empty",
+    "released-function": "declared function equals #54's (else sensitivity-extension-required), its digest recomputes and equals #55's pin, and the local-update table recomputed from the declared rounding and denominators equals #54's table digest",
+    "mechanism": "#55 digest; family discrete-laplace; sampler geometric-difference-v1; support all-integers-untruncated; arithmetic exact-or-overflow-checked; adjacency replace-one-client-record; no clipping beyond proved ranges; noise on S at the reconstructing party; clamp of RNE as the only model rule; Delta = 200; finite ring (1 <= a < b <= 2^16, odd 3 <= m <= 2^20, m/2 >= 408, wrap probability < 2^-64); epsilon per release exactly Delta (b-a)/a; delta 0",
+    "accountant": "amplification none; basic sequential composition; cohort equals the fixed three-client roster; observer has no explicitly unprotected view under the #57 target design; a equals calibrate(Delta, cap); declared epsilon not below the #57 charge; retries charged at reservation, one release per parent and an epsilon limit of at least rounds times the charge (else unaccounted-repeated-release); delta limit 0; policy digest recomputes",
+    "attestation": "digest recomputes; not a template; reviewer, maintainer appointment and disposition present; no unresolved obligations; reviewed_digests equal the first three digests; a synthetic attestation is refused unless synthetic stand-ins are explicitly allowed",
+    "profile-admits-dp": "the profile's privacy.DP is unsupported on pilot-a1, so this fails; a synthetic test profile passes only when synthetic stand-ins are allowed; any other value is unknown"
+  },
+  "theorem_conditions": {
+    "mismatched-integer-noise-mechanism": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/mechanism/noise",
+      "why": "the bound is proved for discrete Laplace noise on Z only"
+    },
+    "unsupported-sampler": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/mechanism/sampler",
+      "why": "only the G1 - G2 sampler is shown to have the theorem's law"
+    },
+    "noise-support-not-full": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/support",
+      "why": "truncated noise gives neighbours different supports, so no finite epsilon holds"
+    },
+    "arithmetic-may-overflow": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/overflow",
+      "why": "the theorem is over exact integers; silent wrap-around before the declared modulus is another function"
+    },
+    "clipping-not-covered-by-sensitivity": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/clipping",
+      "why": "the sensitivity is derived for the proved ranges without further clipping"
+    },
+    "noise-placement-not-covered": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/quantization_and_rounding",
+      "why": "rounding is post-processing only when the noise is already on the integer S"
+    },
+    "release-rule-not-post-processing": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/abort",
+      "why": "a release decision that reads the clean model is not a function of the noisy sum"
+    },
+    "sensitivity-mismatch": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/sensitivity",
+      "why": "epsilon is Delta ln(b/a), so a wrong Delta gives a wrong epsilon"
+    },
+    "unsupported-finite-mechanism": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/mechanism/release",
+      "why": "a, b and m must be a valid ratio and an odd modulus for the centred residue"
+    },
+    "modulus-wrap-bound": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions/modulo",
+      "why": "m affects accuracy only while the wrap probability stays below the declared bound"
+    },
+    "epsilon-unparseable": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/theorem",
+      "why": "no epsilon and delta to compare with the theorem"
+    },
+    "epsilon-understated": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/theorem",
+      "why": "below Delta (b - a)/a, the rational upper bound on Delta ln(b/a)"
+    },
+    "epsilon-not-the-theorem-bound": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/theorem",
+      "why": "differs from Delta (b - a)/a, so it is not the figure the theorem gives"
+    },
+    "delta-not-pure": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/theorem",
+      "why": "the theorem gives delta = 0"
+    },
+    "undeclared-parameter": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/theorem",
+      "why": "the theorem covers exactly the declared mechanism; a field the gate does not know may change it"
+    },
+    "unsupported-adjacency": {
+      "kind": "theorem",
+      "record": "specs/privacy/sensitivity-pilot-a1-v1.json",
+      "pointer": "/adjacency/supported",
+      "why": "the sensitivity is derived for replacing one client's record"
+    },
+    "sensitivity-extension-required": {
+      "kind": "theorem",
+      "record": "specs/privacy/sensitivity-pilot-a1-v1.json",
+      "pointer": "/extension_rule",
+      "why": "a changed released function needs its own sensitivity record"
+    },
+    "released-function-table-mismatch": {
+      "kind": "theorem",
+      "record": "specs/privacy/sensitivity-pilot-a1-v1.json",
+      "pointer": "/released_function/local_update_table_sha256",
+      "why": "the declared rounding or denominators compute another function"
+    },
+    "released-function-missing": {
+      "kind": "record-binding",
+      "record": "specs/privacy/sensitivity-pilot-a1-v1.json",
+      "pointer": "/released_function",
+      "why": "nothing to compare with the #54 function"
+    },
+    "released-function-digest-mismatch": {
+      "kind": "record-binding",
+      "record": "specs/privacy/sensitivity-pilot-a1-v1.json",
+      "pointer": "/released_function",
+      "why": "the digest does not match the declared function"
+    },
+    "released-function-not-the-55-function": {
+      "kind": "record-binding",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/released_function_sha256",
+      "why": "the mechanism record is about another released function"
+    },
+    "mechanism-missing": {
+      "kind": "record-binding",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/mechanism",
+      "why": "no mechanism declared"
+    },
+    "mechanism-theorem-digest-mismatch": {
+      "kind": "record-binding",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/conditions",
+      "why": "the declared theorem or conditions are not the #55 ones"
+    },
+    "amplification-claim-not-supported": {
+      "kind": "theorem",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules/0",
+      "why": "a fixed cohort has no subsampling, so each reservation costs the full bound"
+    },
+    "cohort-mismatch": {
+      "kind": "theorem",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules/0",
+      "why": "the accounting is for the fixed three-client cohort"
+    },
+    "unsupported-composition": {
+      "kind": "theorem",
+      "record": "specs/privacy/mechanism-pilot-a1-v1.json",
+      "pointer": "/theorem",
+      "why": "only basic sequential composition of the pure bound is derived"
+    },
+    "accountant-mechanism-mismatch": {
+      "kind": "theorem",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules/0",
+      "why": "the charged bound must be that of the declared a and b"
+    },
+    "unaccounted-repeated-release": {
+      "kind": "theorem",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules/2",
+      "why": "every reservation, retry and further release is charged"
+    },
+    "observer-not-protected": {
+      "kind": "theorem",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules/5",
+      "why": "an observer with an explicitly unprotected view, such as the clean sum, has no protected-release claim"
+    },
+    "accountant-missing": {
+      "kind": "record-binding",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules",
+      "why": "no accountant declared"
+    },
+    "accountant-unparseable": {
+      "kind": "record-binding",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules",
+      "why": "cap, rounds or limits cannot be evaluated"
+    },
+    "accountant-policy-invalid": {
+      "kind": "record-binding",
+      "record": "specs/privacy/accounting-pilot-a1-v1.json",
+      "pointer": "/accounting_rules",
+      "why": "no ledger policy can be built from the declaration"
+    },
+    "accountant-policy-digest-mismatch": {
+      "kind": "record-binding",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/digests/accountant_policy_sha256",
+      "why": "the digest is not that of the declared policy"
+    },
+    "missing-digest": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/digests-present",
+      "why": "one of the four digests is absent"
+    },
+    "profile-digest-mismatch": {
+      "kind": "record-binding",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/profile",
+      "why": "the configuration was written for another profile"
+    },
+    "profile-not-pilot-a1": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/profile",
+      "why": "the records are derived for pilot-a1 only"
+    },
+    "unknown-privacy-mode": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/privacy-mode",
+      "why": "unknown mode or configuration version"
+    },
+    "profile-dp-unsupported": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/profile-admits-dp",
+      "why": "the profile declares DP unsupported"
+    },
+    "profile-dp-mode-unknown": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/profile-admits-dp",
+      "why": "unknown profile DP value"
+    },
+    "synthetic-profile": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/profile-admits-dp",
+      "why": "synthetic stand-ins were not allowed"
+    },
+    "attestation-missing": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-digest-mismatch": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-template-only": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-reviewer-missing": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-maintainer-appointment-reference-missing": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-disposition-missing": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-unresolved-obligations": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "attestation-reviewed-digest-mismatch": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    },
+    "synthetic-attestation": {
+      "kind": "gate-policy",
+      "record": "specs/privacy/dp-gate-pilot-a1-v2.json",
+      "pointer": "/checks/attestation",
+      "why": "the #107 review of exactly these digests is absent, incomplete or not genuine"
+    }
+  },
+  "outcomes": {
+    "accepted-unprotected": "unprotected mode and the profile matches; makes no DP claim",
+    "accepted-synthetic": "DP mode with every check passing, only reachable with synthetic stand-ins allowed (fixture runs); never a deployable DP acceptance",
+    "rejected": "any check failed; codes list every failure"
+  },
+  "commands": {
+    "fixtures": "PYTHONPATH=.:src uv run --locked python -m python.fzkml_math.pilot_dp_gate --fixtures --output .tools/dp-gate/result.json",
+    "one_config": "PYTHONPATH=.:src uv run --locked python -m python.fzkml_math.pilot_dp_gate --config <config.json> --output <verdict.json>  (exit 0 only for accepted-unprotected; 3 otherwise)"
+  },
+  "limitations": [
+    "A passing gate checks declared parameters against reference records; it proves no privacy of the deployed system. system_dp_established stays false.",
+    "The runtime adds no noise and keeps no accountant: the coordinator, operator, clients and auditor still see the clean weighted sum (#55, #57 finding A1). No configuration can make the pilot DP.",
+    "The sampler check is by name; its exact law and the entropy assumptions are the #55/#56 reference checks, not a property of any production sampler.",
+    "The attestation shape is a proposal: no reviewer is named (DEC-10) and the #107 v2 packet excludes DP. A synthetic attestation reviews nothing.",
+    "The released-function semantic check recomputes only the local-update table over the declared rounding and two denominators; other changes are caught by field comparison against #54, not semantically.",
+    "Expected fixture codes were generated by this checker and then reviewed one by one; they pin behaviour, they do not independently establish it.",
+    "Support, arithmetic and observer are declarations compared with the records. The gate does not inspect a sampler, an integer type or what an observer can really read.",
+    "theorem_conditions records which condition each code protects. That the conditions are the right ones, and sufficient, is the #107 review and is not established here."
+  ]
+}

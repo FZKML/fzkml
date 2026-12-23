@@ -1,8 +1,8 @@
 {
   "schema": "fzkml-branch-inventory-v1",
-  "main_revision": "2396e0062305105eb61f170100f7de9fa0845972",
-  "recorded_on": "2026-12-10",
-  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-10. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
+  "main_revision": "fa7a3431c3258eba992f6c8bc5d92e50286a90a4",
+  "recorded_on": "2026-12-22",
+  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-22. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
   "branches": [
     {
       "branch": "codex/s02/exact-math-references",
@@ -59,7 +59,7 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S02 protected-experiment results: 80 absent and 6 differing paths. Port through OS-09 (#197) by S02."
+        "reason": "S02 protected-experiment results: 71 absent and 7 differing paths. Port through OS-09 (#197) by S02."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -87,7 +87,7 @@
       ],
       "recommendation": {
         "value": "maintainer-decides",
-        "reason": "Mixed S01/S02 base of #158 and #160: 102 absent and 13 differing paths (evidence, Python bindings, scripts, experiments). Split into owner slices (S01 language bindings and neural reproduction, S02 references) before any landing; a single land would bypass per-owner review."
+        "reason": "Mixed S01/S02 base of #158 and #160: 85 absent and 15 differing paths (evidence, Python bindings, scripts, experiments). Split into owner slices (S01 language bindings and neural reproduction, S02 references) before any landing; a single land would bypass per-owner review."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -121,7 +121,7 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S03 research registry: 84 absent and 16 differing paths, mostly specifications/**. S03 lands specifications/ci_assurance/**, S04 adds the workflow step and inventory row. The #148 cell from this branch is ported separately in #244."
+        "reason": "S03 research registry: 63 absent and 17 differing paths, mostly specifications/**. S03 lands specifications/ci_assurance/**, S04 adds the workflow step and inventory row. The #148 cell from this branch is ported separately in #244."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -148,7 +148,7 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S03 admission fixtures: 52 absent and 14 differing paths under specifications/, docs/, claims/. S03 lands them with the registry row."
+        "reason": "S03 admission fixtures: 45 absent and 16 differing paths under specifications/, docs/, claims/. S03 lands them with the registry row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -286,7 +286,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/m0-scientific-specifications, which carries all 18 absent and 3 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/m0-scientific-specifications, which carries all 15 absent and 3 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -347,7 +347,7 @@
       ],
       "recommendation": {
         "value": "keep-as-research-branch",
-        "reason": "Pre-rewrite M0 specifications: 18 absent and 3 differing paths; contains codex/history-witness-dp. main holds later versions of the M0 specifications."
+        "reason": "Pre-rewrite M0 specifications: 15 absent and 3 differing paths; contains codex/history-witness-dp. main holds later versions of the M0 specifications."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -461,7 +461,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s01/117-s02-lineage, which carries all 0 absent and 3 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s01/117-s02-lineage. No absent or differing content is left on this head. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -507,7 +507,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 94 absent and 13 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 83 absent and 14 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -530,7 +530,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 94 absent and 13 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 83 absent and 14 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -642,7 +642,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 68 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 56 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -666,7 +666,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/59-matched-completion, which carries all 131 absent and 13 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/s02/59-matched-completion, which carries all 118 absent and 14 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -689,7 +689,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/compression-trajectory, which carries all 136 absent and 13 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/s02/compression-trajectory, which carries all 123 absent and 14 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -713,7 +713,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/59-completion-evidence, which carries all 127 absent and 13 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/s02/59-completion-evidence, which carries all 114 absent and 14 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -736,7 +736,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 111 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 100 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -761,7 +761,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 117 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 106 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -785,7 +785,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/exact-math-references, which carries all 138 absent and 13 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/s02/exact-math-references, which carries all 125 absent and 14 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -812,7 +812,7 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S02 data-lineage base (carries #159): 93 absent and 12 differing paths, largely shared with codex/s02/exact-math-references. Port through OS-09 (#197) by S02 together with that row."
+        "reason": "S02 data-lineage base (carries #159): 79 absent and 13 differing paths, largely shared with codex/s02/exact-math-references. Port through OS-09 (#197) by S02 together with that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -838,7 +838,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 104 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 93 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -861,7 +861,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/protected-experiments, which carries all 80 absent and 6 differing paths; decide on that row."
+        "reason": "Its head is an ancestor of live branch codex/s02/protected-experiments, which carries all 71 absent and 7 differing paths; decide on that row."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -884,7 +884,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 93 absent and 12 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/data-lineage, which carries all 79 absent and 13 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -931,7 +931,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 102 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/language-contract-bindings, which carries all 85 absent and 15 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -956,7 +956,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 123 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 110 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -980,7 +980,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 121 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 108 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1005,7 +1005,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 100 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s02/62-fairness-evidence, which carries all 89 absent and 14 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1035,7 +1035,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1065,7 +1065,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1099,7 +1099,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1126,7 +1126,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1153,7 +1153,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 63 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 56 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1179,7 +1179,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 52 absent and 14 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 45 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1204,7 +1204,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 54 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 47 absent and 18 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1231,7 +1231,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 49 absent and 14 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 42 absent and 16 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1258,7 +1258,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 30 absent and 13 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/77-admission-fixtures, which carries all 23 absent and 15 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1281,7 +1281,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 72 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 56 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1407,7 +1407,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 67 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 60 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1430,7 +1430,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 66 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 59 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1461,7 +1461,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 62 absent and 16 differing paths; decide on that row. Already deleted on origin."
+        "reason": "Its head is an ancestor of live branch codex/s03/authoritative-research-registry, which carries all 55 absent and 17 differing paths; decide on that row. Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -2235,7 +2235,7 @@
     },
     {
       "branch": "codex/s07/certified-frontier-reference",
-      "head_sha": "29e2ba541598975d022b71c1b2f9a069154ef339",
+      "head_sha": "bc2cd554797e5745b880adbec2053598b186b1f1",
       "remote": "present",
       "prs": [
         {
@@ -2249,12 +2249,12 @@
       ],
       "recommendation": {
         "value": "review-open-pr",
-        "reason": "#276 is open against main. At the 2396e00 pin it is far behind main with governance, validate and required-cpu red; three paths are absent from main and compliance/files.json differs."
+        "reason": "#276 is open against main. At the fa7a343 pin its head contains main up to 6 commits earlier; required-cpu passes and governance fails because its new tests/vectors/book/progress-v1.json is not in the asset registry; three paths are absent from main and compliance/files.json differs."
       },
       "decision": "undecided",
       "lands_by": null,
       "suggested_owner": null,
-      "note": "Added at the 2396e00 re-pin (2026-12-10)."
+      "note": "Added at the 2396e00 re-pin (2026-12-10). Head moved from 29e2ba541598 (fast-forward merge of main) at the fa7a343 re-pin."
     },
     {
       "branch": "codex/s07/measurement-map",
