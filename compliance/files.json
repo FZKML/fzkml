@@ -6330,6 +6330,15 @@
       ],
       "notice_files": []
     },
+    "scripts/operator-exercise": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specs/models/model-capacity-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -6691,6 +6700,15 @@
       "notice_files": []
     },
     "docs/NATIVE-REPLAY-PILOT-A1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "docs/OPERATOR-EXERCISE-PILOT-A1.md": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
