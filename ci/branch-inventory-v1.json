@@ -1,8 +1,8 @@
 {
   "schema": "fzkml-branch-inventory-v1",
-  "main_revision": "fa7a3431c3258eba992f6c8bc5d92e50286a90a4",
-  "recorded_on": "2026-12-22",
-  "recorded_from": "Re-pinned for #240 using origin codex/* refs and the GitHub PR API on 2026-12-22. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
+  "main_revision": "856853958433027fef00a1fdc4ea1f3e35be3eac",
+  "recorded_on": "2026-12-23",
+  "recorded_from": "Re-pinned for #240 using every origin head and the GitHub PR API on 2026-12-23. Deleted refs retain their prior immutable heads. Recommendations are S04 proposals; the decision fields record only explicit maintainer decisions.",
   "branches": [
     {
       "branch": "codex/s02/exact-math-references",
@@ -86,12 +86,12 @@
         31
       ],
       "recommendation": {
-        "value": "maintainer-decides",
-        "reason": "Mixed S01/S02 base of #158 and #160: 85 absent and 15 differing paths (evidence, Python bindings, scripts, experiments). Split into owner slices (S01 language bindings and neural reproduction, S02 references) before any landing; a single land would bypass per-owner review."
+        "value": "land",
+        "reason": "Do not merge the branch: port its owner slices. src/fzkml_research is open as #387 (S02). The M5 neural workloads (experiments/m5, crates/fzkml-core/src/model_workloads.rs) are being ported by S05. The remaining S02 references go through #197. Retire once those ports land."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S02 and S05, by slice",
       "note": "Issue #209 minimum row. Base of open PRs #158, #160. Branch head moved after PR #72 (later stacked merges). Head moved from cacc8d03f43c at the d0d970b pin."
     },
     {
@@ -121,11 +121,11 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S03 research registry: 63 absent and 17 differing paths, mostly specifications/**. S03 lands specifications/ci_assurance/**, S04 adds the workflow step and inventory row. The #148 cell from this branch is ported separately in #244."
+        "reason": "Do not merge the branch: port by directory. specifications/ci_assurance and its tests are on claude/s04-ci-assurance-contracts (S04). Left: specifications/m4, specifications/data_outcomes, specifications/conformance, claims/candidate-evidence-v1.json and two experiments. A paired-outcome port is in progress in S05."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row; S03 (#148 cell)",
+      "suggested_owner": "S03 for contracts, S05 for outcomes",
       "note": "Issue #209 minimum row. Branch head moved after PR #121 (later stacked merges)."
     },
     {
@@ -148,11 +148,11 @@
       ],
       "recommendation": {
         "value": "land",
-        "reason": "S03 admission fixtures: 45 absent and 16 differing paths under specifications/, docs/, claims/. S03 lands them with the registry row."
+        "reason": "Adds specifications/ci_assurance/completion.py and refinement-replay-parameters-v1.md to the registry branch. Both need specifications/m4, which is not on main. Land them after that directory, then retire."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "S03 lands specifications/ci_assurance/**; S04 adds the workflow step, digest refresh and gate-inventory row",
+      "suggested_owner": "S03",
       "note": "Issue #209 minimum row. Branch head moved after PR #154 (later stacked merges)."
     },
     {
@@ -172,12 +172,12 @@
         117
       ],
       "recommendation": {
-        "value": "maintainer-decides",
-        "reason": "The named #117 lineage landed through #143. Decide whether to port the remaining #118/#119 provenance and outcomes at 6c69b99 before retiring this branch."
+        "value": "retire",
+        "reason": "S02 checked this row on 2026-12-23 (#240). The #117 lineage landed through #143. The rest is an older #118/#119 change whose three files are behind main, so merging it would remove newer checks. Port the two #119 outcome functions separately, then retire."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": "OS-09 (#197) slice (S02) for the negatives under scripts/, specs/ci/, src/fzkml_ci/, tests/; S04 applies the scripts/validate and compliance/files.json lines",
+      "suggested_owner": "S02 for the two #119 functions",
       "note": "Issue #209 minimum row. Branch head moved after PR #143 (later stacked merges)."
     },
     {
@@ -198,12 +198,12 @@
         88
       ],
       "recommendation": {
-        "value": "maintainer-decides",
-        "reason": "S04 model-capacity lane (base of #133): 12 absent and 9 differing paths in ci/, src/, .github/. No issue currently asks for it on main; decide land (S04, with a workflow-digest review) or keep as research."
+        "value": "keep-as-research-branch",
+        "reason": "12 absent paths (ci/assurance, src/fzkml_assurance benchmark, reporting and worker, docs/assurance). No open issue asks for them, and main has its own benchmark policy and export code. Keep as a record rather than add a second implementation."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S04",
       "note": "Issue #209 minimum row. Branch head moved after PR #127 (later stacked merges)."
     },
     {
@@ -259,7 +259,7 @@
       ],
       "recommendation": {
         "value": "keep-as-research-branch",
-        "reason": "Pre-rewrite research/release lane: 15 absent and 16 differing paths; main carries its successors (research.yml, release-evidence). Contains codex/privacy-performance-research. Port only specific files on request."
+        "reason": "15 absent paths of the first M3/M4 profiling work (src/fzkml_research backends, kernels, profiling; experiments/m3-m4). Main uses later implementations. The raw observations are the reason to keep it."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -316,7 +316,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (55 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -435,7 +435,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (38 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (65 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -557,7 +557,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (56 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -907,7 +907,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded)."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded)."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1332,7 +1332,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (49 superseded)."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (167 superseded)."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1358,7 +1358,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1512,7 +1512,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (55 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (99 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1537,7 +1537,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (54 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (104 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1562,7 +1562,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (34 superseded)."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (192 superseded)."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1585,7 +1585,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1637,7 +1637,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (46 superseded)."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (167 superseded)."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1661,7 +1661,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (38 superseded)."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (194 superseded)."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1685,7 +1685,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (55 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (99 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1711,7 +1711,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (53 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (97 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1740,7 +1740,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (103 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1764,7 +1764,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (52 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1794,7 +1794,7 @@
       ],
       "recommendation": {
         "value": "retire",
-        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (56 superseded). Already deleted on origin."
+        "reason": "No absent or differing content: every path is on main or its branch object is in main's history (98 superseded). Already deleted on origin."
       },
       "decision": "undecided",
       "lands_by": null,
@@ -1921,12 +1921,12 @@
       "prs": [],
       "issues": [],
       "recommendation": {
-        "value": "maintainer-decides",
-        "reason": "No pull request targets main from this branch. It carries #264, #270 and #271 (merged into it on 2026-12-06), and at the 2396e00 pin two paths are absent from main (crates/fzkml-core/tests/state_v2_conformance.rs, docs/STATE-V2-CONFORMANCE.md) and seven differ. S01 content; whether it lands, is re-targeted or is kept is a maintainer decision."
+        "value": "land",
+        "reason": "Two absent files: a Rust test of the Context/State v2 known answers shared with Python, and its note. The seven differing files are older than main. S01 checks whether aggregation/v2_tests.rs already covers those answers, ports the test if not, then retires the branch."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S01",
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
     },
     {
@@ -2249,11 +2249,11 @@
       ],
       "recommendation": {
         "value": "review-open-pr",
-        "reason": "#276 is open against main. At the fa7a343 pin its head contains main up to 6 commits earlier; required-cpu passes and governance fails because its new tests/vectors/book/progress-v1.json is not in the asset registry; three paths are absent from main and compliance/files.json differs."
+        "reason": "#276 cannot pass governance: its book-derived vector may not enter the asset registry. Its code is ported without that vector in #396 (S05) and #388 (S04, to be withdrawn in favour of #396). Close #276 when #396 merges, then retire."
       },
       "decision": "undecided",
       "lands_by": null,
-      "suggested_owner": null,
+      "suggested_owner": "S05 (#80)",
       "note": "Added at the 2396e00 re-pin (2026-12-10). Head moved from 29e2ba541598 (fast-forward merge of main) at the fa7a343 re-pin."
     },
     {
@@ -2380,6 +2380,2278 @@
       "lands_by": null,
       "suggested_owner": null,
       "note": "Added at the 2396e00 re-pin (2026-12-10)."
+    },
+    {
+      "branch": "claude/dep-314-supersede",
+      "head_sha": "cd28a2febb003fe9f9d51e56e12ef3d62b73f707",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 317,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #317 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/dep-316-supersede",
+      "head_sha": "2d9d8438ef5e1c795c2a135ef30019f00c2d05a7",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 318,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #318 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/dependabot-ignore-rusqlite-rand",
+      "head_sha": "362c982ff2dd1d73fc7b1358a7cbfb3ce9ea3f8a",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 319,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        107,
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #319 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/deps-attrs-26.1.0",
+      "head_sha": "ffa9713fa2f44f94874d529e7dd08dd4b48ca4ba",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 303,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #303 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/deps-jsonschema-specifications-2025.9.1",
+      "head_sha": "7c5b1410c95b5298fde9ca6b56fddbe106eedb04",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 304,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #304 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/deps-serde-1.0.229",
+      "head_sha": "5071ea854378c6d8084a7de5b015b5f002178182",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 305,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #305 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp",
+      "head_sha": "ec4bced3df227e4fa61e3eb2ba8ed284200a90e4",
+      "remote": "present",
+      "prs": [],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "First S01/S02 integration branch of 2026-12-04. No absent path; its three differing files are older registry and script versions that main has replaced."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-240-repin",
+      "head_sha": "978122a105fb3b8b5734c08661b01b75a8643650",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 383,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        240
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #383 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-241-export-inputs",
+      "head_sha": "7c5fe89d3e4859a007b9c76abca684908c005311",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 382,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        219,
+        241
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #382 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-26-range-ledger",
+      "head_sha": "0ee49887687169fba10697a6e0ddfaafebe52b71",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 384,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        26
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #384 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-346-authority-keys",
+      "head_sha": "c067ab14f24c538a5e6c5d0b830b59a7d57ccd3a",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 381,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        346
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #381 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-cpu-gate",
+      "head_sha": "bab465b1eaaedfbffe1c3b2b344a8666dc92f117",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 367,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #367 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-pilot-a1",
+      "head_sha": "378d288a1bb348ea98214ce03e0d5bb50ccf557c",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 224,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        107,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        215
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #224 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-admission-tests",
+      "head_sha": "130a8dda65548f15d3d96ea52694d95994f3794f",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 357,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        33,
+        35,
+        44,
+        47,
+        48,
+        107
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #357 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-canonical-points",
+      "head_sha": "fafc7bfc96fb3990fdbf2af19a6e327cb5c63a1c",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 330,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        35
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #330 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-chain-authority",
+      "head_sha": "2745faf188148329137eb4f5a56c4960bdb9dfc7",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 300,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        217,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #300 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-continuation-d",
+      "head_sha": "23b7bf07824b09f0b5b1155ad2b432a805c82c2e",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 296,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        195,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #296 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-dco-clean-merge",
+      "head_sha": "d9d878f3a82ec1085c83617a977e9ade968f6d9d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 312,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        207
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #312 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-docs-profile",
+      "head_sha": "761fa5a1699100e60d9b89efe497e77f7bb403e4",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 354,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        190,
+        220
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #354 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-envelope-strict",
+      "head_sha": "781f87e7b31f5190cc3f5e5953ea21b892384da5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 322,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        35,
+        190,
+        191,
+        192
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #322 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-keys-processes",
+      "head_sha": "dad140fff033203d182da26be68891372cf526d5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 325,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        107,
+        192
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #325 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-locked-build",
+      "head_sha": "59072aa66aa733515872aa8ffee14f6b4faa5fea",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 355,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        30
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #355 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-numeric-fixtures",
+      "head_sha": "bd09613c009a80d93f1e884f84ca35b4461eac83",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 356,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        27,
+        28,
+        29,
+        107
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #356 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-numeric-proof",
+      "head_sha": "61b2dba4b4ee579847110d3205f2d003d5b9cc72",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 358,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        26,
+        27,
+        29,
+        107,
+        215
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #358 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-numeric-vectors",
+      "head_sha": "b07422f35a3f7622252f5091ba838b644f3c7c6e",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 331,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        34
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #331 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-packet-binding",
+      "head_sha": "f53b1a7f2d7f9504f4dcb37f76a3e9c618bf1845",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 343,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        44,
+        107,
+        216
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #343 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-private-tests",
+      "head_sha": "6f51fa9fcd1602faef367721049c68856e66b005",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 359,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        30,
+        31,
+        32,
+        36,
+        107
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #359 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-receipt-conservation",
+      "head_sha": "5483e5eef5816715db1b913271feb6fb2b1a03a5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 332,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        48
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #332 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s01-receipt-model-ids",
+      "head_sha": "2d43a5a626b4190bea59fbcb46ee542b67bb8f7f",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 328,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        45,
+        148,
+        220
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #328 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-103-factorial-negatives",
+      "head_sha": "0cc0b8b807dcc013ee67a526c9ee95c48e6108c6",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 380,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        103
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #380 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-114-gate-conditions",
+      "head_sha": "08179ef76fdb1c1034d1d0c599ae67fc66e6524b",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 377,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        55,
+        57,
+        107,
+        114
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #377 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-195-skipped-rounds",
+      "head_sha": "af3be6afec56c5903985bc5b887974bd9854b2cf",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 379,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        194,
+        195,
+        196
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #379 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-58-cross-round",
+      "head_sha": "5b08869eb774fdd16192c54ddb8655254022cd0a",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 378,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        58,
+        59
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #378 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-folded-mechanism",
+      "head_sha": "188b440049ab732367caf0f5b5d0c351add27b1d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 226,
+          "base": "claude/exciting-mendel-bkk4gp-s02-sensitivity",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        55,
+        58,
+        98,
+        100,
+        197,
+        209
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #226 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-join",
+      "head_sha": "a9f0f781a109bb7bbf71bf6c7acfb016c4955c77",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 228,
+          "base": "claude/exciting-mendel-bkk4gp-s02-observer-composition",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        58,
+        98,
+        100,
+        197,
+        209
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #228 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-observer-composition",
+      "head_sha": "9d9ef1f58d899a0a39ebde0abd2b210a1fc5db7d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 227,
+          "base": "claude/exciting-mendel-bkk4gp-s02-folded-mechanism",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        55,
+        58,
+        98,
+        100,
+        197,
+        209
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #227 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/exciting-mendel-bkk4gp-s02-summaries",
+      "head_sha": "d44e4f75bd337975bfe573b74a8c161b4ef1df72",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 229,
+          "base": "claude/exciting-mendel-bkk4gp-s02-join",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        58,
+        98,
+        100,
+        197,
+        209
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #229 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/focused-goodall-pmeakh",
+      "head_sha": "5d0fb86c644075c92cb6f183fc1bdf1f80a49689",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 223,
+          "base": "main",
+          "state": "merged"
+        },
+        {
+          "number": 239,
+          "base": "main",
+          "state": "closed"
+        }
+      ],
+      "issues": [
+        111,
+        112,
+        200,
+        201,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        219
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #223 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-146-independent",
+      "head_sha": "dae0f8a62a2b6f7425f37575cc740df765b9b63f",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 326,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        102,
+        146
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #326 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-coverage-56-103",
+      "head_sha": "2ec6e254ac0db31508b9ae236ff83e61b89464ae",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 349,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        54,
+        55,
+        56,
+        58,
+        103,
+        107
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #349 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-data-policy",
+      "head_sha": "9db84643c8a6e3e83b0da33a6e0864291bd45edf",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 252,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #252 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-deletion-effects-101",
+      "head_sha": "31e8fe7f39ddbd5e544a9be6cf96cc0760956d63",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 327,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        101
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #327 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-lineage-97-99",
+      "head_sha": "311e0173020e53e2bc9c550eb8694cf64c01d7e6",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 321,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        97,
+        99
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #321 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-lineage-check-117",
+      "head_sha": "2d2a2e8a8044c373deb768d53c6ef8dee8a29962",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 323,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        97,
+        98,
+        99,
+        117
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #323 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-outcomes-101-102",
+      "head_sha": "a7639b28e872454a9f3b4276b7614033818b1035",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 348,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        47,
+        101,
+        102,
+        196
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #348 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/laughing-planck-edjamg-s02-state-v2",
+      "head_sha": "896d7bd85f4cd5c0a686ce988c8a24bf4db8c02d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 256,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        193
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #256 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/quirky-maxwell-ozkdap",
+      "head_sha": "1a477cf8891e22a7fd9fc6b8a81d3ceff16d4872",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 222,
+          "base": "main",
+          "state": "merged"
+        },
+        {
+          "number": 242,
+          "base": "main",
+          "state": "merged"
+        },
+        {
+          "number": 244,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        107,
+        148,
+        195,
+        201,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        234,
+        235
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #222 and #242 and #244 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/release-only-heavy-tests-179638932528650",
+      "head_sha": "60911b643731e038c2472491038380c0a0ce69e8",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 238,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        200,
+        202
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #238 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-111-replay-provenance",
+      "head_sha": "d77f1a845a28f27322248ef5d595569ddead527a",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 363,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        111
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #363 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-204-runbook-gaps",
+      "head_sha": "4edb503e474136b8f7129ff2422ade5eef710d85",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 342,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        204
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #342 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-204-walkthrough-kit",
+      "head_sha": "ca93ee34d7763592f2fb871a462fc0fea644c2af",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 337,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        204
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #337 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-217-51-chain-parent-release",
+      "head_sha": "71c687a2f8e9bce9bc238ec6534d79a0fd1d09f8",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 360,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        51,
+        217
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #360 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-217-chain-oracle",
+      "head_sha": "b695236ee829835200797d915466ddf938d90eb6",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 336,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        217
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #336 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-217-rotation-between-rounds",
+      "head_sha": "edee54be99cbd062dbf45a352fe703c3843d5b3f",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 340,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        217
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #340 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-243-code-controls",
+      "head_sha": "f4df1f16418dfa419dc1cf4234475e1520300967",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 335,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        243
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #335 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-259-accepted-retry",
+      "head_sha": "570b39534f130119658500f6112661f764a12603",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 333,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        259
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #333 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-344-next-round-manifest",
+      "head_sha": "f2d63ad9ccf1bb4a426678c0ae907298a4e8761f",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 345,
+          "base": "claude/s03-217-rotation-between-rounds",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        217,
+        344
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #345 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-346-rotation-files",
+      "head_sha": "7de6c4ab0c1a34c77a092eda4e39545e095e7967",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 347,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        346
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #347 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-49-duplicate-finish",
+      "head_sha": "9f5517ee78346517c33701be6a6632247f1d0d71",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 341,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        49
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #341 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-49-k2-exposed-abort",
+      "head_sha": "31113660d69c24ccdb54a98457e1dedce52072e1",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 338,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        49,
+        204
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #338 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-50-duplicate-share",
+      "head_sha": "c589864bd5f041db58c612ac2867ade3740634d1",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 362,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        50
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #362 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-51-equivocation",
+      "head_sha": "ea4c1e62bdfa51bf0cd60293170164790769b541",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 339,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        51,
+        204
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #339 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-ci-research-outcomes",
+      "head_sha": "15149cf06a4d4fa4d59ed4d82bfa5fe5294ec913",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 366,
+          "base": "claude/s04-gate-timeout-2396",
+          "state": "merged"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #366 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-core-durable-tests",
+      "head_sha": "6259edcd5d5ca0174b26d9a5fabdb68a00807fc5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 364,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        46,
+        112
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #364 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-k0-readonly-status",
+      "head_sha": "6f483d54a5a36e7d202a7b70062e8efc1bebc8f5",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 334,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        204,
+        259
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #334 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-operator-docs-rollback",
+      "head_sha": "dff65412a44e8df5b8bf2c82c73a4b620e95ef19",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 361,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        204,
+        213,
+        237,
+        241
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #361 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-recovery-exercises",
+      "head_sha": "a616d4c4b6fe382f1ebf7f373f2bcd50f1abbcba",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 260,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        202,
+        203,
+        204,
+        234,
+        237,
+        243,
+        259
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #260 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s03-s02-requests",
+      "head_sha": "8627df7be932766308641b4af734bf61a8b39b64",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 263,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        194,
+        195,
+        196,
+        234,
+        243,
+        259
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #263 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-benchmark-censoring",
+      "head_sha": "79944fdffb81b1f8f6391295839837c60ffb0ca9",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 324,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        15,
+        42,
+        116
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #324 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-dependency-dispositions",
+      "head_sha": "1ee4e398712354eff9779e3de0fc851431bf650f",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 248,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        39,
+        208,
+        234
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #248 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-export-real-round",
+      "head_sha": "e4c9f8a4884ad4484e5b9986e8050930b0205ea7",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 255,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        219,
+        221,
+        241
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #255 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-gate-evidence",
+      "head_sha": "8ad496f214e5399f3a46c41f091dd5da4792ceb0",
+      "remote": "present",
+      "prs": [],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. No pull request merged from it."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-gate-reachability",
+      "head_sha": "5bc65ba4e0dbbb3188e4d925f0e48d13baebc379",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 320,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        120,
+        149,
+        218
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #320 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-gate-timeout-2396",
+      "head_sha": "19c56cdbaa892e6c32888b60ce4938a274908789",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 351,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        149,
+        218
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #351 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-inventory-repin",
+      "head_sha": "e71f68ce9d071758babca383dc208b6cb31f1a8e",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 245,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        149,
+        197,
+        209,
+        234,
+        240
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #245 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-inventory-repin-2396",
+      "head_sha": "dfc0054bd24facdcd7db53670009910008f81fa2",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 350,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        240
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #350 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-lane-tests",
+      "head_sha": "c3bfee9d86449962e86c81fb78be5c20e061ccc7",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 353,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        37,
+        38,
+        43,
+        107
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #353 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-multiprocess-gate",
+      "head_sha": "8bd77f659615c1f8a980ea40a287490a2ec6375a",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 246,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        38,
+        217,
+        218,
+        234,
+        235
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #246 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-readiness-status",
+      "head_sha": "b55e72e3a391f8fd55d6fd583f742220f885db1b",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 254,
+          "base": "claude/s04-round-cost",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        107,
+        196,
+        213,
+        236,
+        237
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #254 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-regression-tests",
+      "head_sha": "cbdb29d68c5ceaf27105849aa9de4f6d98ec5c6b",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 352,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        15,
+        17,
+        42,
+        109,
+        110,
+        116,
+        120
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #352 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-reports-release-gpu",
+      "head_sha": "9c93a2d66a51c8608d65fca4a247d878ab8b3c64",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 365,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #365 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-reproduce-prereqs",
+      "head_sha": "c28d7430330c436a5c7c0c8471ba6cd74f2b8146",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 329,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        43,
+        221
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #329 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/s04-validate-timeout",
+      "head_sha": "9ff7fb5fae8a1e99ce339b56901f49589c29c6a7",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 262,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #262 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "claude/zen-allen-a73cbi",
+      "head_sha": "25013521e33d7a3d3e4646ff971941dee98fbd7b",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 368,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        5,
+        6
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #368 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "cursor/supersede-codeql-369-ee57",
+      "head_sha": "e36785a8e0fd42e9c192cfdb973f55047215502d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 376,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #376 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "cursor/supersede-referencing-373-ee57",
+      "head_sha": "e5b585650cf8a0882b5228fe25cfdd8fc292cf35",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 374,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #374 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "cursor/supersede-types-pyyaml-370-ee57",
+      "head_sha": "7d0fb4716b07b676d9248f414be90390d0703be1",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 375,
+          "base": "main",
+          "state": "merged"
+        }
+      ],
+      "issues": [
+        208
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. #375 merged."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "dependabot/cargo/ark-crypto-primitives-0.5.1",
+      "head_sha": "fd3042ede580c33619a18398622b359bdba5ed32",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 372,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "The bot commit has no human sign-off. #386 is the contributor-owned replacement. Dependabot closes this pull request when #386 merges."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "dependabot/cargo/ed25519-dalek-3.0.0",
+      "head_sha": "84dd262929e6e49e995fc195412b625b66e1e3d1",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 371,
+          "base": "main",
+          "state": "open"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "review-open-pr",
+        "reason": "The bot commit has no human sign-off. #389 is the contributor-owned replacement. Dependabot closes this pull request when #389 merges."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "dependabot/cargo/hpke-0.15.2",
+      "head_sha": "e07e223459ff1e52b833ae200992724451253a5d",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 299,
+          "base": "main",
+          "state": "closed"
+        }
+      ],
+      "issues": [
+        81,
+        82,
+        87,
+        91,
+        92,
+        96,
+        97,
+        105,
+        106,
+        107,
+        111,
+        112,
+        114,
+        120
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "#299 was closed with a recorded deferral. Dependabot can recreate the branch."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "dependabot/pip/attrs-26.1.0",
+      "head_sha": "549e0b3888823e2666774d5c56ca3404d65fcc63",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 298,
+          "base": "main",
+          "state": "closed"
+        }
+      ],
+      "issues": [],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. No pull request merged from it."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
+    },
+    {
+      "branch": "dependabot/pip/jsonschema-specifications-2025.9.1",
+      "head_sha": "af6b731c91741ad7c9a003b58dce026a538b0aed",
+      "remote": "present",
+      "prs": [
+        {
+          "number": 297,
+          "base": "main",
+          "state": "closed"
+        }
+      ],
+      "issues": [
+        103,
+        105,
+        106,
+        107
+      ],
+      "recommendation": {
+        "value": "retire",
+        "reason": "No absent or differing content. No pull request merged from it."
+      },
+      "decision": "undecided",
+      "lands_by": null,
+      "suggested_owner": null,
+      "note": "Added at the 8568539 re-pin (2026-12-23)."
     }
   ]
 }

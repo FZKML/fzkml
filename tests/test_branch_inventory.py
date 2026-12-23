@@ -397,7 +397,7 @@ class BranchInventoryTests(unittest.TestCase):
         documented = {}
         for line in text.splitlines():
             cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if line.startswith("| codex/"):
+            if line.startswith(("| codex/", "| claude/", "| cursor/", "| dependabot/")):
                 documented[cells[0]] = cells
         self.assertEqual(set(documented), {e["branch"] for e in inventory["branches"]})
         for entry in inventory["branches"]:
