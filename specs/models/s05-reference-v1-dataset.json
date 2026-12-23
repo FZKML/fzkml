@@ -1,0 +1,8 @@
+{
+ "kind": "s05-dataset-files-v1",
+ "files": {
+  "experiments/m5_s03_adapters/run.py": "7018096e44255cbcee87abe02e8d06592881ebe1cbc5b48ceaa7893a9a523ad8",
+  "experiments/m5_s03_families/fixture-v1.json": "aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f",
+  "experiments/m5_s03_language/model-v1.json": "e17107c421e71cd4fca170f593f19200a6072335ea6b528a109aff12fcc1759d"
+ }
+}

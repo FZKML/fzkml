@@ -6,7 +6,8 @@
  "not_a_claim": "Every workload is a tiny synthetic surrogate. None shows a property of a production-scale model family.",
  "commands": {
   "m5-proof": {
-   "run": "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof && uv run --locked python experiments/m5/run.py --output RUN.json",
+   "build": "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof",
+   "run": "uv run --locked python experiments/m5/run.py --output RUN.json",
    "timeout_seconds": 600,
    "cpus": 2,
    "gpus": 0,
@@ -15,7 +16,8 @@
    "writes": "RUN.json"
   },
   "models-proof": {
-   "run": "./scripts/models",
+   "build": "cargo build --release --locked -p fzkml-models",
+   "run": "PYTHONPATH=src uv run --locked python -m fzkml_models",
    "timeout_seconds": 600,
    "cpus": 2,
    "gpus": 0,
@@ -24,6 +26,7 @@
    "writes": "reports/models/manifest.json"
   },
   "adapters-reference": {
+   "build": null,
    "run": "PYTHONPATH=src uv run --locked python experiments/m5_s03_adapters/run.py",
    "timeout_seconds": 60,
    "cpus": 1,
@@ -33,6 +36,7 @@
    "writes": "standard output"
   },
   "families-reference": {
+   "build": null,
    "run": "uv run --locked python experiments/m5_s03_families/run.py",
    "timeout_seconds": 60,
    "cpus": 1,
@@ -42,6 +46,7 @@
    "writes": "standard output"
   },
   "language-reference": {
+   "build": null,
    "run": "uv run --locked python experiments/m5_s03_language/run.py",
    "timeout_seconds": 60,
    "cpus": 1,
@@ -1403,39 +1408,75 @@
  ],
  "ci_admission": {
   "status": "not-admitted",
-  "reason": "The #115 planner accepts only its own synthetic producer. S04 must add these command identifiers, and a maintainer must approve the matrix digest.",
-  "matrix": {
-   "id": "s05-workloads-v1",
-   "axes": {
-    "command": [
-     "adapters-reference",
-     "families-reference",
-     "language-reference",
-     "m5-proof",
-     "models-proof"
-    ]
+  "reason": "The #115 planner accepts only its own synthetic producer. S04 must add these command identifiers, and a maintainer must approve both matrix digests. Builds run before the measured commands.",
+  "matrices": [
+   {
+    "id": "s05-references-v1",
+    "command_id": "s05-reference-v1",
+    "axes": {
+     "command": [
+      "adapters-reference",
+      "families-reference",
+      "language-reference"
+     ]
+    },
+    "attempts": 1,
+    "concurrency": 1,
+    "resources": {
+     "hardware": "cpu-reference",
+     "cpus": 1,
+     "gpus": 0,
+     "gpu_model": null,
+     "ram_mib": 2048,
+     "disk_mib": 1024,
+     "timeout_seconds": 60
+    },
+    "quotas": {
+     "jobs": 3,
+     "attempts": 3,
+     "serial_seconds": 180,
+     "cpu_seconds": 180,
+     "gpu_seconds": 0,
+     "concurrent_ram_mib": 2048,
+     "concurrent_disk_mib": 1024,
+     "cumulative_disk_mib": 3072
+    },
+    "dataset_sha256": "d6644434a479bb627aa9eafd565a3e791201cabee34be2480537c4371f8d812e",
+    "software_sha256": "ae5964d455d3cd2975154db25eda247f864316b0e6a0407f1eb7d94f40daa1f0"
    },
-   "attempts": 1,
-   "concurrency": 1,
-   "resources": {
-    "hardware": "cpu-reference",
-    "cpus": 2,
-    "gpus": 0,
-    "gpu_model": null,
-    "ram_mib": 2048,
-    "disk_mib": 1024,
-    "timeout_seconds": 600
-   },
-   "quotas": {
-    "jobs": 5,
-    "attempts": 5,
-    "serial_seconds": 3000,
-    "cpu_seconds": 6000,
-    "gpu_seconds": 0,
-    "concurrent_ram_mib": 2048,
-    "concurrent_disk_mib": 1024,
-    "cumulative_disk_mib": 5120
+   {
+    "id": "s05-proofs-v1",
+    "command_id": "s05-proof-v1",
+    "axes": {
+     "command": [
+      "m5-proof",
+      "models-proof"
+     ]
+    },
+    "attempts": 1,
+    "concurrency": 1,
+    "resources": {
+     "hardware": "cpu-reference",
+     "cpus": 2,
+     "gpus": 0,
+     "gpu_model": null,
+     "ram_mib": 2048,
+     "disk_mib": 1024,
+     "timeout_seconds": 600
+    },
+    "quotas": {
+     "jobs": 2,
+     "attempts": 2,
+     "serial_seconds": 1200,
+     "cpu_seconds": 2400,
+     "gpu_seconds": 0,
+     "concurrent_ram_mib": 2048,
+     "concurrent_disk_mib": 1024,
+     "cumulative_disk_mib": 2048
+    },
+    "dataset_sha256": "9f60c0b113f12ce5511be305c92b7b6ba21dfb397f899fbab7751c74ff6fa43d",
+    "software_sha256": "7177f95ed3628e6caf1756d316eeffc4c50a68fac88334d46e59207d99013bee"
    }
-  }
+  ]
  }
 }

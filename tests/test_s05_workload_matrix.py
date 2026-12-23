@@ -103,39 +103,53 @@ def check(matrix: dict[str, Any]) -> None:
         for key in ("relation", "source", "statement"):
             require(bool(proof[key]) == proved, f"proof-{key}: {name}")
     require(issues == set(range(86, 97)), "issue-coverage")
+    check_admission(matrix, require)
+
+
+def check_admission(matrix: dict[str, Any], require: Any) -> None:
+    """The resource requests to the #115 planner. One matrix has one resource profile."""
     admission = matrix["ci_admission"]
-    config, quotas = admission["matrix"], admission["matrix"]["quotas"]
-    jobs, resources = len(config["axes"]["command"]), config["resources"]
     require(admission["status"] == "not-admitted", "unapproved-admission")
-    require(config["axes"]["command"] == sorted(matrix["commands"]), "command-axis")
-    require(
-        all(
-            c["timeout_seconds"] <= resources["timeout_seconds"]
-            and c["cpus"] <= resources["cpus"]
-            and c["ram_mib"] <= resources["ram_mib"]
-            and c["disk_mib"] <= resources["disk_mib"]
-            and c["gpus"] == resources["gpus"] == 0
-            for c in matrix["commands"].values()
-        ),
-        "command-over-budget",
-    )
-    attempts = jobs * config["attempts"]
-    seconds = attempts * resources["timeout_seconds"]
-    running = min(jobs, config["concurrency"])
-    require(
-        quotas
-        == {
-            "jobs": jobs,
-            "attempts": attempts,
-            "serial_seconds": seconds,
-            "cpu_seconds": seconds * resources["cpus"],
-            "gpu_seconds": 0,
-            "concurrent_ram_mib": running * resources["ram_mib"],
-            "concurrent_disk_mib": running * resources["disk_mib"],
-            "cumulative_disk_mib": attempts * resources["disk_mib"],
-        },
-        "quota-total",
-    )
+    planned = [name for m in admission["matrices"] for name in m["axes"]["command"]]
+    require(sorted(planned) == sorted(matrix["commands"]), "command-axis")
+    for config in admission["matrices"]:
+        names, resources = config["axes"]["command"], config["resources"]
+        keys = ("timeout_seconds", "cpus", "gpus", "ram_mib", "disk_mib")
+        for name in names:
+            command = matrix["commands"][name]
+            require(all(command[k] == resources[k] for k in keys), "command-over-budget")
+            require("cargo" not in command["run"], "build-inside-measured-command")
+        require(resources["gpus"] == 0, "gpu-not-authorized")
+        for kind in ("dataset", "software"):
+            path = ROOT / f"specs/models/{config['command_id']}-{kind}.json"
+            content = path.read_bytes()
+            digest = hashlib.sha256(content).hexdigest()
+            require(digest == config[f"{kind}_sha256"], f"{kind}-manifest")
+            for name, expected in json.loads(content)["files"].items():
+                actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+                # A lock file may move with any dependency change. Planning must refuse the
+                # stale digest then, but it does not make the retained outcomes wrong.
+                require(
+                    actual == expected or name in ("Cargo.lock", "uv.lock"),
+                    f"{kind}-member: {name}",
+                )
+        attempts = len(names) * config["attempts"]
+        seconds = attempts * resources["timeout_seconds"]
+        running = min(len(names), config["concurrency"])
+        require(
+            config["quotas"]
+            == {
+                "jobs": len(names),
+                "attempts": attempts,
+                "serial_seconds": seconds,
+                "cpu_seconds": seconds * resources["cpus"],
+                "gpu_seconds": 0,
+                "concurrent_ram_mib": running * resources["ram_mib"],
+                "concurrent_disk_mib": running * resources["disk_mib"],
+                "cumulative_disk_mib": attempts * resources["disk_mib"],
+            },
+            "quota-total",
+        )
 
 
 class MatrixTests(unittest.TestCase):
@@ -194,7 +208,15 @@ class MatrixTests(unittest.TestCase):
         reject("claim", edit("coordinate-median", "claims", value=["FZK-R052"]))
         reject("issue-coverage", lambda m: m["workloads"].pop(rows["ridge-statistics"]))
         reject("unapproved-admission", lambda m: m["ci_admission"].update(status="admitted"))
-        reject("quota-total", lambda m: m["ci_admission"]["matrix"].update(attempts=2))
+        reject("quota-total", lambda m: m["ci_admission"]["matrices"][0].update(attempts=2))
+        reject(
+            "software-manifest",
+            lambda m: m["ci_admission"]["matrices"][1].update(software_sha256="0" * 64),
+        )
+        reject(
+            "build-inside-measured-command",
+            lambda m: m["commands"]["m5-proof"].update(run="cargo build && true"),
+        )
         reject("command-over-budget", lambda m: m["commands"]["m5-proof"].update(gpus=1))
 
 
