@@ -180,3 +180,19 @@ reject leaf indexes outside the tree.
   the SHA-256 gadget is byte-identical, so the circuits are unchanged.
 - **Why update?** A later change that enables `merkle_tree` would otherwise pick
   up the flawed verifier.
+
+## Dispositions of the Dependabot PRs opened on 2026-12-23
+
+Only the two Rust rows are handled here. Each row is a proposal; the maintainer
+records the final decision on the PR.
+
+| PR | Bump | Failing checks and cause | Proposed disposition |
+| --- | --- | --- | --- |
+| #447 | serde_json 1.0.145 → 1.0.157 | Inventories and licence files not updated; dco | Supersede by the signed-off change that adds this row |
+| #448 | serde 1.0.229 → 1.0.230 | Same | Same; 1.0.229 of `serde`, `serde_core` and `serde_derive` is yanked from crates.io (index read on 2026-12-23) |
+
+- **Toolchain:** the new versions declare Rust 1.71; the workspace pins 1.85.1.
+- **New crate:** `serde_json` replaces `ryu` with `zmij` 1.0.23 (MIT) to print floats.
+- **Output difference:** in a comparison of 313,570 encoded values, only floats of
+  1e16 and above changed, from `1e16` to `1e+16`. Existing receipts and ledgers still
+  verified, and their re-exported files were byte-identical.

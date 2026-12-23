@@ -527,11 +527,6 @@
     },
     {
       "action": "Review upstream terms and retain required notices.",
-      "package": "SPDXRef-cargo-ryu",
-      "status": "unresolved-license"
-    },
-    {
-      "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-semver",
       "status": "unresolved-license"
     },
@@ -709,6 +704,11 @@
       "action": "Review upstream terms and retain required notices.",
       "package": "SPDXRef-cargo-zeroize_derive",
       "status": "unresolved-license"
+    },
+    {
+      "action": "Review upstream terms and retain required notices.",
+      "package": "SPDXRef-cargo-zmij",
+      "status": "unresolved-license"
     }
   ],
   "limitations": [
@@ -717,7 +717,7 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+    "Cargo.lock": "0ea2689712d9a232febdb5327b551e0e8cc2bebc23a76cf7f171dab7301eaabf",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
     "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
   },
@@ -730,7 +730,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/e0937cd05af129eaf6b618212f6a5a78d671f86dce5993bab0dac61c6543f41f",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/19d74ef01498e2dd479e944bb6872df0a264ddeb3dc2f65f123683d576db6d60",
     "name": "fzkml-locked-dependencies",
     "packages": [
       {
@@ -3029,23 +3029,6 @@
         "versionInfo": "1.0.23"
       },
       {
-        "SPDXID": "SPDXRef-cargo-ryu",
-        "copyrightText": "NOASSERTION",
-        "downloadLocation": "NOASSERTION",
-        "externalRefs": [
-          {
-            "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/ryu@1.0.23",
-            "referenceType": "purl"
-          }
-        ],
-        "filesAnalyzed": false,
-        "licenseConcluded": "NOASSERTION",
-        "licenseDeclared": "NOASSERTION",
-        "name": "ryu",
-        "versionInfo": "1.0.23"
-      },
-      {
         "SPDXID": "SPDXRef-cargo-semver",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -3069,7 +3052,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde@1.0.229",
+            "referenceLocator": "pkg:cargo/serde@1.0.230",
             "referenceType": "purl"
           }
         ],
@@ -3077,7 +3060,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde",
-        "versionInfo": "1.0.229"
+        "versionInfo": "1.0.230"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_core",
@@ -3086,7 +3069,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_core@1.0.229",
+            "referenceLocator": "pkg:cargo/serde_core@1.0.230",
             "referenceType": "purl"
           }
         ],
@@ -3094,7 +3077,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_core",
-        "versionInfo": "1.0.229"
+        "versionInfo": "1.0.230"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_derive",
@@ -3103,7 +3086,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_derive@1.0.229",
+            "referenceLocator": "pkg:cargo/serde_derive@1.0.230",
             "referenceType": "purl"
           }
         ],
@@ -3111,7 +3094,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_derive",
-        "versionInfo": "1.0.229"
+        "versionInfo": "1.0.230"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_json",
@@ -3120,7 +3103,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_json@1.0.145",
+            "referenceLocator": "pkg:cargo/serde_json@1.0.157",
             "referenceType": "purl"
           }
         ],
@@ -3128,7 +3111,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "serde_json",
-        "versionInfo": "1.0.145"
+        "versionInfo": "1.0.157"
       },
       {
         "SPDXID": "SPDXRef-cargo-sha2",
@@ -3656,6 +3639,23 @@
         "licenseDeclared": "NOASSERTION",
         "name": "zeroize_derive",
         "versionInfo": "1.5.0"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-zmij",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/zmij@1.0.23",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "NOASSERTION",
+        "name": "zmij",
+        "versionInfo": "1.0.23"
       },
       {
         "SPDXID": "SPDXRef-pypi-uv",
@@ -4352,11 +4352,6 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
-        "relatedSpdxElement": "SPDXRef-cargo-ryu",
-        "relationshipType": "DESCRIBES",
-        "spdxElementId": "SPDXRef-DOCUMENT"
-      },
-      {
         "relatedSpdxElement": "SPDXRef-cargo-semver",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -4533,6 +4528,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-cargo-zeroize_derive",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-zmij",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },

@@ -5774,32 +5774,6 @@
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/ryu-1.0.23/LICENSE-APACHE": {
-      "license": "Apache-2.0",
-      "origin": "upstream",
-      "source": "https://static.crates.io/crates/ryu/ryu-1.0.23.crate",
-      "version": "1.0.23",
-      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
-      "attribution": "ryu upstream copyright holders; original notice retained.",
-      "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
-      "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/ryu-1.0.23/LICENSE-APACHE"
-      ],
-      "notice_files": []
-    },
-    "bindings/python/fzkml_native/licenses/rust/ryu-1.0.23/LICENSE-BOOST": {
-      "license": "BSL-1.0",
-      "origin": "upstream",
-      "source": "https://static.crates.io/crates/ryu/ryu-1.0.23.crate",
-      "version": "1.0.23",
-      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
-      "attribution": "ryu upstream copyright holders; original notice retained.",
-      "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
-      "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/ryu-1.0.23/LICENSE-BOOST"
-      ],
-      "notice_files": []
-    },
     "bindings/python/fzkml_native/licenses/rust/semver-1.0.28/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
@@ -5826,107 +5800,107 @@
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde-1.0.230/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
-      "version": "1.0.229",
+      "source": "https://static.crates.io/crates/serde/serde-1.0.230.crate",
+      "version": "1.0.230",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde-1.0.230/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde-1.0.230/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
-      "version": "1.0.229",
+      "source": "https://static.crates.io/crates/serde/serde-1.0.230.crate",
+      "version": "1.0.230",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde-1.0.229/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde-1.0.230/LICENSE-MIT"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.230/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
-      "version": "1.0.229",
+      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate",
+      "version": "1.0.230",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde_core upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.230/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.230/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
-      "version": "1.0.229",
+      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate",
+      "version": "1.0.230",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde_core upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.229/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde_core-1.0.230/LICENSE-MIT"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.230/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
-      "version": "1.0.229",
+      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate",
+      "version": "1.0.230",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde_derive upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.230/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.230/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
-      "version": "1.0.229",
+      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate",
+      "version": "1.0.230",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde_derive upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.229/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde_derive-1.0.230/LICENSE-MIT"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.145/LICENSE-APACHE": {
+    "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.157/LICENSE-APACHE": {
       "license": "Apache-2.0",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.145.crate",
-      "version": "1.0.145",
+      "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.157.crate",
+      "version": "1.0.157",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
       "attribution": "serde_json upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.145/LICENSE-APACHE"
+        "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.157/LICENSE-APACHE"
       ],
       "notice_files": []
     },
-    "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.145/LICENSE-MIT": {
+    "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.157/LICENSE-MIT": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.145.crate",
-      "version": "1.0.145",
+      "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.157.crate",
+      "version": "1.0.157",
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
       "attribution": "serde_json upstream copyright holders; original notice retained.",
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
-        "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.145/LICENSE-MIT"
+        "bindings/python/fzkml_native/licenses/rust/serde_json-1.0.157/LICENSE-MIT"
       ],
       "notice_files": []
     },
@@ -9117,6 +9091,19 @@
       "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
       "license_files": [
         "bindings/python/fzkml_native/licenses/rust/x25519-dalek-2.0.1/LICENSE"
+      ],
+      "notice_files": []
+    },
+    "bindings/python/fzkml_native/licenses/rust/zmij-1.0.23/LICENSE-MIT": {
+      "license": "MIT",
+      "origin": "upstream",
+      "source": "https://static.crates.io/crates/zmij/zmij-1.0.23.crate",
+      "version": "1.0.23",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "attribution": "zmij upstream copyright holders; original notice retained.",
+      "modifications": "none; extracted unchanged from checksum-verified Cargo archive",
+      "license_files": [
+        "bindings/python/fzkml_native/licenses/rust/zmij-1.0.23/LICENSE-MIT"
       ],
       "notice_files": []
     },
