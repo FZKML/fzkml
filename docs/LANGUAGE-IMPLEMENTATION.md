@@ -75,8 +75,8 @@ quality differences remain in the companion profile; no incompatible experiment
 schema replaces the shared contract. Local runs have no GitHub workflow identity
 and produce only the local profile rather than invent a workflow run number.
 
-The workflow runs on small PR CPU inputs and weekly on the default branch, where
-an additional 2,048 seeded valid cases exercise the release path. It has
+The workflow runs on every push to `main`. The nightly adversarial lane
+(`scripts/s04-adversarial`) adds 2,048 seeded valid cases on the release build. It has
 read-only permissions, no secrets, no cache sharing and no artifact publication.
 Logs contain only the fixed original public synthetic profile. Release artifact
 publication remains the separate CI release workstream; no public raw data or
