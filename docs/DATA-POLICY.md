@@ -3,7 +3,7 @@
 **Status: draft, synthetic placeholder.** The current version 0.3.0 still says
 `PLACEHOLDER-DEC-9` for the retention periods and the data-rights owner. The maintainer accepted
 the periods and rules on 2026-12-23. They take effect with version 0.4.0, which is only a draft.
-No data-rights owner is named. Nothing in this document is legal advice, a statement about
+The maintainer is the data-rights owner from that version on. Nothing in this document is legal advice, a statement about
 consent obtained from real people, or a production, security or differential-privacy
 claim. Issue: OS-08 (#196). Parents: #25, #101.
 
@@ -142,4 +142,4 @@ still in the clients' retry caches** (`run/client-retry/client-N/material.json`)
 `recipient-forget` does not reach them. The report lists them under `still_in_other_files`.
 The accepted rule is to delete both together (`docs/DEC-9-RETENTION-PACKET.md`); no command does. The scan
 does not cover backups, other recipients' copies, operating-system caches or
-physical storage. The data-rights owner is not named yet. The consent-policy version and digest are unchanged.
+physical storage. The data-rights owner is the maintainer from version 0.4.0 on. The consent-policy version and digest are unchanged.

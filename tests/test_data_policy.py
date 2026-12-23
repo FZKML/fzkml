@@ -145,8 +145,10 @@ class DataPolicyTests(unittest.TestCase):
         self.assertEqual(draft["artifacts"][: len(old)], old)
         periods = [c["period"] for c in draft["retention_classes"]]
         self.assertFalse([p for p in periods if "PLACEHOLDER" in p])
-        # The maintainer has not named the owner, so the draft cannot be called approved.
-        self.assertEqual(draft["data_rights_owner"], "PLACEHOLDER-DEC-9")
+        # The maintainer owns data rights, except for runs the maintainer operates (DEC-9 row 2).
+        self.assertIn("does not operate", draft["data_rights_owner"])
+        self.assertNotIn("PLACEHOLDER", json.dumps(draft))
+        # A draft until it is adopted together with v3.
         self.assertEqual(draft["status"], "draft-synthetic-placeholder")
         added = {a["id"]: a["retention_class"] for a in draft["artifacts"][len(old) :]}
         self.assertEqual(added["client-retry-cache"], "terminal-deletable")

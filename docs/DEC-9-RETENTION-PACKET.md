@@ -4,7 +4,7 @@
 Version 0.3.0 stays the current policy until version 0.4.0 is adopted. Every fact below was
 checked on `main` `8568539` with synthetic runs only. This is not legal advice.
 
-**Still open:** the name of the data-rights owner (row 2).
+**Owner:** the repository maintainer (GitHub: `guillaumelauzier`) took this role on 2026-12-23.
 
 DEC-9 settled the release audience on 2026-12-04. These seven points were decided now.
 
@@ -36,8 +36,12 @@ No code depends on the 7 and 30 days yet.
 
 ## 2 and 3. Owner and corrections
 
-The policy says `PLACEHOLDER-DEC-9` for the owner. Until a person is named, nobody can approve
-a deletion request or a correction, and the correction reference refuses everything.
+The repository maintainer is the data-rights owner. Version 0.3.0 still says
+`PLACEHOLDER-DEC-9`; the name takes effect with version 0.4.0.
+
+**Limit:** by rows 2 and 3 the owner does not operate the run and never approves their own
+request. If the maintainer operates a run, or asks for a correction or deletion themselves,
+somebody else must approve. No such person is named, so those cases stay refused.
 
 Recommended rules, which the reference already follows:
 
@@ -100,8 +104,7 @@ A backup copies the ledger only, not recipient stores or caches.
 
 ## What happens next
 
-1. **Maintainer:** name the data-rights owner. Until then nobody can approve a deletion request
-   or a correction.
+1. **Maintainer:** if you will operate runs yourself, name a second approver for them.
 2. **S02:** the draft is `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json`. It moves into
    the version history together with v3 activation, as recommended above.
 3. **S03:** a client command that deletes the retry cache of a terminal round, and no copy of
