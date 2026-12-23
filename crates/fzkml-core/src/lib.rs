@@ -2,6 +2,7 @@
 pub mod aggregation;
 pub mod private;
 pub mod proof;
+pub mod scaling;
 
 pub const RESULT_SCHEMA_VERSION: &str = "1.0.0";
 pub const CONTRACT_VERSION: &str = "fzknum-1.0.0";
