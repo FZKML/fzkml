@@ -257,7 +257,7 @@ class NegativeTests(unittest.TestCase):
             verify(stats, wrong, true, Fraction(0), stats.id, Fraction(1))
 
     def test_adapter_runner_refuses_an_update_over_the_norm_bound(self) -> None:
-        runner = load("adapters")
+        runner: Any = load("adapters")
         runner.TRUE_DELTA = matrix([[9, 1, 0], [-1, 0, 1]])
         with self.assertRaisesRegex(ValueError, "delivered-norm-bound"):
             runner.comparison(False)
