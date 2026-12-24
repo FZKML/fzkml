@@ -64,7 +64,7 @@
    "command": "m5-proof"
   },
   "experiments/m5/ridge-adapter-proofs-v1.json": {
-   "sha256": "a23df4ef612584a5f8e60746c78b1ac09db40a66edb557e8c2d14b449df19875",
+   "sha256": "b98352edef031a49b5f55d7b0c0394c73e6d615f64d14f7beb559ed884599c5c",
    "source_revision": "/provenance/source_commit",
    "command": "models-proof"
   },
