@@ -46,6 +46,13 @@ def mismatch(item: dict[str, Any], revision: str, events: list[str]) -> list[str
     return reasons
 
 
+def step_name(step: dict[str, Any]) -> str:
+    """The name Actions shows: the declared one, else ``Run`` and the first command line."""
+    if step.get("name"):
+        return str(step["name"])
+    return "Run " + str(step.get("run", "")).split("\n", 1)[0]
+
+
 def outcome(receipt: dict[str, Any]) -> str:
     if receipt["job_status"] != "completed" or receipt["job_conclusion"] is None:
         return "waiting"
@@ -80,6 +87,10 @@ def inspect(
         events = list(gate.get("events", ["push"]))
         if not events or any(not isinstance(event, str) for event in events):
             raise Invalid("gate-events-invalid")
+        # A step may have been renamed: receipts and older trees keep the name they ran under.
+        steps = [gate["step"], *gate.get("earlier_steps", [])]
+        if any(not isinstance(name, str) or not name for name in steps):
+            raise Invalid("gate-steps-invalid")
         source = git(root, "cat-file", "-t", f"{revision}:{gate['implementation']}")
         workflow = git(root, "show", f"{revision}:{gate['workflow']}")
         invocation = False
@@ -87,7 +98,7 @@ def inspect(
             definition = yaml.load(workflow.stdout, Loader=yaml.BaseLoader)
             job = definition.get("jobs", {}).get(gate["job"], {})
             invocation = any(
-                step.get("name") == gate["step"] and step.get("run") == gate["command"]
+                step_name(step) in steps and step.get("run") == gate["command"]
                 for step in job.get("steps", [])
             )
         present = source.stdout.strip() == "blob"
@@ -112,7 +123,7 @@ def inspect(
             for item in observations
             if item["workflow"] == gate["workflow"]
             and item["job"] == gate["job"]
-            and item["step"] == gate["step"]
+            and item["step"] in steps
         ]
         exact = [receipt for receipt in receipts if not receipt["mismatch"]]
         if any(outcome(receipt) == "successful" for receipt in exact):
