@@ -1,0 +1,252 @@
+{
+  "version": 4,
+  "candidate_sha": "4d7fb55ca82ac1a9bb759664344aa2558548bf4a",
+  "previous_packet": {
+    "candidate_sha": "69378c0797e6f249aaacdeede034381c8b14fa37",
+    "path": "reviews/fzk-r069-v3/packet.json"
+  },
+  "configuration": {
+    "profile": "pilot-a1",
+    "relation": "fzkml-protected-aggregation-v2",
+    "relation_id": "215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f",
+    "receipt": "specs/run/receipt-v1.json",
+    "setup": "operator-generated, one host, synthetic research",
+    "role_boundary": "three training clients, three aggregation recipients, threshold two, at most one colluding recipient",
+    "excluded": "differential privacy, distributed deployment, physical role separation, field data, side channels, availability and the learning claims"
+  },
+  "artifacts": {
+    "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+    "crates/fzkml-core/src/aggregation/admission_tests.rs": "bd7d501ee014a13dc964a1e6c1aebca50f6144c7667dfafefe2e1126c514974c",
+    "crates/fzkml-core/src/aggregation/chain_tests.rs": "2952887a35d76d8996a4ac7a41877d13f5ff0be34d95d2525aee95bfd1617d31",
+    "crates/fzkml-core/src/aggregation/continuation_tests.rs": "77dead226e55238eb5873d456bacf590c8172b70fc3c8b2e5f4a9e715d78f91d",
+    "crates/fzkml-core/src/aggregation/crypto.rs": "09bd736647745fed57c7bac83bc2e62a9fa342c98af3b4427a5c8c927042aec2",
+    "crates/fzkml-core/src/aggregation/durable.rs": "d122e97fe7db565cda622657dc091e81d90690bee5ce091d55514f4a9d458085",
+    "crates/fzkml-core/src/aggregation/durable_tests.rs": "d68e2b46b2f3faaf93b8d49034cddf75123b81c3f96e159a681417004510e526",
+    "crates/fzkml-core/src/aggregation/envelope.rs": "00b0613b3909e1bbc2e66a56b1a524410027bb64a0ad7f4761547ad7b58098f3",
+    "crates/fzkml-core/src/aggregation/keys.rs": "f695e9a219e4b4af624275d3d34d94b72152851e503790bba751d74bd6273e2b",
+    "crates/fzkml-core/src/aggregation/mod.rs": "c4ca8b329607c5b81b01f0ed711d30434e5a2944305512585bed0483a242343b",
+    "crates/fzkml-core/src/aggregation/profile.rs": "cb64c0340d4223f8a3e499fd284eac5a01ee032397ac7aef61b342287e4eaa6e",
+    "crates/fzkml-core/src/aggregation/receipt.rs": "bb4c7f6768c17e9b7f3a3c2842ab5c1b4487640efb1fe469ca5265dbc0a3fc96",
+    "crates/fzkml-core/src/aggregation/recipient_store.rs": "101cff68fc41d8faf0037806d954eae985a3422766d1fda8c13f98ffd641502c",
+    "crates/fzkml-core/src/aggregation/roles.rs": "15d213bafa2fe6809e1a36bc0b9e95e371f2d0a2e24964da25af8c2516e846df",
+    "crates/fzkml-core/src/aggregation/tests.rs": "25d1e157eabcb99b073a15c912240ab8248e8be01775ae28b25b41a85a4080e9",
+    "crates/fzkml-core/src/aggregation/v2_tests.rs": "74c84c1835662545467d00a2bf3e4ec4b8ed61c7ae87596bf9303ec356520c3b",
+    "crates/fzkml-core/src/aggregation/wire.rs": "f82eca42cef160626a2a19ae74d0f037fef534a9c48f4c4f3a1be547d79aec82",
+    "crates/fzkml-core/tests/keys_cli.rs": "590b925a6ec2c7befee4aab46df486b677921a11d17142e05ddcc4186aad668e",
+    "crates/fzkml-core/tests/numeric_vectors.rs": "51805b7b3768ba32213115270c4e45777c18bd4b564fb50377ee49a89f8b87af",
+    "crates/fzkml-core/tests/skip_chain_cli.rs": "11694b32af35042ac0f6f09ecaf2b42f1ec4421cce43049de86b22155c75454b",
+    "crates/fzkml-core/tests/verify_cli.rs": "e52172dec93001d655a054df53348a2d98dfc724466768b85b7d22b3733a9e67",
+    "crates/fzkml-run/src/accounting.rs": "93a000fd45b36a4295212def9464eb44ae0df22270f5253dbffe260b589be5d0",
+    "crates/fzkml-run/src/api.rs": "778b430d626f8c25b4f8fb700d719354aadba3b39799b8d9c6153f5d5f1b04d2",
+    "crates/fzkml-run/src/canary.rs": "b27d354e7a37c007803a60216ecea9de8ec8ad163e68fd3a124e7a1d5c453dce",
+    "crates/fzkml-run/src/commit.rs": "9c7e64183af020360ca8d68d2035ab1b02677225cb9a518cbaf678fa7f9a1b72",
+    "crates/fzkml-run/src/keys.rs": "e3f8a65198319d4c50afdf7e2e83ae03d69da0e8eb21570cef8d249376f93e06",
+    "crates/fzkml-run/src/ops.rs": "a6afff8a4e4da04abd4fb9aaacb7ecdfb7d3278488acd292c7d03e26d5bc523b",
+    "crates/fzkml-run/src/roles.rs": "02d0d8aeee0c93ab4c8893769a6fbcaa7643ba9329ad521b8c5db7edb87ef84f",
+    "crates/fzkml-run/src/transport.rs": "8db3fdc5103ab97aaf7acc14360fb32e44aeb67dbe6e7cd86817f7bfe093293c",
+    "crates/fzkml-run/tests/chain.rs": "5a699503cc28b7a01c4240d4825edcf7e9a7d66945e5688d1eee1010ffef3679",
+    "crates/fzkml-run/tests/demo.rs": "61e95c5918257bd0dcb181ee262d002ca828c7deb3c970e9873a98cba0b7f685",
+    "crates/fzkml-run/tests/roles.rs": "72d78a01f536f68254ec610ca50d2a4951d072e289bd3d7a2b924dcc7c0689f9",
+    "docs/OS-27-CONTEXT-STATE-V2.md": "47d97da5efa9c0c46f66ff69a6879faf4167f176d36cac5e9eab781356914504",
+    "docs/OS-29-RECEIPT-CHAIN.md": "5e518c6e9cccf8b04f1ad82ed9beb6205dd0f65b8ee5060571758ff5cc3ddc5c",
+    "docs/PROTECTED-AGGREGATION.md": "57420198d39114fe830631f66dbe70ade63a99fb130b433fc5e4637745b591f9",
+    "docs/research/security-obligations.json": "2843ef11b8c325b5aaccd940059dff650de7716770f4a269d1f82c4c1ed8de0b",
+    "rust-toolchain.toml": "b323b19900e4b811af0a8facce5ec11249ed135ae5a46ff5c0be90067521e11f",
+    "specs/aggregation-v2.json": "bd5192eed652219c622aea4f3d840838d0045086e14caf9ffca3819dc6fd12ce",
+    "specs/contribution-envelope-v1.json": "0a1c1d47fea490e0fe5104ce8944a96a904ea1bc7b8a31235a9158860d21ffe2",
+    "specs/models/model-registry-v1.json": "f25b8f368947a9376463f1c63d2e50dc4995cdc760b014c74c6c58e8f1517d4e",
+    "specs/numeric-contract-v1.json": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+    "specs/packet-encoding-v1.json": "759d9aea36219d8908bc1bb4baefd8ba063bc19a87faf00a40d36a590ed5ee2f",
+    "specs/privacy/observer-views-pilot-a1-v1.json": "e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1",
+    "specs/privacy/release-identity-v1.md": "870e971bf50622bcaf0038a008608aafd90b3b466bc567fc20c7f1627704c662",
+    "specs/profiles/pilot-a1.json": "66be16a24a95a7ad3799d0f5e41dd0b429833663f63c36c346072f80149fea87",
+    "specs/rejection-codes-v1.json": "a6f893c1a49813db2e39c630a19a2fa494a610bac6be6c2690c024a1e52d6832",
+    "specs/run/receipt-v1.json": "dba8bc7412189571132be1e5f984e9307b271ae0c0c8fd80f73d1b88c8b8ff85",
+    "tests/test_observer_views.py": "91895567c6ffeed3572ad17edc9dedb9f64fe0f11a24cd312d137ae1207f4ee8"
+  },
+  "review_questions": [
+    {
+      "id": "circuit-matches-arithmetic",
+      "obligations": [
+        "M0-NUMERIC",
+        "M0-ARGUMENT"
+      ],
+      "question": "Do the constraints accept exactly the outputs of the specified local step, including rounding ties, negative values and range limits? Is any witness value or remainder left unconstrained?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/crypto.rs::fn generate_constraints",
+        "crates/fzkml-core/src/aggregation/crypto.rs::pub fn local_update"
+      ],
+      "tests": [
+        "crates/fzkml-core/tests/numeric_vectors.rs",
+        "crates/fzkml-core/src/aggregation/tests.rs"
+      ],
+      "known_limit": "PR #400 adds direct negatives for three relations. At this candidate no targeted test shows that they are needed."
+    },
+    {
+      "id": "public-inputs-bind-context",
+      "obligations": [
+        "M0-ARGUMENT"
+      ],
+      "question": "Does every field of Context v2 and State v2 reach the proof through the 248-bit context scalar, in one canonical encoding? Is truncation to 31 bytes acceptable for the claimed binding?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/crypto.rs::pub fn verify",
+        "crates/fzkml-core/src/aggregation/mod.rs::pub struct Context"
+      ],
+      "tests": [
+        "crates/fzkml-core/src/aggregation/v2_tests.rs"
+      ],
+      "known_limit": "The scalar is a truncated SHA-256 value. No written argument states the resulting security level."
+    },
+    {
+      "id": "commitments-and-second-generator",
+      "obligations": [
+        "M0-COMMIT",
+        "M0-ENTROPY"
+      ],
+      "question": "Is the derivation of H sound, and are subgroup, identity and canonical-point checks complete? Do the commitments stay hiding when a client retries or fails?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/crypto.rs::pub struct Witness",
+        "crates/fzkml-core/src/aggregation/roles.rs::pub fn contribute"
+      ],
+      "tests": [
+        "crates/fzkml-core/src/aggregation/tests.rs"
+      ],
+      "known_limit": "H uses try-and-increment with a random-oracle assumption. It is not an RFC 9380 suite."
+    },
+    {
+      "id": "setup-and-key-identity",
+      "obligations": [
+        "M0-SETUP"
+      ],
+      "question": "Who can know the setup trapdoor, and does each verifier refuse a key of another relation, epoch or parameter set?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/crypto.rs::pub fn setup",
+        "crates/fzkml-core/src/aggregation/keys.rs::pub fn resolve",
+        "crates/fzkml-core/src/aggregation/keys.rs::pub fn revoke"
+      ],
+      "tests": [
+        "crates/fzkml-core/tests/keys_cli.rs"
+      ],
+      "known_limit": "One operator generates the parameters. Whoever ran the setup could forge proofs. Key custody (DEC-5) is not decided."
+    },
+    {
+      "id": "shares-match-proved-payload",
+      "obligations": [
+        "M0-PAYLOAD",
+        "M0-AGGREGATE"
+      ],
+      "question": "Is the share that a recipient opens always a share of the value that the proof covers? Does the aggregate share cover exactly the frozen accepted set?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/roles.rs::pub fn receive",
+        "crates/fzkml-core/src/aggregation/roles.rs::pub fn aggregate",
+        "crates/fzkml-core/src/aggregation/durable.rs::pub fn observe_sum"
+      ],
+      "tests": [
+        "crates/fzkml-core/src/aggregation/tests.rs",
+        "crates/fzkml-core/src/aggregation/admission_tests.rs"
+      ],
+      "known_limit": "Hidden collusion of two recipients breaks privacy and is not detected."
+    },
+    {
+      "id": "roles-and-authentication",
+      "obligations": [
+        "M0-AUTH"
+      ],
+      "question": "Can a credential, acknowledgment, permit or packet be replayed in another round, role, session or epoch?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/roles.rs::pub fn issue",
+        "crates/fzkml-core/src/aggregation/envelope.rs::pub fn verify_envelope",
+        "crates/fzkml-run/src/transport.rs::pub fn serve"
+      ],
+      "tests": [
+        "crates/fzkml-core/tests/verify_cli.rs",
+        "crates/fzkml-run/tests/roles.rs"
+      ],
+      "known_limit": "All roles run on one host under one user. The transport is a local socket without encryption of its own."
+    },
+    {
+      "id": "one-release-under-crashes",
+      "obligations": [
+        "M0-UNIQUENESS",
+        "M0-RECOVERY"
+      ],
+      "question": "Can a crash, retry, rollback or second writer cause two different releases for one parent, or a release that the ledger does not record?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/durable.rs::pub fn reserve",
+        "crates/fzkml-core/src/aggregation/durable.rs::pub fn finish",
+        "crates/fzkml-core/src/aggregation/durable.rs::pub fn skip",
+        "crates/fzkml-run/src/commit.rs::pub fn drive_release"
+      ],
+      "tests": [
+        "crates/fzkml-core/src/aggregation/durable_tests.rs",
+        "crates/fzkml-core/src/aggregation/continuation_tests.rs",
+        "crates/fzkml-run/tests/demo.rs"
+      ],
+      "known_limit": "The authority is trusted not to restore an old database. Two ledgers under one key each verify alone."
+    },
+    {
+      "id": "receipt-and-chain",
+      "obligations": [
+        "M0-EXTRACTION",
+        "M0-UNIQUENESS"
+      ],
+      "question": "Does an accepted receipt, or a chain of two, imply exactly what docs/OS-29-RECEIPT-CHAIN.md states, for a verifier that trusts only the anchors?",
+      "start_at": [
+        "crates/fzkml-core/src/aggregation/receipt.rs::pub fn verify_receipt",
+        "crates/fzkml-core/src/aggregation/receipt.rs::pub fn verify_chain",
+        "crates/fzkml-core/src/aggregation/durable.rs::pub fn verify_authority_chain"
+      ],
+      "tests": [
+        "crates/fzkml-core/src/aggregation/chain_tests.rs",
+        "crates/fzkml-run/tests/chain.rs",
+        "crates/fzkml-core/tests/skip_chain_cli.rs"
+      ],
+      "known_limit": "The separate verifier shares its Rust code with the producer. The independent check is the Python model of S02."
+    },
+    {
+      "id": "observer-views",
+      "obligations": [
+        "M0-DP"
+      ],
+      "question": "Does any role, file or log show more than the observer table allows? Is the exact weighted sum an acceptable disclosure for three clients?",
+      "start_at": [
+        "crates/fzkml-run/src/canary.rs::pub fn find"
+      ],
+      "tests": [
+        "tests/test_observer_views.py"
+      ],
+      "known_limit": "The pilot adds no noise and claims no differential privacy. With known weights the released model limits the weighted sum to at most denominator + 1 values."
+    }
+  ],
+  "hosted_runs": [
+    {
+      "workflow": "CPU validation",
+      "run": 51382895523,
+      "job": "proof",
+      "job_id": 158757032778,
+      "commit": "4d7fb55ca82ac1a9bb759664344aa2558548bf4a",
+      "conclusion": "success",
+      "covers": "Rust tests of the core and the run crates, with genuine proofs and process restarts"
+    },
+    {
+      "workflow": "CPU validation",
+      "run": 51382895523,
+      "job": "conformance",
+      "job_id": 158757032745,
+      "commit": "4d7fb55ca82ac1a9bb759664344aa2558548bf4a",
+      "conclusion": "success",
+      "covers": "numeric agreement of Rust and Python"
+    },
+    {
+      "workflow": "CPU validation",
+      "run": 51382895523,
+      "job": "validate",
+      "job_id": 158757032652,
+      "commit": "4d7fb55ca82ac1a9bb759664344aa2558548bf4a",
+      "conclusion": "success",
+      "covers": "Python references, observer tables, publication refusal and governance"
+    }
+  ],
+  "review_status": "pending",
+  "reviewer": null
+}
