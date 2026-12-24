@@ -2593,6 +2593,75 @@ fn client_forget_resumes_after_a_crash_on_an_aborted_round() {
     assert!(tree(&cache).is_empty() && cache.is_dir());
 }
 
+/// `client-forget` on two rounds of the same client: each round's setup refuses the other
+/// round's validly signed cache. Files it does not know stay. Of several calls at once
+/// every file is counted once, and another client's cache is not touched.
+#[test]
+fn client_forget_refuses_another_round_keeps_unknown_files_and_runs_at_once() {
+    use fzkml_run::roles::Setup;
+    let (root, mut c) = cluster("client-forget-rounds");
+    c.release_round(LIMIT).unwrap();
+    c.kill_all();
+    let (first, first_sockets) = (Setup(c.setup.0.clone()), c.sockets.clone());
+    let second = root.0.join("setup-2");
+    fzkml_run::roles::next_round(&first, &c.ledger, &second).unwrap();
+    c.next_round(Setup(second.clone()), root.0.join("run-2"))
+        .unwrap();
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=2 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    c.operator("cancel").unwrap();
+    c.kill_all();
+    let sockets = c.sockets.clone();
+
+    // Same client, same key, both rounds over: the signature names the other round.
+    for (setup, wrong) in [(second, &first_sockets), (first.0, &sockets)] {
+        c.setup = Setup(setup);
+        let before = tree(&wrong.join("client-retry"));
+        let (exit, out) = forget_client(&c, wrong, 1, &[]);
+        assert_eq!(
+            (exit, out["code"].as_str()),
+            (Some(3), Some("private-file-read")),
+            "{out}"
+        );
+        assert!(before == tree(&wrong.join("client-retry")));
+    }
+    c.setup = Setup(root.0.join("setup-2"));
+
+    let caches = sockets.join("client-retry");
+    let unknown = caches.join("client-1/notes.txt");
+    std::fs::write(&unknown, b"operator's own").unwrap();
+    let mut expected = tree(&caches);
+    let known = expected.len();
+    expected.retain(|path, _| !path.starts_with("client-1") || path.ends_with("notes.txt"));
+    let answers: Vec<_> = std::thread::scope(|scope| {
+        let calls: Vec<_> = (0..4)
+            .map(|_| scope.spawn(|| forget_client(&c, &sockets, 1, &[])))
+            .collect();
+        calls.into_iter().map(|call| call.join().unwrap()).collect()
+    });
+    let mut removed = 0;
+    for (exit, out) in &answers {
+        // A call that saw the material just before another deleted it cannot prove it.
+        if *exit != Some(0) {
+            assert_eq!(out["code"], "private-file-read", "{out}");
+            continue;
+        }
+        removed += usize::try_from(out["removed"].as_u64().unwrap()).unwrap();
+        assert!(out["left"].as_u64().unwrap() >= 1, "{out}");
+    }
+    assert_eq!(removed, known - expected.len(), "{answers:?}");
+    assert!(tree(&caches) == expected);
+    let (exit, out) = forget_client(&c, &sockets, 1, &[]);
+    assert_eq!(
+        (exit, &out["removed"], &out["left"]),
+        (Some(0), &0.into(), &1.into()),
+        "{out}"
+    );
+}
+
 /// `fzkml-run recipient-forget` for this cluster's run on one recipient store.
 fn forget(c: &Cluster, store: &Path, env: &[(&str, &str)]) -> (Option<i32>, serde_json::Value) {
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))

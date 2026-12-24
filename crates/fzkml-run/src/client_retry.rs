@@ -259,8 +259,7 @@ pub fn forget_client(
             continue;
         }
         if proven && (name.starts_with("ack-") || name.starts_with(STAGE)) {
-            remove(&path)?;
-            report.removed += 1;
+            report.removed += remove(&path)?;
         } else {
             report.left += 1;
         }
@@ -268,15 +267,19 @@ pub fn forget_client(
     sync_directory(&directory)?;
     fzkml_core::aggregation::fault_point("F2");
     if proven {
-        remove(&directory.join(MATERIAL))?;
-        report.removed += 1;
+        report.removed += remove(&directory.join(MATERIAL))?;
         sync_directory(&directory)?;
     }
     Ok(report)
 }
 
-fn remove(path: &Path) -> Result<()> {
-    fs::remove_file(path).map_err(|_| ContractError("private-file-write"))
+/// Files deleted: none if another `client-forget` was faster.
+fn remove(path: &Path) -> Result<usize> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(1),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(0),
+        Err(_) => Err(ContractError("private-file-write")),
+    }
 }
 
 fn entries(directory: &Path) -> Result<Vec<PathBuf>> {
