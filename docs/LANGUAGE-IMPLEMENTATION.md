@@ -55,6 +55,10 @@ One batch crosses per operation. Owned Rust byte copies and immutable keys outli
 GIL release during setup/proving/verification. Native calls can be issued from
 Python threads; the caller controls concurrency and memory spent on multiple
 sessions. There is no per-element FFI loop or service-level resource scheduler.
+`torch_adapter.export_protected_cell` maps one scalar `Linear(1,1)` cell to the parent
+model and one private `(x, y)` witness per client for the pilot profile. It first compares
+the workload's declaration with `specs/workloads/adapter-v1.json` and refuses any
+difference by field name. It does not run a protected round.
 The PyTorch profile temporarily changes process-wide deterministic settings and
 restores them and the CPU RNG state; serialize it with other PyTorch work.
 
@@ -75,8 +79,8 @@ quality differences remain in the companion profile; no incompatible experiment
 schema replaces the shared contract. Local runs have no GitHub workflow identity
 and produce only the local profile rather than invent a workflow run number.
 
-The workflow runs on small PR CPU inputs and weekly on the default branch, where
-an additional 2,048 seeded valid cases exercise the release path. It has
+The workflow runs on every push to `main`. The nightly adversarial lane
+(`scripts/s04-adversarial`) adds 2,048 seeded valid cases on the release build. It has
 read-only permissions, no secrets, no cache sharing and no artifact publication.
 Logs contain only the fixed original public synthetic profile. Release artifact
 publication remains the separate CI release workstream; no public raw data or
