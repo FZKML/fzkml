@@ -10,6 +10,7 @@ from typing import Any
 
 from .validate import (
     ARTIFACTS,
+    BENCHMARK_RESOURCES,
     MAX_FILE,
     MAX_TOTAL,
     require,
@@ -26,6 +27,68 @@ def canonical(value: Any) -> str:
 def text(value: Any) -> str:
     # Escape Markdown metacharacters as entities; HTML receives a separate escape pass.
     return "".join(c if c.isalnum() or c in " .,:-/" else f"&#{ord(c)};" for c in str(value))
+
+
+def spread(values: list[float], unit: str) -> str:
+    """Sample count and observed range; one sample supports no uncertainty statement."""
+    if len(values) < 2:
+        return f"not estimated ({len(values)} retained repetition)"
+    return (
+        f"n={len(values)}, observed range {min(values)} to {max(values)} {unit}; "
+        "no interval estimated"
+    )
+
+
+def costs(result: dict[str, Any]) -> list[str]:
+    """Declared phases, resources and failures. Nothing absent is inferred or shown as zero."""
+    reps = result["repetitions"]
+    plan = result.get("benchmark")
+    lines = ["Costs and failures:", ""]
+    if plan is None:
+        lines.append("- Benchmark declaration: unavailable: not recorded in this result")
+    else:
+        lines += [
+            f"- Benchmark workload: {text(plan['workload_digest'])}; warmups {plan['warmups']}",
+            f"- Setup amortization: {text(plan['setup_amortization'])}",
+            f"- Cached work: {text(plan['cached_work'])}",
+            f"- Quality threshold: {text(plan['quality_threshold'])}",
+        ]
+        lines += [
+            f"- Phase {phase} time: {text(availability)}"
+            for phase, availability in sorted(plan["phases"].items())
+        ]
+    for name, quantity in BENCHMARK_RESOURCES.items():
+        label = name.replace("_", " ").capitalize()
+        # Per phase: bytes of different phases are never pooled into one figure. Failed and
+        # excluded repetitions stay in the raw list and the counts below.
+        phases: dict[tuple[str, str], list[float]] = {}
+        for rep in reps:
+            for m in rep["measurements"]:
+                if m["quantity"] == quantity and rep["status"] == "successful":
+                    if not rep["excluded"]:
+                        phases.setdefault((m["phase"], m["unit"]), []).append(m["value"])
+        for (phase, unit), values in phases.items():
+            shown = f"{values[0]} {unit}" if len(set(values)) == 1 else "see range"
+            lines.append(f"- {label} ({phase}): {shown}; uncertainty {spread(values, unit)}")
+        if not phases:
+            declared = plan["resources"][name] if plan else ""
+            reason = (
+                declared
+                if declared.startswith("unavailable:")
+                else "unavailable: no value from an included successful repetition"
+                if any(m["quantity"] == quantity for rep in reps for m in rep["measurements"])
+                else "unavailable: not recorded in this result"
+            )
+            lines.append(f"- {label}: {text(reason)}")
+    count = {s: sum(r["status"] == s for r in reps) for s in ("failed", "inconclusive")}
+    lines.append(
+        f"- Failures: {count['failed']} failed (including "
+        f"{sum(r['timeout'] for r in reps)} timed out), {count['inconclusive']} inconclusive, "
+        f"{sum(r['excluded'] for r in reps)} excluded, of {len(reps)} recorded repetitions"
+        if reps
+        else "- Failures: unavailable: no repetition was executed"
+    )
+    return lines + [""]
 
 
 def render(bundle: dict[str, Any], claims: dict[str, Any]) -> dict[str, str]:
@@ -125,6 +188,7 @@ def render(bundle: dict[str, Any], claims: dict[str, Any]) -> dict[str, str]:
                     f"- Raw {measurement['phase']} {measurement['quantity']}: "
                     f"{measurement['value']} {measurement['unit']}"
                 )
+        lines += ["", *costs(result)]
         for m in result["metrics"]:
             label = f"{m['phase']} {m['quantity']} {m['aggregation']}"
             lines += [
@@ -141,6 +205,7 @@ def render(bundle: dict[str, Any], claims: dict[str, Any]) -> dict[str, str]:
                 for rep in result["repetitions"]
                 if rep["id"] in m["repetition_ids"]
             ]
+            lines.append(f"  - Uncertainty: {spread(values, m['unit'])}")
             high = max(values) or 1
             y = 40 + len(plots) * 100
             points = " ".join(
@@ -161,7 +226,13 @@ def render(bundle: dict[str, Any], claims: dict[str, Any]) -> dict[str, str]:
                 f"x: repetition index; aggregate: {m['value']}</text>"
             )
         lines += ["", "Limitations:", ""] + ["- " + text(v) for v in result["limitations"]] + [""]
-        if not result["metrics"]:
+        if not result["metrics"] and any(r["measurements"] for r in result["repetitions"]):
+            lines += [
+                "Summary metrics: none declared. The raw repetition values above are the only "
+                "costs; uncertainty not estimated.",
+                "",
+            ]
+        elif not result["metrics"]:
             lines += ["Costs/quality: not measured. No plotted values are inferred.", ""]
     markdown = "\n".join(lines) + "\n"
     svg = (

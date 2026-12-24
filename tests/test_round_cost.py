@@ -99,6 +99,19 @@ def run(wall: float, prove: float) -> dict[str, Any]:
     }
 
 
+class ChildMemory(unittest.TestCase):
+    def test_peak_is_the_childs_own_and_not_the_harness(self) -> None:
+        held = bytearray(b"x") * (200 << 20)
+        code, small = cost.timed(["sleep", "0.05"])
+        self.assertEqual(code, 0)
+        self.assertGreater(small["peak_rss_bytes"], 0)
+        self.assertLess(small["peak_rss_bytes"], 50 << 20)
+        self.assertEqual(len(held), 200 << 20)
+        _, large = cost.timed([sys.executable, "-c", "x = bytearray(b'x') * (60 << 20)"])
+        self.assertGreater(large["peak_rss_bytes"], 60 << 20)
+        self.assertEqual(cost.timed(["false"])[0], 1)
+
+
 class ByRoleTest(unittest.TestCase):
     def test_sums_lifetimes_and_keeps_largest_process(self) -> None:
         roles = cost.by_role(report())
