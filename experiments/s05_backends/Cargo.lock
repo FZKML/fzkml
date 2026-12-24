@@ -904,6 +904,7 @@ version = "0.1.0"
 dependencies = [
  "ark-bn254 0.3.0",
  "ark-bn254 0.5.0",
+ "ark-ec 0.5.0",
  "ark-ff 0.3.0",
  "ark-ff 0.5.0",
  "ark-gm17",
@@ -911,6 +912,7 @@ dependencies = [
  "ark-groth16 0.5.0",
  "ark-marlin",
  "ark-poly 0.3.0",
+ "ark-poly 0.5.0",
  "ark-poly-commit",
  "ark-relations 0.3.0",
  "ark-relations 0.5.1",
