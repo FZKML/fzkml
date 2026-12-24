@@ -212,7 +212,17 @@ correction record. `build` and `verify` require the "Public / verifier" column o
 (`export-allowlist-differs-from-observer-public-column` otherwise; exit 2 without the
 table), as `publication.round_candidate` does for the round policy. The table's
 unresolved cells are named in the `observer-table` row, which stays `unsupported`
-until they are decided; none of them is exported. The bundle makes no
+until they are decided; none of them is exported.
+
+A bundle is verified under the `schema_version` it declares. New bundles declare
+`export-2.0.0`. An `export-1.0.0` bundle keeps its own allowlist
+(`round-projection-allowlist-v0`), limitation text and null `model_id`, and still
+verifies and withdraws; it is not compared with the live observer table, and it must be
+rebuilt before publication (`export-publication-superseded-version`). An undeclared or
+unknown version is `export-schema-version-unsupported`. One gap: a bundle built from
+`main` between 0382e2d (#382) and this change declares `export-1.0.0` but carries the
+later allowlist, and is rejected with `export-manifest-schema`; rebuild it from its round
+directory. No workflow builds or retains export bundles. The bundle makes no
 privacy, differential-privacy or security statement, and provenance is not
 security evidence. Without a separately published `manifest.sha256`, a
 consistently rewritten bundle is not detected.
