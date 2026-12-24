@@ -1,4 +1,4 @@
-# Public record contracts 1.0.0 and 1.1.0
+# Public record contracts 1.0.0, 1.1.0 and 1.2.0
 
 The 1.0.0 contract remains unchanged. Each versioned bundle schema references
 its registered result definitions; the validator resolves only local, registered schemas and never
@@ -94,3 +94,35 @@ An approved local record is rendered as local, without a fictitious Actions link
 Only the existing approved fixtures feed the public report job. The aggregation
 measurement lives in `.tools/aggregation/`, with no automatic upload or assertion
 of independent review. Maintainers must review an explicit publication change.
+
+## 1.2.0: benchmark declarations on real rows (#42)
+
+Result 1.1.0 dropped the optional `benchmark` object, the `proof-bytes` quantity and
+the `transfer` and `total` phases of 1.0.0, so a real row could not carry them.
+Result 1.2.0 is 1.1.0 plus those four, with stricter rules. The published 1.0.0 and
+1.1.0 files are unchanged and still validate. Bundle 1.2.0 accepts results of all
+three versions; older bundles refuse 1.2.0 rows.
+
+- `benchmark` is required when the outcome is `successful`.
+- Each phase is `measured`, `not-applicable` or `unavailable: <reason>`. Each resource
+  (`peak_memory`, `proof_bytes`, `communication`) is `measured` or
+  `unavailable: <reason>`. A bare `unavailable` is refused.
+- The validator compares the declaration with the raw measurements. `measured` needs
+  the value in every successful repetition (`benchmark-declared-measurement-missing`).
+  A value that is recorded but declared unavailable is refused
+  (`benchmark-declaration-conflict`).
+
+`scripts/s04_proof.py` and the failed-job row of `scripts/s04_report.py` write 1.2.0.
+Proof size is now `prove`/`proof-bytes`. In their 1.1.0 rows it was
+`communicate`/`communication`, although nothing is transmitted. The model, aggregation
+and authenticity producers still write 1.1.0.
+
+The report prints, for every row, the declaration, the three resources, and the failed,
+timed-out, inconclusive and excluded counts. A missing resource is shown as
+`unavailable: <reason>`, never as zero. Every summary metric has an uncertainty line:
+the sample count and observed range, or `not estimated` for a single repetition. No
+variance or confidence interval is computed.
+
+`fzkml_ci.benchmark.compare` is unchanged and diagnostic only. It refuses the current
+real rows: their quality is `not-measured`, `total` is unavailable, and each record has
+one repetition with its own parameters. Session 03 has not reviewed 1.2.0.

@@ -5,11 +5,37 @@ from __future__ import annotations
 import statistics
 from typing import Any
 
-from .validate import require, validate_result
+from .validate import BENCHMARK_RESOURCES, require, validate_result
 
 PHASES = {"setup", "witness", "prove", "aggregate", "verify", "transfer", "total"}
 # Placeholder hardware values. Two rows that both say "not-run" are not a matched pair.
 UNRECORDED = {"", "not-run", "unknown", "any", "*"}
+
+
+def declaration(
+    workload_digest: str,
+    *,
+    phases: dict[str, str],
+    resources: dict[str, str],
+    otherwise: str,
+    setup_amortization: str,
+    cached_work: str,
+    quality_threshold: str,
+) -> dict[str, Any]:
+    """Build a result 1.2.0 declaration; anything not named is unavailable with a reason."""
+    require(set(phases) <= PHASES, "benchmark-phase-coverage")
+    require(resources.keys() <= BENCHMARK_RESOURCES.keys(), "benchmark-resource-declaration")
+    return {
+        "workload_digest": workload_digest,
+        "warmups": 0,
+        "setup_amortization": setup_amortization,
+        "cached_work": cached_work,
+        "quality_threshold": quality_threshold,
+        "phases": {p: phases.get(p, f"unavailable: {otherwise}") for p in sorted(PHASES)},
+        "resources": {
+            name: resources.get(name, f"unavailable: {otherwise}") for name in BENCHMARK_RESOURCES
+        },
+    }
 
 
 def compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
@@ -50,11 +76,7 @@ def compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
                     "benchmark-phase-missing",
                 )
         # Required resource declarations include a reason when measurement is unavailable.
-        for name, quantity in [
-            ("peak_memory", "memory"),
-            ("proof_bytes", "proof-bytes"),
-            ("communication", "communication"),
-        ]:
+        for name, quantity in BENCHMARK_RESOURCES.items():
             declaration = plan["resources"][name].strip()
             require(
                 declaration == "measured"

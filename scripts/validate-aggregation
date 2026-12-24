@@ -2,8 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/validate-timing
-cargo test --release --locked -p fzkml-core
-cargo test --release --locked -p fzkml-run --features fault-injection
+mkdir -p .tools
+cargo test --release --locked -p fzkml-core | tee .tools/native-core.log
+cargo test --release --locked -p fzkml-run --features fault-injection | tee .tools/native-run.log
+# CI-16/CI-17 (#111, #112): cargo exits 0 for a renamed, filtered or ignored test, so the
+# named fault, replay and race tests must each appear once in that output with `ok`.
+PYTHONPATH=src uv run --locked python -m fzkml_ci.native_cases \
+  --log .tools/native-core.log --log .tools/native-run.log
 cargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo
 uv run --locked ruff check scripts/profile_aggregation.py
 uv run --locked ruff format --check scripts/profile_aggregation.py
