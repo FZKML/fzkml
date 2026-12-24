@@ -1,0 +1,17 @@
+[
+  {
+    "workflow": ".github/workflows/research.yml",
+    "job": "multiprocess-round",
+    "step": "Gate on the public demo report; a missing report fails",
+    "source_commit": "8218480285d685a6b10404e831a7b0cce1fa8163",
+    "checkout_commit": "8218480285d685a6b10404e831a7b0cce1fa8163",
+    "event": "schedule",
+    "head_branch": "main",
+    "run_id": 51308818259,
+    "run_attempt": 1,
+    "job_id": 158502342168,
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "step_conclusion": "success"
+  }
+]
