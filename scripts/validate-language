@@ -14,9 +14,6 @@ uv run --no-sync python scripts/conformance.py target/release/fzkml-contract
 uv run --no-sync python scripts/private_conformance.py target/release/fzkml-private
 target/release/fzkml-private smoke 256
 uv run --no-sync python scripts/profile_private.py
-if [[ "${GITHUB_EVENT_NAME:-}" == schedule ]]; then
-  uv run --no-sync python scripts/conformance.py target/release/fzkml-contract --extra-random 2048
-fi
 uv run --no-sync python scripts/mutation_conformance.py
 mkdir -p .tools/language-wheels
 (

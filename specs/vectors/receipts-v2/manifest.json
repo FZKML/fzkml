@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "vector_set": "receipts-v2",
+  "status": "synthetic research evidence, frozen; add a new set, never regenerate this one",
+  "written_by": "crates/fzkml-core/tests/generate_evidence.rs at main 4d7fb55 (Context/State v2, ed25519-dalek 2.2.0, arkworks 0.5)",
+  "content": "Per proof-parameter epoch: round 0 released under the first authority key, one signed authority hand-over, round 1 released under the second key with the same proof parameters. Each receipt has three contributions with Groth16 proofs.",
+  "inputs": "Original synthetic fixture values; every key was random and was not kept.",
+  "check": "cargo test --locked -p fzkml-core --test dependency_acceptance",
+  "limitations": [
+    "The setup that made the verifying keys was local; whoever ran it could forge proofs.",
+    "A receipt is an internal document: it holds the aggregate shares. These hold synthetic ones."
+  ],
+  "files": {
+    "key-epoch-3/anchors.json": "daab7e6f4117b31a94eb254300dfc5ca291961149df298277bf30b5a0874712d",
+    "key-epoch-3/receipt-0.json": "3b9e2ecf0aabfced9e0e151c1467221271f17b834e2bc64e5ec8376dffba8efb",
+    "key-epoch-3/receipt-1.json": "fad750427fe39da96fcee39d1cff3009a54c3822c05f1b3a8dc4e62e11d4f7eb",
+    "key-epoch-4/anchors.json": "be331fc719eb648622efbbd2503f1c3560858fd43bb1134b41992f9ec555c4dd",
+    "key-epoch-4/receipt-0.json": "8521283f051a46842b95ba0b78f7444192106b40c10e889015afec6815cb84cb",
+    "key-epoch-4/receipt-1.json": "cc7fd44025404e2d3c84354a03102476957094702fa66c96ffb8186c282fd1a2"
+  }
+}

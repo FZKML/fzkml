@@ -201,6 +201,25 @@ def validate(root: Path = ROOT, ci_root: Path | None = None) -> dict[str, Any]:
             "unproved-step coverage gap",
         )
     require(set(matrix["payload_types"]) == {"full-state", "delta"}, "payload type gap")
+    release = read(root, "claims/first-release-v1.json")
+    require(set(release["claims"]) <= claims.keys(), "dangling first-release claim")
+    require(
+        release["status"] == ("confirmed" if release["confirmation"] else "proposed"),
+        "first-release set needs a recorded maintainer confirmation",
+    )
+    statement = local_file(root, "docs/assurance.md").read_text(encoding="utf-8")
+    for claim_id, status in re.findall(
+        r"\| `(FZK-[A-Z0-9-]+)` \| [a-z ]+ \| ([a-z-]+) \|", statement
+    ):
+        require(
+            claim_id in claims and claims[claim_id]["status"] == status,
+            "assurance statement differs from the claim registry",
+        )
+    for relative, digest in re.findall(r"\]\(\.\./(\S+?)\)[^|]*\| `([0-9a-f]{64})` \|", statement):
+        require(
+            hashlib.sha256(local_file(root, relative).read_bytes()).hexdigest() == digest,
+            "assurance statement names another specification version",
+        )
     for card in read(root, "experiments/m0/replication-cards.json")["cards"]:
         require(
             card["mode"] in {"reproduction", "replication", "adaptation"},

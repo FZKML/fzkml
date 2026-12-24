@@ -147,6 +147,49 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "input revision"):
             check_report(self.root, summary)
 
+    def test_every_step_the_argument_leaves_unproved_has_an_obligation(self) -> None:
+        # #23: the final paragraph of the argument names the steps that need later theorems.
+        text = " ".join((ROOT / "specs/m0/security-v0.1.md").read_text().split())
+        sentence = text[text.index("Adaptive corruption,") :].split("require later")[0]
+        ledger = json.loads((ROOT / "docs/research/security-obligations.json").read_text())
+        ids = {item["id"] for item in ledger["obligations"]}
+        steps = {
+            "Adaptive corruption": "M0-ADAPTIVE",
+            "simulation extraction under concurrency": "M0-EXTRACTION",
+            "recursive depth": "M0-RECURSION",
+            "refresh/erasures": "M0-REFRESH",
+            "aggregation witness availability": "M0-AGGREGATE",
+            "full observer-transcript privacy": "M0-DP",
+        }
+        named = [step.strip() for step in sentence.replace(" and ", ", ").split(",")]
+        self.assertEqual({step for step in named if step}, set(steps))
+        self.assertLessEqual(set(steps.values()), ids)
+
+    def test_assurance_statement_is_bound_to_registry_and_specifications(self) -> None:
+        statement = self.root / "docs/assurance.md"
+        original = statement.read_text()
+        validate(self.root)
+        manifest = self.root / "docs/research/evidence-manifest.json"
+        manifest.unlink()  # The checksum guard would otherwise report first.
+        for old, new, code in [
+            ("| implementation test | tested |", "| implementation test | proved |", "registry"),
+            ("`61fc98b1", "`71fc98b1", "another specification version"),
+        ]:
+            with self.subTest(new=new):
+                self.assertIn(old, original)
+                statement.write_text(original.replace(old, new, 1))
+                with self.assertRaisesRegex(ValueError, code):
+                    validate(self.root)
+
+    def test_first_release_set_is_proposed_until_a_maintainer_confirms_it(self) -> None:
+        path = "claims/first-release-v1.json"
+        record = json.loads((ROOT / path).read_text())
+        registry = json.loads((ROOT / "claims/registry.json").read_text())
+        self.assertEqual(record["claims"], [claim["id"] for claim in registry["claims"]])
+        self.mutate(path, lambda value: value.update(status="confirmed"))
+        with self.assertRaisesRegex(ValueError, "recorded maintainer confirmation"):
+            validate(self.root)
+
     def test_missing_chapter_is_not_covered(self) -> None:
         self.mutate("docs/research/coverage.json", lambda d: d["items"].pop(0))
         with self.assertRaisesRegex(ValueError, "chapter coverage"):

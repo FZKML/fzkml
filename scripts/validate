@@ -25,6 +25,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 # Runs after Clippy has fetched the locked crates, so the offline resolution is real (#355).
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_locked_build.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_dependency_acceptance.py -v
 # fzkml-run proves with Groth16 in every test; run in release by validate-aggregation.
 # Optimization level 1 keeps debug assertions and overflow checks (the dev profile
 # still sets both) and runs the same cfg(debug_assertions) test set as level 0,
@@ -45,9 +46,11 @@ MYPYPATH=scripts:tests:experiments/s03_paired_cell:src:bindings/python:. uv run 
 MYPYPATH=.:src uv run --locked mypy --explicit-package-bases scripts/s02_coalition_value.py tests/test_s02_coalition_value.py tests/test_s02_coalition_value_independent.py
 lane governance
 uv run --locked python scripts/check_os_epic.py
+uv run --locked python scripts/check_closure_ledger.py
 uv run --locked python scripts/check_promotion.py specs/models promotions
 uv run --locked python scripts/check_auditor_guide.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_epic.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_closure_ledger.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_private_negatives.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_promotion.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_paired_cell.py -v
@@ -57,10 +60,18 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pack
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_edges.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_domain.py -v
+uv run --locked ruff check scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
+uv run --locked ruff format --check scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
+MYPYPATH=.:src:scripts uv run --locked mypy --explicit-package-bases scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_release_workflows.py -v
+# CI-16..CI-20 (#111-#115): reference contracts, native-case check and matrix consumer.
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_ci_assurance.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_ci_matrix.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_benchmark_evidence.py -v
 lane registry
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_transcript_privacy*.py' -v
 # OS-01..OS-08: pilot-a1 profile, keys, envelope, data binding and policy, release identity.
