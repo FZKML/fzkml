@@ -3373,3 +3373,388 @@ fn intern_maps_unregistered_text_to_unknown_code() {
         );
     }
 }
+
+// ---- #49 and #259: one logical release under redelivery, races and substitution ----
+
+/// Clients accepted and the coordinator process waiting for its trigger.
+#[cfg(feature = "fault-injection")]
+fn admitted(c: &mut Cluster, authority_env: &[(&str, &str)]) {
+    c.start_roles(&[1, 2, 3], authority_env).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        let (code, out) = c.wait(&format!("client-{i}"), LIMIT).unwrap();
+        assert_eq!(code, Some(0), "{out}");
+    }
+}
+
+/// One ledger release, one release event, one publication event and one published file.
+#[cfg(feature = "fault-injection")]
+fn one_release(c: &Cluster, released: &Released) -> ReleaseSnapshot {
+    let s = ReleaseSnapshot::take(c);
+    assert_eq!(s.round.phase, "released");
+    assert_eq!(s.round.result.as_ref(), Some(released));
+    let view = LedgerView::open(&c.ledger).unwrap();
+    assert_eq!(view.current_head().unwrap(), released.child);
+    assert_eq!(s.releases.len(), 1);
+    assert_eq!(s.releases[0].release_id, released.release_id);
+    assert_eq!(s.count("disclosure-reserved"), 1);
+    assert_eq!(s.count("round-released"), 1);
+    assert_eq!(s.count("release-published"), 1);
+    assert_eq!(
+        s.outbox,
+        [("published".to_string(), released.release_id.to_vec())]
+    );
+    assert_eq!(s.published.len(), 1, "{:?}", s.published);
+    s
+}
+
+/// #49 criterion 1 at the two crash points around the release that
+/// `duplicate_finish_releases_once` leaves out. `K3`: the clean sum was observed, the
+/// release transaction did not commit. `K6`: the release is committed and published, and
+/// the coordinator never got its answer. The coordinator process redelivers its Finish to
+/// the restarted authority; both cases end in one release under the reserved release id.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn finish_redelivered_after_k3_and_k6_crash_releases_once() {
+    for fault in ["K3", "K6"] {
+        let (_root, mut c) = cluster(&format!("redeliver-{fault}"));
+        admitted(&mut c, &[("FZKML_FAULT", fault)]);
+        std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+        assert_eq!(c.wait("authority", LIMIT).unwrap().0, Some(86), "{fault}");
+        let crashed = ReleaseSnapshot::take(&c);
+        let reserved = crashed.round.permit.clone().unwrap().release_id;
+        let committed = usize::from(fault == "K6");
+        assert_eq!(
+            crashed.round.phase,
+            ["observing", "released"][committed],
+            "{fault}"
+        );
+        assert_eq!(crashed.releases.len(), committed, "{fault}");
+        assert_eq!(crashed.count("round-released"), committed, "{fault}");
+        assert_eq!(crashed.count("release-published"), committed, "{fault}");
+        assert_eq!(crashed.published.len(), committed, "{fault}");
+
+        c.spawn("authority#restarted", &[], &[]).unwrap();
+        let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+        assert_eq!(code, Some(0), "{fault}: {out}\n{}", log(&c, "coordinator"));
+        assert!(!log_events(&c, "coordinator", "authority-reconnect").is_empty());
+        let released = c.released().unwrap();
+        assert_eq!(released.release_id, reserved, "{fault}");
+        let settled = one_release(&c, &released);
+        if fault == "K6" {
+            assert_eq!(settled.published, crashed.published, "file rewritten");
+            assert_eq!(settled.events, crashed.events);
+            assert_eq!(settled.releases, crashed.releases);
+        }
+        let outcomes: Vec<String> = attempt_rows(&c.ledger).into_iter().map(|r| r.1).collect();
+        let expected: &[&str] = if fault == "K6" {
+            &["redelivered", "released", "reserved"]
+        } else {
+            &["released", "reserved"]
+        };
+        assert_eq!(outcomes, expected, "{fault}");
+    }
+}
+
+/// #49: five coordinators race one round. Four hold their own connections and attempt ids
+/// and collect their own shares; the fifth is the coordinator process. All get the same
+/// release, and the ledger, the events and the publication directory hold it once.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn concurrent_coordinators_get_one_release() {
+    let (_root, mut c) = cluster("coordinator-race");
+    admitted(&mut c, &[]);
+    let gate = std::sync::Barrier::new(5);
+    let shared = &c;
+    let results: Vec<Released> = std::thread::scope(|scope| {
+        let racers: Vec<_> = (0..4u8)
+            .map(|i| {
+                let gate = &gate;
+                scope.spawn(move || {
+                    gate.wait();
+                    finish_in_process(shared, [0xa0 + i; 32])
+                })
+            })
+            .collect();
+        gate.wait();
+        std::fs::write(shared.sockets.join("release.go"), b"go").unwrap();
+        racers.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    let (code, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(0), "{out}\n{}", log(&c, "coordinator"));
+    let released = c.released().unwrap();
+    assert!(results.iter().all(|r| *r == released));
+    one_release(&c, &released);
+    let attempts = attempt_rows(&c.ledger);
+    let count = |outcome: &str| attempts.iter().filter(|(_, o)| o == outcome).count();
+    assert_eq!(
+        (count("reserved"), count("released"), count("redelivered")),
+        (5, 1, 4)
+    );
+}
+
+/// #49: a Finish and an operator cancel race for one reserved round. Exactly one terminal
+/// decision holds, the loser is refused, and an authority restart does not change it.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn finish_and_cancel_race_leaves_one_decision() {
+    let (_root, mut c) = cluster("finish-cancel");
+    admitted(&mut c, &[]);
+    let (mut authority, permit, shares) = reserved_with_shares(&c);
+    let finish = Message::Finish {
+        permit: permit.clone(),
+        shares,
+        attempt: [7; 32],
+    };
+    let gate = std::sync::Barrier::new(2);
+    let (finished, cancelled) = std::thread::scope(|scope| {
+        let finisher = scope.spawn(|| {
+            gate.wait();
+            authority.call(&finish)
+        });
+        gate.wait();
+        let cancelled = c.operator("cancel");
+        (finisher.join().unwrap(), cancelled)
+    });
+    let code = |r: &fzkml_run::Result<serde_json::Value>| r.as_ref().err().map(|e| e.0);
+    let released = finished.is_ok();
+    if released {
+        assert_eq!(code(&cancelled), Some("immutable-release-decision"));
+    } else {
+        assert_eq!(cancelled.as_ref().unwrap()["phase"], "aborted");
+        assert!(
+            matches!(
+                code(&finished),
+                Some("immutable-abort-decision" | "unreserved-or-aborted-observation")
+            ),
+            "{finished:?}"
+        );
+    }
+    restart_authority(&mut c);
+    let s = ReleaseSnapshot::take(&c);
+    assert_eq!(
+        s.round.phase,
+        ["aborted", "released"][usize::from(released)]
+    );
+    assert_eq!(s.releases.len(), usize::from(released));
+    assert_eq!(s.count("round-released"), usize::from(released));
+    assert_eq!(s.published.len(), usize::from(released));
+    // The losing request stays refused after the restart.
+    let hello = coordinator_hello(&c);
+    let mut again = Connection::open(&c.sockets, "authority", &hello, None).unwrap();
+    assert_eq!(again.call(&finish).is_ok(), released);
+    assert_eq!(c.operator("cancel").is_ok(), !released);
+    assert_eq!(ReleaseSnapshot::take(&c).releases.len(), s.releases.len());
+}
+
+#[cfg(feature = "fault-injection")]
+fn coordinator_hello(c: &Cluster) -> Hello {
+    let key = c.setup.key("coordinator").unwrap();
+    Hello::new(&c.setup.manifest().unwrap(), "coordinator", "hello", &key).unwrap()
+}
+/// Freeze and reserve as the coordinator, then collect all three recipients' shares.
+#[cfg(feature = "fault-injection")]
+fn reserved_with_shares(c: &Cluster) -> (Connection, Permit, Vec<AggregateShare>) {
+    let hello = coordinator_hello(c);
+    let mut authority = Connection::open(&c.sockets, "authority", &hello, None).unwrap();
+    let (root, accepted): ([u8; 32], Vec<Contribution>) =
+        serde_json::from_value(authority.call(&Message::Freeze).unwrap()).unwrap();
+    let attempt = [6; 32];
+    let permit: Permit =
+        serde_json::from_value(authority.call(&Message::Reserve { root, attempt }).unwrap())
+            .unwrap();
+    let shares = (1..=3)
+        .map(|i| {
+            let role = format!("recipient-{i}");
+            let mut recipient = Connection::open(&c.sockets, &role, &hello, None).unwrap();
+            let request = Message::Aggregate {
+                permit: permit.clone(),
+                accepted: accepted.clone(),
+            };
+            serde_json::from_value(recipient.call(&request).unwrap()).unwrap()
+        })
+        .collect();
+    (authority, permit, shares)
+}
+
+/// #49: a coordinator that sends too few, repeated, altered or re-signed shares, or
+/// another permit, is refused with a registered code. The reservation stands, nothing is
+/// released, and the honest shares still release once under the same id.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn substituted_shares_release_nothing_and_honest_shares_still_do() {
+    use ed25519_dalek::Signer;
+    let (_root, mut c) = cluster("substituted-shares");
+    admitted(&mut c, &[]);
+    let (mut authority, permit, shares) = reserved_with_shares(&c);
+    let altered = |edit: &dyn Fn(&mut AggregateShare)| {
+        let mut bad = shares.clone();
+        edit(&mut bad[0]);
+        bad
+    };
+    // Recipient 1 itself signs a wrong share: only the commitment check can refuse it.
+    let resigned = altered(&|s| {
+        s.share[0] ^= 1;
+        let body = (
+            s.context,
+            s.accepted_root,
+            s.release_id,
+            s.recipient,
+            &s.share,
+            &s.blind,
+        );
+        let body = fzkml_core::aggregation::hash("aggregate-share-v1", &body).unwrap();
+        let key = c.setup.key("recipient-1").unwrap();
+        s.signature = key.sign(&body).to_bytes().to_vec();
+    });
+    let mut other_permit = permit.clone();
+    other_permit.release_id[0] ^= 1;
+    let cases: Vec<(&str, Permit, Vec<AggregateShare>)> = vec![
+        ("one share", permit.clone(), shares[..1].to_vec()),
+        ("no share", permit.clone(), vec![]),
+        (
+            "same share twice",
+            permit.clone(),
+            vec![shares[0].clone(), shares[0].clone()],
+        ),
+        (
+            "altered share",
+            permit.clone(),
+            altered(&|s| s.share[0] ^= 1),
+        ),
+        (
+            "altered blind",
+            permit.clone(),
+            altered(&|s| s.blind[0] ^= 1),
+        ),
+        (
+            "other recipient",
+            permit.clone(),
+            altered(&|s| s.recipient = 2),
+        ),
+        (
+            "other release",
+            permit.clone(),
+            altered(&|s| s.release_id[0] ^= 1),
+        ),
+        ("re-signed wrong share", permit.clone(), resigned),
+        ("other permit", other_permit, shares.clone()),
+    ];
+    let registered = registry_codes();
+    let mut seen = Vec::new();
+    for (name, permit, shares) in cases {
+        let refused = authority
+            .call(&Message::Finish {
+                permit,
+                shares,
+                attempt: [8; 32],
+            })
+            .unwrap_err();
+        assert!(registered.contains(refused.0), "{name}: {}", refused.0);
+        seen.push((name, refused.0));
+        let s = ReleaseSnapshot::take(&c);
+        assert_eq!(s.round.phase, "observing", "{name}");
+        assert_eq!((s.releases.len(), s.published.len()), (0, 0), "{name}");
+        assert_eq!(s.count("round-released"), 0, "{name}");
+    }
+    let expected = [
+        ("one share", "unsupported-dropout-threshold"),
+        ("no share", "unsupported-dropout-threshold"),
+        ("same share twice", "duplicate-recipient"),
+        ("altered share", "aggregate-conservation"),
+        ("altered blind", "aggregate-conservation"),
+        ("other recipient", "aggregate-conservation"),
+        ("other release", "aggregate-share-scope"),
+        ("re-signed wrong share", "aggregate-conservation"),
+        ("other permit", "release-permit-scope"),
+    ];
+    assert_eq!(seen, expected);
+    let released: Released = serde_json::from_value(
+        authority
+            .call(&Message::Finish {
+                permit: permit.clone(),
+                shares,
+                attempt: [8; 32],
+            })
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(released.release_id, permit.release_id);
+    one_release(&c, &released);
+}
+
+/// #259 part 1: a client whose retry cache is gone proves a new, different contribution.
+/// Once a recipient holds the first one, that new body is refused
+/// (`recipient-equivocation`): it never becomes an accepted contribution, and an accepted
+/// one is not replaced. Losing the cache costs the round's liveness, not its integrity.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn lost_retry_cache_never_yields_a_second_contribution() {
+    let (_root, mut c) = cluster("retry-lost");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    let id = context_id(&c);
+    let accepted = |c: &Cluster| {
+        let view = LedgerView::open(&c.ledger).unwrap();
+        view.accepted_contributions(id).unwrap()
+    };
+    // Client 1 stops after recipient 1 acknowledged; client 2 is accepted.
+    c.spawn("client-1#c1", &["--index", "1"], &[("FZKML_FAULT", "C1")])
+        .unwrap();
+    assert_eq!(c.wait("client-1#c1", LIMIT).unwrap().0, Some(86));
+    c.client("client-2", 2, &[]).unwrap();
+    assert_eq!(c.wait("client-2", LIMIT).unwrap().0, Some(0));
+    let before = accepted(&c);
+    assert_eq!(before.len(), 1);
+    let frames = |c: &Cluster| -> Vec<Vec<u8>> {
+        (1..=3)
+            .flat_map(|i| {
+                rusqlite::Connection::open_with_flags(
+                    store(c, i),
+                    rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+                )
+                .unwrap()
+                .prepare("SELECT frame FROM packets ORDER BY serial")
+                .unwrap()
+                .query_map([], |r| r.get(0))
+                .unwrap()
+                .collect::<Result<Vec<_>, _>>()
+                .unwrap()
+            })
+            .collect()
+    };
+    // A running recipient keeps its store locked: read it between two processes.
+    for i in 1..=3 {
+        c.kill(&format!("recipient-{i}"));
+    }
+    let held = frames(&c);
+    for i in 1..=3 {
+        let index = i.to_string();
+        let args = ["--index", index.as_str(), "--durable"];
+        respawn(&mut c, &format!("recipient-{i}"), &args);
+    }
+    assert_eq!(
+        held.len(),
+        4,
+        "client 1 at recipient 1, client 2 at all three"
+    );
+    for index in [1, 2] {
+        let cache = c.sockets.join(format!("client-retry/client-{index}"));
+        let old = std::fs::read(cache.join("material.json")).unwrap();
+        std::fs::remove_dir_all(&cache).unwrap();
+        for run in ["lost", "again"] {
+            let name = format!("client-{index}#{run}");
+            c.client(&name, index, &[]).unwrap();
+            let (code, out) = c.wait(&name, LIMIT).unwrap();
+            assert_eq!(code, Some(3), "{name}: {out}");
+            assert_eq!(client_code(&out).as_deref(), Some("recipient-equivocation"));
+        }
+        assert!(std::fs::read(cache.join("material.json")).unwrap() != old);
+        assert!(accepted(&c) == before, "client {index} changed the ledger");
+    }
+    for i in 1..=3 {
+        c.kill(&format!("recipient-{i}#restarted"));
+    }
+    assert!(frames(&c) == held, "a lost cache changed a recipient store");
+}
