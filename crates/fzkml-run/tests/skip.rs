@@ -328,3 +328,98 @@ fn skip_the_verifier_could_not_check_is_refused() {
     abort_after_reservation(&mut c);
     refused_unchanged(&c, &root.join("skip-2.json"));
 }
+
+/// Who may skip and on which history: a setup without the ledger's authority key, a round
+/// this ledger never held and a round that released are refused with the ledger unchanged.
+/// Of several skips at once one commits; the verifier refuses an altered or foreign one.
+#[test]
+fn skip_by_the_wrong_key_lineage_or_twice_at_once_commits_once() {
+    let scratch = Scratch::new("authority");
+    let root = &scratch.0;
+    let (mut c, first) = released_then_aborted(root);
+    let state = |c: &Cluster| {
+        let view = LedgerView::open(&c.ledger).unwrap();
+        let id = c.setup.manifest().unwrap().context.id().unwrap();
+        (
+            view.current_head().unwrap(),
+            view.event_head().unwrap(),
+            view.skips().unwrap(),
+            view.observations(id).unwrap().len(),
+        )
+    };
+    let before = state(&c);
+    let attempt = |setup: &Path, out: &Path| {
+        let flags: [(&str, &Path); 3] =
+            [("--setup", setup), ("--ledger", &c.ledger), ("--out", out)];
+        cli("skip", &flags, None)
+    };
+    let out = root.join("skip.json");
+
+    // Another role's key, then another ledger's authority key, with all else valid.
+    let foreign_root = Scratch::new("authority-foreign");
+    let (foreign, _) = released_then_aborted(&foreign_root.0);
+    let key = c.setup.0.join("keys/authority.key");
+    let own = std::fs::read(&key).unwrap();
+    for (other, code) in [
+        (c.setup.0.join("keys/client-1.key"), "key-file-mismatch"),
+        (
+            foreign.setup.0.join("keys/authority.key"),
+            "wrong-ledger-authority-or-genesis",
+        ),
+    ] {
+        std::fs::copy(other, &key).unwrap();
+        refused(&attempt(&c.setup.0, &out), code);
+        assert_eq!(state(&c), before);
+        assert!(!out.exists());
+    }
+    std::fs::write(&key, own).unwrap();
+
+    // Round 1 of this ledger released; a round of another setup is unknown to it.
+    refused(
+        &attempt(&root.join("setup"), &out),
+        "no-release-successor-state",
+    );
+    refused(&attempt(&foreign.setup.0, &out), "unknown-round");
+    assert_eq!(state(&c), before);
+    assert!(!out.exists());
+
+    // Four operators at once, each with its own output file.
+    let outs: Vec<PathBuf> = (0..4).map(|n| root.join(format!("at-once-{n}"))).collect();
+    std::thread::scope(|scope| {
+        for out in &outs {
+            scope.spawn(|| attempt(&c.setup.0, out));
+        }
+    });
+    let after = state(&c);
+    assert_eq!((after.2.len(), after.3), (1, before.3 + 1));
+    let (exit, value) = attempt(&c.setup.0, &out);
+    assert_eq!(
+        (exit, &value["created"]),
+        (Some(0), &false.into()),
+        "{value}"
+    );
+    assert_eq!(state(&c), after);
+    let bytes = std::fs::read(&out).unwrap();
+    for other in outs.iter().filter(|path| path.exists()) {
+        assert_eq!(std::fs::read(other).unwrap(), bytes);
+    }
+
+    next_round(&c, &root.join("setup-3"));
+    c.next_round(Setup(root.join("setup-3")), root.join("run-3"))
+        .unwrap();
+    let last = c.release_round(LIMIT).unwrap();
+    c.kill_all();
+    let (r1, r3) = (root.join("r1.json"), root.join("r3.json"));
+    receipt(&c, &first, &r1);
+    receipt(&c, &last, &r3);
+    let anchors = root.join("setup/anchors.json");
+    assert_eq!(verify_chain(&[&r1, &r3, &out], &anchors).0, Some(0));
+    let mut altered: SkipCertificate = serde_json::from_slice(&bytes).unwrap();
+    altered.round += 1;
+    let wrong = root.join("altered.json");
+    std::fs::write(&wrong, serde_json::to_vec(&altered).unwrap()).unwrap();
+    assert_eq!(verify_chain(&[&r1, &r3, &wrong], &anchors).0, Some(3));
+    let theirs = foreign_root.0.join("skip.json");
+    assert_eq!(skip(&foreign, &theirs, None).0, Some(0));
+    assert_eq!(verify_chain(&[&r1, &r3, &theirs], &anchors).0, Some(3));
+}
