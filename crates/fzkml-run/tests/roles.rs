@@ -1438,6 +1438,104 @@ fn abort_after_observed_clean_sum_keeps_exposed_class_across_authority_restarts(
     assert_eq!(count("round-released"), 0, "{:?}", aborted.events);
 }
 
+/// #49 C3: the accounting evidence of a failed round survives and can be completed. After
+/// K3 and a cancel the operator reads all 12 rows, acknowledges them with a replay that is
+/// not marked final, and a restarted authority and a fresh process still report the same
+/// root over every row. A replay that claims a final release, more rows than exist or
+/// another root is refused with the ledger unchanged. No signed statement exists for it.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn failed_round_accounting_is_acknowledged_in_full_and_survives_restart() {
+    use sha2::{Digest, Sha256};
+    let (root, mut c) = cluster("k3-accounting");
+    crash_then_cancel(&mut c, "K3");
+    c.kill_all();
+    let setup = c.setup.0.clone();
+    let ledger = c.ledger.clone();
+    let run = |command: &str, extra: &[String]| {
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+            .arg(command)
+            .arg("--setup")
+            .arg(&setup)
+            .arg("--ledger")
+            .arg(&ledger)
+            .args(extra)
+            .env_remove("FZKML_FAULT")
+            .output()
+            .unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap_or_default();
+        (out.status.code(), value)
+    };
+    let digest = |bytes: &[u8]| hex(&<[u8; 32]>::from(Sha256::digest(bytes)));
+    let policy = root.0.join("policy.json");
+    std::fs::write(&policy, b"{}").unwrap();
+    let pin = digest(b"{}");
+    let ack = |rows: usize, accountant_root: &str, last: bool, release: &str, context: &str| {
+        use std::os::unix::fs::PermissionsExt;
+        let replay = root.0.join("replay.json");
+        let bytes = serde_json::to_vec(&serde_json::json!({
+            "context_id": context, "release_id": release, "observer_policy_sha256": pin,
+            "row_count": rows, "accountant_root": accountant_root, "final_release": last,
+        }))
+        .unwrap();
+        std::fs::write(&replay, &bytes).unwrap();
+        std::fs::set_permissions(&replay, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let args = [
+            ("--policy", policy.display().to_string()),
+            ("--policy-sha256", pin.clone()),
+            ("--replay", replay.display().to_string()),
+            ("--replay-sha256", digest(&bytes)),
+        ];
+        let args: Vec<String> = args.into_iter().flat_map(|(k, v)| [k.into(), v]).collect();
+        run("accounting-ack", &args)
+    };
+
+    let (exit, before) = run("accounting-rows", &[]);
+    assert_eq!(exit, Some(0), "{before}");
+    assert_eq!(before["phase"], "aborted");
+    assert_eq!(
+        (&before["row_count"], &before["accounted_count"]),
+        (&12.into(), &0.into())
+    );
+    let rows = before["rows"].as_array().unwrap();
+    let release = rows[0]["release_id"].as_str().unwrap();
+    assert!(rows.iter().all(|row| row["release_id"] == release));
+    let context = before["context_id"].as_str().unwrap();
+    let (good, other) = (hex(&[7; 32]), hex(&[8; 32]));
+    let refused = |result: (Option<i32>, serde_json::Value), code: &str| {
+        assert_eq!(result.0, Some(3), "{code}: {}", result.1);
+        assert_eq!(result.1["code"], code);
+    };
+    refused(
+        ack(12, &good, true, release, context),
+        "accounting-attestation-final-replay",
+    );
+    refused(
+        ack(13, &good, false, release, context),
+        "accountant-replay-rows",
+    );
+    assert_eq!(run("accounting-rows", &[]).1, before);
+
+    let (exit, done) = ack(12, &good, false, release, context);
+    assert_eq!(exit, Some(0), "{done}");
+    assert_eq!(done["accounted_count"], 12);
+    assert_eq!(done["accountant_root"], good);
+    refused(
+        ack(12, &other, false, release, context),
+        "accountant-root-conflict",
+    );
+    // The same acknowledgment again, after a lost reply.
+    assert_eq!(
+        ack(12, &good, false, release, context),
+        (Some(0), done.clone())
+    );
+
+    respawn(&mut c, "authority", &[]);
+    assert_eq!(c.operator("status").unwrap()["phase"], "aborted");
+    c.kill_all();
+    assert_eq!(run("accounting-rows", &[]), (Some(0), done));
+}
+
 /// #49 C2 contrast: an abort before any disclosure reports `none`. K0 exits inside
 /// the reservation transaction before commit, so the round stays `frozen` with no
 /// observation row and no share requested; the cancel adds no row.
