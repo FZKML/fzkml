@@ -11,8 +11,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "experiments/s05_matched_arms"
-sys.path.insert(0, str(HERE))
-import run  # noqa: E402
+sys.path[:0] = [str(ROOT), str(ROOT / "src")]
+from experiments.s05_matched_arms import run  # noqa: E402
+from fzkml_ci.evidence_gates import numeric_trace  # noqa: E402
 
 
 class MatchedArmTests(unittest.TestCase):
@@ -55,7 +56,7 @@ class MatchedArmTests(unittest.TestCase):
         summary = self.report["analysis"]["seconds_to_certified_useful"]
         self.assertEqual((summary["reached"], summary["censored"]), (9, 1))
         for seed in self.config["seeds"]:
-            _, local, average = run.numeric_trace(seed, self.config)
+            _, local, average = numeric_trace(seed, self.config)
             history = run.reference(self.config, run.records(self.config, seed), 1)
             self.assertEqual((history["L"], history["F"]), ([local[0]], [average]))
 
