@@ -42,15 +42,15 @@ from python.fzkml_math.pilot_sensitivity import local_update, rne  # noqa: E402
 
 class NoiseArmTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.run = json.loads((HERE / "observed-v1.json").read_bytes())
-        self.analysis = self.run["analysis"]
+        self.record = json.loads((HERE / "observed-v1.json").read_bytes())
+        self.analysis = self.record["analysis"]
 
     def test_retained_analysis_reproduces(self) -> None:
         self.assertTrue(
             same(json.loads(json.dumps(analyze(json.loads(PLAN.read_bytes())))), self.analysis)
         )
-        self.assertFalse(self.run["source_dirty"] or self.run["approved"])
-        self.assertEqual(self.run["source_files"], {name: sha(ROOT / name) for name in SOURCES})
+        self.assertFalse(self.record["source_dirty"] or self.record["approved"])
+        self.assertEqual(self.record["source_files"], {name: sha(ROOT / name) for name in SOURCES})
 
     def test_rounding_boundary_agrees_with_the_mechanism_rounding(self) -> None:
         for denominator in (3, 4, 12, 192):
