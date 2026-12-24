@@ -12,10 +12,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "experiments/s05_performance"
-sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
-import run  # noqa: E402
-
+from experiments.s05_performance import run  # noqa: E402
 from python.fzkml_math.cost_profile import (  # noqa: E402
     Event,
     LiveSample,
