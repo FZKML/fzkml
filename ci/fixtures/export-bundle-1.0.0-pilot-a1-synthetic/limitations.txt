@@ -1,0 +1,11 @@
+FZKML round export: limitations
+
+SYNTHETIC: exported from a synthetic round-directory fixture, not from a protocol run; identifiers and digests are made up.
+
+Local synthetic round: roles may be co-located on one host and no independence is claimed. Any multi-institution run: three distinct operators, none of which operates a training client or the coordinator. A recipient is always a separate role with its own key and is never identified with a training client.
+Provenance is not security evidence: the manifest digests show which bytes were exported, not that the round, its proofs or its participants are trustworthy.
+This bundle makes no privacy, differential-privacy or security statement.
+The field allowlist is provisional-until-observer-table (specs/privacy/observer-views-pilot-a1-v1.json); it follows the DEC-9 default (model id, release_id and roots) and is not a privacy analysis.
+Receipt verification is delegated to `fzkml-verify receipt`; while that check is unavailable the bundle records it as unsupported, never as passed.
+Integrity checks detect changes relative to the manifest. Without an independently obtained manifest digest (manifest.sha256 published separately), a consistently rewritten bundle is not detected.
+Independent retrieval needs a published location, which needs approval.
