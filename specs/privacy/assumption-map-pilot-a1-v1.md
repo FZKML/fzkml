@@ -31,7 +31,7 @@ for this pilot, not a fault. The map shows what a noisy mode would still need.
 | `replace-one-record` | awaiting-review | Neighbouring inputs differ in one client's record. Adding or removing a client is not covered. | The derivation has no independent review. **Waits for:** reviewer (DEC-10), #54. |
 | `record-range` | verified-by-code | x and y lie in [-32, 32]. | Tests: `vss_threshold_privacy_and_malformed_boundaries`, `omitted_remainder_range_and_exception_mutants_have_counterexamples` |
 | `parent-range` | verified-by-code | The public parent model lies in [-32, 32]. | Tests: `released_model_outside_next_parent_range_follows_v2_rule` |
-| `weight-range` | verified-by-code | Every weight lies in [1, 4]. | Tests: `ratified_profile_refuses_what_the_run_did_not_check` |
+| `weight-range` | verified-by-code | Every weight lies in [1, 4]. | Tests: `pinned_profile_refuses_what_the_run_did_not_check` |
 | `proof-soundness` | awaiting-review | An accepted update equals local_update(w, x, y). | Tests reject forged proofs, but the circuit, the setup and the proof system are not reviewed. Without soundness only the declared-range bound of 640 holds. **Waits for:** reviewer (DEC-10), #107. |
 | `sum-sensitivity-200` | awaiting-review | Replacing one record moves the weighted sum by at most 200. | Exact enumeration and tests exist; the derivation has no independent review. **Waits for:** reviewer (DEC-10), #54. |
 | `honest-entropy-source` | unsupported | A source that is independent of the data and hidden from the observer provides the noise. | The runtime has no noise source, so there is nothing to bind. **Waits for:** S01 and S03 (#55, #56). |
