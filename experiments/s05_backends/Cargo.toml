@@ -16,11 +16,15 @@ parallel = ["ark-groth16/parallel"]
 
 [dependencies]
 fzkml-core = { path = "../../crates/fzkml-core" }
-ark-groth16 = { version = "=0.5.0", default-features = false, features = ["std"] }
+ark-groth16 = { version = "=0.5.0", default-features = false, features = ["std", "r1cs"] }
+ark-bls12-377 = { version = "=0.5.0", features = ["r1cs"] }
 ark-bn254 = "=0.5.0"
+ark-bw6-761 = "=0.5.0"
+ark-crypto-primitives = { version = "=0.5.1", features = ["r1cs", "snark", "sponge"] }
 ark-ec = "=0.5.0"
 ark-ff = "=0.5.0"
 ark-poly = "=0.5.0"
+ark-r1cs-std = "=0.5.0"
 ark-relations = "=0.5.1"
 ark-serialize = "=0.5.0"
 ark-bn254-03 = { package = "ark-bn254", version = "=0.3.0" }

@@ -1,4 +1,4 @@
-"""The retained backend comparisons and their isolated dependency lock (#64, #65, #81)."""
+"""The retained backend comparisons and their isolated dependency lock (#64, #65, #78, #81)."""
 
 from __future__ import annotations
 
@@ -23,6 +23,47 @@ SPEC = importlib.util.spec_from_file_location("s05_backends_run", HERE / "run.py
 assert SPEC and SPEC.loader
 run = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(run)
+
+
+RECURSION = importlib.util.spec_from_file_location("s05_recursion", HERE / "recursion.py")
+assert RECURSION and RECURSION.loader
+recursion = importlib.util.module_from_spec(RECURSION)
+RECURSION.loader.exec_module(recursion)
+
+
+class RecursionTests(unittest.TestCase):
+    def test_retained_run_recomputes_and_refuses_changes(self) -> None:
+        report = json.loads((HERE / "recursion-observed-v1.json").read_bytes())
+        self.assertEqual(recursion.analyze(report["raw"]), report["analysis"])
+        self.assertEqual(report["profile"], recursion.PROFILE)
+        self.assertFalse(report["source_dirty"] or report["approved"])
+
+        def accepted_duplicate(raw: dict[str, Any]) -> None:
+            raw["refusals"]["duplicate_leaf"] = False
+
+        def untested_refusal(raw: dict[str, Any]) -> None:
+            del raw["refusals"]["wrong_leaf_key"]
+
+        def ignored_missing_data(raw: dict[str, Any]) -> None:
+            raw["runs"][0]["verifier_refuses"]["missing_data"] = None
+
+        def wrong_sum(raw: dict[str, Any]) -> None:
+            raw["runs"][0]["final_state"] += 1
+
+        def dropped_run(raw: dict[str, Any]) -> None:
+            raw["runs"].pop()
+
+        for change, reason in (
+            (accepted_duplicate, "altered-tree-accepted"),
+            (untested_refusal, "refusal-set"),
+            (ignored_missing_data, "verifier-control"),
+            (wrong_sum, "final-state"),
+            (dropped_run, "missing-run"),
+        ):
+            raw = copy.deepcopy(report["raw"])
+            change(raw)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                recursion.analyze(raw)
 
 
 JOINT = importlib.util.spec_from_file_location("s05_collaborative", HERE / "collaborative.py")
