@@ -143,21 +143,21 @@
     },
     {
       "name": "jsonschema",
-      "version": "4.25.1",
-      "source": "https://files.pythonhosted.org/packages/74/69/f7185de793a29082a9f3c7728268ffb31cb5095131a9c139a74078e27336/jsonschema-4.25.1.tar.gz",
-      "sha256": "e4a9655ce0da0c0b67a085847e00a3a51449e1157f4f75e9fb5aa545e122eb85",
+      "version": "4.26.0",
+      "source": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz",
+      "sha256": "0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326",
       "license_expression": "MIT",
       "license_files": [
         {
           "path": "compliance/third-party/ci-jsonschema-COPYING",
           "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439",
-          "source_member": "jsonschema-4.25.1/COPYING"
+          "source_member": "jsonschema-4.26.0/COPYING"
         }
       ],
       "scope": "development/report tooling; packages not bundled in source archive",
       "artifact_hashes": [
-        "3fba0169e345c7175110351d456342c364814cfcf3b964ba4587f22915230a63",
-        "e4a9655ce0da0c0b67a085847e00a3a51449e1157f4f75e9fb5aa545e122eb85"
+        "0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326",
+        "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
       ]
     },
     {
