@@ -13,6 +13,10 @@
     "experiments/m5_s03_language/run.py": {
       "reason": "The retained observation records the SHA-256 of this runner; the annotations strict mypy asks for would invalidate it.",
       "pinned_by": "experiments/m5_s03_language/observation-v1.json"
+    },
+    "experiments/s03_paired_outcomes/run.py": {
+      "reason": "The preregistered confirmatory plan records the SHA-256 of this generator; the annotations strict mypy asks for would break the registration.",
+      "pinned_by": "experiments/s03_paired_outcomes/confirmatory-plan-v1.json"
     }
   }
 }

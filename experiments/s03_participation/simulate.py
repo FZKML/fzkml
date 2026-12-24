@@ -5,9 +5,11 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import operator
 import subprocess
 from fractions import Fraction as Q
 from pathlib import Path
+from typing import Any
 
 from specifications.data_outcomes.design import validate_adoption
 
@@ -35,7 +37,7 @@ def endpoints(willing: Q, authorization: Q, transfer: Q, novel: Q) -> dict[str, 
     }
 
 
-def simulation() -> dict:
+def simulation() -> dict[str, Any]:
     plan_bytes = PLAN.read_bytes()
     plan = json.loads(plan_bytes)
     validate_adoption(plan)
@@ -44,7 +46,7 @@ def simulation() -> dict:
     baseline = endpoints(*BASELINE)
     secure = endpoints(*SECURE)
     primary = "authorized_delivered_validated_novel"
-    cases = []
+    cases: list[dict[str, Any]] = []
     for willing, authorization, transfer in itertools.product(WILLING, AUTHORIZATION, TRANSFER):
         verified = endpoints(willing, authorization, transfer, Q(9, 10))
         contrast = verified[primary] - baseline[primary]
@@ -61,9 +63,9 @@ def simulation() -> dict:
     signs = {
         key: sum(compare(row["primary_contrast_vs_locality"], 0) for row in cases)
         for key, compare in (
-            ("negative", lambda a, b: a < b),
-            ("zero", lambda a, b: a == b),
-            ("positive", lambda a, b: a > b),
+            ("negative", operator.lt),
+            ("zero", operator.eq),
+            ("positive", operator.gt),
         )
     }
     reversal = sum(

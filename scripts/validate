@@ -39,6 +39,7 @@ uv run --locked ruff format --check .
 # Left out here: digest-pinned experiment runners; files that import torch (validate-language
 # checks them); and files that import scripts/ as a package, which the second command checks.
 MYPYPATH=scripts:tests:experiments/s03_paired_cell:src:bindings/python:. uv run --locked mypy --explicit-package-bases \
+  --exclude '^(experiments/s03_paired_outcomes/(confirm|run)|tests/test_s05_paired_outcomes)\.py$' \
   --exclude '^experiments/m5_s03_(adapters|families|language)/run\.py$' \
   --exclude '^(bindings/python/fzkml_native/torch_adapter|scripts/profile_language|tests/test_language)\.py$' \
   --exclude '^(scripts/s02_coalition_value|tests/test_s02_coalition_value(_independent)?)\.py$' \
@@ -157,6 +158,8 @@ PYTHONPATH=src uv run --locked python -m unittest -v tests.test_s05_protected_in
 OUTCOMES="specifications/data_outcomes experiments/s03_paired_outcomes tests/test_data_outcomes.py tests/test_s05_paired_outcomes.py experiments/s05_adoption_design tests/test_s05_adoption_design.py"
 uv run --locked ruff check $OUTCOMES
 uv run --locked ruff format --check $OUTCOMES
+# run.py stays as the preregistered plan pins it, so its own annotations are not checked.
+MYPYPATH=experiments/s03_paired_outcomes:. uv run --locked mypy --explicit-package-bases --follow-imports=silent experiments/s03_paired_outcomes/confirm.py tests/test_s05_paired_outcomes.py
 MYPYPATH=.:src uv run --locked mypy --explicit-package-bases specifications/data_outcomes/run.py specifications/data_outcomes/adoption_report.py experiments/s05_adoption_design/run.py
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_outcomes.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s05_paired_outcomes.py -v
