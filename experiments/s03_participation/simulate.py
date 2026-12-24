@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import operator
 import subprocess
 from fractions import Fraction as Q
 from pathlib import Path
@@ -62,9 +63,9 @@ def simulation() -> dict[str, Any]:
     signs = {
         key: sum(compare(row["primary_contrast_vs_locality"], 0) for row in cases)
         for key, compare in (
-            ("negative", lambda a, b: a < b),
-            ("zero", lambda a, b: a == b),
-            ("positive", lambda a, b: a > b),
+            ("negative", operator.lt),
+            ("zero", operator.eq),
+            ("positive", operator.gt),
         )
     }
     reversal = sum(
