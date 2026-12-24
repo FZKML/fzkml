@@ -90,9 +90,10 @@ jobs:
           if-no-files-found: error
           include-hidden-files: false
   multiprocess-round:
-    # OS-31 (#218), #235: one pilot-a1 multi-process round (OS-13, #201). Only the
-    # projected demo-report.json is uploaded; the receipt, ledger and internal demo
-    # report stay in the ignored .tools/ work directory and are never uploaded.
+    # OS-31 (#218), #235: one pilot-a1 multi-process round (OS-13, #201). Uploads are
+    # the operational journal, the bounded failure reproducer (#38) and the projected
+    # demo-report.json. The receipt, ledger and internal demo report stay in the
+    # ignored .tools/ work directory and are never uploaded.
     if: github.repository == 'FZKML/fzkml' && github.ref == 'refs/heads/main' && (github.event.schedule == '17 3 * * *' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -119,6 +120,14 @@ jobs:
         env:
           PROFILE: multiprocess-round
         run: ./scripts/research init "$PROFILE"
+      - name: Upload initial journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: initial-multiprocess-round-${{ github.run_attempt }}
+          path: research/journal.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
       - name: Execute reviewed profile
         env:
           PROFILE: multiprocess-round
@@ -126,6 +135,32 @@ jobs:
       - name: Retain every attempt outcome in job summary
         if: always()
         run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
+      - name: Validate operational journal separately
+        id: journal
+        if: always()
+        run: ./scripts/research verify-journal
+      - name: Upload operational journal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.journal.outcome == 'success'
+        with:
+          name: journal-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: research/journal.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+      - name: Validate failure reproducer separately
+        id: reproducer
+        if: always() && hashFiles('research/reproducer.json') != ''
+        run: ./scripts/research verify-reproducer
+      - name: Upload failure reproducer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.reproducer.outcome == 'success'
+        with:
+          name: reproducer-${{ github.job }}-${{ github.run_attempt }}
+          path: research/reproducer.json
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
       - name: Gate on the public demo report; a missing report fails
         id: public
         if: always()
