@@ -68,6 +68,18 @@ Local CLI on this branch:
   this lands on main.
 - The approved path has never run on GitHub. No human approval exists.
 
+### Costs, uncertainty and unavailable resources (#17, #25, #42)
+
+The public-report producer now writes result schema 1.2.0 ([records](records.md)).
+Rows carry a benchmark declaration, setup, witness, prove and verify times, and proof
+bytes. The report shows them with an uncertainty line per metric, and prints
+`unavailable: <reason>` for peak memory and communication, which this adapter does not
+measure. `authorize` and the release check accept 1.1.0 and 1.2.0 bundles.
+
+The policy digests for the changed producer files and the two new schemas were
+refreshed. The policy stays `proposed` with a null approval, so this content still
+needs the human review listed below. Evidence: `tests/test_benchmark_evidence.py`.
+
 ## Tagged evidence releases (`release.yml`)
 
 **Observed.**
@@ -152,11 +164,10 @@ lock, the archive, the approval receipt and the attestation refusals.
 
 **Limitations and dependencies.**
 - No hosted run, tag, release or attestation was produced.
-- A release cannot succeed until three maintainer actions happen:
+- A release cannot succeed until these maintainer actions happen
+  (`reports.yml` now stages the `release-input-<sha>-a<attempt>` artifact, handoff
+  step 1, once the first one is done):
   - the publication policy is approved by an identified human;
-  - `reports.yml` stages the `release-input-<sha>-a<attempt>` artifact
-    (handoff step 1, which needs a proof run in the publish job — not part
-    of this change);
   - a reviewer records the lock in the `release-evidence` environment
     variable `RELEASE_EVIDENCE_LOCK`.
 - Release-asset `digest` values come from GitHub's REST API. If they are

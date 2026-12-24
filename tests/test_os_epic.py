@@ -52,6 +52,27 @@ class OsEpicTests(unittest.TestCase):
         with self.assertRaisesRegex(EpicError, "os-issue-missing-from-epic: OS-37"):
             validate(self.epic, self.adr, flatten_export(export))
 
+    def test_recorded_issue_state_must_match_the_export(self) -> None:
+        states = {row["issue"]: row["state"] for row in self.epic["items"]}
+        issues = flatten_export(export_for(self.epic))
+        for issue in issues:
+            issue["state"] = states.get(issue["number"], "closed")
+        validate(self.epic, self.adr, issues)
+        changed = next(issue for issue in issues if issue["number"] == 190)
+        changed["state"] = "closed" if changed["state"] == "open" else "open"
+        with self.assertRaisesRegex(EpicError, "epic-issue-state-differs: OS-01"):
+            validate(self.epic, self.adr, issues)
+
+    def test_row_state_and_stage_exit_state_are_required(self) -> None:
+        epic = copy.deepcopy(self.epic)
+        epic["items"][0]["state"] = "done"
+        with self.assertRaisesRegex(EpicError, "epic-row-state: OS-01"):
+            validate(epic, self.adr)
+        epic = copy.deepcopy(self.epic)
+        del epic["stages"]["4"]["exit_met"]
+        with self.assertRaisesRegex(EpicError, "stage-without-exit-state: 4"):
+            validate(epic, self.adr)
+
     def test_os_issue_listed_twice_fails(self) -> None:
         epic = copy.deepcopy(self.epic)
         epic["items"].append(copy.deepcopy(epic["items"][0]))
