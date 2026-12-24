@@ -476,6 +476,9 @@ questions and records every point where the operator needed help. The
 facilitator does not tell the operator the cause of the failure. The evidence is
 the operator's transcript (section 12.4) and the help list, posted on #204.
 
+A longer exercise with two rounds, a restore, a key rotation and an incident drill is in
+[OPERATOR-EXERCISE-PILOT-A1.md](OPERATOR-EXERCISE-PILOT-A1.md).
+
 ### 12.1 Automated rehearsal (facilitator check before the walkthrough)
 
 Use a fresh checkout of the reviewed candidate on one host with the pinned
