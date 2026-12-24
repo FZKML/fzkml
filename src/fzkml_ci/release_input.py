@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import stat
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 from zipfile import BadZipFile, ZipFile
@@ -20,11 +23,25 @@ from .publication import (
     policy_digest,
 )
 from .s04 import proof_receipt
-from .validate import ARTIFACTS, ROOT, bounded_file, load, load_bytes, require, validate_bundle
+from .validate import (
+    ARTIFACTS,
+    ROOT,
+    Invalid,
+    bounded_file,
+    load,
+    load_bytes,
+    require,
+    validate_bundle,
+)
 
 REPOSITORY = "FZKML/fzkml"
 REPORT_WORKFLOW = ".github/workflows/reports.yml"
 EVIDENCE_FILES = {"results.json", "proof-check.json", "s04-publication-receipt.json"}
+PRODUCER_PATHS = {
+    "results.json": "dist/results.json",
+    "proof-check.json": "research/proof-check.json",
+    "s04-publication-receipt.json": "reports/s04-publication-receipt.json",
+}
 LOCK_FIELDS = {
     "version",
     "repository",
@@ -202,3 +219,42 @@ def retrieve(lock: dict[str, Any], commit: str, destination: Path, root: Path = 
 
 def load_evidence(path: Path, lock: dict[str, Any], commit: str) -> dict[str, bytes]:
     return read_evidence(bounded_file(path), lock, commit)
+
+
+def stage(destination: Path, commit: str, run_id: int, root: Path = ROOT) -> None:
+    """Producer side: copy exactly the three approved files into a new directory.
+
+    The same approval check the consumer applies runs first, so a run without a real
+    human policy approval cannot stage a release input.
+    """
+    require(not destination.exists() and not destination.is_symlink(), "release-input-exists")
+    files = {name: bounded_file(root / path) for name, path in PRODUCER_PATHS.items()}
+    require(set(files) == EVIDENCE_FILES, "release-evidence-file-set")
+    policy = load_policy(FIXTURE_POLICY_ID, root)
+    verify_approval(
+        files,
+        {"source_commit": commit, "run_id": run_id, "policy_digest": policy_digest(policy)},
+        root,
+    )
+    destination.mkdir()
+    for name, data in files.items():
+        (destination / name).write_bytes(data)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Stage the reports artifact a release consumes")
+    parser.add_argument("operation", choices=["stage"])
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        stage(args.destination, os.environ["GITHUB_SHA"], int(os.environ["GITHUB_RUN_ID"]))
+    except (Invalid, KeyError, OSError, ValueError) as error:
+        code = str(error) if isinstance(error, Invalid) else "release-input-unavailable"
+        print(f"release input failed: {code}", file=sys.stderr)
+        return 1
+    print("release input staged: " + ", ".join(sorted(EVIDENCE_FILES)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -42,6 +42,14 @@ FORBIDDEN_FIELDS = frozenset(
 )
 
 
+# Declared benchmark resource -> measured quantity.
+BENCHMARK_RESOURCES = {
+    "peak_memory": "memory",
+    "proof_bytes": "proof-bytes",
+    "communication": "communication",
+}
+
+
 class Invalid(ValueError):
     """Safe, bounded diagnostic suitable for public CI logs."""
 
@@ -112,8 +120,8 @@ def schema(value: Any, name: str) -> None:
     if name in {"result", "bundle", "claims"}:
         version = value.get("schema_version") if isinstance(value, dict) else None
         supported = {
-            "result": {"1.0.0", "1.1.0"},
-            "bundle": {"1.0.0", "1.1.0"},
+            "result": {"1.0.0", "1.1.0", "1.2.0"},
+            "bundle": {"1.0.0", "1.1.0", "1.2.0"},
             "claims": {"1.0.0"},
         }
         require(isinstance(version, str) and version in supported[name], f"{name}-schema-version")
@@ -136,6 +144,39 @@ def unique(records: list[dict[str, Any]], key: str) -> dict[str, dict[str, Any]]
     mapped = {r[key]: r for r in records}
     require(len(mapped) == len(records), "duplicate-identifier")
     return mapped
+
+
+def validate_declaration(result: dict[str, Any]) -> None:
+    """Result 1.2.0: a benchmark declaration must agree with the raw measurements.
+
+    ``measured`` needs the measurement in every successful repetition and in at least
+    one repetition overall; ``unavailable``/``not-applicable`` may not hide a recorded one.
+    """
+    plan = result["benchmark"]
+    # A resource may be measured in any phase, so its phase is left open.
+    declared: list[tuple[str, str | None, str]] = [
+        (availability, phase, "time") for phase, availability in plan["phases"].items()
+    ] + [(plan["resources"][n], None, quantity) for n, quantity in BENCHMARK_RESOURCES.items()]
+    for availability, phase, quantity in declared:
+        present = [
+            any(
+                m["quantity"] == quantity and phase in {None, m["phase"]}
+                for m in rep["measurements"]
+            )
+            for rep in result["repetitions"]
+        ]
+        if availability == "measured":
+            require(
+                any(present)
+                and all(
+                    found
+                    for found, rep in zip(present, result["repetitions"], strict=True)
+                    if rep["status"] == "successful"
+                ),
+                "benchmark-declared-measurement-missing",
+            )
+        else:
+            require(not any(present), "benchmark-declaration-conflict")
 
 
 def validate_result(result: dict[str, Any]) -> None:
@@ -202,6 +243,9 @@ def validate_result(result: dict[str, Any]) -> None:
             values.append(matches[0]["value"])
         expected = aggregations[metric["aggregation"]](values)
         require(math.isclose(expected, metric["value"], rel_tol=1e-12), "aggregation-mismatch")
+    # The declaration in 1.0.0 predates this check and keeps its published meaning.
+    if result["schema_version"] == "1.2.0" and "benchmark" in result:
+        validate_declaration(result)
 
 
 def evidence_path(reference: str) -> Path:
