@@ -86,7 +86,8 @@ def main() -> None:
         program_digest=digest(
             b"".join(
                 p.read_bytes()
-                for p in sorted((ROOT / "crates/fzkml-core/src/aggregation").glob("*.rs"))
+                for source in ("fzkml-core/src/aggregation", "fzkml-verifier/src")
+                for p in sorted((ROOT / "crates" / source).glob("*.rs"))
             )
         ),
         circuit_digest=digest((ROOT / "crates/fzkml-core/src/aggregation/crypto.rs").read_bytes()),

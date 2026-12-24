@@ -124,6 +124,7 @@ def validate(root: Path, paths: Iterable[str] | None = None) -> dict[str, int]:
         "crates/fzkml-models/Cargo.toml",
         "crates/fzkml-assurance/Cargo.toml",
         "crates/fzkml-run/Cargo.toml",
+        "crates/fzkml-verifier/Cargo.toml",
         "bindings/pyproject.toml",
     }
     # Additional runtime/build manifests still require explicit inventory integration.

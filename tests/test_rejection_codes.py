@@ -14,7 +14,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "specs/rejection-codes-v1.json"
-SOURCES = sorted((ROOT / "crates/fzkml-core/src/aggregation").glob("*.rs")) + [
+SOURCES = [
+    *sorted((ROOT / "crates/fzkml-core/src/aggregation").glob("*.rs")),
+    *sorted((ROOT / "crates/fzkml-verifier/src").glob("*.rs")),
     ROOT / "crates/fzkml-core/src/bin/fzkml-aggregate-demo.rs",
     ROOT / "crates/fzkml-core/src/bin/fzkml-keys.rs",
     ROOT / "crates/fzkml-core/src/bin/fzkml-verify.rs",

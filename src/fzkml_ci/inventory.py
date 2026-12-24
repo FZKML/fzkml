@@ -33,6 +33,7 @@ LOCAL_PACKAGES = {
     "fzkml-models",
     "fzkml-python",
     "fzkml-run",
+    "fzkml-verifier",
 }
 
 

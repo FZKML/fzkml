@@ -1,0 +1,32 @@
+[package]
+name = "fzkml-verifier"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Portable: no_std + alloc. Every dependency has its default features off. Do not add
+# one that needs std, an operating system, a C compiler or a random source
+# (docs/PORTABLE-VERIFIER.md; checked by scripts/check_portable_verifier.py).
+[dependencies]
+ark-bn254 = { version = "=0.5.0", default-features = false, features = ["curve"] }
+ark-ec = { version = "=0.5.0", default-features = false }
+ark-ed-on-bn254 = { version = "=0.5.0", default-features = false }
+ark-ff = { version = "=0.5.0", default-features = false }
+ark-groth16 = { version = "=0.5.0", default-features = false }
+ark-serialize = { version = "=0.5.0", default-features = false }
+ed25519-dalek = { version = "=2.2.0", default-features = false }
+once_cell = { version = "=1.21.4", default-features = false, features = ["alloc", "race"] }
+serde = { version = "=1.0.230", default-features = false, features = ["alloc", "derive"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["alloc"] }
+sha2 = { version = "=0.10.8", default-features = false }
+
+[features]
+# For fzkml-core on a hosted system: key directories on disk (std), and Ed25519 signing
+# and credential issuing for the roles. Not needed to verify; never set for bare metal.
+hosted = []
+# Portable SHA-256 code for targets without SSE, such as x86_64-unknown-none.
+force-soft = ["sha2/force-soft"]
+
+[lints]
+workspace = true
