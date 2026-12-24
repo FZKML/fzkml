@@ -1,0 +1,26 @@
+{
+ "version": "s05-matched-arms-plan-1",
+ "claims": ["FZK-R004", "FZK-R065", "FZK-R068"],
+ "fixture": "ci/fixtures/evidence-gates-v1.json",
+ "fixture_sha256": "a026e9868499cd363bf2802f7aec918abd6c075ea61dfc794fdbd766eb492e19",
+ "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+ "rounds": 6,
+ "arms": {
+  "L": "client 1 trains alone on its own record",
+  "F": "plain weighted average of the three local steps",
+  "Z": "the same computation through protected aggregation with a required proof per contribution",
+  "P": "not available: recipients and the ledger refuse a contribution without a valid proof"
+ },
+ "matched": "Every arm uses the same seed, records, initial weight, local step, rounding, counts, round budget and held-out rows. Each client reuses its one record every round.",
+ "quality": "Worst-group absolute error over the fixture's held-out groups A and B",
+ "useful_quality": 10,
+ "useful_quality_basis": "The held-out targets are 4 and 12, so the best possible worst-group error is 8, at weight 8. The bound 10 accepts weights 7 to 9.",
+ "primary": "Seconds until a released, proof-backed model first meets the useful quality, by seed. A seed that never meets it is censored at its last release.",
+ "equality": "Z must equal F in every round of every seed. One difference fails the experiment.",
+ "controls": {
+  "harmful_label": "The fixture's bad-data case: client 3's label is 32. It must release with valid proofs, and its quality is reported.",
+  "missing_client": "Client 3 never contributes in round 2. The attempt must end incomplete, keep round 1 and count as censored."
+ },
+ "timing": "One process runs every role in turn on one host. Measured times are sequential. No parallel, network or heterogeneous-hardware time is measured.",
+ "exclusions": "None. Every planned attempt is reported."
+}
