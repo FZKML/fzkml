@@ -74,7 +74,7 @@
    "status": "unsupported"
   },
   "protected_plus_proof": {
-   "scope": "One weight, three clients, one process, one host. The proof covers the weighted sum that this gate's workload releases. It is not a neural model.",
+   "scope": "One weight, three clients, one process, one host. Each proof covers one client's local step on its private record and the commitment to it, not whether the record is true. It is not a neural model.",
    "status": "completed"
   }
  },
@@ -87,33 +87,33 @@
     "reason": null,
     "rounds": [
      {
-      "application_bytes": 34599,
+      "application_bytes": 34565,
       "denominator": 3,
       "model": 2,
       "prove_seconds": [
-       0.549287878,
-       0.531262746,
-       0.531740008
+       0.523590791,
+       0.524299595,
+       0.519386558
       ],
-      "receive_seconds": 0.051597097,
-      "release_id": "994b74bf84ae4840912a0e7a842d94ea70d23fbbea6141023adfbe2cc2b3c8f7",
-      "release_seconds": 0.007149492,
-      "released_at_seconds": 1.671781809,
+      "receive_seconds": 0.046724589000000004,
+      "release_id": "bc5de2892b88b3643fb6bceb1b38056234eba4e7df67e1d7f57bdf54a3a7f8aa",
+      "release_seconds": 0.006197292,
+      "released_at_seconds": 1.62107018,
       "weighted_sum": 6
      },
      {
-      "application_bytes": 34508,
+      "application_bytes": 34481,
       "denominator": 3,
       "model": 5,
       "prove_seconds": [
-       0.537793638,
-       0.574500646,
-       0.550782097
+       0.515979902,
+       0.516907925,
+       0.516103211
       ],
-      "receive_seconds": 0.050580091,
-      "release_id": "4945ee19234240af0caaa2601c8c045c407de181278fb59f6ebb4bf7440d1e3f",
-      "release_seconds": 0.011143476,
-      "released_at_seconds": 3.397294006,
+      "receive_seconds": 0.044704165000000004,
+      "release_id": "3ec86911425a071d83129dbbb0c928308425aa2819d6cc5850236540ef5cf0d6",
+      "release_seconds": 0.006273135,
+      "released_at_seconds": 3.221824099,
       "weighted_sum": 14
      }
     ],
@@ -125,33 +125,33 @@
     "reason": null,
     "rounds": [
      {
-      "application_bytes": 34369,
+      "application_bytes": 34398,
       "denominator": 3,
       "model": 1,
       "prove_seconds": [
-       0.556166506,
-       0.524223677,
-       0.533278697
+       0.518203024,
+       0.521557827,
+       0.514739455
       ],
-      "receive_seconds": 0.0505151,
-      "release_id": "9280f2debd8ae19d816dcb9865175ba439aa3bc9908ab4ddbc18fdb873204abb",
-      "release_seconds": 0.008526601,
-      "released_at_seconds": 1.673379856,
+      "receive_seconds": 0.046357529999999994,
+      "release_id": "d020967d2716b7db68d53a257ab5ce0c51bf933813e59c576cc2c50bd8e8a22a",
+      "release_seconds": 0.005448221,
+      "released_at_seconds": 1.607065194,
       "weighted_sum": 2
      },
      {
-      "application_bytes": 34310,
+      "application_bytes": 34458,
       "denominator": 3,
       "model": 3,
       "prove_seconds": [
-       0.526479134,
-       0.531878322,
-       0.531607819
+       0.519447432,
+       0.519992688,
+       0.520806773
       ],
-      "receive_seconds": 0.054537925999999994,
-      "release_id": "9447b2116fb9d2002f01f38b840877d161233ae3e84dde4a3f6ade640740c88a",
-      "release_seconds": 0.010735939,
-      "released_at_seconds": 3.329465054,
+      "receive_seconds": 0.044274691,
+      "release_id": "11cb80707e1d1a812b367f24885bb0bce8c73ec4a6dbf73b1dc90f64ccc06baf",
+      "release_seconds": 0.009068172,
+      "released_at_seconds": 3.221462522,
       "weighted_sum": 10
      }
     ],
@@ -163,33 +163,33 @@
     "reason": null,
     "rounds": [
      {
-      "application_bytes": 34446,
+      "application_bytes": 34346,
       "denominator": 3,
       "model": 1,
       "prove_seconds": [
-       0.548848334,
-       0.524439957,
-       0.524771873
+       0.541197075,
+       0.528992012,
+       0.524903758
       ],
-      "receive_seconds": 0.052843634,
-      "release_id": "bb928dcfe108b4076ca8b0db25a88ff96d7458d0a09e025b8afc7e2577f5d0d2",
-      "release_seconds": 0.009471653,
-      "released_at_seconds": 1.661138043,
+      "receive_seconds": 0.05018379399999999,
+      "release_id": "17c1f1127b82c0aa3d04511d774036b0e43c07d1020c64e147e3d8d9af20988c",
+      "release_seconds": 0.006525432,
+      "released_at_seconds": 1.652735058,
       "weighted_sum": 4
      },
      {
-      "application_bytes": 34477,
+      "application_bytes": 34629,
       "denominator": 3,
       "model": 4,
       "prove_seconds": [
-       0.546811152,
-       0.526760445,
-       0.560832571
+       0.517164016,
+       0.515416029,
+       0.515308044
       ],
-      "receive_seconds": 0.055378462,
-      "release_id": "aa1b1aae74a6f02e9a4f98585a337962b6fc79b434c89ef1e9d2bf7e9bb22925",
-      "release_seconds": 0.006181446,
-      "released_at_seconds": 3.357839744,
+      "receive_seconds": 0.044562271,
+      "release_id": "a882c176b92e90383f0931bb0b47fff7f222d47f725cbf0ac0d097798b97e0c1",
+      "release_seconds": 0.005565034,
+      "released_at_seconds": 3.251629413,
       "weighted_sum": 11
      }
     ],
@@ -201,33 +201,33 @@
     "reason": null,
     "rounds": [
      {
-      "application_bytes": 34510,
+      "application_bytes": 34655,
       "denominator": 3,
       "model": -2,
       "prove_seconds": [
-       0.535074497,
-       0.532872794,
-       0.524693644
+       0.517153276,
+       0.518353781,
+       0.515432109
       ],
-      "receive_seconds": 0.052322207,
-      "release_id": "333c28caa194bdae3a71761cefaca378a651a6c54720956ebaa89be6a510777b",
-      "release_seconds": 0.008719807,
-      "released_at_seconds": 1.657508148,
+      "receive_seconds": 0.04594859,
+      "release_id": "cece8d863c41217f92e7d7a17317e073784503cb513a113cfacb0c5529866593",
+      "release_seconds": 0.006971936,
+      "released_at_seconds": 1.604583826,
       "weighted_sum": -6
      },
      {
-      "application_bytes": 34467,
+      "application_bytes": 34139,
       "denominator": 3,
       "model": -2,
       "prove_seconds": [
-       0.530575514,
-       0.525450771,
-       0.546067107
+       0.51722798,
+       0.519869709,
+       0.519594155
       ],
-      "receive_seconds": 0.051259481999999995,
-      "release_id": "e086a1588ddc2605a52f9bee78230089619fef7b5308f9e4ea43e0082a89525f",
-      "release_seconds": 0.005936594,
-      "released_at_seconds": 3.317612937,
+      "receive_seconds": 0.047051334,
+      "release_id": "c230a3f0563649a35fe9fe7cd664b30a90055f61ad4d4c0d32f77c570fc8a213",
+      "release_seconds": 0.006238462,
+      "released_at_seconds": 3.215354907,
       "weighted_sum": -6
      }
     ],
@@ -239,33 +239,33 @@
     "reason": "accepted-set-incomplete",
     "rounds": [
      {
-      "application_bytes": 34287,
+      "application_bytes": 34402,
       "denominator": 3,
       "model": 2,
       "prove_seconds": [
-       0.526464606,
-       0.527242255,
-       0.529501417
+       0.51896788,
+       0.51874757,
+       0.517647869
       ],
-      "receive_seconds": 0.049399849,
-      "release_id": "c81166011d6abefc22a531fc26b47943380a8f83dfad32626faf04aa0cfddc6a",
-      "release_seconds": 0.011893797,
-      "released_at_seconds": 1.6452552379999998,
+      "receive_seconds": 0.046463487,
+      "release_id": "054732126db7cd28ea5349f1192497d91ad06e758aeb5448585ef1a2eb5a4eb5",
+      "release_seconds": 0.005868822,
+      "released_at_seconds": 1.60841142,
       "weighted_sum": 6
      }
     ],
     "seed": 17,
     "status": "incomplete",
-    "unreleased_seconds": 1.103182137
+    "unreleased_seconds": 1.067413575
    }
   ],
   "proof_mode": "genuine-groth16-local-setup",
   "relation_id": "215c455bd9a1fa20c6873698a4edcbcc48fe747879bff5d158f026265a4dd83f",
-  "setup_seconds": 0.73472988,
+  "setup_seconds": 0.668865399,
   "version": "fzkml-matched-arms-1"
  },
  "source_dirty": false,
- "source_head": "b7d4c7a4609783bc3c5a2336d821b8b922713442",
+ "source_head": "a5242112c235b167b09b817a1ae16fd75a173540",
  "timing": "The seconds in the raw rows are not a benchmark. Other work ran on the host.",
  "version": "fzkml-s05-gate-seeds-1"
 }
