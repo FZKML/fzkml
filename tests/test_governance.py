@@ -32,7 +32,7 @@ class GovernanceTests(unittest.TestCase):
         (self.root / name).write_text(json.dumps(value))
 
     def test_current_manifests(self):
-        self.assertEqual(validate(self.root, self.paths)["assets"], 29)
+        self.assertEqual(validate(self.root, self.paths)["assets"], 30)
 
     def test_controlled_missing_license_fixture(self):
         fixture = self.root / "unlicensed-example.py"
@@ -96,7 +96,7 @@ class GovernanceTests(unittest.TestCase):
 
     def test_ci_toolchain_inventory_drift(self):
         mutations = {
-            "uv.lock": lambda text: text.replace('version = "4.25.1"', 'version = "99.0.0"'),
+            "uv.lock": lambda text: text.replace('version = "4.26.0"', 'version = "99.0.0"'),
             "Cargo.lock": lambda text: text + '\n[[package]]\nname = "unknown-crate"\nversion = "1.0.0"\n',
             "tools-requirements.txt": lambda text: text.replace('--hash=sha256:', '--hash=sha256:0', 1),
         }

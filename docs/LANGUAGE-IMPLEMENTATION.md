@@ -55,6 +55,10 @@ One batch crosses per operation. Owned Rust byte copies and immutable keys outli
 GIL release during setup/proving/verification. Native calls can be issued from
 Python threads; the caller controls concurrency and memory spent on multiple
 sessions. There is no per-element FFI loop or service-level resource scheduler.
+`torch_adapter.export_protected_cell` maps one scalar `Linear(1,1)` cell to the parent
+model and one private `(x, y)` witness per client for the pilot profile. It first compares
+the workload's declaration with `specs/workloads/adapter-v1.json` and refuses any
+difference by field name. It does not run a protected round.
 The PyTorch profile temporarily changes process-wide deterministic settings and
 restores them and the CPU RNG state; serialize it with other PyTorch work.
 
