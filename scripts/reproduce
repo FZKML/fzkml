@@ -6,22 +6,41 @@ test "$mode" = --full || test "$mode" = --contract-only
 source_sha="$(git rev-parse HEAD)"
 source_repository="$PWD"
 reproduction_dir="$(mktemp -d)"
-trap 'rm -rf "$reproduction_dir"' EXIT
+phase=clone
+# Missing tools, inputs or backend are failure, never a reproduced scientific result.
+finish() {
+  local code=$?
+  if test "$code" -ne 0; then
+    printf 'UNREPRODUCIBLE: phase=%s exit=%s source=%s\n' "$phase" "$code" "$source_sha" >&2
+  fi
+  rm -rf "$reproduction_dir" || true
+  exit "$code"
+}
+trap finish EXIT
 git clone --no-hardlinks --no-checkout "$source_repository" "$reproduction_dir/source"
 cd "$reproduction_dir/source"
 git checkout --detach "$source_sha"
+phase=locked-environment
 python3.11 -m venv "$reproduction_dir/bootstrap"
 "$reproduction_dir/bootstrap/bin/python" -m pip install --require-hashes -r tools-requirements.txt
 export PATH="$reproduction_dir/bootstrap/bin:$PATH"
 export UV_PROJECT_ENVIRONMENT="$reproduction_dir/environment"
 uv sync --locked
+phase=contract-report
 PYTHONPATH=src uv run --locked python -m fzkml_ci report
 PYTHONPATH=src uv run --locked python -m fzkml_ci verify-report
 if test "$mode" = --full; then
-  # Missing inputs/backend are failure, never a reproduced scientific result.
-  if ! ./scripts/research proof; then
-    echo 'UNREPRODUCIBLE: real reference backend or authorized inputs unavailable.' >&2
-    exit 1
-  fi
+  phase=authorized-inputs
+  PYTHONPATH=src uv run --locked python -m fzkml_ci.reproduction inputs
+  # The first run builds the backend and is the reproduction gate.
+  phase=reference-proof
+  ./scripts/research proof
+  # Three more genuine proofs, each with a fresh setup. A failed proof fails the
+  # reproduction; the timings themselves are a diagnostic only.
+  phase=repeated-reference-proof
+  ./scripts/research init weekly-proof
+  ./scripts/research run weekly-proof
+  phase=timing-diagnostic
+  PYTHONPATH=src uv run --locked python -m fzkml_ci.reproduction timing
 fi
 echo "Reproduced $mode for $source_sha (contract-only covers metadata fixtures)."
