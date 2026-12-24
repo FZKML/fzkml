@@ -22,7 +22,7 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | [RUNBOOK-PILOT-A1.md](RUNBOOK-PILOT-A1.md) | Operator actions. Each severity class below names the runbook section to follow. |
 | `specs/rejection-codes-v1.json` | Codes cited below. |
 | `specs/privacy/observer-views-pilot-a1-v1.json` (S02-E1, `views`, `coordinator_view_only_fields`); `specs/privacy/release-identity-v1.md`, "Declared observers and row classes"; `docs/PROTECTED-AGGREGATION.md`, "State, admission and observer views" | Who may see what; basis of the report rules. |
-| `docs/DATA-POLICY.md` (DEC-9 placeholders) | Retention classes; what must never be deleted during an incident. |
+| `docs/DATA-POLICY.md` (policy 0.3.0, still with DEC-9 placeholders) | Retention classes; what must never be deleted during an incident. |
 | `governance/pilot-readiness-v1.json`, field `incident` | Filled from DEC-5 when it is decided; empty today. |
 
 ## Decisions this document depends on
@@ -34,7 +34,8 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | DEC-1 pilot profile and privacy label | open | same; `docs/ADR-002-PILOT-PROFILE.md` status |
 | DEC-10 independent reviewer, approver, outside auditor | open | same |
 | DEC-9 release audience and receipt contents | decided 2026-12-04 (default): published evidence carries model, `release_id` and roots only; an outside auditor may receive the receipt; accepted envelopes, aggregate shares and the weighted sum never leave the coordinator view | same |
-| DEC-9 retention periods and data-rights owner | open (`PLACEHOLDER-DEC-9`) | same; `docs/DATA-POLICY.md` |
+| DEC-9 retention periods | decided 2026-12-23: private packets and client retry copies are deleted at most 7 days after the round ends; logs and role output are kept 30 days; receipts and observations for the ledger's lifetime. In force with policy 0.4.0, not before | [record on #234](https://github.com/FZKML/fzkml/issues/234#issuecomment-8000477286) |
+| DEC-9 data-rights owner | open (`PLACEHOLDER-DEC-9`): nobody can approve a deletion request or a correction yet | same; `docs/DATA-POLICY.md` |
 | DEC-4 runtime in scope (ADR-003 option A) | decided 2026-12-04 | same |
 | DEC-2 workflow review by the maintainer (not independent review) | decided 2026-12-04 | same |
 
@@ -108,8 +109,9 @@ by someone other than its holder. Never edit a checkpoint (runbook "Ledger resto
 refused"); never delete an observation row or ledger evidence: they are
 `receipt-evidence` or `observation-permanent` (`docs/DATA-POLICY.md`, "Retention
 classes"; a request is refused with `retained-artifact-deletion`). An abort after a
-reservation is a dead end for that ledger parent
-(`specs/privacy/aborted-reservation-v1.md`, "Behaviour on main").
+reservation consumes that ledger parent for good. Do not try to continue the ledger as
+part of the response: whether and how it may continue is a maintainer decision (runbook 7,
+`specs/privacy/aborted-reservation-v1.md`).
 
 ### SEV-3: availability, recovered by a documented procedure, disclosure unchanged
 
@@ -186,6 +188,17 @@ cargo build --release --locked -p fzkml-core --bin fzkml-verify
 OUT="$(mktemp -d)"
 ```
 
+One command runs all four exercises below and writes one outcome record each
+(`SYN-1.json` to `SYN-4.json`). It exits 1 if any observation differs from the expected
+one. Its directory must not exist yet and holds synthetic private keys: attach the
+records, never the directory.
+
+```bash
+scripts/incident-exercise "$OUT/exercise"
+```
+
+The steps can also be typed by hand.
+
 **SYN-1, authority crash at K4 (SEV-3) and a tampered receipt (SEV-2).**
 
 ```bash
@@ -230,6 +243,15 @@ target/release/fzkml-run demo --out "$OUT/b" --variant b
 Expected: clients refused with `role-unavailable`; operator cancel; `phase:
 aborted`, `disclosure_class: none`, `terminal: true`.
 
+**SYN-4, abort after the clean sum was seen (SEV-2).** Run
+`scripts/incident-exercise "$OUT/syn-4" SYN-4`. It starts every role as its own process,
+with `FZKML_FAULT=K3` for the authority, so the authority stops after it recorded the
+clean sum and before the release commits; then it runs `fzkml-run cancel` on the ledger.
+
+Expected: the authority exits 86; before the cancel the phase is `observing`; after it
+`phase: aborted`, `disclosure_class: exposed-clean-sum`, outbox `none` and no published
+file. Treat the round's inputs as exposed (runbook 7).
+
 **Outcome record.** One JSON object per exercise, kept with the issue evidence,
 holding only fields from "May contain":
 
@@ -238,12 +260,12 @@ holding only fields from "May contain":
   "version": "incident-exercise-record-draft-0",
   "status": "synthetic exercise; route owner PLACEHOLDER-DEC-5 (unapproved)",
   "commit": "<git rev-parse HEAD>",
+  "dirty": false,
   "scenario": "SYN-1",
+  "as_expected": true,
   "severity_class": ["SEV-3", "SEV-2"],
-  "run_id": "<hex>",
   "release_id": "<hex>",
-  "authority_fault_exit": 86,
-  "final": {"phase": "released", "terminal": true, "retry_safe": true,
+  "final": {"run_id": "<hex>", "phase": "released", "terminal": true, "retry_safe": true,
             "disclosure_class": "exposed-clean-sum", "outbox": "published",
             "event_head": "<hex>"},
   "verifier_exit_genuine": 0,
