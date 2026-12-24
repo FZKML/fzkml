@@ -1,0 +1,568 @@
+{
+ "version": "fzkml-s05-studies-1",
+ "approved": false,
+ "note": "Records carry their own version strings and are validated by their tests. They are not result-1.1.0 records. An empty rerun means that the check itself regenerates or recomputes the result.",
+ "studies": [
+  {
+   "id": "matched-arms",
+   "issues": [
+    19,
+    106,
+    119
+   ],
+   "pull_requests": [
+    418
+   ],
+   "shows": "On one synthetic one-weight workload, the protected and proof-backed arm releases the same model as plain averaging in all 60 rounds of ten seeds.",
+   "does_not_show": "Learning quality beyond this workload, a protected arm without proofs, two machines, or any noise for privacy.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_matched_arms"
+   ],
+   "rerun": [
+    "cargo build --release --locked -p fzkml-core --bin fzkml-matched-arms",
+    "uv run --locked python experiments/s05_matched_arms/run.py --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_matched_arms/observed-v1.json": "sha256:8c5fd6ecb253f837f295ed858cc39a6099be25b8ce0ac9883de289cee2cb0853"
+   },
+   "fixtures": {
+    "ci/fixtures/evidence-gates-v1.json": "sha256:a026e9868499cd363bf2802f7aec918abd6c075ea61dfc794fdbd766eb492e19",
+    "experiments/s05_matched_arms/plan-v1.json": "sha256:a561bfd0a3dde3c8b1a32ae9546670cf6cbc24ef8cdcd4e10842ba0ab184679f"
+   },
+   "mutations": [
+    "tests.test_s05_matched_arms.test_altered_model_mock_proof_and_dropped_seed_are_refused",
+    "tests.test_s05_matched_arms.test_censored_seed_is_counted_and_reference_matches_ci24"
+   ],
+   "still_needs": [
+    "independent learning-validity review",
+    "for #106, two different machines and permission to use them",
+    "for #119, S04's change to the outcome gate"
+   ]
+  },
+  {
+   "id": "noise-arm",
+   "issues": [
+    106,
+    119
+   ],
+   "pull_requests": [
+    446
+   ],
+   "shows": "Negative result: with three clients, the reference noise makes the model useless at every cap tested.",
+   "does_not_show": "A deployed DP system. Nothing private was run.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_noise_arm"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_noise_arm/run.py --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_noise_arm/observed-v1.json": "sha256:1d20e01ac283cc45e191c4eae979fae3888309e0d25bc3fe4d5b5f54096175b9"
+   },
+   "fixtures": {
+    "experiments/s05_noise_arm/plan-v1.json": "sha256:0f2df71c2e92faedbeb765bf796c3ed39455fc35a2b1c33c5e95d1f8f211813b"
+   },
+   "mutations": [
+    "tests.test_s05_noise_arm.test_negative_result_and_scope_are_retained",
+    "tests.test_s05_noise_arm.test_rounding_boundary_agrees_with_the_mechanism_rounding"
+   ],
+   "still_needs": [
+    "independent privacy review"
+   ]
+  },
+  {
+   "id": "paired-outcomes",
+   "issues": [
+    19,
+    103
+   ],
+   "pull_requests": [
+    414
+   ],
+   "shows": "Record count, diversity and label quality are separate factors with paired seeds. The planned rule leaves every diversity contrast undecided.",
+   "does_not_show": "That diversity helps, or anything about real records.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_paired_outcomes tests.test_data_outcomes"
+   ],
+   "rerun": [],
+   "records": {
+    "experiments/s03_paired_outcomes/baseline-v1.json": "sha256:79ad213766d3c1b21a681402a8018cf7f7f7ea3d9f5337323181822c94712200",
+    "experiments/s03_paired_outcomes/factorial-observations-v1.json": "sha256:56c190d5141efa01151e5f985d2beb1fa5bb6f857dd9d2749ec6f4aba562fce5",
+    "experiments/s03_paired_outcomes/confirmatory-result-v1.json": "sha256:1dd545ab515c035f14a30e3cc80fee6afc5cf0c07b47c467dafec4b64ff22fed"
+   },
+   "fixtures": {
+    "experiments/s03_paired_outcomes/confirmatory-plan-v1.json": "sha256:6404877a344292ced846d71f44d651ccaf1443581ee43c84c1ecd92f1a6b2be4",
+    "specifications/data_outcomes/factorial-v1.json": "sha256:ddb3b17e3cbbbc3d37fc297620ca1b60d9851439389dcb1e878ffacd572b32ba"
+   },
+   "mutations": [
+    "tests.test_s05_paired_outcomes.test_a_lost_pair_makes_the_contrast_inconclusive",
+    "tests.test_data_outcomes.test_gain_decision_retains_refuted_and_underpowered_results",
+    "tests.test_data_outcomes.test_factorial_requires_all_cells_and_controls"
+   ],
+   "still_needs": [
+    "independent learning-validity review",
+    "S01's decision on a protected arm without proofs"
+   ]
+  },
+  {
+   "id": "calibration",
+   "issues": [
+    103
+   ],
+   "pull_requests": [
+    431
+   ],
+   "shows": "A preregistered calibration comparison that a fresh run reproduces.",
+   "does_not_show": "Calibration on real data.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_calibration"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_calibration/run.py"
+   ],
+   "records": {
+    "experiments/s05_calibration/observed-v1.json": "sha256:025fc127c757cd81c142916c1fd735a809e60e68fa80096291ce9a6eefde9c8f"
+   },
+   "fixtures": {
+    "experiments/s05_calibration/plan-v1.json": "sha256:fa12ba685ca62c5f351898c8fe946f9b0ff2acfdc0b1013e86076de3810aceb6"
+   },
+   "mutations": [
+    "tests.test_s05_calibration.test_missing_failed_or_unmatched_runs_are_not_hidden",
+    "tests.test_s05_calibration.test_the_primary_claim_can_be_falsified"
+   ],
+   "still_needs": [
+    "independent learning-validity review"
+   ]
+  },
+  {
+   "id": "adoption-design",
+   "issues": [
+    104,
+    105
+   ],
+   "pull_requests": [
+    414,
+    437
+   ],
+   "shows": "Exact randomization test, power by number of blocks, and bounds for missing outcomes in a study nobody has run.",
+   "does_not_show": "Any effect on adoption. No institution was contacted.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_adoption_design tests.test_data_outcomes"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_adoption_design/run.py --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_adoption_design/observed-v1.json": "sha256:7ff982b3ba7a5bcac2a8867ac96de0c4a380eba74bca29ed8e5b0b576d145a1b"
+   },
+   "fixtures": {
+    "experiments/s05_adoption_design/plan-v1.json": "sha256:e2ff5cc2716e0c84e856ddf315c637a58a7ae179699521ebb7d3a9e915f53ac1",
+    "specifications/data_outcomes/adoption-registration-v1.json": "sha256:8840fcb12febc1bdf9dd14d72c218af0ddc97adcd09e27f9cdf4c8b549d9badd",
+    "specifications/data_outcomes/adoption-synthetic-v1.json": "sha256:ab44b4a8fe8ce991022a8031445a7ff0b7d0a024650d43930305af0fb27d6856",
+    "specifications/data_outcomes/sector-cards-v1.json": "sha256:7eb2c651a5e1054f6c96f42fb0c44a6f1c1241b5027aefd3acd6413bb1dc8308"
+   },
+   "mutations": [
+    "tests.test_s05_adoption_design.test_unsupported_launch_claims_are_refused",
+    "tests.test_s05_adoption_design.test_shared_authority_and_incomplete_blocks_are_refused",
+    "tests.test_data_outcomes.test_adoption_report_cannot_claim_real_outcomes_or_forge_counts",
+    "tests.test_data_outcomes.test_sector_source_cannot_inherit_pilot_success"
+   ],
+   "still_needs": [
+    "for #104, rights and domain review",
+    "for #105, an approved study with real institutions"
+   ]
+  },
+  {
+   "id": "performance",
+   "issues": [
+    63,
+    64,
+    76,
+    85
+   ],
+   "pull_requests": [
+    423
+   ],
+   "shows": "Phase times, constraint counts and memory of the proof system in one process, with failures and timeouts kept.",
+   "does_not_show": "Separate time for circuit witness creation or float conversion.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_performance"
+   ],
+   "rerun": [
+    "cargo build --release --locked -p fzkml-core --bin fzkml-scaling",
+    "uv run --locked python experiments/s05_performance/run.py --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_performance/observed-v1.json": "sha256:bb6f7fd0a3c795f4941cfcc296c5162f20b45227f4910496a7fd1b51ccb49d72"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s05_performance.test_double_counting_and_unreleased_quality_are_refused",
+    "tests.test_s05_performance.test_altered_runs_are_refused",
+    "tests.test_s05_performance.test_timeout_and_failure_keep_their_cost"
+   ],
+   "still_needs": [
+    "independent cryptography review"
+   ]
+  },
+  {
+   "id": "verifier-memory",
+   "issues": [
+    63
+   ],
+   "pull_requests": [
+    424
+   ],
+   "shows": "The recorded peak memory of a child process no longer includes its parent.",
+   "does_not_show": "Anything about other hosts.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_round_cost"
+   ],
+   "rerun": [],
+   "records": {},
+   "fixtures": {},
+   "mutations": [
+    "tests.test_round_cost.test_peak_is_the_childs_own_and_not_the_harness"
+   ],
+   "still_needs": [
+    "maintainer review"
+   ]
+  },
+  {
+   "id": "pipeline",
+   "issues": [
+    63,
+    84
+   ],
+   "pull_requests": [
+    444
+   ],
+   "shows": "One cost ledger for a protected round across real processes, from setup to crash recovery. Loading the proving key costs five times as much as proving.",
+   "does_not_show": "Network links, a GPU, a replicated ledger or float conversion.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_pipeline"
+   ],
+   "rerun": [
+    "cargo build --release --locked -p fzkml-run --features fault-injection",
+    "cargo build --release --locked -p fzkml-core --bin fzkml-verify",
+    "uv run --locked python experiments/s05_pipeline/run.py --output RUN.json",
+    "uv run --locked python experiments/s05_pipeline/ledger.py --output LEDGER.json"
+   ],
+   "records": {
+    "experiments/s05_pipeline/observed-v1.json": "sha256:dc1f32fa759ddeca0366500dc6ac5abefe920598355455c8264c3c454d217d0d",
+    "experiments/s05_pipeline/cost-ledger-v1.json": "sha256:24480e81f34df7a99f26e82825fb1e07f9e879931cea28a1ef4cd86b56f1259a"
+   },
+   "fixtures": {
+    "experiments/s05_pipeline/baseline-v1.json": "sha256:1e205cfe33f09d7ffbaabe768416ff93d933fcfe8b108d6ff3e4e470d637a4dc"
+   },
+   "mutations": [
+    "tests.test_s05_pipeline.test_ledger_counts_every_cost_once_and_explains_every_gap",
+    "tests.test_s05_pipeline.test_failures_and_timeouts_stay_in_the_counts",
+    "tests.test_s05_pipeline.test_size_drift_is_refused_and_time_is_only_advice"
+   ],
+   "still_needs": [
+    "independent cryptography review"
+   ]
+  },
+  {
+   "id": "queue-recovery",
+   "issues": [
+    84
+   ],
+   "pull_requests": [],
+   "shows": "Queue, burst, dropout and restart cases with failed runs kept.",
+   "does_not_show": "That the numeric examples match the current manuscript edition.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_queue_recovery"
+   ],
+   "rerun": [],
+   "records": {
+    "experiments/s07/verifier-queue/measurement.json": "sha256:e80955ac7e81461bbdf7ef6be3bf534aa74eba3daa8fc1c498bed1930723ffc0"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_queue_recovery.test_censored_failed_duplicated_or_forged_measurements_reject",
+    "tests.test_queue_recovery.test_successful_process_with_empty_mock_receipt_fails_real_gate"
+   ],
+   "still_needs": [
+    "the maintainer's confirmation of the source edition"
+   ]
+  },
+  {
+   "id": "backends",
+   "issues": [
+    64,
+    65
+   ],
+   "pull_requests": [
+    425
+   ],
+   "shows": "Two proof systems on the same declared relation, on a CPU.",
+   "does_not_show": "A GPU result, or a backend approved for the project.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_backends"
+   ],
+   "rerun": [
+    "cargo build --release --locked --manifest-path experiments/s05_backends/Cargo.toml",
+    "uv run --locked python experiments/s05_backends/run.py --serial SERIAL --parallel PARALLEL --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_backends/observed-v1.json": "sha256:e14535b66a141a6dce2dabd57f219802e195f474955620d7967480d0e40ffcf8"
+   },
+   "fixtures": {
+    "experiments/s05_backends/Cargo.lock": "sha256:8eb2c171f5b35494c8d97f814ed29674765c18726376feae361efd5d1a653300"
+   },
+   "mutations": [
+    "tests.test_s05_backends.test_retained_run_recomputes_and_refuses_changes",
+    "tests.test_s05_backends.test_lock_and_inventory_must_match"
+   ],
+   "still_needs": [
+    "the maintainer's decision on a second Cargo lock",
+    "independent cryptography review"
+   ]
+  },
+  {
+   "id": "collaborative-proving",
+   "issues": [
+    81
+   ],
+   "pull_requests": [
+    428
+   ],
+   "shows": "Three processes make one proof from shares of the witness. Private against one passive party, given private authenticated channels.",
+   "does_not_show": "Security against provers that deviate, or private channels between them.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_backends"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_backends/collaborative.py --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_backends/collaborative-observed-v1.json": "sha256:5680da71d56605ace799254016e4c9875b72cb9fc2c451c6d7ba58887b30b4e9"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s05_backends.test_altered_runs_are_refused"
+   ],
+   "still_needs": [
+    "independent cryptography review"
+   ]
+  },
+  {
+   "id": "recursion",
+   "issues": [
+    78
+   ],
+   "pull_requests": [
+    429
+   ],
+   "shows": "One Groth16 proof over BW6-761 that checks BLS12-377 proofs of a running sum and joins their states.",
+   "does_not_show": "Recursion over the project's own BN254 relation.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_backends"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_backends/recursion.py --output RUN.json"
+   ],
+   "records": {
+    "experiments/s05_backends/recursion-observed-v1.json": "sha256:40bdcd4ddfb6416f77d5fe23f48c7611ee9f8f787d7d0058c190b0b03ca30c59"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s05_backends.test_altered_runs_are_refused"
+   ],
+   "still_needs": [
+    "independent cryptography review"
+   ]
+  },
+  {
+   "id": "relay-topology",
+   "issues": [
+    79
+   ],
+   "pull_requests": [],
+   "shows": "A reference model of relays that keeps the cohort sum and the global threshold.",
+   "does_not_show": "A real hierarchical transport. The protocol is fixed at three clients.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s07_relay_topology"
+   ],
+   "rerun": [],
+   "records": {},
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s07_relay_topology.test_relay_unavailability_aborts_without_cohort_shrink",
+    "tests.test_s07_relay_topology.test_subgroup_outputs_expose_extra_information"
+   ],
+   "still_needs": [
+    "S01's decision on a 12-client profile",
+    "independent privacy review"
+   ]
+  },
+  {
+   "id": "certified-frontier",
+   "issues": [
+    80
+   ],
+   "pull_requests": [
+    396
+   ],
+   "shows": "A reference model of which work is certified, and exact chances that sampling misses a bad step.",
+   "does_not_show": "That a sample is a complete check.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s07_certified_frontier"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_certified_frontier/run.py"
+   ],
+   "records": {
+    "experiments/s05_certified_frontier/observation-v1.json": "sha256:88a861788b23c77e43c61eaaa03c6fb6d9779c99252da830995afa6b7a60d903"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s07_certified_frontier.test_a_sample_is_never_labelled_a_complete_check",
+    "tests.test_s07_certified_frontier.test_completed_and_descendant_checks_do_not_certify_missing_ancestor"
+   ],
+   "still_needs": [
+    "independent learning-validity review"
+   ]
+  },
+  {
+   "id": "protected-inference",
+   "issues": [
+    82,
+    96
+   ],
+   "pull_requests": [
+    426
+   ],
+   "shows": "Encrypted and secret-shared inference give the reference score, each with its own trust model.",
+   "does_not_show": "An attested arm. No enclave was run. No arm carries a proof.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_protected_inference"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_protected_inference/run.py"
+   ],
+   "records": {
+    "experiments/s05_protected_inference/observed-v1.json": "sha256:cbda412f165b86180ff7ffc8410f457d8f5f25bf065cd5c3067e3d0f33c87549",
+    "experiments/s05_generative_claims/claims-v1.json": "sha256:eade01268df4378370d8eafb34b8b14885ebd24b7c1d65713354d4389366ae6c"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s05_protected_inference.test_retained_run_recomputes_and_refuses_changes",
+    "tests.test_s05_protected_inference.test_dishonest_and_missing_workers",
+    "tests.test_s05_protected_inference.test_manifest_counts_the_full_path_and_claims_no_proof"
+   ],
+   "still_needs": [
+    "independent privacy review",
+    "for an attested arm, enclave hardware and a quote verifier"
+   ]
+  },
+  {
+   "id": "post-quantum-audit",
+   "issues": [
+    83
+   ],
+   "pull_requests": [
+    430
+   ],
+   "shows": "Every cryptographic part is listed with its post-quantum status. Several are vulnerable.",
+   "does_not_show": "Post-quantum security of the whole stack. It does not have it.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_pq_audit"
+   ],
+   "rerun": [],
+   "records": {
+    "experiments/s08-assurance/pq-main-v2.json": "sha256:d43cdc97995a16a1aa734616a957326efd30ed7b0a2f5b3e17058150ba1c868d",
+    "experiments/s02-protected/pq-inventory-v1.json": "sha256:1d77f0839ab98b87f6a6258c605a72b5c23c5cb808ed8be5f0b59fd68d424983"
+   },
+   "fixtures": {},
+   "mutations": [
+    "tests.test_pq_audit.test_known_classical_or_unknown_primitive_refuses_whole_stack_claim",
+    "tests.test_pq_audit.test_transcript_slot_is_required_for_the_current_snapshot"
+   ],
+   "still_needs": [
+    "independent cryptography review"
+   ]
+  },
+  {
+   "id": "attention-error",
+   "issues": [
+    85
+   ],
+   "pull_requests": [
+    427
+   ],
+   "shows": "A proved bound on attention rounding error, checked against exact arithmetic.",
+   "does_not_show": "A circuit for attention.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_attention_error"
+   ],
+   "rerun": [
+    "uv run --locked python experiments/s05_attention_error/run.py"
+   ],
+   "records": {},
+   "fixtures": {},
+   "mutations": [
+    "tests.test_s05_attention_error.test_a_bound_that_is_too_small_is_caught"
+   ],
+   "still_needs": [
+    "independent learning-validity review"
+   ]
+  },
+  {
+   "id": "workload-matrix",
+   "issues": [
+    53,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96
+   ],
+   "pull_requests": [
+    415,
+    438,
+    445
+   ],
+   "shows": "Thirteen bounded workloads. Five have genuine proofs of a declared relation and eight are reference computations only.",
+   "does_not_show": "Proof support for any model family. The eight reference workloads have none.",
+   "check": [
+    "PYTHONPATH=.:src uv run --locked python -m unittest tests.test_s05_workload_matrix tests.test_s05_model_workloads"
+   ],
+   "rerun": [
+    "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof",
+    "cargo build --release --locked -p fzkml-models",
+    "uv run --locked python experiments/m5/run.py --repetitions 3 --output RUN.json"
+   ],
+   "records": {
+    "specs/models/workload-matrix-v1.json": "sha256:a4de52b94f261157797f109dfeef7ada3f77425dac9965743eb42d60f584df7f",
+    "experiments/m5/observed-x86_64.json": "sha256:f3e3ff6d83454dafeb77ca4dd8bb1dc843c0f52744b11b20a28c587efff69b6b",
+    "experiments/m5/ridge-adapter-proofs-v1.json": "sha256:a23df4ef612584a5f8e60746c78b1ac09db40a66edb557e8c2d14b449df19875"
+   },
+   "fixtures": {
+    "experiments/m5/contract-v1.json": "sha256:286cf22553846f525c1bb0642c915481bb49ee6db4bccf7eff440ca1bfcda70f",
+    "experiments/m5/cases.py": "sha256:73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
+    "specs/models/model-capacity-v1.json": "sha256:567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027",
+    "experiments/m5_s03_language/model-v1.json": "sha256:e17107c421e71cd4fca170f593f19200a6072335ea6b528a109aff12fcc1759d",
+    "experiments/m5_s03_families/fixture-v1.json": "sha256:aa2816625f4beed720971eda45fd68b74786426665367cc24d895dfdf593625f"
+   },
+   "mutations": [
+    "tests.test_s05_workload_matrix.test_overclaims_and_drift_are_refused",
+    "tests.test_s05_workload_matrix.test_each_family_refuses_its_invalid_inputs",
+    "tests.test_s05_model_workloads.test_wrong_output_missing_negative_and_other_source_are_refused",
+    "tests.test_s05_model_workloads.test_mock_mode_approval_and_failed_only_runs_are_refused"
+   ],
+   "still_needs": [
+    "independent cryptography review",
+    "for #87, #90, #91 and #95, the resources in experiments/s05_external"
+   ]
+  }
+ ]
+}

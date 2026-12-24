@@ -1,0 +1,220 @@
+{
+ "version": "s05-external-requirements-1",
+ "approved": false,
+ "rule": "Nothing here has run. A row becomes available only with a retained record and the named authorization.",
+ "authorization_template": "experiments/s05_external/authorization-template.md",
+ "experiments": [
+  {
+   "issue": 87,
+   "claim": "FZK-R049",
+   "status": "blocked-external",
+   "authorized": false,
+   "needs": "A licensed small transformer backbone, and a CPU host that can download it. Or a maintainer decision that the synthetic backbone is enough.",
+   "candidates": [
+    {
+     "kind": "model",
+     "name": "EleutherAI/pythia-14m",
+     "license": "Apache-2.0",
+     "source": "https://huggingface.co/EleutherAI/pythia-14m"
+    },
+    {
+     "kind": "dataset",
+     "name": "roneneldan/TinyStories",
+     "license": "CDLA-Sharing-1.0",
+     "source": "https://huggingface.co/datasets/roneneldan/TinyStories"
+    }
+   ],
+   "commands_now": [
+    "uv run --locked python experiments/m5_s03_adapters/run.py"
+   ],
+   "to_write": "A runner that times the frozen backbone and the adapter separately. It needs a reviewed torch and transformers lock.",
+   "hardware": {
+    "cpus": 4,
+    "ram_gib": 8,
+    "disk_gib": 5,
+    "gpus": 0
+   },
+   "budget": {
+    "wall_hours_at_most": 4,
+    "paid_compute": false
+   },
+   "analysis": {
+    "unit": "training seed",
+    "runs": "10 seeds, chosen before the first run",
+    "primary": "held-out loss, fixed-factor aggregate minus exact summed product",
+    "falsifier": "the 95% paired interval includes a loss increase above 0.05 nats",
+    "report": "backbone, adapter, aggregation and proof time as separate rows"
+   },
+   "evidence": [
+    "model and dataset digests",
+    "raw rows for each seed",
+    "full backbone time and memory"
+   ],
+   "failures": "A crash, timeout or non-finite loss stays as a row and counts against the method."
+  },
+  {
+   "issue": 91,
+   "claim": "FZK-R053",
+   "status": "blocked-external",
+   "authorized": false,
+   "needs": "The backbone of #87, and an authorized machine. Certified latency also needs a proof relation for the transformer, which does not exist.",
+   "candidates": [
+    {
+     "kind": "model",
+     "name": "EleutherAI/pythia-14m",
+     "license": "Apache-2.0",
+     "source": "https://huggingface.co/EleutherAI/pythia-14m"
+    },
+    {
+     "kind": "dataset",
+     "name": "roneneldan/TinyStories",
+     "license": "CDLA-Sharing-1.0",
+     "source": "https://huggingface.co/datasets/roneneldan/TinyStories"
+    }
+   ],
+   "commands_now": [
+    "uv run --locked python experiments/m5_s03_language/run.py"
+   ],
+   "to_write": "An adaptation runner with a canary set, and a retrieval arm that records what each observer sees.",
+   "hardware": {
+    "cpus": 4,
+    "ram_gib": 16,
+    "disk_gib": 10,
+    "gpus": 0
+   },
+   "budget": {
+    "wall_hours_at_most": 12,
+    "paid_compute": false
+   },
+   "analysis": {
+    "unit": "training seed",
+    "runs": "10 seeds, chosen before the first run",
+    "primary": "held-out loss, adapted minus frozen",
+    "falsifier": "the 95% paired interval includes zero",
+    "report": "canary extraction rate and refused retrievals beside utility; certified latency stays unavailable"
+   },
+   "evidence": [
+    "model, tokenizer and dataset digests",
+    "raw rows for each seed",
+    "observer and release table"
+   ],
+   "failures": "A missing seed is a failed seed. Privacy of retrieval is not inferred from utility."
+  },
+  {
+   "issue": 95,
+   "claim": "FZK-R057",
+   "status": "blocked-external",
+   "authorized": false,
+   "needs": "Two physical edge devices with different processors or memory, and their owner's written permission.",
+   "candidates": [
+    {
+     "kind": "dataset",
+     "name": "ElectricityLoadDiagrams20112014",
+     "license": "CC-BY-4.0",
+     "source": "https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014"
+    }
+   ],
+   "commands_now": [
+    "uv run --locked python experiments/m5_s03_families/run.py",
+    "uv run --locked python experiments/s06_edge_process/run.py --schedule-source experiments/m5/workloads.py"
+   ],
+   "to_write": "A device runner that measures deadline, memory and transfer. Today's schedule is modeled and its workers share one host.",
+   "hardware": {
+    "devices": 2,
+    "cpus": 2,
+    "ram_gib": 2,
+    "disk_gib": 4,
+    "gpus": 0
+   },
+   "budget": {
+    "wall_hours_at_most": 24,
+    "paid_compute": false
+   },
+   "analysis": {
+    "unit": "electricity client",
+    "runs": "30 clients, split by client and then by time, fixed before the first run",
+    "primary": "forecast error of clients completed on time minus error of all invited clients",
+    "falsifier": "the 95% interval, resampled by client, excludes zero: completion then biases the evaluation",
+    "report": "invited, completed, late and refused counts per device"
+   },
+   "evidence": [
+    "device identity and permission",
+    "raw timing per invitation",
+    "split digests"
+   ],
+   "failures": "Late, refused and lost devices stay in the denominator."
+  },
+  {
+   "issue": 105,
+   "claim": "FZK-R067",
+   "status": "blocked-external",
+   "authorized": false,
+   "needs": "A study owner, ethics and legal decisions, a consenting institution roster and a funded budget: the twelve launch requirements of the registration.",
+   "candidates": [],
+   "commands_now": [
+    "uv run --locked python experiments/s05_adoption_design/run.py --output RUN.json"
+   ],
+   "to_write": "Nothing before launch. Outcome records come only from the authorized study.",
+   "hardware": {
+    "cpus": 1,
+    "ram_gib": 2,
+    "disk_gib": 1,
+    "gpus": 0
+   },
+   "budget": {
+    "wall_hours_at_most": 1,
+    "paid_compute": false
+   },
+   "analysis": {
+    "unit": "institution, in blocks of six",
+    "runs": "312, 150 or 92 institutions per offer for differences of 0.10, 0.15 or 0.20 at a control rate of 0.20",
+    "primary": "exact blocked randomization test in specifications/data_outcomes/randomization.py",
+    "falsifier": "the least favourable completion of missing outcomes does not reject",
+    "report": "every refusal, withdrawal and unknown outcome by assignment"
+   },
+   "evidence": [
+    "public registration before first contact",
+    "signed authorizations",
+    "adjudicated outcomes"
+   ],
+   "failures": "Every unknown outcome is set to both extremes. No institution is dropped."
+  },
+  {
+   "issue": 106,
+   "claim": "FZK-R068",
+   "status": "blocked-external",
+   "authorized": false,
+   "needs": "Two physically different machines, and their owner's written permission.",
+   "candidates": [],
+   "commands_now": [
+    "cargo build --release --locked -p fzkml-core --bin fzkml-matched-arms",
+    "uv run --locked python experiments/s05_matched_arms/run.py --output HOST.json",
+    "uv run --locked python experiments/s05_external/compare_hosts.py HOST-A.json HOST-B.json"
+   ],
+   "to_write": "Nothing for a comparison between hosts. One round across machines needs a network transport: fzkml-run only uses local sockets.",
+   "hardware": {
+    "machines": 2,
+    "cpus": 2,
+    "ram_gib": 2,
+    "disk_gib": 10,
+    "gpus": 0
+   },
+   "budget": {
+    "wall_hours_at_most": 1,
+    "paid_compute": false
+   },
+   "analysis": {
+    "unit": "seed, paired between hosts",
+    "runs": "the ten seeds of experiments/s05_matched_arms/plan-v1.json",
+    "primary": "ratio of time to certified useful quality on the same seed",
+    "falsifier": "any released model differs between hosts",
+    "report": "censored seeds on every host, never dropped"
+   },
+   "evidence": [
+    "one full matched-arms record per host from the same clean commit",
+    "the comparison output"
+   ],
+   "failures": "A seed censored on either host is counted and has no ratio."
+  }
+ ]
+}
