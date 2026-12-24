@@ -717,9 +717,9 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
+    "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
-    "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
+    "uv.lock": "cb0f145448b26b081a852962fbf09262431fcdc5e08d1d297a96f425a8fdd70b"
   },
   "sbom": {
     "SPDXID": "SPDXRef-DOCUMENT",
@@ -730,7 +730,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/c2c54e3ea9b3117a044e3d0709056a999c86ce927752f4c714e075fe780c08a4",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/e7b753c294ac02abc21cb4ec42c6fa83a6b050cd95f3d32e026bdc60fda1b769",
     "name": "fzkml-locked-dependencies",
     "packages": [
       {
@@ -838,11 +838,11 @@
       {
         "SPDXID": "SPDXRef-pypi-jsonschema",
         "copyrightText": "NOASSERTION",
-        "downloadLocation": "https://files.pythonhosted.org/packages/74/69/f7185de793a29082a9f3c7728268ffb31cb5095131a9c139a74078e27336/jsonschema-4.25.1.tar.gz",
+        "downloadLocation": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz",
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:pypi/jsonschema@4.25.1",
+            "referenceLocator": "pkg:pypi/jsonschema@4.26.0",
             "referenceType": "purl"
           }
         ],
@@ -850,7 +850,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "MIT",
         "name": "jsonschema",
-        "versionInfo": "4.25.1"
+        "versionInfo": "4.26.0"
       },
       {
         "SPDXID": "SPDXRef-pypi-jsonschema-specifications",
@@ -1284,7 +1284,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/ark-crypto-primitives@0.5.0",
+            "referenceLocator": "pkg:cargo/ark-crypto-primitives@0.5.1",
             "referenceType": "purl"
           }
         ],
@@ -1292,7 +1292,7 @@
         "licenseConcluded": "NOASSERTION",
         "licenseDeclared": "NOASSERTION",
         "name": "ark-crypto-primitives",
-        "versionInfo": "0.5.0"
+        "versionInfo": "0.5.1"
       },
       {
         "SPDXID": "SPDXRef-cargo-ark-crypto-primitives-macros",
