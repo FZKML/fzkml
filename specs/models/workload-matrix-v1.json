@@ -1442,7 +1442,7 @@
      "cumulative_disk_mib": 3072
     },
     "dataset_sha256": "d6644434a479bb627aa9eafd565a3e791201cabee34be2480537c4371f8d812e",
-    "software_sha256": "ae5964d455d3cd2975154db25eda247f864316b0e6a0407f1eb7d94f40daa1f0"
+    "software_sha256": "823a26f20b2daeb76c321e6089e3beee3d681895c083f0e3c16a8e3e1f71b824"
    },
    {
     "id": "s05-proofs-v1",
@@ -1475,7 +1475,7 @@
      "cumulative_disk_mib": 2048
     },
     "dataset_sha256": "9f60c0b113f12ce5511be305c92b7b6ba21dfb397f899fbab7751c74ff6fa43d",
-    "software_sha256": "70319fafc89e6e2c5e997267bf2072b19f3fd74ee2f883fe7108cd32809bee27"
+    "software_sha256": "0fd35901af5c587125a55b84629312cc770a5cb018c7fe7026de38ea6bd9a68c"
    }
   ]
  }
