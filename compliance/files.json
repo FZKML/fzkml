@@ -11647,7 +11647,7 @@
       ],
       "notice_files": []
     },
-    "experiments/s05_external/requirements-v1.json": {
+    "experiments/s05_external/resources-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",

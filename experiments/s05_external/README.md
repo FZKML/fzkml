@@ -1,6 +1,6 @@
 # Experiments that need something outside this repository (#87, #91, #95, #105, #106)
 
-**None of these has run.** [requirements-v1.json](requirements-v1.json) states, for each issue, the
+**None of these has run.** [resources-v1.json](resources-v1.json) states, for each issue, the
 missing resource, licensed candidates, the commands that exist today, the code still to be written,
 hardware, budget, analysis, expected evidence and how failures count.
 

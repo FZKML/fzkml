@@ -40,8 +40,9 @@ def capability(native: dict[str, Any]) -> dict[str, Any]:
         "attempts": attempts,
         "protected_plus_proof": {
             "status": "completed",
-            "scope": "One weight, three clients, one process, one host. The proof covers the "
-            "weighted sum that this gate's workload releases. It is not a neural model.",
+            "scope": "One weight, three clients, one process, one host. Each proof covers one "
+            "client's local step on its private record and the commitment to it, not whether "
+            "the record is true. It is not a neural model.",
         },
         "protected_federated": {
             "status": "unsupported",

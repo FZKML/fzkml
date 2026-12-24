@@ -19,7 +19,7 @@ HERE = ROOT / "experiments/s05_external"
 
 class ExternalTests(unittest.TestCase):
     def test_no_blocked_experiment_is_presented_as_available(self) -> None:
-        document = json.loads((HERE / "requirements-v1.json").read_bytes())
+        document = json.loads((HERE / "resources-v1.json").read_bytes())
         self.assertFalse(document["approved"])
         self.assertTrue((ROOT / document["authorization_template"]).is_file())
         self.assertEqual([e["issue"] for e in document["experiments"]], [87, 91, 95, 105, 106])

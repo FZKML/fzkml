@@ -20,7 +20,7 @@ seeds, 17, 23 and 41, which the matched study had left out:
 
 - `protected_plus_proof` can become `completed`. In every seed the released model equals the
   gate's own reference, and each round has three proofs. The scope is one weight, three clients,
-  one process and one host.
+  one process and one host. A proof covers one client's local step, not the truth of its record.
 - `protected_federated` stays `unsupported`. The reason changes: the protocol refuses a
   contribution without a valid proof.
 
