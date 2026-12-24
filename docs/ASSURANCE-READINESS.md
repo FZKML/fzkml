@@ -57,10 +57,11 @@ disposition templates. It still needs an independent reviewer and
 same-revision written disposition.
 [Review packet PR #163](https://github.com/FZKML/fzkml/pull/163).
 
-The [pilot review packet v3](../reviews/fzk-r069-v3/README.md) separately
-pins current main, its receipt-v1 implementation and its declared observer
-contract. The packet preserves the original review scope and traces.
-The final v2 runtime composition needs its own selected source pin.
+The [pilot review packet v4](../reviews/fzk-r069-v4/README.md) pins main
+`4d7fb55` and relation v2, which the pilot runtime uses. It asks nine
+questions, each with a starting point in the code. It replaces the
+[v3 packet](../reviews/fzk-r069-v3/README.md) for new reviews; v3 pins
+relation v1 at an older commit and stays unchanged. No reviewer is appointed.
 
 ## Post-quantum inventory
 
@@ -112,9 +113,9 @@ are on main through #153 and #173.
 
 | Issue | On main at the audit | Remaining |
 | --- | --- | --- |
-| #21 | Family matrix, payload types and unproved steps. Scoped synthetic references and implemented relations have separate sources. | Bind model version and declared initialization in every supported backend message. General family capability and other modes remain unverified or unsupported. |
-| #23 | Versioned threat contract and named relation/observer boundaries. | Independent review of concrete setup, composition, arithmetic, authentication and recovery obligations. |
-| #24 | Public assurance statement with registry and scope links. | Reviewed release-specific assurance statement and independently recorded disposition. |
+| #21 | Family matrix, payload types and unproved steps. Scoped synthetic references and implemented relations have separate sources. | State v2 binds the value kind, model version and declared initialization, and tests refuse a delta, a foreign model version and a foreign initialization. The public fixed16 proof is a single arithmetic transition and carries no model version. General family capability and other modes remain unverified or unsupported. |
+| #23 | Versioned threat contract, named relation/observer boundaries and an obligation entry for every step the argument leaves unproved. | Independent review of concrete setup, composition, arithmetic, authentication and recovery obligations. |
+| #24 | Public assurance statement with adversary, trust, leakage and specification digest per profile, and an evidence type per assertion. | Independently recorded disposition. |
 | #25 | Proposed release policy, digest guard and protected workflows. | Identified authorization, exact approved bundle and actual hosted publication verification. |
 | #107 | PR #163 landed the historical packet and functional reproduction. | Independent appointment, written findings and same-scope remediation verification. |
 | #108 and #120 | CI-25 synthetic gate and landed claim preview. | Review exact manuscript mappings and retain approved artifacts. Eighteen of 23 historical claims still lack execution evidence. All 23 await independent review. |
