@@ -1,0 +1,290 @@
+{
+ "approved": false,
+ "binary": "sha256:7e5b9e5ba177c5e95557e1d4edbffbbc4ee6c5dfa259f3adc2e3180ced41708f",
+ "claims": [
+  "FZK-R035",
+  "FZK-R046"
+ ],
+ "host": {
+  "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+  "kernel": "6.18.44-fc-v5705",
+  "logical_cpus": 4,
+  "machine": "x86_64",
+  "memory_bytes": 16868503552,
+  "os": "Ubuntu 24.04.5 LTS",
+  "python": "3.11.14",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+ },
+ "inputs": {
+  "experiments/s05_performance/observed-v1.json": "sha256:bb6f7fd0a3c795f4941cfcc296c5162f20b45227f4910496a7fd1b51ccb49d72",
+  "experiments/s05_pipeline/observed-v1.json": "sha256:dc1f32fa759ddeca0366500dc6ac5abefe920598355455c8264c3c454d217d0d"
+ },
+ "ledger": {
+  "failures": {
+   "completed": 19,
+   "crashed_and_recovered": 5,
+   "failed": 0,
+   "refused_attempts_in_each_round": 1,
+   "timed-out": 3
+  },
+  "reading": "Times of stages within the round are summed over roles that run at the same time, so they can exceed its elapsed time. Only the stages in total_counts are added.",
+  "stages": {
+   "authority_operations": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": 184320.0,
+    "note": "Open the ledger, then reserve to durable release, waiting for shares included.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 0.025899511,
+    "within": "round"
+   },
+   "backup_restore": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": 184320.0,
+    "note": "Restore the ledger from a backup. CPU and memory belong to the demo process.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 0.002557515,
+    "within": null
+   },
+   "cold_setup": {
+    "basis": "fresh process",
+    "communication_bytes": null,
+    "cpu_seconds": 0.7037169999999999,
+    "disk_bytes": 1117000.0,
+    "note": "Proving parameters, every role key and enrollment. Local test setup.",
+    "peak_rss_bytes": 17059840.0,
+    "proof_bytes": null,
+    "wall_seconds": 0.7086728939998466,
+    "within": null
+   },
+   "conversion": {
+    "basis": "not measured",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "The fixture's inputs are already fixed-point integers. scripts/profile_language.py times float conversion for another relation and needs the locked ml group.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": null,
+    "within": "round"
+   },
+   "crash_recovery": {
+    "basis": "role processes, median of crashed rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "Only when the authority dies after the durable release: both ledger openings and the republication. Not part of the total.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 0.003289615,
+    "within": null
+   },
+   "key_generation": {
+    "basis": "fresh process",
+    "communication_bytes": null,
+    "cpu_seconds": 0.0022129999999999997,
+    "disk_bytes": 142.0,
+    "note": "One role signing key alone, process start included.",
+    "peak_rss_bytes": 4100096.0,
+    "proof_bytes": null,
+    "wall_seconds": 0.0029184579998400295,
+    "within": "cold_setup"
+   },
+   "load_proving_key": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "Three clients and three recipients. Not separated inside the role process. The round row holds its CPU and memory.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 7.809576508000001,
+    "within": "round"
+   },
+   "network_transfer": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": 111201.0,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "Bytes sent on local sockets. No link was used, so there is no time.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": null,
+    "within": "round"
+   },
+   "proof_generation": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "Three proofs. A client refused for an expired enrollment reuses its proof on retry. Not separated inside the role process. The round row holds its CPU and memory.",
+    "peak_rss_bytes": null,
+    "proof_bytes": 384,
+    "wall_seconds": 1.564110291,
+    "within": "round"
+   },
+   "publication": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": 47309.0,
+    "note": "Durable release to published receipt.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 0.000857508,
+    "within": "round"
+   },
+   "recipient_persistence": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "Open, verify the proof and commit nine packets at three recipients. Not separated inside the role process. The round row holds its CPU and memory.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 0.040711866,
+    "within": "round"
+   },
+   "round": {
+    "basis": "role processes, median of clean rounds",
+    "communication_bytes": 111201.0,
+    "cpu_seconds": 9.47,
+    "disk_bytes": 184320.0,
+    "note": "Elapsed time of the round, CPU of all its role processes, largest single process.",
+    "peak_rss_bytes": 23318528.0,
+    "proof_bytes": 384,
+    "wall_seconds": 8.034485253,
+    "within": null
+   },
+   "training": {
+    "basis": "one process, retained s05_performance run",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "The public reference calculation of all three updates. The clients' own step is inside proof generation and is not timed apart.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 1.405e-06,
+    "within": "proof_generation"
+   },
+   "verification": {
+    "basis": "fresh process",
+    "communication_bytes": null,
+    "cpu_seconds": 0.016111,
+    "disk_bytes": null,
+    "note": "One receipt check by an outside verifier.",
+    "peak_rss_bytes": 3612672.0,
+    "proof_bytes": null,
+    "wall_seconds": 0.01652981600000203,
+    "within": null
+   },
+   "witness_construction": {
+    "basis": "one process, retained s05_performance run",
+    "communication_bytes": null,
+    "cpu_seconds": null,
+    "disk_bytes": null,
+    "note": "Private inputs and blinding for three clients. Circuit witness synthesis is inside proof generation.",
+    "peak_rss_bytes": null,
+    "proof_bytes": null,
+    "wall_seconds": 2.431e-05,
+    "within": "proof_generation"
+   }
+  },
+  "total": {
+   "cpu_seconds_at_least": 10.189828,
+   "largest_process_rss_bytes": 23318528.0,
+   "wall_seconds": 8.762245477999848
+  },
+  "total_counts": [
+   "cold_setup",
+   "round",
+   "verification",
+   "backup_restore"
+  ]
+ },
+ "operator_steps": {
+  "cold_setup": [
+   {
+    "cpu_seconds": 0.717896,
+    "disk_bytes": 1117000,
+    "exit_code": 0,
+    "peak_rss_bytes": 17059840,
+    "wall_seconds": 0.7223657330000606
+   },
+   {
+    "cpu_seconds": 0.702699,
+    "disk_bytes": 1117004,
+    "exit_code": 0,
+    "peak_rss_bytes": 17199104,
+    "wall_seconds": 0.7084442760001366
+   },
+   {
+    "cpu_seconds": 0.7037169999999999,
+    "disk_bytes": 1117005,
+    "exit_code": 0,
+    "peak_rss_bytes": 16896000,
+    "wall_seconds": 0.7086728939998466
+   },
+   {
+    "cpu_seconds": 0.7183149999999999,
+    "disk_bytes": 1116973,
+    "exit_code": 0,
+    "peak_rss_bytes": 16814080,
+    "wall_seconds": 0.726075561000016
+   },
+   {
+    "cpu_seconds": 0.70061,
+    "disk_bytes": 1116991,
+    "exit_code": 0,
+    "peak_rss_bytes": 17154048,
+    "wall_seconds": 0.7058138240001881
+   }
+  ],
+  "key_generation": [
+   {
+    "cpu_seconds": 0.002114,
+    "disk_bytes": 142,
+    "exit_code": 0,
+    "peak_rss_bytes": 4100096,
+    "wall_seconds": 0.0028115860000070825
+   },
+   {
+    "cpu_seconds": 0.0022129999999999997,
+    "disk_bytes": 142,
+    "exit_code": 0,
+    "peak_rss_bytes": 4132864,
+    "wall_seconds": 0.0029015899999649264
+   },
+   {
+    "cpu_seconds": 0.002072,
+    "disk_bytes": 142,
+    "exit_code": 0,
+    "peak_rss_bytes": 3969024,
+    "wall_seconds": 0.0029184579998400295
+   },
+   {
+    "cpu_seconds": 0.0027229999999999997,
+    "disk_bytes": 142,
+    "exit_code": 0,
+    "peak_rss_bytes": 4026368,
+    "wall_seconds": 0.003506968000010602
+   },
+   {
+    "cpu_seconds": 0.002436,
+    "disk_bytes": 142,
+    "exit_code": 0,
+    "peak_rss_bytes": 4276224,
+    "wall_seconds": 0.0032215759999871807
+   }
+  ]
+ },
+ "source_dirty": false,
+ "source_head": "ea21853001c6422e546233a1c4a431a90b4ecc35",
+ "version": "fzkml-s05-cost-ledger-1"
+}

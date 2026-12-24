@@ -26,3 +26,5 @@ rm -rf .tools/canary-harness
 PYTHONPATH=src uv run --locked python -m fzkml_transcript.canary_harness \
   --work .tools/canary-harness --output .tools/canary-harness/result.json --timeout 300 \
   --allow-unsupported canary-client-input,canary-plaintext-packet-share,role-stderr-captured
+# Full round cost, setup to recovery, across real role processes (#63, #84).
+uv run --locked python experiments/s05_pipeline/run.py --quick --output .tools/aggregation/pipeline.json

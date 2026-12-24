@@ -345,7 +345,16 @@ fn peak_rss_kb() -> u64 {
         })
         .unwrap_or(0)
 }
-/// Write `<dir>/metrics/<role>-<pid>.json`: peak RSS, socket bytes, counters, phases.
+/// User plus system CPU of every thread of this process, in the kernel's 10 ms ticks.
+fn cpu_seconds() -> Option<f64> {
+    let stat = std::fs::read_to_string("/proc/self/stat").ok()?;
+    // The command name can hold spaces, so count fields after its closing bracket.
+    let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(11);
+    let user: f64 = fields.next()?.parse().ok()?;
+    let system: f64 = fields.next()?.parse().ok()?;
+    Some((user + system) / 100.0)
+}
+/// Write `<dir>/metrics/<role>-<pid>.json`: CPU, peak RSS, socket bytes, counters, phases.
 pub fn record_metrics() {
     let Some(Ok(logger)) = LOGGER.get().map(|l| l.lock()) else {
         return;
@@ -354,6 +363,7 @@ pub fn record_metrics() {
     let value = serde_json::json!({
         "role": logger.role,
         "pid": pid,
+        "cpu_seconds": cpu_seconds(),
         "peak_rss_kb": peak_rss_kb(),
         "socket_bytes_sent": crate::transport::BYTES_SENT.load(std::sync::atomic::Ordering::Relaxed),
         "socket_bytes_received": crate::transport::BYTES_RECEIVED.load(std::sync::atomic::Ordering::Relaxed),
@@ -570,6 +580,12 @@ mod tests {
         init("authority", &kit.dir());
         log("authority", "round-released", None, Some([3; 32]));
         record_metrics();
+        let metrics = kit
+            .dir()
+            .join(format!("metrics/authority-{}.json", std::process::id()));
+        let metrics: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(metrics).unwrap()).unwrap();
+        assert!(metrics["cpu_seconds"].as_f64().is_some_and(|s| s >= 0.0));
         let path = kit.dir().join("logs/authority.log");
         assert_eq!(check_log_file(&path).unwrap(), 1);
         let mut file = std::fs::OpenOptions::new()

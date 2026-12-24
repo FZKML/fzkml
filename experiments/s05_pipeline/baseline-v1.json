@@ -1,0 +1,18 @@
+{
+ "version": "fzkml-s05-pipeline-baseline-1",
+ "approved": false,
+ "source": "observed-v1.json, one host. Sizes are enforced. Seconds are advice and never fail a check.",
+ "size_tolerance": 0.05,
+ "sizes": {
+  "communication/measured_socket_bytes": 111201,
+  "communication/calculated_sealed_packet_bytes": 1035,
+  "stored_bytes/receipt": 47309,
+  "stored_bytes/ledger": 184320
+ },
+ "advisory_seconds": {
+  "load_proving_key": 7.8096,
+  "prove": 1.5641,
+  "reserve_to_durable_release": 0.025,
+  "verify_receipt": 0.0165
+ }
+}

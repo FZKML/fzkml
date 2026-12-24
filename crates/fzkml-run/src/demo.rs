@@ -539,6 +539,7 @@ fn collect_metrics(
                     .and_then(|pid| lifetimes.get(&(pid as u32)));
                 per.push(serde_json::json!({
                     "role": value["role"], "pid": value["pid"],
+                    "cpu_seconds": value["cpu_seconds"],
                     "peak_rss_kb": value["peak_rss_kb"],
                     "socket_bytes_sent": value["socket_bytes_sent"],
                     "socket_bytes_received": value["socket_bytes_received"],
