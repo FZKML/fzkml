@@ -195,6 +195,22 @@ def syn_4(out: Path) -> dict[str, Any]:
     return {"severity_class": ["SEV-2"], "authority_fault_exit": stopped, "final": final}
 
 
+def stops_at_fault_points(base: Path) -> bool:
+    """Whether RUN was built with `fault-injection`. Without it SYN-1 and SYN-4 would
+    wait for a crash that never comes."""
+    setup, ledger = prepare(base)
+    ok(RUN, "cancel", "--setup", setup, "--ledger", ledger)
+    probe = subprocess.run(
+        [RUN, "rotate-authority", "--setup", str(setup), "--ledger", str(ledger)],
+        env={**os.environ, "FZKML_FAULT": "R1"},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        timeout=LIMIT,
+        check=False,
+    )
+    return probe.returncode == 86
+
+
 SCENARIOS = {"SYN-1": syn_1, "SYN-2": syn_2, "SYN-3": syn_3, "SYN-4": syn_4}
 
 
@@ -212,6 +228,13 @@ def main(argv: list[str]) -> int:
         print("OUT already exists", file=sys.stderr)
         return 2
     out.mkdir(parents=True, mode=0o700)
+    if {"SYN-1", "SYN-4"} & set(names) and not stops_at_fault_points(out / "probe"):
+        print(
+            f"{RUN} was built without fault-injection: rebuild it"
+            " (INCIDENT-ROUTING-PILOT-A1.md) and remove OUT",
+            file=sys.stderr,
+        )
+        return 2
     git = ["git", "-C", str(ROOT)]
     commit = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
     dirty = bool(subprocess.check_output([*git, "status", "--porcelain"], text=True))
