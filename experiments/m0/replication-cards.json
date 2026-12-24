@@ -1,5 +1,6 @@
 {
   "version": "0.1",
+  "null_population_meaning": "Not established by the material inspected for this card. A null is never zero and never a statement that the count does not apply.",
   "cards": [
     {
       "id": "fedavg-2017",
