@@ -9,7 +9,9 @@ test ! -e "$destination" || { echo 'Use a new reproduction directory.' >&2; exit
 mkdir -p "$destination"
 destination="$(cd "$destination" && pwd)"
 phase=tools
-trap 'code=$?; if test "$code" -eq 0; then printf "VERIFIED source=%s\n" "$source_sha" > "$destination/status.txt"; else printf "UNREPRODUCIBLE phase=%s exit=%s source=%s; see reproduction.log\n" "$phase" "$code" "$source_sha" > "$destination/status.txt"; fi' EXIT
+# Descriptor 3 is the caller's stderr: the verdict is shown there, not only in the log.
+exec 3>&2
+trap 'code=$?; if test "$code" -eq 0; then printf "VERIFIED source=%s\n" "$source_sha" > "$destination/status.txt"; else printf "UNREPRODUCIBLE phase=%s exit=%s source=%s; see reproduction.log\n" "$phase" "$code" "$source_sha" > "$destination/status.txt"; fi; cat "$destination/status.txt" >&3' EXIT
 exec > "$destination/reproduction.log" 2>&1
 fail() { printf 'UNREPRODUCIBLE: %s\n' "$1" >&2; exit 1; }
 command -v uv >/dev/null || fail 'uv 0.9.11 is missing; install tools-requirements.txt with --require-hashes'
