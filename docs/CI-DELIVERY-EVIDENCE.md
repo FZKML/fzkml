@@ -1,22 +1,22 @@
 # CI-02/03/07/08/09/11/12 delivery evidence
 
-## State on 23 December 2026
+## State on 24 December 2026
 
-Read at main `856853958433027fef00a1fdc4ea1f3e35be3eac`. The per-criterion record is
+Read at main `838e9a684bc75d3b7d70c5eb732154a68bb903b7`. The per-criterion record is
 in [the closure ledger](CLOSURE-LEDGER.md). These runs show conformance on synthetic
 inputs. They are not a security, privacy or independent-review result.
 
 | Issue | Hosted evidence on main | Still required |
 | --- | --- | --- |
 | #37 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51362971920): four required jobs and `required-cpu` passed; the longest, `proof`, took 12 min 8 s of its 25-minute limit | Nothing |
-| #38 | [Weekly proof](https://github.com/FZKML/fzkml/actions/runs/50799012611) and [nightly research](https://github.com/FZKML/fzkml/actions/runs/51308818259) succeeded on a schedule | Retain the initial journal and the reproducer of the round lane |
+| #38 | [Weekly proof](https://github.com/FZKML/fzkml/actions/runs/50799012611) and [nightly research](https://github.com/FZKML/fzkml/actions/runs/51308818259) succeeded on a schedule | One scheduled round-lane run that retains its initial journal; the upload is on main since #406 |
 | #39 | [CodeQL](https://github.com/FZKML/fzkml/actions/runs/51362971816) passed | Dependabot alerts turned on again; a recorded review of one dependency update |
 | #40 | None: the workflow only refuses | Maintainer decision on a provider and a budget |
 | #41 | None: there is no tag and no release run | Publication approval, then a tagged release and an outside verification |
-| #42 | None | Proof-byte and setup-reuse measurements in results and reports |
-| #43 | The contract reproduction runs in the `validate` job | A tagged report with its inventory |
+| #42 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51491580757): the `validate` job ran `tests/test_benchmark_evidence.py` for #416 | Nothing; closed on its checklist |
+| #43 | The contract reproduction runs in the `validate` job | A decision on a recorded timing distribution; a tagged report with its inventory |
 
-Settings read through GitHub's API on the same day:
+Settings read through GitHub's API on 23 December:
 
 - Branch protection on `main`: `governance`, `dco` and `required-cpu` are required on
   an up-to-date branch, administrators included; conversations must be resolved; zero

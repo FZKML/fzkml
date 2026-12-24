@@ -3,7 +3,8 @@
 How a dependency bump reaches `main` without failing for procedural reasons
 (OS-20, #208; child of CI-07, #39). A green dependency PR says nothing about
 cryptographic or numerical equivalence of a new library version; arkworks and
-other protocol dependencies still need #107-style review.
+other protocol dependencies still need #107-style review. Cryptographic crates also need
+the suite in [DEPENDENCY-ACCEPTANCE.md](DEPENDENCY-ACCEPTANCE.md).
 
 ## Procedure per ecosystem
 
@@ -180,3 +181,37 @@ reject leaf indexes outside the tree.
   the SHA-256 gadget is byte-identical, so the circuits are unchanged.
 - **Why update?** A later change that enables `merkle_tree` would otherwise pick
   up the flawed verifier.
+
+## Dispositions of the Dependabot PRs opened on 2026-12-23
+
+#447 (serde_json) and #448 (serde) are Cargo updates, which S03 handles in its own PR.
+
+| PR | Bump | Failing checks and cause | Disposition |
+| --- | --- | --- | --- |
+| #449 | uv 0.9.11 → 0.14.0 | validate, proof, conformance, required-cpu: `unsupported-uv-version`; governance: `uv bootstrap hash differs from inventory`; dco | Open. This is a toolchain move, not a routine bump, and the maintainer decides it; see the advisory note below |
+| #450 | jsonschema 4.23.0 → 4.26.0 | every job: `uv.lock` not updated; dco | Superseded by the signed-off PR that adds this row |
+
+#450 also leaves `requirements-dev.txt` inconsistent. jsonschema 4.26.0 needs
+`rpds-py>=0.25.0`, and that file pins 0.20.1. It is installed with `--no-deps`,
+so no check reports this. The replacement moves rpds-py to 2026.9.1, the version
+that `uv.lock` already holds. Check a change to that file with `uv pip check`.
+
+### uv advisories (2026-12-23)
+
+Three advisories cover the pinned uv 0.9.11. Version 0.13.4 fixes all of them.
+
+| Advisory | Fixed in | What an attacker needs |
+| --- | --- | --- |
+| GHSA-pjjw-68hj-v9mw: uninstalling a wheel can delete files outside its environment | 0.11.6 | A malicious wheel that is installed and then removed |
+| GHSA-4gg8-gxpx-9rph: an entry point can be written outside the environment | 0.11.15 | A malicious wheel that is installed |
+| GHSA-hq85-5cpj-mr62: uv trusts a root whose intermediate keys were compromised | 0.13.4 | A position on the network path |
+
+- **Exposure here:** low. Every artifact in `uv.lock` has a pinned SHA-256, and
+  CI installs with `uv sync --locked`. A replaced package is refused, so an
+  attacker would have to be in the lock file first. uv itself comes from pip with
+  `--require-hashes`.
+- **Not covered by that:** any uv command run by hand without the lock file.
+- **What a move needs:** the version is also checked in `scripts/validate`,
+  `scripts/reproduce-models`, `scripts/check_ci_inventory.py`, three modules under
+  `src/`, and three run schemas (`specs/models`, `ci/assurance`). Those schemas
+  describe recorded evidence, so old runs must still verify after the move.

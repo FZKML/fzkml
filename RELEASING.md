@@ -6,6 +6,20 @@ required independent domain reviews. Authors cannot approve their own
 security-sensitive changes. Current research artifacts are unsupported for
 production; there is no security-maintenance promise for an unreleased prototype.
 
+## Supported versions
+
+No version is released, so no version is supported today (see
+[SECURITY.md](SECURITY.md)). After a first release, only the latest tagged version
+is supported, on a best-effort basis and for research use. A new tag ends support
+for the earlier one; its evidence stays available and keeps the version it tested.
+A release is tested on Linux x86_64 with the pinned toolchain only: rustc 1.85.1,
+Python 3.11.14 and uv 0.9.11. Every other platform or toolchain is unsupported
+until a release records a passing run on it. A protocol, relation or schema version
+that a newer release supersedes can still be verified with the build that produced
+it, but receives no fixes.
+
+## Versions and evidence
+
 Use semantic versions for software/contracts, with incompatible statement,
 numeric, serialization or leakage changes requiring a new relation/protocol
 version and claim-impact review. A changelog distinguishes implementation,
@@ -63,10 +77,13 @@ Record affected consumers/releases and required revalidation; do not silently
 overwrite evidence or erase failed results.
 
 Release checklist: verify source and locks; run applicable PR/integration/numeric/
-genuine-proof checks; retain and verify approved evidence; validate claim/source/
+genuine-proof checks (`validate`, `proof`, `conformance` and `required-cpu` in
+`cpu.yml`, the scheduled lanes in `research.yml` and `language.yml`); attach the
+clean-checkout result of [docs/REPRODUCE.md](docs/REPRODUCE.md) for the released
+commit, or record it as unreproducible; retain and verify approved evidence; validate claim/source/
 status mappings; obtain independent domain and publication/provenance approvals;
 inspect package license/notice contents; synchronize version/citation/changelog;
 record maintainer sign-off and unsupported conditions. A mocked/skipped proof
-cannot satisfy a genuine-proof gate. No CI, provenance signature or release
+cannot satisfy a genuine-proof gate. No CI run, reproduction, provenance signature or release
 sign-off substitutes for the underlying protocol/privacy review or scientific
 evidence.
