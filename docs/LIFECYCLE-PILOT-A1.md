@@ -77,6 +77,9 @@ A wrong record is corrected by adding a new one.
 Some rows cover several files:
 
 - `role-logs` includes `run/metrics/` and `run/output/`.
+- `client-retry-cache` is `material.json`, the `ack-*` files and interrupted `.retry-*` writes.
+  `client-forget` deletes them for one client. The empty directory stays on purpose: it blocks a
+  second contribution.
 - `ledger-backup` includes the signed checkpoint. A restore needs it to refuse an old backup.
 - `set-aside-authority-key` covers `authority.abandoned-<public key>.key` and `authority.pending.key`.
   An abandoned key can still be the active key of another ledger.
