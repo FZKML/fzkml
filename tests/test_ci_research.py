@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -26,9 +27,17 @@ from test_s04_ci import fake_receipt, synthetic_policy
 
 from fzkml_ci.benchmark import compare
 from fzkml_ci.inventory import generate
-from fzkml_ci.publication import authorize, policy_digest, preflight
-from fzkml_ci.release import build, inventory, sha, source_archive, verify
-from fzkml_ci.release_input import REPORT_WORKFLOW, digest, read_evidence, retrieve, verify_approval
+from fzkml_ci.publication import authorize, load_policy, policy_digest, preflight
+from fzkml_ci.release import RUST_STD_NOTICES, build, inventory, sha, source_archive, verify
+from fzkml_ci.release_input import (
+    PRODUCER_PATHS,
+    REPORT_WORKFLOW,
+    digest,
+    read_evidence,
+    retrieve,
+    stage,
+    verify_approval,
+)
 from fzkml_ci.report import render
 from fzkml_ci.research import (
     UNAVAILABLE_REPORT,
@@ -971,15 +980,68 @@ class ReleaseTests(unittest.TestCase):
                 )
                 manifest = load(bundle / "manifest.json")
                 self.assertEqual(manifest["build_environment"], environment)
+                self.assertEqual(
+                    [(o["check"], o["outcome"]) for o in manifest["test_outcomes"]],
+                    [
+                        ("./scripts/validate", "success"),
+                        ("genuine proof (proof-check.json)", "success"),
+                    ],
+                )
+                self.assertEqual({o["workflow_run"] for o in manifest["test_outcomes"]}, {17})
+                with tarfile.open(bundle / "fzkml-pilot.tar.gz") as packed:
+                    member = packed.extractfile("THIRD-PARTY-NOTICES.txt")
+                    assert member is not None
+                    packed_notices = member.read()
+                for name in RUST_STD_NOTICES:
+                    self.assertIn((ROOT / name).read_bytes(), packed_notices)
                 with patch("fzkml_ci.release.subprocess.run") as attestation:
                     verify(bundle, self.commit, "v0.0.0", evidence_lock=lock)
                     self.assertEqual(attestation.call_count, 2)
                     self.assertIn("fzkml-pilot.tar.gz", attestation.call_args.args[0][3])
                 with self.assertRaisesRegex(Invalid, "release-pilot-manifest-identity"):
                     verify(bundle, self.commit, "v0.0.0", False, dict(lock, artifact_id=24))
+                changed = copy.deepcopy(manifest)
+                changed["test_outcomes"][0]["workflow_run"] = 18
+                write(bundle / "manifest.json", changed)
+                with self.assertRaisesRegex(Invalid, "release-test-outcomes"):
+                    verify(bundle, self.commit, "v0.0.0", False, lock)
+                write(bundle / "manifest.json", manifest)
                 (bundle / "approved-evidence.zip").write_bytes(b"substituted")
                 with self.assertRaisesRegex(Invalid, "release-digest-mismatch"):
                     verify(bundle, self.commit, "v0.0.0", False, lock)
+
+    def test_release_input_is_staged_only_with_a_real_approval(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lock, files, policy, _ = self.pilot_evidence(root)
+            tree = root / "tree"
+            for name, path in PRODUCER_PATHS.items():
+                (tree / path).parent.mkdir(parents=True, exist_ok=True)
+                (tree / path).write_bytes(files[name])
+            shutil.copytree(ROOT / "claims", tree / "claims")
+            with (
+                patch("fzkml_ci.release_input.load_policy", return_value=policy),
+                patch("fzkml_ci.release_input.check_policy", return_value=policy["human_approval"]),
+            ):
+                stage(root / "input", self.commit, 17, tree)
+                self.assertEqual({p.name for p in (root / "input").iterdir()}, set(files))
+                archive = self.evidence_zip(
+                    {p.name: p.read_bytes() for p in (root / "input").iterdir()}
+                )
+                staged = dict(lock, archive_sha256=digest(archive))
+                self.assertEqual(read_evidence(archive, staged, self.commit), files)
+                with self.assertRaisesRegex(Invalid, "release-input-exists"):
+                    stage(root / "input", self.commit, 17, tree)
+                with self.assertRaisesRegex(Invalid, "release-evidence-proof-run"):
+                    stage(root / "other", self.commit, 18, tree)
+            # The checked-in policy is proposed with no human approval, so staging refuses.
+            proposed = load_policy("s04-public-synthetic-v1", ROOT)
+            with (
+                patch("fzkml_ci.release_input.load_policy", return_value=proposed),
+                self.assertRaisesRegex(Invalid, "human-review-pending"),
+            ):
+                stage(root / "refused", self.commit, 17, tree)
+            self.assertFalse((root / "refused").exists())
 
     def test_approved_evidence_rejects_missing_substituted_and_unapproved(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
