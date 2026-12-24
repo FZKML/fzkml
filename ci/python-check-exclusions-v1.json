@@ -2,6 +2,10 @@
   "version": 1,
   "ruff": {},
   "mypy": {
+    "experiments/m5/workloads.py": {
+      "reason": "The retained run and the edge-process experiment record the SHA-256 of this file; the change strict mypy asks for would invalidate them.",
+      "pinned_by": "experiments/m5/observed-x86_64.json"
+    },
     "experiments/m5_s03_adapters/run.py": {
       "reason": "The retained observation records the SHA-256 of this runner; the annotations strict mypy asks for would invalidate it.",
       "pinned_by": "experiments/m5_s03_adapters/observation-v1.json"
