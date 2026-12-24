@@ -9651,6 +9651,15 @@
       ],
       "notice_files": []
     },
+    "docs/CLOSURE-LEDGER.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "src/fzkml_transcript/run_privacy.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9975,6 +9984,15 @@
       ],
       "notice_files": []
     },
+    "scripts/check_closure_ledger.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "ci/ci22-replay-imports-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10021,6 +10039,15 @@
       "notice_files": []
     },
     "tests/test_canary_harness.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_closure_ledger.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -10721,6 +10748,15 @@
       "notice_files": []
     },
     "tests/test_s02_label_quality_control.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "governance/closure-ledger-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
