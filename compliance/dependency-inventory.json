@@ -7,7 +7,7 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+    "Cargo.lock": "0ea2689712d9a232febdb5327b551e0e8cc2bebc23a76cf7f171dab7301eaabf",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
     "uv.lock": "cb0f145448b26b081a852962fbf09262431fcdc5e08d1d297a96f425a8fdd70b"
   },
@@ -20,7 +20,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/e7b753c294ac02abc21cb4ec42c6fa83a6b050cd95f3d32e026bdc60fda1b769",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/02376f84378a85f3e583eb478cfc0673895741a196be19f5ed8ecce2fa09e21d",
     "hasExtractedLicensingInfos": [
       {
         "extractedText": "The author disclaims copyright to this source code.  In place of\na legal notice, here is a blessing:\n\n   May you do good and not evil.\n   May you find forgiveness for yourself and forgive others.\n   May you share freely, never taking more than you give.",
@@ -2325,23 +2325,6 @@
         "versionInfo": "1.0.23"
       },
       {
-        "SPDXID": "SPDXRef-cargo-ryu",
-        "copyrightText": "NOASSERTION",
-        "downloadLocation": "NOASSERTION",
-        "externalRefs": [
-          {
-            "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/ryu@1.0.23",
-            "referenceType": "purl"
-          }
-        ],
-        "filesAnalyzed": false,
-        "licenseConcluded": "Apache-2.0",
-        "licenseDeclared": "Apache-2.0 OR BSL-1.0",
-        "name": "ryu",
-        "versionInfo": "1.0.23"
-      },
-      {
         "SPDXID": "SPDXRef-cargo-semver",
         "copyrightText": "NOASSERTION",
         "downloadLocation": "NOASSERTION",
@@ -2365,7 +2348,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde@1.0.229",
+            "referenceLocator": "pkg:cargo/serde@1.0.230",
             "referenceType": "purl"
           }
         ],
@@ -2373,7 +2356,7 @@
         "licenseConcluded": "MIT",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde",
-        "versionInfo": "1.0.229"
+        "versionInfo": "1.0.230"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_core",
@@ -2382,7 +2365,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_core@1.0.229",
+            "referenceLocator": "pkg:cargo/serde_core@1.0.230",
             "referenceType": "purl"
           }
         ],
@@ -2390,7 +2373,7 @@
         "licenseConcluded": "MIT",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde_core",
-        "versionInfo": "1.0.229"
+        "versionInfo": "1.0.230"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_derive",
@@ -2399,7 +2382,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_derive@1.0.229",
+            "referenceLocator": "pkg:cargo/serde_derive@1.0.230",
             "referenceType": "purl"
           }
         ],
@@ -2407,7 +2390,7 @@
         "licenseConcluded": "MIT",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde_derive",
-        "versionInfo": "1.0.229"
+        "versionInfo": "1.0.230"
       },
       {
         "SPDXID": "SPDXRef-cargo-serde_json",
@@ -2416,7 +2399,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/serde_json@1.0.145",
+            "referenceLocator": "pkg:cargo/serde_json@1.0.157",
             "referenceType": "purl"
           }
         ],
@@ -2424,7 +2407,7 @@
         "licenseConcluded": "MIT",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "serde_json",
-        "versionInfo": "1.0.145"
+        "versionInfo": "1.0.157"
       },
       {
         "SPDXID": "SPDXRef-cargo-sha2",
@@ -2952,6 +2935,23 @@
         "licenseDeclared": "Apache-2.0 OR MIT",
         "name": "zeroize_derive",
         "versionInfo": "1.5.0"
+      },
+      {
+        "SPDXID": "SPDXRef-cargo-zmij",
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:cargo/zmij@1.0.23",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
+        "name": "zmij",
+        "versionInfo": "1.0.23"
       },
       {
         "SPDXID": "SPDXRef-pypi-uv",
@@ -3648,11 +3648,6 @@
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
       {
-        "relatedSpdxElement": "SPDXRef-cargo-ryu",
-        "relationshipType": "DESCRIBES",
-        "spdxElementId": "SPDXRef-DOCUMENT"
-      },
-      {
         "relatedSpdxElement": "SPDXRef-cargo-semver",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
@@ -3829,6 +3824,11 @@
       },
       {
         "relatedSpdxElement": "SPDXRef-cargo-zeroize_derive",
+        "relationshipType": "DESCRIBES",
+        "spdxElementId": "SPDXRef-DOCUMENT"
+      },
+      {
+        "relatedSpdxElement": "SPDXRef-cargo-zmij",
         "relationshipType": "DESCRIBES",
         "spdxElementId": "SPDXRef-DOCUMENT"
       },
