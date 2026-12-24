@@ -3053,8 +3053,8 @@
     "compliance/third-party/ci-jsonschema-COPYING": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/74/69/f7185de793a29082a9f3c7728268ffb31cb5095131a9c139a74078e27336/jsonschema-4.25.1.tar.gz#jsonschema-4.25.1/COPYING",
-      "version": "4.25.1",
+      "source": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz#jsonschema-4.26.0/COPYING",
+      "version": "4.26.0",
       "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439",
       "attribution": "Upstream jsonschema authors; verbatim copyright and terms in this file.",
       "modifications": "none; verbatim upstream license text",
@@ -3235,8 +3235,8 @@
     "compliance/third-party/jsonschema-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/38/2e/03362ee4034a4c917f697890ccd4aec0800ccf9ded7f511971c75451deec/jsonschema-4.23.0.tar.gz",
-      "version": "4.23.0",
+      "source": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz",
+      "version": "4.26.0",
       "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439",
       "attribution": "Copyright (c) 2013 Julian Berman",
       "modifications": "none; verbatim upstream text",
@@ -3443,8 +3443,8 @@
     "compliance/third-party/rpds-py-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/25/cb/8e919951f55d109d658f81c9b49d0cc3b48637c50792c5d2e77032b8c5da/rpds_py-0.20.1.tar.gz",
-      "version": "0.20.1",
+      "source": "https://files.pythonhosted.org/packages/42/68/3bd46b8a5e01d3c2ebdf9c5e9497912e3fe0cde02bac21a7130ca866e403/rpds_py-2026.9.1.tar.gz",
+      "version": "2026.9.1",
       "sha256": "314e4e91be3baa93c0fb4bccc9e4e97cd643eb839b065af921782c2175fe9909",
       "attribution": "Copyright (c) 2023 Julian Berman",
       "modifications": "none; verbatim upstream text",
