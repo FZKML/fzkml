@@ -1,6 +1,8 @@
 """Validate the JSON-formatted YAML citation against the pinned official schema."""
+
 import json
 from pathlib import Path
+
 from jsonschema import Draft7Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
