@@ -31,14 +31,26 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_depe
 # still sets both) and runs the same cfg(debug_assertions) test set as level 0,
 # but runs the debug Groth16 tests about ten times faster (docs/CPU-LANES.md).
 CARGO_PROFILE_DEV_OPT_LEVEL=1 cargo test --workspace --locked --exclude fzkml-run
-uv run --locked ruff check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_s04_release_workflows.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py experiments/s03_paired_cell/paired_cell.py tests/test_paired_cell.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
-uv run --locked ruff format --check src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_s04_release_workflows.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py experiments/s03_paired_cell/paired_cell.py tests/test_paired_cell.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
-MYPYPATH=bindings/python uv run --locked mypy src tests/test_pipeline.py tests/test_ci_research.py tests/test_s04_ci.py tests/test_s04_release_workflows.py tests/test_models.py tests/test_assurance.py tests/test_claim_report.py tests/test_specification_registry.py tests/test_queue_recovery.py tests/test_review_packet.py tests/test_branch_inventory.py tests/test_export.py specifications scripts/check_ci_inventory.py scripts/s04_proof.py scripts/s04_report.py scripts/s04_private.py scripts/check_os_epic.py scripts/pilot_readiness.py scripts/check_promotion.py scripts/check_auditor_guide.py tests/test_os_epic.py tests/test_promotion.py experiments/s03_paired_cell/paired_cell.py tests/test_paired_cell.py tests/test_round_publication.py tests/test_auditor_guide.py tests/test_multiprocess_ci.py tests/test_os_protocol_notes.py
+# Every tracked Python file. tests/test_python_checks.py compares these commands and the
+# mypy line of scripts/validate-language with `git ls-files`; the only files left out are
+# in ci/python-check-exclusions-v1.json.
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+# Left out here: digest-pinned experiment runners; files that import torch (validate-language
+# checks them); and files that import scripts/ as a package, which the second command checks.
+MYPYPATH=scripts:tests:experiments/s03_paired_cell:src:bindings/python:. uv run --locked mypy --explicit-package-bases \
+  --exclude '^experiments/m5_s03_(adapters|families|language)/run\.py$' \
+  --exclude '^(bindings/python/fzkml_native/torch_adapter|scripts/profile_language|tests/test_language)\.py$' \
+  --exclude '^(scripts/s02_coalition_value|tests/test_s02_coalition_value(_independent)?)\.py$' \
+  bindings/python experiments python reference scripts specifications src tests
+MYPYPATH=.:src uv run --locked mypy --explicit-package-bases scripts/s02_coalition_value.py tests/test_s02_coalition_value.py tests/test_s02_coalition_value_independent.py
 lane governance
 uv run --locked python scripts/check_os_epic.py
+uv run --locked python scripts/check_closure_ledger.py
 uv run --locked python scripts/check_promotion.py specs/models promotions
 uv run --locked python scripts/check_auditor_guide.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_epic.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_closure_ledger.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_private_negatives.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_promotion.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_paired_cell.py -v
@@ -48,27 +60,27 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pack
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_multiprocess_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_os_protocol_notes.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_edges.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_numeric_domain.py -v
+uv run --locked ruff check scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
+uv run --locked ruff format --check scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
+MYPYPATH=.:src:scripts uv run --locked mypy --explicit-package-bases scripts/generate_numeric_domain_digests.py tests/test_numeric_domain.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pipeline.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_ci_research.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_ci.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s04_release_workflows.py -v
+# CI-16..CI-20 (#111-#115): reference contracts, native-case check and matrix consumer.
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_ci_assurance.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_ci_matrix.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_benchmark_evidence.py -v
 lane registry
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_transcript_privacy*.py' -v
 # OS-01..OS-08: pilot-a1 profile, keys, envelope, data binding and policy, release identity.
-OS_TESTS="src/fzkml_transcript/operator_history.py src/fzkml_transcript/run_observers.py tests/test_run_observers.py scripts/check_historical_verifier.py tests/test_dependency_acceptance.py tests/test_rejection_codes.py tests/test_release_identity.py tests/test_observer_views.py tests/test_run_privacy_skipped.py src/fzkml_transcript/run_privacy.py src/fzkml_transcript/canary_harness.py tests/test_canary_harness.py"
-uv run --locked ruff check $OS_TESTS
-uv run --locked ruff format --check $OS_TESTS
-MYPYPATH=src:bindings/python uv run --locked mypy $OS_TESTS
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_rejection_codes.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_observer_views.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_privacy_skipped.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_observers.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_canary_harness.py -v
-OS_PY="python/fzkml_math/data_binding.py python/fzkml_math/data_policy.py python/fzkml_math/run_data_policy.py scripts/exercise_data_policy.py python/fzkml_math/state_v2.py python/fzkml_math/state_v3.py tests/test_state_v3.py python/fzkml_math/continuation_v2.py tests/test_data_binding.py tests/test_data_policy.py tests/test_data_policy_run.py tests/test_state_v2.py tests/test_continuation_v2.py tests/test_m0_range_ledger.py"
-uv run --locked ruff check $OS_PY
-uv run --locked ruff format --check $OS_PY
-MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $OS_PY
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_m0_range_ledger.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
@@ -104,10 +116,6 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_revi
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_review_packet.py -v
 
 # S02 reference port (#197).
-S02_PORT="python/fzkml_math/arithmetic.py python/fzkml_math/sensitivity.py tests/test_s02_sensitivity.py python/fzkml_math/distributions.py tests/test_s02_folded_mechanism.py python/fzkml_math/privacy_reference.py tests/test_s02_privacy_reference.py python/fzkml_math/join_exhaustive.py python/fzkml_math/join_reference.py tests/test_s02_join.py tests/test_s02_join_exhaustive.py tests/test_s02_join_golden.py python/fzkml_math/summary_cache.py tests/test_s02_summaries.py python/fzkml_math/pilot_sensitivity.py tests/test_pilot_sensitivity.py python/fzkml_math/pilot_mechanism.py tests/test_pilot_mechanism.py python/fzkml_math/pilot_entropy.py tests/test_pilot_entropy.py python/fzkml_math/pilot_accounting.py tests/test_pilot_accounting.py python/fzkml_math/pilot_dp_gate.py tests/test_pilot_dp_gate.py python/fzkml_math/lineage_check.py scripts/s02_lineage_check.py tests/test_s02_lineage_check.py tests/test_s02_lineage.py tests/test_s02_compression_trajectory.py tests/test_s02_observer_outcomes.py tests/test_s02_research_contracts.py tests/test_s02_research_checks.py"
-uv run --locked ruff check $S02_PORT
-uv run --locked ruff format --check $S02_PORT
-MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $S02_PORT
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s02_*.py' -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_sensitivity.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_mechanism.py -v
@@ -132,25 +140,14 @@ if [[ $lineage_status != 1 ]] || ! grep -q '"message": "claimed-initial-snapshot
 fi
 
 # OS-30 (#236): round-cost harness and the committed record.
-ROUND_COST="scripts/measure_round_cost.py tests/test_round_cost.py"
-uv run --locked ruff check $ROUND_COST
-uv run --locked ruff format --check $ROUND_COST
-MYPYPATH=bindings/python uv run --locked mypy $ROUND_COST
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_cost.py -v
 # OS-25 (#213): readiness status report; the checklist holds measured entries only.
-READINESS="scripts/pilot_readiness.py tests/test_pilot_readiness_status.py"
-uv run --locked ruff check $READINESS
-uv run --locked ruff format --check $READINESS
-MYPYPATH=bindings/python uv run --locked mypy $READINESS
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_readiness_status.py -v
 
 # Every tests/test_*.py file runs in a required entry point (ci/test-entrypoints-v1.json).
-ENTRYPOINTS="scripts/check_test_entrypoints.py tests/test_test_entrypoints.py tests/test_cpu_lanes.py"
-uv run --locked ruff check $ENTRYPOINTS
-uv run --locked ruff format --check $ENTRYPOINTS
-MYPYPATH=bindings/python uv run --locked mypy $ENTRYPOINTS
 uv run --locked python scripts/check_test_entrypoints.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_test_entrypoints.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_python_checks.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_cpu_lanes.py -v
 # Tests that no entry point ran before the entry-point check (S06, S07, S08 and report context).
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pq_audit.py -v
