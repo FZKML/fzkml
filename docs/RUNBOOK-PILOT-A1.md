@@ -277,10 +277,11 @@ head, a new context using it fails at `start` with
 Reopening the already registered context keeps its events and observations.
 
 To continue on the same ledger, the round can be ended without a release (rule D,
-OS-07, #195). **Whether pilot-a1 adopts rule D, who may order a skip, and how many
-reservations a ledger may spend are still open maintainer decisions: escalate first,
-and skip only with that decision recorded.** A skip cannot be undone. Stop the
-authority (section 1), then:
+OS-07, #195). The maintainer adopted rule D for pilot-a1 on 2026-12-23
+([record](https://github.com/FZKML/fzkml/issues/195#issuecomment-8008702278)).
+**Who may order a skip, and how many reservations a ledger may spend, are still open:
+escalate first, and skip only with the maintainer's approval for that round recorded.** A
+skip cannot be undone. Stop the authority (section 1), then:
 
 ```bash
 fzkml-run skip --setup setup --ledger authority/ledger.sqlite --out skip.json
