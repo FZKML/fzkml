@@ -1133,7 +1133,7 @@
     {
       "code": "unknown-code",
       "scope": "run-transport",
-      "description": "A peer answered with a code that is not in this registry or the Rust sources; the peer text is not echoed (OS-11)."
+      "description": "A peer answered with a code that is not in this registry; the peer text is not echoed (OS-11, #243)."
     },
     {
       "code": "socket-directory",
@@ -1258,12 +1258,12 @@
     {
       "code": "verification-queue-full",
       "scope": "run-transport",
-      "description": "The authority has as many waiting submissions or reserved bytes as it accepts; nothing was verified or recorded, and an exact retry is safe (#77)."
+      "description": "The role has as many waiting submissions or reserved bytes as it accepts; nothing was verified or recorded, and an exact retry is safe (#77)."
     },
     {
       "code": "connection-limit",
       "scope": "run-transport",
-      "description": "The role already serves as many simultaneous connections as it accepts; the frame was not read (#77)."
+      "description": "The role already serves as many connections as it accepts, in total or from clients; nothing was verified or recorded, and an exact retry is safe (#77)."
     }
   ]
 }
