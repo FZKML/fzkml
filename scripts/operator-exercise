@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Type the pilot-a1 operator exercise (docs/OPERATOR-EXERCISE-PILOT-A1.md) and record it.
+
+Usage: scripts/operator-exercise OUT
+
+OUT must not exist. Every step is an `fzkml-run` or `fzkml-verify` command that the
+walkthrough also lists; nothing here uses the test or demo code. The machine transcript
+(`transcript.json`, `transcript.md`) shows that the steps work as written. It is not a
+second operator's walkthrough and measures no human time. OUT holds synthetic private keys:
+share only the two transcript files. Exit 0 if every result is the documented one, 1 if
+not, 2 on a usage error.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))) / "release"
+LIMIT = 180
+ENV = {k: v for k, v in os.environ.items() if k != "FZKML_FAULT"}
+LEDGER = "authority/ledger.sqlite"
+# Fields of a command's output that may leave the host (docs/INCIDENT-ROUTING-PILOT-A1.md).
+SHOWN = (
+    "accepted",
+    "backup",
+    "checked_lines",
+    "code",
+    "created",
+    "disclosure_class",
+    "event_sequence",
+    "outbox",
+    "parent_sequence",
+    "phase",
+    "previous_writer_fenced",
+    "retry_safe",
+    "sequence",
+    "terminal",
+)
+
+
+class Unexpected(Exception):
+    """A result that differs from the walkthrough."""
+
+
+def expect(what: str, actual: object, wanted: object) -> None:
+    if actual != wanted:
+        raise Unexpected(f"{what}: expected {wanted!r}, observed {actual!r}")
+
+
+class Host:
+    """The operator's working directory, its running roles and the transcript."""
+
+    def __init__(self, work: Path) -> None:
+        self.work = work
+        self.roles: dict[str, subprocess.Popen[bytes]] = {}
+        self.steps: list[dict[str, Any]] = []
+        self.task = 0
+
+    def argv(self, line: str) -> list[str]:
+        program, *rest = line.split()
+        return [str(BIN / program), *rest]
+
+    def run(self, line: str, wanted: int = 0, code: str | None = None) -> dict[str, Any]:
+        """Run one command line to its end and compare exit status and refusal code."""
+        done = subprocess.run(
+            self.argv(line),
+            cwd=self.work,
+            env=ENV,
+            capture_output=True,
+            text=True,
+            timeout=LIMIT,
+            check=False,
+        )
+        try:
+            value = json.loads(done.stdout)
+        except ValueError:
+            value = {}
+        value = value if isinstance(value, dict) else {}
+        shown = {k: value[k] for k in SHOWN if k in value}
+        self.steps.append(
+            {"task": self.task, "command": line, "exit": done.returncode, "shown": shown}
+        )
+        expect(f"`{line}` exit", done.returncode, wanted)
+        if code is not None:
+            expect(f"`{line}` code", value.get("code"), code)
+        return value
+
+    def spawn(self, name: str, line: str, sockets: str) -> None:
+        """Start one long-running role and wait until it listens."""
+        with (self.work / f"{name}.out").open("ab") as out:
+            self.roles[name] = subprocess.Popen(
+                self.argv(line), cwd=self.work, env=ENV, stdout=out, stderr=out
+            )
+        self.steps.append({"task": self.task, "command": f"{line} &", "exit": None, "shown": {}})
+        end = time.monotonic() + LIMIT
+        while not (self.work / sockets / f"{name}.sock").exists():
+            if self.roles[name].poll() is not None or time.monotonic() > end:
+                raise Unexpected(f"{name} is not listening")
+            time.sleep(0.05)
+
+    def stop(self, *names: str) -> None:
+        for name in names or tuple(self.roles):
+            role = self.roles.pop(name, None)
+            if role is not None and role.poll() is None:
+                role.send_signal(signal.SIGTERM)
+                role.wait(timeout=LIMIT)
+
+    def finish(self, name: str) -> None:
+        expect(f"{name} exit", self.roles.pop(name).wait(timeout=LIMIT), 0)
+
+
+def authority(host: Host, setup: str, sockets: str) -> None:
+    (host.work / sockets / "authority.sock").unlink(missing_ok=True)
+    host.spawn(
+        "authority",
+        f"fzkml-run authority --sockets {sockets} --setup {setup} --ledger {LEDGER}"
+        " --publish published",
+        sockets,
+    )
+
+
+def roles(host: Host, setup: str, sockets: str) -> None:
+    (host.work / sockets).mkdir(mode=0o700)
+    host.run(f"fzkml-run start --setup {setup} --ledger {LEDGER}")
+    authority(host, setup, sockets)
+    for i in (1, 2, 3):
+        host.spawn(
+            f"recipient-{i}",
+            f"fzkml-run recipient --sockets {sockets} --setup {setup} --index {i} --durable",
+            sockets,
+        )
+    host.spawn("coordinator", f"fzkml-run coordinator --sockets {sockets} --setup {setup}", sockets)
+
+
+def status(host: Host, setup: str) -> dict[str, Any]:
+    return host.run(f"fzkml-run status --setup {setup} --ledger {LEDGER}")
+
+
+def release(status: dict[str, Any]) -> str:
+    return str((status.get("release") or {}).get("release_id"))
+
+
+def exercise(host: Host) -> None:
+    s1, s2 = "--setup setup", "--setup setup-2"
+    ledger = f"--ledger {LEDGER}"
+    client = "fzkml-run client --sockets run --setup setup --index"
+
+    host.task = 1  # start the environment
+    (host.work / "authority").mkdir(mode=0o700)
+    host.run("fzkml-run setup --setup setup --validity 3600")
+    roles(host, "setup", "run")
+
+    host.task = 2  # diagnose a failed submission
+    host.run(f"fzkml-run enroll {s1} --index 2 --out expired.json --validity 1 --not-before 1000")
+    host.run(f"{client} 2 --enrollment expired.json", 3, "enrollment-expired")
+    seen = {s.get("code") for s in status(host, "setup")["submissions"]} - {None}
+    expect("refused submissions", seen, {"enrollment-expired"})
+    host.run(f"fzkml-run events {s1} {ledger}")
+    host.run(f"fzkml-run enroll {s1} --index 2 --out renewed.json")
+    host.run(f"{client} 2 --enrollment renewed.json")
+
+    host.task = 3  # recover after an interruption, with one of three clients accepted
+    host.stop("authority")
+    host.run(f"fzkml-run status {s1} --sockets run", 3, "role-unavailable")
+    before = status(host, "setup")
+    authority(host, "setup", "run")
+    expect("ledger after restart", status(host, "setup")["event_head"], before["event_head"])
+    host.run(f"{client} 2 --enrollment renewed.json")  # repeated: still one submission
+    expect("ledger after repeat", status(host, "setup")["event_head"], before["event_head"])
+    host.run(f"{client} 1")
+    host.run(f"{client} 3")
+    host.finish("coordinator")
+    first = status(host, "setup")
+    expect("phase", (first["phase"], first["outbox"]), ("released", "published"))
+
+    host.task = 4  # release idempotency
+    published = {p.name: p.read_bytes() for p in (host.work / "published").iterdir()}
+    host.run(f"fzkml-run resume {s1} --sockets run")
+    host.stop("authority")
+    host.run(f"fzkml-run cancel {s1} {ledger}", 3, "immutable-release-decision")
+    host.run(f"fzkml-run start {s1} {ledger}")
+    again = status(host, "setup")
+    for field in ("release", "event_head", "phase", "outbox"):
+        expect(field, again[field], first[field])
+    now = {p.name: p.read_bytes() for p in (host.work / "published").iterdir()}
+    expect("publications", (len(now), now == published), (1, True))
+    host.stop()
+    host.run("fzkml-run check-logs --sockets run")
+
+    host.task = 5  # rotate the authority key
+    host.run(f"fzkml-run backup {ledger} --out early.sqlite")
+    host.run(f"fzkml-run rotate-authority {s1} {ledger}")
+    expect("retired key", (host.work / "setup/keys/authority.retired-1.key").is_file(), True)
+
+    host.task = 6  # backup and restore; the backup from before the rotation is too old
+    host.run(f"fzkml-run checkpoint {s1} {ledger} --out checkpoint.json")
+    host.run(f"fzkml-run backup {ledger} --out backup.sqlite")
+    restore = f"fzkml-run restore {s1} {ledger} --checkpoint checkpoint.json --backup"
+    host.run(f"{restore} early.sqlite", 3, "stale-ledger")
+    host.run(f"{restore} backup.sqlite")
+    expect("release after restore", release(status(host, "setup")), release(first))
+
+    host.task = 7  # a second round under the new authority key
+    host.run(f"fzkml-run next-round {s1} {ledger} --out setup-2")
+    roles(host, "setup-2", "run-2")
+    for i in (1, 2, 3):
+        host.run(f"fzkml-run client --sockets run-2 {s2} --index {i}")
+    host.finish("coordinator")
+    host.stop()
+    second = status(host, "setup-2")
+    expect("round 2", (second["phase"], second["outbox"]), ("released", "published"))
+    expect("a second release", release(second) != release(first), True)
+
+    host.task = 8  # verify the exported evidence
+    host.run(f"fzkml-run export-receipt {s1} {ledger} --out receipt-1.json")
+    host.run(f"fzkml-run export-receipt {s2} {ledger} --out receipt-2.json")
+    trust = "--trust setup/anchors.json"
+    host.run(f"fzkml-verify receipt receipt-1.json {trust}")
+    host.run(f"fzkml-verify receipt --chain receipt-1.json receipt-2.json {trust}")
+    host.run(
+        f"fzkml-verify receipt --chain receipt-2.json receipt-1.json {trust}",
+        3,
+        "receipt-chain-order",
+    )
+
+    host.task = 9  # incident drill: an exposed key file
+    key = host.work / "setup-2/keys/authority.key"
+    key.chmod(0o644)
+    host.run(f"fzkml-run checkpoint {s2} {ledger} --out never.json", 3, "private-file-permissions")
+    key.chmod(0o600)
+
+
+def markdown(record: dict[str, Any]) -> str:
+    lines = [
+        f"Machine transcript at `{record['commit']}`"
+        + (" (modified checkout)" if record["dirty"] else "")
+        + ". Not a second-operator walkthrough.",
+        "",
+        "| # | Task | Command | Exit | Output (key fields) |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for i, step in enumerate(record["steps"], 1):
+        shown = ", ".join(f"{k}: {json.dumps(v)}" for k, v in step["shown"].items())
+        code = "running" if step["exit"] is None else step["exit"]
+        lines.append(f"| {i} | {step['task']} | `{step['command']}` | {code} | {shown} |")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1 or argv[0].startswith("-"):
+        print(__doc__, file=sys.stderr)
+        return 2
+    out = Path(argv[0]).resolve()
+    if out.exists():
+        print("OUT already exists", file=sys.stderr)
+        return 2
+    missing = [name for name in ("fzkml-run", "fzkml-verify") if not (BIN / name).is_file()]
+    if missing:
+        print(f"build first: {', '.join(missing)} not in {BIN}", file=sys.stderr)
+        return 2
+    work = out / "work"
+    work.mkdir(parents=True, mode=0o700)
+    git = ["git", "-C", str(ROOT)]
+    host = Host(work)
+    unexpected = None
+    try:
+        exercise(host)
+    except (Unexpected, subprocess.TimeoutExpired, OSError, KeyError) as error:
+        unexpected = str(error) or type(error).__name__
+    finally:
+        host.stop()
+    record = {
+        "version": "operator-exercise-record-draft-0",
+        "status": "machine transcript; not a second-operator walkthrough (DEC-10)",
+        "commit": subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip(),
+        "dirty": bool(subprocess.check_output([*git, "status", "--porcelain"], text=True)),
+        "as_expected": unexpected is None,
+        "unexpected": unexpected,
+        "steps": host.steps,
+    }
+    (out / "transcript.json").write_text(json.dumps(record, indent=2) + "\n")
+    (out / "transcript.md").write_text(markdown(record))
+    print(f"{len(host.steps)} steps: {unexpected or 'as documented'}")
+    return int(unexpected is not None)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Run the synthetic incident exercises SYN-1 to SYN-4 and write one outcome record each.
+
+Usage: scripts/incident-exercise OUT [SYN-1 SYN-2 ...]
+
+OUT must not exist. Every step is a real `fzkml-run` or `fzkml-verify` process on
+synthetic inputs. Records hold only fields that docs/INCIDENT-ROUTING-PILOT-A1.md allows
+in a report. Nothing is delivered to anyone: no incident route is approved (DEC-5).
+Exit 0 if every observation is the expected one, 1 if not, 2 on a usage error.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))) / "release"
+RUN, VERIFY = str(BIN / "fzkml-run"), str(BIN / "fzkml-verify")
+LIMIT = 180
+STATUS = ("run_id", "phase", "terminal", "retry_safe", "disclosure_class", "outbox", "event_head")
+
+
+class Unexpected(Exception):
+    """An observation that differs from the documented one."""
+
+
+def expect(name: str, actual: object, wanted: object) -> None:
+    if actual != wanted:
+        raise Unexpected(f"{name}: expected {wanted!r}, observed {actual!r}")
+
+
+def call(*args: object) -> tuple[int, str]:
+    done = subprocess.run(
+        [str(a) for a in args],
+        capture_output=True,
+        text=True,
+        timeout=LIMIT,
+        check=False,
+        env={k: v for k, v in os.environ.items() if k != "FZKML_FAULT"},
+    )
+    return done.returncode, done.stdout
+
+
+def code(output: str) -> str | None:
+    try:
+        value = json.loads(output)
+    except ValueError:
+        return None
+    return value.get("code") if isinstance(value, dict) else None
+
+
+def ok(*args: object) -> str:
+    exit_code, output = call(*args)
+    expect(f"{Path(str(args[0])).name} {args[1]} exit", exit_code, 0)
+    return output
+
+
+def status(setup: Path, ledger: Path) -> dict[str, Any]:
+    value = json.loads(ok(RUN, "status", "--setup", setup, "--ledger", ledger))
+    return {field: value.get(field) for field in STATUS}
+
+
+def prepare(base: Path) -> tuple[Path, Path]:
+    (base / "authority").mkdir(parents=True, mode=0o700)
+    setup, ledger = base / "setup", base / "authority/ledger.sqlite"
+    ok(RUN, "setup", "--setup", setup, "--validity", 3600)
+    ok(RUN, "start", "--setup", setup, "--ledger", ledger)
+    return setup, ledger
+
+
+def syn_1(out: Path) -> dict[str, Any]:
+    """Authority crash at K4 (SEV-3), then a tampered receipt (SEV-2)."""
+    demo = out / "demo"
+    ok(RUN, "demo", "--out", demo, "--fault", "K4", "--with-backup-restore")
+    final = status(demo / "setup", demo / "authority/ledger.sqlite")
+    expect("phase", final["phase"], "released")
+    expect("outbox", final["outbox"], "published")
+    ok(RUN, "check-logs", "--sockets", demo / "run")
+    receipts = [p for p in demo.glob("*.json") if len(p.stem) == 64]
+    expect("receipts", len(receipts), 1)
+    genuine, _ = call(VERIFY, "receipt", receipts[0], "--trust", demo / "anchors.json")
+    expect("genuine receipt", genuine, 0)
+    value = json.loads(receipts[0].read_text())
+    value["released"]["model"] += 1
+    tampered = out / "tampered.json"
+    tampered.write_text(json.dumps(value))
+    exit_code, output = call(VERIFY, "receipt", tampered, "--trust", demo / "anchors.json")
+    expect("tampered receipt", (exit_code, code(output)), (3, "release-certificate-mismatch"))
+    return {
+        "severity_class": ["SEV-3", "SEV-2"],
+        "release_id": receipts[0].stem,
+        "final": final,
+        "verifier_exit_genuine": genuine,
+        "tampered_receipt": {"exit": exit_code, "code": code(output)},
+    }
+
+
+def syn_2(out: Path) -> dict[str, Any]:
+    """An old backup is refused; an exposed key file is refused (SEV-2, SEV-1 drill)."""
+    setup, ledger = prepare(out)
+    old, checkpoint = out / "old.sqlite", out / "checkpoint.json"
+    ok(RUN, "backup", "--ledger", ledger, "--out", old)
+    ok(RUN, "revoke", "--setup", setup, "--ledger", ledger, "--index", 2)
+    ok(RUN, "checkpoint", "--setup", setup, "--ledger", ledger, "--out", checkpoint)
+    before = status(setup, ledger)
+    restore = [RUN, "restore", "--setup", setup, "--backup", old, "--ledger", ledger]
+    exit_code, output = call(*restore, "--checkpoint", checkpoint)
+    expect("restore", (exit_code, code(output)), (3, "stale-ledger"))
+    expect("ledger after the refused restore", status(setup, ledger), before)
+    key = setup / "keys/authority.key"
+    key.chmod(0o644)
+    exposed, text = call(
+        RUN, "checkpoint", "--setup", setup, "--ledger", ledger, "--out", out / "never.json"
+    )
+    key.chmod(0o600)
+    expect("exposed key", (exposed, code(text)), (3, "private-file-permissions"))
+    return {
+        "severity_class": ["SEV-2", "SEV-1"],
+        "final": before,
+        "restore": {"exit": exit_code, "code": code(output)},
+        "exposed_key": {"exit": exposed, "code": code(text)},
+    }
+
+
+def syn_3(out: Path) -> dict[str, Any]:
+    """A round cancelled before any reservation (SEV-3)."""
+    demo = out / "demo"
+    ok(RUN, "demo", "--out", demo, "--variant", "b")
+    final = status(demo / "setup", demo / "authority/ledger.sqlite")
+    expect("phase", final["phase"], "aborted")
+    expect("disclosure", final["disclosure_class"], "none")
+    return {"severity_class": ["SEV-3"], "final": final}
+
+
+def wait_for(path: Path, process: subprocess.Popen[bytes]) -> None:
+    deadline = time.monotonic() + LIMIT
+    while not path.exists():
+        if process.poll() is not None or time.monotonic() > deadline:
+            raise Unexpected(f"{path.name} did not appear")
+        time.sleep(0.05)
+
+
+def syn_4(out: Path) -> dict[str, Any]:
+    """The authority stops after it saw the clean sum; the operator aborts (SEV-2)."""
+    setup, ledger = prepare(out)
+    run = out / "run"
+    run.mkdir(mode=0o700)
+    common = ("--sockets", str(run), "--setup", str(setup))
+    processes: list[subprocess.Popen[bytes]] = []
+
+    def role(name: str, *extra: object, fault: str | None = None) -> subprocess.Popen[bytes]:
+        env = {k: v for k, v in os.environ.items() if k != "FZKML_FAULT"}
+        if fault:
+            env["FZKML_FAULT"] = fault
+        process = subprocess.Popen(
+            [RUN, name, *common, *(str(e) for e in extra)],
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        processes.append(process)
+        return process
+
+    try:
+        authority = role(
+            "authority", "--ledger", ledger, "--publish", out / "published", fault="K3"
+        )
+        wait_for(run / "authority.sock", authority)
+        for index in (1, 2, 3):
+            recipient = role("recipient", "--index", index, "--durable")
+            wait_for(run / f"recipient-{index}.sock", recipient)
+        wait_for(run / "coordinator.sock", role("coordinator"))
+        for index in (1, 2, 3):
+            expect(f"client {index} exit", role("client", "--index", index).wait(LIMIT), 0)
+        stopped = authority.wait(LIMIT)
+        expect("authority exit", stopped, 86)
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+    held = status(setup, ledger)
+    expect("phase before cancel", held["phase"], "observing")
+    ok(RUN, "cancel", "--setup", setup, "--ledger", ledger)
+    final = status(setup, ledger)
+    expect("phase", final["phase"], "aborted")
+    expect("disclosure", final["disclosure_class"], "exposed-clean-sum")
+    expect("published files", list((out / "published").glob("*")), [])
+    return {"severity_class": ["SEV-2"], "authority_fault_exit": stopped, "final": final}
+
+
+def stops_at_fault_points(base: Path) -> bool:
+    """Whether RUN was built with `fault-injection`. Without it SYN-1 and SYN-4 would
+    wait for a crash that never comes."""
+    setup, ledger = prepare(base)
+    ok(RUN, "cancel", "--setup", setup, "--ledger", ledger)
+    probe = subprocess.run(
+        [RUN, "rotate-authority", "--setup", str(setup), "--ledger", str(ledger)],
+        env={**os.environ, "FZKML_FAULT": "R1"},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        timeout=LIMIT,
+        check=False,
+    )
+    return probe.returncode == 86
+
+
+SCENARIOS = {"SYN-1": syn_1, "SYN-2": syn_2, "SYN-3": syn_3, "SYN-4": syn_4}
+
+
+def main(argv: list[str]) -> int:
+    names = argv[1:] or list(SCENARIOS)
+    if not argv or argv[0].startswith("-") or any(n not in SCENARIOS for n in names):
+        print(__doc__, file=sys.stderr)
+        return 2
+    for binary in (RUN, VERIFY):
+        if not Path(binary).is_file():
+            print(f"missing {binary}: build it first (INCIDENT-ROUTING-PILOT-A1.md)")
+            return 2
+    out = Path(argv[0]).resolve()
+    if out.exists():
+        print("OUT already exists", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, mode=0o700)
+    if {"SYN-1", "SYN-4"} & set(names) and not stops_at_fault_points(out / "probe"):
+        print(
+            f"{RUN} was built without fault-injection: rebuild it"
+            " (INCIDENT-ROUTING-PILOT-A1.md) and remove OUT",
+            file=sys.stderr,
+        )
+        return 2
+    git = ["git", "-C", str(ROOT)]
+    commit = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+    dirty = bool(subprocess.check_output([*git, "status", "--porcelain"], text=True))
+    failed = False
+    for name in names:
+        work = out / name.lower()
+        work.mkdir(mode=0o700)
+        try:
+            result, unexpected = SCENARIOS[name](work), None
+        except (Unexpected, subprocess.TimeoutExpired, OSError, ValueError) as error:
+            result, unexpected, failed = {}, str(error), True
+        record = {
+            "version": "incident-exercise-record-draft-0",
+            "status": "synthetic exercise; route owner PLACEHOLDER-DEC-5 (unapproved)",
+            "commit": commit,
+            "dirty": dirty,
+            "scenario": name,
+            "as_expected": unexpected is None,
+            **result,
+            "route_delivery": "not exercised: no approved contact (DEC-5)",
+        }
+        if unexpected is not None:
+            record["unexpected"] = unexpected
+        (out / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
+        print(f"{name}: {'as expected' if unexpected is None else unexpected}")
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
