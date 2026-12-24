@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from check_ci_inventory import validate_ci_inventory
+from check_ci_inventory import validate_ci_inventory, validate_experiment_inventory
 from pilot_readiness import ReadinessError, readiness_status, validate_pilot_readiness
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,6 +116,7 @@ def validate(root: Path, paths: Iterable[str] | None = None) -> dict[str, int]:
     if sorted(requirements) != pinned:
         raise ValueError("dependency inventory differs from pinned requirements")
     validate_ci_inventory(root)
+    validate_experiment_inventory(root)
     integrated = {
         "pyproject.toml",
         "Cargo.toml",
@@ -125,6 +126,7 @@ def validate(root: Path, paths: Iterable[str] | None = None) -> dict[str, int]:
         "crates/fzkml-assurance/Cargo.toml",
         "crates/fzkml-run/Cargo.toml",
         "bindings/pyproject.toml",
+        "experiments/s05_backends/Cargo.toml",
     }
     # Additional runtime/build manifests still require explicit inventory integration.
     for name in actual:
