@@ -42,6 +42,7 @@ MYPYPATH=scripts:tests:experiments/s03_paired_cell:src:bindings/python:. uv run 
   --exclude '^experiments/m5_s03_(adapters|families|language)/run\.py$' \
   --exclude '^(bindings/python/fzkml_native/torch_adapter|scripts/profile_language|tests/test_language)\.py$' \
   --exclude '^(scripts/s02_coalition_value|tests/test_s02_coalition_value(_independent)?)\.py$' \
+  --exclude '^(experiments/m5/(cases|run|workloads)|tests/test_s05_model_workloads)\.py$' \
   bindings/python experiments python reference scripts specifications src tests
 MYPYPATH=.:src uv run --locked mypy --explicit-package-bases scripts/s02_coalition_value.py tests/test_s02_coalition_value.py tests/test_s02_coalition_value_independent.py
 lane governance
@@ -154,7 +155,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_repo
 # M5 workloads. experiments/m5/workloads.py stays byte-identical to #160: s06_edge_process pins it.
 uv run --locked ruff check experiments/m5 tests/test_s05_model_workloads.py
 uv run --locked ruff format --check experiments/m5 tests/test_s05_model_workloads.py
-MYPYPATH=experiments/m5 uv run --locked mypy --follow-imports=silent experiments/m5/cases.py experiments/m5/run.py
+MYPYPATH=experiments/m5:src:. uv run --locked mypy --explicit-package-bases --follow-imports=silent experiments/m5/cases.py experiments/m5/run.py tests/test_s05_model_workloads.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_model_workloads.py -v
 # Workload matrix: outcomes, digests and code references, plus the retained reference runs (#86-#96).
 uv run --locked ruff check tests/test_s05_workload_matrix.py
