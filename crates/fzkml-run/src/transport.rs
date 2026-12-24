@@ -270,7 +270,7 @@ const POLL: Duration = Duration::from_millis(100);
 enum Closed {
     /// The peer closed it, or the role stops: nothing to answer.
     Quiet,
-    Refused(&'static str),
+    Refused(ContractError),
 }
 
 /// What every connection of one role shares.
@@ -293,7 +293,7 @@ impl Shared<'_> {
         mut waiting: bool,
         mut deadline: Instant,
     ) -> std::result::Result<Instant, Closed> {
-        let unavailable = Closed::Refused("role-unavailable");
+        let unavailable = Closed::Refused(ContractError("role-unavailable"));
         let mut filled = 0;
         while filled < buffer.len() {
             let stop = self.stopped.get().map(|at| *at + self.bounds.drain);
@@ -338,7 +338,7 @@ impl Shared<'_> {
         let deadline = self.fill(stream, &mut length, true, deadline)?;
         let length = u32::from_be_bytes(length) as usize;
         if length > MAX_FRAME {
-            return Err(Closed::Refused("oversized-frame"));
+            return Err(Closed::Refused(ContractError("oversized-frame")));
         }
         let reserved = self
             .bytes
@@ -349,20 +349,25 @@ impl Shared<'_> {
         BYTES_RECEIVED.fetch_add(4 + length as u64, Ordering::Relaxed);
         serde_json::from_slice(&bytes)
             .map(|message| (message, reserved))
-            .map_err(|_| Closed::Refused("frame-encoding"))
+            .map_err(|_| Closed::Refused(ContractError("frame-encoding")))
     }
 }
 
 /// Log a refused connection, hello or unread frame. All are counted in the metrics but
 /// each code is logged at most once a second (`load::refused`).
-fn log_refusal(event: &str, code: &'static str) {
-    if crate::load::refused(code) {
-        crate::ops::log(state_role(), event, Some(code), None);
+fn log_refusal(event: &str, code: ContractError) {
+    if crate::load::refused(code.0) {
+        crate::ops::log(state_role(), event, Some(code.0), None);
         crate::ops::record_metrics();
     }
 }
-fn refuse(stream: &mut UnixStream, code: &str) {
-    let _ = write_frame(stream, &Message::Rejected { code: code.into() });
+fn refuse(stream: &mut UnixStream, code: ContractError) {
+    let _ = write_frame(
+        stream,
+        &Message::Rejected {
+            code: code.0.into(),
+        },
+    );
 }
 
 /// Serve connections concurrently within `bounds` (one thread per connection; the state
@@ -422,7 +427,7 @@ pub fn serve<S: Send, P>(
                         let client = if hello.role == "client" {
                             let limit = bounds.client_connections;
                             let client = shared.clients.reserve(1, limit);
-                            Some(client.ok_or(ContractError(CONNECTION_LIMIT))?)
+                            Some(client.ok_or(CONNECTION_LIMIT)?)
                         } else {
                             None
                         };
@@ -438,12 +443,14 @@ pub fn serve<S: Send, P>(
                     match checked {
                         Ok(client) => (hello, enrollment, client),
                         Err(e) => {
-                            log_refusal("hello-refused", e.0);
-                            return refuse(&mut stream, e.0);
+                            log_refusal("hello-refused", e);
+                            return refuse(&mut stream, e);
                         }
                     }
                 }
-                Ok(_) | Err(Closed::Quiet) => return refuse(&mut stream, "hello-required"),
+                Ok(_) | Err(Closed::Quiet) => {
+                    return refuse(&mut stream, ContractError("hello-required"));
+                }
                 Err(Closed::Refused(code)) => {
                     log_refusal("frame-refused", code);
                     return refuse(&mut stream, code);
@@ -475,7 +482,7 @@ pub fn serve<S: Send, P>(
             let ready = prepare(&hello, &message).and_then(|p| Ok((p, turn(&hello)?)));
             let (reply, done) = match ready {
                 Err(e) => {
-                    log_refusal(kind, e.0);
+                    log_refusal(kind, e);
                     (Message::Rejected { code: e.0.into() }, false)
                 }
                 Ok((prepared, _turn)) => {

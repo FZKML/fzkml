@@ -152,7 +152,7 @@ fn slow_peers_lose_their_place_and_the_next_peer_is_served() {
         // Four are open, so the fifth is told why, though its own hello is never read.
         until("the limit is reached", || {
             let refused = Connection::open(sockets, "authority", &hello(setup, "operator"), None);
-            refused.err().map(|e| e.0) == Some(CONNECTION_LIMIT)
+            refused.err().map(|e| e.0) == Some(CONNECTION_LIMIT.0)
         });
         assert!(
             start.elapsed() < bounds.hello,
@@ -184,7 +184,10 @@ fn a_client_flood_leaves_room_for_the_operator() {
     let (handled, _) = served(&bounds, Duration::ZERO, |setup, sockets| {
         let open = |role: &str| Connection::open(sockets, "authority", &hello(setup, role), None);
         let mut clients: Vec<_> = (0..3).map(|_| open("client-1").unwrap()).collect();
-        assert_eq!(open("client-2").err().map(|e| e.0), Some(CONNECTION_LIMIT));
+        assert_eq!(
+            open("client-2").err().map(|e| e.0),
+            Some(CONNECTION_LIMIT.0)
+        );
         let mut operator = open("operator").unwrap();
 
         // The first client announces a full frame and never sends it: all client bytes
@@ -194,7 +197,7 @@ fn a_client_flood_leaves_room_for_the_operator() {
         std::thread::sleep(Duration::from_millis(300));
         assert_eq!(
             clients[1].call(&Message::Publish).err().map(|e| e.0),
-            Some(QUEUE_FULL)
+            Some(QUEUE_FULL.0)
         );
         operator.call(&Message::Publish).unwrap();
 
@@ -249,7 +252,7 @@ fn waiting_frames_are_capped_and_refused_ones_are_not_handled() {
                     match peer.call(&Message::Publish) {
                         Ok(_) => accepted.fetch_add(1, Ordering::SeqCst),
                         Err(e) => {
-                            assert_eq!(e.0, QUEUE_FULL);
+                            assert_eq!(e.0, QUEUE_FULL.0);
                             // The connection survives, and an exact retry is served.
                             refused.fetch_add(1, Ordering::SeqCst)
                         }
@@ -398,10 +401,15 @@ fn live_authority_bounds_verification_and_commits_each_client_once() {
         acks: acks.clone(),
         enrollment: peers[1].enrollment.clone(),
     };
-    assert_eq!(
-        open().call(&foreign).err().map(|e| e.0),
-        Some("enrollment-out-of-scope")
-    );
+    // Metrics follow the reply, so the second reply shows that the first ones are written.
+    let mut peer = open();
+    for _ in 0..2 {
+        assert_eq!(
+            peer.call(&foreign).err().map(|e| e.0),
+            Some("enrollment-out-of-scope")
+        );
+    }
+    drop(peer);
     assert!(metrics(&c, "authority")["load"]["queues"]["verification"].is_null());
 
     let (threads, rounds) = (24, 8);
@@ -435,10 +443,10 @@ fn live_authority_bounds_verification_and_commits_each_client_once() {
         } else {
             "accepted"
         };
-        assert!(code == allowed || code == QUEUE_FULL, "{code}");
+        assert!(code == allowed || code == QUEUE_FULL.0, "{code}");
         *codes.entry(code).or_default() += 1;
     }
-    assert!(codes[QUEUE_FULL] > 0, "{codes:?}");
+    assert!(codes[QUEUE_FULL.0] > 0, "{codes:?}");
     // Every valid submission is accepted in the end, once.
     for frame in frames.iter().step_by(2) {
         open().call(frame).unwrap();
@@ -461,14 +469,14 @@ fn live_authority_bounds_verification_and_commits_each_client_once() {
     assert!((1..=PILOT_A1.waiting).contains(&peak(&queue["peak_waiting"])));
     assert!(peak(&load["peak"]["connections"]) <= PILOT_A1.connections);
     assert!(peak(&load["peak"]["bytes"]) <= PILOT_A1.bytes + PILOT_A1.control_bytes);
-    assert_eq!(peak(&load["refused"][QUEUE_FULL]), codes[QUEUE_FULL]);
+    assert_eq!(peak(&load["refused"][QUEUE_FULL.0]), codes[QUEUE_FULL.0]);
     // A refusal for load is no verdict: the ledger never names it.
     let status = c.operator("status").unwrap().to_string();
-    assert!(!status.contains(QUEUE_FULL), "{status}");
+    assert!(!status.contains(QUEUE_FULL.0), "{status}");
 
     let mut served: Vec<_> = answers
         .iter()
-        .filter(|(_, a, _)| a.as_ref().err() != Some(&QUEUE_FULL))
+        .filter(|(_, a, _)| a.as_ref().err() != Some(&QUEUE_FULL.0))
         .map(|(_, _, took)| *took)
         .collect();
     served.sort_unstable();
@@ -551,7 +559,7 @@ fn a_round_releases_once_under_mixed_hostile_load() {
                     assert!(
                         matches!(
                             code.as_deref(),
-                            None | Some("oversized-frame" | "frame-encoding" | CONNECTION_LIMIT)
+                            None | Some("oversized-frame" | "frame-encoding" | "connection-limit")
                         ),
                         "{code:?}"
                     );

@@ -13,14 +13,14 @@ use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 /// Too many submissions wait, too many bytes are reserved, or the wait took too long.
-pub const QUEUE_FULL: &str = "verification-queue-full";
+pub const QUEUE_FULL: ContractError = ContractError("verification-queue-full");
 /// The role serves as many connections as it accepts.
-pub const CONNECTION_LIMIT: &str = "connection-limit";
+pub const CONNECTION_LIMIT: ContractError = ContractError("connection-limit");
 
 /// Whether `code` is a refusal for load: nothing was verified or recorded, and an exact
 /// retry is safe.
 pub fn overloaded(code: &str) -> bool {
-    code == QUEUE_FULL || code == CONNECTION_LIMIT
+    code == QUEUE_FULL.0 || code == CONNECTION_LIMIT.0
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -177,7 +177,7 @@ impl Gate {
             let all = line.waiting.iter().filter(|(_, k)| k.is_some()).count();
             let own = line.waiting.iter().filter(|(_, k)| *k == Some(key)).count();
             if waits && (all >= bounds.waiting || own >= bounds.waiting_per_key) {
-                return Err(ContractError(QUEUE_FULL));
+                return Err(QUEUE_FULL);
             }
         }
         let turn = line.next;
@@ -190,7 +190,7 @@ impl Gate {
                 Some(Duration::ZERO) => {
                     line.waiting.retain(|w| w.0 != turn);
                     self.moved.notify_all();
-                    return Err(ContractError(QUEUE_FULL));
+                    return Err(QUEUE_FULL);
                 }
                 Some(left) => {
                     self.moved
@@ -382,16 +382,10 @@ mod tests {
                 until(|| waiting(gate) == n + 1);
                 if n == 1 {
                     // Key 1 has its two places; another key still gets one.
-                    assert_eq!(
-                        gate.submission([1; 32], b).err(),
-                        Some(ContractError(QUEUE_FULL))
-                    );
+                    assert_eq!(gate.submission([1; 32], b).err(), Some(QUEUE_FULL));
                 }
             }
-            assert_eq!(
-                gate.submission([3; 32], &b).err(),
-                Some(ContractError(QUEUE_FULL))
-            );
+            assert_eq!(gate.submission([3; 32], &b).err(), Some(QUEUE_FULL));
             // The operator is not refused for a full line of submissions.
             let (gate, order) = (&gate, &order);
             scope.spawn(move || {
@@ -412,7 +406,7 @@ mod tests {
         let start = Instant::now();
         assert_eq!(
             gate.submission([1; 32], &bounds(1, 1, 50)).err(),
-            Some(ContractError(QUEUE_FULL))
+            Some(QUEUE_FULL)
         );
         assert!(start.elapsed() >= Duration::from_millis(50));
         assert_eq!(waiting(&gate), 0);
@@ -489,7 +483,7 @@ mod tests {
         let third = retry_overload(|| {
             calls += 1;
             if calls < 3 {
-                Err(ContractError(QUEUE_FULL))
+                Err(QUEUE_FULL)
             } else {
                 Ok(calls)
             }
