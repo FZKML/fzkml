@@ -10002,6 +10002,15 @@
       ],
       "notice_files": []
     },
+    "ci/python-check-exclusions-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "ci/gate-observations-4d7fb55.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10039,6 +10048,15 @@
       "notice_files": []
     },
     "tests/test_canary_harness.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_python_checks.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
