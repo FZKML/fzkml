@@ -2,7 +2,7 @@
 
 Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.
 Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: none.
-Issue and exit states observed at `856853958433027fef00a1fdc4ea1f3e35be3eac` on 2026-12-23.
+Issue and exit states observed at `838e9a684bc75d3b7d70c5eb732154a68bb903b7` on 2026-12-24.
 
 ## Stages
 
@@ -79,7 +79,7 @@ OS-31 (#218) also tracks #235. Closed report-adapter implementation. #218 owns h
 | DEC-6 | recipient operators | repository maintainer | open |
 | DEC-7 | Context/State v2 and which relation digest is the identifier | repository maintainer | decided 2026-12-04: v2 as in docs/OS-27-CONTEXT-STATE-V2.md |
 | DEC-8 | new dependency for client-to-recipient packet encryption | repository maintainer | decided 2026-12-04: an HPKE crate may be added |
-| DEC-9 | release audience, receipt contents, retention and data-rights owner | repository maintainer | decided 2026-12-04 for release audience and receipt contents (default); decided 2026-12-23 for retention and correction rules (#234 comment 8000477286); data-rights owner decided 2026-12-23 as the repository maintainer (#234 comment 8002407748), who needs a second approver for their own runs and requests; none is named |
+| DEC-9 | release audience, receipt contents, retention and data-rights owner | repository maintainer | decided 2026-12-04 for release audience and receipt contents (default); decided 2026-12-23 for retention and correction rules (#234 comment 8000477286); data-rights owner decided 2026-12-23 as the repository maintainer (#234 comment 8002407748), who operates the pilot runs; the second approver stays empty on purpose (#234 comments 8012562871 and 8012682803), so correction and deletion requests stay refused |
 | DEC-10 | independent reviewer, approver and outside auditor | repository maintainer | open |
 
 ## Limitations
