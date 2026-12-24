@@ -136,11 +136,11 @@ class RejectionCodeRegistryTests(unittest.TestCase):
             near = (code.upper(), code + " ", " " + code, code[:-1], code + "s", f'"{code}"')
             for other in (*near, code.replace("-", "_")):
                 self.assertNotIn(other, entries)
-        # What a client may do next differs, so each text states its own guarantee.
-        self.assertIn(
-            "nothing was verified or recorded", entries["verification-queue-full"]["description"]
-        )
-        self.assertIn("the frame was not read", entries["connection-limit"]["description"])
+            # Both are refusals for load, after which the same bytes may be sent again.
+            self.assertIn(
+                "nothing was verified or recorded, and an exact retry is safe",
+                entries[code]["description"],
+            )
 
     def test_every_code_used_in_aggregation_is_listed(self) -> None:
         listed = {entry["code"] for entry in registry()["codes"]}
