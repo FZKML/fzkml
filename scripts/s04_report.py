@@ -10,7 +10,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from fzkml_ci.publication import authorize
+from fzkml_ci.benchmark import declaration
+from fzkml_ci.publication import authorize, canonical_digest
 from fzkml_ci.report import render, verify_report, write_report
 from fzkml_ci.research import proof_results, write
 from fzkml_ci.s04 import journal, proof_receipt
@@ -106,7 +107,7 @@ def bundle() -> dict[str, Any]:
         "Operational skipped/unavailable states map to not-run with their explicit reason.",
         "Lost journals require workflow metadata reconciliation; upload is best effort.",
     ]
-    row["schema_version"] = "1.1.0"
+    row["schema_version"] = "1.2.0"
     row["provenance"]["execution_kind"] = "github-actions"
     row["publication_review"] = {
         "approved": False,
@@ -125,7 +126,18 @@ def bundle() -> dict[str, Any]:
         for measurement in repetition["measurements"]:
             if measurement["phase"] == "total":
                 measurement["phase"] = "end-to-end"
-    return {"schema_version": "1.1.0", "results": [row]}
+    row["benchmark"] = declaration(
+        canonical_digest(
+            {"case": "genuine-proof-job", "fixture": row["scenario"]["dataset"]["digest"]}
+        ),
+        phases={},
+        resources={},
+        otherwise="no verified proof result; attempt times include build and preparation",
+        setup_amortization="unavailable: no verified proof result",
+        cached_work="unavailable: no verified proof result",
+        quality_threshold="unavailable: no verified proof result",
+    )
+    return {"schema_version": "1.2.0", "results": [row]}
 
 
 if __name__ == "__main__":
