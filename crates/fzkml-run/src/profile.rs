@@ -1,4 +1,4 @@
-//! pilot-a1 profile checks for the run API: thin adapters over the ratified OS-01 (#190)
+//! pilot-a1 profile checks for the run API: thin adapters over the pinned OS-01 (#190)
 //! `fzkml_core::aggregation::Profile`, which loads the pinned `specs/profiles/pilot-a1.json`.
 //! The run keeps one code of its own, `role-key-reuse`, for a client key that equals a
 //! recipient, issuer or authority key; every other mismatch is `unsupported-profile`.
@@ -46,7 +46,7 @@ mod tests {
     }
 
     #[test]
-    fn ratified_profile_refuses_what_the_run_did_not_check() {
+    fn pinned_profile_refuses_what_the_run_did_not_check() {
         // Values the pinned profile fixes: weight range, local steps, context version.
         let kit = crate::testkit::Kit::new();
         check(&kit.context).unwrap();

@@ -146,6 +146,12 @@ source IDs, source extraction state, tested commit and reviewer evidence when
 present, and limitations. It shows unavailable or mismatched references as
 such and retains failed executions visible in the source records.
 
+It also lists each of the 80 chapters and 48 exercises once, from
+docs/research/coverage.json, with its extraction status and links to its
+issues and claims. A missing or repeated item, an unknown status or claim, or
+another manuscript version is refused. The status says whether claims were
+extracted. It does not say that a chapter was reviewed or proved.
+
 A unit test cannot promote a security claim or theorem without a bound formal
 artifact. Authored independent review is a separate evidence channel. The
 page is a scoped review preview of CI-05, CI-06 and FZK-R070. It does not
