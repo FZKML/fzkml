@@ -200,7 +200,8 @@ budget includes malformed, withholding and crashed recipients: one malicious
 withholder plus a different crashed honest recipient leaves only one and aborts.
 The coordinator verifies each aggregate share it receives, drops a bad one, logs the
 recipient and the code, and completes with the other two verified shares (#455). The
-authority verifies every share again and still refuses a request that holds a bad one. Configured corruption or unavailability budgets above one are rejected.
+authority verifies every share again and still refuses a request that holds a bad one.
+Configured corruption or unavailability budgets above one are rejected.
 Two secretly colluding recipients, corrupted signing authority, issuer abuse,
 malicious disk rollback, compromised host and unavailable threshold are outside
 the supported guarantee. Runtime checks do not detect hidden out-of-model
