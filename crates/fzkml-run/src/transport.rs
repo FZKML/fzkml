@@ -8,9 +8,11 @@ use crate::{Result, ensure};
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{AggregateShare, Availability, Contribution, Credential, Id, Permit};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use std::io::{Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
@@ -229,36 +231,32 @@ impl Connection {
     }
 }
 
-/// Map a received code to the static code it names. Codes are a closed set: those in
-/// the rejection registry and those emitted by the Rust sources; anything else is reported as
-/// `unknown-code` (no allocation is leaked for peer-supplied text).
+/// Codes of the one rejection registry, borrowed from its text.
+fn registered_codes() -> &'static BTreeSet<&'static str> {
+    #[derive(Deserialize)]
+    struct Entry<'a> {
+        code: &'a str,
+    }
+    #[derive(Deserialize)]
+    struct Registry<'a> {
+        #[serde(borrow)]
+        codes: Vec<Entry<'a>>,
+    }
+    static CODES: OnceLock<BTreeSet<&'static str>> = OnceLock::new();
+    CODES.get_or_init(|| {
+        let text = include_str!("../../../specs/rejection-codes-v1.json");
+        serde_json::from_str::<Registry<'static>>(text)
+            .map(|registry| registry.codes.into_iter().map(|e| e.code).collect())
+            .unwrap_or_default()
+    })
+}
+
+/// Map a received code to the static code it names. Only codes listed in the rejection
+/// registry are accepted (#243); anything else is reported as `unknown-code` (no
+/// allocation is leaked for peer-supplied text).
 pub fn intern(code: &str) -> &'static str {
-    const SOURCES: [&str; 12] = [
-        include_str!("../../../specs/rejection-codes-v1.json"),
-        include_str!("api.rs"),
-        include_str!("keys.rs"),
-        include_str!("ops.rs"),
-        include_str!("roles.rs"),
-        include_str!("transport.rs"),
-        include_str!("../../fzkml-core/src/aggregation/mod.rs"),
-        include_str!("../../fzkml-core/src/aggregation/crypto.rs"),
-        include_str!("../../fzkml-core/src/aggregation/roles.rs"),
-        include_str!("../../fzkml-core/src/aggregation/durable.rs"),
-        include_str!("../../fzkml-core/src/aggregation/wire.rs"),
-        include_str!("../../fzkml-core/src/aggregation/recipient_store.rs"),
-    ];
-    let valid = !code.is_empty()
-        && code.len() <= 64
-        && code
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
-    if valid {
-        let quoted = format!("\"{code}\"");
-        for source in SOURCES {
-            if let Some(i) = source.find(&quoted) {
-                return &source[i + 1..i + 1 + code.len()];
-            }
-        }
+    if let Some(registered) = registered_codes().get(code) {
+        return registered;
     }
     "unknown-code"
 }

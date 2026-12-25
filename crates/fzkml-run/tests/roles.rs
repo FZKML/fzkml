@@ -3318,19 +3318,12 @@ fn refusal_codes_emitted_by_role_processes_are_registered() {
     }
 }
 
-/// `transport::intern` keeps registered codes as static text. These checks live here, not
-/// in transport.rs: `intern` searches the quoted strings of transport.rs itself, so a probe
-/// written there would turn into an accepted code.
+/// `transport::intern` keeps every registered code, as static text.
 #[test]
 fn intern_maps_registered_codes_to_a_static_copy_of_themselves() {
     let registry = registry_codes();
-    for code in [
-        "revoked-credential",
-        "oversized-frame",
-        "hello-required",
-        "enrollment-expired",
-    ] {
-        assert!(registry.contains(code), "{code} not in the registry");
+    assert!(registry.contains("revoked-credential"));
+    for code in registry.iter().map(String::as_str) {
         // A heap copy, so a returned pointer equal to the input's would be a borrow, not
         // the static text.
         let received = String::from(code);
@@ -3364,6 +3357,13 @@ fn intern_maps_unregistered_text_to_unknown_code() {
         format!(" {code}"),
         format!("{code}\n"),
         format!("code\": \"{code}"),
+        // Quoted strings of the Rust sources and of the registry file that are not codes:
+        // a key kind, a role, an operation, an abort reason and a registry scope (#243).
+        "role-signing".to_string(),
+        "authority".to_string(),
+        "resume".to_string(),
+        "operator-cancel".to_string(),
+        "run-storage".to_string(),
     ];
     for probe in &probes {
         assert_eq!(
