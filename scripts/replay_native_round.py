@@ -53,6 +53,9 @@ PROCESS_EVENTS = {
     "share-unavailable-recipient-1",
     "share-unavailable-recipient-2",
     "share-unavailable-recipient-3",
+    "share-rejected-recipient-1",
+    "share-rejected-recipient-2",
+    "share-rejected-recipient-3",
 }
 
 
