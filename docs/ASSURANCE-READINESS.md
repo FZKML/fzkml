@@ -68,11 +68,13 @@ relation v1 at an older commit and stays unchanged. No reviewer is appointed.
 The [retained inventory](../experiments/s02-protected/pq-inventory-v1.json)
 preserves the Session 02 snapshot from `45345c6`. The
 [current-main assessment](../experiments/s08-assurance/pq-main-v2.json)
-adds the OS-03 keys, role credentials and signatures, Unix socket boundary,
+adds the OS-03 keys, role credentials and signatures, HPKE packet sealing,
 the proof and commitments, the setup, transcript hashes and receipt chain.
 Its source links identify the exact configuration. Groth16, the group
-commitments and Ed25519 remain classical assumptions. The transport entry
-records the actual one-host scope. On this snapshot there is no reviewed
+commitments, Ed25519 and the X25519 key exchange that seals packets remain
+classical assumptions. Recipient keys are static, so an attacker who keeps
+sealed packets could open them after breaking one key. The transport entry
+also records the one-host scope. On this snapshot there is no reviewed
 whole-stack post-quantum configuration or replacement-backend measurement.
 
 Run the bounded inventory checks with
