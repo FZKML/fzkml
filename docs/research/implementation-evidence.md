@@ -7,14 +7,14 @@ these issues automatically or claim the required independent reviews occurred.
 
 | Issue | Delivered | Remaining evidence or review |
 | --- | --- | --- |
-| #12 | Observed manuscript revision, 80 chapter/48 exercise work mappings, source anchors, 16 scoped prose claims, explicit evidence coverage | 417 native equations need authorized source review; remaining extraction is pending; first-release set and mathematical/security summaries need review |
+| #12 | Observed manuscript revision, 80 chapter/48 exercise work mappings, source anchors, 23 registered claims, explicit evidence coverage | 417 native equations need authorized source review; remaining extraction is pending; the first-release set proposed in `claims/first-release-v1.json` and the mathematical/security summaries need review |
 | #13 | Fixed four-client synthetic deployment, separate observer views, one-step relation, roster/weights, abort/release/recovery behavior and capability table | Independent protocol review, arithmetic contract, implementations and adversarial vectors |
 | #14 | Scientific run-identity/cost requirements and six fictional reporting cases | CI-04 interface review/extensions for event costs, missing phases, MSE, local/GPU provenance and uncertainty |
 | #19 | Matched honest-trace vs deployment comparison; seed/budget/quality policy; separate sample/diversity/label factors | Protected/proof arms, new batch relation for sample-count effects, actual experiments and any adoption study |
 | #20 | Original deterministic synthetic dataset, manifest, entity/time/duplicate metadata, split helper and negative tests | Independent provenance-policy review and any later public benchmark adoption |
 | #21 | Complete 12-family by 6-mode status matrix and initialization/full-state/delta requirements | Backend implementations and relation-specific review; no assurance mode is implemented |
 | #22 | Four primary-source cards, explicit reproduction/replication/adaptation distinction, separate population counts and missing-resource records | No source experiment reproduced; code/data licenses and runnable artifacts remain unadopted |
-| #23 | Scoped standalone games/conditional argument and 14 open obligation records with responsible issues/review domains | Concrete backend, commitment/setup, composed extraction, security/numeric/privacy review and all later protected composition |
+| #23 | Scoped standalone games/conditional argument and 16 open obligation records with responsible issues/review domains | Concrete backend, commitment/setup, composed extraction, security/numeric/privacy review and all later protected composition |
 
 ## Actual local validation, 2026-11-24
 

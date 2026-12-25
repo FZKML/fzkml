@@ -6,20 +6,21 @@ needs no sign-off: GitHub's "Update branch" produces such commits. Every
 commit it brings in is still checked, and a merge that resolves conflicts or
 adds any change of its own must be signed off like any other commit.
 """
+
 import argparse
 import re
 import subprocess
 import sys
 
 
-def identity(value):
+def identity(value: str) -> tuple[str, str]:
     match = re.fullmatch(r"\s*(\S(?:.*\S)?)\s+<([^\s<>]+@[^\s<>]+)>\s*", value)
     if not match:
         raise ValueError("invalid identity: " + value)
     return (match[1].strip().casefold(), match[2].casefold())
 
 
-def check_message(author, message):
+def check_message(author: str, message: str) -> None:
     trailers = subprocess.check_output(
         ["git", "interpret-trailers", "--parse"], input=message.encode()
     ).decode()
@@ -36,14 +37,15 @@ def check_message(author, message):
         raise ValueError("missing Signed-off-by trailer for " + repr(sorted(missing)))
 
 
-def automatic_merge(commit):
+def automatic_merge(commit: str) -> bool:
     """True for a two-parent merge whose tree is the clean automatic merge of its parents."""
     parents = subprocess.check_output(["git", "show", "-s", "--format=%P", commit]).decode().split()
     if len(parents) != 2:
         return False
     merged = subprocess.run(
         ["git", "merge-tree", "--write-tree", "--no-messages", parents[0], parents[1]],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     if merged.returncode != 0:
         return False
@@ -51,7 +53,7 @@ def automatic_merge(commit):
     return merged.stdout.split()[0] == tree
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="base commit SHA")
     parser.add_argument("head", help="head commit SHA")
@@ -60,13 +62,19 @@ def main():
     for value in (args.base, args.head):
         if not re.fullmatch(r"[0-9a-f]{40,64}", value):
             parser.error("base and head must be full commit SHAs")
-    commits = subprocess.check_output(
-        ["git", "rev-list", args.base + ".." + args.head]
-    ).decode().splitlines()
+    commits = (
+        subprocess.check_output(["git", "rev-list", args.base + ".." + args.head])
+        .decode()
+        .splitlines()
+    )
     failures = []
     exempt = 0
     for commit in commits:
-        author = subprocess.check_output(["git", "show", "-s", "--format=%an <%ae>", commit]).decode().strip()
+        author = (
+            subprocess.check_output(["git", "show", "-s", "--format=%an <%ae>", commit])
+            .decode()
+            .strip()
+        )
         message = subprocess.check_output(["git", "show", "-s", "--format=%B", commit]).decode()
         try:
             check_message(author, message)
@@ -78,9 +86,9 @@ def main():
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
-    print("DCO trailers verified for %s commit(s)" % (len(commits) - exempt))
+    print(f"DCO trailers verified for {len(commits) - exempt} commit(s)")
     if exempt:
-        print("%s automatic merge commit(s) carry no content of their own" % exempt)
+        print(f"{exempt} automatic merge commit(s) carry no content of their own")
     return 0
 
 

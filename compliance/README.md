@@ -47,8 +47,8 @@ imported files only; the project Apache-2.0 choice does not relicense them.
 The protected aggregation draft adds exact-pinned BabyJubJub gadgets, Ed25519,
 serde and rusqlite with bundled SQLite3.46.0. Every additional locked source
 archive was checked against Cargo.lock and its upstream notices preserved in
-the wheel bundle. Dual licenses select MIT where offered and Apache-2.0 for
-ryu; Dalek uses BSD-3-Clause. SQLite's original public-domain disclaimer is
+the wheel bundle. Dual licenses select MIT where offered; Dalek uses
+BSD-3-Clause. SQLite's original public-domain disclaimer is
 retained as NOTICE-SQLite under LicenseRef-SQLite-Public-Domain, alongside the
 libsqlite3-sys MIT wrapper license. SQLCipher is not enabled; its supplied notice
 is preserved conservatively. Additional alternative notices (BSD-1-Clause,
