@@ -22,6 +22,7 @@ operator setup and keys
   export-revocations --setup DIR --ledger FILE --out FILE
   rotate-authority --setup DIR --ledger FILE
   next-round --setup DIR --ledger FILE --out DIR
+  skip --setup DIR --ledger FILE --out FILE
 
 run API (ledger directly, or a running authority with --sockets)
   start   --setup DIR --ledger FILE
@@ -123,7 +124,10 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<()> {
     );
     Ok(())
 }
-fn writer(setup: &Setup, ledger: &std::path::Path) -> Result<Ledger> {
+/// Open `ledger` as its writer. Only `start` may `create` it: any other command on a
+/// mistyped path would report success on a new, empty ledger.
+fn writer(setup: &Setup, ledger: &std::path::Path, create: bool) -> Result<Ledger> {
+    ops::ledger_present(ledger, create)?;
     let manifest = setup.manifest()?;
     Ledger::open_writer(
         ledger,
@@ -212,12 +216,12 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             let s = setup()?;
             let index: usize = a.number("index")?;
             let serial = s.credential(index)?.serial;
-            writer(&s, &a.path("ledger")?)?.revoke(serial)?;
+            writer(&s, &a.path("ledger")?, false)?.revoke(serial)?;
             print_json(&serde_json::json!({"revoked": hex(&serial)}))?;
         }
         "export-revocations" => {
             let s = setup()?;
-            let ledger = writer(&s, &a.path("ledger")?)?;
+            let ledger = writer(&s, &a.path("ledger")?, false)?;
             let list = keys::RevocationList::export(&ledger, &s.key("authority")?)?;
             write_json(&a.path("out")?, &list)?;
         }
@@ -231,9 +235,16 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 &a.path("out")?,
             )?)?;
         }
+        "skip" => {
+            print_json(&roles::skip_round(
+                &setup()?,
+                &a.path("ledger")?,
+                &a.path("out")?,
+            )?)?;
+        }
         "start" => {
             let s = setup()?;
-            let mut ledger = writer(&s, &a.path("ledger")?)?;
+            let mut ledger = writer(&s, &a.path("ledger")?, true)?;
             let (run_id, created) = api::start(&mut ledger, &s.manifest()?, &hello(&s, "start")?)?;
             print_json(&serde_json::json!({"run_id": hex(&run_id), "created": created}))?;
         }
@@ -258,7 +269,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 let run_id = s.manifest()?.run_id()?;
                 inspect::operator_status(&ledger, run_id, &s.key("operator")?)?
             } else {
-                let mut ledger = writer(&s, &a.path("ledger")?)?;
+                let mut ledger = writer(&s, &a.path("ledger")?, false)?;
                 if command == "cancel" {
                     api::cancel(&mut ledger, &hello(&s, "cancel")?)?
                 } else {
@@ -297,7 +308,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 let replay = trusted_replay(a)?;
                 replay.check_coverage(&snapshot, context)?;
                 drop(view);
-                let mut ledger = writer(&setup, &path)?;
+                let mut ledger = writer(&setup, &path, false)?;
                 print_json(&fzkml_run::accounting::acknowledge(
                     &mut ledger,
                     context,
@@ -367,7 +378,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "backup" => print_json(&ops::backup(&a.path("ledger")?, &a.path("out")?)?)?,
         "checkpoint" => {
             let s = setup()?;
-            let ledger = writer(&s, &a.path("ledger")?)?;
+            let ledger = writer(&s, &a.path("ledger")?, false)?;
             let checkpoint = ops::Checkpoint::create(&ledger, &s.key("authority")?)?;
             checkpoint.save(&a.path("out")?)?;
             print_json(&checkpoint)?;

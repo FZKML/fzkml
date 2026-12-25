@@ -7,7 +7,9 @@
 use crate::{Result, ensure, hash, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
-use fzkml_core::aggregation::{DurableRecipient, Id, Ledger, LedgerRead, LedgerView, hex};
+use fzkml_core::aggregation::{
+    DurableRecipient, Id, Ledger, LedgerRead, LedgerView, fault_point, hex,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -124,24 +126,159 @@ pub struct BackupReport {
     pub event_sequence: u64,
     pub release_ids: Vec<String>,
 }
+/// Copy `ledger` to a new 0600 file. The copy is written next to `destination` as
+/// `<name>.partial`, synced and only then renamed, so a stop never leaves a file at
+/// `destination` that looks like a backup (fault point `B1` is just before the rename).
+/// A partial copy left by an earlier stop is replaced; an existing `destination` never is.
 pub fn backup(ledger: &Path, destination: &Path) -> Result<BackupReport> {
     let view = LedgerView::open(ledger)?;
-    view.backup_to(destination)?;
-    let copy = LedgerView::open(destination)?;
-    Ok(BackupReport {
+    ensure(
+        std::fs::symlink_metadata(destination)
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound),
+        "backup-exists",
+    )?;
+    let partial = sibling(destination, ".partial");
+    staged_copy(&view, &partial, "backup-create")?;
+    let copy = LedgerView::open(&partial)?;
+    let report = BackupReport {
         backup: destination.display().to_string(),
-        bytes: std::fs::metadata(destination).map(|m| m.len()).unwrap_or(0),
+        bytes: std::fs::metadata(&partial).map(|m| m.len()).unwrap_or(0),
         event_sequence: copy.events(None)?.last().map(|e| e.sequence).unwrap_or(0),
         release_ids: copy
             .releases()?
             .iter()
             .map(|r| hex(&r.release_id))
             .collect(),
-    })
+    };
+    drop(copy);
+    fault_point("B1");
+    std::fs::rename(&partial, destination).map_err(|_| ContractError("backup-create"))?;
+    sync_parent(destination, "backup-create")?;
+    Ok(report)
+}
+
+/// `path` with `suffix` appended to its file name.
+fn sibling(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+fn sync_parent(path: &Path, code: &'static str) -> Result<()> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    std::fs::File::open(parent)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|_| ContractError(code))
+}
+/// Write a synced copy of `view` at `staged`, replacing what an earlier stop left there.
+fn staged_copy(view: &LedgerView, staged: &Path, code: &'static str) -> Result<()> {
+    match std::fs::remove_file(staged) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(ContractError(code)),
+        _ => {}
+    }
+    view.backup_to(staged)?;
+    std::fs::File::open(staged)
+        .and_then(|file| file.sync_all())
+        .map_err(|_| ContractError(code))
+}
+
+/// Ledgers that `restore` moved aside from `ledger`, oldest first:
+/// `<stem>.replaced-<time>` and, within one second, `<stem>.replaced-<time>-<n>`.
+fn replaced(ledger: &Path) -> Vec<PathBuf> {
+    let (Some(stem), Some(parent)) = (ledger.file_stem(), ledger.parent()) else {
+        return vec![];
+    };
+    let prefix = format!("{}.replaced-", stem.to_string_lossy());
+    let parent = if parent.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        parent
+    };
+    let mut found: Vec<((u64, u64), PathBuf)> = std::fs::read_dir(parent)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let mut parts = name.strip_prefix(&prefix)?.splitn(2, '-');
+            let time = parts.next()?.parse().ok()?;
+            let n = parts.next().map_or(Some(1), |n| n.parse().ok())?;
+            Some(((time, n), entry.path()))
+        })
+        .collect();
+    found.sort();
+    found.into_iter().map(|(_, path)| path).collect()
+}
+
+/// Whether `ledger` is missing because a restore stopped before it installed its copy
+/// (or because the file was removed after a restore). A new ledger must not be created
+/// then: it would forget every reservation and release of the replaced one.
+pub fn restore_unfinished(ledger: &Path) -> bool {
+    let missing =
+        std::fs::symlink_metadata(ledger).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound);
+    missing
+        && (std::fs::symlink_metadata(sibling(ledger, ".restoring")).is_ok()
+            || !replaced(ledger).is_empty())
+}
+
+/// Refuse (`setup-read`) a ledger path that holds no ledger, unless `create` is set and
+/// no unfinished restore explains why it is missing (`restore_unfinished`).
+pub fn ledger_present(ledger: &Path, create: bool) -> Result<()> {
+    let missing =
+        std::fs::symlink_metadata(ledger).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound);
+    ensure(
+        !missing || (create && !restore_unfinished(ledger)),
+        "setup-read",
+    )
+}
+
+/// Move `ledger` and its SQLite `-wal` and `-shm` files aside under one unused name.
+/// The `-wal` file can hold committed transactions the main file does not have yet, so
+/// it is kept with its ledger, never deleted. The main file moves first: a ledger is
+/// never left in place without its `-wal`. Files a stop left behind go to the ledger
+/// they belong to, the newest one moved aside.
+fn move_aside(ledger: &Path) -> Result<()> {
+    let code = "restore-write";
+    let earlier = replaced(ledger);
+    let present = std::fs::symlink_metadata(ledger).is_ok();
+    let aside = if present {
+        let time = crate::keys::now();
+        let mut name = ledger.with_extension(format!("replaced-{time}"));
+        let mut n = 1;
+        while std::fs::symlink_metadata(&name).is_ok() {
+            n += 1;
+            name = ledger.with_extension(format!("replaced-{time}-{n}"));
+        }
+        Some(name)
+    } else {
+        earlier.last().cloned()
+    };
+    if let (true, Some(aside)) = (present, &aside) {
+        std::fs::rename(ledger, aside).map_err(|_| ContractError(code))?;
+        sync_parent(ledger, code)?;
+        fault_point("X2");
+    }
+    for suffix in ["-wal", "-shm"] {
+        let side = sibling(ledger, suffix);
+        if std::fs::symlink_metadata(&side).is_err() {
+            continue;
+        }
+        let target = sibling(aside.as_deref().ok_or(ContractError(code))?, suffix);
+        ensure(std::fs::symlink_metadata(&target).is_err(), code)?;
+        std::fs::rename(&side, &target).map_err(|_| ContractError(code))?;
+    }
+    sync_parent(ledger, code)
 }
 
 /// Restore `backup` to `ledger` after reconciling it with the signed checkpoint. An
-/// existing ledger file is moved aside, never deleted.
+/// existing ledger file is moved aside, never deleted or overwritten.
+///
+/// Order, so that a stop loses nothing and a re-run finishes: the copy is written and
+/// checked as `<ledger>.restoring` (fault point `X1` follows), the old ledger is moved
+/// aside (`X2` inside, `X3` after), then the copy is renamed into place. Between `X2` and
+/// that rename no ledger is at `ledger`; see `restore_unfinished`.
 pub fn restore(
     backup: &Path,
     ledger: &Path,
@@ -149,18 +286,16 @@ pub fn restore(
     authority: [u8; 32],
 ) -> Result<Reconciliation> {
     checkpoint.verify(authority)?;
-    let report = reconcile(&LedgerView::open(backup)?, checkpoint)?;
-    if ledger.exists() {
-        let aside = ledger.with_extension(format!("replaced-{}", crate::keys::now()));
-        std::fs::rename(ledger, aside).map_err(|_| ContractError("restore-write"))?;
-        for suffix in ["-wal", "-shm"] {
-            let mut side = ledger.as_os_str().to_owned();
-            side.push(suffix);
-            let _ = std::fs::remove_file(PathBuf::from(side));
-        }
-    }
     let view = LedgerView::open(backup)?;
-    view.backup_to(ledger)?;
+    reconcile(&view, checkpoint)?;
+    let staged = sibling(ledger, ".restoring");
+    staged_copy(&view, &staged, "restore-write")?;
+    let report = reconcile(&LedgerView::open(&staged)?, checkpoint)?;
+    fault_point("X1");
+    move_aside(ledger)?;
+    fault_point("X3");
+    std::fs::rename(&staged, ledger).map_err(|_| ContractError("restore-write"))?;
+    sync_parent(ledger, "restore-write")?;
     Ok(report)
 }
 
@@ -171,8 +306,9 @@ pub struct ForgetReport {
     pub removed: usize,
 }
 /// Forget one round in one durable recipient store (#196, #259): only once the authority
-/// ledger, opened read-only, shows the round `released` or `aborted` (both terminal; no
-/// later share request is legitimate). The ledger and its exposure history are not
+/// ledger, opened read-only, shows the round `released`, `aborted` or `skipped` (an
+/// aborted round ended by rule D, #195). All are terminal: no later share request is
+/// legitimate. The ledger and its exposure history are not
 /// touched. The store is purged of the deleted bytes (`DurableRecipient::forget_stored`);
 /// a store a live recipient holds is refused. Rerunning on a forgotten round is safe.
 pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<ForgetReport> {
@@ -181,7 +317,7 @@ pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<Forget
         .ok_or(ContractError("recipient-forget-unknown-round"))?;
     let phase = record.phase;
     ensure(
-        phase == "released" || phase == "aborted",
+        ["released", "aborted", "skipped"].contains(&phase.as_str()),
         "recipient-forget-not-terminal",
     )?;
     let removed = DurableRecipient::forget_stored(store, &record.context)?;
