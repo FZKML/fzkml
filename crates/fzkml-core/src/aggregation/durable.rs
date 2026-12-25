@@ -2222,6 +2222,7 @@ impl Ledger {
             params![id.as_slice(), attempt.as_slice()],
         ))?;
         append_event(&tx, id, "round-skipped", permit.release_id)?;
+        fault_point("D1");
         database(tx.commit())?;
         Ok(certificate)
     }

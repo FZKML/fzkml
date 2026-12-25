@@ -306,8 +306,9 @@ pub struct ForgetReport {
     pub removed: usize,
 }
 /// Forget one round in one durable recipient store (#196, #259): only once the authority
-/// ledger, opened read-only, shows the round `released` or `aborted` (both terminal; no
-/// later share request is legitimate). The ledger and its exposure history are not
+/// ledger, opened read-only, shows the round `released`, `aborted` or `skipped` (an
+/// aborted round ended by rule D, #195). All are terminal: no later share request is
+/// legitimate. The ledger and its exposure history are not
 /// touched. The store is purged of the deleted bytes (`DurableRecipient::forget_stored`);
 /// a store a live recipient holds is refused. Rerunning on a forgotten round is safe.
 pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<ForgetReport> {
@@ -316,7 +317,7 @@ pub fn forget_recipient(ledger: &Path, store: &Path, round: Id) -> Result<Forget
         .ok_or(ContractError("recipient-forget-unknown-round"))?;
     let phase = record.phase;
     ensure(
-        phase == "released" || phase == "aborted",
+        ["released", "aborted", "skipped"].contains(&phase.as_str()),
         "recipient-forget-not-terminal",
     )?;
     let removed = DurableRecipient::forget_stored(store, &record.context)?;

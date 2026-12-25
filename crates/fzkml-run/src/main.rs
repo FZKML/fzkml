@@ -22,6 +22,7 @@ operator setup and keys
   export-revocations --setup DIR --ledger FILE --out FILE
   rotate-authority --setup DIR --ledger FILE
   next-round --setup DIR --ledger FILE --out DIR
+  skip --setup DIR --ledger FILE --out FILE
 
 run API (ledger directly, or a running authority with --sockets)
   start   --setup DIR --ledger FILE
@@ -229,6 +230,13 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         }
         "next-round" => {
             print_json(&roles::next_round(
+                &setup()?,
+                &a.path("ledger")?,
+                &a.path("out")?,
+            )?)?;
+        }
+        "skip" => {
+            print_json(&roles::skip_round(
                 &setup()?,
                 &a.path("ledger")?,
                 &a.path("out")?,

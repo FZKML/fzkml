@@ -318,11 +318,25 @@ class CanaryTests(unittest.TestCase):
         self.assertEqual([f["file"] for f in findings], ["run/recipient-2.sqlite"])
 
     def test_aggregate_share_allowed_in_coordinator_view_not_in_public(self) -> None:
-        canary = Canary("aggregate-share:recipient-1", self.share, frozenset({"coordinator-view"}))
+        holders = frozenset({"coordinator-view", "recipient-1"})
+        canary = Canary("aggregate-share:recipient-1", self.share, holders)
         (self.out / "receipt.json").write_text(json.dumps({"s": list(self.share)}))
         self.assertEqual(scan_canaries(self.out, [canary]), [])
         (self.out / "published/x.publication.json").write_text(self.share.hex())
         self.assertEqual(len(scan_canaries(self.out, [canary])), 1)
+        (self.out / "run/recipient-2.sqlite").write_bytes(self.share)
+        self.assertEqual(len(scan_canaries(self.out, [canary])), 2)
+
+    def test_sealed_frame_belongs_to_its_sender_and_recipient_only(self) -> None:
+        frame = frozenset({"recipient-1", "client-2"})
+        canary = Canary("sealed-packet:run/recipient-1:02", self.share, frame)
+        (self.out / "receipt.json").write_text(self.share.hex())
+        for index in (1, 2):
+            (self.out / f"run/client-retry/client-{index}").mkdir(parents=True)
+            path = self.out / f"run/client-retry/client-{index}/material.json"
+            path.write_text(self.share.hex())
+        files = {f["file"] for f in scan_canaries(self.out, [canary])}
+        self.assertEqual(files, {"receipt.json", "run/client-retry/client-1/material.json"})
 
 
 @unittest.skipUnless(os.environ.get("FZKML_RUN_DIR"), "set FZKML_RUN_DIR to a demo directory")
