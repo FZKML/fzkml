@@ -985,15 +985,26 @@ fn release(
                 accepted: accepted.clone(),
             })
         });
-        match share.and_then(take::<AggregateShare>) {
-            Ok(share) => shares.push(share),
-            Err(e) => ops::log(
-                "coordinator",
-                &format!("share-unavailable-{role}"),
-                Some(e.0),
-                None,
-            ),
-        }
+        let (event, code) = match share.and_then(take::<AggregateShare>) {
+            // The authority refuses the whole Finish over one bad share, so a bad one is
+            // dropped here and counts as unavailable (#455).
+            Ok(share) => match ensure(share.recipient == i, "aggregate-share-scope")
+                .and_then(|()| share.verify(&manifest.context, &permit, &accepted))
+            {
+                Ok(()) => {
+                    shares.push(share);
+                    continue;
+                }
+                Err(e) => ("rejected", e.0),
+            },
+            Err(e) => ("unavailable", e.0),
+        };
+        ops::log(
+            "coordinator",
+            &format!("share-{event}-{role}"),
+            Some(code),
+            None,
+        );
     }
     ensure(shares.len() >= 2, "threshold-unavailable")?;
     let released: fzkml_core::aggregation::Released = take(authority_call(

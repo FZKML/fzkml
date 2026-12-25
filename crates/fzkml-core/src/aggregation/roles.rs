@@ -319,7 +319,11 @@ impl AggregateShare {
             ),
         )
     }
-    pub(crate) fn verify(
+    /// Scope, opening of the weighted commitment sum and signature of one share. The
+    /// authority checks every share again before it reconstructs; the coordinator uses
+    /// this to drop a bad share instead of losing the whole request (#455). A caller that
+    /// asked one recipient must also compare `recipient`: the share may be another's.
+    pub fn verify(
         &self,
         context: &Context,
         permit: &Permit,
