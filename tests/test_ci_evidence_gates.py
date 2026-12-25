@@ -211,7 +211,10 @@ class EvidenceTests(unittest.TestCase):
         pending = sum(item["extraction_status"] == "pending-extraction" for item in index["items"])
         self.assertEqual(pending, page.count("<td>pending-extraction</td>"))
         self.assertIn("does not say that a chapter was reviewed or proved", page)
-        self.assertIn("<p>unavailable</p>", render_portal([], "abc", []))
+        # The pinned historical claim report renders without coverage and must not change.
+        plain = render_portal([], "abc", [])
+        self.assertIn("</ul><h2>Manuscript claim coverage</h2>", plain)
+        self.assertNotIn("Chapter and exercise", plain)
 
         def changed(**values: object) -> dict[str, Any]:
             first = dict(index["items"][0], **values)

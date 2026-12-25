@@ -353,10 +353,10 @@ def render_portal(
     ]
     for gate in gates:
         parts.append(f"<li>#{esc(gate['issue'])} {esc(gate['observed'])}: {esc(gate['id'])}</li>")
-    parts.append("</ul><h2>Chapter and exercise coverage</h2>")
-    if coverage is None:
-        parts.append("<p>unavailable</p>")
-    else:
+    # Without coverage the page keeps its earlier bytes: the pinned historical claim report uses it.
+    parts.append("</ul>")
+    if coverage is not None:
+        parts[-1] += "<h2>Chapter and exercise coverage</h2>"
         parts.append(
             "<p>Extraction status from docs/research/coverage.json. It says whether claims were"
             " taken from the manuscript. It does not say that a chapter was reviewed or proved.</p>"
@@ -373,10 +373,11 @@ def render_portal(
                 f"<td>{issues or 'none'}</td><td>{links or 'none'}</td></tr>"
             )
         parts.append("</table>")
-    parts.append("<h2>Manuscript claim coverage</h2>")
+    parts[-1] += "<h2>Manuscript claim coverage</h2>"
     for row in rows:
+        anchor = "" if coverage is None else f' id="{esc(row["id"])}"'
         parts.append(
-            f'<article id="{esc(row["id"])}"><h3>{esc(row["id"])}</h3>'
+            f"<article{anchor}><h3>{esc(row['id'])}</h3>"
             f"<p>{esc(row['status'])} · {esc(row['class'])}</p>"
         )
         parts.append(f"<p>{esc(row['statement'])}</p>")
