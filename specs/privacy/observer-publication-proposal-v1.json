@@ -1,0 +1,37 @@
+{
+  "version": "observer-publication-proposal-v1",
+  "issue": "#219, #52",
+  "status": "proposed; not applied; needs the recorded DEC-9 answer 'publish none of the four'",
+  "base": {
+    "file": "specs/privacy/observer-views-pilot-a1-v1.json",
+    "sha256": "e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
+  },
+  "changes": [
+    {
+      "field": "model",
+      "old": "{\"field\": \"model\", \"public\": \"?\", \"note\": \"DEC-9 says the model is published, but the projection carries model_id and the child_state root only; whether the parameter value enters the public projection is not decided\"}",
+      "new": "{\"field\": \"model\", \"public\": \"no\", \"note\": \"not decided by DEC-9 text alone; the export carries model_id and the child_state root, and no parameter value\"}"
+    },
+    {
+      "field": "denominator",
+      "old": "{\"field\": \"denominator\", \"public\": \"?\", \"note\": \"derivable from the context weights; with model it bounds weighted_sum to at most denominator + 1 values (see findings)\"}",
+      "new": "{\"field\": \"denominator\", \"public\": \"no\", \"note\": \"derivable from the context weights; with the model value it leaves at most denominator + 1 weighted sums (F5)\"}"
+    },
+    {
+      "field": "accountant_root",
+      "old": "{\"field\": \"accountant_root\", \"public\": \"?\", \"note\": \"release-identity rule 7 puts it in the certificate; not yet produced by the runtime\"}",
+      "new": "{\"field\": \"accountant_root\", \"public\": \"no\", \"note\": \"the runtime does not produce it for a release; decide again when it does\"}"
+    },
+    {
+      "field": "timing",
+      "old": "{\"field\": \"timing\", \"public\": \"?\", \"note\": \"publication time is public metadata that no row accounts\"}",
+      "new": "{\"field\": \"timing\", \"public\": \"no\", \"note\": \"no row accounts for publication time, so no evidence carries it\"}"
+    }
+  ],
+  "result_sha256": "4ee05e80276304b63f35de5101b417d3a961d34f65ccfd11858e4b0b68543875",
+  "digests_to_refresh": [
+    "ci/publication-policy-round-v1.json",
+    "reviews/fzk-r069-v3/packet.json"
+  ],
+  "unchanged": "public_fields and forbidden_fields of the round policy stay as they are, so no further field is published"
+}

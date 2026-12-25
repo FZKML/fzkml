@@ -19,7 +19,7 @@ use fzkml_core::aggregation::{
     DurableRecipient, FIRST_V2_KEY_EPOCH, Id, KeyRegistry, Ledger, LedgerRead, LedgerView,
     Parameters, Profile, Recipient, RecipientEncryptionKey, RotationRecord, SealedPacket, State,
     TrustAnchors, VerifiedAdmission, Verifier, Witness, certify_encryption_key, hex, setup_epoch,
-    unhex, verify_authority_chain,
+    skip_successor, unhex, verify_authority_chain,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -504,6 +504,19 @@ pub fn next_round_setup(
     parent: &State,
     parent_release: Option<Id>,
 ) -> Result<Setup> {
+    derive_setup(from, dir, parent, parent_release, None)
+}
+
+/// `next_round_setup`, with the context's `supersedes`: set exactly when `parent` is a
+/// skip successor, and then equal to `parent_release` (OS-07 rule D, #195). Roster,
+/// weights and data binding are those of `from`.
+fn derive_setup(
+    from: &Setup,
+    dir: &Path,
+    parent: &State,
+    parent_release: Option<Id>,
+    supersedes: Option<Id>,
+) -> Result<Setup> {
     for sub in ["", "keys", "credentials", "enrollments"] {
         std::fs::create_dir_all(dir.join(sub)).map_err(|_| ContractError("setup-write"))?;
     }
@@ -537,7 +550,7 @@ pub fn next_round_setup(
     manifest.context.round = parent.sequence;
     manifest.context.parent = parent.clone();
     manifest.context.parent_release = parent_release;
-    manifest.context.supersedes = None;
+    manifest.context.supersedes = supersedes;
     manifest.context.expires_at = now().saturating_add(ROUND_LIFETIME_SECONDS);
     manifest.recipient_encryption_certificates =
         certify_recipients(&manifest.context, |i| from.key(&format!("recipient-{i}")))?;
@@ -573,16 +586,20 @@ pub struct NextRoundReport {
     pub parent_model: i64,
     pub parent_sequence: u32,
     pub parent_release: String,
+    /// The skipped release when the head is a skip successor (rule D, #195).
+    pub supersedes: Option<String>,
     pub authority: String,
 }
 
 /// `fzkml-run next-round` (#344): the next round's setup in `dir`, derived from `from`
 /// and the ledger head with `next_round_setup`. The ledger is opened read-only. The
-/// parent is the head and `parent_release` the release that produced it; a head no
-/// release produced (genesis) is refused (`parent-release-mismatch`). The key in
+/// parent is the head and `parent_release` the release that produced it. When a skip
+/// produced it (`skip_round`), the skipped release is both `parent_release` and
+/// `supersedes`. A head neither produced (genesis) is refused
+/// (`parent-release-mismatch`). The key in
 /// `from`'s `keys/authority.key` must be the ledger's current authority: the hand-over
 /// records followed from the setup's trust anchor (`verify_authority_chain`), and the
-/// head's release certificate must be signed by a key on that chain; otherwise
+/// head's release or skip certificate must be signed by a key on that chain; otherwise
 /// `wrong-ledger-authority-or-genesis`. A `dir` that exists and is not empty is refused
 /// (`setup-write`). These checks come before anything is written. A refusal while the
 /// setup is written (a source setup with an unreadable manifest, key or credential)
@@ -611,16 +628,35 @@ pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundRe
         .releases()?
         .into_iter()
         .rev()
-        .find(|r| r.certificate.child == child)
-        .ok_or(ContractError("parent-release-mismatch"))?;
-    let signer = release.certificate.authority;
+        .find(|r| r.certificate.child == child);
+    let (parent_release, supersedes, signer, signed) = match release {
+        Some(r) => {
+            let signer = r.certificate.authority;
+            let signed = r.certificate.verify(signer).is_ok();
+            (r.release_id, None, signer, signed)
+        }
+        None => {
+            let skip = view
+                .skips()?
+                .into_iter()
+                .rev()
+                .find(|s| s.child == child)
+                .ok_or(ContractError("parent-release-mismatch"))?;
+            let signed = skip.verify(skip.authority).is_ok();
+            (
+                skip.release_id,
+                Some(skip.release_id),
+                skip.authority,
+                signed,
+            )
+        }
+    };
     ensure(
-        (signer == anchors.authority || rotations.iter().any(|r| r.new == signer))
-            && release.certificate.verify(signer).is_ok(),
+        (signer == anchors.authority || rotations.iter().any(|r| r.new == signer)) && signed,
         "wrong-ledger-authority-or-genesis",
     )?;
     drop(view);
-    let derived = next_round_setup(from, dir, &parent, Some(release.release_id))
+    let derived = derive_setup(from, dir, &parent, Some(parent_release), supersedes)
         .and_then(|setup| setup.manifest()?.run_id());
     let run_id = match derived {
         Ok(run_id) => run_id,
@@ -634,8 +670,90 @@ pub fn next_round(from: &Setup, ledger: &Path, dir: &Path) -> Result<NextRoundRe
         run_id: hex(&run_id),
         parent_model: parent.model,
         parent_sequence: parent.sequence,
-        parent_release: hex(&release.release_id),
+        parent_release: hex(&parent_release),
+        supersedes: supersedes.map(|id| hex(&id)),
         authority: hex(&authority),
+    })
+}
+
+/// What `fzkml-run skip` prints. The certificate id is left out: through `predecessor`
+/// it depends on the previous release certificate, which hashes the weighted sum.
+#[derive(Debug, Serialize)]
+pub struct SkipReport {
+    pub run_id: String,
+    pub skipped_release: String,
+    pub round: u32,
+    pub head_sequence: u32,
+    pub head_model: i64,
+    /// False when an earlier call had already committed the skip.
+    pub created: bool,
+}
+
+/// `fzkml-run skip` (OS-07 rule D, #195): end the setup's round, aborted after it
+/// reserved a disclosure, without a release, and write the authority-signed skip
+/// certificate to `out` (create-new, 0600) for `fzkml-verify receipt --chain --skip`.
+/// `Ledger::skip` moves the head to the same state with `sequence + 1`; the reservation
+/// and its exposure rows stay counted.
+///
+/// Refused with `no-release-successor-state` unless the round is aborted after a
+/// reservation and its parent came from a release. Without that release (a first round,
+/// or a second skip in a row) `verify_chain_across_skip` could not check the lineage.
+/// An `out` that exists is refused before the skip commits (`setup-write`). Re-running
+/// after a lost reply or a failed `out` write exports the stored certificate again and
+/// writes nothing to the ledger: an identical `out` is kept, a torn copy is rewritten,
+/// other bytes are refused.
+pub fn skip_round(setup: &Setup, ledger: &Path, out: &Path) -> Result<SkipReport> {
+    // A mistyped path must not create a ledger.
+    ensure(
+        std::fs::symlink_metadata(ledger).is_ok_and(|m| m.is_file()),
+        "setup-read",
+    )?;
+    let manifest = setup.manifest()?;
+    let context = &manifest.context;
+    let id = context.id()?;
+    let view = LedgerView::open(ledger)?;
+    view.round(id)?.ok_or(ContractError("unknown-round"))?;
+    let stored = view.skip_for(id)?;
+    let created = stored.is_none();
+    let certificate = match stored {
+        Some(certificate) => certificate,
+        None => {
+            let parent = context.parent.id()?;
+            ensure(
+                view.releases()?
+                    .iter()
+                    .any(|r| r.certificate.child == parent),
+                "no-release-successor-state",
+            )?;
+            ensure(
+                std::fs::symlink_metadata(out)
+                    .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound),
+                "setup-write",
+            )?;
+            drop(view);
+            let key = setup.key("authority")?;
+            Ledger::open_writer(ledger, key, context.issuer, &setup.genesis()?)?
+                .skip(context, crate::hash("skip-attempt-v1", &id)?)?
+        }
+    };
+    let bytes = json(&certificate)?;
+    match existing(out, &bytes) {
+        Existing::Same => {}
+        Existing::Absent => crate::keys::write_private(out, &bytes)?,
+        Existing::Torn => {
+            std::fs::remove_file(out).map_err(|_| ContractError("setup-write"))?;
+            crate::keys::write_private(out, &bytes)?;
+        }
+        Existing::Other => return Err(ContractError("setup-write")),
+    }
+    let successor = skip_successor(&context.parent)?;
+    Ok(SkipReport {
+        run_id: hex(&manifest.run_id()?),
+        skipped_release: hex(&certificate.release_id),
+        round: certificate.round,
+        head_sequence: successor.sequence,
+        head_model: successor.model,
+        created,
     })
 }
 
@@ -1017,7 +1135,10 @@ fn release(
             })
         });
         match share.and_then(take::<AggregateShare>) {
-            Ok(share) => shares.push(share),
+            Ok(share) => {
+                crate::canary::leak(&share);
+                shares.push(share)
+            }
             Err(e) => ops::log(
                 "coordinator",
                 &format!("share-unavailable-{role}"),
@@ -1235,6 +1356,7 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         let (contribution, packets) =
             client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;
         ops::phase("prove", start.elapsed().as_secs_f64());
+        crate::canary::leak_client(o.index, (x, y), &packets)?;
         let mut frames = [Vec::new(), Vec::new(), Vec::new()];
         for (index, packet) in packets.iter().enumerate() {
             // Sealed to the recipient's HPKE key as certified in the signed manifest.

@@ -27,7 +27,7 @@ recipient HPKE encryption files keep the OS-28 representation and are loaded by
 a separate command path.
 
 The ledger is written by the authority process and by the operator commands that
-take `--ledger` without `--sockets`: `start`, `cancel`, `resume`, `revoke`,
+take `--ledger` without `--sockets`: `start`, `cancel`, `skip`, `resume`, `revoke`,
 `export-revocations`, `rotate-authority`, `checkpoint` and `restore`. Each opens
 it as the exclusive writer and bumps the writer epoch, so a running authority is
 fenced: its next write is refused with `stale-writer-fenced`. Run those commands
@@ -276,17 +276,46 @@ after release). If the round had reserved a disclosure, the class
 (`possibly-exposed-clean-sum` or `exposed-clean-sum`) is retained in status and
 events: the clean sum may have been observed although no release exists. Treat
 the inputs of that round as exposed to the coordinator view. A reservation
-consumes its parent even when the round aborts. If that parent is still the
-head, stop and escalate the continuation decision. A new context using it
-fails at `start` with `parent-already-authorized-other-disclosure`, including
-one with `supersedes` set. Reopening the already registered context keeps its
-events and observations. This check does not create a successor or choose
-rule D. The remaining decision must name the authority, permitted roster and
-data-binding changes, and the reservation limit before enabling a successor.
+consumes its parent even when the round aborts. While that parent is still the
+head, a new context using it fails at `start` with
+`parent-already-authorized-other-disclosure`, including one with `supersedes` set.
+Reopening the already registered context keeps its events and observations.
+
+To continue on the same ledger, the round can be ended without a release (rule D,
+OS-07, #195). The maintainer adopted rule D for pilot-a1 on 2026-12-23
+([record](https://github.com/FZKML/fzkml/issues/195#issuecomment-8008702278)).
+**Who may order a skip, and how many reservations a ledger may spend, are still open:
+escalate first, and skip only with the maintainer's approval for that round recorded.** A
+skip cannot be undone. Stop the authority (section 1), then:
+
+```bash
+fzkml-run skip --setup setup --ledger authority/ledger.sqlite --out skip.json
+```
+
+It signs a skip certificate with the authority key, moves the head to the same model
+state with `sequence + 1`, and sets the phase to `skipped` (terminal). The reservation
+and its exposure rows stay counted. `skip.json` (0600) is the certificate a verifier
+needs; `created` in the output is false when the skip had already committed. After a
+lost reply or a failed write, run the same command again: it exports the stored
+certificate and changes nothing in the ledger. Refusals:
+
+- `no-release-successor-state`: the round is not aborted after a reservation, or its
+  parent did not come from a release. The second case covers a first round and a second
+  skip in a row: `fzkml-verify` checks only release, skip, release, so the lineage could
+  not be verified. Such a ledger still has no continuation; escalate.
+- `stale-parent`: the head has moved.
+- `setup-write`: `--out` exists with other content. Before a first skip any existing
+  `--out` is refused, and nothing commits.
+
+Then derive the next round with `next-round` (section 9). Its context names the skipped
+release as both `parent_release` and `supersedes`, and keeps the roster, weights and
+data binding of the setup. Verify the two releases across the skip with
+`fzkml-verify receipt --chain r1.json r3.json --skip skip.json --trust anchors.json`.
+The accounting attestation (`accounting-attest`) does not cover a skipped round yet.
 
 ### Forget a round's recipient shares
 
-Once a round is released or aborted, delete its sealed packets from each durable
+Once a round is released, aborted or skipped, delete its sealed packets from each durable
 recipient store. Stop that recipient first (it holds its store exclusively), then:
 
 ```bash
@@ -295,7 +324,7 @@ fzkml-run recipient-forget --setup setup --ledger authority/ledger.sqlite --stor
 
 The ledger is opened read-only; the round is the setup's context (or `--round HEX`,
 a context id). It prints `{"round", "phase", "removed"}`. Refusals: the round is not
-`released` or `aborted` (`recipient-forget-not-terminal`), the ledger has no such round
+`released`, `aborted` or `skipped` (`recipient-forget-not-terminal`), the ledger has no such round
 (`recipient-forget-unknown-round`), a recipient process holds the store
 (`recipient-store-in-use`), or the file belongs to a different set of recipient
 keys (`recipient-store-key`). A non-recipient database is refused before changing
@@ -410,7 +439,7 @@ refused (`retired-issuer`). Private key files must be `0600` (`private-file-perm
 
 ### Next round, with or without a rotation (#344)
 
-After a round is released, derive the next round's setup from the setup that holds
+After a round is released (or skipped, section 7), derive the next round's setup from the setup that holds
 the current authority key and the ledger head:
 
 ```bash
@@ -418,20 +447,20 @@ fzkml-run next-round --setup setup --ledger authority/ledger.sqlite --out setup-
 ```
 
 It reads the ledger only, takes the head as parent and the release that produced it
-as `parent_release`, and prints the parent model and sequence, `parent_release` and the
-authority key. The new manifest names `keys/authority.key` and is signed by it. With a
+as `parent_release`, and prints the parent model and sequence, `parent_release`,
+`supersedes` (null unless a skip produced the head) and the authority key. The new manifest names `keys/authority.key` and is signed by it. With a
 rotation, run `rotate-authority` first on the same setup, then `next-round`: the next
 round carries the new key, and `anchors.json` is copied unchanged, so verifiers keep the
 original anchors (receipts carry the hand-over chain). Start the round with `start
 --setup setup-round-2` (section 2). Refused before anything is written: a key that
 is not the ledger's current authority, such as a setup still holding the retired key
-(`wrong-ledger-authority-or-genesis`); a head no release produced
+(`wrong-ledger-authority-or-genesis`); a head no release or skip produced
 (`parent-release-mismatch`); an `--out` directory that is not empty (`setup-write`).
 A source setup whose manifest, keys or credentials cannot be read is refused while
 `--out` is written (for example `manifest-encoding`), and what was written is removed.
 `--ledger` must be the round's own ledger: the check identifies the authority, not the
 ledger, so another ledger under the same authority is accepted. `next-round` does not
-check for an active round: run it once per released head, and start only one derived
+check for an active round: run it once per head, and start only one derived
 setup per head.
 
 ## 10. Logs and counters
