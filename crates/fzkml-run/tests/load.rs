@@ -593,10 +593,16 @@ fn a_round_releases_once_under_mixed_hostile_load() {
         // The operator still gets an answer.
         let status = c.operator("status");
         done.store(true, Ordering::SeqCst);
-        for (name, (code, out)) in exits {
-            // The duplicate may find the coordinator gone: it has its three submissions.
-            let gone = name.contains('#') && out.contains("role-unavailable");
-            assert!(code == Some(0) || gone, "{name}: {out}");
+        // Either run of client 1 may win. The other then may find the coordinator gone,
+        // which stops once it has its three submissions.
+        let accepted = |client: &str| {
+            let mut runs = exits.iter().filter(|(name, _)| name.starts_with(client));
+            runs.any(|(_, (code, _))| *code == Some(0))
+        };
+        for (name, (code, out)) in &exits {
+            let gone = *code == Some(3) && out.contains("\"role-unavailable\"");
+            let twin = accepted(&name[.."client-1".len()]);
+            assert!(*code == Some(0) || (gone && twin), "{name}: {out}");
         }
         status.unwrap();
     });
