@@ -10,7 +10,7 @@ use fzkml_run::canary::{self, RoundCanary};
 use fzkml_run::demo::Cluster;
 use fzkml_run::keys::{Enrollment, RoleKeyFile, now};
 use fzkml_run::roles::FIXTURE;
-use fzkml_run::transport::{Connection, MAX_FRAME, Message, read_frame, socket_path, write_frame};
+use fzkml_run::transport::{Connection, MAX_FRAME, Message, read_frame, socket_path};
 use std::io::Write;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -3624,7 +3624,9 @@ impl BadRecipient {
                         }
                         _ => serde_json::Value::Null,
                     };
-                    if write_frame(&mut stream, &Message::Ok { value }).is_err() {
+                    if fzkml_run::transport::write_frame(&mut stream, &Message::Ok { value })
+                        .is_err()
+                    {
                         break;
                     }
                 }
@@ -3687,10 +3689,7 @@ fn coordinator_drops(
     let (authority, permit, shares) = reserved_with_shares(&c);
     drop(authority);
     let bad = bad(&c, &shares);
-    let hidden = [
-        serde_json::to_string(&bad.share).unwrap(),
-        hex_of(&bad.share),
-    ];
+    let hidden = [serde_json::to_string(&bad.share).unwrap(), hex(&bad.share)];
     let recipient = BadRecipient::replace(&mut c, 1, bad);
     std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
     let (exit, out) = c.wait("coordinator", LIMIT).unwrap();
@@ -3716,10 +3715,6 @@ fn coordinator_drops(
         assert!(log_events(&c, "coordinator", other).is_empty());
     }
     assert!(hidden.iter().all(|h| !text.contains(h)), "share in the log");
-}
-#[cfg(feature = "fault-injection")]
-fn hex_of(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 #[cfg(feature = "fault-injection")]
