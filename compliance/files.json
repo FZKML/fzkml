@@ -8923,6 +8923,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-run/tests/skip.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-run/tests/s07_verifier_queue.rs": {
       "license": "Apache-2.0",
       "origin": "original",
