@@ -210,9 +210,10 @@ uv run --locked ruff check $FRONTIER
 uv run --locked ruff format --check $FRONTIER
 MYPYPATH=.:src uv run --locked mypy --explicit-package-bases $FRONTIER
 # External experiment requirements and the evidence record of every S05 study (#87, #106, #119).
-EVIDENCE="experiments/s05_external experiments/s05_evidence tests/test_s05_external.py tests/test_s05_evidence.py"
+EVIDENCE="experiments/s05_external experiments/s05_evidence experiments/s05_digits tests/test_s05_digits.py tests/test_s05_external.py tests/test_s05_evidence.py"
 uv run --locked ruff check $EVIDENCE
 uv run --locked ruff format --check $EVIDENCE
-MYPYPATH=.:src uv run --locked mypy --explicit-package-bases experiments/s05_external/compare_hosts.py experiments/s05_evidence/gate_seeds.py
+MYPYPATH=.:src uv run --locked mypy --explicit-package-bases experiments/s05_external/compare_hosts.py experiments/s05_evidence/gate_seeds.py experiments/s05_digits/run.py tests/test_s05_digits.py
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s05_external.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s05_evidence.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_s05_digits.py -v

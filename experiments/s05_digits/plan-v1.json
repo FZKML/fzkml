@@ -1,0 +1,39 @@
+{
+ "version": "fzkml-s05-digits-plan-1",
+ "issue": 90,
+ "claims": ["FZK-R052"],
+ "registered": "Committed and pushed before any row of the dataset was downloaded or viewed. The code was tried on made-up rows only.",
+ "dataset": {
+  "name": "Optical Recognition of Handwritten Digits",
+  "source": "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits",
+  "license": "CC-BY-4.0",
+  "attribution": "Alpaydin, E. and Kaynak, C. (1998). Optical Recognition of Handwritten Digits. UCI Machine Learning Repository. https://doi.org/10.24432/C50P49",
+  "decision": "Chosen by the maintainer on 2026-12-25 for issue 90.",
+  "files": {
+   "train": {"name": "optdigits.tra", "rows": 3823, "writers": 30},
+   "heldout": {"name": "optdigits.tes", "rows": 1797, "writers": 13}
+  },
+  "redistribution": "No row is stored in this repository. The record keeps file digests and counts."
+ },
+ "task": "Digit 1 (label 1) against digit 0 (label -1). Rows of other digits are not used.",
+ "feature": "Sum of the four centre pixels of the 8x8 image, divided by 16, rounded to nearest with ties to even, minus 2. It lies in [-2, 2]. Chosen because a 1 has ink in the centre and a 0 does not.",
+ "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+ "steps": 40,
+ "initial_weights": "Each of the four weights drawn from -2, -1, 1, 2",
+ "sampling": "One training row per step, uniform with replacement",
+ "arms": {
+  "I": "The integer training step that the proof covers. A step that would leave [-4, 4] is refused and the weights stay",
+  "F": "The same start, rows, step size and network in floating point, without rounding or range limit",
+  "N": "The starting weights, untrained",
+  "R": "A larger floating-point network for scale: 64 pixels, 8 ReLU units with bias, 5 passes over the training rows, step size 0.05"
+ },
+ "metric": "Mean of the two class accuracies on the held-out writers. A score of zero or a non-finite score is wrong.",
+ "primary": "F minus I, paired by seed: mean and 95% t interval over the ten seeds",
+ "decision": "Loss shown if the interval is above 0. Within 0.05 if its upper end is below 0.05. Otherwise undecided. Both can hold.",
+ "margin": 0.05,
+ "secondary": ["R minus I", "I minus N", "class accuracies", "difference between each integer step and the exact quarter gradient", "refused steps"],
+ "proofs": "Every attempted step of seed 0, and its final model on all five possible features. Each output must equal the reference.",
+ "protected": "Unavailable. No protected aggregation exists for this network, so only the cost of proving is measured.",
+ "exclusions": "None. Every seed and every refused step is reported.",
+ "limits": "The interval covers the choice of seed, not of writers: the files do not identify writers. Proofs of consecutive steps are not linked to each other."
+}
