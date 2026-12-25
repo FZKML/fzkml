@@ -1,5 +1,7 @@
 # Transcript-disclosure regression harness, version 1 (CI-18, #113; S02-E1 b–d)
 
+**Superseded by `canary-harness-v2.md`.** Kept because recorded v1 results name this contract.
+
 Contract: `specs/privacy/canary-harness-v1.json`. Result schema:
 `schemas/canary-harness-result-1.0.0.json`. Code: `src/fzkml_transcript/canary_harness.py`,
 which reuses the canary extraction and file scan of `run_privacy` (#194). Tests:
