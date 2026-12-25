@@ -193,13 +193,36 @@ impl Cluster {
         for (k, v) in env {
             cmd.env(k, v);
         }
-        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        // Files, not pipes: nothing a role prints is dropped, so a leak scan can read it
+        // (#52), and a role that prints a lot cannot block on a full pipe.
+        let number = self.pids.get(name).map_or(0, Vec::len) + 1;
+        cmd.stdout(self.output_file(name, number, "stdout")?)
+            .stderr(self.output_file(name, number, "stderr")?);
         let child = cmd.spawn().map_err(|_| ContractError("role-spawn"))?;
         let pid = child.id();
         self.started.insert(pid, Instant::now());
         self.pids.entry(name.into()).or_default().push(pid);
         self.children.insert(name.into(), child);
         Ok(pid)
+    }
+    /// Where the `number`-th process called `name` prints: `<sockets>/output/`. The
+    /// directory is separate from `logs/`, whose lines must pass `ops::check_log_file`.
+    fn output_path(&self, name: &str, number: usize, stream: &str) -> PathBuf {
+        let name = name.replace('#', "-");
+        self.sockets
+            .join("output")
+            .join(format!("{name}.{number}.{stream}"))
+    }
+    fn output_file(&self, name: &str, number: usize, stream: &str) -> Result<std::fs::File> {
+        use std::os::unix::fs::OpenOptionsExt;
+        private_dir(&self.sockets.join("output"))?;
+        std::fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(self.output_path(name, number, stream))
+            .map_err(|_| ContractError("setup-write"))
     }
     /// Wait until `role` has bound its socket. Startup loads the Groth16 parameters,
     /// which takes far longer in a debug build on a loaded host, so the bound is
@@ -234,12 +257,10 @@ impl Cluster {
         loop {
             if let Ok(Some(status)) = child.try_wait() {
                 self.ended(child.id());
-                let mut out = String::new();
-                if let Some(mut stdout) = child.stdout.take() {
-                    use std::io::Read;
-                    let _ = stdout.read_to_string(&mut out);
-                }
-                return Ok((status.code(), out));
+                let number = self.pids.get(name).map_or(0, Vec::len);
+                let out = std::fs::read(self.output_path(name, number, "stdout"))
+                    .map_err(|_| ContractError("setup-read"))?;
+                return Ok((status.code(), String::from_utf8_lossy(&out).into_owned()));
             }
             if start.elapsed() > limit {
                 let _ = child.kill();
@@ -683,6 +704,7 @@ fn second_round(
     let status = cluster.operator("status")?;
     ensure(status["outbox"] == "published", "chain-head-mismatch")?;
     cluster.kill_all();
+    add_packet_canaries(o, cluster, report)?;
     ensure(
         LedgerView::open(&cluster.ledger)?.current_head()? == released.child,
         "chain-head-mismatch",
@@ -763,6 +785,15 @@ fn write_canaries(o: &DemoOptions, report: &mut DemoReport) -> Result<()> {
     };
     write_json(&o.output.join(canary::FILE), &file)?;
     report.client_input_canaries = Some(canary::FILE.into());
+    Ok(())
+}
+
+/// Add the plaintext packet scalars of the round `cluster` just finished to its canaries.
+fn add_packet_canaries(o: &DemoOptions, cluster: &Cluster, report: &mut DemoReport) -> Result<()> {
+    if let Some(round) = report.canaries.last_mut() {
+        round.packets = canary::packets(&cluster.setup, &cluster.sockets)?;
+        write_canaries(o, report)?;
+    }
     Ok(())
 }
 
@@ -850,6 +881,8 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
             "variant-b-disclosed",
         )?;
         report.outcome = "aborted-without-disclosure".into();
+        cluster.kill_all();
+        add_packet_canaries(o, &cluster, &mut report)?;
     } else {
         let fault: Vec<(&str, &str)> = o
             .authority_fault
@@ -941,6 +974,7 @@ pub fn run_demo(o: &DemoOptions) -> Result<DemoReport> {
         report.denominator = Some(released.denominator);
         report.final_status = cluster.operator("status")?;
         cluster.kill_all();
+        add_packet_canaries(o, &cluster, &mut report)?;
         // Receipt export (read-only) and fresh-process verification.
         let (receipt, receipt_path, bytes) = export(&cluster, &released, &o.output)?;
         report.receipt_bytes = Some(bytes);

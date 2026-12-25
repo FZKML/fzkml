@@ -505,6 +505,9 @@ questions and records every point where the operator needed help. The
 facilitator does not tell the operator the cause of the failure. The evidence is
 the operator's transcript (section 12.4) and the help list, posted on #204.
 
+A longer exercise with two rounds, a restore, a key rotation and an incident drill is in
+[OPERATOR-EXERCISE-PILOT-A1.md](OPERATOR-EXERCISE-PILOT-A1.md).
+
 ### 12.1 Automated rehearsal (facilitator check before the walkthrough)
 
 Use a fresh checkout of the reviewed candidate on one host with the pinned
@@ -669,11 +672,8 @@ The operator tasks took 10 seconds of machine time; this measures no human time.
 That pass was done by the author of this kit, so it is not the second-operator
 walkthrough.
 
-Candidate runbook changes it found outside this section, left for a later
-change: section 2 does not warn that a client started before the coordinator
-fails with `role-unavailable` and leaves no trace in `status` (12.2, step 5), or
-that the setup's enrollments expire 59 minutes after `setup` (12.2, step 6);
-section 4's `enrollment-expired` action does not say to pass the new file with
+The three runbook gaps it found are fixed: section 2 now warns about a client started
+before the coordinator and about the 59-minute enrollment window, and section 4 names
 `--enrollment`.
 
 One operator's success is not a usability study.
