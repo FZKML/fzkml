@@ -1,0 +1,1123 @@
+{
+ "approved": false,
+ "attempts": [
+  {
+   "outcome": "completed",
+   "relation_source_sha256": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+   "relations": [
+    {
+     "cases": [
+      {
+       "id": "median-retained",
+       "output": [
+        1,
+        0
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.002996255,
+       "witness_and_proving_seconds": 1.518449138
+      },
+      {
+       "id": "median-opposing-positive",
+       "output": [
+        3,
+        2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002047112,
+       "witness_and_proving_seconds": 1.677169593
+      },
+      {
+       "id": "median-opposing-negative",
+       "output": [
+        -3,
+        -2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002155855,
+       "witness_and_proving_seconds": 1.173338272
+      }
+     ],
+     "constraint_count": 40048,
+     "relation": "median",
+     "setup_seconds": 3.356523053
+    },
+    {
+     "cases": [
+      {
+       "id": "inference-retained",
+       "output": [
+        -2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.002008042,
+       "witness_and_proving_seconds": 1.162856921
+      }
+     ],
+     "constraint_count": 39589,
+     "relation": "inference",
+     "setup_seconds": 3.694164251
+    },
+    {
+     "cases": [
+      {
+       "id": "train-retained",
+       "output": [
+        -2,
+        3,
+        0,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.002045166,
+       "witness_and_proving_seconds": 1.162429772
+      },
+      {
+       "id": "train-zero-relu",
+       "output": [
+        0,
+        1,
+        2,
+        1
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001853932,
+       "witness_and_proving_seconds": 1.0895656439999999
+      },
+      {
+       "id": "train-clean-label",
+       "output": [
+        1,
+        1,
+        -1,
+        1
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001943922,
+       "witness_and_proving_seconds": 1.1810865210000001
+      },
+      {
+       "id": "train-flipped-label",
+       "output": [
+        2,
+        0,
+        -2,
+        0
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002992355,
+       "witness_and_proving_seconds": 1.515843311
+      }
+     ],
+     "constraint_count": 39912,
+     "relation": "train",
+     "setup_seconds": 3.26430229
+    }
+   ],
+   "wall_seconds": 31.48192963700012
+  },
+  {
+   "outcome": "completed",
+   "relation_source_sha256": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+   "relations": [
+    {
+     "cases": [
+      {
+       "id": "median-retained",
+       "output": [
+        1,
+        0
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.001795627,
+       "witness_and_proving_seconds": 1.182231902
+      },
+      {
+       "id": "median-opposing-positive",
+       "output": [
+        3,
+        2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001831021,
+       "witness_and_proving_seconds": 1.124249479
+      },
+      {
+       "id": "median-opposing-negative",
+       "output": [
+        -3,
+        -2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002219705,
+       "witness_and_proving_seconds": 1.118744286
+      }
+     ],
+     "constraint_count": 40048,
+     "relation": "median",
+     "setup_seconds": 3.416570594
+    },
+    {
+     "cases": [
+      {
+       "id": "inference-retained",
+       "output": [
+        -2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.00181532,
+       "witness_and_proving_seconds": 1.162193071
+      }
+     ],
+     "constraint_count": 39589,
+     "relation": "inference",
+     "setup_seconds": 3.076731973
+    },
+    {
+     "cases": [
+      {
+       "id": "train-retained",
+       "output": [
+        -2,
+        3,
+        0,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.00188973,
+       "witness_and_proving_seconds": 1.190761607
+      },
+      {
+       "id": "train-zero-relu",
+       "output": [
+        0,
+        1,
+        2,
+        1
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001812974,
+       "witness_and_proving_seconds": 1.020789542
+      },
+      {
+       "id": "train-clean-label",
+       "output": [
+        1,
+        1,
+        -1,
+        1
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001880145,
+       "witness_and_proving_seconds": 1.08772857
+      },
+      {
+       "id": "train-flipped-label",
+       "output": [
+        2,
+        0,
+        -2,
+        0
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001991212,
+       "witness_and_proving_seconds": 1.09006388
+      }
+     ],
+     "constraint_count": 39912,
+     "relation": "train",
+     "setup_seconds": 3.185215514
+    }
+   ],
+   "wall_seconds": 28.945197450000023
+  },
+  {
+   "outcome": "completed",
+   "relation_source_sha256": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+   "relations": [
+    {
+     "cases": [
+      {
+       "id": "median-retained",
+       "output": [
+        1,
+        0
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.001874135,
+       "witness_and_proving_seconds": 1.227400115
+      },
+      {
+       "id": "median-opposing-positive",
+       "output": [
+        3,
+        2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002881622,
+       "witness_and_proving_seconds": 1.199338351
+      },
+      {
+       "id": "median-opposing-negative",
+       "output": [
+        -3,
+        -2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002002611,
+       "witness_and_proving_seconds": 1.204753192
+      }
+     ],
+     "constraint_count": 40048,
+     "relation": "median",
+     "setup_seconds": 3.826630599
+    },
+    {
+     "cases": [
+      {
+       "id": "inference-retained",
+       "output": [
+        -2
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.002080674,
+       "witness_and_proving_seconds": 1.159849069
+      }
+     ],
+     "constraint_count": 39589,
+     "relation": "inference",
+     "setup_seconds": 3.46659452
+    },
+    {
+     "cases": [
+      {
+       "id": "train-retained",
+       "output": [
+        -2,
+        3,
+        0,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.003133536,
+       "witness_and_proving_seconds": 1.246160789
+      },
+      {
+       "id": "train-zero-relu",
+       "output": [
+        0,
+        1,
+        2,
+        1
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002863943,
+       "witness_and_proving_seconds": 1.718505867
+      },
+      {
+       "id": "train-clean-label",
+       "output": [
+        1,
+        1,
+        -1,
+        1
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001814539,
+       "witness_and_proving_seconds": 1.6640556960000001
+      },
+      {
+       "id": "train-flipped-label",
+       "output": [
+        2,
+        0,
+        -2,
+        0
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002780538,
+       "witness_and_proving_seconds": 1.354333588
+      }
+     ],
+     "constraint_count": 39912,
+     "relation": "train",
+     "setup_seconds": 3.329838891
+    }
+   ],
+   "wall_seconds": 31.694615456999827
+  }
+ ],
+ "claims": [
+  "FZK-R025",
+  "FZK-R051",
+  "FZK-R052",
+  "FZK-R053",
+  "FZK-R054",
+  "FZK-R055",
+  "FZK-R056",
+  "FZK-R057"
+ ],
+ "dataset_provenance": "Original literal synthetic inputs in workloads.py and model_workloads.rs. Apache-2.0. No manuscript values, external datasets or model weights.",
+ "environment": {
+  "binary_sha256": "58d0af503af2c7049bf1f132b396d1cc10cd76bcebd5af3890ab41623770e3db",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "python": "3.11.14",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+ },
+ "excluded": [
+  "Compilation and process start are outside the per-phase times.",
+  "Protected aggregation, distributed proving, network, GPU and energy were not run.",
+  "Setup is a local single-process setup, not a ceremony.",
+  "Witnesses, blindings and keys are never written."
+ ],
+ "harmful_updates": {
+  "findings": {
+   "byzantine_tolerance": "Not established. Two of five clients already sit at the opposing value, so one more client moves the median from one extreme to the other.",
+   "source_authenticity": "Not established. Nothing binds a label or update to a real record or client.",
+   "statistical_utility": "Measured on four synthetic held-out rows; no population claim.",
+   "validity": "Proved: each output follows from its committed input under the relation."
+  },
+  "label_poisoning": {
+   "before": {
+    "heldout_correct": 2,
+    "heldout_half_squared_error": "31/2",
+    "heldout_total": 4
+   },
+   "changed_input": "one training label, 1 to -1",
+   "clean_step": {
+    "heldout_correct": 2,
+    "heldout_half_squared_error": "2",
+    "heldout_total": 4
+   },
+   "poisoned_step": {
+    "heldout_correct": 0,
+    "heldout_half_squared_error": "54",
+    "heldout_total": 4
+   }
+  },
+  "opposing_updates": {
+   "both_satisfy_norm_bound": 16,
+   "changed_client_squared_norms": [
+    13,
+    13
+   ],
+   "squared_error_to_target": {
+    "before": 13,
+    "negative": 52,
+    "positive": 0
+   }
+  }
+ },
+ "native_train_step_seconds": 4.65349480000441e-06,
+ "observations": {
+  "89": {
+   "adjacent_medians": [
+    -4,
+    4
+   ],
+   "cosine": {
+    "opposite_direction": false,
+    "same_direction": true,
+    "zero_reference": false,
+    "zero_update": false
+   },
+   "different_medians": [
+    0,
+    -2
+   ],
+   "expected_output": [
+    1,
+    0
+   ],
+   "geometric_median_case": {
+    "bound": "8/3",
+    "data": [
+     -1,
+     0,
+     1,
+     1,
+     100
+    ],
+    "distance": 1
+   },
+   "input": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     -4,
+     0
+    ]
+   ],
+   "mean_x": -0.2,
+   "outlier_hits_target_with_mean": true,
+   "outlier_hits_target_with_median": false,
+   "outlier_target": "nonpositive coordinate zero",
+   "replace_one_l2_sensitivity": 8,
+   "same_sum": [
+    0,
+    0
+   ]
+  },
+  "90": {
+   "baseline_class_correct": {
+    "-1": 0,
+    "1": 0
+   },
+   "class_counts": {
+    "-1": 2,
+    "1": 1
+   },
+   "expected_inference_output": [
+    -2
+   ],
+   "expected_training_output": [
+    -2,
+    3,
+    0,
+    3
+   ],
+   "heldout": [
+    [
+     -2,
+     -1
+    ],
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "input": [
+    1,
+    1,
+    -2,
+    1,
+    2,
+    1
+   ],
+   "integer_class_correct": {
+    "-1": 0,
+    "1": 1
+   },
+   "integer_scores": [
+    0,
+    0,
+    9
+   ],
+   "rational_class_correct": {
+    "-1": 2,
+    "1": 1
+   },
+   "rational_scores": [
+    "-2",
+    "-1",
+    "25/4"
+   ],
+   "raw_gradient": [
+    12,
+    -6,
+    -6,
+    -6
+   ],
+   "step_error": [
+    "0",
+    "-1/2",
+    "-1/2",
+    "-1/2"
+   ]
+  },
+  "91": {
+   "adapted_correct": 3,
+   "baseline_correct": 0,
+   "certified_latency_status": "not-run",
+   "exact_adapter": "8/3",
+   "exact_correct": 3,
+   "gpu_status": "not-run",
+   "heldout_backbone_logits_per_pass": 6,
+   "heldout_predictions": 3,
+   "integer_adapter": 3,
+   "numeric_change": "1/3",
+   "proof_status": "not-run",
+   "public_canary_visible": false,
+   "public_query_matches": [
+    "public-1"
+   ],
+   "restricted_query_matches": [
+    "public-1",
+    "internal-1"
+   ],
+   "timed_token_predictions": 6000,
+   "training_backbone_logits": 6,
+   "unfiltered_canary_visible": true
+  },
+  "92": {
+   "distillation": {
+    "cohort_release_canary_disclosed": false,
+    "cohorts_released": 2,
+    "heldout_correct": 3,
+    "heldout_total": 3,
+    "raw_unique_canary_disclosed": true
+   },
+   "preference": {
+    "disagreement": 1,
+    "heldout_correct": 2,
+    "heldout_total": 3,
+    "train_clients": 3
+   },
+   "privacy_mechanism": "none",
+   "proof_status": "not-run",
+   "synthetic_generation_memorized_canary": true
+  },
+  "93": {
+   "best_deterministic_unpaired_worst_case_correct": 1,
+   "fixed_identity_correct": {
+    "equal": 2,
+    "opposite": 0
+   },
+   "heldout_per_world": 2,
+   "marginals_equal": true,
+   "missing_modality_rows_abstained": 1,
+   "paired_correct": {
+    "equal": 2,
+    "opposite": 2
+   },
+   "proof_status": "not-run",
+   "swapped_ids_change_optimum": true,
+   "worlds": {
+    "equal": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "opposite": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  "94": {
+   "common_item_vocabulary_size": 4,
+   "evaluation_users": 2,
+   "proof_status": "not-run",
+   "targets": 2,
+   "top1_hits": 2,
+   "train_users": 2,
+   "unauthorized_join_rejected": "unauthorized-edge",
+   "user_adjacency": "replace or remove all edges of one user within the cap",
+   "user_level_cap": 2
+  },
+  "95": {
+   "admitted": 2,
+   "availability_comparison": {
+    "forecast_cutoffs": [
+     11,
+     15
+    ],
+    "modeled_compute_ms_by_source": {
+     "coast": 2,
+     "mountain": 9,
+     "north": 3,
+     "south": 5
+    },
+    "modeled_min_memory_bytes": 48,
+    "modeled_network_ms": 4,
+    "schedules": {
+     "intermittent": {
+      "admitted": 1,
+      "completed": 2,
+      "invited": 4,
+      "late_completions": 1,
+      "missed_deadlines": 3,
+      "sources": {
+       "coast": {
+        "admitted": false,
+        "completed": false,
+        "missed_deadline": true,
+        "modeled_available_at_ms": null,
+        "modeled_completion_ms": null,
+        "payload_bytes": 0
+       },
+       "mountain": {
+        "admitted": false,
+        "completed": false,
+        "missed_deadline": true,
+        "modeled_available_at_ms": 2,
+        "modeled_completion_ms": null,
+        "payload_bytes": 0
+       },
+       "north": {
+        "admitted": false,
+        "completed": true,
+        "missed_deadline": true,
+        "modeled_available_at_ms": 8,
+        "modeled_completion_ms": 15,
+        "payload_bytes": 16
+       },
+       "south": {
+        "admitted": true,
+        "completed": true,
+        "missed_deadline": false,
+        "modeled_available_at_ms": 2,
+        "modeled_completion_ms": 11,
+        "payload_bytes": 16
+       }
+      }
+     },
+     "staggered": {
+      "admitted": 2,
+      "completed": 3,
+      "invited": 4,
+      "late_completions": 1,
+      "missed_deadlines": 2,
+      "sources": {
+       "coast": {
+        "admitted": true,
+        "completed": true,
+        "missed_deadline": false,
+        "modeled_available_at_ms": 4,
+        "modeled_completion_ms": 10,
+        "payload_bytes": 16
+       },
+       "mountain": {
+        "admitted": false,
+        "completed": false,
+        "missed_deadline": true,
+        "modeled_available_at_ms": 2,
+        "modeled_completion_ms": null,
+        "payload_bytes": 0
+       },
+       "north": {
+        "admitted": true,
+        "completed": true,
+        "missed_deadline": false,
+        "modeled_available_at_ms": 4,
+        "modeled_completion_ms": 11,
+        "payload_bytes": 16
+       },
+       "south": {
+        "admitted": false,
+        "completed": true,
+        "missed_deadline": true,
+        "modeled_available_at_ms": 5,
+        "modeled_completion_ms": 14,
+        "payload_bytes": 16
+       }
+      }
+     }
+    }
+   },
+   "completed": 3,
+   "invited": 4,
+   "modeled_deadline_ms": 12,
+   "proof_status": "not-run",
+   "sources": {
+    "coast": {
+     "admitted": true,
+     "completed": true,
+     "forecast_error": {
+      "1": {
+       "persistence_mae": "3",
+       "seasonal_mae": "2"
+      },
+      "2": {
+       "persistence_mae": "6",
+       "seasonal_mae": "2"
+      }
+     },
+     "modeled_completion_ms": 10,
+     "modeled_memory_budget_bytes": 64,
+     "payload_bytes": 16
+    },
+    "mountain": {
+     "admitted": false,
+     "completed": false,
+     "forecast_error": {
+      "1": {
+       "persistence_mae": "3",
+       "seasonal_mae": "4"
+      },
+      "2": {
+       "persistence_mae": "6",
+       "seasonal_mae": "4"
+      }
+     },
+     "modeled_completion_ms": null,
+     "modeled_memory_budget_bytes": 32,
+     "payload_bytes": 0
+    },
+    "north": {
+     "admitted": true,
+     "completed": true,
+     "forecast_error": {
+      "1": {
+       "persistence_mae": "3",
+       "seasonal_mae": "0"
+      },
+      "2": {
+       "persistence_mae": "6",
+       "seasonal_mae": "0"
+      }
+     },
+     "modeled_completion_ms": 11,
+     "modeled_memory_budget_bytes": 64,
+     "payload_bytes": 16
+    },
+    "south": {
+     "admitted": false,
+     "completed": true,
+     "forecast_error": {
+      "1": {
+       "persistence_mae": "3",
+       "seasonal_mae": "1"
+      },
+      "2": {
+       "persistence_mae": "6",
+       "seasonal_mae": "1"
+      }
+     },
+     "modeled_completion_ms": 14,
+     "modeled_memory_budget_bytes": 64,
+     "payload_bytes": 16
+    }
+   },
+   "test_times": [
+    8,
+    17
+   ],
+   "training_entities": [
+    "tr0",
+    "tr1"
+   ],
+   "training_times": [
+    0,
+    7
+   ]
+  }
+ },
+ "proof_mode": "genuine-groth16-bn254-local-setup",
+ "reproduce": "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof && uv run --locked python experiments/m5/run.py --output RUN.json",
+ "scope": {
+  "89": {
+   "claim": "FZK-R051",
+   "observer": "The joint prover sees the ordered updates. The verifier receives the blinded commitment, aggregate and proof.",
+   "privacy_unit": "One complete two-coordinate client update under fixed roster replacement adjacency",
+   "release": "Deterministic median. No privacy mechanism. Public-reference cosine is an independent reference check.",
+   "task": "Exact two-coordinate median of five radius-four integer updates"
+  },
+  "90": {
+   "claim": "FZK-R052",
+   "observer": "The joint prover sees features, label and weights. The verifier sees the commitment and the score or all four updated weights.",
+   "privacy_unit": "One synthetic entity and its labeled example",
+   "release": "Inference score or complete post-update model. No noise, composition claim or private training system.",
+   "task": "Width-two, one-feature ReLU forward pass and separate one-sample SGD relation"
+  },
+  "91": {
+   "claim": "FZK-R053",
+   "observer": "The adaptation harness sees training and holdout tokens. The retrieval host sees queries, roles, documents and match sets. The caller receives permitted document IDs.",
+   "privacy_unit": "One example entity for adaptation; one document and authorization entry for retrieval",
+   "release": "Public synthetic metrics only. No raw real prompts, retrieved text, embeddings or generations. Authorization is a local allow-list; retrieval privacy and completeness are unproved.",
+   "task": "Frozen synthetic bigram head with one learned rank-one margin correction, plus a separate role-based exact-match retrieval fixture"
+  },
+  "92": {
+   "claim": "FZK-R054",
+   "observer": "The preference aggregator sees votes. The curator sees teacher logits and generated tokens. A student receives clipped cohort means for groups of at least two.",
+   "privacy_unit": "One voter for preference; one teacher example for distillation or generation",
+   "release": "Vote sign, clipped cohort mean, or threshold-selected token. Group size and clipping provide no DP claim. The generation check finds a deliberately copied canary.",
+   "task": "Separate capped preference vote, clipped teacher-logit cohort transfer, and generated canary audit"
+  },
+  "93": {
+   "claim": "FZK-R055",
+   "observer": "Silos see their own values. The authorized fixture joiner sees exact pair IDs and both modalities. The unpaired evaluator sees only marginals.",
+   "privacy_unit": "One whole pair or one unpaired entity",
+   "release": "Only synthetic correctness counts. Pair IDs are explicit authorization inputs. Negative sampling and embeddings are unused.",
+   "task": "Binary paired versus unpaired correspondence with a changed alignment and one absent modality"
+  },
+  "94": {
+   "claim": "FZK-R056",
+   "observer": "The synthetic ranker sees authorized support edges and shared item vocabulary. Ground-truth edges remain with the evaluator.",
+   "privacy_unit": "One whole user capped at two edges; node and edge privacy are different units",
+   "release": "Public synthetic aggregate ranking metrics only. No cross-silo user join. No proof of embeddings, negative sampling, aggregation, completeness or utility.",
+   "task": "Two-silo recommendation with fixed public item embeddings, bounded user edges and exact top-one ranking"
+  },
+  "95": {
+   "claim": "FZK-R057",
+   "observer": "A synthetic client holds its time series. The simulation observes completion, admission, payload size and timing. It reports per-source error.",
+   "privacy_unit": "One whole device trajectory",
+   "release": "Synthetic forecasts and counters. Host CPU time is measured; edge availability, memory, network latency and coverage are modeled.",
+   "task": "Entity-disjoint seasonal forecast with nonoverlapping event-time evaluation windows and modeled device budgets"
+  }
+ },
+ "source_dirty": false,
+ "source_files": {
+  "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
+  "crates/fzkml-core/src/bin/fzkml-m5-proof.rs": "b59b1cd53e1d348046ce6faca5c8acb7edcdcf97e1000755ce45be1ce944e561",
+  "crates/fzkml-core/src/model_workloads.rs": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+  "crates/fzkml-core/src/proof.rs": "2a87ee51b253afd9ef9a6fe1594ad096b3c406b298c563660d88eb1e8941c9d4",
+  "experiments/m5/cases.py": "76473055fd105a1832e7c56143b22c2c44430b1f9b4f3bf7a8b06b8eab9ffee2",
+  "experiments/m5/contract-v1.json": "51303cf9bb76adfb5e585311f1b39a615cbad8f0c0c9b0d6914ca6b48a3d13f0",
+  "experiments/m5/run-v1.schema.json": "f3044797774ab3457d2527ecc5b599ad6a541f57f89bf656cc39a4683fdc778f",
+  "experiments/m5/run.py": "43d5524f40f06a7701a6051344f99f20227c4b511073bec964b095e32b2a1e8f",
+  "experiments/m5/workloads.py": "5e5816ee60623e5702f64c0f21b52f4d2a91b2c0b07a64489495210417bfe137",
+  "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
+ },
+ "source_head": "2ca77106b62220b0b606f10cc078a42d45a82a1d",
+ "version": "fzkml-m5-run-2"
+}
