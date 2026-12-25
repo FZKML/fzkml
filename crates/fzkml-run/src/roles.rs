@@ -992,6 +992,7 @@ fn release(
                 .and_then(|()| share.verify(&manifest.context, &permit, &accepted))
             {
                 Ok(()) => {
+                    crate::canary::leak(&share);
                     shares.push(share);
                     continue;
                 }
@@ -1213,6 +1214,7 @@ pub fn run_client(o: ClientOptions) -> Result<ClientOutcome> {
         let (contribution, packets) =
             client.contribute(&manifest.context, &parameters, Witness::new(x, y))?;
         ops::phase("prove", start.elapsed().as_secs_f64());
+        crate::canary::leak_client(o.index, (x, y), &packets)?;
         let mut frames = [Vec::new(), Vec::new(), Vec::new()];
         for (index, packet) in packets.iter().enumerate() {
             // Sealed to the recipient's HPKE key as certified in the signed manifest.
