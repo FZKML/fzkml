@@ -133,9 +133,9 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --run RU
 ### Scenarios
 
 `scripts/exercise_deletion_scenarios.py` starts its own synthetic rounds and deletes only what it
-created. `scripts/validate-aggregation` runs it on every pull request. `client-forget` (PR #432) and
-`skip` (PR #393) are not on `main` yet. Until then, that run leaves out the client copies and the
-skipped round, and its report says so.
+created. `scripts/validate-aggregation` runs it on every pull request. `client-forget` (PR #432)
+is not on `main` yet. Until then, that run leaves the client copies in place, and its report says
+so.
 
 Result with PRs #393, #432 and #436 (a local merge with `main`, 2026-12-23):
 
