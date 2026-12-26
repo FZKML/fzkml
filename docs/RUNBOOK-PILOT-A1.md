@@ -224,6 +224,9 @@ finds depends on where it stopped:
 
 | Stopped at | Ledger after restart | Operator action |
 |---|---|---|
+| G0, inside `start` before commit | no run, no round | run `start` again |
+| A0, inside admission before commit; A1, after it | `open`; the submission is absent (A0) or accepted once (A1) | restart; the coordinator redelivers it and an accepted one is not counted twice |
+| Z0, inside the freeze before commit; Z1, after it | `open` (Z0) or `frozen` (Z1), nothing reserved | restart; the coordinator asks again and gets the same accepted root |
 | K0, inside reservation before commit | `frozen`, no permit, disclosure slot, observation or publication | resume the frozen round against the same accepted root; the interrupted reservation rolled back |
 | K1, after the disclosure reservation | `observing`, class `possibly-exposed-clean-sum` | let the coordinator retry finish (idempotent) |
 | K2, after the clean sum was observed | `observing`, class `exposed-clean-sum` | same |
@@ -365,8 +368,28 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 | `missing-release` | a release named by the checkpoint is not in the backup | restore a newer backup; a release cannot be re-created |
 | `ledger-relation-mismatch` | the backup was not written for this runtime's relation, for example by code before Context v2 (#244), which writes no relation row | restore a backup written by this runtime; an older ledger cannot be restored into it |
 
-An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
-a restore, start the authority: an unpublished release in the restored ledger is
+An existing ledger file is moved aside (`*.replaced-<time>`, with `-2`, `-3` and so on
+for more within one second), never deleted or overwritten. Its `-wal` file, which can
+hold its last commits, moves with it.
+
+### Backup, restore or setup interrupted
+
+Run the same command again. What a stop leaves:
+
+| Command | Left behind | Until it is run again |
+|---|---|---|
+| `backup` | `<out>.partial` | no file at `<out>`; never use the partial file |
+| `restore` | `<ledger>.restoring`, and possibly no ledger at its path | every command that writes the ledger is refused (`setup-read`), so an empty ledger cannot take its place and reopen a disclosed round |
+| `setup`, `next-round` | a directory without `manifest.json` | every command on it is refused (`setup-read`); use a new directory, and delete the incomplete one, which holds private keys |
+
+If a restore cannot be finished, move the newest `*.replaced-<time>` file, and its `-wal`
+if there is one, back to the ledger's path. Do not run `start` on a new ledger instead.
+
+Only `start` creates a ledger, and `rotate-authority` when none exists yet. The other
+commands refuse a path that holds none (`setup-read`): a mistyped path would otherwise
+report, for example, a revocation that the real ledger never recorded.
+
+After a restore, start the authority: an unpublished release in the restored ledger is
 republished with the same release id. Restoring a `fzkml-ledger-v1` view (no schema
 row, per-observer observation table) migrates it to `fzkml-ledger-v4`; a `fzkml-ledger-v3`
 backup is upgraded to v4 in place (the `skips` table is added, #296). A ledger with
