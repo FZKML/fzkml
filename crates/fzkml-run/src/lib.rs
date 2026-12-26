@@ -10,6 +10,7 @@ pub mod accounting;
 pub mod api;
 pub mod canary;
 mod client_retry;
+pub use client_retry::{ClientForgetReport, forget_client};
 pub mod commit;
 pub mod demo;
 pub mod inspect;

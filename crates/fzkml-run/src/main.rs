@@ -43,6 +43,7 @@ operations
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
   recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
+  client-forget --setup DIR --ledger FILE --sockets DIR --index N
   accounting-rows --setup DIR --ledger FILE
   accounting-ack --setup DIR --ledger FILE --policy FILE --policy-sha256 HEX
                  --replay FILE --replay-sha256 HEX
@@ -408,6 +409,14 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 &a.path("ledger")?,
                 &a.path("store")?,
                 round,
+            )?)?;
+        }
+        "client-forget" => {
+            print_json(&fzkml_run::forget_client(
+                &setup()?,
+                &a.path("ledger")?,
+                &a.path("sockets")?,
+                a.number("index")?,
             )?)?;
         }
         "check-logs" => {

@@ -213,8 +213,8 @@ Cache directories use mode 0700 and files use mode 0600. Keep the cache and any
 incomplete staging files private. An unreadable, changed or foreign entry is
 refused before any packet is sent. Preserve it for local diagnosis instead of
 deleting it and retrying with a fresh proof. Cached frames and acknowledgments
-are outside operator status, logs and publication reports. DEC-9 still needs to
-define retention, including for cached sealed frames after acknowledgment.
+are outside operator status, logs and publication reports. Delete the cached
+sealed frames once the round has ended (section 7, "Forget a round's client retry files").
 
 ## 6. Authority stopped
 
@@ -327,8 +327,37 @@ crash between the delete and the purge, fault point `F1`). The store keeps the r
 context id as a tombstone: a restarted recipient refuses later packets and share
 requests for it (`recipient-context-forgotten`). The ledger, its exposure rows and
 the receipt are not touched. Copies made elsewhere (file backups, freed filesystem
-blocks, swap) are not reached. This command is operator-triggered. Automatic
-expiry and retention periods require a separate DEC-9 decision.
+blocks, swap) are not reached. This command is operator-triggered; nothing
+expires by itself. Then forget the clients' copies (next section).
+
+### Forget a round's client retry files
+
+`recipient-forget` does not reach the clients: `run/client-retry/client-N/` keeps the same
+three sealed packets, so that a client can resend after a crash. Once the round has ended,
+stop that client and delete them, for each client:
+
+```bash
+fzkml-run client-forget --setup setup --ledger authority/ledger.sqlite --sockets run --index 1
+```
+
+The period decided for DEC-9 (recorded on #234, 2026-12-23) is at most 7 days after the
+round ends, together with the recipient stores. It binds from policy 0.4.0 on. Nothing
+enforces it: the operator runs both commands.
+
+It prints `{"round", "phase", "client", "removed", "left"}`. `removed` counts deleted files.
+`left` counts entries it could not tie to this round, such as a torn `.retry-*` directory of
+a client killed before it stored its material: look at them, then delete them by hand.
+Refusals, all before anything is deleted:
+
+- the round is still open or frozen (`recipient-forget-not-terminal`), or the ledger has no
+  such round (`recipient-forget-unknown-round`);
+- the files do not carry this client's signature for this round, for example because
+  `--sockets` names another round's directory, or they are damaged (`private-file-read`).
+
+The empty `client-N/` directory stays: a client restarted on this round is refused
+(`private-file-metadata`) instead of preparing a second contribution. Do not delete it.
+Rerunning is safe, also after a crash (fault point `F2`). The ledger and the receipt are not
+touched. File backups, freed filesystem blocks and swap are not reached.
 
 ## 8. Backup, checkpoint, restore
 

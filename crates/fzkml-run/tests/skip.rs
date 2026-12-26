@@ -423,3 +423,54 @@ fn skip_by_the_wrong_key_lineage_or_twice_at_once_commits_once() {
     assert_eq!(skip(&foreign, &theirs, None).0, Some(0));
     assert_eq!(verify_chain(&[&r1, &r3, &theirs], &anchors).0, Some(3));
 }
+
+/// `client-forget` (#259) around a skip. A cache can go while the round is aborted or
+/// after it was skipped, neither stops the skip or the next round, and the skipped round's
+/// setup cannot reach the caches of the round that follows.
+#[test]
+fn client_forget_works_before_and_after_the_skip() {
+    let scratch = Scratch::new("forget");
+    let root = &scratch.0;
+    let (mut c, _) = released_then_aborted(root);
+    let (setup, sockets) = (c.setup.0.clone(), c.sockets.clone());
+    let ledger = c.ledger.clone();
+    let forget = |sockets: &Path, index: &str| {
+        let flags: [(&str, &Path); 4] = [
+            ("--setup", &setup),
+            ("--ledger", &ledger),
+            ("--sockets", sockets),
+            ("--index", Path::new(index)),
+        ];
+        cli("client-forget", &flags, None)
+    };
+    let files = |sockets: &Path, index: &str| {
+        let cache = sockets.join(format!("client-retry/client-{index}"));
+        std::fs::read_dir(cache).unwrap().count()
+    };
+    let forgotten = |index: &str, phase: &str| {
+        let kept = files(&sockets, index);
+        assert!(kept > 0);
+        let (exit, value) = forget(&sockets, index);
+        assert_eq!(exit, Some(0), "{value}");
+        assert_eq!(value["phase"], phase);
+        assert_eq!(value["removed"], kept);
+        assert_eq!((&value["left"], files(&sockets, index)), (&0.into(), 0));
+    };
+    forgotten("1", "aborted");
+    let (exit, value) = skip(&c, &root.join("skip.json"), None);
+    assert_eq!(exit, Some(0), "{value}");
+    forgotten("2", "skipped");
+    assert!(
+        files(&sockets, "3") > 0,
+        "another client's cache was touched"
+    );
+
+    next_round(&c, &root.join("setup-3"));
+    c.next_round(Setup(root.join("setup-3")), root.join("run-3"))
+        .unwrap();
+    c.release_round(LIMIT).unwrap();
+    c.kill_all();
+    let kept = files(&c.sockets, "1");
+    refused(&forget(&c.sockets, "1"), "private-file-read");
+    assert_eq!(files(&c.sockets, "1"), kept);
+}
