@@ -3,8 +3,8 @@
   "id": "os-epic-v1",
   "written_against": "3ee01dd3972cb64d42e02a248655d9e7db48d968",
   "observed": {
-    "revision": "838e9a684bc75d3b7d70c5eb732154a68bb903b7",
-    "date": "2026-12-24"
+    "revision": "43bece7ce2fbd7d86bfeb7ef1dfe7cde32b54e37",
+    "date": "2026-12-26"
   },
   "charter": {
     "decision": "DEC-4",
@@ -447,7 +447,7 @@
           "note": "Closed report-adapter implementation. #218 owns hosted gate acceptance."
         }
       ],
-      "state": "open"
+      "state": "closed"
     },
     {
       "plan_id": "OS-32",
