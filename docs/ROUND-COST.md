@@ -64,7 +64,7 @@ python3 scripts/measure_round_cost.py --runs 3 --output evidence/round-cost-pilo
 - **Peak RSS.** The largest resident set of any process of that role.
 - **Socket bytes.** Bytes sent plus bytes received by the role's processes.
 - **Verifier.** Wall time, user and system CPU, and peak RSS, read with `wait4` from the
-  verifier process alone.
+  verifier process alone. **The recorded peak RSS is too high; see the correction below.**
 - **Table format.** Each cell gives the median with the min–max range in parentheses,
   over the completed runs. For the verifier, the cells cover all nine samples.
 
@@ -132,6 +132,13 @@ from the record's `summary.readiness_rows`.
 | recipient | 4.879 | 11.0 | 9 | recipient process lifetime (mostly waiting; compute not separable) |
 | verifier | 0.011 | 17.9 | 9 | `fzkml-verify receipt` as its own process |
 | proof_generation | 0.357 | 21.7 | 12 | prove phase per proof; peak RSS is the client process peak (upper bound) |
+
+**Correction: the verifier's 17.9 MiB is not its own memory.** `wait4` reports a peak that
+starts from the memory of the process that launched it, here the Python harness. The harness
+now reads the verifier's own peak (`VmHWM`) while it runs. On a later run, nine checks of one
+real receipt peaked at 3.3 to 3.5 MiB. The v2 record and the readiness row are unchanged and
+still hold the old figure, as an upper bound. The `demo_process` peaks in the record have the
+same flaw. The per-role figures do not come from `wait4`.
 
 The `basis` column is the harness's fixed wording. The client lifetime also includes
 sealing, and the recipient lifetime includes about 10 ms of packet receive; see the
