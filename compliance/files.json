@@ -6196,6 +6196,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-core/src/aggregation/circuit_mutants.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-core/src/aggregation/demo.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8995,6 +9004,15 @@
       ],
       "notice_files": []
     },
+    "docs/PROPOSAL-RETIRED-AUTHORITY-KEYS.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/S06-MATCHED-OUTCOMES.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -9935,6 +9953,15 @@
       ],
       "notice_files": []
     },
+    "python/fzkml_math/progress.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "python/fzkml_math/refinement.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10412,6 +10439,33 @@
       ],
       "notice_files": []
     },
+    "experiments/s05_certified_frontier/README.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s05_certified_frontier/observation-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "experiments/s05_certified_frontier/run.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "experiments/s06_edge_process/README.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10560,6 +10614,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original contribution developed with Codex assistance; contributor provenance in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s07_certified_frontier.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Respective contributors recorded in Git history; no organization-wide ownership assertion.",
       "license_files": [
         "LICENSE"
       ],
