@@ -89,6 +89,11 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_st
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v3.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_continuation_v2.py -v
 PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
+# Every privacy assumption maps to a runtime check, a declared value or an open gap (#55-#57).
+uv run --locked ruff check python/fzkml_math/assumption_map.py tests/test_assumption_map.py
+uv run --locked ruff format --check python/fzkml_math/assumption_map.py tests/test_assumption_map.py
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases python/fzkml_math/assumption_map.py tests/test_assumption_map.py
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_assumption_map.py -v
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
 PYTHONPATH=src uv run --locked python -m fzkml_ci.branch_inventory validate --inventory ci/branch-inventory-v1.json
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_branch_inventory.py -v

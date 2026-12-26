@@ -7240,6 +7240,15 @@
       ],
       "notice_files": []
     },
+    "python/fzkml_math/assumption_map.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "python/fzkml_math/certificate_structure.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10070,6 +10079,24 @@
       ],
       "notice_files": []
     },
+    "specs/privacy/assumption-map-pilot-a1-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/privacy/assumption-map-pilot-a1-v1.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "python/fzkml_math/pilot_dp_gate.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10380,6 +10407,15 @@
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Trimmed public GitHub Actions run/job metadata of FZKML/fzkml (fields reconcile reads) and the producer workflow's job timeouts at the run's head SHA; no logs, artifacts or credentials. Contributor provenance is recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_assumption_map.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
       "license_files": [
         "LICENSE"
       ],
