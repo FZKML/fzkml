@@ -173,7 +173,9 @@ PYTHONPATH=.:src uv run --locked python scripts/exercise_deletion_scenarios.py \
 
 ## Still to decide (DEC-9 and DEC-5)
 
-1. Who is the second approver? The maintainer operates the pilot runs and so cannot approve.
+1. Nothing to decide now: the role of second approver stays empty on purpose
+   ([decision of 2026-12-23](https://github.com/FZKML/fzkml/issues/234#issuecomment-8012682803)).
+   The maintainer operates the pilot runs and so cannot approve. Requests for them stay refused.
 2. Who holds private keys, and when are they destroyed? (DEC-5)
 3. What happens to old setups that still hold a retired authority key (#346)?
    The accepted rule also does not cover abandoned authority keys. Another ledger may still use one.

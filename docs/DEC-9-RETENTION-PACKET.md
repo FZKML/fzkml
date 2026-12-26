@@ -106,8 +106,11 @@ A backup copies the ledger only, not recipient stores or caches.
 
 ## What happens next
 
-1. **Maintainer:** name a second approver, because you operate the pilot runs yourself. This
-   person must not operate the runs and must not be the one who asks.
+1. **Second approver:** the role stays empty on purpose
+   ([decision of 2026-12-23](https://github.com/FZKML/fzkml/issues/234#issuecomment-8012682803)).
+   Every correction or deletion request for a pilot run stays refused until the maintainer names
+   someone who does not operate the runs and is not the one who asks. Deletions by the accepted
+   periods are not affected.
 2. **S02:** the draft is `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json`. It moves into
    the version history together with v3 activation, as recommended above.
 3. **S03:** a client command that deletes the retry cache of a terminal round, and no copy of
