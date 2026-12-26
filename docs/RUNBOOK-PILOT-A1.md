@@ -174,6 +174,14 @@ array).
 | `duplicate-submission` | A different contribution for this serial was accepted; nothing to do. |
 | `closed-or-stale-admission` | The round is frozen; the client waits for the next run. |
 
+Two codes mean that a role is busy. The client has already retried, for up to about
+20 seconds, nothing was verified or recorded, and `status` does not show them:
+
+| Code | Action |
+|---|---|
+| `verification-queue-full` | Run the same client command again. If it repeats, look at `load` in the role's metrics file (`docs/LOAD-BOUNDS-PILOT-A1.md`). |
+| `connection-limit` | The same. Look for a local process that holds connections to `run/<role>.sock`. |
+
 A client refused at hello never sends a packet to a recipient.
 
 A recipient that refuses a packet answers the client directly; the client prints
@@ -468,7 +476,9 @@ fzkml-run check-logs --sockets run
 ```
 
 `run/metrics/<role>-<pid>.json` holds peak resident memory, socket bytes, per-code
-and per-event counters and `phase_seconds`. No witness, packet, share, key or
+and per-event counters, `phase_seconds` and `load` (`docs/LOAD-BOUNDS-PILOT-A1.md`). A
+refused connection, hello or frame is counted there each time, but logged at most once a
+second per code. No witness, packet, share, key or
 credential body is logged.
 
 ## 11. Receipt

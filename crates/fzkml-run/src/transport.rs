@@ -3,6 +3,7 @@
 //! Same-host sockets give no network confidentiality; no TLS, no multi-host.
 use crate::api::{Hello, Manifest};
 use crate::keys::Enrollment;
+use crate::load::{Bounds, Budget, CONNECTION_LIMIT, Gate, QUEUE_FULL, Reserved, overloaded};
 use crate::{Result, ensure};
 use fzkml_core::ContractError;
 use fzkml_core::aggregation::{AggregateShare, Availability, Contribution, Credential, Id, Permit};
@@ -13,7 +14,7 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Matches the ledger record limit (`durable.rs`).
 pub const MAX_FRAME: usize = 65_536;
@@ -201,7 +202,13 @@ impl Connection {
         for _ in 0..attempts {
             match Self::open(dir, role, hello, enrollment) {
                 Ok(c) => return Ok(c),
-                Err(e) if e.0 == "role-unavailable" || e.0 == "socket-directory" => last = e,
+                Err(e)
+                    if e.0 == "role-unavailable"
+                        || e.0 == "socket-directory"
+                        || overloaded(e.0) =>
+                {
+                    last = e;
+                }
                 Err(e) => return Err(e),
             }
             std::thread::sleep(Duration::from_millis(200));
@@ -209,10 +216,13 @@ impl Connection {
         Err(last)
     }
     pub fn call(&mut self, message: &Message) -> Result<serde_json::Value> {
-        write_frame(&mut self.stream, message)?;
-        match read_frame(&mut self.stream)? {
-            Some(Message::Ok { value }) => Ok(value),
-            Some(Message::Rejected { code }) => Err(ContractError(intern(&code))),
+        let written = write_frame(&mut self.stream, message);
+        // A role that refuses a connection closes it without reading, so the write can
+        // fail although the reason is there to be read.
+        match (read_frame(&mut self.stream), written) {
+            (Ok(Some(Message::Rejected { code })), _) => Err(ContractError(intern(&code))),
+            (_, Err(e)) | (Err(e), _) => Err(e),
+            (Ok(Some(Message::Ok { value })), Ok(())) => Ok(value),
             _ => Err(ContractError("role-unavailable")),
         }
     }
@@ -251,111 +261,245 @@ pub fn intern(code: &str) -> &'static str {
     "unknown-code"
 }
 
-/// Serve connections concurrently (one thread per connection; the state is locked per
-/// frame, never across a socket read). `on_hello` decides whether a peer may talk;
-/// `handle` answers each later frame. Returns once `stop` holds after a handled frame.
-pub fn serve<S: Send>(
+/// How often a blocked read looks at its deadline and at whether the role stops.
+const POLL: Duration = Duration::from_millis(100);
+
+/// Why a role stopped reading a connection.
+enum Closed {
+    /// The peer closed it, or the role stops: nothing to answer.
+    Quiet,
+    Refused(ContractError),
+}
+
+/// What every connection of one role shares.
+struct Shared<'a> {
+    bounds: &'a Bounds,
+    connections: Budget,
+    clients: Budget,
+    bytes: Budget,
+    /// Set once the role stops; readers finish within `Bounds::drain` of it.
+    stopped: std::sync::OnceLock<Instant>,
+}
+impl Shared<'_> {
+    /// Read exactly `buffer`. Before its first byte (`waiting`), the end of the stream is
+    /// quiet. The deadline is for the whole buffer: a peer that sends one byte at a time
+    /// does not extend it.
+    fn fill(
+        &self,
+        stream: &mut UnixStream,
+        buffer: &mut [u8],
+        mut waiting: bool,
+        mut deadline: Instant,
+    ) -> std::result::Result<Instant, Closed> {
+        let unavailable = Closed::Refused(ContractError("role-unavailable"));
+        let mut filled = 0;
+        while filled < buffer.len() {
+            let stop = self.stopped.get().map(|at| *at + self.bounds.drain);
+            if stop.is_some_and(|stop| Instant::now() >= stop) {
+                return Err(Closed::Quiet);
+            }
+            if Instant::now() >= deadline {
+                return Err(unavailable);
+            }
+            match stream.read(&mut buffer[filled..]) {
+                Ok(0) if waiting => return Err(Closed::Quiet),
+                Ok(0) => return Err(unavailable),
+                Ok(n) => {
+                    if waiting {
+                        waiting = false;
+                        deadline = deadline.min(Instant::now() + self.bounds.frame);
+                    }
+                    filled += n;
+                }
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        std::io::ErrorKind::WouldBlock
+                            | std::io::ErrorKind::TimedOut
+                            | std::io::ErrorKind::Interrupted
+                    ) => {}
+                Err(_) => return Err(unavailable),
+            }
+        }
+        Ok(deadline)
+    }
+    /// Read one frame by `deadline`, and within `Bounds::frame` of its first byte. Its
+    /// length is checked against `MAX_FRAME` and reserved within `limit` before anything
+    /// is allocated or read; the reservation is held until the message was handled.
+    fn read(
+        &self,
+        stream: &mut UnixStream,
+        deadline: Instant,
+        limit: usize,
+    ) -> std::result::Result<(Message, Reserved<'_>), Closed> {
+        let mut length = [0u8; 4];
+        let deadline = self.fill(stream, &mut length, true, deadline)?;
+        let length = u32::from_be_bytes(length) as usize;
+        if length > MAX_FRAME {
+            return Err(Closed::Refused(ContractError("oversized-frame")));
+        }
+        let reserved = self
+            .bytes
+            .reserve(length, limit)
+            .ok_or(Closed::Refused(QUEUE_FULL))?;
+        let mut bytes = vec![0u8; length];
+        self.fill(stream, &mut bytes, false, deadline)?;
+        BYTES_RECEIVED.fetch_add(4 + length as u64, Ordering::Relaxed);
+        serde_json::from_slice(&bytes)
+            .map(|message| (message, reserved))
+            .map_err(|_| Closed::Refused(ContractError("frame-encoding")))
+    }
+}
+
+/// Log a refused connection, hello or unread frame. All are counted in the metrics but
+/// each code is logged at most once a second (`load::refused`).
+fn log_refusal(event: &str, code: ContractError) {
+    if crate::load::refused(code.0) {
+        crate::ops::log(state_role(), event, Some(code.0), None);
+        crate::ops::record_metrics();
+    }
+}
+fn refuse(stream: &mut UnixStream, code: ContractError) {
+    let _ = write_frame(
+        stream,
+        &Message::Rejected {
+            code: code.0.into(),
+        },
+    );
+}
+
+/// Serve connections concurrently within `bounds` (one thread per connection; the state
+/// is locked per frame, never across a socket read).
+///
+/// `on_hello` decides whether a peer may talk. `prepare` does the part of a frame that
+/// needs no state, such as checking a proof, before the state is locked; `handle`
+/// answers the frame with its result. Client frames wait for the state in one bounded
+/// line (`load::Gate`); the coordinator and the operator are not refused for its length.
+/// Returns once `stop` holds after a handled frame: no new connection is accepted, and
+/// connected peers have `Bounds::drain` to finish.
+#[allow(clippy::too_many_arguments)]
+pub fn serve<S: Send, P>(
     listener: &UnixListener,
     manifest: &Manifest,
+    bounds: &Bounds,
     state: &mut S,
     on_hello: impl Fn(&mut S, &Hello, Option<&Enrollment>, Option<&Credential>) -> Result<()> + Sync,
-    handle: impl Fn(&mut S, &Hello, Option<&Enrollment>, Message) -> Result<serde_json::Value> + Sync,
+    prepare: impl Fn(&Hello, &Message) -> Result<P> + Sync,
+    handle: impl Fn(&mut S, &Hello, Option<&Enrollment>, Message, P) -> Result<serde_json::Value> + Sync,
     stop: impl Fn(&S) -> bool + Sync,
 ) -> Result<()> {
-    use std::sync::Mutex;
-    use std::sync::atomic::{AtomicBool, Ordering};
     listener
         .set_nonblocking(true)
         .map_err(|_| ContractError("socket-bind"))?;
-    let state = Mutex::new(state);
-    let stopped = AtomicBool::new(false);
-    let lock = || {
-        state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    let state = std::sync::Mutex::new(state);
+    let line = Gate::new("state", 1);
+    let shared = Shared {
+        bounds,
+        connections: Budget::new("connections"),
+        clients: Budget::new("client_connections"),
+        bytes: Budget::new("bytes"),
+        stopped: std::sync::OnceLock::new(),
+    };
+    let turn = |peer: &Hello| {
+        if peer.role == "client" {
+            line.submission(peer.key, bounds)
+        } else {
+            line.control()
+        }
     };
     let connection = |mut stream: UnixStream| {
-        let timeout = Some(Duration::from_secs(120));
-        let _ = stream.set_nonblocking(false);
-        let _ = stream.set_read_timeout(timeout);
-        let _ = stream.set_write_timeout(timeout);
-        let first = match read_frame(&mut stream) {
-            Ok(Some(Message::Hello {
-                hello,
-                enrollment,
-                credential,
-            })) => {
-                let checked = hello.check(manifest).and_then(|_| {
-                    on_hello(
-                        &mut lock(),
-                        &hello,
-                        enrollment.as_ref(),
-                        credential.as_ref(),
-                    )
-                });
-                match checked {
-                    Ok(()) => Some((hello, enrollment)),
-                    Err(e) => {
-                        crate::ops::log(state_role(), "hello-refused", Some(e.0), None);
-                        let _ = write_frame(&mut stream, &Message::Rejected { code: e.0.into() });
-                        None
+        let opened = Instant::now();
+        let _ = stream.set_read_timeout(Some(POLL));
+        let _ = stream.set_write_timeout(Some(bounds.frame));
+        let (hello, enrollment, _client) =
+            match shared.read(&mut stream, opened + bounds.hello, bounds.bytes) {
+                Ok((
+                    Message::Hello {
+                        hello,
+                        enrollment,
+                        credential,
+                    },
+                    _reserved,
+                )) => {
+                    let checked = hello.check(manifest).and_then(|_| {
+                        let client = if hello.role == "client" {
+                            let limit = bounds.client_connections;
+                            let client = shared.clients.reserve(1, limit);
+                            Some(client.ok_or(CONNECTION_LIMIT)?)
+                        } else {
+                            None
+                        };
+                        let _turn = turn(&hello)?;
+                        on_hello(
+                            &mut crate::load::locked(&state),
+                            &hello,
+                            enrollment.as_ref(),
+                            credential.as_ref(),
+                        )?;
+                        Ok(client)
+                    });
+                    match checked {
+                        Ok(client) => (hello, enrollment, client),
+                        Err(e) => {
+                            log_refusal("hello-refused", e);
+                            return refuse(&mut stream, e);
+                        }
                     }
                 }
-            }
-            Ok(_) => {
-                let _ = write_frame(
-                    &mut stream,
-                    &Message::Rejected {
-                        code: "hello-required".into(),
-                    },
-                );
-                None
-            }
-            Err(e) => {
-                crate::ops::log(state_role(), "frame-refused", Some(e.0), None);
-                let _ = write_frame(&mut stream, &Message::Rejected { code: e.0.into() });
-                None
-            }
+                Ok(_) | Err(Closed::Quiet) => {
+                    return refuse(&mut stream, ContractError("hello-required"));
+                }
+                Err(Closed::Refused(code)) => {
+                    log_refusal("frame-refused", code);
+                    return refuse(&mut stream, code);
+                }
+            };
+        let accepted = Message::Ok {
+            value: serde_json::Value::Null,
         };
-        let Some((hello, enrollment)) = first else {
-            return;
-        };
-        if write_frame(
-            &mut stream,
-            &Message::Ok {
-                value: serde_json::Value::Null,
-            },
-        )
-        .is_err()
-        {
+        if write_frame(&mut stream, &accepted).is_err() {
             return;
         }
+        let limit = match hello.role.as_str() {
+            "client" => bounds.bytes,
+            _ => bounds.bytes + bounds.control_bytes,
+        };
         loop {
-            let message = match read_frame(&mut stream) {
-                Ok(Some(m)) => m,
-                Ok(None) => break,
-                Err(e) => {
-                    crate::ops::log(state_role(), "frame-refused", Some(e.0), None);
-                    let _ = write_frame(&mut stream, &Message::Rejected { code: e.0.into() });
+            let deadline = (Instant::now() + bounds.idle).min(opened + bounds.lifetime);
+            let (message, reserved) = match shared.read(&mut stream, deadline, limit) {
+                Ok(read) => read,
+                Err(Closed::Quiet) => break,
+                Err(Closed::Refused(code)) => {
+                    log_refusal("frame-refused", code);
+                    refuse(&mut stream, code);
                     break;
                 }
             };
-            let (reply, done) = {
-                let mut guard = lock();
-                let kind = message.kind();
-                // Every handled frame is logged with its refusal code, if any.
-                let result = handle(&mut guard, &hello, enrollment.as_ref(), message);
-                crate::ops::log(state_role(), kind, result.as_ref().err().map(|e| e.0), None);
-                let reply = match result {
-                    Ok(value) => Message::Ok { value },
-                    Err(e) => Message::Rejected { code: e.0.into() },
-                };
-                (reply, stop(&guard))
+            let kind = message.kind();
+            // Refused before the state is locked: nothing of the frame is recorded.
+            let ready = prepare(&hello, &message).and_then(|p| Ok((p, turn(&hello)?)));
+            let (reply, done) = match ready {
+                Err(e) => {
+                    log_refusal(kind, e);
+                    (Message::Rejected { code: e.0.into() }, false)
+                }
+                Ok((prepared, _turn)) => {
+                    let mut guard = crate::load::locked(&state);
+                    // Every handled frame is logged with its refusal code, if any.
+                    let result = handle(&mut guard, &hello, enrollment.as_ref(), message, prepared);
+                    crate::ops::log(state_role(), kind, result.as_ref().err().map(|e| e.0), None);
+                    let reply = match result {
+                        Ok(value) => Message::Ok { value },
+                        Err(e) => Message::Rejected { code: e.0.into() },
+                    };
+                    (reply, stop(&guard))
+                }
             };
+            drop(reserved);
             let written = write_frame(&mut stream, &reply);
             crate::ops::record_metrics();
             if done {
-                stopped.store(true, Ordering::SeqCst);
+                let _ = shared.stopped.set(Instant::now());
             }
             if written.is_err() || done {
                 break;
@@ -363,13 +507,26 @@ pub fn serve<S: Send>(
         }
     };
     std::thread::scope(|scope| {
-        while !stopped.load(Ordering::SeqCst) {
+        while shared.stopped.get().is_none() {
             match listener.accept() {
-                Ok((stream, _)) => {
-                    scope.spawn(|| connection(stream));
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                    std::thread::sleep(Duration::from_millis(10));
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_nonblocking(false);
+                    match shared.connections.reserve(1, bounds.connections) {
+                        Some(open) => {
+                            let connection = &connection;
+                            scope.spawn(move || {
+                                let _open = open;
+                                connection(stream);
+                            });
+                        }
+                        None => {
+                            // The reply fits an empty socket buffer, so a peer that does
+                            // not read cannot hold up the next connection.
+                            let _ = stream.set_write_timeout(Some(POLL));
+                            log_refusal("connection-refused", CONNECTION_LIMIT);
+                            refuse(&mut stream, CONNECTION_LIMIT);
+                        }
+                    }
                 }
                 Err(_) => std::thread::sleep(Duration::from_millis(10)),
             }

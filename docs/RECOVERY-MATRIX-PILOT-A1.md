@@ -49,6 +49,18 @@ the round and starts another ([RUNBOOK-PILOT-A1.md](RUNBOOK-PILOT-A1.md) §7).
 If the cache is lost before any recipient stored a packet, the new body is the first one
 and is accepted. The lost one was never delivered.
 
+## Load
+
+The bounds are in [LOAD-BOUNDS-PILOT-A1.md](LOAD-BOUNDS-PILOT-A1.md). A refusal for load
+writes no ledger row and uses no release slot.
+
+| Condition | Result | Test |
+| --- | --- | --- |
+| Too many connections from clients | `connection-limit`; the operator is still served | `a_client_flood_leaves_room_for_the_operator` |
+| Too many submissions at once | `verification-queue-full`; each client is accepted once | `live_authority_bounds_verification_and_commits_each_client_once` |
+| Silent peers, oversized frames and invalid proofs during a round | one release, one publication | `a_round_releases_once_under_mixed_hostile_load` |
+| Idle or trickling peers while a role stops | the stop is not held up | `an_idle_or_trickling_peer_does_not_hold_up_a_stop` |
+
 ## Not covered
 
 - Power loss, disk corruption, or a file system that ignores syncs. Faults are process exits.
@@ -56,8 +68,8 @@ and is accepted. The lost one was never delivered.
 - How long retry caches and recipient stores are kept. Nothing is forgotten automatically;
   `recipient-forget` runs only when an operator calls it on a finished round (DEC-9: at most 7 days
   after the round ends; nothing enforces it).
-- Final accounting evidence for a round that failed after its reservation: the final
-  attestation exists for released rounds only (S01 and S02).
-- A bounded verification queue inside the authority (#77). The queue in
-  `experiments/s07/verifier-queue` is tested on its own; the authority verifies one
-  submission at a time under its state lock and has no connection limit.
+- A signed final accounting statement for a round that failed after its reservation: it
+  exists for released rounds only. The rows of a failed round can all be acknowledged, and
+  the acknowledgment survives a restart
+  (`failed_round_accounting_is_acknowledged_in_full_and_survives_restart`). The ledger
+  stores the accountant's root; it cannot check how the root was calculated.
