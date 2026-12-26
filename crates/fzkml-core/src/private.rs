@@ -712,8 +712,11 @@ enum TestFault {
 }
 
 #[cfg(test)]
+#[path = "constraint_identity.rs"]
+pub(crate) mod constraint_identity;
+#[cfg(test)]
 #[path = "private_transition/gadget_mutants.rs"]
-mod gadget_mutants;
+pub(crate) mod gadget_mutants;
 #[cfg(test)]
 #[path = "private_transition/tests.rs"]
 mod tests;

@@ -350,9 +350,50 @@ pub(crate) fn verify_proof(
 }
 
 #[cfg(test)]
+#[path = "circuit_mutants.rs"]
+mod circuit_mutants;
+#[cfg(test)]
 mod constraint_tests {
     use super::*;
     use ark_relations::r1cs::ConstraintSystem;
+    /// Dependency acceptance: compiled relation v2 and its public-input order
+    /// (`docs/DEPENDENCY-ACCEPTANCE.md`).
+    #[test]
+    fn compiled_relation_matches_the_pinned_constraint_system() {
+        let circuit = |context: u64, w: i64, x: i64, y: i64, blind: u64| {
+            let encoded = (local_update(w, x, y).unwrap() + 80) as u64;
+            let (blind, data_blind) = (Scalar::from(blind), Scalar::from(blind + 6));
+            Circuit {
+                context: CircuitField::from(context),
+                w,
+                x,
+                y,
+                blind,
+                data_blind,
+                output: commit(Scalar::from(encoded + context), blind),
+                data: commit(Scalar::from((x + 32 + 65 * (y + 32)) as u64), data_blind),
+            }
+        };
+        let fixed = circuit(5, 8, 16, 16, 17);
+        let (output, data) = (fixed.output.into_affine(), fixed.data.into_affine());
+        let inputs = crate::private::constraint_identity::check(
+            "protected-aggregation-v2",
+            fixed,
+            circuit(9, -32, -31, 32, 40),
+        );
+        // The order `verify_proof` uses.
+        assert_eq!(
+            inputs,
+            [
+                CircuitField::from(5u64),
+                field(8),
+                output.x,
+                output.y,
+                data.x,
+                data.y
+            ]
+        );
+    }
     #[test]
     fn private_relation_rejects_forged_output_and_data() {
         let blind = Scalar::from(17u64);
@@ -379,5 +420,71 @@ mod constraint_tests {
             changed.generate_constraints(cs.clone()).unwrap();
             assert_eq!(cs.is_satisfied().unwrap(), mutation == 0);
         }
+    }
+
+    fn fixture() -> Circuit {
+        let (blind, data_blind) = (Scalar::from(17u64), Scalar::from(23u64));
+        Circuit {
+            context: CircuitField::from(5u64),
+            w: 8,
+            x: 16,
+            y: 16,
+            blind,
+            data_blind,
+            output: commit(Scalar::from(95u64), blind),
+            data: commit(Scalar::from(48 + 65 * 48u64), data_blind),
+        }
+    }
+    fn satisfied(circuit: Circuit) -> bool {
+        let cs = ConstraintSystem::new_ref();
+        circuit.generate_constraints(cs.clone()).unwrap();
+        cs.is_satisfied().unwrap()
+    }
+
+    /// Relation C negatives (`docs/PRIVATE-TRANSITION-NEGATIVES.md`): each public input
+    /// and each private opening is changed alone, with the other values kept.
+    #[test]
+    fn private_relation_rejects_each_changed_statement_and_opening() {
+        assert!(satisfied(fixture()));
+        type Change = fn(&mut Circuit);
+        let changes: [(&str, Change); 9] = [
+            // w = 40/16 with the same data gives another update.
+            ("parent model", |c| c.w = 9),
+            ("label", |c| c.y = 0),
+            ("feature", |c| c.x = -16),
+            ("context", |c| c.context = CircuitField::from(6u64)),
+            ("output blinding", |c| c.blind += Scalar::from(1u64)),
+            ("data blinding", |c| c.data_blind += Scalar::from(1u64)),
+            // Commitment to update + 1 under the same blinding.
+            ("output point", |c| c.output += Point::generator()),
+            // Commitment without the context term: valid only for context 0.
+            ("context-free output", |c| {
+                c.output = commit(Scalar::from(90u64), c.blind);
+            }),
+            ("swapped points", |c| {
+                std::mem::swap(&mut c.output, &mut c.data);
+            }),
+        ];
+        for (name, change) in changes {
+            let mut changed = fixture();
+            change(&mut changed);
+            assert!(!satisfied(changed), "{name}");
+        }
+    }
+
+    /// The context input is a 248-bit value; an output consistent with the low 248 bits
+    /// does not make a larger field element acceptable.
+    #[test]
+    fn context_input_above_248_bits_is_rejected() {
+        let high = CircuitField::from_bigint(ark_ff::BigInt::new([0, 0, 0, 1 << 56])).unwrap();
+        let mut top = fixture();
+        top.context = high - CircuitField::from(1u64);
+        top.output = commit(Scalar::from(90u64), top.blind)
+            + Point::generator()
+                * Scalar::from_le_bytes_mod_order(&top.context.into_bigint().to_bytes_le());
+        assert!(satisfied(top), "2^248 - 1 is the largest accepted context");
+        let mut over = fixture();
+        over.context += high;
+        assert!(!satisfied(over));
     }
 }

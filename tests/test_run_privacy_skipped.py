@@ -345,6 +345,7 @@ class RunLayout(unittest.TestCase):
                 "run-2/recipient-3.sqlite-wal": "recipient-3",
                 "run-2/logs/coordinator.log": "log-reader",
                 "run-2/metrics/client-1.json": "log-reader",
+                "run/output/coordinator.1.stderr": "log-reader",
                 "run-2/coordinator-result.json": "coordinator-view",
                 "run-x/logs/a.log": "coordinator-view",
                 "published/a.json": "public",
