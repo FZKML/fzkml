@@ -10,12 +10,14 @@ module applies the same policy to the files a multi-process pilot-a1 run actuall
 * call the runtime's terminal ``recipient-forget`` command on the copied store, inventory
   the tombstone, and repeat in a fresh process; scan the copied SQLite files for the
   sealed byte segments present before deletion;
+* call ``client-forget`` for each client, if the runtime has it, and list every other file that
+  still holds a sealed segment;
 * refuse to delete a retained artifact (a released observation, receipt evidence);
 * re-verify the receipt with ``fzkml-verify receipt`` after the deletion, when a verifier
   binary is given.
 
-Retention periods and the data-rights owner stay ``PLACEHOLDER-DEC-9``; nothing here decides
-them. Synthetic runs only; deletion does not reach copies held by other parties or released
+Policy 0.3.0 keeps ``PLACEHOLDER-DEC-9`` for periods and owner. The accepted periods wait for
+version 0.4.0. Synthetic runs only; deletion does not reach copies held by other parties or released
 aggregates and models.
 """
 
@@ -42,7 +44,7 @@ LEDGER = "authority/ledger.sqlite"
 SEALED_FRAME_BYTES = 115
 SEALED_MARKERS = (slice(35, 67), slice(67, 99))
 # Files a real run leaves that policy 0.2.0 does not name. The class is S02's proposal for
-# the next policy version; the decision (and every retention period) stays open.
+# the next policy version (accepted 2026-12-23, draft 0.4.0). Key custody is still open.
 UNINVENTORIED_PROPOSALS: dict[str, tuple[str, str]] = {
     "published/": ("receipt-evidence", "outbox publication; public model, identifier and roots"),
     "receipt": ("receipt-evidence", "exported receipt; coordinator view held by an auditor"),
@@ -57,6 +59,15 @@ UNINVENTORIED_PROPOSALS: dict[str, tuple[str, str]] = {
     "setup/credentials/": ("receipt-evidence", "client credentials named by accepted rows"),
     "setup/enrollments/": ("operational-deletable", "time-bounded enrollments"),
     "setup/": ("receipt-evidence", "manifest, parameters, genesis, anchors"),
+    "authority/ledger-sidecar": (
+        "receipt-evidence",
+        "SQLite -wal and -shm of the ledger; the -wal can hold committed rows the ledger lacks",
+    ),
+    "authority/replaced-ledger": (
+        "receipt-evidence",
+        "ledger a restore moved aside, with its -wal and -shm",
+    ),
+    "authority/interrupted-copy": ("not decided", "partial backup or staged restore"),
     "authority/backup": ("receipt-evidence", "ledger backup or restored copy (OS-15)"),
     "checkpoint.json": ("receipt-evidence", "signed ledger checkpoint (OS-15)"),
     "anchors.json": ("receipt-evidence", "trust anchors the receipt is verified against"),
@@ -75,8 +86,14 @@ def _readonly(path: Path) -> sqlite3.Connection:
 
 
 def _proposal(out: Path, rel: str) -> tuple[str, str]:
-    if rel.startswith("authority/") and rel != LEDGER and not rel.startswith(LEDGER):
-        return UNINVENTORIED_PROPOSALS["authority/backup"]
+    if rel.startswith("authority/"):
+        name = rel.removeprefix("authority/")
+        if name.endswith((".partial", ".restoring")):
+            return UNINVENTORIED_PROPOSALS["authority/interrupted-copy"]
+        kind = "replaced-ledger" if ".replaced-" in name else "backup"
+        if rel.startswith(LEDGER):
+            kind = "ledger-sidecar"
+        return UNINVENTORIED_PROPOSALS[f"authority/{kind}"]
     if rel.startswith("run/recipient-") and ".sqlite" in rel:
         kind = "forgotten" if "#forgotten/" in rel else "contexts"
         return UNINVENTORIED_PROPOSALS[f"run/recipient-store-{kind}"]
@@ -134,7 +151,8 @@ def run_inventory(document: dict[str, Any], out: Path) -> list[dict[str, str]]:
             db.close()
     for path in sorted(p for p in out.rglob("*") if p.is_file() or p.is_socket()):
         rel = path.relative_to(out).as_posix()
-        if rel.startswith(LEDGER) or (rel.startswith("run/recipient-") and ".sqlite" in rel):
+        # The rows of the ledger and of the stores are listed above, one by one.
+        if rel == LEDGER or (rel.startswith("run/recipient-") and ".sqlite" in rel):
             continue
         if rel == "setup/verifying-key.bin":
             artifact, klass = "verifying-key", artifact_class(document, "verifying-key")
@@ -194,6 +212,24 @@ def residue(out: Path, markers: list[bytes]) -> int:
     files = sorted((out / "run").glob("recipient-*.sqlite*"))
     data = [p.read_bytes() for p in files if p.is_file()]
     return sum(any(marker in contents for contents in data) for marker in set(markers))
+
+
+def frames_elsewhere(out: Path, markers: list[bytes]) -> dict[str, int]:
+    """Distinct matches in every other file of the run, as raw bytes or as a JSON byte array.
+
+    ``recipient-forget`` reaches the recipient stores only. A client keeps the same sealed
+    frames in ``run/client-retry/``, and the recipient keys that open them stay in ``setup/``.
+    """
+    stores = {p for p in (out / "run").glob("recipient-*.sqlite*")}
+    forms = [(m, ",".join(map(str, m)).encode()) for m in sorted(set(markers))]
+    found = {}
+    for path in sorted(p for p in out.rglob("*") if p.is_file() and p not in stores):
+        data = path.read_bytes()
+        flat = data.translate(None, b" \t\r\n")
+        count = sum(raw in data or text in flat for raw, text in forms)
+        if count:
+            found[path.relative_to(out).as_posix()] = count
+    return found
 
 
 def _forget(runtime: Path, out: Path, store: Path, context: bytes) -> dict[str, Any]:
@@ -263,6 +299,42 @@ def forget_terminal(out: Path, runtime: Path, contexts: set[bytes]) -> list[dict
     return results
 
 
+def forget_clients(out: Path, runtime: Path) -> list[dict[str, Any]] | str:
+    """Delete the clients' retry copies with ``client-forget``, twice per client.
+
+    An older runtime has no such command; its copies then stay and are reported.
+    """
+    usage = subprocess.run([str(runtime)], capture_output=True, text=True, check=False, timeout=30)
+    if "client-forget" not in usage.stdout + usage.stderr:
+        return "not-supported-by-this-runtime"
+    results = []
+    for index in (1, 2, 3):
+        counts = []
+        for _ in range(2):
+            command = [str(runtime), "client-forget", "--setup", str(out / "setup")]
+            command += ["--ledger", str(out / LEDGER), "--sockets", str(out / "run")]
+            done = subprocess.run(
+                [*command, "--index", str(index)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            )
+            if done.returncode != 0:
+                raise ValueError(f"client-forget-exit-{done.returncode}")
+            report = json.loads(done.stdout)
+            if report["phase"] not in TERMINAL_PHASES or report["client"] != index:
+                raise ValueError("invalid-client-forget-report")
+            counts.append((report["removed"], report["left"]))
+        directory = out / f"run/client-retry/client-{index}"
+        if not directory.is_dir() or any(directory.iterdir()) or counts[1] != (0, 0):
+            raise ValueError("client-forget-postcondition")
+        results.append(
+            {"client": index, "files": counts[0][0], "reopened_command_files": counts[1][0]}
+        )
+    return results
+
+
 def verify_receipt(out: Path, verifier: Path) -> dict[str, Any]:
     receipts = [
         p for p in sorted(out.glob("*.json")) if p.name != "receipt.json" and _is_receipt(p)
@@ -323,6 +395,7 @@ def exercise_run(
     if not markers or present != len(set(markers)):
         raise ValueError("sealed-marker-baseline-missing")
     deleted = forget_terminal(out, runtime, contexts)
+    client_copies = forget_clients(out, runtime)
     after = run_inventory(document, out)
     refused = set()
     for item in after:
@@ -333,7 +406,7 @@ def exercise_run(
                 if str(error) == "retained-artifact-deletion":
                     refused.add(item["artifact"])
     return {
-        "schema_version": "data-policy-run-exercise-2.0.0",
+        "schema_version": "data-policy-run-exercise-2.2.0",
         "policy_id": document["policy_id"],
         "policy_version": document["version"],
         "policy_digest": policy_digest(document),
@@ -343,6 +416,7 @@ def exercise_run(
         },
         "terminal_rounds": sorted(c.hex() for c in contexts),
         "deleted": deleted,
+        "client_copies": client_copies,
         "packets_before": sum(1 for i in before if i["artifact"] == "recipient-private-packet"),
         "packets_after": sum(1 for i in after if i["artifact"] == "recipient-private-packet"),
         "sealed_packet_byte_scan": {
@@ -350,16 +424,20 @@ def exercise_run(
             "present_before": present,
             "present_after": residue(out, markers),
             "scope": "copied-recipient-sqlite-files-and-sidecars",
+            "still_in_other_files": frames_elsewhere(out, markers),
         },
         "retained_unchanged": retained_digest(before) == retained_digest(after),
         "retained_refused": sorted(refused),
         "uninventoried": uninventoried(out, after),
         "receipt": verify_receipt(out, verifier) if verifier is not None else "not-run",
         "limitations": [
-            "Synthetic run, using fzkml-run recipient-forget on disposable copied stores.",
+            "Synthetic run, using the fzkml-run forget commands on a disposable copy.",
             "Byte search covers two 32-byte ciphertext slices per packet, only in copied "
             "recipient databases and sidecars. It does not establish physical erasure.",
-            "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 (not decided).",
+            "Sealed frames stay in the files listed under still_in_other_files, if any. "
+            "Whoever holds one and the recipient's encryption key can still open it.",
+            "Retention periods and the data-rights owner are PLACEHOLDER-DEC-9 in this "
+            "policy version.",
             "Deletion does not reach copies held by other parties, backups, or released "
             "aggregates and models.",
         ],

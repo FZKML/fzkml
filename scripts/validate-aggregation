@@ -26,6 +26,10 @@ grep -q FZKML_CANARY_LEAK target/release/fzkml-run || { echo 'leak-hook-check-is
 # Any check that does not pass exits nonzero (specs/privacy/canary-harness-v2.json).
 cargo build --release --locked -p fzkml-run --features fault-injection
 cargo build --release --locked -p fzkml-core --bin fzkml-verify
+# Synthetic deletion of released, aborted, skipped and active rounds (#196).
+PYTHONPATH=.:src uv run --locked python scripts/exercise_deletion_scenarios.py \
+  --runtime target/release/fzkml-run --verifier target/release/fzkml-verify \
+  --output .tools/deletion-scenarios.json
 rm -rf .tools/canary-harness
 PYTHONPATH=src uv run --locked python -m fzkml_transcript.canary_harness \
   --work .tools/canary-harness --output .tools/canary-harness/result.json --timeout 300
