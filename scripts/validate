@@ -79,6 +79,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_reje
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_observer_views.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_privacy_skipped.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_observers.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_canary_harness.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_m0_range_ledger.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
@@ -154,3 +155,7 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pq_a
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_report_context.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v
+FRONTIER="python/fzkml_math/progress.py experiments/s05_certified_frontier/run.py tests/test_s07_certified_frontier.py"
+uv run --locked ruff check $FRONTIER
+uv run --locked ruff format --check $FRONTIER
+MYPYPATH=.:src uv run --locked mypy --explicit-package-bases $FRONTIER

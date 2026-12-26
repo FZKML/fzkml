@@ -392,7 +392,10 @@ pub fn explain(code: &str) -> &'static str {
             "Another run already released from this parent; this run cannot release."
         }
         "recipient-forget-not-terminal" => {
-            "The round is not released or aborted; a recipient forgets a round only after it ends (runbook: forget a round's recipient shares)."
+            "The round is not released, aborted or skipped; a recipient forgets a round only after it ends (runbook: forget a round's recipient shares)."
+        }
+        "no-release-successor-state" => {
+            "Only a round that aborted after reserving a disclosure, and whose parent came from a release, can be skipped (runbook: disclosure reserved, round aborted)."
         }
         "recipient-store-in-use" => {
             "A recipient process holds this store open; stop it, then forget again (runbook: forget a round's recipient shares)."
@@ -484,6 +487,7 @@ pub(crate) fn build_status(
     let accepted = recorded.iter().filter(|s| s.state == "accepted").count();
     let consumed = round.phase != "released"
         && round.phase != "aborted"
+        && round.phase != "skipped"
         && ledger.current_head()?.id()? != manifest.context.parent.id()?;
     let (terminal, retry_safe, next_action) = match round.phase.as_str() {
         _ if consumed => (
@@ -513,6 +517,11 @@ pub(crate) fn build_status(
             true,
             false,
             "None for this run. Disclosure class is retained; see the runbook section 'disclosure reserved, round aborted'.".into(),
+        ),
+        "skipped" => (
+            true,
+            false,
+            "None for this run: skipped without a release. Disclosure class is retained; derive the next round with `fzkml-run next-round`.".into(),
         ),
         _ => (false, false, "Unknown phase; stop and escalate.".into()),
     };

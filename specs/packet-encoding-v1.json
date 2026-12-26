@@ -52,7 +52,7 @@
     "info": "fzkml-packet-v1",
     "recipient_key": "per-recipient X25519 public key; since OS-27 (#215) bound in Context v2 (context.recipient_encryption_keys[i]) and certified for the session by the recipient's Ed25519 key in context.recipients[i] over SHA-256('recipient-encryption-key-v1' 0x00 JSON([session, i+1, key])); the certificates are manifest.recipient_encryption_certificates in the authority-signed run manifest (OS-10, #198)",
     "confirmed_by_reviewer": false,
-    "recipient_key_file": "keys/recipient-<i>-encryption.key, 0600, fzkml-key-v1 header with kind recipient-encryption and algorithm hpke-dhkem-x25519-hkdf-sha256 (crates/fzkml-run/src/keys.rs)"
+    "recipient_key_file": "keys/recipient-<i>-encryption.key, 0600, specs/key-file-v1.md header with kind 4 and backend hpke-dhkem-x25519-hkdf-sha256 (crates/fzkml-run/src/keys.rs); older JSON files stay readable"
   },
   "frame": {
     "fields": [
