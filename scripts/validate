@@ -138,6 +138,12 @@ if [[ $lineage_status != 1 ]] || ! grep -q '"message": "claimed-initial-snapshot
   echo "S02 lineage check: wrong snapshot exited $lineage_status, expected 1 with the identity mismatch" >&2
   exit 1
 fi
+# Recorded run of the S02 data references (#20, #97-#102); its tests run with test_s02_*.py.
+DATA_RUN="python/fzkml_math/data_run.py scripts/run_s02_data.py tests/test_s02_data_run.py"
+uv run --locked ruff check $DATA_RUN
+uv run --locked ruff format --check $DATA_RUN
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $DATA_RUN
+PYTHONPATH=.:src uv run --locked python scripts/run_s02_data.py --repeats 3 --output "$(mktemp -d)/s02-data-run.json"
 
 # OS-30 (#236): round-cost harness and the committed record.
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_cost.py -v
