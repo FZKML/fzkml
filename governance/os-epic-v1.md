@@ -2,7 +2,7 @@
 
 Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.
 Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: none.
-Issue and exit states observed at `838e9a684bc75d3b7d70c5eb732154a68bb903b7` on 2026-12-24.
+Issue and exit states observed at `b52e1ac0977ef722478ae9383d4142dd6176e358` on 2026-12-26.
 
 ## Stages
 
@@ -34,7 +34,7 @@ Issue and exit states observed at `838e9a684bc75d3b7d70c5eb732154a68bb903b7` on 
 | 2 | OS-12 | #200 | closed | S03 | OS-06 (#194) specification | round committed once: release table, outbox, writer fencing, restart trace | no |
 | 2 | OS-13 | #201 | closed | S03; S01 owns fzkml-verify | OS-02 (#191), OS-10 (#198), OS-11 (#199), OS-12 (#200) | multi-process synthetic round with genuine proofs and receipt verified by fzkml-verify receipt | no |
 | 2 | OS-28 | #216 | closed | S01 with S03; reviewer under #107 | DEC-8; OS-01 (#190) merged | sealed-packet tests pass and an OS-11 (#199) round delivers packets across processes | no |
-| 2 | OS-31 | #218 | open | S04 | OS-13 (#201) script on main; workflow reviewer named (DEC-2) | one run on refs/heads/main retains demo-report.json and a seeded verifier mutation fails the job | no |
+| 2 | OS-31 | #218 | closed | S04 | OS-13 (#201) script on main; workflow reviewer named (DEC-2) | one run on refs/heads/main retains demo-report.json and a seeded verifier mutation fails the job | no |
 | 3 | OS-05 | #193 | open | S02 (schema, digests); S01 (Rust field change inside OS-27) | snapshot/preprocessing/consent schema on main (stage 2 part) | digests bound in the round state through OS-27 (#215) | no |
 | 3 | OS-06 | #194 | closed | S02 (specification, accountant, replay export); S03 (durable.rs table) | specification on main (stage 1-2 part, input to OS-12) | one release identity across ledger, observer and export | no |
 | 3 | OS-09 | #197 | closed | S02 | pinned S02 revisions identified | S02 privacy and data references on main | no |
