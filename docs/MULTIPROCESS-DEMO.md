@@ -227,8 +227,8 @@ evidence about these encodings and these files only.
   maps role reuse to `role-key-reuse`.
 - Groth16 keys use OS-03 key files under `setup/proof-keys/`. The registry resolves
   them by proof key, relation, and key epoch. Receipts carry the verifying-key file.
-- Role signing keys and recipient HPKE keys use the JSON key-file header in
-  `crates/fzkml-run/src/keys.rs`.
+- Role signing keys and recipient HPKE keys use the same binary key-file header
+  (kinds 3 and 4, `specs/key-file-v1.md`). Older JSON key files stay readable.
 - The recipient HPKE public keys are bound in Context v2 (OS-27 (#215)) and
   certified for each session by the recipient's Ed25519 key; the operator generates
   every recipient key. The OS-28 (#216) construction is implemented but unreviewed
