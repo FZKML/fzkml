@@ -125,6 +125,9 @@ def release(
     uniform: Uniform = secrets.randbelow,
 ) -> dict[str, Any]:
     """Noisy weighted sum, then RNE and a clamp; never an abort that reads the clean sum."""
+    # Wrapping keeps the DP bound but can turn a large positive sum into a negative one.
+    if mechanism.wrap_bound() >= Fraction(1, 2**64):
+        raise ValueError("modulus-wrap-bound")
     updates = tuple(ps.local_update(w, x, y) for x, y in records)
     total, denominator, _ = ps.decode(weights, updates)
     noisy = mechanism.release_sum(total, uniform)

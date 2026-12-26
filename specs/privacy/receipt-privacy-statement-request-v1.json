@@ -1,0 +1,28 @@
+{
+  "version": "receipt-privacy-statement-request-v1",
+  "issue": "#57, #55",
+  "status": "request from S02 to S03; no receipt has this field today",
+  "field": "privacy_statement",
+  "value": {
+    "label": "no-dp",
+    "unsupported_claims": {
+      "id": "unsupported-claims-v1",
+      "sha256": "df94711f0e05883eedeba5e0a6aa8a0ad6c7440bd06280fa73f6e0aa7a29b53b"
+    },
+    "observer_definition": {
+      "id": "observer-views-pilot-a1-v1",
+      "sha256": "e33a9acc66b3cbd6a952c8bef71d035fd62bd6c6230fe245ae67edb2541980a1"
+    }
+  },
+  "files": {
+    "unsupported_claims": "specs/privacy/unsupported-claims-v1.md",
+    "observer_definition": "specs/privacy/observer-views-pilot-a1-v1.json"
+  },
+  "rules": [
+    "Both digests are plain SHA-256 of the file bytes, without a domain prefix.",
+    "The value lies in the certificate body that the authority signs, so it cannot be changed after the release.",
+    "The verifier compares both digests with its trust anchors and refuses a missing or different value.",
+    "The only accepted label is no-dp. Another label is refused until a reviewed mechanism is active.",
+    "Receipts issued before the field exists stay valid under their own version and say nothing about privacy."
+  ]
+}

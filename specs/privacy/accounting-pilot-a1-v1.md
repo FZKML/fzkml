@@ -134,6 +134,9 @@ Each rule has a test:
 * **Open decision (not made here):** whether the operator and auditor are meant to be
   protected observers at all, or are declared coordinator-view observers (DEC-9, DEC-10).
 
+Decision packet: `docs/DP-DECISION-PACKET.md`. Claims not supported: `unsupported-claims-v1.md`.
+A joined reference with one journal per observer: `python/fzkml_math/pilot_release_plan.py`.
+
 ## Limitations
 
 * Not integrated. There is no runtime accountant, noise or root in the certificate.
