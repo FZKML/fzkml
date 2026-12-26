@@ -1,0 +1,90 @@
+{
+  "version": "regression-mutations-s02-v1",
+  "scope": "Reference code on synthetic numbers. A killed mutation shows that one named test notices one wrong assumption. It is no proof of the theorem, no independent review and no statement about the runtime.",
+  "topics": {
+    "correlated-releases": [
+      {"assumption": "A known neighbour release lowers the remaining noise.", "file": "src/fzkml_transcript/algebra.py", "old": "uu[i][j] - correction[i][j]", "new": "uu[i][j]", "test": "test_transcript_privacy"},
+      {"assumption": "Every noise source adds to the joint covariance.", "file": "src/fzkml_transcript/algebra.py", "old": "total[i][j] += contribution[i][j]", "new": "total[i][j] = contribution[i][j]", "test": "test_transcript_privacy_cross_round"}
+    ],
+    "singular-covariance": [
+      {"assumption": "A shift outside the noise support has no finite cost.", "file": "src/fzkml_transcript/algebra.py", "old": "    if solution is None:\n        return None", "new": "    if solution is None:\n        return Fraction(0)", "test": "test_transcript_privacy"},
+      {"assumption": "A zero pivot with a nonzero row is not positive semidefinite.", "file": "src/fzkml_transcript/algebra.py", "old": "if any(work[k][j] != 0 for j in range(k + 1, len(a))):", "new": "if False:", "test": "test_transcript_privacy"}
+    ],
+    "reused-entropy": [
+      {"assumption": "One entropy instance serves one release.", "file": "src/fzkml_transcript/entropy.py", "old": "if entropy_instance_id in self._instances:", "new": "if False:", "test": "test_transcript_privacy"},
+      {"assumption": "Noise the observer knows does not protect.", "file": "src/fzkml_transcript/algebra.py", "old": "if name in survivors - revealed:", "new": "if name in survivors:", "test": "test_transcript_privacy_cross_round"}
+    ],
+    "changing-cohorts": [
+      {"assumption": "The accounted law holds for one fixed cohort.", "file": "python/fzkml_math/privacy_reference.py", "old": "if cohort != self._profile.cohort:", "new": "if False:", "test": "test_s02_privacy_reference"},
+      {"assumption": "Naming a theorem gives no amplification.", "file": "src/fzkml_transcript/sampling.py", "old": "if theorem_reference is not None:", "new": "if False:", "test": "test_s02_misleading_evidence"}
+    ],
+    "completion-aware-selection-bias": [
+      {"assumption": "Weights use the final inclusion probability.", "file": "src/fzkml_transcript/sampling.py", "old": "* exact(vectors[c][j]) / probabilities[c]", "new": "* exact(vectors[c][j])", "test": "test_transcript_privacy"},
+      {"assumption": "Inclusions can depend on each other.", "file": "src/fzkml_transcript/sampling.py", "old": "* (joint - marginal[i] * marginal[j])", "new": "* (joint - joint * (i != j) - marginal[i] * marginal[j] * (i == j))", "test": "test_transcript_privacy"},
+      {"assumption": "A client who never finishes cannot be reweighted.", "file": "src/fzkml_transcript/sampling.py", "old": "or (exact(weights[c]) > 0 and probabilities[c] == 0)", "new": "or False", "test": "test_transcript_privacy"}
+    ],
+    "private-join-contribution-bounds": [
+      {"assumption": "Only the first `cap` matches of an entity count.", "file": "python/fzkml_math/join_reference.py", "old": "chosen = matches[: policy.cap]", "new": "chosen = matches", "test": "test_s02_join"},
+      {"assumption": "Each match is clipped.", "file": "python/fzkml_math/join_reference.py", "old": "max(-policy.clip, min(policy.clip, sum(r.value for r in combination)))", "new": "sum(r.value for r in combination)", "test": "test_s02_misleading_evidence"},
+      {"assumption": "Replacing an entity costs twice adding one.", "file": "python/fzkml_math/join_reference.py", "old": "(2 if adjacency == \"replace-entity\" else 1)", "new": "1", "test": "test_s02_join"},
+      {"assumption": "Two names of one person count as one entity.", "file": "python/fzkml_math/join_reference.py", "old": "dict(policy.entity_map).get(r.entity, r.entity)", "new": "r.entity", "test": "test_s02_join"},
+      {"assumption": "Only the approved recipient sees the output.", "file": "python/fzkml_math/join_reference.py", "old": "if purpose != policy.purpose or recipient not in (", "new": "if False and recipient not in (", "test": "test_s02_join"}
+    ],
+    "compression-residuals": [
+      {"assumption": "The residual of earlier rounds enters the sent update.", "file": "src/fzkml_research/compression.py", "old": "residual_bound = factor * (config.bound + residual_bound)", "new": "residual_bound = Fraction(0)", "test": "test_s02_research_checks"},
+      {"assumption": "What was not sent stays in the residual.", "file": "src/fzkml_research/compression.py", "old": "residual = tuple(a - b for a, b in zip(combined, sent, strict=True))", "new": "residual = tuple(Fraction(0) for _ in combined)", "test": "test_s02_compression_trajectory"}
+    ],
+    "fairness-coverage": [
+      {"assumption": "The sampling error of both groups widens the bound.", "file": "src/fzkml_research/evaluation.py", "old": "            + sum(radii)\n", "new": "", "test": "test_s02_research_checks"},
+      {"assumption": "Missing records of a group widen the bound.", "file": "src/fzkml_research/evaluation.py", "old": "            + sum(missing_fractions)\n", "new": "", "test": "test_s02_research_contracts"},
+      {"assumption": "A group that is too small gives no bound.", "file": "src/fzkml_research/evaluation.py", "old": "if any(n <= 2 * b for n in noisy_denominators):", "new": "if all(n <= 2 * b for n in noisy_denominators):", "test": "test_s02_research_checks"}
+    ],
+    "false-discovery-control": [
+      {"assumption": "The error is shared among all declared tests.", "file": "src/fzkml_research/audit.py", "old": "error = plan.family_error / (2 * plan.registered_tests)", "new": "error = plan.family_error / 2", "test": "test_s02_misleading_evidence"},
+      {"assumption": "A registered test cannot disappear from the report.", "file": "src/fzkml_research/audit.py", "old": "require(set(trials) == known, \"audit-registered-test-missing\")", "new": "", "test": "test_s02_research_checks"}
+    ],
+    "stale-models-after-removal": [
+      {"assumption": "The model is solved again without the removed rows.", "file": "specifications/data_outcomes/reference.py", "old": "new = solve(downdated, target)", "new": "new = old", "test": "test_s02_retained_removal_boundary"},
+      {"assumption": "The commitment covers the retained rows only.", "file": "specifications/data_outcomes/reference.py", "old": "[(r.identity, [str(v) for v in r.x], str(r.y)) for r in retained]", "new": "[(r.identity, [str(v) for v in r.x], str(r.y)) for r in rows]", "test": "test_s02_retained_removal_boundary"},
+      {"assumption": "A deletion gives no privacy budget back.", "file": "specifications/data_outcomes/reference.py", "old": "and F(record[\"privacy_spent_after\"]) >= F(trusted[\"privacy_spent_before\"]) >= 0,", "new": "and True,", "test": "test_s02_retained_removal_boundary"},
+      {"assumption": "Every known copy needs an action, caches included.", "file": "specifications/data_outcomes/reference.py", "old": "        == set(record[\"artifact_actions\"])\n        == set(trusted[\"known_artifacts\"]),", "new": "        == set(record[\"known_artifacts\"]),", "test": "test_s02_retained_removal_boundary"}
+    ],
+    "coalition-utility-tables": [
+      {"assumption": "An incomplete table is refused.", "file": "specifications/data_outcomes/reference.py", "old": "require(set(utility) == set(coalitions(players)), \"incomplete-coalition-table\")", "new": "", "test": "test_s02_valuation_missing_values"},
+      {"assumption": "A complete table is compared with measured utilities.", "file": "specifications/data_outcomes/reference.py", "old": "all(abs(original[s] - surrogate[s]) <= eta for s in original),", "new": "True,", "test": "test_s02_misleading_evidence"},
+      {"assumption": "Each ordering of the players has the same weight.", "file": "specifications/data_outcomes/reference.py", "old": "math.factorial(len(s)) * math.factorial(n - len(s) - 1)", "new": "math.factorial(n - 1) * (len(s) == 0)", "test": "test_s02_misleading_evidence"}
+    ],
+    "fixture-splits": [
+      {"assumption": "Training and evaluation share no entity.", "file": "scripts/research_fixtures.py", "old": "if train_entities & evaluation_entities:", "new": "if False:", "test": "test_s02_misleading_evidence"},
+      {"assumption": "A label that arrives after the cutoff is not used for training.", "file": "scripts/research_fixtures.py", "old": "and time <= cutoff and available <= cutoff:", "new": "and time <= cutoff:", "test": "test_s02_misleading_evidence"},
+      {"assumption": "Copies of one record must agree.", "file": "scripts/research_fixtures.py", "old": "if groups[group] != content:", "new": "if False:", "test": "test_s02_misleading_evidence"}
+    ],
+    "snapshot-lineage": [
+      {"assumption": "The transformation version is part of the identity.", "file": "python/fzkml_math/data_lineage.py", "old": "node = {\"op\": op, \"version\": version, \"parameters\"", "new": "node = {\"op\": op, \"version\": \"\", \"parameters\"", "test": "test_s02_lineage"},
+      {"assumption": "The source partitions are part of the identity.", "file": "python/fzkml_math/data_lineage.py", "old": "\"partition_inventory\": {p[\"organization\"]: p[\"digest\"] for p in parts},", "new": "\"partition_inventory\": {p[\"organization\"]: \"\" for p in parts},", "test": "test_s02_lineage"},
+      {"assumption": "A record after the cutoff is left out.", "file": "python/fzkml_math/data_lineage.py", "old": "if r.time > policy.cutoff:", "new": "if False:", "test": "test_s02_lineage"},
+      {"assumption": "Membership in a selection is not completeness.", "file": "python/fzkml_math/data_lineage.py", "old": "        return \"selection-membership-only\"", "new": "        return \"complete\"", "test": "test_s02_lineage"},
+      {"assumption": "A missing source partition is noticed.", "file": "python/fzkml_math/data_lineage.py", "old": "if state[\"manifest\"][\"partition_inventory\"] != expected_inventory:", "new": "if False:", "test": "test_s02_lineage"}
+    ],
+    "summary-cache": [
+      {"assumption": "A cached summary belongs to one snapshot.", "file": "python/fzkml_math/summary_cache.py", "old": "\"snapshot\": snapshot_id,", "new": "\"snapshot\": \"\",", "test": "test_s02_summaries"},
+      {"assumption": "A cached summary belongs to one policy version.", "file": "python/fzkml_math/summary_cache.py", "old": "\"policy\": policy,", "new": "\"policy\": \"\",", "test": "test_s02_summaries"},
+      {"assumption": "The approximation error grows with the slope.", "file": "python/fzkml_math/summary_cache.py", "old": "delta = F(1, 4) * (abs(b) + 1)", "new": "delta = F(1, 64)", "test": "test_s02_summaries"},
+      {"assumption": "Preparation counts before a summary pays off.", "file": "python/fzkml_math/summary_cache.py", "old": "math.floor(setup_seconds / saving) + 1", "new": "1", "test": "test_s02_summaries"},
+      {"assumption": "A cached summary is no cached proof.", "file": "python/fzkml_math/summary_cache.py", "old": "\"unavailable-not-a-cached-proof\"", "new": "\"cached-proof\"", "test": "test_s02_misleading_evidence"}
+    ],
+    "released-function-sensitivity": [
+      {"assumption": "Rounding resolves ties to even.", "file": "python/fzkml_math/pilot_sensitivity.py", "old": "(2 * r == d and q % 2 == 1)", "new": "(2 * r == d)", "test": "test_pilot_sensitivity"},
+      {"assumption": "A client's weight multiplies its change.", "file": "python/fzkml_math/pilot_sensitivity.py", "old": "best_sum = max(best_sum, c * width)", "new": "best_sum = max(best_sum, width)", "test": "test_pilot_sensitivity"},
+      {"assumption": "An abort depends on the data.", "file": "python/fzkml_math/pilot_sensitivity.py", "old": "if inside[0] != inside[1]:", "new": "if False:", "test": "test_pilot_sensitivity"}
+    ],
+    "data-binding-v3": [
+      {"assumption": "Schema, preprocessing and policy stay fixed for one ledger.", "file": "python/fzkml_math/state_v3.py", "old": "if any(bytes(state[k]) != genesis[k] for k in FIXED_FIELDS):", "new": "if False:", "test": "test_state_v3"},
+      {"assumption": "A declaration belongs to one round.", "file": "python/fzkml_math/state_v3.py", "old": "if (item.issuer, item.session, item.round) != (issuer, session, round_id):", "new": "if (item.issuer, item.session) != (issuer, session):", "test": "test_state_v3"},
+      {"assumption": "An unsalted digest is no hiding commitment.", "file": "python/fzkml_math/state_v3.py", "old": "if item.commitment in known_unsalted:", "new": "if False:", "test": "test_state_v3"},
+      {"assumption": "A skipped round keeps the snapshot of its parent.", "file": "python/fzkml_math/state_v3.py", "old": "value = parent | {\"sequence\": parent[\"sequence\"] + 1}\n", "new": "value = parent | {\"sequence\": parent[\"sequence\"] + 1, \"snapshot\": list(ZERO)}\n", "test": "test_state_v3"},
+      {"assumption": "Both schema digests come from the same canonical bytes.", "file": "python/fzkml_math/state_v3.py", "old": "if canonical(value) != approved:", "new": "if False:", "test": "test_state_v3"},
+      {"assumption": "The first round has no parent release.", "file": "python/fzkml_math/state_v3.py", "old": "if (context[\"parent_release\"] is None) != (parent[\"sequence\"] == 0):", "new": "if False:", "test": "test_state_v3"}
+    ]
+  }
+}
