@@ -20,7 +20,9 @@ use ark_r1cs_std::boolean::Boolean;
 use ark_relations::r1cs::ConstraintMatrices;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Omit {
+pub(crate) enum Omit {
+    /// `proof.rs` `rounded`: `n == d * q + r` dropped.
+    Division,
     /// `proof.rs` `rounded`: `bound(q, -1024, 1024)` equalities dropped.
     QuotientRange,
     /// `bound(r, 0, max_d - 1)` equalities dropped (the only `r >= 0` check when d < max_d).
@@ -31,11 +33,19 @@ enum Omit {
     GapRange,
     /// `increment = greater` instead of `greater | (equal & parity)`.
     TieParity,
+    /// `less + equal + greater == 1` dropped.
+    SelectorSum,
+    /// `(delta + 1 + gap) * less == 0` dropped.
+    LessSign,
+    /// `delta * equal == 0` dropped.
+    EqualSign,
+    /// `(delta - 1 - gap) * greater == 0` dropped.
+    GreaterSign,
 }
 
 /// Every free witness value of `rounded`; bound bits are derived from the hints.
 #[derive(Clone, Copy, Debug)]
-struct RoundWitness {
+pub(crate) struct RoundWitness {
     q: Fr,
     q_hint: i128,
     r: i128,
@@ -45,7 +55,7 @@ struct RoundWitness {
     gap: i128,
 }
 impl RoundWitness {
-    fn honest(n: i128, d: i128) -> Self {
+    pub(crate) fn honest(n: i128, d: i128) -> Self {
         let (q, r) = (n.div_euclid(d), n.rem_euclid(d));
         let delta = 2 * r - d;
         Self {
@@ -57,6 +67,10 @@ impl RoundWitness {
             greater: delta > 0,
             gap: (delta.abs() - 1).max(0),
         }
+    }
+    /// The rounded result: the quotient plus the increment the selectors give.
+    pub(crate) fn output(&self) -> i128 {
+        self.q_hint + i128::from(self.greater || (self.equal && self.q_hint & 1 == 1))
     }
     fn small(q: i128, r: i128, less: bool, equal: bool, greater: bool, gap: i128) -> Self {
         Self {
@@ -73,7 +87,7 @@ impl RoundWitness {
 
 /// Same allocations and constraints as `proof::bound`; `enforce = false` drops only
 /// the two bit-sum equalities, keeping the witness layout.
-fn mirror_bound(
+pub(crate) fn mirror_bound(
     cs: ConstraintSystemRef<Fr>,
     v: &FpVar<Fr>,
     value: i128,
@@ -105,7 +119,7 @@ fn mirror_bound(
 }
 
 /// `proof::rounded` with an injected witness and at most one omitted constraint.
-fn mirror_rounded(
+pub(crate) fn mirror_rounded(
     cs: ConstraintSystemRef<Fr>,
     n: &FpVar<Fr>,
     d: &FpVar<Fr>,
@@ -135,7 +149,11 @@ fn mirror_rounded(
         max_d - 1,
         keep(Omit::RemainderHigh),
     )?;
-    n.enforce_equal(&(d * &q + &r))?;
+    // Allocated also when the equality is omitted, to keep the witness layout.
+    let recomposed = d * &q + &r;
+    if keep(Omit::Division) {
+        n.enforce_equal(&recomposed)?;
+    }
     let delta = &r * field(2) - d;
     let less = Boolean::new_witness(cs.clone(), || Ok(w.less))?;
     let equal = Boolean::new_witness(cs.clone(), || Ok(w.equal))?;
@@ -143,12 +161,25 @@ fn mirror_rounded(
     let l = FpVar::from(less);
     let e = FpVar::from(equal.clone());
     let g = FpVar::from(greater.clone());
-    (&l + &e + &g).enforce_equal(&FpVar::Constant(Fr::ONE))?;
+    let zero = FpVar::Constant(Fr::ZERO);
+    if keep(Omit::SelectorSum) {
+        (&l + &e + &g).enforce_equal(&FpVar::Constant(Fr::ONE))?;
+    }
     let gap = FpVar::new_witness(cs.clone(), || Ok(field(w.gap)))?;
     mirror_bound(cs, &gap, w.gap, 0, max_d - 1, keep(Omit::GapRange))?;
-    ((&delta + field(1) + &gap) * l).enforce_equal(&FpVar::Constant(Fr::ZERO))?;
-    (&delta * e).enforce_equal(&FpVar::Constant(Fr::ZERO))?;
-    ((delta - field(1) - gap) * g).enforce_equal(&FpVar::Constant(Fr::ZERO))?;
+    // The products are always allocated, so an omitted equality keeps the witness layout.
+    let product = (&delta + field(1) + &gap) * l;
+    if keep(Omit::LessSign) {
+        product.enforce_equal(&zero)?;
+    }
+    let product = &delta * e;
+    if keep(Omit::EqualSign) {
+        product.enforce_equal(&zero)?;
+    }
+    let product = (delta - field(1) - gap) * g;
+    if keep(Omit::GreaterSign) {
+        product.enforce_equal(&zero)?;
+    }
     // Same allocation order as `greater | (equal & parity)`.
     let tie = equal & parity;
     let increment = greater.clone() | tie;
@@ -161,11 +192,11 @@ fn mirror_rounded(
 }
 
 /// Finalized matrices and the full assignment `[instance.., witness..]`.
-struct Built {
-    matrices: ConstraintMatrices<Fr>,
-    assignment: Vec<Fr>,
+pub(crate) struct Built {
+    pub(crate) matrices: ConstraintMatrices<Fr>,
+    pub(crate) assignment: Vec<Fr>,
 }
-fn finish(cs: ConstraintSystemRef<Fr>) -> Built {
+pub(crate) fn finish(cs: ConstraintSystemRef<Fr>) -> Built {
     cs.finalize();
     let matrices = cs.to_matrices().expect("matrices");
     let inner = cs.borrow().expect("constraint system");
@@ -177,7 +208,7 @@ fn finish(cs: ConstraintSystemRef<Fr>) -> Built {
     }
 }
 /// Indices and residuals `<a,z>*<b,z> - <c,z>` of every violated row.
-fn violated(matrices: &ConstraintMatrices<Fr>, z: &[Fr]) -> Vec<(usize, Fr)> {
+pub(crate) fn violated(matrices: &ConstraintMatrices<Fr>, z: &[Fr]) -> Vec<(usize, Fr)> {
     assert_eq!(
         z.len(),
         matrices.num_instance_variables + matrices.num_witness_variables,
@@ -267,6 +298,21 @@ fn check_round_mutant(case: Case) -> Vec<(usize, Fr)> {
         "{fault:?}: real gadget admits a wrong output"
     );
     rows
+}
+
+#[test]
+fn division_mutant_admits_an_unrelated_quotient() {
+    // RNE(36/4) = 9. Without n = d * q + r: q = 10, r = 0 gives 10.
+    let rows = check_round_mutant(Case {
+        n: 36,
+        d: 4,
+        d_public: true,
+        max_d: 12,
+        fault: Omit::Division,
+        adversarial: RoundWitness::honest(40, 4),
+        wrong_output: field(10),
+    });
+    assert_eq!(rows.len(), 1);
 }
 
 #[test]
@@ -368,6 +414,51 @@ fn tie_parity_mutant_rounds_half_down() {
     });
     assert!(violated(&mutant.matrices, &mutant.assignment).is_empty());
     assert_eq!(crate::round_even(8, 16).expect("oracle"), 0);
+}
+
+#[test]
+fn selector_mutants_flip_rounding_that_the_gadget_rejects() {
+    // 25/16: q = 1, r = 9, delta = 2, RNE = 2. 17/16: q = 1, r = 1, delta = -14, RNE = 1.
+    // Each wrong selector gives the other neighbour, and exactly the omitted row fails.
+    for (n, fault, adversarial, wrong) in [
+        // No selector set: every sign product is zero and nothing is added (truncation).
+        (
+            25,
+            Omit::SelectorSum,
+            RoundWitness::small(1, 9, false, false, false, 0),
+            1,
+        ),
+        (
+            25,
+            Omit::LessSign,
+            RoundWitness::small(1, 9, true, false, false, 0),
+            1,
+        ),
+        // `equal` with odd q adds one although delta is not zero.
+        (
+            17,
+            Omit::EqualSign,
+            RoundWitness::small(1, 1, false, true, false, 0),
+            2,
+        ),
+        (
+            17,
+            Omit::GreaterSign,
+            RoundWitness::small(1, 1, false, false, true, 0),
+            2,
+        ),
+    ] {
+        let rows = check_round_mutant(Case {
+            n,
+            d: 16,
+            d_public: false,
+            max_d: 16,
+            fault,
+            adversarial,
+            wrong_output: field(wrong),
+        });
+        assert_eq!(rows.len(), 1, "{fault:?}: {rows:?}");
+    }
 }
 
 #[test]
@@ -499,5 +590,130 @@ fn output_bound_alone_rejects_81_when_output_equality_is_omitted() {
         );
         encoded.output = 9;
         assert!(Statement::decode(&encoded.encode()).is_ok());
+    }
+}
+
+#[test]
+fn intermediate_bounds_are_implied_and_each_rejects_one_past_its_limit() {
+    // Implied: over the whole input domain no honest intermediate leaves its bound. The
+    // prediction, residual and gradient bounds are attained; the update bound (80) is not.
+    let round = |n: i128, d: i128| crate::round_even(n, d).expect("bounded operands");
+    let mut largest = [0_i128; 4];
+    for w in -32..=32_i128 {
+        for x in -32..=32_i128 {
+            let prediction = round(w * x, 16);
+            for y in -32..=32_i128 {
+                let residual = prediction - y;
+                let gradient = round(residual * x, 16);
+                let update = w - round(gradient, 4);
+                for (seen, value) in largest
+                    .iter_mut()
+                    .zip([prediction, residual, gradient, update])
+                {
+                    *seen = (*seen).max(value.abs());
+                }
+            }
+        }
+    }
+    assert_eq!(largest, [64, 96, 192, 34]);
+    // Enforced: an intermediate can only leave its bound together with an input. The
+    // control moves the same input out of range with every intermediate inside, so the
+    // extra violated rows belong to the named intermediate bound.
+    let base = Batch {
+        w: 8,
+        x: [1, 1, 1],
+        y: [0, 0, 0],
+        counts: [1, 2, 1],
+    };
+    for (name, bad, intermediates, violations) in [
+        // Prediction RNE(33*32/16) = 66; residual 34, gradient 68, update 16.
+        (
+            "prediction",
+            Batch {
+                w: 33,
+                x: [32, 1, 1],
+                y: [32, 2, 2],
+                ..base
+            },
+            [66, 34, 68, 16],
+            2,
+        ),
+        // Residual 62 + 35 = 97; gradient RNE(97*31/16) = 188.
+        (
+            "residual",
+            Batch {
+                w: 32,
+                x: [31, 1, 1],
+                y: [-35, 2, 2],
+                ..base
+            },
+            [62, 97, 188, -15],
+            2,
+        ),
+        // Gradient RNE(96*33/16) = 198 with prediction 64 and residual 96.
+        (
+            "gradient",
+            Batch {
+                w: 31,
+                x: [33, 1, 1],
+                y: [-32, 2, 2],
+                ..base
+            },
+            [64, 96, 198, -19],
+            2,
+        ),
+        // Update 81 at all three clients, then the claimed output 81: 1 + 3 + 1 rows.
+        (
+            "update",
+            Batch {
+                w: 81,
+                x: [0; 3],
+                y: [0; 3],
+                ..base
+            },
+            [0, 0, 0, 81],
+            5,
+        ),
+    ] {
+        let witness = super::tests::unchecked_witness(&bad);
+        let residual = witness.predictions[0] - bad.y[0];
+        assert_eq!(
+            [
+                witness.predictions[0],
+                residual,
+                witness.gradients[0],
+                witness.updates[0]
+            ],
+            intermediates,
+            "{name}"
+        );
+        assert_eq!(evaluate(&bad).unwrap_err(), ContractError("input-range"));
+        let rows = circuit_rows(unchecked_circuit(bad));
+        assert_eq!(rows.len(), violations, "{name}: {rows:?}");
+    }
+    let control = Batch {
+        w: 33,
+        y: [2, 2, 2],
+        ..base
+    };
+    assert_eq!(circuit_rows(unchecked_circuit(control)).len(), 1);
+}
+
+#[test]
+fn wrong_domain_input_violates_only_the_domain_equality() {
+    // Instance variable 1 is the contract domain (`public_inputs`, first element).
+    let b = fixture();
+    let statement = opening(b).statement(Context::synthetic([5; 32], b.counts), 9);
+    assert_eq!(public_inputs(&statement)[0], domain());
+    let cs = ConstraintSystem::new_ref();
+    PrivateCircuit::new(opening(b), evaluate(&b).expect("eval"), statement)
+        .generate_constraints(cs.clone())
+        .expect("synthesize");
+    let mut built = finish(cs);
+    assert!(violated(&built.matrices, &built.assignment).is_empty());
+    assert_eq!(built.assignment[1], domain());
+    for other in [domain() + field(1), Fr::ZERO, Fr::ONE] {
+        built.assignment[1] = other;
+        assert_eq!(violated(&built.matrices, &built.assignment).len(), 1);
     }
 }
