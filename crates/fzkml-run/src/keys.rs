@@ -1,9 +1,9 @@
 //! Role signing keys, enrollment records, revocation export and authority rotation
 //! (OS-17 (#205), and the key files and enrollment of OS-11 (#199)).
 //!
-//! Ed25519 signing files use the OS-03 binary header and the OS-17 role body.
-//! Existing private JSON signing files remain readable for recovery. Recipient
-//! HPKE encryption files use the separate OS-28 encoding.
+//! Ed25519 signing files and recipient HPKE encryption files use the OS-03 binary
+//! header (kinds 3 and 4) and the OS-17 role body. Existing private JSON files of both
+//! kinds remain readable for recovery; no JSON key file is written (#243).
 use crate::{Result, ensure, hash, hex_id, sign, verify};
 use ed25519_dalek::SigningKey;
 use fzkml_core::ContractError;
@@ -127,6 +127,11 @@ pub fn read_private(path: &Path) -> Result<Vec<u8>> {
     std::fs::read(path).map_err(|_| ContractError("private-file-read"))
 }
 
+/// A legacy JSON key file starts with `{`; anything else must be the binary format.
+fn is_json(bytes: &[u8]) -> bool {
+    bytes.iter().find(|byte| !byte.is_ascii_whitespace()) == Some(&b'{')
+}
+
 pub fn generate(
     role: &str,
     created_run: Option<Id>,
@@ -170,21 +175,24 @@ impl RoleKeyFile {
         })
     }
     pub fn save(&self, path: &Path) -> Result<()> {
-        let bytes = if self.header.kind == SIGNING_KIND {
-            let header = BinaryKeyHeader {
-                kind: KeyKind::RoleSigning,
-                backend: SIGNING_ALGORITHM.into(),
-                relation_id: Vec::new(),
-                key_epoch: self.header.key_epoch,
-                key_id: hex_id(&self.header.key_id)?,
-            };
-            let body = serde_json::to_vec(&(&self.role, &self.created_run, &self.secret_key))
-                .map_err(|_| ContractError("key-file-encoding"))?;
-            header.encode(&body)?
-        } else {
-            serde_json::to_vec_pretty(self).map_err(|_| ContractError("key-file-encoding"))?
+        let (kind, backend) = match self.header.kind.as_str() {
+            SIGNING_KIND => (KeyKind::RoleSigning, SIGNING_ALGORITHM),
+            ENCRYPTION_KIND => (KeyKind::RecipientEncryption, ENCRYPTION_ALGORITHM),
+            _ => return Err(ContractError("key-file-header")),
         };
-        write_private(path, &bytes)
+        let header = BinaryKeyHeader {
+            kind,
+            backend: backend.into(),
+            relation_id: Vec::new(),
+            key_epoch: self.header.key_epoch,
+            key_id: hex_id(&self.header.key_id)?,
+        };
+        write_private(path, &header.encode(&self.body()?)?)
+    }
+    /// The OS-17 role body: JSON `[role, created_run, secret]`.
+    fn body(&self) -> Result<Vec<u8>> {
+        serde_json::to_vec(&(&self.role, &self.created_run, &self.secret_key))
+            .map_err(|_| ContractError("key-file-encoding"))
     }
     pub fn new_encryption(
         key: &RecipientEncryptionKey,
@@ -223,7 +231,9 @@ impl RoleKeyFile {
     /// Load a recipient's HPKE key file; the public key and key ID must match.
     pub fn load_encryption(path: &Path) -> Result<(RecipientEncryptionKey, Self)> {
         let bytes = read_private(path)?;
-        ensure(!bytes.starts_with(b"FZKMLKEY"), "key-file-header")?;
+        if !is_json(&bytes) {
+            return Self::decode_encryption(&bytes);
+        }
         let file = Self::read_legacy(&bytes, ENCRYPTION_KIND, ENCRYPTION_ALGORITHM)?;
         let key = RecipientEncryptionKey::from_bytes(&hex_id(&file.secret_key)?)?;
         let public = key.public_key();
@@ -236,7 +246,7 @@ impl RoleKeyFile {
     }
     pub fn load(path: &Path) -> Result<(SigningKey, Self)> {
         let bytes = read_private(path)?;
-        if bytes.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+        if !is_json(&bytes) {
             return Self::decode_signing(&bytes);
         }
         let file = Self::read_legacy(&bytes, SIGNING_KIND, SIGNING_ALGORITHM)?;
@@ -250,29 +260,51 @@ impl RoleKeyFile {
         Ok((key, file))
     }
     fn decode_signing(bytes: &[u8]) -> Result<(SigningKey, Self)> {
+        Self::decode_binary(
+            bytes,
+            KeyKind::RoleSigning,
+            SIGNING_ALGORITHM,
+            |secret, role, run, epoch| {
+                let key = SigningKey::from_bytes(secret);
+                let file = Self::new(&key, role, run, epoch)?;
+                Ok((key, file))
+            },
+        )
+    }
+    fn decode_encryption(bytes: &[u8]) -> Result<(RecipientEncryptionKey, Self)> {
+        Self::decode_binary(
+            bytes,
+            KeyKind::RecipientEncryption,
+            ENCRYPTION_ALGORITHM,
+            |secret, role, run, epoch| {
+                let key = RecipientEncryptionKey::from_bytes(secret)?;
+                let file = Self::new_encryption(&key, role, run, epoch)?;
+                Ok((key, file))
+            },
+        )
+    }
+    /// Decode a binary role key file of `kind`. `rebuild` makes the canonical file of the
+    /// secret; the body and the key ID must equal it.
+    fn decode_binary<K>(
+        bytes: &[u8],
+        kind: KeyKind,
+        backend: &str,
+        rebuild: impl FnOnce(&[u8; 32], &str, Option<Id>, u32) -> Result<(K, Self)>,
+    ) -> Result<(K, Self)> {
         let (header, body) = BinaryKeyHeader::decode(bytes)?;
         ensure(
-            header.kind == KeyKind::RoleSigning
-                && header.backend == SIGNING_ALGORITHM
-                && header.relation_id.is_empty(),
+            header.kind == kind && header.backend == backend && header.relation_id.is_empty(),
             "key-file-header",
         )?;
-        let (role, created_run, seed): (String, String, String) =
+        let (role, created_run, secret): (String, String, String) =
             serde_json::from_slice(body).map_err(|_| ContractError("key-file-encoding"))?;
         let context = if created_run.is_empty() {
             None
         } else {
             Some(hex_id(&created_run)?)
         };
-        let key = SigningKey::from_bytes(&hex_id(&seed)?);
-        let canonical = Self::new(&key, &role, context, header.key_epoch)?;
-        let canonical_body = serde_json::to_vec(&(
-            &canonical.role,
-            &canonical.created_run,
-            &canonical.secret_key,
-        ))
-        .map_err(|_| ContractError("key-file-encoding"))?;
-        ensure(canonical_body == body, "key-file-encoding")?;
+        let (key, canonical) = rebuild(&hex_id(&secret)?, &role, context, header.key_epoch)?;
+        ensure(canonical.body()? == body, "key-file-encoding")?;
         ensure(
             hex_id(&canonical.header.key_id)? == header.key_id,
             "key-file-mismatch",
@@ -702,9 +734,46 @@ mod tests {
             RoleKeyFile::load_encryption(&signing).err().map(|e| e.0),
             Some("key-file-header")
         );
-        // A secret that does not match the recorded public key is refused.
+        // The file is the OS-03 binary header (kind 4) with the OS-17 role body.
+        let bytes = read_private(&path).unwrap();
+        let (mut header, body) = BinaryKeyHeader::decode(&bytes).unwrap();
+        assert_eq!(header.kind, KeyKind::RecipientEncryption);
+        assert_eq!(header.backend, ENCRYPTION_ALGORITHM);
+        assert!(header.relation_id.is_empty());
+        assert_eq!(header.key_epoch, 1);
+        assert_eq!(header.key_id, encryption_key_id(key.public_key()).unwrap());
+        let refused = |bytes: &[u8]| RoleKeyFile::decode_encryption(bytes).err().map(|e| e.0);
+        assert_eq!(
+            refused(&bytes[..bytes.len() - 1]),
+            Some("key-file-encoding")
+        );
+        assert_eq!(
+            refused(&[&bytes[..], &[0]].concat()),
+            Some("key-file-encoding")
+        );
+        header.key_id[0] ^= 1;
+        assert_eq!(
+            refused(&header.encode(body).unwrap()),
+            Some("key-file-mismatch")
+        );
+        header.key_id[0] ^= 1;
+        header.backend = SIGNING_ALGORITHM.into();
+        assert_eq!(
+            refused(&header.encode(body).unwrap()),
+            Some("key-file-header")
+        );
+        // A JSON file written before this format still loads as the same key.
+        let legacy = kit.dir().join("legacy-encryption.key");
+        write_private(&legacy, &serde_json::to_vec_pretty(&file).unwrap()).unwrap();
+        let (loaded, _) = RoleKeyFile::load_encryption(&legacy).unwrap();
+        assert_eq!(loaded.public_key(), key.public_key());
+        assert_eq!(
+            RoleKeyFile::load(&legacy).err().map(|e| e.0),
+            Some("key-file-header")
+        );
+        // A legacy secret that does not match the recorded public key is refused.
         let mut value: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            serde_json::from_slice(&std::fs::read(&legacy).unwrap()).unwrap();
         value["public_key"] = hex(&RecipientEncryptionKey::generate().public_key()).into();
         let edited = kit.dir().join("edited-encryption.key");
         write_private(&edited, &serde_json::to_vec(&value).unwrap()).unwrap();
