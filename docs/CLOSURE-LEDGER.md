@@ -1,28 +1,28 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `43bece7ce2fbd7d86bfeb7ef1dfe7cde32b54e37` on 2026-12-26. 91 open issues.
+Assessed at main `b52e1ac0977ef722478ae9383d4142dd6176e358` on 2026-12-26. 91 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
 - branch-only covers open pull requests and old branches. history lists the pull requests that the text or comments of an issue name; a mention is not proof that the pull request implements it.
-- Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 39, 46, 49, 50, 52, 63, 76, 77, 113, 195, 237 and 243 on 26 December 2026 after merges; the owners have not checked those updates.
+- Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 46, 49, 50, 52, 63, 76, 77, 113, 195, 237 and 243 on 26 December 2026 after merges; the owners have not checked those updates.
 - Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review.
 
 | Issue state | Issues |
 | --- | ---: |
 | ready-for-closure | 0 |
 | ready-for-implementation | 2 |
-| needs-integration | 13 |
+| needs-integration | 12 |
 | awaiting-maintainer | 31 |
-| awaiting-independent-review | 39 |
+| awaiting-independent-review | 40 |
 | awaiting-external-research | 6 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 188 |
+| verified-on-main | 189 |
 | on-main-unverified | 2 |
-| branch-only | 67 |
+| branch-only | 66 |
 | missing | 8 |
 | awaiting-maintainer | 43 |
 | awaiting-independent-review | 55 |
@@ -59,7 +59,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #25 [GOV-10] Define the release and evidence-publication policy | S04 | awaiting-maintainer | 6 of 7 | Maintainer: name an approver for the publication policy (DEC-10). |
 | #26 [FZK-R009] Specify integer, fixed-point and field semantics | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent arithmetic reviewer for specs/NUMERIC-CONTRACT.md and the range ledger merged in #384. |
 | #32 [FZK-R012] Specify hiding commitments and canonical public statements | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the commitment and statement encoding. |
-| #36 [FZK-R015] Build the underconstraint and wrong-function adversarial corpus | S01 | needs-integration | 2 of 4 | Merge #400, which adds the three missing negative cases; the independent review (DEC-10) follows. |
+| #36 [FZK-R015] Build the underconstraint and wrong-function adversarial corpus | S01 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the negative corpus (DEC-10). |
 | #39 [CI-07] Enable dependency maintenance, code scanning and license inventory | S04 | awaiting-maintainer | 2 of 4 | Maintainer: turn Dependabot alerts on again in the repository settings, or record why they are off. |
 | #40 [CI-08] Add an explicitly authorized optional GPU research workflow | S04 | awaiting-maintainer | 3 of 4 | Maintainer: decide whether to authorize a GPU provider and a budget, or defer this issue in writing. |
 | #41 [CI-09] Publish and verify release provenance and evidence bundles | S04 | awaiting-maintainer | 3 of 4 | Maintainer: name an approver for the publication policy (DEC-10); the first tag can then follow. |
@@ -159,7 +159,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#25**, awaiting-maintainer: A pre-publication review checks reports and artifacts for private data, restricted assets, identifiers, and other material outside the approved publication scope. The preflight refuses to publish while the policy has no human approval.
 - **#26**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#32**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#36**, branch-only: Each required relation has a targeted negative case and a reference-function comparison. Three required relations have no targeted negative on main; #400 adds them.
 - **#36**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#39**, awaiting-maintainer: Security settings are checked explicitly rather than inferred from repository visibility. Read on 2026-12-23: secret scanning and push protection are on; Dependabot alerts are off, although they were on when read on 24 November.
 - **#39**, awaiting-maintainer: A sample dependency update triggers the required CPU lane and requires review of protocol/numerical changes. #386 is merged and ran the required CPU lane; no review of its cryptographic effect is recorded.

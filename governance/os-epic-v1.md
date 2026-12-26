@@ -2,7 +2,7 @@
 
 Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.
 Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: none.
-Issue and exit states observed at `43bece7ce2fbd7d86bfeb7ef1dfe7cde32b54e37` on 2026-12-26.
+Issue and exit states observed at `b52e1ac0977ef722478ae9383d4142dd6176e358` on 2026-12-26.
 
 ## Stages
 

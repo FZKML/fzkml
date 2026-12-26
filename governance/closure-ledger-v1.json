@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "main_revision": "43bece7ce2fbd7d86bfeb7ef1dfe7cde32b54e37",
+  "main_revision": "b52e1ac0977ef722478ae9383d4142dd6176e358",
   "recorded_on": "2026-12-26",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
     "Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with \"Also required\".",
     "branch-only covers open pull requests and old branches. history lists the pull requests that the text or comments of an issue name; a mention is not proof that the pull request implements it.",
-    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 39, 46, 49, 50, 52, 63, 76, 77, 113, 195, 237 and 243 on 26 December 2026 after merges; the owners have not checked those updates.",
+    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 46, 49, 50, 52, 63, 76, 77, 113, 195, 237 and 243 on 26 December 2026 after merges; the owners have not checked those updates.",
     "Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review."
   ],
   "session_prs": [
@@ -563,6 +563,7 @@
       "next_action": "Maintainer: accept docs/ADR-001-RUST-PYTHON.md, or say what must change.",
       "history": {
         "merged-to-main": [
+          400,
           417
         ],
         "merged-to-session-branch": [
@@ -570,9 +571,7 @@
           72,
           123
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1211,6 +1210,7 @@
           284,
           358,
           384,
+          400,
           417,
           443
         ],
@@ -1219,9 +1219,7 @@
           72,
           123
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1261,6 +1259,7 @@
       "history": {
         "merged-to-main": [
           359,
+          400,
           417
         ],
         "merged-to-session-branch": [
@@ -1269,9 +1268,7 @@
           123,
           273
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1279,9 +1276,9 @@
       "issue": 36,
       "title": "[FZK-R015] Build the underconstraint and wrong-function adversarial corpus",
       "owner": "S01",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04; session S01 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         400,
         417,
@@ -1295,8 +1292,8 @@
         },
         {
           "text": "Each required relation has a targeted negative case and a reference-function comparison.",
-          "status": "branch-only",
-          "evidence": "Three required relations have no targeted negative on main; #400 adds them."
+          "status": "verified-on-main",
+          "evidence": "docs/PRIVATE-TRANSITION-NEGATIVES.md lists a negative for each required relation; #400 added the three that were missing."
         },
         {
           "text": "The report explicitly limits fuzzing/SMT/mutation results and does not claim cryptographic soundness from failure to find an attack.",
@@ -1309,10 +1306,11 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Merge #400, which adds the three missing negative cases; the independent review (DEC-10) follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the negative corpus (DEC-10).",
       "history": {
         "merged-to-main": [
           359,
+          400,
           417,
           443
         ],
@@ -1322,9 +1320,7 @@
           123,
           273
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1596,7 +1592,7 @@
         {
           "text": "The relation binds session, roster context, dimensions, weights, numeric encoding and any mask/share/ciphertext openings required by the design.",
           "status": "verified-on-main",
-          "evidence": "specs/aggregation-v2.json; changed_data_binding_rejects_old_proof. #400 adds one negative per proof input."
+          "evidence": "specs/aggregation-v2.json; changed_data_binding_rejects_old_proof. #400 added one negative per proof input."
         },
         {
           "text": "A rounded dense payload is bound separately from a low-rank norm claim; hiding and soundness assumptions are reviewed.",
@@ -1609,6 +1605,7 @@
         "merged-to-main": [
           343,
           357,
+          400,
           417,
           441,
           442
@@ -1620,9 +1617,7 @@
           156,
           273
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1722,6 +1717,7 @@
         "merged-to-main": [
           348,
           357,
+          400,
           417,
           442
         ],
@@ -1732,9 +1728,7 @@
           156,
           161
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1833,6 +1827,7 @@
       "history": {
         "merged-to-main": [
           362,
+          400,
           417,
           441,
           442
@@ -1843,7 +1838,6 @@
           270
         ],
         "open": [
-          400,
           456
         ],
         "closed-unmerged": []
@@ -4207,6 +4201,7 @@
           359,
           377,
           386,
+          400,
           411,
           412
         ],
@@ -4217,9 +4212,7 @@
           251,
           254
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": [
           297,
           299
@@ -4433,6 +4426,7 @@
           250,
           322,
           354,
+          400,
           417,
           441,
           442
@@ -4441,9 +4435,7 @@
           251,
           273
         ],
-        "open": [
-          400
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -4482,6 +4474,7 @@
           250,
           322,
           325,
+          400,
           417,
           441,
           442
@@ -4490,7 +4483,6 @@
           273
         ],
         "open": [
-          400,
           409
         ],
         "closed-unmerged": [
@@ -4895,6 +4887,7 @@
           244,
           328,
           354,
+          400,
           417,
           442
         ],
@@ -4902,7 +4895,6 @@
           273
         ],
         "open": [
-          400,
           402
         ],
         "closed-unmerged": []
@@ -5084,6 +5076,7 @@
           394,
           395,
           399,
+          400,
           403,
           404,
           406,
@@ -5147,7 +5140,6 @@
           396,
           397,
           398,
-          400,
           402,
           409,
           410,
