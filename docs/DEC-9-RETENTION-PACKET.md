@@ -113,8 +113,8 @@ A backup copies the ledger only, not recipient stores or caches.
    periods are not affected.
 2. **S02:** the draft is `specs/policy/draft/consent-policy-pilot-a1-0.4.0.json`. It moves into
    the version history together with v3 activation, as recommended above.
-3. **S03:** a client command that deletes the retry cache of a terminal round, and no copy of
-   retired authority keys in a new round's setup (#346).
+3. **S03:** a client command that deletes the retry cache of a terminal round. New setups no
+   longer copy retired authority keys (PR #397, on `main`).
 
 Not decided by this packet: old setups whose current key was retired later, who holds a
 retired key (DEC-5), and whether losing one is an incident (#346).
