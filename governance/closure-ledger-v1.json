@@ -1293,7 +1293,7 @@
         {
           "text": "Each required relation has a targeted negative case and a reference-function comparison.",
           "status": "verified-on-main",
-          "evidence": "docs/PRIVATE-TRANSITION-NEGATIVES.md lists a negative for each required relation; #400 added the three that were missing."
+          "evidence": "docs/PRIVATE-TRANSITION-NEGATIVES.md: 37 rows covered, none missing since #400. Three bounds have no counterexample, because other constraints imply them."
         },
         {
           "text": "The report explicitly limits fuzzing/SMT/mutation results and does not claim cryptographic soundness from failure to find an attack.",
