@@ -3587,6 +3587,218 @@ fn substituted_shares_release_nothing_and_honest_shares_still_do() {
     one_release(&c, &released);
 }
 
+/// Stop recipient `index` and answer in its place, as that recipient would with its own
+/// key: every hello is accepted and every aggregate request gets `share`. Dropping the
+/// result stops it.
+#[cfg(feature = "fault-injection")]
+struct BadRecipient {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    thread: Option<std::thread::JoinHandle<usize>>,
+}
+#[cfg(feature = "fault-injection")]
+impl BadRecipient {
+    fn replace(c: &mut Cluster, index: usize, share: AggregateShare) -> Self {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let role = format!("recipient-{index}");
+        c.kill(&role);
+        let listener = fzkml_run::transport::bind(&c.sockets, &role).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let stop = std::sync::Arc::new(AtomicBool::new(false));
+        let stopped = stop.clone();
+        let thread = std::thread::spawn(move || {
+            let mut served = 0;
+            while !stopped.load(Ordering::SeqCst) {
+                let Ok((mut stream, _)) = listener.accept() else {
+                    std::thread::sleep(Duration::from_millis(10));
+                    continue;
+                };
+                stream.set_nonblocking(false).unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(60)))
+                    .unwrap();
+                while let Ok(Some(message)) = read_frame(&mut stream) {
+                    let value = match message {
+                        Message::Aggregate { .. } => {
+                            served += 1;
+                            serde_json::to_value(&share).unwrap()
+                        }
+                        _ => serde_json::Value::Null,
+                    };
+                    if fzkml_run::transport::write_frame(&mut stream, &Message::Ok { value })
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+            }
+            served
+        });
+        Self {
+            stop,
+            thread: Some(thread),
+        }
+    }
+    /// Stop serving; returns how many shares were handed out.
+    fn finish(mut self) -> usize {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        self.thread.take().unwrap().join().unwrap()
+    }
+}
+#[cfg(feature = "fault-injection")]
+impl Drop for BadRecipient {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+/// `share` with one bit of the value changed, signed again by recipient 1's own key.
+#[cfg(feature = "fault-injection")]
+fn resigned_wrong_share(c: &Cluster, share: &AggregateShare) -> AggregateShare {
+    use ed25519_dalek::Signer;
+    let mut s = share.clone();
+    s.share[0] ^= 1;
+    let body = (
+        s.context,
+        s.accepted_root,
+        s.release_id,
+        s.recipient,
+        &s.share,
+        &s.blind,
+    );
+    let body = fzkml_core::aggregation::hash("aggregate-share-v1", &body).unwrap();
+    let key = c.setup.key("recipient-1").unwrap();
+    s.signature = key.sign(&body).to_bytes().to_vec();
+    s
+}
+
+/// #455: the unmodified coordinator command drops a bad share from recipient 1, whatever
+/// is wrong with it, logs the recipient and the registered code, and releases once from
+/// recipients 2 and 3 with the expected aggregate.
+#[cfg(feature = "fault-injection")]
+fn coordinator_drops(
+    name: &str,
+    bad: impl Fn(&Cluster, &[AggregateShare]) -> AggregateShare,
+    code: &str,
+) {
+    let (_root, mut c) = cluster(name);
+    admitted(&mut c, &[]);
+    // Reserving here is idempotent: the coordinator process gets the same permit.
+    let (authority, permit, shares) = reserved_with_shares(&c);
+    drop(authority);
+    let bad = bad(&c, &shares);
+    let hidden = [serde_json::to_string(&bad.share).unwrap(), hex(&bad.share)];
+    let recipient = BadRecipient::replace(&mut c, 1, bad);
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (exit, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(
+        recipient.finish(),
+        1,
+        "{name}: the bad share was never sent"
+    );
+    let text = log(&c, "coordinator");
+    assert_eq!(exit, Some(0), "{name}: {out}\n{text}");
+    let released = c.released().unwrap();
+    assert_eq!(released.release_id, permit.release_id);
+    assert_eq!(
+        (released.weighted_sum, released.denominator, released.model),
+        (36, 4, 9)
+    );
+    one_release(&c, &released);
+    assert!(registry_codes().contains(code));
+    let dropped = log_events(&c, "coordinator", "share-rejected-recipient-1");
+    assert_eq!(dropped.len(), 1, "{text}");
+    assert_eq!(dropped[0]["code"], code);
+    for other in ["share-rejected-recipient-2", "share-rejected-recipient-3"] {
+        assert!(log_events(&c, "coordinator", other).is_empty());
+    }
+    assert!(hidden.iter().all(|h| !text.contains(h)), "share in the log");
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_signed_wrong_share_and_releases_once() {
+    coordinator_drops(
+        "bad-share-value",
+        |c, shares| resigned_wrong_share(c, &shares[0]),
+        "aggregate-conservation",
+    );
+}
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_share_with_bad_signature() {
+    coordinator_drops(
+        "bad-share-signature",
+        |_, shares| {
+            let mut s = shares[0].clone();
+            s.signature[0] ^= 1;
+            s
+        },
+        "authentication-failed",
+    );
+}
+/// Recipient 2's genuine share, sent by recipient 1, must not displace recipient 2's.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_another_recipients_share() {
+    coordinator_drops(
+        "bad-share-recipient",
+        |_, shares| shares[1].clone(),
+        "aggregate-share-scope",
+    );
+}
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_share_for_another_release() {
+    coordinator_drops(
+        "bad-share-release",
+        |_, shares| {
+            let mut s = shares[0].clone();
+            s.release_id[0] ^= 1;
+            s
+        },
+        "aggregate-share-scope",
+    );
+}
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_share_for_another_context() {
+    coordinator_drops(
+        "bad-share-context",
+        |_, shares| {
+            let mut s = shares[0].clone();
+            s.context[0] ^= 1;
+            s
+        },
+        "aggregate-share-scope",
+    );
+}
+
+/// #455: a bad share uses up the unavailability budget of one. With another recipient
+/// gone too, one valid share is left and nothing is released.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn bad_share_and_lost_recipient_release_nothing() {
+    let (_root, mut c) = cluster("bad-share-and-loss");
+    admitted(&mut c, &[]);
+    let (authority, _, shares) = reserved_with_shares(&c);
+    drop(authority);
+    let bad = resigned_wrong_share(&c, &shares[0]);
+    let recipient = BadRecipient::replace(&mut c, 1, bad);
+    c.kill("recipient-3");
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (exit, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(recipient.finish(), 1);
+    assert_eq!(exit, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("threshold-unavailable"));
+    let s = ReleaseSnapshot::take(&c);
+    assert_eq!(s.round.phase, "observing");
+    assert_eq!((s.releases.len(), s.published.len()), (0, 0));
+    assert_eq!(s.count("round-released"), 0);
+}
+
 /// #259 part 1: a client whose retry cache is gone proves a new, different contribution.
 /// Once a recipient holds the first one, that new body is refused
 /// (`recipient-equivocation`): it never becomes an accepted contribution, and an accepted
