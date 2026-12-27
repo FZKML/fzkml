@@ -87,6 +87,7 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_da
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy_run.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v2.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v3.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_context_v3.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_continuation_v2.py -v
 PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
 PYTHONPATH=src uv run --locked python -m fzkml_ci workflow-policy
