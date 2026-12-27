@@ -31,6 +31,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import struct
 import tempfile
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -81,6 +82,9 @@ FRAME_SHARE = slice(105, 137)
 FRAME_BLIND = slice(137, 169)
 FRAME_BYTES = 169
 SEALED_FRAME_BYTES = 115
+# Written by `fzkml-run demo --canary-inputs`; the only legitimate copy of its canaries.
+CANARY_FILE = "client-input-canaries.json"
+CANARY_VERSION = "fzkml-client-input-canaries-v2"
 ZERO = bytes(32)
 
 
@@ -892,7 +896,7 @@ def encodings(secret: bytes) -> list[bytes]:
 
 def _collapse(data: bytes) -> bytes:
     """Remove ASCII whitespace so pretty-printed JSON arrays match the compact pattern."""
-    return bytes(b for b in data if b not in b" \t\r\n")
+    return data.translate(None, b" \t\r\n")
 
 
 @dataclass(frozen=True)
@@ -900,11 +904,47 @@ class Canary:
     name: str
     secret: bytes
     holders: frozenset[str]
+    texts: tuple[str, ...] = ()  # further text forms, for a value too small to be bytes only
+
+    def patterns(self) -> list[bytes]:
+        return encodings(self.secret) + [t.encode() for t in self.texts]
+
+
+def side_file_canaries(out: Path) -> list[Canary]:
+    """Client inputs and plaintext packet scalars from a ``--canary-inputs`` run.
+
+    No run file may hold them, so they have no holder. The side file itself is skipped.
+    """
+    path = out / CANARY_FILE
+    if not path.is_file():
+        return []
+    value = json.loads(path.read_text(encoding="utf-8"))
+    ensure(value["version"] == CANARY_VERSION, "unknown-run-artifact")
+    found: list[Canary] = []
+    for number, one in enumerate(value["rounds"], start=1):
+        for client in one["clients"]:
+            x, y = client["x"], client["y"]
+            binary = struct.pack("<qq", x, y)
+            ensure(binary.hex() == client["binary_hex"], "frame-encoding")
+            name = f"client-input:round-{number}:client-{client['index']}"
+            found.append(Canary(name, binary, frozenset(), tuple(client["text"])))
+        for packet in one["packets"]:
+            for part in ("share", "blind"):
+                name = f"plaintext-packet-{part}:round-{number}:recipient-{packet['recipient']}"
+                secret = bytes.fromhex(packet[f"{part}_hex"])
+                ensure(len(secret) == 32, "frame-encoding")
+                found.append(Canary(f"{name}:{packet['serial'][:8]}", secret, frozenset()))
+    return found
 
 
 def packet_canaries(out: Path) -> list[Canary]:
     """Share and blind scalars of every packet frame held by a durable recipient store."""
     canaries: list[Canary] = []
+    # A client keeps its own sealed frames for a retry (`run/client-retry/client-N/`).
+    senders = {
+        as_id(json.loads(p.read_text(encoding="utf-8"))["serial"]): p.stem
+        for p in out.glob("setup*/credentials/client-*.json")
+    }
     for store in (s for d in run_dirs(out) for s in sorted(d.glob("recipient-*.sqlite"))):
         recipient = store.stem
         db = _readonly(store)
@@ -913,7 +953,8 @@ def packet_canaries(out: Path) -> list[Canary]:
                 frame = bytes(frame)
                 tag = f"{store.parent.name}/{recipient}:{bytes(serial).hex()[:8]}"
                 if len(frame) == SEALED_FRAME_BYTES and frame[0] == 1:
-                    canaries.append(Canary(f"sealed-packet:{tag}", frame, frozenset({recipient})))
+                    holders = {recipient} | {senders.get(bytes(serial), recipient)}
+                    canaries.append(Canary(f"sealed-packet:{tag}", frame, frozenset(holders)))
                     continue
                 ensure(
                     len(frame) == FRAME_BYTES and frame.startswith(b"FZKPKT01"),
@@ -946,7 +987,7 @@ def aggregate_canaries(out: Path) -> list[Canary]:
                     Canary(
                         f"aggregate-{part}:recipient-{share['recipient']}:{release[:8]}",
                         bytes(share[part]),
-                        frozenset({"coordinator-view"}),
+                        frozenset({"coordinator-view", f"recipient-{share['recipient']}"}),
                     )
                 )
     return canaries
@@ -959,7 +1000,9 @@ def artifact_holder(out: Path, path: Path) -> str:
     if len(parts) > 1 and RUN_DIR.fullmatch(parts[0]):
         if parts[1].startswith("recipient-"):
             return parts[1].split(".")[0]
-        if parts[1] in ("logs", "metrics"):
+        if parts[1] == "client-retry" and len(parts) > 2:
+            return parts[2]
+        if parts[1] in ("logs", "metrics", "output"):
             return "log-reader"
     if rel.startswith("published/"):
         return "public"
@@ -969,20 +1012,14 @@ def artifact_holder(out: Path, path: Path) -> str:
 def scan_canaries(out: Path, canaries: list[Canary]) -> list[dict[str, str]]:
     """Return every (canary, file) where a secret appears outside its holders."""
     findings: list[dict[str, str]] = []
-    files = [p for p in sorted(out.rglob("*")) if p.is_file()]
-    patterns = [(c, encodings(c.secret)) for c in canaries]
+    files = [p for p in sorted(out.rglob("*")) if p.is_file() and p != out / CANARY_FILE]
+    patterns = [(c, c.patterns()) for c in canaries]
     for path in files:
         holder = artifact_holder(out, path)
         data = path.read_bytes()
         flat = _collapse(data)
         for canary, forms in patterns:
             if holder in canary.holders:
-                continue
-            # Accepted packet ciphertext is intentionally shared with the authority;
-            # plaintext shares are not. Check sealed-frame bytes in outward views.
-            if canary.name.startswith("sealed-packet:") and holder not in ("public", "log-reader"):
-                continue
-            if canary.holders == {"coordinator-view"} and holder not in ("public", "log-reader"):
                 continue
             if any(f in data or f in flat for f in forms):
                 findings.append({"canary": canary.name, "file": path.relative_to(out).as_posix()})
