@@ -1,4 +1,4 @@
-# Proof systems on one relation, and one exact kernel change (#64, #65)
+# Proof systems, exact kernels and joint proving on one relation (#64, #65, #81)
 
 An isolated crate with its own lock. It is not a workspace member, and no project crate,
 wheel, image or release depends on it. It adds 35 crates that the project does not
@@ -84,3 +84,55 @@ its own dependency review. On a machine where several clients prove at once the 
 shrink, because they would share the same cores.
 
 No GPU was available, so no accelerator path was run.
+
+## Joint proving from a shared witness (#81)
+
+Three processes hold replicated shares of the witness and jointly make one ordinary Groth16
+proof of the same relation. No party holds the witness. `src/bin/collaborative.rs` is a small
+construction written for this comparison. It has not been reviewed.
+
+```sh
+uv run --locked python experiments/s05_backends/collaborative.py --output /tmp/collaborative.json
+```
+
+**What each role sees**
+
+| Role | View |
+| --- | --- |
+| Dealer | The whole public synthetic witness. It also runs the trusted setup |
+| One party | Two of three additive components of every private value, two of three seeds, the opened proof |
+| Two parties together | The whole witness |
+| Verifier | The proof, `y` and the verifying key |
+
+Privacy holds against **one passive corrupt party**, given private, authenticated channels.
+The run uses plain TCP on one host, so it provides neither. A party that deviates can make the
+proof fail, and this design cannot say which party it was.
+
+**What binds the result.** Groth16 has no sumcheck, so there is no reduction whose last
+evaluation still needs authenticating. The equivalent last step is the pairing check of the
+opened proof against `y` and the key. Every party runs it. A share changed at any party, or a
+wrong `y`, fails it. A sumcheck-based system would also have to open its final evaluation
+against an authenticated commitment. That is not implemented here.
+
+**Cost.** Medians of three runs on 4 CPUs. Joint time is the slowest party's:
+
+| N | Added delay per round | Single prover, s | Joint, s | Ratio | Peak per party, MiB | Dealer sends |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,022 | 0 | 0.106 | 0.223 | 2.1 | 6.0 | 0.39 MB |
+| 4,094 | 0 | 0.337 | 0.560 | 1.7 | 13.9 | 1.57 MB |
+| 16,382 | 0 | 1.252 | 2.237 | 1.8 | 45.6 | 6.29 MB |
+| 1,022 | 10 ms | 0.107 | 0.194 | 1.8 | 6.0 | 0.39 MB |
+| 1,022 | 50 ms | 0.118 | 0.211 | 1.8 | 6.0 | 0.39 MB |
+
+There are two rounds, one to agree seeds and one to open the proof. The parties exchange 864
+payload bytes in total at every size. Seed agreement takes about 1 ms plus the added delay.
+Setup (0.14, 0.42 and 1.83 s) and dealing the shares come on top. At N = 1,022 the runs vary
+by more than the 10 ms delay adds, so that ratio does not show a delay effect.
+
+Joint proving hides the witness from each prover. It does not make proving faster: every party
+does close to twice the single prover's work. The delay is a sleep before each receive, not a
+real network, and no bandwidth limit was tested. These ratios do not carry over to another
+protocol or network.
+
+A corrupted share gives a proof that every party rejects. A missing party stops the run with
+no proof. Both are kept in `collaborative-observed-v1.json`.

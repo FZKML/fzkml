@@ -3,7 +3,7 @@
   "manifest": "experiments/s05_backends/Cargo.toml",
   "lock": "experiments/s05_backends/Cargo.lock",
   "source": "registry+https://github.com/rust-lang/crates.io-index",
-  "scope": "Isolated backend comparison (#64, #65). Built only by hand. No project crate, wheel, image or release depends on it, and its crates are not redistributed. Licences are as declared by each crate and have not been independently reviewed.",
+  "scope": "Isolated backend comparison (#64, #65, #81). Built only by hand. No project crate, wheel, image or release depends on it, and its crates are not redistributed. Licences are as declared by each crate and have not been independently reviewed.",
   "dependencies": [
     {
       "name": "aead",

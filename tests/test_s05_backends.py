@@ -1,4 +1,4 @@
-"""The retained backend comparison and its isolated dependency lock (#64, #65)."""
+"""The retained backend comparisons and their isolated dependency lock (#64, #65, #81)."""
 
 from __future__ import annotations
 
@@ -23,6 +23,56 @@ SPEC = importlib.util.spec_from_file_location("s05_backends_run", HERE / "run.py
 assert SPEC and SPEC.loader
 run = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(run)
+
+
+JOINT = importlib.util.spec_from_file_location("s05_collaborative", HERE / "collaborative.py")
+assert JOINT and JOINT.loader
+joint = importlib.util.module_from_spec(JOINT)
+JOINT.loader.exec_module(joint)
+
+
+class CollaborativeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.report: dict[str, Any] = json.loads(
+            (HERE / "collaborative-observed-v1.json").read_bytes()
+        )
+
+    def test_analysis_recomputes_from_raw_runs(self) -> None:
+        self.assertEqual(joint.analyze(self.report["raw"], joint.PROFILE), self.report["analysis"])
+        self.assertEqual(self.report["profile"], joint.PROFILE)
+        self.assertFalse(self.report["source_dirty"])
+        self.assertFalse(self.report["approved"])
+
+    def test_altered_runs_are_refused(self) -> None:
+        def accepted_corruption(raw: dict[str, Any]) -> None:
+            raw["faults"]["corrupt"]["parties"][0]["accepted"] = True
+
+        def finished_without_a_party(raw: dict[str, Any]) -> None:
+            raw["faults"]["missing"]["status"] = "verified"
+
+        def disagreement(raw: dict[str, Any]) -> None:
+            raw["runs"][0]["parties"][1]["proof"] = "00"
+
+        def reused_blinders(raw: dict[str, Any]) -> None:
+            first = raw["runs"][0]
+            for row in raw["runs"][1:]:
+                if (row["n"], row["injected_delay_ms_per_round"]) == (first["n"], 0):
+                    row["parties"] = first["parties"]
+
+        def dropped_run(raw: dict[str, Any]) -> None:
+            raw["runs"].pop()
+
+        for change, reason in (
+            (accepted_corruption, "corrupt-share-accepted"),
+            (finished_without_a_party, "missing-control"),
+            (disagreement, "parties-disagree"),
+            (reused_blinders, "blinder-reuse"),
+            (dropped_run, "missing-run"),
+        ):
+            raw = copy.deepcopy(self.report["raw"])
+            change(raw)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                joint.analyze(raw, joint.PROFILE)
 
 
 class BackendTests(unittest.TestCase):
