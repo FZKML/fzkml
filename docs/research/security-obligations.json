@@ -198,6 +198,36 @@
       "review_artifact_ids": []
     },
     {
+      "id": "M0-ADAPTIVE",
+      "status": "open",
+      "responsible_issue": 23,
+      "review_domain": "protocol",
+      "required_evidence": "State and prove security when parties are corrupted during a run, or keep the static-corruption limit explicit in every claim.",
+      "affected_claim_ids": [
+        "FZK-MS20261124-C04-SEC-001",
+        "FZK-MS20261124-C05-SEC-001",
+        "FZK-MS20261124-C14-SEC-001",
+        "FZK-MS20261124-C73-SEC-001"
+      ],
+      "independent_review_required": true,
+      "review_artifact_ids": []
+    },
+    {
+      "id": "M0-REFRESH",
+      "status": "open",
+      "responsible_issue": 23,
+      "review_domain": "protocol",
+      "required_evidence": "Specify key and share refresh with secure erasure, and prove what an adversary that corrupts different parties over time can learn.",
+      "affected_claim_ids": [
+        "FZK-MS20261124-C04-SEC-001",
+        "FZK-MS20261124-C05-SEC-001",
+        "FZK-MS20261124-C14-SEC-001",
+        "FZK-MS20261124-C73-SEC-001"
+      ],
+      "independent_review_required": true,
+      "review_artifact_ids": []
+    },
+    {
       "id": "M0-FORMAL",
       "status": "open",
       "responsible_issue": 23,

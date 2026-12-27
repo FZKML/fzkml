@@ -121,18 +121,38 @@ def host() -> dict[str, Any]:
     }
 
 
+def high_water(pid: int) -> int:
+    """Peak resident bytes of a live process since its exec, or 0 when unreadable."""
+    try:
+        text = Path(f"/proc/{pid}/status").read_text()
+    except OSError:
+        return 0
+    lines = [line for line in text.splitlines() if line.startswith("VmHWM:")]
+    return int(lines[0].split()[1]) * 1024 if lines else 0
+
+
 def timed(command: list[str]) -> tuple[int, dict[str, float]]:
-    """Run one child and read its own rusage with wait4, so no other child counts."""
+    """Run one child, with its CPU time from wait4 and its peak memory from its own status.
+
+    The peak does not come from wait4: that figure starts from this script's own memory,
+    because the child holds it until exec.
+    """
     start = time.perf_counter()
     process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    _, status, usage = os.wait4(process.pid, 0)
+    peak = 0
+    while True:
+        peak = max(peak, high_water(process.pid))
+        pid, status, usage = os.wait4(process.pid, os.WNOHANG)
+        if pid:
+            break
+        time.sleep(0.0002)
     wall = time.perf_counter() - start
     process.returncode = os.waitstatus_to_exitcode(status)
     return process.returncode, {
         "wall_seconds": wall,
         "user_seconds": usage.ru_utime,
         "system_seconds": usage.ru_stime,
-        "peak_rss_bytes": usage.ru_maxrss * 1024,
+        "peak_rss_bytes": peak,
     }
 
 

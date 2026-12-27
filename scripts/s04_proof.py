@@ -19,6 +19,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from fzkml_ci.benchmark import declaration
+from fzkml_ci.publication import canonical_digest
 from fzkml_ci.research import proof_results, write
 from fzkml_ci.validate import ROOT, load, require
 
@@ -135,10 +137,46 @@ def check() -> dict[str, Any]:
     return record
 
 
+def benchmark(name: str, record: dict[str, Any]) -> dict[str, Any]:
+    """Declare what this adapter really timed; everything else says why it is unavailable."""
+    shared = "unavailable: one proof is shared by all cases; see the tiny-proof row"
+    phases = {"aggregate": "not-applicable", "transfer": "not-applicable"}
+    resources = {
+        "peak_memory": "unavailable: the adapter does not measure process peak memory",
+        "communication": "unavailable: prover and verifier share one process; nothing is sent",
+        "proof_bytes": "measured" if name == "tiny-proof" else shared,
+    }
+    if name == "tiny-proof":
+        phases.update(dict.fromkeys(["setup", "witness", "prove", "verify"], "measured"))
+    elif name == "negative-cases":
+        phases.update(setup="measured", verify="measured", witness=shared, prove=shared)
+    else:
+        phases.update(dict.fromkeys(["setup", "witness", "prove", "verify"], shared))
+    phases["total"] = (
+        "unavailable: end-to-end adapter time also covers preparation and negative cases"
+    )
+    return declaration(
+        canonical_digest(
+            {
+                "case": name,
+                "contract": record["contract_digest"],
+                "fixture": sha((ROOT / "assets/public/numeric-v1.json").read_bytes()),
+            }
+        ),
+        phases=phases,
+        resources=resources,
+        otherwise="not timed by this adapter",
+        setup_amortization="none; each repetition runs a fresh native setup",
+        cached_work="none in the timed phases; build and install are not timed here",
+        quality_threshold="functional gate only: golden output 9, real verification, "
+        "five negatives rejected",
+    )
+
+
 def result_bundle(record: dict[str, Any]) -> dict[str, Any]:
     require(record["source_dirty"] is False, "dirty-source-not-publishable")
     local = record["workflow_run"] is None
-    version = "1.1.0"
+    version = "1.2.0"
     base = load(ROOT / "examples/results.json")["results"][0]
     results = []
     for name in ["tiny-proof", "native-circuit-conformance", "negative-cases"]:
@@ -213,8 +251,8 @@ def result_bundle(record: dict[str, Any]) -> dict[str, Any]:
         if name == "tiny-proof":
             measurements.append(
                 {
-                    "phase": "communicate",
-                    "quantity": "communication",
+                    "phase": "prove",
+                    "quantity": "proof-bytes",
                     "unit": "byte",
                     "value": record["proof_bytes"],
                 }
@@ -231,7 +269,11 @@ def result_bundle(record: dict[str, Any]) -> dict[str, Any]:
                 "quality": "not-measured",
             }
         ]
-        row["metrics"] = []
+        # One retained repetition per record: the median is that value, not an estimate.
+        row["metrics"] = [
+            {**m, "aggregation": "median", "repetition_ids": ["rep1"]} for m in measurements
+        ]
+        row["benchmark"] = benchmark(name, record)
         row["limitations"] = record["limitations"]
         row["publication_review"] = {
             "approved": False,

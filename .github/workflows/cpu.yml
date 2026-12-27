@@ -29,7 +29,8 @@ jobs:
         run: printf '%s\n' "$ImageOS" "$ImageVersion" >> "$GITHUB_STEP_SUMMARY"
       # The proof job runs the release lane and the registry job the registry lane;
       # the required governance check runs the governance lane (docs/CPU-LANES.md).
-      - run: ./scripts/validate
+      - name: Require the validation lane
+        run: ./scripts/validate
         env:
           FZKML_VALIDATE_SKIP: governance registry release
       - name: Check bounded research evidence and render the claim preview
@@ -65,7 +66,8 @@ jobs:
       - name: Require CI-15 genuine proof and zero-exit invalid-receipt rejection
         run: ./scripts/assurance proof
       - run: ./scripts/validate-release
-      - run: ./scripts/validate-aggregation
+      - name: Require native aggregation, fault, race and canary checks
+        run: ./scripts/validate-aggregation
       - name: Genuine-proof result and assurance boundary
         if: always()
         run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"
@@ -92,6 +94,8 @@ jobs:
       - run: ./scripts/research run conformance
       - name: Require CI-14 independent numerical goldens and mutation rejection
         run: ./scripts/assurance golden
+      - name: Require CI-16, CI-17, CI-18 and CI-20 reference contracts and mutation rejection
+        run: ./scripts/assurance contracts
       - name: Independent oracle and serialization outcome
         if: always()
         run: ./scripts/research summary >> "$GITHUB_STEP_SUMMARY"

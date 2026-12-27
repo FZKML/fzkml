@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from collections import deque
 from datetime import UTC, datetime
 from fractions import Fraction as Q
@@ -332,6 +333,17 @@ def hardware() -> dict[str, Any]:
     return info
 
 
+def manifest_without_versions(data: bytes) -> dict[str, Any]:
+    """A Cargo manifest with dependency version strings removed; everything else stays."""
+    manifest = tomllib.loads(data.decode())
+    for section in ("dependencies", "dev-dependencies", "build-dependencies"):
+        for name, spec in manifest.get(section, {}).items():
+            kept = {"version": spec} if isinstance(spec, str) else dict(spec)
+            kept.pop("version", None)
+            manifest[section][name] = kept
+    return manifest
+
+
 def validate(result: dict[str, Any], payload: bytes) -> None:
     schema = load(ROOT / SCHEMA)
     Draft202012Validator.check_schema(schema)
@@ -362,7 +374,14 @@ def validate(result: dict[str, Any], payload: bytes) -> None:
             "src/fzkml_models/experiment.py",
             "src/fzkml_models/queue_recovery.py",
         }:
-            require(sha((ROOT / path).read_bytes()) == digest, "queue-source-drift")
+            current = (ROOT / path).read_bytes()
+            if path == "crates/fzkml-models/Cargo.toml":
+                # Reviewed bumps move exact version pins with Cargo.lock; features, the
+                # dependency set and package fields stay bound.
+                same = manifest_without_versions(current) == manifest_without_versions(original)
+            else:
+                same = sha(current) == digest
+            require(same, "queue-source-drift")
     require(result["config"] == load(ROOT / CONFIG), "queue-config-drift")
     require(
         result["simulation"] == [simulate(result["config"], n) for n in ["burst", "steady"]],

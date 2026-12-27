@@ -77,6 +77,11 @@ summary/journal-validation steps attempt final retention, but uploads cannot be
 guaranteed after runner loss or cancellation. Guarded public artifact validation
 continues to reject unapproved scientific proof results; it is not an approval
 bypass. Operational journals are uploaded separately from scientific candidates.
+The `weekly` and `multiprocess-round` jobs also upload the failure reproducer on its
+own, after `verify-reproducer` ties it to a failed repetition of that journal. A failed
+round therefore leaves its journal and reproducer even though the report gate fails,
+and a withheld weekly evidence tree no longer hides the reproducer. Neither file
+contains command output, receipts or proof results.
 
 The default-branch workflow_run reconciler has a 5-minute timeout, contents/actions
 read permissions and no artifact execution/download. It records success, failure,
@@ -104,7 +109,7 @@ can occur. There is no GPU dependency in required CPU checks.
 The qualified entry point is `./scripts/ci-evidence`, which invokes Session 01's
 `fzkml_ci.evidence_gates.matched_benchmark`. It reuses the lower-level
 `fzkml_ci.benchmark.compare` over the shared result schema, extended with
-optional `benchmark` declarations. Match relation/statement, numerical semantics,
+`benchmark` declarations (result 1.0.0 and 1.2.0; see [records](records.md)). Match relation/statement, numerical semantics,
 security parameters, dataset/model versions, workload, quality threshold and
 hardware. Backend identity may differ; unmatched proof statements cannot be ranked.
 Security equivalence still requires human review. Declare warmups, cached work,

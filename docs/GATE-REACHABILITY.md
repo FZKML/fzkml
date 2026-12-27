@@ -55,6 +55,12 @@ Each gate's `execution` is one of:
 | `unverified` | The implementation file or the exact workflow step is missing at this revision. |
 | `not-on-default-branch` | The revision is not in the history of `--default-ref`. |
 
+Each inventory row also names its issue, the artifacts it writes, when it passes, when it
+fails, what a success does not show (`limits`) and the prerequisite issues
+(`prerequisites`). A renamed step lists its former name in `earlier_steps`, so receipts from
+before the rename still count for the revision they ran on. An unnamed step has the name
+Actions shows, `Run <command>`.
+
 An inventory row may list `events`. The default is `["push"]`. The OS-31
 multi-process round (#218) runs only on `schedule` and `workflow_dispatch`,
 so a push receipt for it is `mismatched`, and before the next scheduled run a
@@ -104,3 +110,75 @@ reports `pending`: no scheduled research run had started at that revision when
 this was recorded, and a push receipt cannot stand in for it. The `6bf5c64`
 observations checked against this revision report every gate `mismatched` with
 `source-commit-differs`, as designed. The same limits apply as above.
+
+## Gate dispositions for CI-14 to CI-25 and OS-31
+
+`ci/gate-inventory-v1.json` has a row for each gate that a hosted workflow step really
+runs. A gate with two rows has a reference part and a part on the native binaries.
+`limits` says what a success does not show. All CPU rows are in jobs that the required
+`required-cpu` check aggregates; OS-31 runs only on the schedule.
+
+| Gate | Hosted by | Open part |
+| --- | --- | --- |
+| CI-14, CI-15 | `scripts/assurance golden`, `proof` | none in the gate; prerequisite review is recorded in the issues |
+| CI-16, CI-17 | `scripts/assurance contracts`; named native tests in `scripts/validate-aggregation` | reference traces are not replayed step by step against the ledger |
+| CI-18 | `scripts/assurance contracts`; canary harness in `scripts/validate-aggregation` | three harness checks are `unsupported`, so its outcome is `incomplete` |
+| CI-19, CI-22 | `scripts/validate` | theorem and native lineage review |
+| CI-20 | `scripts/assurance contracts` | no approved matrix exists |
+| CI-21, CI-23, CI-24, CI-25 | `scripts/ci-evidence` | synthetic inputs; nothing is published |
+| OS-31 | `scripts/research verify-demo-report` | schedule and manual dispatch only |
+| Recovery (five `RECOVERY-` rows) | native tests in `scripts/validate-aggregation`; queue tests in `scripts/validate` | one host; power loss and disk faults are not simulated |
+
+The GPU lane (#40) and tagged release (#41) have no row: neither has a successful hosted
+execution to observe. Rows added after a revision report `unverified` for that revision,
+because its workflow does not contain the step.
+
+## Main `4d7fb55` (2026-12-23)
+
+```sh
+PYTHONPATH=src uv run --locked python -m fzkml_ci.gate_reachability \
+  --revision 4d7fb55ca82ac1a9bb759664344aa2558548bf4a \
+  --inventory ci/gate-inventory-v1.json \
+  --observations ci/gate-observations-4d7fb55.json \
+  --default-ref origin/main
+```
+
+[CPU run 51382895523](https://github.com/FZKML/fzkml/actions/runs/51382895523) is the push of
+this commit. The log of each job shows `git log -1` as
+`4d7fb55ca82ac1a9bb759664344aa2558548bf4a`.
+
+| Result | Gates |
+| --- | --- |
+| `successful` | CI-14, CI-15, CI-18-native, CI-19, CI-21 to CI-25, and the five recovery rows |
+| `unverified` | CI-16, CI-17, CI-18-reference, CI-20: their files or steps are not on `main` at this commit |
+| `pending` | OS-31: no scheduled run of this commit yet |
+
+OS-31 last passed on the schedule at `8218480285d685a6b10404e831a7b0cce1fa8163`
+([job](https://github.com/FZKML/fzkml/actions/runs/51308818259/job/158502342168),
+`ci/gate-observations-8218480.json`). Its log reports two rounds, 10 of 10 receipt mutations
+refused and five chain mutations refused. Its artifact `demo-report-1` has digest
+`sha256:b5690d3c9b3e0fdd496fa80e6b083f20029a0f3d784d6fec13901b6623f624d4` and expires on
+2026-12-30.
+
+`CI-18-native` succeeds as a step while its harness outcome is `incomplete`. The two are
+different statements, and only the first one is recorded here.
+
+## Pull request runs test a merge commit
+
+On a `pull_request` event GitHub checks out `refs/pull/N/merge`, a temporary merge of the
+head into `main`. `GITHUB_SHA`, and so the source commit in a receipt, is that merge commit
+and not the head. The merge commit is never in the history of `main`, so the report names such
+a receipt `synthetic-merge-checkout` and never counts it as a run of `main`.
+
+Checked on 2026-12-23 by comparing Git trees:
+
+- **Up-to-date head:** the merge commit has exactly the files of the head. This held for
+  every open pull request that contained `main`.
+- **Head behind `main`:** the tested files differ from the head as soon as the base GitHub
+  merged with has moved. The head SHA alone then does not say what was tested.
+- **After the merge:** for 133 of the 134 pull requests merged into `main`, the merge commit on
+  `main` has the files of the final head. The exception, #302, reached `main` inside #306.
+
+Branch protection requires an up-to-date branch, so a merged pull request has been tested on
+the files that `main` receives. The commit ID still differs. Evidence for `main` therefore
+comes only from the push or scheduled run of the `main` commit itself.

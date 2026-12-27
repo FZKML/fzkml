@@ -6,6 +6,33 @@ case "${1:-}" in
   golden|proof)
     cargo build --release --locked -p fzkml-assurance -p fzkml-core --bin fzkml-assurance --bin fzkml-contract
     ;;
+  contracts)
+    # CI-16, CI-17, CI-18 and CI-20 reference contracts (#111, #112, #113, #115).
+    test $# = 1 || { echo 'contracts takes no arguments' >&2; exit 2; }
+    export PYTHONPATH=.:src
+    out=.tools/ci-assurance
+    rm -rf "$out"
+    mkdir -p "$out"
+    uv run --locked python -m specifications.ci_assurance.run --output "$out/report.json"
+    # The seeded duplicate-release mutant and an exhausted model bound must both be refused.
+    refused() {
+      local expected=$1 status=0
+      shift
+      uv run --locked python -m specifications.ci_assurance.run --output "$out/refused.json" "$@" || status=$?
+      if [[ $status != 1 ]] || ! grep -q "\"outcome\": \"$expected\"" "$out/refused.json"; then
+        echo "assurance contracts: '$*' exited $status, expected 1 with outcome $expected" >&2
+        exit 1
+      fi
+    }
+    refused failed --mutation duplicate-release
+    refused inconclusive --max-states 1
+    for step in plan execute check; do
+      journal=()
+      [[ $step == plan ]] || journal=(--journal "$out/matrix-run.json")
+      uv run --locked python -m fzkml_ci.matrix "$step" --plan "$out/matrix-plan.json" ${journal[@]+"${journal[@]}"}
+    done
+    exit 0
+    ;;
   *) echo 'fixed assurance subcommand required' >&2; exit 2 ;;
 esac
 PYTHONPATH=.:src uv run --locked python -m fzkml_assurance "$@"

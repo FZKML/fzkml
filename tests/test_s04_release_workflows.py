@@ -248,9 +248,24 @@ class ReportsWorkflowTests(unittest.TestCase):
             "PYTHONPATH=src uv run --locked python -m fzkml_ci.publication check-receipt",
         )
         uploads = [step for step in steps if "upload-artifact" in step.get("uses", "")]
-        self.assertEqual(len(uploads), 1)
-        self.assertIs(uploads[0], steps[-1])
+        self.assertEqual(len(uploads), 2)
         self.assertEqual(uploads[0]["if"], "always() && steps.receipt.outcome == 'success'")
+        # #41: the release input is staged only when every earlier step succeeded.
+        stage = next(s for s in steps if s.get("name", "").startswith("Stage the three"))
+        self.assertEqual(
+            stage["run"],
+            "PYTHONPATH=src uv run --locked python -m fzkml_ci.release_input stage "
+            '"$RUNNER_TEMP/release-input"',
+        )
+        for step in [stage, uploads[1], steps[-1]]:
+            self.assertNotIn("if", step)
+        self.assertLess(names.index("receipt"), steps.index(stage))
+        self.assertLess(steps.index(stage), steps.index(uploads[1]))
+        self.assertEqual(
+            uploads[1]["with"]["name"],
+            "release-input-${{ github.sha }}-a${{ github.run_attempt }}",
+        )
+        self.assertEqual(uploads[1]["with"]["path"], "${{ runner.temp }}/release-input/")
         self.assertLessEqual(int(jobs["publish"]["timeout-minutes"]), 30)
 
 

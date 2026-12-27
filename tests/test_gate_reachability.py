@@ -8,8 +8,10 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from fzkml_ci.gate_reachability import inspect
-from fzkml_ci.validate import Invalid
+import yaml
+
+from fzkml_ci.gate_reachability import inspect, step_name
+from fzkml_ci.validate import ROOT, Invalid, load
 
 
 class ReachabilityTests(unittest.TestCase):
@@ -266,3 +268,45 @@ class DefaultBranchEvidenceTests(unittest.TestCase):
     def test_missing_default_ref_is_rejected(self) -> None:
         with self.assertRaises(Invalid):
             inspect(self.root, self.placeholder, [PUSH_GATE], [], "origin/absent")
+
+    def test_a_renamed_step_is_accepted_only_under_a_recorded_name(self) -> None:
+        unnamed = WORKFLOW.replace("- name: Gate\n        run:", "- run:")
+        (self.root / "gate.py").write_text("pass\n")
+        (self.root / "cpu.yml").write_text(unnamed.format(proof="python gate.py"))
+        revision = fixture_commit(self.root, "Unnamed step on main")
+        observed = receipt(revision, step="Run python gate.py")
+        self.assertEqual(self.row(revision, PUSH_GATE, [observed])["execution"], "unverified")
+        renamed = {**PUSH_GATE, "earlier_steps": ["Run python gate.py"]}
+        self.assertEqual(self.row(revision, renamed, [observed])["execution"], "successful")
+        self.assertEqual(self.row(revision, renamed, [])["execution"], "unavailable")
+        other = {**renamed, "command": "python other.py"}
+        self.assertEqual(self.row(revision, other, [observed])["execution"], "unverified")
+        with self.assertRaises(Invalid):
+            self.row(revision, {**PUSH_GATE, "earlier_steps": [""]}, [])
+
+
+class InventoryTests(unittest.TestCase):
+    """Every checked-in row says what it writes, when it passes or fails and what it waits for."""
+
+    def test_rows_are_complete_and_match_this_checkout(self) -> None:
+        rows = load(ROOT / "ci/gate-inventory-v1.json")
+        names = [row["id"] for row in rows]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertLessEqual(
+            {f"CI-{number}" for number in range(14, 26)} | {"OS-31"},
+            {name.removesuffix("-reference").removesuffix("-native") for name in names},
+        )
+        for row in rows:
+            with self.subTest(row["id"]):
+                for key in ("artifacts", "passes_when", "fails_when"):
+                    self.assertTrue(row[key].strip())
+                numbers = [row["issue"], *row["prerequisites"]]
+                self.assertTrue(row["prerequisites"])
+                self.assertTrue(all(type(number) is int and number > 0 for number in numbers))
+                self.assertTrue((ROOT / row["implementation"]).is_file())
+                workflow = yaml.load((ROOT / row["workflow"]).read_text(), Loader=yaml.BaseLoader)
+                steps = workflow["jobs"][row["job"]]["steps"]
+                self.assertIn(
+                    (row["step"], row["command"]),
+                    [(step_name(step), step.get("run")) for step in steps],
+                )

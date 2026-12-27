@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "ruff": {},
+  "mypy": {
+    "experiments/m5_s03_adapters/run.py": {
+      "reason": "The retained observation records the SHA-256 of this runner; the annotations strict mypy asks for would invalidate it.",
+      "pinned_by": "experiments/m5_s03_adapters/observation-v1.json"
+    },
+    "experiments/m5_s03_families/run.py": {
+      "reason": "The retained observation records the SHA-256 of this runner; the annotations strict mypy asks for would invalidate it.",
+      "pinned_by": "experiments/m5_s03_families/observation-v1.json"
+    },
+    "experiments/m5_s03_language/run.py": {
+      "reason": "The retained observation records the SHA-256 of this runner; the annotations strict mypy asks for would invalidate it.",
+      "pinned_by": "experiments/m5_s03_language/observation-v1.json"
+    }
+  }
+}

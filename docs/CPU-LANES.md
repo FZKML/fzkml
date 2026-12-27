@@ -116,6 +116,15 @@ pull-request entry point. Stale and missing `main_only` entries fail, and so
 does a commented-out line. `tests/test_test_entrypoints.py` holds controlled
 fixtures, including an orphaned test that must fail.
 
+The same rule holds for lint, format and types. `scripts/validate` runs Ruff on the
+whole tree and strict mypy on every directory that holds Python, and
+`scripts/validate-language` type-checks the three files that import torch, which only
+the main-push language tier installs. `tests/test_python_checks.py` asks both tools which
+files those commands select and compares the result with `git ls-files`. A tracked `.py`
+file that no command checks must be listed in `ci/python-check-exclusions-v1.json` with a
+reason and the retained artifact that pins its digest. No file is excluded from Ruff;
+the three `experiments/m5_s03_*/run.py` runners are excluded from mypy.
+
 Nine files ran in no entry point at 2396e00. All passed when run, in about 3 s,
 and `./scripts/validate` now runs them: `test_pilot_review_packet.py` (the same
 line #353 adds), `test_pq_audit.py`, `test_report_context.py`, `test_s06_*.py`

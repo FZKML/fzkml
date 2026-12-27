@@ -3,12 +3,13 @@
 Written independently of the Rust code, from `specs/aggregation-v1.json`
 (`numeric_relation`, `sharing_encoding`) and its pinned Rust sources:
 
-* ``local_update`` = `crates/fzkml-core/src/aggregation/crypto.rs:78-88`
+* ``local_update`` in `crates/fzkml-core/src/aggregation/crypto.rs`
   (w, x, y in [-32, 32]; prediction RNE(w*x, 16); gradient RNE((prediction - y)*x, 16);
   update w - RNE(gradient, 4), refused outside [-80, 80]);
-* ``decode`` = `decode_sum` in `crates/fzkml-core/src/aggregation/durable.rs:1558-1579`
-  (S = sum c_i u_i, public D = sum c_i, model = RNE(S, D));
-* ``rne`` = `round_even` in `crates/fzkml-core/src/lib.rs:104-110`.
+* ``decode`` = `decode_sum` in `crates/fzkml-core/src/aggregation/durable.rs`
+  (encoded aggregate E = sum c_i (u_i + 80), S = E - 80 D = sum c_i u_i, public D = sum c_i,
+  model = RNE(S, D); E outside [0, 160 D] is refused);
+* ``rne`` = `round_even` in `crates/fzkml-core/src/lib.rs`.
 
 `tests/test_pilot_sensitivity.py` pins these against the Rust functions over their whole
 domains (SHA-256 of the full tables). The bounds here are exact over the reachable updates,
@@ -102,6 +103,28 @@ def decode(weights: tuple[int, ...], updates: tuple[int, ...]) -> tuple[int, int
     total = sum(c * u for c, u in zip(weights, updates, strict=True))
     denominator = sum(weights)
     return total, denominator, rne(total, denominator)
+
+
+def decode_encoded(weights: tuple[int, ...], encoded: int) -> tuple[int, int, int]:
+    """(S, D, model) from the offset aggregate that the runtime reconstructs from shares."""
+    if len(weights) != CLIENTS or any(type(c) is not int or c not in WEIGHTS for c in weights):
+        raise ValueError("unsupported-aggregation-model")
+    denominator = sum(weights)
+    if type(encoded) is not int or not 0 <= encoded <= 160 * denominator:
+        raise ValueError("aggregate-range-overflow")
+    total = encoded - 80 * denominator
+    return total, denominator, rne(total, denominator)
+
+
+def decode_digest() -> str:
+    """SHA-256 over 'c1,c2,c3,E,S,D,model\\n' for every weight vector and accepted E."""
+    h = hashlib.sha256()
+    for weights in product(WEIGHTS, repeat=CLIENTS):
+        head = ",".join(map(str, weights))
+        for encoded in range(160 * sum(weights) + 1):
+            total, denominator, model = decode_encoded(weights, encoded)
+            h.update(f"{head},{encoded},{total},{denominator},{model}\n".encode())
+    return h.hexdigest()
 
 
 def release(

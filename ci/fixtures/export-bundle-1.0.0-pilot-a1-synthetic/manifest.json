@@ -1,0 +1,80 @@
+{
+  "allowlist": {
+    "fields": [
+      "aggregation_recipients",
+      "format",
+      "label",
+      "model_id",
+      "profile",
+      "release_id",
+      "roots",
+      "synthetic",
+      "threshold",
+      "training_clients"
+    ],
+    "forbidden": [
+      "accepted_envelope",
+      "accepted_envelopes",
+      "aggregate_share",
+      "aggregate_shares",
+      "envelope",
+      "envelopes",
+      "share",
+      "shares",
+      "weighted_sum",
+      "witness",
+      "witnesses"
+    ],
+    "id": "round-projection-allowlist-v0",
+    "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json",
+    "root_fields": [
+      "accepted_root",
+      "child_state",
+      "context",
+      "parent_state"
+    ],
+    "status": "provisional-until-observer-table"
+  },
+  "approval": null,
+  "approval_state": "none",
+  "files": [
+    {
+      "bytes": 3262,
+      "path": "evidence.json",
+      "sha256": "sha256:c571b76d8b40a88e59c99aa891668c669fe2a6dc27b5bc222b7d62723af87899",
+      "state": "present"
+    },
+    {
+      "bytes": 1313,
+      "path": "limitations.txt",
+      "sha256": "sha256:e8aa83747cfec75e722f13722c668a34e7c886092ee621ffc1235392f15f34d1",
+      "state": "present"
+    },
+    {
+      "bytes": 3197,
+      "path": "policy.json",
+      "sha256": "sha256:b439f7006cc026d152dfcd24b93b1d1d460f9ebdfc3db4418434fc0d82183d5e",
+      "state": "present"
+    },
+    {
+      "bytes": 833,
+      "path": "receipt-projection.json",
+      "sha256": "sha256:f4690a15292b1856345f172ee75b3cec6139d0fc5859accb82bcf9f5d74bda3e",
+      "state": "present"
+    }
+  ],
+  "label": "pilot-a1",
+  "policy": {
+    "id": "accepted-round-v1",
+    "path": "policy.json",
+    "policy_digest": "sha256:8194f774d5039df7f8f62719361d54538840bbad922ae51edeed74a1a960106d"
+  },
+  "producer": {
+    "path": "src/fzkml_ci/export.py",
+    "sha256": "sha256:937ac534a9640c0ba446b2450f74f563b2a86efa3050651d099c5e226b11bf7c"
+  },
+  "profile": "protected-aggregation-v1-candidate",
+  "release_id": "edbcaf520303e4b082d476b25ad46b12202e7adf83fe07ba5f1e57b2e288bc5f",
+  "schema_version": "export-1.0.0",
+  "synthetic": true
+}

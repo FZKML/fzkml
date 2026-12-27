@@ -4,9 +4,10 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 
-def canonical_bytes(value):
+def canonical_bytes(value: Any) -> bytes:
     return (
         json.dumps(
             value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
@@ -15,7 +16,7 @@ def canonical_bytes(value):
     ).encode("utf-8")
 
 
-def generate(seed=20261124):
+def generate(seed: int = 20261124) -> dict[str, Any]:
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("seed must be a public uint32")
     records = []
@@ -53,13 +54,19 @@ def generate(seed=20261124):
     }
 
 
-def default_entities():
+def default_entities() -> tuple[set[str], set[str]]:
     train = {f"synthetic:s{s}-e{e}" for s in range(4) for e in range(8)}
     evaluation = {f"synthetic:s{s}-e{e}" for s in range(4) for e in range(8, 12)}
     return train, evaluation
 
 
-def split(records, train_entities, evaluation_entities, cutoff=4, evaluation_end=12):
+def split(
+    records: list[dict[str, Any]],
+    train_entities: set[str],
+    evaluation_entities: set[str],
+    cutoff: int = 4,
+    evaluation_end: int = 12,
+) -> dict[str, list[dict[str, Any]]]:
     """Unseen-entity, future-time split; retain exclusion reasons."""
     if train_entities & evaluation_entities:
         raise ValueError("training/evaluation entity policy overlaps")
@@ -67,8 +74,8 @@ def split(records, train_entities, evaluation_entities, cutoff=4, evaluation_end
         raise ValueError("invalid temporal window")
     if len({r["record_id"] for r in records}) != len(records):
         raise ValueError("duplicate record ID")
-    groups = {}
-    result = {"train": [], "evaluation": [], "excluded": []}
+    groups: dict[str, dict[str, Any]] = {}
+    result: dict[str, list[dict[str, Any]]] = {"train": [], "evaluation": [], "excluded": []}
     for row in sorted(records, key=lambda r: r["record_id"]):
         content = {k: v for k, v in row.items() if k != "record_id"}
         group = row["duplicate_group"]
@@ -101,7 +108,7 @@ def split(records, train_entities, evaluation_entities, cutoff=4, evaluation_end
     return result
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=20261124)
     parser.add_argument("--output", type=Path, required=True)

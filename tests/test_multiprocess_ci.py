@@ -307,8 +307,18 @@ class MultiprocessCiTests(unittest.TestCase):
     def test_receipt_path_absent_from_upload_list(self) -> None:
         spec = job()
         uploads = [s for s in spec["steps"] if "upload-artifact" in s.get("uses", "")]
-        self.assertEqual([u["with"]["path"] for u in uploads], [str(REPORT)])
-        self.assertEqual(uploads[0]["with"]["if-no-files-found"], "error")
+        # #38: journal before and after execution, the reproducer on failure, then the report.
+        self.assertEqual(
+            [u["with"]["path"] for u in uploads],
+            [
+                "research/journal.json",
+                "research/journal.json",
+                "research/reproducer.json",
+                str(REPORT),
+            ],
+        )
+        for upload in uploads:
+            self.assertEqual(upload["with"]["if-no-files-found"], "error")
         self.assertNotRegex(json.dumps(spec["steps"]), r"receipt\S*\.json|\.tools")
         self.assertEqual(spec["concurrency"]["group"], "research-multiprocess-round")
         self.assertLessEqual(int(spec["timeout-minutes"]), JOB_TIMEOUT_MINUTES)

@@ -7,6 +7,7 @@ import math
 import platform
 import struct
 import time
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,53 @@ def export_tensors(
         data += struct.pack("<qqI", quantized[1 + i], quantized[4 + i], counts[i])
     error = max(abs(v - q / 16) for v, q in zip(values, quantized, strict=True))
     return CanonicalBatch(data), error
+
+
+# What the pilot profile accepts (`specs/workloads/adapter-v1.json`).
+PILOT_WORKLOAD: dict[str, Any] = {
+    "registry_profile": "protected-aggregation-v1-candidate",
+    "features": 1,
+    "records_per_client": 1,
+    "scale": 16,
+    "rounding": "nearest-ties-to-even",
+    "input_range": [-32, 32],
+    "output_range": [-80, 80],
+    "weight_range": [1, 4],
+    "state_kind": "full-state",
+}
+
+
+@dataclass(frozen=True, repr=False)
+class ProtectedCell:
+    """Parent model, one private (x, y) witness per client and the public weights."""
+
+    parent: int
+    witnesses: tuple[tuple[int, int], ...]
+    weights: tuple[int, int, int]
+    max_quantization_error: float
+
+
+def export_protected_cell(
+    workload: dict[str, Any],
+    model: torch.nn.Module,
+    x: torch.Tensor,
+    y: torch.Tensor,
+    counts: tuple[int, int, int],
+) -> ProtectedCell:
+    """Map one scalar regression cell to the pilot relation, or refuse the workload.
+
+    The declaration is compared exactly with what the profile supports, then
+    `export_tensors` applies the same model, tensor and range checks as for the public
+    contract. Nothing is clipped, split or reduced to make a workload fit.
+    """
+    for name, supported in PILOT_WORKLOAD.items():
+        declared = workload.get(name)
+        if type(declared) is not type(supported) or declared != supported:
+            raise ValueError(f"unsupported-workload: {name}")
+    batch, error = export_tensors(model, x, y, counts)
+    parent = struct.unpack_from("<q", batch.data, 16)[0]
+    rows = [struct.unpack_from("<qqI", batch.data, 24 + 20 * i) for i in range(3)]
+    return ProtectedCell(parent, tuple((a, b) for a, b, _ in rows), counts, error)
 
 
 def profile_tiny(

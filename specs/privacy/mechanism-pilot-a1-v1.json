@@ -10,7 +10,7 @@
     "sensitivity_record": "specs/privacy/sensitivity-pilot-a1-v1.json (#54)",
     "observer_table": "specs/privacy/observer-views-pilot-a1-v1.json (#194)"
   },
-  "released_function_sha256": "1606e5edfb88f5efd55a7baefb0252608362815cf69439a19d7d596fcf541ac2",
+  "released_function_sha256": "5d79ee059fd6af056dd95e66b4fe23e4af56e0d13dc9bcf9e5efb62698103e87",
   "mechanism": {
     "noise": "discrete Laplace on Z, P[L=k] = (1-p)/(1+p) p^|k|, p = a/b",
     "sampler": "L = G1 - G2, each G the number of draws uniform(b) < a before the first draw >= a; exact for an ideal uniform integer source",

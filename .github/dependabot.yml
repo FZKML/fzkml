@@ -29,6 +29,10 @@ updates:
       # (#299; proposed, maintainer decides as for sha2).
       - dependency-name: "hpke"
         versions: [">=0.14.0"]
+      # ed25519-dalek 3 moves to rand_core 0.10 and sha2 0.11, beside the 0.6 and 0.10
+      # that arkworks 0.5, rand 0.8 and hpke 0.13 use (#371; proposed, maintainer decides).
+      - dependency-name: "ed25519-dalek"
+        versions: [">=3.0.0"]
   - package-ecosystem: pip
     directory: /
     schedule:

@@ -1,12 +1,14 @@
 """Build a source-only archive containing exactly the inventoried public files."""
+
 import gzip
 import io
-from pathlib import Path
 import tarfile
+from pathlib import Path
+
 from check_governance import ROOT, digest, public_path, read_json, validate
 
 
-def build(root=ROOT, destination=None):
+def build(root: Path = ROOT, destination: Path | None = None) -> Path:
     validate(root)
     destination = destination or root / "dist/fzkml-source.tar.gz"
     destination.parent.mkdir(parents=True, exist_ok=True)

@@ -9,26 +9,27 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def read(root, path):
+def read(root: Path, path: str) -> Any:
     return json.loads((root / path).read_text(encoding="utf-8"))
 
 
-def require(condition, message):
+def require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def unique(records, key):
+def unique(records: list[dict[str, Any]], key: str) -> dict[str, dict[str, Any]]:
     result = {r[key]: r for r in records}
     require(len(result) == len(records), "duplicate " + key)
     return result
 
 
-def local_file(root, relative):
+def local_file(root: Path, relative: str) -> Path:
     path = root / relative
     require(
         not path.is_symlink() and path.resolve().is_relative_to(root.resolve()) and path.is_file(),
@@ -37,7 +38,7 @@ def local_file(root, relative):
     return path
 
 
-def validate(root=ROOT, ci_root=None):
+def validate(root: Path = ROOT, ci_root: Path | None = None) -> dict[str, Any]:
     manuscript = read(root, "docs/research/manuscript.json")
     coverage = read(root, "docs/research/coverage.json")
     index = read(root, "docs/research/source-index.json")
@@ -200,6 +201,25 @@ def validate(root=ROOT, ci_root=None):
             "unproved-step coverage gap",
         )
     require(set(matrix["payload_types"]) == {"full-state", "delta"}, "payload type gap")
+    release = read(root, "claims/first-release-v1.json")
+    require(set(release["claims"]) <= claims.keys(), "dangling first-release claim")
+    require(
+        release["status"] == ("confirmed" if release["confirmation"] else "proposed"),
+        "first-release set needs a recorded maintainer confirmation",
+    )
+    statement = local_file(root, "docs/assurance.md").read_text(encoding="utf-8")
+    for claim_id, status in re.findall(
+        r"\| `(FZK-[A-Z0-9-]+)` \| [a-z ]+ \| ([a-z-]+) \|", statement
+    ):
+        require(
+            claim_id in claims and claims[claim_id]["status"] == status,
+            "assurance statement differs from the claim registry",
+        )
+    for relative, digest in re.findall(r"\]\(\.\./(\S+?)\)[^|]*\| `([0-9a-f]{64})` \|", statement):
+        require(
+            hashlib.sha256(local_file(root, relative).read_bytes()).hexdigest() == digest,
+            "assurance statement names another specification version",
+        )
     for card in read(root, "experiments/m0/replication-cards.json")["cards"]:
         require(
             card["mode"] in {"reproduction", "replication", "adaptation"},
@@ -326,7 +346,7 @@ REVISION_LINE = re.compile(r"Input revision: `([a-f0-9]{40}|uncommitted)`\.")
 DATE_LINE = re.compile(r"Generated on: (\d{4}-\d{2}-\d{2})\.")
 
 
-def input_digest(root):
+def input_digest(root: Path) -> str:
     digest = hashlib.sha256()
     for relative in REPORT_INPUTS:
         data = local_file(root, relative).read_bytes()
@@ -334,7 +354,7 @@ def input_digest(root):
     return "sha256:" + digest.hexdigest()
 
 
-def input_revision(root):
+def input_revision(root: Path) -> str:
     """Last commit touching the report inputs, if their content is committed."""
     try:
         commit = subprocess.check_output(
@@ -353,7 +373,7 @@ def input_revision(root):
     return commit if re.fullmatch(r"[a-f0-9]{40}", commit) and dirty == 0 else "uncommitted"
 
 
-def report(summary, digest, revision, generated):
+def report(summary: dict[str, Any], digest: str, revision: str, generated: str) -> str:
     lines = [
         "# Research coverage at the current specification/reference snapshot",
         "",
@@ -402,7 +422,7 @@ def report(summary, digest, revision, generated):
     return "\n".join(lines)
 
 
-def check_report(root, summary):
+def check_report(root: Path, summary: dict[str, Any]) -> None:
     """Regenerate in memory and compare; only revision/date lines may differ in value."""
     path = local_file(root, REPORT_PATH)
     actual = path.read_text(encoding="utf-8")
@@ -417,8 +437,10 @@ def check_report(root, summary):
     require(not drift, "coverage report counts drifted (" + "; ".join(drift) + ")")
     revision = REVISION_LINE.search(actual)
     generated = DATE_LINE.search(actual)
-    require(revision is not None, "coverage report does not name its input revision")
-    require(generated is not None, "coverage report does not state its generation date")
+    if revision is None:
+        raise ValueError("coverage report does not name its input revision")
+    if generated is None:
+        raise ValueError("coverage report does not state its generation date")
     expected = report(summary, input_digest(root), revision[1], generated[1])
     if actual == expected:
         return
@@ -436,7 +458,7 @@ def check_report(root, summary):
     raise ValueError("coverage report drifted from generator (length differs)")
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--ci-root", type=Path)

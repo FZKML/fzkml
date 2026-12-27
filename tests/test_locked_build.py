@@ -10,18 +10,18 @@ bounded: nothing is fetched or compiled. When the local Cargo cache cannot resol
 unchanged copy (no cache in this environment), the test is skipped, not passed.
 """
 
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = re.compile(r'^pyo3 = \{ version = "=([0-9.]+)"', re.MULTILINE)
 
 
-def tree(workspace: Path) -> subprocess.CompletedProcess:
+def tree(workspace: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["cargo", "tree", "--locked", "--offline", "-p", "fzkml-python"],
         cwd=workspace,
@@ -33,7 +33,7 @@ def tree(workspace: Path) -> subprocess.CompletedProcess:
 
 @unittest.skipIf(shutil.which("cargo") is None, "cargo is not installed")
 class LockedBindingBuildTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.workspace = Path(temp.name)
@@ -44,7 +44,7 @@ class LockedBindingBuildTests(unittest.TestCase):
         )
         self.manifest = self.workspace / "crates/fzkml-python/Cargo.toml"
 
-    def test_binding_manifest_drift_refused_by_locked(self):
+    def test_binding_manifest_drift_refused_by_locked(self) -> None:
         control = tree(self.workspace)
         if control.returncode != 0:
             self.skipTest("the local Cargo cache cannot resolve the workspace offline")
@@ -52,6 +52,7 @@ class LockedBindingBuildTests(unittest.TestCase):
         text = self.manifest.read_text()
         locked = PIN.search(text)
         self.assertIsNotNone(locked, "fzkml-python pins pyo3 exactly")
+        assert locked is not None
         major, minor, patch = (int(part) for part in locked.group(1).split("."))
         drifted = f"{major}.{minor}.{patch - 1 if patch else patch + 1}"
         self.manifest.write_text(

@@ -13,13 +13,13 @@ All integers little-endian. No trailing bytes are accepted.
 | --- | --- | --- |
 | magic | 8 | `FZKMLKEY` |
 | format version | 2 | `1` |
-| key kind | 1 | `1` Groth16 proving, `2` Groth16 verifying, `3` role-signing (reserved for OS-17, #205) |
-| backend ID | 1 + n | length, then ASCII; `groth16-bn254-arkworks-0.5` for this branch |
+| key kind | 1 | `1` Groth16 proving, `2` Groth16 verifying, `3` Ed25519 role-signing (OS-17, #205), `4` recipient HPKE encryption (OS-28, #216); kinds 3 and 4 are written by `fzkml-run`, see "Role key files" |
+| backend ID | 1 + n | length, then ASCII; `groth16-bn254-arkworks-0.5` for proof keys on this branch, `ed25519` for kind 3, `hpke-dhkem-x25519-hkdf-sha256` for kind 4 |
 | relation ID | 1 + 0/32 | length 32 for proof keys (`relation_id` of `specs/profiles/pilot-a1.json`); length 0 for role keys |
 | `key_epoch` | 4 | ≥ 1 in the format; relation v2 keys use ≥ 3 (epochs 1 and 2 were relation v1) |
-| key ID | 32 | SHA-256 of the compressed verifying key (same value in the proving and the verifying file) |
+| key ID | 32 | proof keys: SHA-256 of the compressed verifying key (same value in the proving and the verifying file); kinds 3 and 4: "Role key files" |
 | body length | 4 | bytes that follow |
-| body | n | arkworks compressed canonical encoding (`ProvingKey` or `VerifyingKey`) |
+| body | n | proof keys: arkworks compressed canonical encoding (`ProvingKey` or `VerifyingKey`); kinds 3 and 4: "Role key files" |
 
 A body is decoded with subgroup checks and re-encoded; any difference is
 `key-file-encoding`. A key ID that does not match the body is `key-file-digest`.
@@ -29,6 +29,24 @@ An unknown magic, version, kind or backend is `key-file-header`; a backend bump
 Proving-key files are created with mode 0600 and loaded only if they are regular
 files with one link and no group or other permission bits (the rule of
 `aggregation/durable.rs` for the private ledger); otherwise `key-file-permissions`.
+
+## Role key files (kinds 3 and 4)
+
+`crates/fzkml-run/src/keys.rs` writes the role signing keys (kind 3) and the
+recipient HPKE keys (kind 4) of a run setup with the header above. The body is the
+JSON array `[role, created_run, secret]` without whitespace: the role name, the hex
+context ID the key was created for (or an empty string) and the 32-byte secret in
+hex. A body that is not in this form is `key-file-encoding`. The key ID is
+`SHA-256(domain 0x00 JSON(public key bytes))` with domain `role-signing-key-id-v1`
+or `recipient-encryption-key-id-v1`; a key ID that does not match the secret is
+`key-file-mismatch`. Each kind has its own loader, which refuses the other kind
+(`key-file-header`). For these kinds `key_epoch` is a label of the role key, not the
+proof parameters' epoch.
+
+Files are created with mode 0600 and read under the same file rules; the refusal
+code is `private-file-permissions`. JSON role key files (`fzkml-key-v1`) written
+before this format stay readable for recovery, with the same key ID check. They are
+not rewritten, and no JSON key file is written any more.
 
 ## Field names
 

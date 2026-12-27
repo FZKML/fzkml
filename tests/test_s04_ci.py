@@ -332,6 +332,36 @@ class WorkflowTierTests(unittest.TestCase):
         self.assertEqual(multiprocess["steps"][-2]["id"], "public")
         self.assertEqual(multiprocess["steps"][-2]["run"], "./scripts/research verify-demo-report")
 
+    def test_round_and_weekly_lanes_retain_journal_and_failure_reproducer(self) -> None:
+        # #38: a failed scenario leaves a journal and a bounded reproducer even when the
+        # public report gate fails or the evidence tree is withheld.
+        jobs = self.research_jobs()
+        for key in ["research.yml:multiprocess-round", "language.yml:weekly"]:
+            with self.subTest(job=key):
+                steps = jobs[key]["steps"]
+                names = [step.get("name", "") for step in steps]
+                order = [
+                    "Initialize bounded manifest",
+                    "Upload initial journal",
+                    "Execute reviewed profile",
+                    "Validate operational journal separately",
+                    "Upload operational journal",
+                    "Validate failure reproducer separately",
+                    "Upload failure reproducer",
+                ]
+                self.assertEqual([names.index(n) for n in order], sorted(map(names.index, order)))
+                self.assertLess(
+                    names.index("Upload failure reproducer"),
+                    next(i for i, s in enumerate(steps) if s.get("id") == "public"),
+                )
+                check, upload = (steps[names.index(n)] for n in order[-2:])
+                self.assertEqual(
+                    check["if"], "always() && hashFiles('research/reproducer.json') != ''"
+                )
+                self.assertEqual(check["run"], "./scripts/research verify-reproducer")
+                self.assertEqual(upload["if"], "always() && steps.reproducer.outcome == 'success'")
+                self.assertEqual(upload["with"]["path"], "research/reproducer.json")
+
     def research_jobs(self) -> dict[str, dict[str, Any]]:
         jobs: dict[str, dict[str, Any]] = {}
         for name in ["research.yml", "language.yml"]:

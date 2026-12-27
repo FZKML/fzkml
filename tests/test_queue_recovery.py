@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 import sys
 import unittest
 from fractions import Fraction as Q
@@ -29,6 +30,22 @@ class QueueRecoveryTests(unittest.TestCase):
         self.assertEqual(failed["failure"], "Invalid: queue-recovery-schema")
         with self.assertRaisesRegex(ValueError, "study-incomplete"):
             qr.validate(failed, (base / "attempt-01/proof-bundle.json").read_bytes())
+
+    def test_archived_manifest_allows_only_version_bumps(self) -> None:
+        original = (ROOT / "crates/fzkml-models/Cargo.toml").read_text()
+        shape = qr.manifest_without_versions(original.encode())
+        bumped = re.sub(r'"=(\d+)\.(\d+)\.\d+"', r'"=\1.\2.99"', original)
+        self.assertNotEqual(bumped, original)
+        self.assertEqual(qr.manifest_without_versions(bumped.encode()), shape)
+        changes = [
+            original.replace("[dependencies]", '[dependencies]\nextra = "=1.0.0"', 1),
+            re.sub(r"(?m)^ark-groth16 .*\n", "", original),
+            original.replace("default-features = false", "default-features = true", 1),
+            original.replace('name = "fzkml-models"', 'name = "other"', 1),
+        ]
+        for changed in changes:
+            self.assertNotEqual(changed, original)
+            self.assertNotEqual(qr.manifest_without_versions(changed.encode()), shape)
 
     def test_censored_failed_duplicated_or_forged_measurements_reject(self) -> None:
         base = ROOT / "assets/public/queue-recovery-84/attempt-02"

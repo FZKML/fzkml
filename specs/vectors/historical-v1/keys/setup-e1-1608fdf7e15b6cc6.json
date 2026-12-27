@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "local-research-setup",
+  "backend": "groth16-bn254-arkworks-0.5",
+  "relation_id": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
+  "profile_sha256": "e8a5613aea36e0864fb86bef90876f9aafa1b0b0769fc25bbe37d49c897f4251",
+  "key_epoch": 1,
+  "key_id": "1608fdf7e15b6cc66bee465bc437b81aaefcd0c3d2e3c9505fd9b84a5dd2fbb1",
+  "parameters_id": "ecf6e8b79c1280b7d4df2e08a07c6030bf57aa95fff1243f80c3733cba5db23a",
+  "trust": "One local process generated the parameters from OS randomness and saw the trapdoor; it can forge proofs. No ceremony; no production use."
+}

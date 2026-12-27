@@ -273,7 +273,7 @@ def authorize(
     require(run.isdigit() and int(run) > 0, "publication-real-workflow-required")
     validate_bundle(bundle, claims)
     require(
-        bundle["schema_version"] == "1.1.0" and 1 <= len(bundle["results"]) <= 3,
+        bundle["schema_version"] in {"1.1.0", "1.2.0"} and 1 <= len(bundle["results"]) <= 3,
         "publication-scoped-bundle-required",
     )
     require(

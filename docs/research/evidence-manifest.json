@@ -4,7 +4,7 @@
   "artifacts": [
     {
       "path": "RELEASING.md",
-      "sha256": "346105e57f9415bc489a31283f30b56dcced3fd7ceeabe3d573558351a3378a1"
+      "sha256": "69106256fd4237a33d1695f9a24485dd0007e79568042c57cd5822b20becf988"
     },
     {
       "path": "assets/public/transcript-analytic-v1.json",
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/assurance.md",
-      "sha256": "e968d172010358eda4ee21d718df7df61e28757b1031cb135380c2e715226db6"
+      "sha256": "5e34960b9e338483fd027d0081e8ee95d60399784bcdb36b4312b0f874f7fb8f"
     },
     {
       "path": "docs/research/claim-context.json",
@@ -64,7 +64,7 @@
     },
     {
       "path": "docs/research/security-obligations.json",
-      "sha256": "2843ef11b8c325b5aaccd940059dff650de7716770f4a269d1f82c4c1ed8de0b"
+      "sha256": "49106836d433af4d096603fd21054d4386e6fe6d29b97f87a4bcc510cc8fa3f4"
     },
     {
       "path": "docs/research/source-index.json",
@@ -84,7 +84,7 @@
     },
     {
       "path": "experiments/m0/replication-cards.json",
-      "sha256": "d6bdab2621df3dcf9ef558d8860947202a3bb2e992e219769d2d86d9a3e755b3"
+      "sha256": "087ddd5078f2772c7d2e54c632627bd0b35c7d93d4440d388058d25399ab79e4"
     },
     {
       "path": "experiments/m0/reporting-cases.json",

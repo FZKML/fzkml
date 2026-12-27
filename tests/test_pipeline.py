@@ -229,7 +229,7 @@ class ResultTests(unittest.TestCase):
             ),
             (
                 "unknown-version",
-                lambda r: r.update(schema_version="1.2.0"),
+                lambda r: r.update(schema_version="1.3.0"),
                 "result-schema-version",
             ),
         ]

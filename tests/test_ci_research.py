@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -25,10 +26,18 @@ import yaml
 from test_s04_ci import fake_receipt, synthetic_policy
 
 from fzkml_ci.benchmark import compare
-from fzkml_ci.inventory import generate
-from fzkml_ci.publication import authorize, policy_digest, preflight
-from fzkml_ci.release import build, inventory, sha, source_archive, verify
-from fzkml_ci.release_input import REPORT_WORKFLOW, digest, read_evidence, retrieve, verify_approval
+from fzkml_ci.inventory import EXTRACTED_LICENSES, generate
+from fzkml_ci.publication import authorize, load_policy, policy_digest, preflight
+from fzkml_ci.release import RUST_STD_NOTICES, build, inventory, sha, source_archive, verify
+from fzkml_ci.release_input import (
+    PRODUCER_PATHS,
+    REPORT_WORKFLOW,
+    digest,
+    read_evidence,
+    retrieve,
+    stage,
+    verify_approval,
+)
 from fzkml_ci.report import render
 from fzkml_ci.research import (
     UNAVAILABLE_REPORT,
@@ -45,6 +54,7 @@ from fzkml_ci.research import (
     reconcile_run,
     reconcile_summary,
     run,
+    verify_reproducer,
     write,
 )
 from fzkml_ci.s04 import artifact_tree, summary
@@ -136,6 +146,25 @@ class JournalTests(unittest.TestCase):
                 [r["status"] for r in final["repetitions"]], ["completed", "failed", "timed-out"]
             )
             self.assertLess((path.parent / "reproducer.json").stat().st_size, 1000)
+            record = load(path.parent / "reproducer.json")
+            verify_reproducer(final, record)
+            argv = ["verify-reproducer", "--output", str(path)]
+            self.assertEqual(run_cli(argv, path.parent)[0], 0)
+            # A completed repetition, another commit, another profile or free text is refused.
+            refused: list[tuple[dict[str, Any], str]] = [
+                ({"repetition": 0}, "reproducer-not-from-this-journal"),
+                ({"source_sha": "0" * 40}, "reproducer-not-from-this-journal"),
+                (
+                    {"profile": "conformance", "command": "./scripts/research run conformance"},
+                    "reproducer-not-from-this-journal",
+                ),
+                ({"stderr": "free text"}, "reproducer-fields"),
+            ]
+            for change, code in refused:
+                with self.subTest(change=change), self.assertRaisesRegex(Invalid, code):
+                    verify_reproducer(final, dict(record, **change))
+            (path.parent / "reproducer.json").unlink()
+            self.assertEqual(run_cli(argv, path.parent)[0], 1)
 
     def test_partial_journal_survives_interrupted_execution(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -951,15 +980,68 @@ class ReleaseTests(unittest.TestCase):
                 )
                 manifest = load(bundle / "manifest.json")
                 self.assertEqual(manifest["build_environment"], environment)
+                self.assertEqual(
+                    [(o["check"], o["outcome"]) for o in manifest["test_outcomes"]],
+                    [
+                        ("./scripts/validate", "success"),
+                        ("genuine proof (proof-check.json)", "success"),
+                    ],
+                )
+                self.assertEqual({o["workflow_run"] for o in manifest["test_outcomes"]}, {17})
+                with tarfile.open(bundle / "fzkml-pilot.tar.gz") as packed:
+                    member = packed.extractfile("THIRD-PARTY-NOTICES.txt")
+                    assert member is not None
+                    packed_notices = member.read()
+                for name in RUST_STD_NOTICES:
+                    self.assertIn((ROOT / name).read_bytes(), packed_notices)
                 with patch("fzkml_ci.release.subprocess.run") as attestation:
                     verify(bundle, self.commit, "v0.0.0", evidence_lock=lock)
                     self.assertEqual(attestation.call_count, 2)
                     self.assertIn("fzkml-pilot.tar.gz", attestation.call_args.args[0][3])
                 with self.assertRaisesRegex(Invalid, "release-pilot-manifest-identity"):
                     verify(bundle, self.commit, "v0.0.0", False, dict(lock, artifact_id=24))
+                changed = copy.deepcopy(manifest)
+                changed["test_outcomes"][0]["workflow_run"] = 18
+                write(bundle / "manifest.json", changed)
+                with self.assertRaisesRegex(Invalid, "release-test-outcomes"):
+                    verify(bundle, self.commit, "v0.0.0", False, lock)
+                write(bundle / "manifest.json", manifest)
                 (bundle / "approved-evidence.zip").write_bytes(b"substituted")
                 with self.assertRaisesRegex(Invalid, "release-digest-mismatch"):
                     verify(bundle, self.commit, "v0.0.0", False, lock)
+
+    def test_release_input_is_staged_only_with_a_real_approval(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lock, files, policy, _ = self.pilot_evidence(root)
+            tree = root / "tree"
+            for name, path in PRODUCER_PATHS.items():
+                (tree / path).parent.mkdir(parents=True, exist_ok=True)
+                (tree / path).write_bytes(files[name])
+            shutil.copytree(ROOT / "claims", tree / "claims")
+            with (
+                patch("fzkml_ci.release_input.load_policy", return_value=policy),
+                patch("fzkml_ci.release_input.check_policy", return_value=policy["human_approval"]),
+            ):
+                stage(root / "input", self.commit, 17, tree)
+                self.assertEqual({p.name for p in (root / "input").iterdir()}, set(files))
+                archive = self.evidence_zip(
+                    {p.name: p.read_bytes() for p in (root / "input").iterdir()}
+                )
+                staged = dict(lock, archive_sha256=digest(archive))
+                self.assertEqual(read_evidence(archive, staged, self.commit), files)
+                with self.assertRaisesRegex(Invalid, "release-input-exists"):
+                    stage(root / "input", self.commit, 17, tree)
+                with self.assertRaisesRegex(Invalid, "release-evidence-proof-run"):
+                    stage(root / "other", self.commit, 18, tree)
+            # The checked-in policy is proposed with no human approval, so staging refuses.
+            proposed = load_policy("s04-public-synthetic-v1", ROOT)
+            with (
+                patch("fzkml_ci.release_input.load_policy", return_value=proposed),
+                self.assertRaisesRegex(Invalid, "human-review-pending"),
+            ):
+                stage(root / "refused", self.commit, 17, tree)
+            self.assertFalse((root / "refused").exists())
 
     def test_approved_evidence_rejects_missing_substituted_and_unapproved(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -1298,6 +1380,7 @@ class PolicyTests(unittest.TestCase):
                 "rusqlite": [">=0.33.0"],
                 "rand": [">=0.9.0"],
                 "hpke": [">=0.14.0"],
+                "ed25519-dalek": [">=3.0.0"],
             },
         )
 
@@ -1330,6 +1413,45 @@ class PolicyTests(unittest.TestCase):
         packages = {p["name"] for p in document["sbom"]["packages"]}
         self.assertTrue({"rpds-py", "attrs", "uv", "fzkml-core"} <= packages)
         self.assertEqual(document, generate())
+
+    def test_committed_inventory_equals_generator_output(self) -> None:
+        # Regenerate with: PYTHONPATH=src uv run --locked python -m fzkml_ci.inventory
+        with tempfile.TemporaryDirectory() as temporary:
+            write(Path(temporary) / "expected.json", generate())
+            expected = (Path(temporary) / "expected.json").read_text()
+        committed = (ROOT / "compliance/dependency-inventory.json").read_text()
+        self.assertTrue(committed == expected, "compliance/dependency-inventory.json is stale")
+
+    def test_inventory_uses_reviewed_crate_licenses(self) -> None:
+        document = generate()
+        reviewed = load(ROOT / "compliance/rust-dependencies.json")["dependencies"]
+        selected = {(d["name"], d["version"]): d["selected_license"] for d in reviewed}
+        crates = {
+            (p["name"], p["versionInfo"]): p["licenseConcluded"]
+            for p in document["sbom"]["packages"]
+            if p["SPDXID"].startswith("SPDXRef-cargo-") and not p["name"].startswith("fzkml-")
+        }
+        self.assertEqual(crates, selected)
+        # Every locked package has a recorded license today; a new one would appear here.
+        self.assertEqual(document["findings"], [])
+        notice = "bindings/python/fzkml_native/licenses/rust/libsqlite3-sys-0.30.1/NOTICE-SQLite"
+        text = re.sub(r"^\*\* ?", "", (ROOT / notice).read_text(), flags=re.MULTILINE)
+        self.assertIn(EXTRACTED_LICENSES["LicenseRef-SQLite-Public-Domain"], text)
+
+    def test_inventory_needs_matching_crate_name_and_version(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "compliance").mkdir()
+            for name in ("uv.lock", "Cargo.lock", "tools-requirements.txt"):
+                shutil.copyfile(ROOT / name, root / name)
+            reviewed = load(ROOT / "compliance/rust-dependencies.json")
+            entries = {d["name"]: d for d in reviewed["dependencies"]}
+            entries["aead"]["version"] = "0.0.0"
+            entries["aes"]["name"] = "another-crate"
+            write(root / "compliance/rust-dependencies.json", reviewed)
+            findings = {f["package"] for f in generate(root)["findings"]}
+        self.assertLessEqual({"SPDXRef-cargo-aead", "SPDXRef-cargo-aes"}, findings)
+        self.assertNotIn("SPDXRef-cargo-ark-bn254", findings)
 
 
 if __name__ == "__main__":

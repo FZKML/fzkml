@@ -21,7 +21,7 @@ import yaml
 
 from .multiprocess import REPORT as MULTIPROCESS_REPORT
 from .multiprocess import interrupted_report, run_multiprocess, verify_demo_report
-from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, summary
+from .s04 import COMMANDS, artifact_tree, journal, proof_receipt, reproducer, summary
 from .validate import (
     ROOT,
     Invalid,
@@ -265,6 +265,22 @@ def run(name: str, output: Path) -> int:
     )
     write(output, state)
     return 0 if state["status"] == "completed" else 1
+
+
+def verify_reproducer(state: Any, value: Any) -> None:
+    """A retained reproducer must belong to a repetition this journal records as failed."""
+    journal(state)
+    public_tree(value)
+    reproducer(value)
+    require(
+        value["profile"] == state["profile"]
+        and value["source_sha"] == state["source_sha"]
+        and any(
+            r["index"] == value["repetition"] and r["status"] not in {"completed", "not-run"}
+            for r in state["repetitions"]
+        ),
+        "reproducer-not-from-this-journal",
+    )
 
 
 UNAVAILABLE_REPORT = "UNAVAILABLE \u2014 not run, not passed"
@@ -855,6 +871,7 @@ def main() -> int:
             "reconcile",
             "verify-artifacts",
             "verify-journal",
+            "verify-reproducer",
             "summary",
             "verify-demo-report",
             "multiprocess-demo",
@@ -876,6 +893,9 @@ def main() -> int:
     try:
         if args.operation == "verify-journal":
             journal(load(args.output))
+        elif args.operation == "verify-reproducer":
+            state, value = load(args.output), load(args.output.parent / "reproducer.json")
+            verify_reproducer(state, value)
         elif args.operation == "verify-artifacts":
             artifact_tree(args.output.parent)
         elif args.operation == "classify-artifacts":

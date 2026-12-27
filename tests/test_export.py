@@ -499,6 +499,104 @@ class ExportTests(BundleTestCase):
         self.assertEqual(export.verify(self.out)["verdict"], "withdrawn")
 
 
+class RetainedBundleTests(BundleTestCase):
+    """A bundle built before export-2.0.0 stays verifiable under the version it declares.
+
+    `RETAINED` is the unedited output of `export-evidence build` at fa7a343, the parent of
+    the allowlist change (#382), from the synthetic round fixture.
+    """
+
+    RETAINED = ROOT / "ci/fixtures/export-bundle-1.0.0-pilot-a1-synthetic"
+    RETAINED_MANIFEST = "sha256:a528a8925965b59bab2cf8b85085c62dde92e77d636630e6f4fee799dd1e4822"
+    # Allowlist, limitation text and notices of each version. A change here means that
+    # retained bundles of that version stop verifying: add a new version instead.
+    FROZEN = {
+        "export-1.0.0": "sha256:b146a6d0dd4313204bfb19455b2bc5180e7e1891cca6937ddae505c522e4fafb",
+        "export-2.0.0": "sha256:80d8fd2eac0324e3d53522027de72e1cafb3d21eb67ff819131519d29f0ede77",
+    }
+    SCHEMAS = {
+        "export-1.0.0": "sha256:b6e0875639a12559e6f1f45823a9c3372009e0ac2fe7434737bf758dce161b87",
+        "export-2.0.0": "sha256:caf03536bd7755d712957c2d1d4c672988b25946fb8071c69f33a867b2fbbfe9",
+    }
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.tmp = Path(temporary.name)
+        self.out = self.tmp / "out"
+        shutil.copytree(self.RETAINED, self.out)
+
+    def test_released_versions_are_frozen(self) -> None:
+        self.assertEqual(set(export.CONTRACTS), set(self.FROZEN))
+        for version, contract in export.CONTRACTS.items():
+            with self.subTest(version=version):
+                value = {
+                    "allowlist": contract.allowlist,
+                    "limitations": list(contract.limitations),
+                    "protocol_notices": list(contract.protocol_notices),
+                }
+                self.assertEqual(canonical_digest(value), self.FROZEN[version])
+                schema = (ROOT / "schemas" / f"{version}.json").read_bytes()
+                self.assertEqual(digest(schema), self.SCHEMAS[version])
+
+    def test_retained_bundle_verifies_under_its_declared_version(self) -> None:
+        report = export.verify(self.out, self.RETAINED_MANIFEST)
+        self.assertEqual(report["verdict"], "accepted")
+        self.assertEqual(report["schema_version"], "export-1.0.0")
+        self.assertFalse(report["approved"])
+        code, stdout, _ = self.cli("verify", str(self.out))
+        self.assertEqual(code, 0)
+        self.assertIn("schema_version=export-1.0.0", stdout)
+        # Its allowlist is frozen: a missing or later observer table does not affect it.
+        with patch.object(export, "OBSERVER_TABLE_PATH", self.tmp / "absent.json"):
+            self.assertEqual(export.verify(self.out)["verdict"], "accepted")
+
+    def test_retained_bundle_is_still_checked(self) -> None:
+        projection = json.loads((self.out / export.PROJECTION).read_text())
+        (self.out / export.PROJECTION).write_bytes(
+            export.canonical(dict(projection, release_id="0" * 64))
+        )
+        self.assertRejected("export-digest-mismatch", export.PROJECTION)
+        self.replace(export.PROJECTION, dict(projection, weighted_sum=1))
+        self.assertRejected("export-forbidden-field", export.PROJECTION)
+
+    def test_versions_do_not_mix(self) -> None:
+        def relabel(**changes: Any) -> None:
+            manifest_bytes = export.canonical(dict(self.manifest(), **changes))
+            (self.out / export.MANIFEST).write_bytes(manifest_bytes)
+            (self.out / export.ANCHOR).write_bytes(export.anchor(manifest_bytes))
+
+        relabel(schema_version="export-2.0.0")
+        self.assertRejected("export-manifest-schema", export.MANIFEST)
+        relabel(allowlist=export.ALLOWLIST)
+        self.assertRejected("export-limitations-text", export.LIMITATIONS_FILE)
+        for version in ["export-3.0.0", "../export-1.0.0", None, 1]:
+            with self.subTest(version=version):
+                relabel(schema_version=version)
+                self.assertRejected("export-schema-version-unsupported", export.MANIFEST)
+
+    def test_null_model_id_only_in_a_1_0_0_protocol_projection(self) -> None:
+        projection = json.loads((self.out / export.PROJECTION).read_text())
+        old, new = (export.CONTRACTS[v] for v in ("export-1.0.0", "export-2.0.0"))
+        protocol = dict(
+            projection, format=export.PROTOCOL_PROJECTION_FORMAT, synthetic=True, model_id=None
+        )
+        export.check_projection(protocol, contract=old)
+        for value, contract in [(protocol, new), (dict(projection, model_id=None), old)]:
+            with self.assertRaisesRegex(export.Rejected, "export-projection-scope"):
+                export.check_projection(value, contract=contract)
+
+    def test_retained_bundle_can_be_withdrawn_but_not_published(self) -> None:
+        with patch.object(export, "_check_approval_state", return_value=True):
+            with self.assertRaisesRegex(export.Rejected, "superseded-version"):
+                export.verify(self.out, for_publication=True)
+        export.withdraw(self.out, export.PROJECTION, "retention exercise", "2026-12-23")
+        report = export.verify(self.out)
+        self.assertEqual(
+            (report["verdict"], report["schema_version"]), ("withdrawn", "export-1.0.0")
+        )
+
+
 class ProtocolRoundExportTests(BundleTestCase):
     """#241: a receipt-v1 round of a protocol run with synthetic inputs.
 

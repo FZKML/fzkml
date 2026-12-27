@@ -199,6 +199,7 @@ class WorkflowIntegrationTests(unittest.TestCase):
         )
         for job, command in [
             ("conformance", "./scripts/assurance golden"),
+            ("conformance", "./scripts/assurance contracts"),
             ("proof", "./scripts/assurance proof"),
         ]:
             step = next(s for s in workflow["jobs"][job]["steps"] if s.get("run") == command)

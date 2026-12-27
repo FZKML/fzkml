@@ -51,7 +51,7 @@ interface; the public-arithmetic publication policy does not cover them.
 | --- | --- | --- |
 | PR CPU | pull request | Formatting, lint, units, schemas, oracle and one genuine proof; 15 minute job limits; no fork uploads |
 | Main integration | main push or manual integration | Existing native Python/ML integration; separate `declared-unavailable` job for the unavailable protocol profile, reported as not run and not passed |
-| Nightly | 03:17 UTC | Seeded 256-case adversarial conformance and existing mutation/Rust tests; one 600 second attempt |
+| Nightly | 03:17 UTC | Seeded 2,048-case adversarial conformance and existing mutation/Rust tests; one 600 second attempt |
 | Weekly | Monday 04:43 UTC | Three proof attempts, each at most 240 seconds; two execution threads |
 | Reports | main or manual, protected environment | Candidate generation, policy authorization, exact report regeneration before upload |
 | GPU | disabled protected lane | Exits unsuccessfully; no provider, credits or paid workload enabled |

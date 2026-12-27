@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "status": "proposed",
+  "note": "Proposed first-release claim set for #12: every claim registered so far, whatever its status. Being listed states no evidence. The maintainer confirms the set by recording a name, date and commit here.",
+  "claims": [
+    "FZK-MS20261124-C02-DEF-001",
+    "FZK-MS20261124-C03-MATH-001",
+    "FZK-MS20261124-C04-SEC-001",
+    "FZK-MS20261124-C05-SEC-001",
+    "FZK-MS20261124-C07-REL-001",
+    "FZK-MS20261124-C14-SEC-001",
+    "FZK-MS20261124-C17-DEF-001",
+    "FZK-MS20261124-C38-DEF-001",
+    "FZK-MS20261124-C40-REL-001",
+    "FZK-MS20261124-C43-DEF-001",
+    "FZK-MS20261124-C43-EXP-001",
+    "FZK-MS20261124-C73-MATH-001",
+    "FZK-MS20261124-C73-SEC-001",
+    "FZK-MS20261124-C77-HYP-001",
+    "FZK-MS20261124-C80-HYP-001",
+    "FZK-MS20261124-C80-ADOPT-001",
+    "FZK-MS20261124-C47-ENTROPY-001",
+    "FZK-MS20261124-C47-RETRY-001",
+    "FZK-MS20261124-C47-LEDGER-001",
+    "FZK-MS20261124-C75-GEOMETRY-001",
+    "FZK-MS20261124-C75-REFERENCE-001",
+    "FZK-MS20261124-C53-INCLUSION-001",
+    "FZK-MS20261124-C67-POPULATION-001"
+  ],
+  "confirmation": null
+}

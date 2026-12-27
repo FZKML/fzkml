@@ -1,0 +1,26 @@
+{
+  "version": "s02-matched-completion-1.0.0",
+  "deadline_ticks": 6,
+  "learning_rate": "1/4",
+  "clients": [
+    {"id": "f0", "stratum": "fast", "gradient": 2, "work": 4, "capacity": 4, "latency": 1},
+    {"id": "f1", "stratum": "fast", "gradient": 4, "work": 4, "capacity": 2, "latency": 1},
+    {"id": "s0", "stratum": "slow", "gradient": -2, "work": 4, "capacity": 1, "latency": 1},
+    {"id": "s1", "stratum": "slow", "gradient": -4, "work": 4, "capacity": 1, "latency": 2}
+  ],
+  "environments": [
+    {"jitter": 0, "dropout": [], "reject": []},
+    {"jitter": 1, "dropout": ["f1"], "reject": []},
+    {"jitter": 2, "dropout": ["f0"], "reject": ["f1"]},
+    {"jitter": 3, "dropout": ["s0", "s1"], "reject": []}
+  ],
+  "arms": {
+    "ideal": [],
+    "capacity": ["capacity"],
+    "latency": ["latency"],
+    "dropout": ["dropout"],
+    "capacity_latency": ["capacity", "latency"],
+    "matched_stress": ["capacity", "latency", "dropout", "admission"],
+    "no_positivity": ["capacity", "latency", "dropout", "admission", "short_deadline"]
+  }
+}

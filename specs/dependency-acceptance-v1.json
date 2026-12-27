@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "dependency-acceptance-v1",
+  "status": "regression record; equal results are not a security review of a dependency",
+  "rule": "Cargo.lock must hold exactly accepted_versions for these crates. A change of version edits this file in the same PR, after the suite in docs/DEPENDENCY-ACCEPTANCE.md passed with the new version and its changes were read.",
+  "accepted_versions": {
+    "ark-bn254": [
+      "0.5.0"
+    ],
+    "ark-crypto-primitives": [
+      "0.5.1"
+    ],
+    "ark-ec": [
+      "0.5.0"
+    ],
+    "ark-ed-on-bn254": [
+      "0.5.0"
+    ],
+    "ark-ff": [
+      "0.5.0"
+    ],
+    "ark-groth16": [
+      "0.5.0"
+    ],
+    "ark-poly": [
+      "0.5.0"
+    ],
+    "ark-r1cs-std": [
+      "0.5.0"
+    ],
+    "ark-relations": [
+      "0.5.1"
+    ],
+    "ark-serialize": [
+      "0.5.0"
+    ],
+    "ark-snark": [
+      "0.5.1"
+    ],
+    "ark-std": [
+      "0.5.0"
+    ],
+    "chacha20poly1305": [
+      "0.10.1"
+    ],
+    "curve25519-dalek": [
+      "4.1.3"
+    ],
+    "ed25519": [
+      "2.2.3"
+    ],
+    "ed25519-dalek": [
+      "2.2.0"
+    ],
+    "hkdf": [
+      "0.12.4"
+    ],
+    "hpke": [
+      "0.13.0"
+    ],
+    "rand": [
+      "0.8.5"
+    ],
+    "rand_chacha": [
+      "0.3.1"
+    ],
+    "rand_core": [
+      "0.6.4",
+      "0.9.5"
+    ],
+    "sha2": [
+      "0.10.8"
+    ],
+    "subtle": [
+      "2.6.1"
+    ],
+    "x25519-dalek": [
+      "2.0.1"
+    ],
+    "zeroize": [
+      "1.9.2"
+    ]
+  },
+  "security_floors": [
+    {
+      "crate": "ark-crypto-primitives",
+      "minimum": "0.5.1",
+      "advisory": "GHSA-h586-79f8-86p4",
+      "affected": "merkle_tree MultiPath::verify and Path::verify",
+      "feature_kept_off": "merkle_tree"
+    }
+  ],
+  "constraint_systems": {
+    "m0-public-transition-v1": {
+      "constraints": 1036,
+      "instance_variables": 13,
+      "witness_variables": 888,
+      "matrices": "e0cfae9f9d13d9e6149d3ad269f57d9d0f794277ad2bc91c35eee37f81653c25",
+      "fixed_public_inputs": "f0ca95e10c89ea87a41505b67cfd2c63388f9b55167c8cf36d3b5bfd6d8c962c",
+      "fixed_witness": "f942e505fd8bf73565e88d999f79d1c40642e5aeac88beae8e1d9dfe82987563"
+    },
+    "private-transition-v1": {
+      "constraints": 196118,
+      "instance_variables": 102,
+      "witness_variables": 194220,
+      "matrices": "4def6e9a9d05e8db20a6cf6bb94629f52e17aa367a1d962b24f1519a07fccd78",
+      "fixed_public_inputs": "7f0a889a89d816492c9e641cdae5aa58393332d9b37d949f75dd9f40802a1161",
+      "fixed_witness": "c4bc679935d274575bb99ad112b45b739bc1e818fa2526c4ad2b2058fb60195b"
+    },
+    "protected-aggregation-v2": {
+      "constraints": 5413,
+      "instance_variables": 7,
+      "witness_variables": 5202,
+      "matrices": "0c54af904c015202134614e3fa79fd04e4ffc090e36b1b15f380bb6acc1e8fa2",
+      "fixed_public_inputs": "1006ca8ef89ba327e792ff8bf856a0723c68023536ab19cde0a710a674cdcf06",
+      "fixed_witness": "98b63acc8e2341750da8d614cc706a92586128d7719a60418752b6e69749bcc8"
+    }
+  }
+}

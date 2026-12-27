@@ -63,6 +63,11 @@ def contribution_body(c: dict[str, Any]) -> bytes:
 
 
 class PacketVectorTests(unittest.TestCase):
+    envelope: dict[str, Any]
+    context: dict[str, Any]
+    contribution: dict[str, Any]
+    body: bytes
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.envelope = _read(VECTORS / "positive-001/envelope.json")

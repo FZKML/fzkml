@@ -33,6 +33,11 @@ also covered by the release's digest manifest.
 
 ## S04 integration
 
+Step 1 is in `reports.yml`: `fzkml_ci.release_input stage` applies the consumer's
+approval check, copies only the three named files and uploads them, and the job
+summary prints the artifact ID and digest for the lock. It cannot run until a human
+approves the publication policy.
+
 1. In `reports.yml` retain the existing policy preflight, protected
    `public-reports` environment, and verified public report step. After a
    successful proof run and public verification, stage only the three named

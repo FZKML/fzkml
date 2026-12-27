@@ -337,6 +337,38 @@ mod tests {
     use super::*;
     use ark_ff::BigInteger;
     use ark_relations::r1cs::ConstraintSystem;
+    /// Dependency acceptance (`docs/DEPENDENCY-ACCEPTANCE.md`).
+    #[test]
+    fn compiled_relation_matches_the_pinned_constraint_system() {
+        let circuit = |batch: Batch| {
+            let witness = evaluate(&batch).unwrap();
+            let claimed = witness.output;
+            Circuit {
+                batch,
+                witness,
+                claimed,
+            }
+        };
+        let batch = Batch {
+            w: 1,
+            x: [2, -3, 4],
+            y: [-5, 6, -7],
+            counts: [1, 2, 3],
+        };
+        let fixed = circuit(batch);
+        let expected = public_inputs(&batch, fixed.claimed);
+        let inputs = crate::private::constraint_identity::check(
+            "m0-public-transition-v1",
+            fixed,
+            circuit(Batch {
+                w: -32,
+                x: [32, -32, 7],
+                y: [-32, 31, 0],
+                counts: [4, 1, 2],
+            }),
+        );
+        assert_eq!(inputs, expected);
+    }
     #[test]
     fn constraints_reject_changed_output_and_witness() {
         let batch = Batch {

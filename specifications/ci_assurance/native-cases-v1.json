@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "runner": "scripts/validate-aggregation",
+  "scope": "Named tests of the Rust ledger and role binaries that exercise the CI-16 and CI-17 fault classes on one host. The reference traces are not replayed step by step against the ledger, and no consensus or liveness property is shown.",
+  "cases": [
+    {
+      "contract_id": "CI-16",
+      "fault": "duplicate-delivery",
+      "tests": [
+        "aggregation::tests::redelivered_sealed_packet_acknowledged_once_after_recipient_restart",
+        "duplicate_finish_after_k4_restart_releases_once",
+        "duplicate_finish_after_k5_restart_releases_once"
+      ]
+    },
+    {
+      "contract_id": "CI-16",
+      "fault": "service-restart",
+      "tests": [
+        "commit::tests::restart_k0_inside_reserve_before_commit",
+        "commit::tests::restart_k1_after_reservation",
+        "commit::tests::restart_k2_after_observed_sum",
+        "commit::tests::restart_k3_inside_finish_before_commit",
+        "commit::tests::restart_k4_after_commit_before_publication",
+        "commit::tests::restart_k5_after_publication_before_mark",
+        "commit::tests::restart_k6_after_mark_published"
+      ]
+    },
+    {
+      "contract_id": "CI-16",
+      "fault": "timeout",
+      "tests": [
+        "aggregation::tests::v2::expired_context_refused_at_admission",
+        "expired_enrollment_refused_at_hello_and_admission"
+      ]
+    },
+    {
+      "contract_id": "CI-16",
+      "fault": "dropped-share",
+      "tests": [
+        "variant_b_recipient_lost_before_ack_aborts_without_disclosure",
+        "demo_completes_with_recipient3_killed_and_authority_restart_k4"
+      ]
+    },
+    {
+      "contract_id": "CI-16",
+      "fault": "reordered-messages",
+      "tests": [
+        "client_before_coordinator_refused_without_trace_and_rerun_reuses_proof",
+        "reordered_receipts_rejected"
+      ]
+    },
+    {
+      "contract_id": "CI-16",
+      "fault": "abort-classification",
+      "tests": [
+        "abort_before_reservation_reports_no_disclosure_across_authority_restarts",
+        "cancel_after_reservation_keeps_disclosure_class_across_authority_restart"
+      ]
+    },
+    {
+      "contract_id": "CI-17",
+      "fault": "conflicting-heads",
+      "tests": [
+        "aggregation::durable_tests::race_two_contexts_same_parent_one_release",
+        "aggregation::durable_tests::race_two_coordinators_one_fenced"
+      ]
+    },
+    {
+      "contract_id": "CI-17",
+      "fault": "simultaneous-nullifier-acceptance",
+      "tests": [
+        "aggregation::admission_tests::concurrent_conflicting_admissions_accept_one",
+        "aggregation::tests::concurrent_admission_and_abort_accounting"
+      ]
+    },
+    {
+      "contract_id": "CI-17",
+      "fault": "concurrent-release",
+      "tests": [
+        "aggregation::durable_tests::race_same_permit_two_finishers",
+        "aggregation::durable_tests::race_finish_versus_abort"
+      ]
+    }
+  ]
+}

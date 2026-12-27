@@ -1,5 +1,34 @@
 # CI-02/03/07/08/09/11/12 delivery evidence
 
+## State on 24 December 2026
+
+Read at main `838e9a684bc75d3b7d70c5eb732154a68bb903b7`. The per-criterion record is
+in [the closure ledger](CLOSURE-LEDGER.md). These runs show conformance on synthetic
+inputs. They are not a security, privacy or independent-review result.
+
+| Issue | Hosted evidence on main | Still required |
+| --- | --- | --- |
+| #37 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51362971920): four required jobs and `required-cpu` passed; the longest, `proof`, took 12 min 8 s of its 25-minute limit | Nothing |
+| #38 | [Weekly proof](https://github.com/FZKML/fzkml/actions/runs/50799012611) and [nightly research](https://github.com/FZKML/fzkml/actions/runs/51308818259) succeeded on a schedule | One scheduled round-lane run that retains its initial journal; the upload is on main since #406 |
+| #39 | [CodeQL](https://github.com/FZKML/fzkml/actions/runs/51362971816) passed | Dependabot alerts turned on again; a recorded review of one dependency update |
+| #40 | None: the workflow only refuses | Maintainer decision on a provider and a budget |
+| #41 | None: there is no tag and no release run | Publication approval, then a tagged release and an outside verification |
+| #42 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51491580757): the `validate` job ran `tests/test_benchmark_evidence.py` for #416 | Nothing; closed on its checklist |
+| #43 | The contract reproduction runs in the `validate` job | A decision on a recorded timing distribution; a tagged report with its inventory |
+
+Settings read through GitHub's API on 23 December:
+
+- Branch protection on `main`: `governance`, `dco` and `required-cpu` are required on
+  an up-to-date branch, administrators included; conversations must be resolved; zero
+  approvals are required and code-owner review is off.
+- Secret scanning, push protection and private vulnerability reporting are on.
+- **Dependabot alerts are off.** They were on when read on 24 November.
+- The environment settings could not be read back this time.
+
+## Record of 24 November 2026
+
+The rest of this page is the original record and is kept unchanged.
+
 Branch `codex/ci-research-release`, stacked on CI foundation PR #67. These are
 engineering controls and synthetic validator tests, not scientific observations.
 All seven issues were assigned and received scope/branch claims on 24 November

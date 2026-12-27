@@ -7,13 +7,27 @@ use pyo3::{
 };
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-fn failure(error: ContractError) -> PyErr {
-    PyValueError::new_err(error.0)
+// `contained` relies on unwinding; an aborting build would end the Python process.
+#[cfg(not(panic = "unwind"))]
+compile_error!("fzkml-python must be built with panic = \"unwind\"");
+
+#[derive(Debug, PartialEq, Eq)]
+enum Failure {
+    Contract(&'static str),
+    Panic,
+}
+/// Runs `operation` and turns a panic into a value without its payload, which could name
+/// an input.
+fn contained<T>(operation: impl FnOnce() -> Result<T, ContractError>) -> Result<T, Failure> {
+    catch_unwind(AssertUnwindSafe(operation))
+        .map_err(|_| Failure::Panic)?
+        .map_err(|error| Failure::Contract(error.0))
 }
 fn safe<T>(operation: impl FnOnce() -> Result<T, ContractError>) -> PyResult<T> {
-    catch_unwind(AssertUnwindSafe(operation))
-        .map_err(|_| PyRuntimeError::new_err("Rust operation failed; no input details logged"))?
-        .map_err(failure)
+    contained(operation).map_err(|failure| match failure {
+        Failure::Contract(code) => PyValueError::new_err(code),
+        Failure::Panic => PyRuntimeError::new_err("Rust operation failed; no input details logged"),
+    })
 }
 fn batch_copy(input: &Bound<'_, PyBytes>) -> PyResult<Vec<u8>> {
     if input.as_bytes().len() != INPUT_BYTES {
@@ -83,4 +97,21 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("CONTRACT_VERSION", fzkml_core::CONTRACT_VERSION)?;
     m.add("CONTRACT_SHA256", fzkml_core::contract_digest())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn panic_is_contained_and_its_payload_is_dropped() {
+        assert_eq!(contained(|| Ok(7)), Ok(7));
+        assert_eq!(
+            contained(|| Err::<(), _>(ContractError("input-range"))),
+            Err(Failure::Contract("input-range"))
+        );
+        let failure = contained(|| -> Result<(), ContractError> { panic!("private value 31") });
+        assert_eq!(failure, Err(Failure::Panic));
+        assert!(!format!("{failure:?}").contains("31"));
+    }
 }

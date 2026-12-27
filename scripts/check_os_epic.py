@@ -105,6 +105,11 @@ def validate(
     if decision in {"undecided", "deferred"}:
         require(blocked_stages == {3, 4, 5}, "undecided-charter-must-block-stages-3-to-5")
     require(set(epic["stages"]) == {"1", "2", "3", "4", "5"}, "epic-stage-list")
+    for key, entry in epic["stages"].items():
+        require(
+            type(entry.get("exit_met")) is bool and bool(str(entry.get("exit_evidence", ""))),
+            "stage-without-exit-state: " + key,
+        )
     rows = epic["items"]
     plan_ids = [row.get("plan_id") for row in rows]
     require(len(plan_ids) == len(set(plan_ids)), "os-issue-listed-twice")
@@ -122,6 +127,11 @@ def validate(
                 isinstance(row.get(field), str) and bool(row[field].strip()),
                 f"epic-row-missing-{field}: {row['plan_id']}",
             )
+        filed = row.get("issue") is not None
+        require(
+            row.get("state") in ({"open", "closed"} if filed else {"not-filed"}),
+            "epic-row-state: " + row["plan_id"],
+        )
         require(
             row.get("blocked") is (stage in blocked_stages),
             "blocked-flag-differs-from-charter: " + row["plan_id"],
@@ -148,6 +158,10 @@ def validate(
                 + " stale="
                 + ",".join(str(n) for n in sorted(extra[plan_id] - set(others))),
             )
+        # The recorded state must be GitHub's; an export without states checks only the rows.
+        actual = {issue["number"]: issue["state"] for issue in issues if "state" in issue}
+        differ = [r["plan_id"] for r in rows if actual.get(r["issue"], r["state"]) != r["state"]]
+        require(not differ, "epic-issue-state-differs: " + ", ".join(differ))
         unfiled = sorted(p for p, n in listed.items() if n is not None and p not in exported)
         require(not unfiled, "epic-row-without-exported-issue: " + ", ".join(unfiled))
     return sorted(rows, key=lambda row: (row["stage"], row["plan_id"]))
@@ -162,27 +176,32 @@ def render(epic: dict[str, Any]) -> str:
         f"(`{epic['charter']['adr']}`). Blocked stages: "
         + (", ".join(str(s) for s in epic["charter"]["blocked_stages"]) or "none")
         + ".",
+        f"Issue and exit states observed at `{epic['observed']['revision']}` "
+        f"on {epic['observed']['date']}.",
         "",
         "## Stages",
         "",
-        "| Stage | Name | Exit |",
-        "| --- | --- | --- |",
+        "| Stage | Name | Exit | Exit met | Evidence |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for key in sorted(epic["stages"]):
         stage = epic["stages"][key]
-        lines.append(f"| {key} | {stage['name']} | {stage['exit']} |")
+        met = "yes" if stage["exit_met"] else "no"
+        lines.append(
+            f"| {key} | {stage['name']} | {stage['exit']} | {met} | {stage['exit_evidence']} |"
+        )
     lines += [
         "",
         "## Items",
         "",
-        "| Stage | Plan ID | Issue | Owner | Entry | Exit | Blocked |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Stage | Plan ID | Issue | State | Owner | Entry | Exit | Blocked |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in sorted(epic["items"], key=lambda r: (r["stage"], r["plan_id"])):
         issue = f"#{row['issue']}" if row["issue"] is not None else "not filed"
         lines.append(
-            f"| {row['stage']} | {row['plan_id']} | {issue} | {row['owner']} | {row['entry']} "
-            f"| {row['exit']} | {'yes' if row['blocked'] else 'no'} |"
+            f"| {row['stage']} | {row['plan_id']} | {issue} | {row['state']} | {row['owner']} "
+            f"| {row['entry']} | {row['exit']} | {'yes' if row['blocked'] else 'no'} |"
         )
     for row in sorted(epic["items"], key=lambda r: (r["stage"], r["plan_id"])):
         for entry in row.get("also_tracks", []):
@@ -217,7 +236,7 @@ def stage_table(rows: list[dict[str, Any]]) -> str:
     return "\n".join(
         f"{row['stage']}  {row['plan_id']}  "
         f"{'#' + str(row['issue']) if row['issue'] is not None else 'not-filed':>9}  "
-        f"{'blocked' if row['blocked'] else 'open'}"
+        f"{'blocked' if row['blocked'] else row['state']}"
         for row in rows
     )
 

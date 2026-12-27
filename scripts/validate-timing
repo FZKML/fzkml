@@ -64,6 +64,8 @@ __fzkml_report() {
     __fzkml_table "$result" >&2
   fi
 }
+# `sed` reads all rows. `head` would close the pipe early, and under `pipefail` the killed
+# `sort` (status 141) would then fail a run in which every command passed.
 __fzkml_table() {
   local row duration line command
   {
@@ -71,7 +73,7 @@ __fzkml_table() {
       "$__fzkml_script" "$1"
     for row in "${__fzkml_rows[@]}"; do
       printf '%s\n' "$row"
-    done | sort -t'|' -k1,1nr | head -n 12 | while IFS='|' read -r duration line command; do
+    done | sort -t'|' -k1,1nr | sed -n 1,12p | while IFS='|' read -r duration line command; do
       printf '| %s | %s | `%s` |\n' "$(__fzkml_seconds "$duration")" "$line" "$(__fzkml_clean "$command")"
     done
     printf '\n'

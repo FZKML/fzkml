@@ -88,3 +88,19 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           include-hidden-files: false
+      - name: Stage the three approved release input files
+        run: PYTHONPATH=src uv run --locked python -m fzkml_ci.release_input stage "$RUNNER_TEMP/release-input"
+      - name: Upload release input
+        id: release-input
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-input-${{ github.sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-input/
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+      - name: Record the artifact identity for the reviewer's evidence lock
+        env:
+          ARTIFACT_ID: ${{ steps.release-input.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.release-input.outputs.artifact-digest }}
+        run: printf 'release input artifact %s sha256:%s run %s attempt %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"

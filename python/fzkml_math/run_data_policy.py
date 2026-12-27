@@ -48,6 +48,7 @@ UNINVENTORIED_PROPOSALS: dict[str, tuple[str, str]] = {
     "receipt": ("receipt-evidence", "exported receipt; coordinator view held by an auditor"),
     "run/coordinator-result.json": ("operational-deletable", "coordinator copy of Released"),
     "run/logs/": ("operational-deletable", "allowlisted role logs"),
+    "run/output/": ("operational-deletable", "role stdout and stderr of a demo run"),
     "run/metrics/": ("operational-deletable", "per-process counters and timings"),
     "run/recipient-store-meta": ("terminal-deletable", "recipient identity row"),
     "run/recipient-store-contexts": ("terminal-deletable", "context rows forget removes"),

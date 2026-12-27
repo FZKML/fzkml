@@ -1683,3 +1683,87 @@ fn decode_sum_rejects_out_of_range_and_wrapped_aggregate() {
         "aggregate-range-overflow"
     );
 }
+
+// #54: the sensitivity bound describes this decoding. `c1,c2,c3,E,S,D,model\n` for every
+// weight vector and every accepted E must have the digest in the sensitivity record.
+#[test]
+fn decode_sum_table_is_the_one_the_sensitivity_bound_uses() {
+    use super::durable::decode_sum;
+    use ark_ed_on_bn254::Fr as Scalar;
+    use sha2::{Digest, Sha256};
+    use std::fmt::Write;
+    let record: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../specs/privacy/sensitivity-pilot-a1-v1.json"
+    ))
+    .unwrap();
+    let mut context =
+        super::tests::context_v2(State::new(8), [[0; 32]; 3], [0; 32], [0; 32], [0; 32]);
+    let mut table = String::new();
+    for index in 0..64u32 {
+        let weights = [index / 16 + 1, index / 4 % 4 + 1, index % 4 + 1];
+        context.weights = weights;
+        let limit = 160 * u64::from(weights.iter().sum::<u32>());
+        for encoded in 0..=limit {
+            let (sum, denominator, model) = decode_sum(&context, Scalar::from(encoded)).unwrap();
+            let [a, b, c] = weights;
+            writeln!(table, "{a},{b},{c},{encoded},{sum},{denominator},{model}").unwrap();
+        }
+        assert_eq!(
+            code(decode_sum(&context, Scalar::from(limit + 1))),
+            "aggregate-range-overflow"
+        );
+    }
+    assert_eq!(
+        Some(hex(&Sha256::digest(&table)).as_str()),
+        record["released_function"]["decode_table_sha256"].as_str()
+    );
+}
+
+// #54: any two or all three recipient shares of the same updates decode to the same sum.
+#[test]
+fn every_share_subset_decodes_to_the_weighted_sum_of_the_updates() {
+    use super::durable::decode_sum;
+    use super::roles::reconstruct;
+    use ark_ed_on_bn254::Fr as Scalar;
+    use ark_ff::UniformRand;
+    let mut context =
+        super::tests::context_v2(State::new(8), [[0; 32]; 3], [0; 32], [0; 32], [0; 32]);
+    let values = [-80i64, -34, -1, 0, 17, 80];
+    for index in 0..64u32 {
+        context.weights = [index / 16 + 1, index / 4 % 4 + 1, index % 4 + 1];
+        for case in 0..values.len().pow(3) {
+            let updates = [values[case / 36], values[case / 6 % 6], values[case % 6]];
+            let mut shares = [Scalar::from(0u64); 3];
+            let mut expected = 0;
+            for (update, weight) in updates.into_iter().zip(context.weights) {
+                let slope = Scalar::rand(&mut rand::rngs::OsRng);
+                let secret = Scalar::from((update + 80) as u64);
+                expected += i64::from(weight) * update;
+                for (i, share) in shares.iter_mut().enumerate() {
+                    *share += Scalar::from(weight) * (secret + slope * Scalar::from(i as u64 + 1));
+                }
+            }
+            let shares: Vec<_> = (1u8..=3)
+                .zip(shares)
+                .map(|(recipient, share)| AggregateShare {
+                    context: [0; 32],
+                    accepted_root: [0; 32],
+                    release_id: [0; 32],
+                    recipient,
+                    share: super::crypto::scalar_bytes(share).unwrap(),
+                    blind: vec![],
+                    signature: vec![],
+                })
+                .collect();
+            let denominator = context.weights.iter().sum::<u32>();
+            let model = crate::round_even(expected.into(), denominator.into()).unwrap();
+            for subset in [&[0, 1][..], &[0, 2], &[1, 2], &[0, 1, 2]] {
+                let subset: Vec<_> = subset.iter().map(|i| shares[*i].clone()).collect();
+                assert_eq!(
+                    decode_sum(&context, reconstruct(&subset).unwrap()).unwrap(),
+                    (expected, denominator, model as i64)
+                );
+            }
+        }
+    }
+}
