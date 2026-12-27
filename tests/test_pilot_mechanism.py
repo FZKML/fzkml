@@ -145,10 +145,14 @@ class PrivacyConformance(unittest.TestCase):
         records = ((16, 16), (-8, -16), (24, 8))
         # Noise G1 - G2 = 0 - 500: draws below a five hundred times, then one stop.
         stop = DEMO.a
-        far = pm.release(DEMO, 8, (1, 2, 1), records, replay([stop] + [0] * 500 + [stop]))
+        # The small DEMO modulus can wrap, which `release` refuses.
+        with self.assertRaisesRegex(ValueError, "modulus-wrap-bound"):
+            pm.release(DEMO, 8, (1, 2, 1), records, replay([stop, stop]))
+        wide = pm.Mechanism(DEMO.a, DEMO.b, pm.DEMO_MODULUS)
+        far = pm.release(wide, 8, (1, 2, 1), records, replay([stop] + [0] * 500 + [stop]))
         self.assertEqual(far["noisy_weighted_sum"], 36 - 500)
         self.assertEqual((far["model"], far["clamped"]), (-32, True))
-        near = pm.release(DEMO, 8, (1, 2, 1), records, replay([stop, stop]))
+        near = pm.release(wide, 8, (1, 2, 1), records, replay([stop, stop]))
         self.assertEqual(
             (near["noisy_weighted_sum"], near["model"], near["clamped"]), (36, 9, False)
         )

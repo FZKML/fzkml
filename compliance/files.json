@@ -220,6 +220,15 @@
       ],
       "notice_files": []
     },
+    "docs/DP-DECISION-PACKET.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "docs/RELEASE-EVIDENCE-HANDOFF.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -4906,6 +4915,15 @@
       ],
       "notice_files": []
     },
+    "specs/privacy/receipt-privacy-statement-request-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specs/privacy/transcript-v0.1.md": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -5177,6 +5195,15 @@
       "notice_files": []
     },
     "tests/test_m0_range_ledger.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_pilot_release_plan.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -6998,6 +7025,15 @@
       "notice_files": []
     },
     "docs/S02-REFERENCE-PORT.md": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "python/fzkml_math/pilot_release_plan.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
@@ -10242,6 +10278,15 @@
       "notice_files": []
     },
     "specs/privacy/canary-harness-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "specs/privacy/unsupported-claims-v1.md": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",

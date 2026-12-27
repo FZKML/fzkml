@@ -87,6 +87,20 @@ cargo test --release --locked -p fzkml-core --test sensitivity_tables --test agg
 cargo test --release --locked -p fzkml-core --lib -- decode_sum every_share_subset
 ```
 
+### Last run by the authors
+
+This run is not a review. It shows that the commands work on a recent `main`.
+
+| Item | Value |
+| --- | --- |
+| Date and commit | 2026-12-23, `a45808feea5c709e2e37b47c97cde645e0b03143` |
+| Tools | Python 3.11.14, uv 0.9.11, rustc 1.85.1, Linux x86-64 |
+| First command | exit 0, 22 tests |
+| Second command | exit 0, 4 tests: all tables, and complete rounds at the extreme records |
+| Third command | exit 0, 3 tests: the full decoding table and every share subset |
+
+The sensitivity code and tests did not change after commit `244bbae`.
+
 ## Record of the review
 
 The reviewer fills this in and posts it on #54. Please leave no field out; write "none" where
