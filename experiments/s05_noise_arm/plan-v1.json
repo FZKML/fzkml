@@ -1,0 +1,19 @@
+{
+ "version": "s05-noise-arm-plan-1",
+ "claims": ["FZK-R004", "FZK-R027", "FZK-R065"],
+ "matched_plan": "experiments/s05_matched_arms/plan-v1.json",
+ "matched_run": "experiments/s05_matched_arms/observed-v1.json",
+ "question": "On the matched workload, what does each layer cost: the proof, the protected aggregation, and output noise? How much of the noise cost do more clients remove when the data stay the same?",
+ "arm_N": "The federated arm F with discrete Laplace noise added to the weighted sum in every round, then the same rounding, then a clamp to the model range",
+ "mechanism": "python/fzkml_math/pilot_mechanism.py, unchanged. Noise is calibrated to the largest weighted-sum change from replacing one record at these public weights.",
+ "epsilon_caps_per_round": [1, 4, 16],
+ "epsilon_basis": "The illustrative points already in the mechanism. They are not a policy decision. The total is the per-round value times the number of rounds.",
+ "cohort_copies": [1, 4, 16, 64],
+ "cohort_copies_basis": "Each copy adds the same three records as three more clients of the same weight. Without noise every copy count gives the same model, so any difference comes from the client count alone.",
+ "matched": "Same seeds, records, initial weight, local step, rounding, round budget, held-out rows and useful quality as arms L, F and Z",
+ "method": "The model is one integer in [-32, 32], so the law of every round is computed, not sampled. There is no Monte Carlo error.",
+ "primary": "Probability that the model released in the last round meets the useful quality, averaged over the ten paired seeds",
+ "secondary": ["expected worst-group error after the last round", "probability that any round met the useful quality"],
+ "expected_failure": "At one copy, noise is expected to destroy the useful quality at every cap. This will be reported whatever the result.",
+ "no_privacy_claim": "The runtime does not add noise, and four roles still see the clean sum. This is the utility cost of a transparent reference, not a private system."
+}

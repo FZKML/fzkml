@@ -156,5 +156,10 @@ uv run --locked ruff check $MATCHED
 uv run --locked ruff format --check $MATCHED
 MYPYPATH=src uv run --locked mypy experiments/s05_matched_arms/run.py
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_matched_arms.py -v
+# Output-noise arm on the matched workload, computed exactly (#119, #106).
+uv run --locked ruff check experiments/s05_noise_arm tests/test_s05_noise_arm.py
+uv run --locked ruff format --check experiments/s05_noise_arm tests/test_s05_noise_arm.py
+MYPYPATH=.:src uv run --locked mypy --explicit-package-bases experiments/s05_noise_arm/run.py
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_noise_arm.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v
