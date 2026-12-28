@@ -1,0 +1,281 @@
+{
+  "schema_version": "consent-policy-1.0.0",
+  "policy_id": "fzkml-pilot-a1-consent-policy",
+  "version": "0.4.0",
+  "status": "draft-synthetic-placeholder",
+  "profile": {
+    "registry_profile": "protected-aggregation-v1-candidate",
+    "label": "pilot-a1",
+    "profile_file": "specs/profiles/pilot-a1.json"
+  },
+  "data_scope": "synthetic-only",
+  "purposes": [
+    "Run original synthetic pilot-a1 rounds to test the protected-aggregation research protocol.",
+    "Retain the records needed to re-verify a released round and to account for every declared observation."
+  ],
+  "excluded_uses": [
+    "Any real personal, health, financial or institutional record.",
+    "Any production, legal, compliance or differential-privacy claim."
+  ],
+  "data_rights_owner": "The repository maintainer (GitHub: guillaumelauzier), for runs the maintainer does not operate",
+  "retention_classes": [
+    {
+      "id": "source-deletable",
+      "period": "The owning client's choice, not before its round is terminal.",
+      "rule": "Client-held source rows and snapshots may be deleted by their owner once their round is terminal; deletion does not reach released aggregates, released models or copies held by other parties."
+    },
+    {
+      "id": "terminal-deletable",
+      "period": "Delete at the next maintenance step after the round is terminal, at most 7 days later.",
+      "rule": "Private recipient payloads and the clients' retry copies of the same sealed packets must be deleted once their round is terminal (released, aborted or skipped); they are not needed to re-verify the receipt."
+    },
+    {
+      "id": "receipt-evidence",
+      "period": "The ledger's lifetime, and as long as a released model or claim relies on it.",
+      "rule": "Records a receipt or a later round depends on are retained for the ledger's lifetime; they are corrected only by appending, never by editing or deleting."
+    },
+    {
+      "id": "observation-permanent",
+      "period": "At least as long as the receipts.",
+      "rule": "Reserved or released observations and observer-journal rows are never deleted, because deleting them would understate what an observer may have seen."
+    },
+    {
+      "id": "operational-deletable",
+      "period": "30 days.",
+      "rule": "Reports, logs, role output and temporary directories are deleted at the end of the period."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "client-source-partition",
+      "owner": "training-client",
+      "store": "client file (python/fzkml_math/data_lineage.py partition)",
+      "contents": "Synthetic raw rows of one organization with their partition digest.",
+      "retention_class": "source-deletable"
+    },
+    {
+      "id": "client-snapshot-opening",
+      "owner": "training-client",
+      "store": "client file (snapshot rows and commitment salt)",
+      "contents": "Selected rows, snapshot manifest and the salt that opens the public snapshot commitment.",
+      "retention_class": "source-deletable"
+    },
+    {
+      "id": "recipient-private-packet",
+      "owner": "aggregation-recipient",
+      "store": "Recipient.stored, or the durable recipient store (crates/fzkml-core/src/aggregation/recipient_store.rs, OS-14) when enabled",
+      "contents": "Per-client Shamir share and blinding scalar for one contribution.",
+      "retention_class": "terminal-deletable"
+    },
+    {
+      "id": "ledger-meta",
+      "owner": "authority",
+      "store": "SQLite table meta (crates/fzkml-core/src/aggregation/durable.rs)",
+      "contents": "Authority/issuer/genesis binding and the current head state.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-rounds",
+      "owner": "authority",
+      "store": "SQLite table rounds",
+      "contents": "Round context, phase, accepted root, release permit and released result.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-accepted",
+      "owner": "authority",
+      "store": "SQLite table accepted",
+      "contents": "Accepted public contributions (commitments, proof, signatures, credential) and availability receipts.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-revoked",
+      "owner": "authority",
+      "store": "SQLite table revoked",
+      "contents": "Revoked credential serials.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-observations",
+      "owner": "authority",
+      "store": "SQLite table observations",
+      "contents": "Reserved and released coordinator observations per round.",
+      "retention_class": "observation-permanent"
+    },
+    {
+      "id": "ledger-attempts",
+      "owner": "authority",
+      "store": "SQLite table attempts",
+      "contents": "Reservation and release attempt identifiers with outcome.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-session-slots",
+      "owner": "authority",
+      "store": "SQLite table session_slots",
+      "contents": "Session sequence to round binding that prevents round equivocation.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-disclosure-slots",
+      "owner": "authority",
+      "store": "SQLite table disclosure_slots",
+      "contents": "Parent to round binding that prevents a second disclosure for one parent.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-runs",
+      "owner": "authority",
+      "store": "SQLite table runs",
+      "contents": "Run id, session, round context, authority-signed run manifest and binding (fzkml-ledger-v2).",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-events",
+      "owner": "authority",
+      "store": "SQLite table events",
+      "contents": "Hash-chained run events (kind, context, subject, previous hash), written in the transaction of the state change they record.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-rejections",
+      "owner": "authority",
+      "store": "SQLite table rejections",
+      "contents": "Refusal code per round and credential serial; no contribution body.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-releases",
+      "owner": "authority",
+      "store": "SQLite table releases",
+      "contents": "Authority-signed release certificate and the aggregate shares used, per parent and round.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-outbox",
+      "owner": "authority",
+      "store": "SQLite table outbox",
+      "contents": "Publication payload and state (pending or published) for each committed release.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-rotations",
+      "owner": "authority",
+      "store": "SQLite table rotations",
+      "contents": "Authority rotation records and their hand-over certificates.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-skips",
+      "owner": "authority",
+      "store": "SQLite table skips",
+      "contents": "Authority-signed skip certificates for aborted reservations (release id, round, parent, child).",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "observer-journal",
+      "owner": "observer-accountant",
+      "store": "ReferenceAccountant journal (src/fzkml_transcript/ledger.py)",
+      "contents": "Hash-chained declared observations and budget state.",
+      "retention_class": "observation-permanent"
+    },
+    {
+      "id": "verifying-key",
+      "owner": "setup-party",
+      "store": "key directory (OS-03)",
+      "contents": "Groth16 verifying key and key registry entry.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "run-report",
+      "owner": "operator",
+      "store": "profiling or demo report file",
+      "contents": "Timings, byte counts and public identifiers of one run.",
+      "retention_class": "operational-deletable"
+    },
+    {
+      "id": "client-retry-cache",
+      "owner": "training-client",
+      "store": "run/client-retry/client-N/",
+      "contents": "The client's contribution and its three sealed packets, kept to resend the same bytes.",
+      "retention_class": "terminal-deletable"
+    },
+    {
+      "id": "recipient-store-meta",
+      "owner": "aggregation-recipient",
+      "store": "durable recipient store, identity and context rows",
+      "contents": "Recipient identity and round context rows.",
+      "retention_class": "terminal-deletable"
+    },
+    {
+      "id": "recipient-forgotten-marker",
+      "owner": "aggregation-recipient",
+      "store": "durable recipient store, table forgotten",
+      "contents": "Marker that a round's packets were deleted.",
+      "retention_class": "observation-permanent"
+    },
+    {
+      "id": "coordinator-result",
+      "owner": "coordinator",
+      "store": "run/coordinator-result.json",
+      "contents": "Coordinator copy of the released result, with the weighted sum.",
+      "retention_class": "operational-deletable"
+    },
+    {
+      "id": "role-logs",
+      "owner": "operator",
+      "store": "run/logs/, run/metrics/ and run/output/",
+      "contents": "Role logs, counters and timings, and whatever a role printed.",
+      "retention_class": "operational-deletable"
+    },
+    {
+      "id": "enrollments",
+      "owner": "training-client",
+      "store": "setup/enrollments/",
+      "contents": "Time-bounded enrollments.",
+      "retention_class": "operational-deletable"
+    },
+    {
+      "id": "published-release",
+      "owner": "authority",
+      "store": "published/",
+      "contents": "Published model, release identifier and roots.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "exported-receipt",
+      "owner": "operator",
+      "store": "exported receipt file",
+      "contents": "Receipt with aggregate shares and the weighted sum; coordinator view.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "setup-public",
+      "owner": "issuer",
+      "store": "setup/ (manifest, parameters, genesis, anchors) and anchors.json",
+      "contents": "Public setup and the trust anchors a receipt is checked against.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "client-credentials",
+      "owner": "issuer",
+      "store": "setup/credentials/",
+      "contents": "Credentials named by accepted contributions.",
+      "retention_class": "receipt-evidence"
+    },
+    {
+      "id": "ledger-backup",
+      "owner": "authority",
+      "store": "authority/backup and checkpoint.json",
+      "contents": "Ledger backup or restored copy, and the signed checkpoint.",
+      "retention_class": "receipt-evidence"
+    }
+  ],
+  "correction": "A wrong record is corrected by appending a new signed record that references it; the original stays. The data-rights owner approves it and is never the requester. A correction of an observation may only add exposure.",
+  "limitations": [
+    "Draft of the periods and rules the maintainer accepted on 2026-12-23 (DEC-9). The maintainer is the data-rights owner. The maintainer also operates the pilot runs, so requests for them need another approver; none is named.",
+    "No legal review; no statement about consent obtained from real people.",
+    "Deletion does not reach copies held by other parties or already-released aggregates and models.",
+    "Private keys are not listed: custody is DEC-5. DEC-9 row 6 applies to retired authority keys: keep them only in the setup that retired them, then destroy them once the rotation is confirmed and a ledger backup exists."
+  ]
+}

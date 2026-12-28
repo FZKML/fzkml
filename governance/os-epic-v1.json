@@ -3,8 +3,8 @@
   "id": "os-epic-v1",
   "written_against": "3ee01dd3972cb64d42e02a248655d9e7db48d968",
   "observed": {
-    "revision": "b52e1ac0977ef722478ae9383d4142dd6176e358",
-    "date": "2026-12-26"
+    "revision": "f42ce3d880b92831d6916a3b1125ff75501cab98",
+    "date": "2026-12-28"
   },
   "charter": {
     "decision": "DEC-4",
