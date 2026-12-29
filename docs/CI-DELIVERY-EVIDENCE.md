@@ -5,11 +5,12 @@
 Read at main `838e9a684bc75d3b7d70c5eb732154a68bb903b7`. The per-criterion record is
 in [the closure ledger](CLOSURE-LEDGER.md). These runs show conformance on synthetic
 inputs. They are not a security, privacy or independent-review result.
+The row of #38 was updated on 26 December.
 
 | Issue | Hosted evidence on main | Still required |
 | --- | --- | --- |
 | #37 | [CPU validation](https://github.com/FZKML/fzkml/actions/runs/51362971920): four required jobs and `required-cpu` passed; the longest, `proof`, took 12 min 8 s of its 25-minute limit | Nothing |
-| #38 | [Weekly proof](https://github.com/FZKML/fzkml/actions/runs/50799012611) and [nightly research](https://github.com/FZKML/fzkml/actions/runs/51308818259) succeeded on a schedule | One scheduled round-lane run that retains its initial journal; the upload is on main since #406 |
+| #38 | [Weekly proof](https://github.com/FZKML/fzkml/actions/runs/50799012611) and [nightly research](https://github.com/FZKML/fzkml/actions/runs/51567521110) succeeded on a schedule; the nightly run of 24 December at `43ba32a` uploaded the initial and final journals of both jobs | Nothing; closed on its checklist |
 | #39 | [CodeQL](https://github.com/FZKML/fzkml/actions/runs/51362971816) passed | Dependabot alerts turned on again; a recorded review of one dependency update |
 | #40 | None: the workflow only refuses | Maintainer decision on a provider and a budget |
 | #41 | None: there is no tag and no release run | Publication approval, then a tagged release and an outside verification |

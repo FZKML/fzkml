@@ -37,20 +37,30 @@ def problems(text: str, root: Path) -> list[str]:
             found.append(f"{ident}: no negative test named")
         if status == "missing" and references:
             found.append(f"{ident}: missing row names a test")
-        for path, name in references:
-            source = root / path
-            if not source.is_file():
-                found.append(f"{ident}: no file {path}")
-                continue
-            body = source.read_text(encoding="utf-8")
-            if name.startswith('"'):
-                ok = name in body
-            elif path.endswith(".rs"):
-                ok = re.search(rf"\bfn {name}\b", body) is not None
-            else:
-                ok = re.search(rf"\bdef {name}\(", body) is not None
-            if not ok:
-                found.append(f"{ident}: {path}::{name} not found")
+        found += [f"{ident}: {problem}" for problem in unresolved(references, root)]
+    # The section on relation C names its tests in prose, by full path.
+    after = text.split("## Negative matrix", 1)[1].split("\n## ", 1)[1]
+    tests_named = [r for r in REFERENCE.findall(after) if r[0].startswith("crates/")]
+    found += [f"relation C: {problem}" for problem in unresolved(tests_named, root)]
+    return found
+
+
+def unresolved(references: list[tuple[str, str]], root: Path) -> list[str]:
+    found = []
+    for path, name in references:
+        source = root / path
+        if not source.is_file():
+            found.append(f"no file {path}")
+            continue
+        body = source.read_text(encoding="utf-8")
+        if name.startswith('"'):
+            ok = name in body
+        elif path.endswith(".rs"):
+            ok = re.search(rf"\bfn {name}\b", body) is not None
+        else:
+            ok = re.search(rf"\bdef {name}\(", body) is not None
+        if not ok:
+            found.append(f"{path}::{name} not found")
     return found
 
 
@@ -76,6 +86,9 @@ class NegativeMatrixTests(unittest.TestCase):
         self.assertTrue(any("not found" in p for p in problems(renamed, ROOT)))
         retagged = text.replace("| covered |", "| reviewed |", 1)
         self.assertTrue(any("status" in p for p in problems(retagged, ROOT)))
+        mirror = text.replace("::mirror_without_a_fault_is", "::mirror_with_a_fault_is")
+        self.assertNotEqual(mirror, text)
+        self.assertTrue(any("relation C" in p for p in problems(mirror, ROOT)))
         code = text.replace('::"fresh-opening-reused"`', '::"fresh-opening-reuse-ok"`')
         self.assertTrue(any("not found" in p for p in problems(code, ROOT)))
 

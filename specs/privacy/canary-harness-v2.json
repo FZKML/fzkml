@@ -1,0 +1,164 @@
+{
+  "version": "canary-harness-v2",
+  "issue": "CI-18 (#113), FZK-R024 (#52) S02-E1 (b)-(d)",
+  "status": "regression harness on the real pilot-a1 role binaries; a byte scanner proves nothing about semantic leakage or computational privacy",
+  "observer_table": "specs/privacy/observer-runtime-pilot-a1-v2.json",
+  "fixtures": [
+    {
+      "id": "demo-a1-canary-inputs",
+      "command": [
+        "fzkml-run",
+        "demo",
+        "--out",
+        "<run>",
+        "--verifier",
+        "<fzkml-verify>",
+        "--canary-inputs"
+      ],
+      "description": "one synthetic pilot-a1 round: three clients that prove per-run canary inputs, three durable recipients, one dropout at threshold, an expired-enrollment refusal, receipt export and five receipt mutations"
+    },
+    {
+      "id": "demo-a1-leaking-role",
+      "command": [
+        "FZKML_CANARY_LEAK=stderr",
+        "fzkml-run",
+        "demo",
+        "--out",
+        "<leak-run>",
+        "--verifier",
+        "<fzkml-verify>",
+        "--canary-inputs"
+      ],
+      "description": "the same round with two leaking roles (test builds only): the coordinator prints each aggregate share, client 1 prints its input and its six plaintext packet scalars, each to its own stderr"
+    },
+    {
+      "id": "demo-a1-two-rounds-restart",
+      "command": [
+        "fzkml-run",
+        "demo",
+        "--out",
+        "<two-rounds>",
+        "--verifier",
+        "<fzkml-verify>",
+        "--canary-inputs",
+        "--rounds",
+        "2",
+        "--fault",
+        "K4"
+      ],
+      "description": "two connected rounds and a second ledger, with an authority crash and restart after the first commit"
+    },
+    {
+      "id": "demo-a1-aborted",
+      "command": [
+        "fzkml-run",
+        "demo",
+        "--out",
+        "<aborted>",
+        "--verifier",
+        "<fzkml-verify>",
+        "--canary-inputs",
+        "--variant",
+        "b"
+      ],
+      "description": "a round that lacks one recipient and is cancelled before any reservation"
+    },
+    {
+      "id": "demo-a1-operator-history",
+      "command": [
+        "fzkml_transcript.operator_history",
+        "<fzkml-run>",
+        "<run>",
+        "<history>"
+      ],
+      "description": "a copy of the clean run, extended by every operator status, export, checkpoint, backup, restore and rotation command, then by a second round that is aborted after its reservation and, if the runtime has the command, skipped"
+    }
+  ],
+  "checks": [
+    {
+      "id": "run-completed",
+      "description": "the demo exits 0 within the time bound and writes demo-report.json"
+    },
+    {
+      "id": "canary-scan-artifacts",
+      "description": "no sealed packet frame, plaintext packet share or blind, aggregate share or blind, or client input appears in any file outside its holders, in raw, hex, base64 or JSON byte-array form, or in a client input's listed text forms"
+    },
+    {
+      "id": "canary-scan-streams",
+      "description": "no canary appears in the demo's captured stdout or stderr (operator view)"
+    },
+    {
+      "id": "coordinator-fields",
+      "description": "coordinator-view-only fields appear only in coordinator-audience artifacts or in a pinned known finding"
+    },
+    {
+      "id": "stream-weighted-sum",
+      "description": "the demo's stdout prints the clean weighted sum only as a pinned known finding"
+    },
+    {
+      "id": "canary-client-input",
+      "description": "three client-input canaries were planted, and the released sum is the plain computation over them, so the scans above covered real inputs"
+    },
+    {
+      "id": "canary-plaintext-packet-share",
+      "description": "the share and blind of all nine stored packets were available to the scans above in plaintext"
+    },
+    {
+      "id": "role-stderr-captured",
+      "description": "every started role process has a stdout and a stderr file in the scanned run directory"
+    },
+    {
+      "id": "role-leak-detected",
+      "description": "in the leaking run, the scan reports exactly the printed values: the aggregate shares in the coordinator's stderr file, client 1's input and packet scalars in client 1's, and nothing elsewhere"
+    },
+    {
+      "id": "run-files-classified",
+      "description": "every file of the clean run has exactly one holder and audience in the observer table"
+    },
+    {
+      "id": "operator-history-clean",
+      "description": "the extended copy holds both rounds' nine sealed packets, no canary outside its holders, only classified files, and no coordinator-view field in what an operator command printed"
+    },
+    {
+      "id": "report-redacted",
+      "description": "the report names leaked canaries but contains no value of any canary of any run; otherwise no report is written"
+    },
+    {
+      "id": "other-runs-clean",
+      "description": "the two-round and the aborted run complete, hold no canary outside its holders, and have only classified files"
+    }
+  ],
+  "unsupported_on_main": {},
+  "known_findings": [
+    {
+      "id": "F3",
+      "check": "coordinator-fields",
+      "artifact": "receipt",
+      "fields": [
+        "accepted",
+        "certificate.weighted_sum",
+        "released.weighted_sum",
+        "shares"
+      ],
+      "reference": "observer-views-pilot-a1-v1.json finding F3 (DEC-9 allows an auditor to hold the receipt)"
+    },
+    {
+      "id": "F2-demo-stdout",
+      "check": "stream-weighted-sum",
+      "artifact": "demo-stdout",
+      "fields": [
+        "weighted_sum"
+      ],
+      "reference": "the demo console prints 'released <id> : S/D -> model'; the operator already sees S through status (finding F2)"
+    }
+  ],
+  "limitations": [
+    "A byte scanner detects only the planted canaries in the scanned encodings. It proves nothing about semantic leakage, derived values, timing or computational privacy.",
+    "The clean weighted sum and the model are small integers, so they are checked structurally (field names, the parsed console line), not as byte canaries.",
+    "Client inputs lie in [-32, 32], so only their paired forms are searched for. A single input printed alone is not detected.",
+    "One host, one OS user, honest role processes (#194 assumptions) in a test build. A compromised process, process memory, swap and deleted disk blocks are not examined.",
+    "Five fixture runs. In the round aborted after its reservation, only the sealed packets are known canaries: its client inputs and plaintext shares are not searched for.",
+    "Rotations keep retired authority key files under setup/keys/. No private key is a canary here."
+  ],
+  "supersedes": "canary-harness-v1"
+}
