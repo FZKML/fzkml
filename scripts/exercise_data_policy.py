@@ -74,8 +74,15 @@ def exercise_real(args: argparse.Namespace) -> int:
         and bool(receipt["results"])
         and all(r["exit"] == 0 and r["accepted"] for r in receipt["results"])
     )
-    residual = report["sealed_packet_byte_scan"]["present_after"]
-    ok = residual == 0 and report["retained_unchanged"] and (receipt == "not-run" or verified)
+    scan = report["sealed_packet_byte_scan"]
+    # Once the runtime can delete the clients' copies, a copy in any other file is a failure.
+    elsewhere = isinstance(report["client_copies"], list) and bool(scan["still_in_other_files"])
+    ok = (
+        scan["present_after"] == 0
+        and not elsewhere
+        and report["retained_unchanged"]
+        and (receipt == "not-run" or verified)
+    )
     print(json.dumps({"ok": ok, "receipt_verified": verified, "output": str(args.output)}))
     return 0 if ok else 2
 
