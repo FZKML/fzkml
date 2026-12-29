@@ -178,6 +178,13 @@ Exit codes of `fzkml-verify`: 0 accepted, 3 rejected with a stable code (JSON on
 stdout), 2 usage or I/O error. Only the `receipt` subcommand exists here; the
 other `fzkml-verify` subcommands belong to OS-02.
 
+## Role output
+
+Every role process writes its stdout and stderr to `run/output/<name>.<n>.stdout` and
+`.stderr` (`run-2/output/` in the second round). `<n>` counts the processes started under
+that name, and `#` in a name becomes `-`. The files have mode 0600 and are meant for the
+operator. The disclosure harness (`specs/privacy/canary-harness-v2.md`) scans them.
+
 ## Tests
 
 `cargo test -p fzkml-run --features fault-injection --test demo` runs variant A
@@ -195,7 +202,7 @@ with `--rounds 2`), checks each release against the plain computation over those
 in place of `REFERENCE`, and writes them to `client-input-canaries.json` in the output
 directory (per round: run id, parent model, weights, expected weighted sum, denominator
 and model, and per client `x`, `y`, the text forms to search for and the 16-byte i64 LE
-binary form). That file is their only legitimate copy, so a scanner skips it;
+binary form, and after the round the plaintext share and blind of every stored packet). That file is their only legitimate copy, so a scanner skips it;
 `demo-report.json` names the file and holds no input value. Builds without the feature
 refuse both flags as usage errors (exit 2); the default demo, `FIXTURE` and `REFERENCE`
 are unchanged.
@@ -220,8 +227,8 @@ evidence about these encodings and these files only.
   maps role reuse to `role-key-reuse`.
 - Groth16 keys use OS-03 key files under `setup/proof-keys/`. The registry resolves
   them by proof key, relation, and key epoch. Receipts carry the verifying-key file.
-- Role signing keys and recipient HPKE keys use the JSON key-file header in
-  `crates/fzkml-run/src/keys.rs`.
+- Role signing keys and recipient HPKE keys use the same binary key-file header
+  (kinds 3 and 4, `specs/key-file-v1.md`). Older JSON key files stay readable.
 - The recipient HPKE public keys are bound in Context v2 (OS-27 (#215)) and
   certified for each session by the recipient's Ed25519 key; the operator generates
   every recipient key. The OS-28 (#216) construction is implemented but unreviewed
