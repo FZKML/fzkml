@@ -230,6 +230,16 @@ class StateV3Tests(unittest.TestCase):
             changed = context | {field: value}
             self.assertCode("data-binding-mismatch", v3.context_id, changed, self.fixed, encoded)
 
+    def test_only_the_first_round_has_no_parent_release(self) -> None:
+        first = self.contexts["genesis-round"]
+        encoded = v3.roster_bytes(*self.roster("agreed-probe"))
+        code = "parent-release-mismatch"
+        self.assertCode(
+            code, v3.context_id, first | {"parent_release": [9] * 32}, self.fixed, encoded
+        )
+        later = next(c for c in self.contexts.values() if c["parent"]["sequence"] > 0)
+        self.assertCode(code, v3.context_id, later | {"parent_release": None}, self.fixed, encoded)
+
     def test_v2_and_v3_never_share_an_identity(self) -> None:
         genesis = self.states["genesis"]
         self.assertCode("unsupported-complete-state", v3.state_id, v2.state(8))
