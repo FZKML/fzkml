@@ -7051,6 +7051,15 @@
       ],
       "notice_files": []
     },
+    "tests/test_regression_mutations.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "specs/models/queue-recovery-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -8734,6 +8743,15 @@
       ],
       "notice_files": []
     },
+    "scripts/check_regression_mutations.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "scripts/pilot_readiness.py": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -10052,6 +10070,15 @@
       ],
       "notice_files": []
     },
+    "specs/privacy/regression-mutations-s02-v1.json": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "tests/vectors/run/pilot-a1-demo-export-v1.json": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -11059,6 +11086,15 @@
       "notice_files": []
     },
     "tests/test_s02_matched_completion.py": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "tests/test_s02_misleading_evidence.py": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
