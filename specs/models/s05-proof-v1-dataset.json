@@ -1,0 +1,9 @@
+{
+ "kind": "s05-dataset-files-v1",
+ "files": {
+  "experiments/m5/cases.py": "73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
+  "experiments/m5/contract-v1.json": "286cf22553846f525c1bb0642c915481bb49ee6db4bccf7eff440ca1bfcda70f",
+  "experiments/m5/workloads.py": "5e5816ee60623e5702f64c0f21b52f4d2a91b2c0b07a64489495210417bfe137",
+  "specs/models/model-capacity-v1.json": "567f3f740b2cff0ec006488c03af9065968041a4a27633d44735c8752d9cb027"
+ }
+}
