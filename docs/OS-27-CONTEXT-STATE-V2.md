@@ -163,6 +163,10 @@ v1 evidence stays valid for v1 only. Digests bind representations, not truth: a
 bound consent-policy digest does not show that consent was obtained.
 ## Proposed v3 data-binding follow-up
 
+The complete candidate (types, digests, vectors, migration and open decisions) is
+[CONTEXT-STATE-V3-CANDIDATE.md](CONTEXT-STATE-V3-CANDIDATE.md); it is not activated,
+and where the two texts differ the candidate note applies.
+
 The #193 candidate in `aggregation::binding_v3` validates the ordered roster
 against already authenticated declarations. It hashes the exact admitted schema
 bytes and the existing S02 canonical DAG bytes. It compares those digests and

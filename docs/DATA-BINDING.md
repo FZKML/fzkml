@@ -162,8 +162,9 @@ and ledger compatibility listed in `docs/OS-27-CONTEXT-STATE-V2.md` still need a
 #193. It writes `tests/vectors/synthetic/data-binding-v3-candidate.json`, which holds two
 accepted and eleven refused rosters, the fixed digests, three states and two contexts. The
 Rust candidate `aggregation::binding_v3` is checked against the same file in
-`crates/fzkml-core/tests/binding_v3_vectors.rs`. Rust has no v3 `State` or `Context` type
-yet, so those IDs are proposed values that only the Python side computes.
+`crates/fzkml-core/tests/binding_v3_vectors.rs`, and the Rust `StateV3` and `ContextV3` in
+`aggregation/context_v3_tests.rs`. S01 adds one field, `corrects`, to the Context:
+see [CONTEXT-STATE-V3-CANDIDATE.md](CONTEXT-STATE-V3-CANDIDATE.md).
 
 ### What each identity is and when it may change
 
