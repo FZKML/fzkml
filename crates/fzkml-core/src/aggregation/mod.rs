@@ -8,6 +8,9 @@
 //! for v1 only and is refused here.
 #[cfg(test)]
 mod chain_tests;
+pub mod context_v3;
+#[cfg(test)]
+mod context_v3_tests;
 #[cfg(test)]
 mod continuation_tests;
 mod crypto;
@@ -598,7 +601,8 @@ pub mod binding_v3 {
     //! Candidate #193 preflight. Inputs must come from the authenticated admission
     //! layer. These types are independent of the active v2 Context and State.
 
-    use super::{Id, Result, ensure};
+    use super::{Id, Result, encoded, ensure};
+    use crate::ContractError;
     use sha2::{Digest, Sha256};
 
     pub const ROSTER_BYTES: usize = 275;
@@ -628,6 +632,22 @@ pub mod binding_v3 {
                 preprocessing: dag.finalize().into(),
                 policy,
             }
+        }
+
+        /// [`Self::from_admitted`] for bytes that are not yet known to be canonical.
+        /// `State.schema` hashes the exact bytes, while S02's `schema_digest` hashes the
+        /// parsed value, so both name one schema only if other spellings are refused.
+        /// ASCII without escapes is a subset of `data_lineage.canonical`.
+        pub fn admit(schema: &[u8], dag: &[u8], policy: Id) -> Result<Self> {
+            for bytes in [schema, dag] {
+                let value: serde_json::Value = serde_json::from_slice(bytes)
+                    .map_err(|_| ContractError("data-binding-encoding"))?;
+                ensure(
+                    bytes.is_ascii() && encoded(&value)? == bytes,
+                    "data-binding-encoding",
+                )?;
+            }
+            Ok(Self::from_admitted(schema, dag, policy))
         }
 
         /// Any fixed binding change requires a separately admitted genesis.
@@ -708,7 +728,6 @@ pub mod binding_v3 {
     #[cfg(test)]
     mod tests {
         use super::*;
-        use crate::ContractError;
         use crate::aggregation::{hex, unhex};
 
         fn id(value: &str) -> Id {
