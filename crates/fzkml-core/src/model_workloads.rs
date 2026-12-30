@@ -25,7 +25,33 @@ pub enum Relation {
     Median,
     Inference,
     Train,
+    Eligibility,
 }
+
+/// Initial state of two components, then ten values for each of three clients:
+/// message kind (0 delta, 1 full state), declared initial state, weight, one
+/// eligibility bit per component, local update and carried-over hidden state.
+const ELIGIBILITY_INPUTS: [(i64, i64); 32] = {
+    let client = [
+        (0, 1),
+        (-8, 8),
+        (-8, 8),
+        (1, 3),
+        (0, 1),
+        (0, 1),
+        (-4, 4),
+        (-4, 4),
+        (-4, 4),
+        (-4, 4),
+    ];
+    let mut all = [(-8, 8); 32];
+    let mut i = 0;
+    while i < 30 {
+        all[i + 2] = client[i % 10];
+        i += 1;
+    }
+    all
+};
 
 impl Relation {
     fn name(self) -> &'static str {
@@ -33,6 +59,7 @@ impl Relation {
             Self::Median => "median",
             Self::Inference => "inference",
             Self::Train => "train",
+            Self::Eligibility => "eligibility",
         }
     }
 
@@ -41,6 +68,7 @@ impl Relation {
             Self::Median => b"FZKM5MD1",
             Self::Inference => b"FZKM5IF1",
             Self::Train => b"FZKM5TR1",
+            Self::Eligibility => b"FZKM5EL1",
         }
     }
 
@@ -49,6 +77,7 @@ impl Relation {
             Self::Median => &[(-4, 4); 10],
             Self::Inference => &[(-4, 4), (-4, 4), (-4, 4), (-4, 4), (-2, 2)],
             Self::Train => &[(-4, 4), (-4, 4), (-4, 4), (-4, 4), (-2, 2), (-1, 1)],
+            Self::Eligibility => &ELIGIBILITY_INPUTS,
         }
     }
 
@@ -57,6 +86,16 @@ impl Relation {
             Self::Median => &[(-4, 4); 2],
             Self::Inference => &[(-64, 64)],
             Self::Train => &[(-134, 134); 4],
+            // Kind, initial state, then a numerator and an eligible weight per component.
+            Self::Eligibility => &[
+                (0, 1),
+                (-8, 8),
+                (-8, 8),
+                (-108, 108),
+                (1, 9),
+                (-108, 108),
+                (1, 9),
+            ],
         }
     }
 
@@ -87,6 +126,9 @@ impl Relation {
                     column[2]
                 })
                 .collect());
+        }
+        if self == Self::Eligibility {
+            return eligible_state(input);
         }
         let [a, b, c, d, x] = input[..5]
             .try_into()
@@ -133,6 +175,54 @@ impl Relation {
         hash.update(self.bytes(input));
         hash.finalize().into()
     }
+}
+
+/// The next state of each component is `numerator / eligible weight`. An absent
+/// component adds neither a value nor weight, so padding it with zero is a
+/// different function.
+fn eligible_state(input: &[i64]) -> Result<Vec<i64>, ContractError> {
+    let (initial, clients) = input.split_at(2);
+    let kind = clients[0];
+    let (mut numerator, mut mass) = ([0; 2], [0; 2]);
+    for client in clients.chunks_exact(10) {
+        if client[0] != kind {
+            return Err(ContractError("m5-mixed-message-kind"));
+        }
+        if client[1..3] != *initial {
+            return Err(ContractError("m5-initial-state"));
+        }
+        let mut squared_norm = 0;
+        for axis in 0..2 {
+            let (local, hidden) = (client[6 + axis], client[8 + axis]);
+            if client[4 + axis] == 0 && (local, hidden) != (0, 0) {
+                return Err(ContractError("m5-value-in-absent-component"));
+            }
+            let delivered = local + hidden;
+            squared_norm += delivered * delivered;
+            numerator[axis] += client[3] * delivered;
+            mass[axis] += client[3] * client[4 + axis];
+        }
+        if squared_norm > 16 {
+            return Err(ContractError("m5-update-norm"));
+        }
+    }
+    if mass.contains(&0) {
+        return Err(ContractError("m5-empty-component-cohort"));
+    }
+    if kind == 0 {
+        for axis in 0..2 {
+            numerator[axis] += initial[axis] * mass[axis];
+        }
+    }
+    Ok(vec![
+        kind,
+        initial[0],
+        initial[1],
+        numerator[0],
+        mass[0],
+        numerator[1],
+        mass[1],
+    ])
 }
 
 type Cs = ConstraintSystemRef<Fr>;
@@ -276,6 +366,48 @@ fn neural(cs: Cs, relation: Relation, x: &[Wire]) -> Result<Vec<Wire>, Synthesis
         .collect()
 }
 
+/// The circuit form of `eligible_state`.
+fn eligibility(cs: Cs, input: &[Wire]) -> Result<Vec<Wire>, SynthesisError> {
+    let (initial, clients) = input.split_at(2);
+    let kind = &clients[0];
+    let zero = Wire {
+        integer: 0,
+        var: FpVar::Constant(field(0)),
+    };
+    let one = Wire {
+        integer: 1,
+        var: FpVar::Constant(field(1)),
+    };
+    let mut numerator = [zero.clone(), zero.clone()];
+    let mut mass = [zero.clone(), zero.clone()];
+    for client in clients.chunks_exact(10) {
+        client[0].var.enforce_equal(&kind.var)?;
+        let mut squared_norm = zero.clone();
+        for axis in 0..2 {
+            client[1 + axis].var.enforce_equal(&initial[axis].var)?;
+            let (weight, eligible) = (&client[3], &client[4 + axis]);
+            let absent = one.sub(eligible);
+            for value in [&client[6 + axis], &client[8 + axis]] {
+                absent.mul(value).var.enforce_equal(&zero.var)?;
+            }
+            let delivered = client[6 + axis].add(&client[8 + axis]);
+            squared_norm = squared_norm.add(&delivered.mul(&delivered));
+            numerator[axis] = numerator[axis].add(&weight.mul(&delivered));
+            mass[axis] = mass[axis].add(&weight.mul(eligible));
+        }
+        squared_norm.range(cs.clone(), 0, 16)?;
+    }
+    let is_delta = one.sub(kind);
+    // The public output range refuses an empty cohort: each weight is at least 1.
+    let mut output = vec![kind.clone(), initial[0].clone(), initial[1].clone()];
+    for axis in 0..2 {
+        let start = is_delta.mul(&initial[axis]).mul(&mass[axis]);
+        output.push(numerator[axis].add(&start));
+        output.push(mass[axis].clone());
+    }
+    Ok(output)
+}
+
 #[derive(Clone)]
 struct Workload {
     relation: Relation,
@@ -349,6 +481,7 @@ impl Workload {
 
         let result = match self.relation {
             Relation::Median => median(cs.clone(), &input_vars)?,
+            Relation::Eligibility => eligibility(cs.clone(), &input_vars)?,
             r => neural(cs.clone(), r, &input_vars)?,
         };
         for ((wire, value), &(low, high)) in result
@@ -420,8 +553,12 @@ pub struct Prover {
 impl Prover {
     /// Generates a new circuit-specific key using OS entropy for local research.
     pub fn setup(relation: Relation) -> Result<(Self, Verifier), ContractError> {
-        let empty = vec![0; relation.bounds().len()];
-        let circuit = Workload::new(relation, &empty, [0; 32])?;
+        // Any valid input gives the same constraints; zero weights are not valid.
+        let input = match relation {
+            Relation::Eligibility => ELIGIBLE_DELTA.to_vec(),
+            _ => vec![0; relation.bounds().len()],
+        };
+        let circuit = Workload::new(relation, &input, [0; 32])?;
         let cs = ConstraintSystem::new_ref();
         circuit
             .clone()
@@ -463,6 +600,13 @@ impl Prover {
     }
 }
 
+pub const RELATIONS: [Relation; 4] = [
+    Relation::Median,
+    Relation::Inference,
+    Relation::Train,
+    Relation::Eligibility,
+];
+
 /// One public synthetic input. The same key proves every case of a relation.
 #[derive(Clone, Copy, Debug)]
 pub struct Case {
@@ -471,9 +615,28 @@ pub struct Case {
     pub input: &'static [i64],
 }
 
+/// Client 1 lacks component 1 and client 3 lacks component 0.
+#[rustfmt::skip]
+const ELIGIBLE_DELTA: [i64; 32] = [
+    1, -2,
+    0, 1, -2, 1, 1, 0, 1, 0, 1, 0,
+    0, 1, -2, 1, 1, 1, 2, 1, 0, 2,
+    0, 1, -2, 2, 0, 1, 0, -2, 0, 1,
+];
+
+/// The same messages, declared as full states.
+#[rustfmt::skip]
+const ELIGIBLE_FULL_STATE: [i64; 32] = [
+    1, -2,
+    1, 1, -2, 1, 1, 0, 1, 0, 1, 0,
+    1, 1, -2, 1, 1, 1, 2, 1, 0, 2,
+    1, 1, -2, 2, 0, 1, 0, -2, 0, 1,
+];
+
 /// The first three inputs are retained from #129. The others add the zero-ReLU
-/// branch (#90) and correctly executed but harmful updates (#53).
-pub const CASES: [Case; 8] = [
+/// branch (#90), correctly executed but harmful updates (#53) and heterogeneous
+/// eligibility (#88).
+pub const CASES: [Case; 10] = [
     Case {
         id: "median-retained",
         relation: Relation::Median,
@@ -513,6 +676,16 @@ pub const CASES: [Case; 8] = [
         id: "train-flipped-label",
         relation: Relation::Train,
         input: &[1, 2, -1, 2, 1, -1],
+    },
+    Case {
+        id: "eligibility-delta",
+        relation: Relation::Eligibility,
+        input: &ELIGIBLE_DELTA,
+    },
+    Case {
+        id: "eligibility-full-state",
+        relation: Relation::Eligibility,
+        input: &ELIGIBLE_FULL_STATE,
     },
 ];
 
@@ -620,7 +793,7 @@ mod tests {
     )]
     fn every_case_has_a_real_proof_and_rejects_substitutions() {
         let mut proved = 0;
-        for relation in [Relation::Median, Relation::Inference, Relation::Train] {
+        for relation in RELATIONS {
             for case in measure(relation).unwrap().cases {
                 assert!(case.rejected.len() > 4);
                 proved += 1;
@@ -641,6 +814,8 @@ mod tests {
             ("train-zero-relu", vec![0, 1, 2, 1]),
             ("train-clean-label", vec![1, 1, -1, 1]),
             ("train-flipped-label", vec![2, 0, -2, 0]),
+            ("eligibility-delta", vec![0, 1, -2, 6, 2, -5, 3]),
+            ("eligibility-full-state", vec![1, 1, -2, 4, 2, 1, 3]),
         ] {
             let case = CASES.iter().find(|case| case.id == id).unwrap();
             assert_eq!(case.relation.evaluate(case.input).unwrap(), output, "{id}");
@@ -747,6 +922,77 @@ mod tests {
         assert!(satisfied(clean.clone()) && satisfied(swapped.clone()));
         swapped.statement.output = clean.statement.output;
         assert!(!satisfied(swapped));
+    }
+
+    /// A witness that native evaluation refuses, with the given public output.
+    fn eligibility_witness(changes: &[(usize, i64)], output: [i64; 7]) -> Workload {
+        let mut input = ELIGIBLE_DELTA.to_vec();
+        for &(index, value) in changes {
+            input[index] = value;
+        }
+        let blind = [7; 32];
+        Workload {
+            relation: Relation::Eligibility,
+            statement: Statement {
+                commitment: Relation::Eligibility.commitment(&input, &blind),
+                output: output.to_vec(),
+            },
+            input,
+            blind,
+        }
+    }
+
+    // Each output is the one the circuit would compute if the check named in
+    // the row were absent, so no other check can refuse it.
+    #[test]
+    fn each_eligibility_rule_is_enforced() {
+        for (rule, changes, output) in [
+            (
+                "m5-mixed-message-kind",
+                &[(12, 1)][..],
+                [0, 1, -2, 6, 2, -5, 3],
+            ),
+            ("m5-initial-state", &[(23, 0)], [0, 1, -2, 6, 2, -5, 3]),
+            // Client 1 is not eligible for component 1.
+            (
+                "m5-value-in-absent-component",
+                &[(9, 2)],
+                [0, 1, -2, 6, 2, -3, 3],
+            ),
+            (
+                "m5-value-in-absent-component",
+                &[(11, 2)],
+                [0, 1, -2, 6, 2, -3, 3],
+            ),
+            // The local update alone is within the bound; hidden state exceeds it.
+            ("m5-update-norm", &[(10, 4)], [0, 1, -2, 9, 2, -5, 3]),
+            (
+                "m5-empty-component-cohort",
+                &[(6, 0), (8, 0), (10, 0), (16, 0), (18, 0)],
+                [0, 1, -2, 0, 0, -5, 3],
+            ),
+        ] {
+            let workload = eligibility_witness(changes, output);
+            let native = Relation::Eligibility.evaluate(&workload.input);
+            assert_eq!(native.unwrap_err().0, rule);
+            assert!(!satisfied(workload), "{rule}");
+        }
+    }
+
+    #[test]
+    fn zero_padding_has_another_denominator_and_is_refused() {
+        let honest = [0, 1, -2, 6, 2, -5, 3];
+        assert!(satisfied(eligibility_witness(&[], honest)));
+        // Padding counts every client: the total weight is 4 in both components.
+        assert!(!satisfied(eligibility_witness(
+            &[],
+            [0, 1, -2, 8, 4, -7, 4]
+        )));
+        // Relabelling a delta release as a full state is refused.
+        assert!(!satisfied(eligibility_witness(
+            &[],
+            [1, 1, -2, 6, 2, -5, 3]
+        )));
     }
 
     // Both tests give the prover a wrong branch and a witness that is otherwise

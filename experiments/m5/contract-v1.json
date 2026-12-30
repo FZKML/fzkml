@@ -2,6 +2,13 @@
   "version": "fzkml-m5-synthetic-1",
   "provenance": "Original literal synthetic inputs in workloads.py and model_workloads.rs. Apache-2.0. No manuscript values, external datasets or model weights.",
   "scope": {
+    "88": {
+      "claim": "FZK-R050",
+      "task": "Component means over eligible clients for three clients and two components, for full-state or initialization-delta messages",
+      "observer": "The joint prover sees every message, eligibility bit and hidden state. The verifier receives the blinded commitment, message kind, initial state, numerators, eligible weights and proof.",
+      "privacy_unit": "One whole client message, including carried-over hidden state, under fixed roster replacement adjacency",
+      "release": "Exact component numerators and eligible weights. No privacy mechanism. The norm bound covers the delivered value, hidden state included. Where the hidden state, weights and eligibility bits came from is not proved."
+    },
     "89": {
       "claim": "FZK-R051",
       "task": "Exact two-coordinate median of five radius-four integer updates",

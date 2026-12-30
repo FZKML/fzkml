@@ -3,7 +3,7 @@
  "attempts": [
   {
    "outcome": "completed",
-   "relation_source_sha256": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+   "relation_source_sha256": "5725e75a36f798ced8e6d2c6fb8cd52fb962aadc54188853ac4e6272f0a6ca08",
    "relations": [
     {
      "cases": [
@@ -22,8 +22,8 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.002996255,
-       "witness_and_proving_seconds": 1.518449138
+       "verification_seconds": 0.001973735,
+       "witness_and_proving_seconds": 1.203051328
       },
       {
        "id": "median-opposing-positive",
@@ -41,8 +41,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002047112,
-       "witness_and_proving_seconds": 1.677169593
+       "verification_seconds": 0.001901559,
+       "witness_and_proving_seconds": 1.216555389
       },
       {
        "id": "median-opposing-negative",
@@ -60,13 +60,13 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002155855,
-       "witness_and_proving_seconds": 1.173338272
+       "verification_seconds": 0.00209082,
+       "witness_and_proving_seconds": 1.183433616
       }
      ],
      "constraint_count": 40048,
      "relation": "median",
-     "setup_seconds": 3.356523053
+     "setup_seconds": 3.518047845
     },
     {
      "cases": [
@@ -83,13 +83,13 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.002008042,
-       "witness_and_proving_seconds": 1.162856921
+       "verification_seconds": 0.003025209,
+       "witness_and_proving_seconds": 1.94028381
       }
      ],
      "constraint_count": 39589,
      "relation": "inference",
-     "setup_seconds": 3.694164251
+     "setup_seconds": 4.262845422
     },
     {
      "cases": [
@@ -112,8 +112,8 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.002045166,
-       "witness_and_proving_seconds": 1.162429772
+       "verification_seconds": 0.003113497,
+       "witness_and_proving_seconds": 1.847734567
       },
       {
        "id": "train-zero-relu",
@@ -135,8 +135,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001853932,
-       "witness_and_proving_seconds": 1.0895656439999999
+       "verification_seconds": 0.002916943,
+       "witness_and_proving_seconds": 1.669644977
       },
       {
        "id": "train-clean-label",
@@ -158,8 +158,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001943922,
-       "witness_and_proving_seconds": 1.1810865210000001
+       "verification_seconds": 0.003216616,
+       "witness_and_proving_seconds": 1.8434628050000001
       },
       {
        "id": "train-flipped-label",
@@ -181,20 +181,84 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002992355,
-       "witness_and_proving_seconds": 1.515843311
+       "verification_seconds": 0.003641303,
+       "witness_and_proving_seconds": 1.731554424
       }
      ],
      "constraint_count": 39912,
      "relation": "train",
-     "setup_seconds": 3.26430229
+     "setup_seconds": 4.948760809
+    },
+    {
+     "cases": [
+      {
+       "id": "eligibility-delta",
+       "output": [
+        0,
+        1,
+        -2,
+        6,
+        2,
+        -5,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.00300286,
+       "witness_and_proving_seconds": 2.840847701
+      },
+      {
+       "id": "eligibility-full-state",
+       "output": [
+        1,
+        1,
+        -2,
+        4,
+        2,
+        1,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002691295,
+       "witness_and_proving_seconds": 2.570951246
+      }
+     ],
+     "constraint_count": 80501,
+     "relation": "eligibility",
+     "setup_seconds": 8.133804351
     }
    ],
-   "wall_seconds": 31.48192963700012
+   "wall_seconds": 59.81990591600152
   },
   {
    "outcome": "completed",
-   "relation_source_sha256": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+   "relation_source_sha256": "5725e75a36f798ced8e6d2c6fb8cd52fb962aadc54188853ac4e6272f0a6ca08",
    "relations": [
     {
      "cases": [
@@ -213,8 +277,8 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.001795627,
-       "witness_and_proving_seconds": 1.182231902
+       "verification_seconds": 0.001881676,
+       "witness_and_proving_seconds": 1.204432269
       },
       {
        "id": "median-opposing-positive",
@@ -232,8 +296,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001831021,
-       "witness_and_proving_seconds": 1.124249479
+       "verification_seconds": 0.002417744,
+       "witness_and_proving_seconds": 1.249344293
       },
       {
        "id": "median-opposing-negative",
@@ -251,13 +315,13 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002219705,
-       "witness_and_proving_seconds": 1.118744286
+       "verification_seconds": 0.002448801,
+       "witness_and_proving_seconds": 1.355158168
       }
      ],
      "constraint_count": 40048,
      "relation": "median",
-     "setup_seconds": 3.416570594
+     "setup_seconds": 3.650819216
     },
     {
      "cases": [
@@ -274,13 +338,13 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.00181532,
-       "witness_and_proving_seconds": 1.162193071
+       "verification_seconds": 0.003296727,
+       "witness_and_proving_seconds": 1.776398911
       }
      ],
      "constraint_count": 39589,
      "relation": "inference",
-     "setup_seconds": 3.076731973
+     "setup_seconds": 3.8272460280000002
     },
     {
      "cases": [
@@ -303,8 +367,8 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.00188973,
-       "witness_and_proving_seconds": 1.190761607
+       "verification_seconds": 0.002993259,
+       "witness_and_proving_seconds": 1.8087813609999999
       },
       {
        "id": "train-zero-relu",
@@ -326,8 +390,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001812974,
-       "witness_and_proving_seconds": 1.020789542
+       "verification_seconds": 0.003477866,
+       "witness_and_proving_seconds": 1.6321321800000002
       },
       {
        "id": "train-clean-label",
@@ -349,8 +413,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001880145,
-       "witness_and_proving_seconds": 1.08772857
+       "verification_seconds": 0.002822749,
+       "witness_and_proving_seconds": 1.802890957
       },
       {
        "id": "train-flipped-label",
@@ -372,20 +436,84 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001991212,
-       "witness_and_proving_seconds": 1.09006388
+       "verification_seconds": 0.002951964,
+       "witness_and_proving_seconds": 1.7941253499999998
       }
      ],
      "constraint_count": 39912,
      "relation": "train",
-     "setup_seconds": 3.185215514
+     "setup_seconds": 4.9979320640000005
+    },
+    {
+     "cases": [
+      {
+       "id": "eligibility-delta",
+       "output": [
+        0,
+        1,
+        -2,
+        6,
+        2,
+        -5,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.002444864,
+       "witness_and_proving_seconds": 2.720887425
+      },
+      {
+       "id": "eligibility-full-state",
+       "output": [
+        1,
+        1,
+        -2,
+        4,
+        2,
+        1,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.002156859,
+       "witness_and_proving_seconds": 2.339390875
+      }
+     ],
+     "constraint_count": 80501,
+     "relation": "eligibility",
+     "setup_seconds": 9.505784832
     }
    ],
-   "wall_seconds": 28.945197450000023
+   "wall_seconds": 62.343207957999766
   },
   {
    "outcome": "completed",
-   "relation_source_sha256": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+   "relation_source_sha256": "5725e75a36f798ced8e6d2c6fb8cd52fb962aadc54188853ac4e6272f0a6ca08",
    "relations": [
     {
      "cases": [
@@ -404,8 +532,8 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.001874135,
-       "witness_and_proving_seconds": 1.227400115
+       "verification_seconds": 0.002125144,
+       "witness_and_proving_seconds": 1.526662596
       },
       {
        "id": "median-opposing-positive",
@@ -423,8 +551,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002881622,
-       "witness_and_proving_seconds": 1.199338351
+       "verification_seconds": 0.001891734,
+       "witness_and_proving_seconds": 1.214604414
       },
       {
        "id": "median-opposing-negative",
@@ -442,13 +570,13 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002002611,
-       "witness_and_proving_seconds": 1.204753192
+       "verification_seconds": 0.0021564,
+       "witness_and_proving_seconds": 1.157468612
       }
      ],
      "constraint_count": 40048,
      "relation": "median",
-     "setup_seconds": 3.826630599
+     "setup_seconds": 3.887891417
     },
     {
      "cases": [
@@ -465,13 +593,13 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.002080674,
-       "witness_and_proving_seconds": 1.159849069
+       "verification_seconds": 0.001937865,
+       "witness_and_proving_seconds": 1.180510038
       }
      ],
      "constraint_count": 39589,
      "relation": "inference",
-     "setup_seconds": 3.46659452
+     "setup_seconds": 4.005688825
     },
     {
      "cases": [
@@ -494,8 +622,8 @@
         "truncated-proof",
         "other-key"
        ],
-       "verification_seconds": 0.003133536,
-       "witness_and_proving_seconds": 1.246160789
+       "verification_seconds": 0.002105447,
+       "witness_and_proving_seconds": 1.168697823
       },
       {
        "id": "train-zero-relu",
@@ -517,8 +645,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002863943,
-       "witness_and_proving_seconds": 1.718505867
+       "verification_seconds": 0.002756359,
+       "witness_and_proving_seconds": 1.1763779030000001
       },
       {
        "id": "train-clean-label",
@@ -540,8 +668,8 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.001814539,
-       "witness_and_proving_seconds": 1.6640556960000001
+       "verification_seconds": 0.003055893,
+       "witness_and_proving_seconds": 1.4109856
       },
       {
        "id": "train-flipped-label",
@@ -563,20 +691,85 @@
         "other-key",
         "other-case-proof"
        ],
-       "verification_seconds": 0.002780538,
-       "witness_and_proving_seconds": 1.354333588
+       "verification_seconds": 0.002555768,
+       "witness_and_proving_seconds": 1.419883873
       }
      ],
      "constraint_count": 39912,
      "relation": "train",
-     "setup_seconds": 3.329838891
+     "setup_seconds": 3.30775489
+    },
+    {
+     "cases": [
+      {
+       "id": "eligibility-delta",
+       "output": [
+        0,
+        1,
+        -2,
+        6,
+        2,
+        -5,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key"
+       ],
+       "verification_seconds": 0.001998418,
+       "witness_and_proving_seconds": 2.200790763
+      },
+      {
+       "id": "eligibility-full-state",
+       "output": [
+        1,
+        1,
+        -2,
+        4,
+        2,
+        1,
+        3
+       ],
+       "proof_bytes": 128,
+       "rejected": [
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "commitment",
+        "malformed-proof",
+        "truncated-proof",
+        "other-key",
+        "other-case-proof"
+       ],
+       "verification_seconds": 0.001869793,
+       "witness_and_proving_seconds": 2.119574808
+      }
+     ],
+     "constraint_count": 80501,
+     "relation": "eligibility",
+     "setup_seconds": 7.995676757
     }
    ],
-   "wall_seconds": 31.694615456999827
+   "wall_seconds": 51.79162994399849
   }
  ],
  "claims": [
   "FZK-R025",
+  "FZK-R050",
   "FZK-R051",
   "FZK-R052",
   "FZK-R053",
@@ -587,7 +780,7 @@
  ],
  "dataset_provenance": "Original literal synthetic inputs in workloads.py and model_workloads.rs. Apache-2.0. No manuscript values, external datasets or model weights.",
  "environment": {
-  "binary_sha256": "58d0af503af2c7049bf1f132b396d1cc10cd76bcebd5af3890ab41623770e3db",
+  "binary_sha256": "0bc6c1a4b2e701f74f38741ac901bab50e3b12d545b3b61be863f5fc717bd8df",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "logical_cpus": 4,
   "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
@@ -638,7 +831,7 @@
    }
   }
  },
- "native_train_step_seconds": 4.65349480000441e-06,
+ "native_train_step_seconds": 4.27277700000559e-06,
  "observations": {
   "89": {
    "adjacent_medians": [
@@ -1052,9 +1245,67 @@
    ]
   }
  },
+ "participation": {
+  "clients_refused": 0,
+  "component_means": [
+   "3",
+   "-5/3"
+  ],
+  "eligible": [
+   [
+    true,
+    false
+   ],
+   [
+    true,
+    true
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "excluded_client_rate": [
+   "1/3",
+   "1/3"
+  ],
+  "hidden_state_only": {
+   "local_update_change": 0,
+   "output_change": [
+    "0",
+    "-4/3"
+   ],
+   "whole_client_squared_l2_bound": "256/9"
+  },
+  "influence_share": [
+   [
+    "1/2",
+    "0"
+   ],
+   [
+    "1/2",
+    "1/3"
+   ],
+   [
+    "0",
+    "2/3"
+   ]
+  ],
+  "zero_padded_means": [
+   "2",
+   "-7/4"
+  ]
+ },
  "proof_mode": "genuine-groth16-bn254-local-setup",
  "reproduce": "cargo build --release --locked -p fzkml-core --bin fzkml-m5-proof && uv run --locked python experiments/m5/run.py --output RUN.json",
  "scope": {
+  "88": {
+   "claim": "FZK-R050",
+   "observer": "The joint prover sees every message, eligibility bit and hidden state. The verifier receives the blinded commitment, message kind, initial state, numerators, eligible weights and proof.",
+   "privacy_unit": "One whole client message, including carried-over hidden state, under fixed roster replacement adjacency",
+   "release": "Exact component numerators and eligible weights. No privacy mechanism. The norm bound covers the delivered value, hidden state included. Where the hidden state, weights and eligibility bits came from is not proved.",
+   "task": "Component means over eligible clients for three clients and two components, for full-state or initialization-delta messages"
+  },
   "89": {
    "claim": "FZK-R051",
    "observer": "The joint prover sees the ordered updates. The verifier receives the blinded commitment, aggregate and proof.",
@@ -1107,17 +1358,17 @@
  },
  "source_dirty": false,
  "source_files": {
-  "Cargo.lock": "43e5ca237ab4eab230fd5ef5416ad100ad48228c2b9011c596040535ca1bd6a7",
-  "crates/fzkml-core/src/bin/fzkml-m5-proof.rs": "b59b1cd53e1d348046ce6faca5c8acb7edcdcf97e1000755ce45be1ce944e561",
-  "crates/fzkml-core/src/model_workloads.rs": "2fb408b6f9b72371eb40e6b4907d3466f4483d1558cf03d0a2dbcc2ec2f15c21",
+  "Cargo.lock": "b47c13df80402fc5b5270956f21043e6d922acf8a87fcfb1ec48d66ab9842a19",
+  "crates/fzkml-core/src/bin/fzkml-m5-proof.rs": "5b00d5a675536e8c5a85b8c490dc673f7c348b3a4f5b2d8c2bdd1850d96f47c9",
+  "crates/fzkml-core/src/model_workloads.rs": "5725e75a36f798ced8e6d2c6fb8cd52fb962aadc54188853ac4e6272f0a6ca08",
   "crates/fzkml-core/src/proof.rs": "2a87ee51b253afd9ef9a6fe1594ad096b3c406b298c563660d88eb1e8941c9d4",
-  "experiments/m5/cases.py": "76473055fd105a1832e7c56143b22c2c44430b1f9b4f3bf7a8b06b8eab9ffee2",
-  "experiments/m5/contract-v1.json": "51303cf9bb76adfb5e585311f1b39a615cbad8f0c0c9b0d6914ca6b48a3d13f0",
-  "experiments/m5/run-v1.schema.json": "f3044797774ab3457d2527ecc5b599ad6a541f57f89bf656cc39a4683fdc778f",
-  "experiments/m5/run.py": "43d5524f40f06a7701a6051344f99f20227c4b511073bec964b095e32b2a1e8f",
+  "experiments/m5/cases.py": "73667c15322e81f97dcf73b4a32805ed5dc6ca6e30c23c4c7670f255d524a548",
+  "experiments/m5/contract-v1.json": "286cf22553846f525c1bb0642c915481bb49ee6db4bccf7eff440ca1bfcda70f",
+  "experiments/m5/run-v1.schema.json": "dbc2ae6c6796e174fdbc89c768cbf9edb6ace39db940b954e5e88a1aaae4e7de",
+  "experiments/m5/run.py": "692fa676a17c9d02e14826e4e7a22f79b9dad6b0a71ae2e273e304c8f88b8582",
   "experiments/m5/workloads.py": "5e5816ee60623e5702f64c0f21b52f4d2a91b2c0b07a64489495210417bfe137",
   "uv.lock": "8cfa5ccac33443d2d8012d978d9fe06dff5465ccba2758891a84ba3b20e94587"
  },
- "source_head": "2ca77106b62220b0b606f10cc078a42d45a82a1d",
- "version": "fzkml-m5-run-2"
+ "source_head": "038bd5255aef1fde82f64f5e2a54bac366bbc57d",
+ "version": "fzkml-m5-run-3"
 }

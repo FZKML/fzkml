@@ -1,14 +1,14 @@
 # M5 synthetic model workloads
 
-Eight genuine Groth16 proofs over three small relations, and independent exact
-references for issues #89 to #95 and the harmful-update cases of #53. Every input is
+Ten genuine Groth16 proofs over four small relations, and independent exact
+references for issues #88 to #95 and the harmful-update cases of #53. Every input is
 an original synthetic integer under Apache-2.0. No manuscript value, external
 dataset or model weight is used.
 
 The relations and references were first published in
 [#129](https://github.com/FZKML/fzkml/pull/129) and
 [#160](https://github.com/FZKML/fzkml/pull/160) on branches that never reached `main`.
-The constraints are unchanged from #160 (`f055006`). The branch choices and committed
+Their constraints are unchanged from #160 (`f055006`). The `eligibility` relation is new here. The branch choices and committed
 bytes became function arguments so that tests can falsify them. `workloads.py` is byte-identical,
 because `experiments/s06_edge_process` pins its digest.
 
@@ -39,6 +39,8 @@ covers an 8-byte relation tag, a fresh secret 32-byte blinding and one byte per 
 | `inference` | four weights, one feature | score of a width-two ReLU network | weights in [-4,4], feature in [-2,2] |
 | `train` | four weights, one feature, one label | all four weights after one step | also label in [-1,1] |
 
+| `eligibility` | initial state and, for each of three clients, message kind, declared initial state, weight, eligibility per component, local update and hidden state | kind, initial state, and a numerator and eligible weight per component | local update and hidden state in [-4,4], their sum's squared norm at most 16, weights 1 to 3, eligible weight at least 1 |
+
 The network has no bias, batch normalization, preprocessing or optimizer state. The
 loss is `(score-label)^2/2`, `ReLU'(0)=0`, and the step is the gradient divided by four,
 rounded to nearest with ties to even. All four gradients use the old weights.
@@ -51,6 +53,7 @@ rounded to nearest with ties to even. All four gradients use the old weights.
 | `train-retained` | #90 | `[-2,3,0,3]` |
 | `train-zero-relu` | #90 | `[0,1,2,1]` |
 | `train-clean-label`, `train-flipped-label` | #53 | `[1,1,-1,1]`, `[2,0,-2,0]` |
+| `eligibility-delta`, `eligibility-full-state` | #88 | `[0,1,-2,6,2,-5,3]`, `[1,1,-2,4,2,1,3]` |
 
 For every case the verifier must reject each changed output, a changed commitment, a
 malformed proof, a truncated proof, another key and an earlier case's proof.
@@ -64,6 +67,36 @@ constraints makes a test fail.
 The verifier sees the commitment and the exact output. There is no protected
 aggregation, roster authentication or differential privacy here. The setup is local
 and unreviewed, so whoever ran it could forge proofs.
+
+## Heterogeneous eligibility (#88)
+
+The next state of a component is its numerator divided by the weight of the clients that
+are eligible for it. The proof enforces these rules, and a test breaks each one:
+
+- **One message kind.** Every client uses the public kind, and a delta release adds the
+  public initial state. A delta release cannot be relabelled as a full state.
+- **One initial state.** Each client's declared initial state equals the public one.
+- **No padding.** An absent component carries no value and no weight, and each component
+  needs at least one eligible client. The fixture gives `[3,-5/3]`. Padding with zeros and
+  dividing by every client's weight would give `[2,-7/4]`, which is refused.
+- **Hidden state counts.** The norm bound covers the local update plus the carried-over
+  hidden state. In the fixture, changing one client's hidden state alone moves the release
+  by 4/3 while its local update is unchanged. A record-level bound that ignores hidden
+  state would report no change. The whole-client squared L2 bound is 256/9.
+
+One of three clients is excluded from each component. The largest influence share is 1/2
+for the first component and 2/3 for the second, so exclusion concentrates influence.
+
+For a full-state message, the norm bound limits the state itself, not its change from the
+initial state.
+
+The public inputs of all four relations are only the commitment and the output. No session,
+round, relation or key identifier is bound, so a valid proof can be reused in another round. Use
+in a protocol needs a context digest as a public input, which would be a new relation.
+
+Eligibility bits, weights and hidden state are private inputs that nothing authenticates.
+A client could declare a false hidden state. Binding them to a roster and to the previous
+round needs an authenticated state protocol.
 
 ## Valid but harmful (#53)
 
@@ -119,9 +152,10 @@ with raw phase times. Medians, with the range in parentheses:
 
 | Relation | Constraints | Setup s | Witness and proof s | Verify ms | Proofs |
 | --- | ---: | --- | --- | --- | ---: |
-| `median` | 40,048 | 3.42 (3.36-3.83) | 1.20 (1.12-1.68) | 2.05 (1.80-3.00) | 9 |
-| `inference` | 39,589 | 3.47 (3.08-3.69) | 1.16 (1.16-1.16) | 2.01 (1.82-2.08) | 3 |
-| `train` | 39,912 | 3.26 (3.19-3.33) | 1.19 (1.02-1.72) | 1.97 (1.81-3.13) | 12 |
+| `median` | 40,048 | 3.65 (3.52-3.89) | 1.21 (1.16-1.53) | 2.09 (1.88-2.45) | 9 |
+| `inference` | 39,589 | 4.01 (3.83-4.26) | 1.78 (1.18-1.94) | 3.03 (1.94-3.30) | 3 |
+| `train` | 39,912 | 4.95 (3.31-5.00) | 1.70 (1.17-1.85) | 2.97 (2.11-3.64) | 12 |
+| `eligibility` | 80,501 | 8.13 (8.00-9.51) | 2.46 (2.12-2.84) | 2.30 (1.87-3.00) | 6 |
 
-Each proof is 128 bytes. This is one shared 4-CPU cloud host, so the numbers describe that
-host and are not a performance claim. `approved` is false.
+Each proof is 128 bytes. This is one shared 4-CPU cloud host that was also running short unit tests, so the
+numbers describe that host and are not a performance claim. `approved` is false.

@@ -1,4 +1,4 @@
-"""Bounded M5 references, the proved-case oracle and stored-run negatives (#89-#95, #53)."""
+"""Bounded M5 references, the proved-case oracle and stored-run negatives (#88-#95, #53)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,12 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+
+from fzkml_models.adapters import (
+    ComponentMessage,
+    heterogeneous,
+    heterogeneous_sensitivity_squared,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments/m5"))
@@ -135,6 +141,65 @@ class ProvedCaseTests(unittest.TestCase):
             self.assertEqual(tuple(vector["input"]), cases.TRAIN[name])
             self.assertEqual(expected["train"][name], vector["weights_after"])
 
+    def test_eligibility_agrees_with_the_adapter_reference(self) -> None:
+        values = cases.ELIGIBILITY["eligibility-delta"]
+        rows = [values[i : i + 10] for i in range(2, 32, 10)]
+        masks = tuple(tuple(bool(row[4 + a]) for a in range(2)) for row in rows)
+        messages = tuple(
+            ComponentMessage(
+                client=f"client-{i}",
+                values=tuple(
+                    Fraction(row[6 + a] + row[8 + a]) if mask[a] else None for a in range(2)
+                ),
+                kind="initialization-delta",
+                initialization="shared",
+                hidden_state="declared",
+            )
+            for i, (row, mask) in enumerate(zip(rows, masks, strict=True))
+        )
+        reference = heterogeneous(
+            messages,
+            masks,
+            tuple(Fraction(row[3]) for row in rows),
+            (Fraction(1), Fraction(-2)),
+            "shared",
+            ("declared",) * 3,
+            "client",
+            Fraction(4),
+        )
+        output = cases.eligibility(values)
+        proved = [Fraction(output[3], output[4]), Fraction(output[5], output[6])]
+        self.assertEqual(list(reference), proved)
+        self.assertEqual(proved, [3, Fraction(-5, 3)])
+        self.assertEqual(cases.zero_padded(values), [2, Fraction(-7, 4)])
+
+    def test_hidden_state_alone_moves_the_release_within_the_whole_client_bound(self) -> None:
+        report = cases.participation()
+        hidden = report["hidden_state_only"]
+        change = [Fraction(value) for value in hidden["output_change"]]
+        self.assertEqual(change, [0, Fraction(-4, 3)])
+        bound = heterogeneous_sensitivity_squared(
+            tuple(tuple(row) for row in report["eligible"]),
+            (Fraction(1), Fraction(1), Fraction(2)),
+            Fraction(4),
+        )
+        self.assertEqual(Fraction(hidden["whole_client_squared_l2_bound"]), bound)
+        self.assertLessEqual(sum(value * value for value in change), bound)
+        self.assertEqual(report["influence_share"], [["1/2", "0"], ["1/2", "1/3"], ["0", "2/3"]])
+
+    def test_eligibility_reference_refuses_each_invalid_message(self) -> None:
+        valid = cases.ELIGIBILITY["eligibility-delta"]
+        for reason, index, value in (
+            ("mixed-message-kind", 12, 1),
+            ("initial-state", 23, 0),
+            ("value-in-absent-component", 11, 2),
+            ("update-shape-or-norm", 10, 4),
+        ):
+            changed = list(valid)
+            changed[index] = value
+            with self.subTest(reason), self.assertRaisesRegex(ValueError, reason):
+                cases.eligibility(changed)
+
     def test_equal_norm_opposing_updates_pass_and_diverge(self) -> None:
         result = cases.harmful()["opposing_updates"]
         first, second = result["changed_client_squared_norms"]
@@ -192,6 +257,9 @@ class StoredRunTests(unittest.TestCase):
         self.report = copy.deepcopy(original)
         self.report["harmful_updates"]["label_poisoning"]["poisoned_step"]["heldout_correct"] = 4
         self.reject("harmful-update-report-differs")
+        self.report = copy.deepcopy(original)
+        self.report["participation"]["influence_share"][0][0] = "1/3"
+        self.reject("participation-report-differs")
         self.report = copy.deepcopy(original)
         self.report["observations"]["93"]["proof_status"] = "proved"
         self.reject("reference-observations-differ")

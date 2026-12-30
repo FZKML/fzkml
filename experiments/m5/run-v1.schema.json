@@ -13,6 +13,7 @@
   "harmful_updates",
   "native_train_step_seconds",
   "observations",
+  "participation",
   "proof_mode",
   "reproduce",
   "scope",
@@ -23,7 +24,7 @@
  ],
  "properties": {
   "version": {
-   "const": "fzkml-m5-run-2"
+   "const": "fzkml-m5-run-3"
   },
   "claims": {
    "type": "array",
@@ -139,8 +140,8 @@
        },
        "relations": {
         "type": "array",
-        "minItems": 3,
-        "maxItems": 3,
+        "minItems": 4,
+        "maxItems": 4,
         "items": {
          "type": "object",
          "additionalProperties": false,
@@ -155,7 +156,8 @@
            "enum": [
             "median",
             "inference",
-            "train"
+            "train",
+            "eligibility"
            ]
           },
           "constraint_count": {
@@ -324,6 +326,10 @@
   },
   "approved": {
    "const": false
+  },
+  "participation": {
+   "type": "object",
+   "minProperties": 1
   }
  }
 }
