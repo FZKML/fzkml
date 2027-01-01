@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import subprocess
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -30,6 +31,16 @@ class PostQuantumAuditTests(unittest.TestCase):
                 ["git", "show", f"{self.config['source_commit']}:{path}"], cwd=ROOT
             )
             self.assertEqual(hashlib.sha256(content).hexdigest(), primitive["source_sha256"])
+
+    def test_inventory_covers_every_dependency_of_the_core_crate(self) -> None:
+        """A new dependency can bring a new primitive, as HPKE did. Update the inventory first."""
+        manifest = tomllib.loads((ROOT / "crates/fzkml-core/Cargo.toml").read_text())
+        self.assertEqual(sorted(manifest["dependencies"]), self.snapshot["core_dependencies"])
+
+    def test_packet_key_exchange_is_listed_as_quantum_vulnerable(self) -> None:
+        transport = next(r for r in self.config["primitives"] if r["role"] == "transport")
+        self.assertIn("X25519", transport["algorithm"])
+        self.assertIn("transport:vulnerable", audit(self.config)["blockers"])
 
     def test_retained_configurations_and_current_main_remain_unapproved(self) -> None:
         retained = json.loads((ROOT / "experiments/s02-protected/pq-inventory-v1.json").read_text())
