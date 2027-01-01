@@ -43,6 +43,7 @@ operations
   restore --setup DIR --backup FILE --ledger FILE --checkpoint FILE
   export-receipt --setup DIR --ledger FILE --out FILE
   recipient-forget --ledger FILE --store FILE (--setup DIR | --round HEX)
+  client-forget --setup DIR --ledger FILE --sockets DIR --index N
   accounting-rows --setup DIR --ledger FILE
   accounting-ack --setup DIR --ledger FILE --policy FILE --policy-sha256 HEX
                  --replay FILE --replay-sha256 HEX
@@ -124,7 +125,10 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<()> {
     );
     Ok(())
 }
-fn writer(setup: &Setup, ledger: &std::path::Path) -> Result<Ledger> {
+/// Open `ledger` as its writer. Only `start` may `create` it: any other command on a
+/// mistyped path would report success on a new, empty ledger.
+fn writer(setup: &Setup, ledger: &std::path::Path, create: bool) -> Result<Ledger> {
+    ops::ledger_present(ledger, create)?;
     let manifest = setup.manifest()?;
     Ledger::open_writer(
         ledger,
@@ -213,12 +217,12 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
             let s = setup()?;
             let index: usize = a.number("index")?;
             let serial = s.credential(index)?.serial;
-            writer(&s, &a.path("ledger")?)?.revoke(serial)?;
+            writer(&s, &a.path("ledger")?, false)?.revoke(serial)?;
             print_json(&serde_json::json!({"revoked": hex(&serial)}))?;
         }
         "export-revocations" => {
             let s = setup()?;
-            let ledger = writer(&s, &a.path("ledger")?)?;
+            let ledger = writer(&s, &a.path("ledger")?, false)?;
             let list = keys::RevocationList::export(&ledger, &s.key("authority")?)?;
             write_json(&a.path("out")?, &list)?;
         }
@@ -241,7 +245,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         }
         "start" => {
             let s = setup()?;
-            let mut ledger = writer(&s, &a.path("ledger")?)?;
+            let mut ledger = writer(&s, &a.path("ledger")?, true)?;
             let (run_id, created) = api::start(&mut ledger, &s.manifest()?, &hello(&s, "start")?)?;
             print_json(&serde_json::json!({"run_id": hex(&run_id), "created": created}))?;
         }
@@ -266,7 +270,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 let run_id = s.manifest()?.run_id()?;
                 inspect::operator_status(&ledger, run_id, &s.key("operator")?)?
             } else {
-                let mut ledger = writer(&s, &a.path("ledger")?)?;
+                let mut ledger = writer(&s, &a.path("ledger")?, false)?;
                 if command == "cancel" {
                     api::cancel(&mut ledger, &hello(&s, "cancel")?)?
                 } else {
@@ -305,7 +309,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 let replay = trusted_replay(a)?;
                 replay.check_coverage(&snapshot, context)?;
                 drop(view);
-                let mut ledger = writer(&setup, &path)?;
+                let mut ledger = writer(&setup, &path, false)?;
                 print_json(&fzkml_run::accounting::acknowledge(
                     &mut ledger,
                     context,
@@ -375,7 +379,7 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
         "backup" => print_json(&ops::backup(&a.path("ledger")?, &a.path("out")?)?)?,
         "checkpoint" => {
             let s = setup()?;
-            let ledger = writer(&s, &a.path("ledger")?)?;
+            let ledger = writer(&s, &a.path("ledger")?, false)?;
             let checkpoint = ops::Checkpoint::create(&ledger, &s.key("authority")?)?;
             checkpoint.save(&a.path("out")?)?;
             print_json(&checkpoint)?;
@@ -408,6 +412,14 @@ fn run(command: &str, a: &Args) -> std::result::Result<(), Failure> {
                 &a.path("ledger")?,
                 &a.path("store")?,
                 round,
+            )?)?;
+        }
+        "client-forget" => {
+            print_json(&fzkml_run::forget_client(
+                &setup()?,
+                &a.path("ledger")?,
+                &a.path("sockets")?,
+                a.number("index")?,
             )?)?;
         }
         "check-logs" => {

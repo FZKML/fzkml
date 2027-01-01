@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "main_revision": "838e9a684bc75d3b7d70c5eb732154a68bb903b7",
-  "recorded_on": "2026-12-24",
+  "main_revision": "a35d29c4280a36dd358a65053a17025675fc9efb",
+  "recorded_on": "2027-01-01",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
     "Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with \"Also required\".",
     "branch-only covers open pull requests and old branches. history lists the pull requests that the text or comments of an issue name; a mention is not proof that the pull request implements it.",
-    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review.",
+    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 44, 46, 49, 50, 51, 52, 53, 63, 64, 65, 76, 77, 78, 80, 81, 83, 89, 90, 92, 93, 94, 101, 102, 193, 195, 196, 237 and 346 between 26 December 2026 and 1 January 2027 after merges; the owners have not checked those updates. Issues 458 to 466 and 470 to 475 have no owner yet.",
     "Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review."
   ],
   "session_prs": [
@@ -33,9 +33,7 @@
     {
       "pr": 71,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        387
-      ]
+      "open_prs": []
     },
     {
       "pr": 72,
@@ -71,19 +69,13 @@
       "pr": 124,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        387,
-        396,
-        422,
-        426,
-        428,
-        429
+        426
       ]
     },
     {
       "pr": 125,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -91,10 +83,7 @@
       "pr": 126,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        396,
-        426,
-        428,
-        429
+        426
       ]
     },
     {
@@ -106,16 +95,13 @@
       "pr": 128,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
     {
       "pr": 129,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        415
-      ]
+      "open_prs": []
     },
     {
       "pr": 130,
@@ -126,16 +112,13 @@
       "pr": 131,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
     {
       "pr": 132,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        422
-      ]
+      "open_prs": []
     },
     {
       "pr": 133,
@@ -146,7 +129,6 @@
       "pr": 139,
       "content": "in-open-pull-request",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -188,7 +170,6 @@
       "pr": 152,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -196,7 +177,6 @@
       "pr": 154,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -204,7 +184,6 @@
       "pr": 155,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -212,7 +191,6 @@
       "pr": 156,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -229,15 +207,12 @@
     {
       "pr": 160,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        415
-      ]
+      "open_prs": []
     },
     {
       "pr": 161,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        399,
         414
       ]
     },
@@ -274,16 +249,12 @@
     {
       "pr": 179,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        387
-      ]
+      "open_prs": []
     },
     {
       "pr": 180,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        387
-      ]
+      "open_prs": []
     },
     {
       "pr": 181,
@@ -310,9 +281,7 @@
     {
       "pr": 185,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        390
-      ]
+      "open_prs": []
     },
     {
       "pr": 186,
@@ -322,9 +291,7 @@
     {
       "pr": 187,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        390
-      ]
+      "open_prs": []
     },
     {
       "pr": 226,
@@ -420,6 +387,47 @@
       "pr": 366,
       "content": "on-main",
       "open_prs": []
+    },
+    {
+      "pr": 425,
+      "content": "in-open-pull-request",
+      "open_prs": [
+        423
+      ]
+    },
+    {
+      "pr": 428,
+      "content": "partly-on-old-branch-only",
+      "open_prs": []
+    },
+    {
+      "pr": 429,
+      "content": "partly-on-old-branch-only",
+      "open_prs": []
+    },
+    {
+      "pr": 437,
+      "content": "in-open-pull-request",
+      "open_prs": [
+        414
+      ]
+    },
+    {
+      "pr": 438,
+      "content": "partly-on-old-branch-only",
+      "open_prs": []
+    },
+    {
+      "pr": 445,
+      "content": "partly-on-old-branch-only",
+      "open_prs": []
+    },
+    {
+      "pr": 446,
+      "content": "in-open-pull-request",
+      "open_prs": [
+        418
+      ]
     }
   ],
   "issues": [
@@ -483,12 +491,11 @@
           66,
           140,
           308,
-          368
-        ],
-        "merged-to-session-branch": [],
-        "open": [
+          368,
           412
         ],
+        "merged-to-session-branch": [],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -536,12 +543,11 @@
       "history": {
         "merged-to-main": [
           66,
-          368
-        ],
-        "merged-to-session-branch": [],
-        "open": [
+          368,
           412
         ],
+        "merged-to-session-branch": [],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -584,73 +590,16 @@
       ],
       "next_action": "Maintainer: accept docs/ADR-001-RUST-PYTHON.md, or say what must change.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          400,
+          417
+        ],
         "merged-to-session-branch": [
           67,
           72,
           123
         ],
-        "open": [
-          417
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 10,
-      "title": "[CI-01] Bootstrap a locked Rust/Python development and CI toolchain",
-      "owner": "S04",
-      "state": "needs-integration",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "partly",
-      "prs": [
-        413
-      ],
-      "paths": [
-        "scripts/validate",
-        "rust-toolchain.toml",
-        "uv.lock",
-        "Cargo.lock",
-        "tests/test_locked_build.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "A clean Linux checkout installs from the committed lockfiles and runs the validation command without GPU, cloud credentials or paid AI services.",
-          "status": "verified-on-main",
-          "evidence": "The hosted validate job installs from the lockfiles on a clean runner, without secrets or a GPU."
-        },
-        {
-          "text": "Rust formatting/Clippy and Python formatting, lint and configured type checks run on applicable source.",
-          "status": "branch-only",
-          "evidence": "On main, ruff and mypy cover a file list, not every Python file. #413 covers all tracked files."
-        },
-        {
-          "text": "CI fails on unexpected lockfile changes or unsupported toolchain versions; version upgrades occur through reviewed changes.",
-          "status": "awaiting-maintainer",
-          "evidence": "Toolchain and lockfile drift fail CI. No review is recorded on version updates, and no approval is required."
-        }
-      ],
-      "next_action": "Merge #413, then the maintainer decides whether merged version updates count as reviewed changes.",
-      "history": {
-        "merged-to-main": [
-          66,
-          122
-        ],
-        "merged-to-session-branch": [
-          67,
-          68,
-          69,
-          72,
-          75,
-          121
-        ],
-        "open": [
-          412,
-          413
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -697,7 +646,8 @@
       "history": {
         "merged-to-main": [
           66,
-          122
+          122,
+          412
         ],
         "merged-to-session-branch": [
           67,
@@ -707,9 +657,7 @@
           75,
           121
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -757,7 +705,8 @@
       "history": {
         "merged-to-main": [
           294,
-          411
+          411,
+          412
         ],
         "merged-to-session-branch": [
           67,
@@ -765,9 +714,7 @@
           73,
           121
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -807,7 +754,9 @@
       ],
       "next_action": "Maintainer: name an independent reviewer for the threat model, or record that this specification closes without one.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          412
+        ],
         "merged-to-session-branch": [
           69,
           73,
@@ -815,9 +764,7 @@
           141,
           156
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -874,6 +821,7 @@
           173,
           294,
           352,
+          412,
           416
         ],
         "merged-to-session-branch": [
@@ -884,9 +832,7 @@
           75,
           121
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -899,8 +845,7 @@
       "on_main": "partly",
       "prs": [
         414,
-        418,
-        446
+        418
       ],
       "criteria": [
         {
@@ -931,12 +876,13 @@
           69,
           73,
           121,
-          144
+          144,
+          445,
+          446
         ],
         "open": [
           414,
-          418,
-          446
+          418
         ],
         "closed-unmerged": []
       }
@@ -975,7 +921,10 @@
       ],
       "next_action": "Maintainer: name a reviewer for the fixture provenance policy in specs/m0/fixtures-v0.1.md.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          422,
+          434
+        ],
         "merged-to-session-branch": [
           69,
           70,
@@ -985,9 +934,7 @@
           124,
           144
         ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1027,7 +974,8 @@
       "next_action": "A person with access to the discrete-Gaussian paper: fill that card's population counts, or record them as unobtainable.",
       "history": {
         "merged-to-main": [
-          411
+          411,
+          412
         ],
         "merged-to-session-branch": [
           69,
@@ -1035,9 +983,7 @@
           121,
           144
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1089,7 +1035,8 @@
       "history": {
         "merged-to-main": [
           178,
-          411
+          411,
+          412
         ],
         "merged-to-session-branch": [
           69,
@@ -1097,9 +1044,7 @@
           121,
           156
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1161,16 +1106,15 @@
         "merged-to-main": [
           178,
           293,
-          411
+          411,
+          412
         ],
         "merged-to-session-branch": [
           69,
           73,
           121
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1240,6 +1184,7 @@
           255,
           292,
           408,
+          412,
           416
         ],
         "merged-to-session-branch": [
@@ -1248,9 +1193,7 @@
           121,
           247
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1294,6 +1237,8 @@
           284,
           358,
           384,
+          400,
+          417,
           443
         ],
         "merged-to-session-branch": [
@@ -1301,9 +1246,7 @@
           72,
           123
         ],
-        "open": [
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1342,7 +1285,9 @@
       "next_action": "Maintainer: name an independent cryptography reviewer for the commitment and statement encoding.",
       "history": {
         "merged-to-main": [
-          359
+          359,
+          400,
+          417
         ],
         "merged-to-session-branch": [
           72,
@@ -1350,9 +1295,7 @@
           123,
           273
         ],
-        "open": [
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1360,9 +1303,9 @@
       "issue": 36,
       "title": "[FZK-R015] Build the underconstraint and wrong-function adversarial corpus",
       "owner": "S01",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04; session S01 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         400,
         417,
@@ -1376,8 +1319,8 @@
         },
         {
           "text": "Each required relation has a targeted negative case and a reference-function comparison.",
-          "status": "branch-only",
-          "evidence": "Three required relations have no targeted negative on main; #400 adds them."
+          "status": "verified-on-main",
+          "evidence": "docs/PRIVATE-TRANSITION-NEGATIVES.md: 37 rows covered, none missing since #400. Three bounds have no counterexample, because other constraints imply them."
         },
         {
           "text": "The report explicitly limits fuzzing/SMT/mutation results and does not claim cryptographic soundness from failure to find an attack.",
@@ -1390,10 +1333,12 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Merge #400, which adds the three missing negative cases; the independent review (DEC-10) follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the negative corpus (DEC-10).",
       "history": {
         "merged-to-main": [
           359,
+          400,
+          417,
           443
         ],
         "merged-to-session-branch": [
@@ -1402,80 +1347,7 @@
           123,
           273
         ],
-        "open": [
-          400,
-          417
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 38,
-      "title": "[CI-03] Add a bounded scheduled CPU research lane",
-      "owner": "S04",
-      "state": "ready-for-implementation",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [
-        406
-      ],
-      "paths": [
-        ".github/workflows/research.yml",
-        ".github/workflows/language.yml",
-        "src/fzkml_ci/research.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/50799012611",
-        "https://github.com/FZKML/fzkml/actions/runs/51308818259"
-      ],
-      "criteria": [
-        {
-          "text": "The scheduled matrix is derived only from reviewed allowlisted configurations and cannot expand without a code review.",
-          "status": "verified-on-main",
-          "evidence": "Profiles are checked in, and the workflow digest check refuses an unreviewed change."
-        },
-        {
-          "text": "Each run records all completed, failed, cancelled and timed-out repetitions instead of silently dropping failures.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_s04_ci.py test_incomplete_repetition_never_completed and test_missing_lost_cancelled_metadata_stays_inconclusive."
-        },
-        {
-          "text": "A failing fuzz seed or scenario emits a bounded reproducer that runs locally.",
-          "status": "verified-on-main",
-          "evidence": "#406 merged on 24 December 2026: research.yml verifies and uploads a bounded reproducer; tests/test_s04_ci.py and tests/test_multiprocess_ci.py cover it."
-        },
-        {
-          "text": "The workflow has explicit timeouts and concurrency controls and uses no paid runner by default.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_s04_ci.py test_expensive_jobs_only_main_or_disabled; every job has a timeout."
-        },
-        {
-          "text": "Create an initial run manifest, persist completed measurements incrementally, and reconcile canceled, timed-out or runner-lost jobs from workflow metadata. An always-running upload step is an attempt, not a guarantee of artifact survival.",
-          "status": "on-main-unverified",
-          "evidence": "The upload of the initial journal is on main (#406), but no scheduled run has used it yet. The reconcile workflow is on main."
-        }
-      ],
-      "next_action": "S04: link the first scheduled round-lane run on main after e6936b0 that retains its initial journal.",
-      "history": {
-        "merged-to-main": [
-          122,
-          172,
-          246,
-          353,
-          406
-        ],
-        "merged-to-session-branch": [
-          67,
-          68,
-          69,
-          72,
-          75,
-          121,
-          152
-        ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1485,7 +1357,7 @@
       "owner": "S04",
       "state": "awaiting-maintainer",
       "assessed_by": "S04, at the recorded main revision",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         372,
         386,
@@ -1512,8 +1384,8 @@
         },
         {
           "text": "Dependency inventory includes transitive packages and records unresolved or incompatible license findings.",
-          "status": "branch-only",
-          "evidence": "One package licence is unresolved in the inventory on main; #413 resolves it."
+          "status": "verified-on-main",
+          "evidence": "The inventory on main lists transitive packages and has no unresolved finding (#413)."
         },
         {
           "text": "No Copilot review, autofix, coding agent or other paid AI-credit dependency is enabled by this issue.",
@@ -1527,7 +1399,9 @@
           122,
           248,
           386,
-          389
+          389,
+          412,
+          413
         ],
         "merged-to-session-branch": [
           67,
@@ -1537,10 +1411,7 @@
           75,
           121
         ],
-        "open": [
-          412,
-          413
-        ],
+        "open": [],
         "closed-unmerged": [
           372
         ]
@@ -1584,7 +1455,8 @@
       "next_action": "Maintainer: decide whether to authorize a GPU provider and a budget, or defer this issue in writing.",
       "history": {
         "merged-to-main": [
-          122
+          122,
+          412
         ],
         "merged-to-session-branch": [
           67,
@@ -1595,9 +1467,7 @@
           121,
           152
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1649,7 +1519,8 @@
           189,
           255,
           292,
-          408
+          408,
+          412
         ],
         "merged-to-session-branch": [
           67,
@@ -1659,9 +1530,7 @@
           75,
           121
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1713,6 +1582,7 @@
           292,
           329,
           353,
+          412,
           416
         ],
         "merged-to-session-branch": [
@@ -1723,9 +1593,7 @@
           75,
           121
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1751,7 +1619,7 @@
         {
           "text": "The relation binds session, roster context, dimensions, weights, numeric encoding and any mask/share/ciphertext openings required by the design.",
           "status": "verified-on-main",
-          "evidence": "specs/aggregation-v2.json; changed_data_binding_rejects_old_proof. #400 adds one negative per proof input."
+          "evidence": "specs/aggregation-v2.json; changed_data_binding_rejects_old_proof. #400 added one negative per proof input."
         },
         {
           "text": "A rounded dense payload is bound separately from a low-rank norm claim; hiding and soundness assumptions are reviewed.",
@@ -1764,6 +1632,8 @@
         "merged-to-main": [
           343,
           357,
+          400,
+          417,
           441,
           442
         ],
@@ -1774,10 +1644,7 @@
           156,
           273
         ],
-        "open": [
-          400,
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1787,10 +1654,9 @@
       "owner": "S03",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S03 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
-        419,
-        436
+        419
       ],
       "criteria": [
         {
@@ -1800,8 +1666,8 @@
         },
         {
           "text": "The coordinating observer receives only the outputs allowed by the chosen protocol view.",
-          "status": "branch-only",
-          "evidence": "The observer table is on main; #419 also scans what the coordinator prints."
+          "status": "verified-on-main",
+          "evidence": "The observer table is on main, and the disclosure harness scans what every role prints (#419): no finding in the hosted run of 43bece7."
         },
         {
           "text": "Model/data/optimizer commitments, proof, delivered payload, accepted roster and release are linked; unsupported dropout or malicious cases are clearly rejected or excluded.",
@@ -1819,11 +1685,12 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: merge #419, then name an independent protocol reviewer for the multi-process round.",
+      "next_action": "Maintainer: name an independent protocol reviewer for the multi-process round (DEC-10).",
       "history": {
         "merged-to-main": [
           233,
-          364
+          364,
+          419
         ],
         "merged-to-session-branch": [
           72,
@@ -1832,7 +1699,6 @@
           161
         ],
         "open": [
-          419,
           436,
           440
         ],
@@ -1878,6 +1744,8 @@
         "merged-to-main": [
           348,
           357,
+          400,
+          417,
           442
         ],
         "merged-to-session-branch": [
@@ -1887,9 +1755,7 @@
           156,
           161
         ],
-        "open": [
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1903,7 +1769,8 @@
       "prs": [
         407,
         436,
-        440
+        440,
+        453
       ],
       "criteria": [
         {
@@ -1922,7 +1789,7 @@
           "evidence": "The final accounting record exists only for released rounds. S01 and S02 define it for failed ones."
         }
       ],
-      "next_action": "Merge #436 and #407. S01 and S02 then define the final accounting record for a round that fails after its reservation, and S03 writes it.",
+      "next_action": "Review and merge #436. S01 and S02 then define the final accounting record for a round that fails after its reservation, and S03 writes it.",
       "history": {
         "merged-to-main": [
           165,
@@ -1933,7 +1800,8 @@
           337,
           338,
           339,
-          341
+          341,
+          407
         ],
         "merged-to-session-branch": [
           72,
@@ -1942,9 +1810,9 @@
           161
         ],
         "open": [
-          407,
           436,
-          440
+          440,
+          453
         ],
         "closed-unmerged": []
       }
@@ -1957,7 +1825,8 @@
       "assessed_by": "S04; session S01 checked the row",
       "on_main": "partly",
       "prs": [
-        417
+        417,
+        456
       ],
       "criteria": [
         {
@@ -1985,17 +1854,18 @@
       "history": {
         "merged-to-main": [
           362,
+          400,
+          417,
           441,
-          442
+          442,
+          456
         ],
         "merged-to-session-branch": [
           72,
           74,
           270
         ],
-        "open": [
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -2024,7 +1894,7 @@
         {
           "text": "The report separates local certificate validity, global consistency and liveness.",
           "status": "verified-on-main",
-          "evidence": "docs/OS-29-RECEIPT-CHAIN.md. #410 adds a third round."
+          "evidence": "docs/OS-29-RECEIPT-CHAIN.md. Since #410 a process test also checks three connected rounds as overlapping pairs."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -2032,13 +1902,15 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: merge #410 and name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md.",
+      "next_action": "Maintainer: name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md (DEC-10).",
       "history": {
         "merged-to-main": [
           337,
           338,
           339,
-          360
+          360,
+          393,
+          410
         ],
         "merged-to-session-branch": [
           69,
@@ -2050,8 +1922,6 @@
           273
         ],
         "open": [
-          393,
-          410,
           440
         ],
         "closed-unmerged": []
@@ -2061,27 +1931,27 @@
       "issue": 52,
       "title": "[FZK-R024] Audit witness, logs and computing-role visibility",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         419
       ],
       "criteria": [
         {
           "text": "Synthetic canary secrets do not appear in declared public logs/artifacts; the limits of this test are stated.",
-          "status": "branch-only",
-          "evidence": "The canary harness on main does not scan what roles print; #419 adds that."
+          "status": "verified-on-main",
+          "evidence": "The harness on main scans what roles print, private inputs and packet shares (#419). Its contract states the limits of a byte scan."
         },
         {
           "text": "Trusted cluster, outsourced prover and collaborative prover have distinct declared witness views.",
-          "status": "branch-only",
-          "evidence": "docs and tables on main name the roles; #419 corrects one table that is out of date."
+          "status": "verified-on-main",
+          "evidence": "specs/privacy/observer-runtime-pilot-a1-v2 on main declares a separate view for a trusted, an outsourced and a collaborative prover (#419)."
         },
         {
           "text": "Every external computing role is covered by an explicit trust, cryptographic or attestation assumption.",
-          "status": "branch-only",
-          "evidence": "#419 names the holder of every file that the runtime leaves."
+          "status": "verified-on-main",
+          "evidence": "Every file that the runtime leaves has a named holder and audience; an unlisted file fails the hosted job (#419)."
         },
         {
           "text": "Also required: decide whether the console and the receipt may show the weighted sum.",
@@ -2094,19 +1964,19 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: merge #419, then decide whether the console and receipt may show the weighted sum.",
+      "next_action": "Maintainer: decide whether the console and receipt may show the weighted sum. S03 then reviews the test hooks, and an independent reviewer is named (DEC-10).",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          419,
+          420
+        ],
         "merged-to-session-branch": [
           69,
           70,
           155,
           156
         ],
-        "open": [
-          419,
-          420
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -2116,7 +1986,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "no",
+      "on_main": "yes",
       "prs": [
         415,
         438
@@ -2124,18 +1994,18 @@
       "criteria": [
         {
           "text": "Equal-norm opposing updates both pass the property relation while causing different learning outcomes.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "Two updates with the same norm take the error from 13 to 0 or to 52 (#415)."
         },
         {
           "text": "Full-training-proof cases distinguish correct execution on harmful inputs from incorrect execution.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "A flipped label proves correctly and moves the held-out loss from 2 to 54 (#415)."
         },
         {
           "text": "Reports separate validity, statistical utility, Byzantine tolerance and source authenticity.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "experiments/m5/contract-v1.json separates proved, transparent and protected parts (#415)."
         },
         {
           "text": "Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author.",
@@ -2143,18 +2013,18 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. S01 confirms the three new relations first.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the three new relations. #415 merged on 29 December without one.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          415
+        ],
         "merged-to-session-branch": [
           69,
           70,
-          270
-        ],
-        "open": [
-          415,
+          270,
           438
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -2200,7 +2070,8 @@
           311,
           349,
           377,
-          385
+          385,
+          434
         ],
         "merged-to-session-branch": [
           69,
@@ -2219,7 +2090,9 @@
           228,
           229
         ],
-        "open": [],
+        "open": [
+          421
+        ],
         "closed-unmerged": []
       }
     },
@@ -2265,7 +2138,8 @@
           307,
           311,
           349,
-          377
+          377,
+          433
         ],
         "merged-to-session-branch": [
           69,
@@ -2280,8 +2154,7 @@
           227
         ],
         "open": [
-          421,
-          433
+          421
         ],
         "closed-unmerged": []
       }
@@ -2326,7 +2199,8 @@
           306,
           307,
           311,
-          349
+          349,
+          433
         ],
         "merged-to-session-branch": [
           70,
@@ -2337,8 +2211,7 @@
           181
         ],
         "open": [
-          421,
-          433
+          421
         ],
         "closed-unmerged": []
       }
@@ -2395,7 +2268,9 @@
           306,
           307,
           311,
-          377
+          377,
+          419,
+          433
         ],
         "merged-to-session-branch": [
           70,
@@ -2411,9 +2286,7 @@
         ],
         "open": [
           409,
-          419,
-          421,
-          433
+          421
         ],
         "closed-unmerged": []
       }
@@ -2512,7 +2385,8 @@
       "next_action": "Maintainer: name an independent privacy reviewer for the compression reference, which is on main.",
       "history": {
         "merged-to-main": [
-          387
+          387,
+          434
         ],
         "merged-to-session-branch": [
           68,
@@ -2524,9 +2398,7 @@
           164,
           180
         ],
-        "open": [
-          434
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -2618,11 +2490,12 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer. The review is recorded in #423 before it merges, and for #424, which merged on 24 December without one.",
       "history": {
         "merged-to-main": [
           233,
-          277
+          277,
+          424
         ],
         "merged-to-session-branch": [
           68,
@@ -2642,7 +2515,6 @@
         "open": [
           418,
           423,
-          424,
           444
         ],
         "closed-unmerged": []
@@ -2686,17 +2558,17 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: decide whether an isolated crate with its own Cargo lock is accepted (#425, stacked on #423); cryptography and provenance review follow.",
+      "next_action": "Maintainer: decide whether an isolated crate with its own Cargo lock is accepted. #425 merged into the branch of #423, so #423 now carries that crate; cryptography and provenance review follow.",
       "history": {
         "merged-to-main": [],
         "merged-to-session-branch": [
           68,
-          71
-        ],
-        "open": [
-          423,
+          71,
           425,
           429
+        ],
+        "open": [
+          423
         ],
         "closed-unmerged": []
       }
@@ -2744,16 +2616,17 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: take the same Cargo lock decision as for #64. The kernels run on CPU only; GPU use stays unauthorized (#40).",
+      "next_action": "Maintainer: take the same Cargo lock decision as for #64, now part of #423. The kernels run on CPU only; GPU use stays unauthorized (#40).",
       "history": {
         "merged-to-main": [],
         "merged-to-session-branch": [
           68,
           71,
-          283
+          283,
+          425
         ],
         "open": [
-          425
+          423
         ],
         "closed-unmerged": []
       }
@@ -2774,17 +2647,17 @@
         {
           "text": "Report peak RAM/VRAM, total I/O, storage, recomputation and latency.",
           "status": "branch-only",
-          "evidence": "#423 and #424."
+          "evidence": "#423, on CPU only. #424 corrects one memory reading and is on main."
         },
         {
           "text": "Checkpoint replay preserves witness and state consistency.",
           "status": "branch-only",
-          "evidence": "#424."
+          "evidence": "#423: changed, truncated and foreign checkpoints are refused, and a killed run resumes to the same statement."
         },
         {
           "text": "The tested configuration states whether final proof output is actually ZK and which preprocessing is amortized.",
           "status": "branch-only",
-          "evidence": "#424."
+          "evidence": "#423, in experiments/s05_performance/README.md."
         },
         {
           "text": "Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author.",
@@ -2792,10 +2665,11 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #423 and #424; the merge follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer. The review is recorded in #423 before it merges, and for #424, which merged on 24 December without one.",
       "history": {
         "merged-to-main": [
-          281
+          281,
+          424
         ],
         "merged-to-session-branch": [
           121,
@@ -2814,10 +2688,13 @@
       "issue": 77,
       "title": "[FZK-R039] Stress bounded verification queues and accepted-state concurrency",
       "owner": "S03",
-      "state": "ready-for-implementation",
+      "state": "needs-integration",
       "assessed_by": "S04; session S03 checked the row",
       "on_main": "partly",
-      "prs": [],
+      "prs": [
+        407,
+        453
+      ],
       "criteria": [
         {
           "text": "No duplicate commit occurs under concurrent verification/retries.",
@@ -2826,19 +2703,21 @@
         },
         {
           "text": "Load tests report queue delay, peak outstanding work, rejection policy and tail latency.",
-          "status": "missing",
-          "evidence": "Measured for the stand-alone queue only, not for the live authority."
+          "status": "branch-only",
+          "evidence": "#453 measures them for the live authority. Main has figures for the stand-alone queue only."
         },
         {
           "text": "Invalid/oversized proof floods remain within configured resource bounds without being counted as valid throughput.",
-          "status": "missing",
-          "evidence": "The live authority has no connection limit and no bounded queue. S01 registers two refusal codes first."
+          "status": "branch-only",
+          "evidence": "#453 bounds connections, waiting submissions and bytes. The authority on main has no connection limit and no bounded queue."
         }
       ],
-      "next_action": "S01: register two refusal codes; S03 then connects the bounded queue to the live authority, which has no connection limit today.",
+      "next_action": "S03: resolve the conflict of #453 with #456. Review and merge it after #436, whose behavior its texts describe.",
       "history": {
         "merged-to-main": [
-          233
+          233,
+          394,
+          407
         ],
         "merged-to-session-branch": [
           121,
@@ -2847,7 +2726,7 @@
           279
         ],
         "open": [
-          407
+          453
         ],
         "closed-unmerged": []
       }
@@ -2856,7 +2735,7 @@
       "issue": 78,
       "title": "[FZK-R040] Compose recursive or aggregated certificates without losing state meaning",
       "owner": "S05",
-      "state": "awaiting-independent-review",
+      "state": "needs-integration",
       "assessed_by": "S04; session S05 checked the row",
       "on_main": "partly",
       "prs": [
@@ -2866,17 +2745,17 @@
         {
           "text": "Reject disconnected transitions, wrong sums, duplicate leaves, wrong verifying keys and missing data-availability obligations.",
           "status": "branch-only",
-          "evidence": "#429."
+          "evidence": "#429. The code is on claude/s05-collaborative and in no open pull request, because #429 merged into a branch whose own pull request had already merged."
         },
         {
           "text": "Account for per-step proving work and finalization rather than treating short output as constant total work.",
           "status": "branch-only",
-          "evidence": "#429."
+          "evidence": "#429. The code is on claude/s05-collaborative and in no open pull request, because #429 merged into a branch whose own pull request had already merged."
         },
         {
           "text": "State whether the raw intermediate object and final artifact are ZK, and under which composition assumptions.",
           "status": "branch-only",
-          "evidence": "#429."
+          "evidence": "#429. The code is on claude/s05-collaborative and in no open pull request, because #429 merged into a branch whose own pull request had already merged."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -2884,7 +2763,7 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #429; the merge follows, after #423, #425 and #428.",
+      "next_action": "S05: open a pull request that brings the code of #428 and #429 to main after #423. Its cryptography review by an independent reviewer is recorded there.",
       "history": {
         "merged-to-main": [
           282
@@ -2893,11 +2772,13 @@
           121,
           125,
           128,
-          156
-        ],
-        "open": [
+          156,
+          425,
           428,
           429
+        ],
+        "open": [
+          423
         ],
         "closed-unmerged": []
       }
@@ -2957,7 +2838,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "no",
+      "on_main": "yes",
       "prs": [
         276,
         396
@@ -2965,18 +2846,18 @@
       "criteria": [
         {
           "text": "A completed-but-uncertified model cannot be released as certified.",
-          "status": "branch-only",
-          "evidence": "#396."
+          "status": "verified-on-main",
+          "evidence": "The certified-frontier simulation and its tests are on main (#396)."
         },
         {
           "text": "Reproduce capacity and fixed-bad-step sampling detection calculations with sampling-without-replacement assumptions.",
-          "status": "branch-only",
-          "evidence": "#396."
+          "status": "verified-on-main",
+          "evidence": "Exact detection probabilities in python/fzkml_math/progress.py (#396)."
         },
         {
           "text": "Report time to certified quality, staleness and excluded clients; sampled detection is never labeled complete execution proof.",
-          "status": "branch-only",
-          "evidence": "#396, labelled as a simulation."
+          "status": "verified-on-main",
+          "evidence": "experiments/s05_certified_frontier/observation-v1.json, labelled as a simulation; sampled checks are labelled sampled-audit (#396)."
         },
         {
           "text": "Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author.",
@@ -2984,19 +2865,19 @@
           "evidence": "No learning-validity review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #396; the merge follows; #276 then closes as superseded.",
+      "next_action": "Maintainer: name an independent learning-validity reviewer for the certified-frontier reference, which merged in #396 without one.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          396
+        ],
         "merged-to-session-branch": [
           124,
           126,
           164
         ],
-        "open": [
-          276,
-          396
-        ],
+        "open": [],
         "closed-unmerged": [
+          276,
           388
         ]
       }
@@ -3005,7 +2886,7 @@
       "issue": 81,
       "title": "[FZK-R043] Benchmark collaborative proving with protected distributed witnesses",
       "owner": "S05",
-      "state": "awaiting-independent-review",
+      "state": "needs-integration",
       "assessed_by": "S04; session S05 checked the row",
       "on_main": "no",
       "prs": [
@@ -3015,17 +2896,17 @@
         {
           "text": "Each participant/worker witness view and corruption threshold are explicit.",
           "status": "branch-only",
-          "evidence": "#428."
+          "evidence": "#428. The code is on claude/s05-collaborative and in no open pull request, because #428 merged into a branch whose own pull request had already merged."
         },
         {
           "text": "The terminal binding/authentication obligation of any sumcheck reduction is identified and checked.",
           "status": "branch-only",
-          "evidence": "#428."
+          "evidence": "#428. The code is on claude/s05-collaborative and in no open pull request, because #428 merged into a branch whose own pull request had already merged."
         },
         {
           "text": "Report bandwidth, latency, preprocessing and protocol rounds alongside proving time; do not transfer a published overhead figure to a different network.",
           "status": "branch-only",
-          "evidence": "#428, on one host."
+          "evidence": "#428, on one host. The code is on claude/s05-collaborative and in no open pull request, because #428 merged into a branch whose own pull request had already merged."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -3033,7 +2914,7 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #428; the merge follows, after #423 and #425.",
+      "next_action": "S05: bring the code of #428 to main in the same pull request as #429 (see #78). Its cryptography review by an independent reviewer is recorded there.",
       "history": {
         "merged-to-main": [],
         "merged-to-session-branch": [
@@ -3042,12 +2923,11 @@
           162,
           167,
           168,
-          169
-        ],
-        "open": [
+          169,
           425,
           428
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3107,7 +2987,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         430
       ],
@@ -3115,7 +2995,7 @@
         {
           "text": "Every post-quantum claim names its threat model and all relevant primitive assumptions.",
           "status": "verified-on-main",
-          "evidence": "python/fzkml_math/pq_audit.py. #430 updates the transport row."
+          "evidence": "python/fzkml_math/pq_audit.py. Since #430 the transport row says quantum-vulnerable."
         },
         {
           "text": "Unsupported mixed configurations are clearly labeled.",
@@ -3133,19 +3013,18 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #430; the merge follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the post-quantum inventory. #430 merged on 1 January without one.",
       "history": {
         "merged-to-main": [
-          293
+          293,
+          430
         ],
         "merged-to-session-branch": [
           124,
           126,
           164
         ],
-        "open": [
-          430
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3290,11 +3169,10 @@
         ],
         "merged-to-session-branch": [
           127,
-          139
-        ],
-        "open": [
+          139,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3338,11 +3216,10 @@
           176
         ],
         "merged-to-session-branch": [
-          127
-        ],
-        "open": [
+          127,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3389,12 +3266,11 @@
           176
         ],
         "merged-to-session-branch": [
-          127
-        ],
-        "open": [
+          127,
           438,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3404,7 +3280,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3417,8 +3293,8 @@
         },
         {
           "text": "Specify zero-vector behavior, division-free cosine checks, integer ranges and payload binding.",
-          "status": "branch-only",
-          "evidence": "#415 proves the median. The cosine check is a reference only."
+          "status": "verified-on-main",
+          "evidence": "The median is proved (#415). The cosine check is a reference only."
         },
         {
           "text": "Separate public-reference filtering from private pairwise-distance disclosure; calibrate privacy to the actual robust function.",
@@ -3431,19 +3307,18 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the median relation. #415 merged on 29 December without one.",
       "history": {
         "merged-to-main": [
           176,
-          288
+          288,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3461,13 +3336,13 @@
       "criteria": [
         {
           "text": "CPU smoke tests use a genuinely proved small relation and exact/reference comparisons.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "The classifier and training-step relations and their proof tests are on main (#415)."
         },
         {
           "text": "Any unsupported backward, optimizer, batch-normalization or preprocessing step is explicit.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "experiments/m5/contract-v1.json lists the unsupported assumptions (#415)."
         },
         {
           "text": "Matched public-data experiments report utility loss, full trace cost and protected/proof overhead.",
@@ -3480,19 +3355,18 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: choose one licensed public dataset for the utility comparison; cryptography review of #415 follows.",
+      "next_action": "Maintainer: choose one licensed public dataset for the utility comparison. An independent cryptography review of #415, which is on main, follows.",
       "history": {
         "merged-to-main": [
-          288
+          288,
+          415
         ],
         "merged-to-session-branch": [
           129,
-          158
-        ],
-        "open": [
-          415,
+          158,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3532,16 +3406,15 @@
       "next_action": "Maintainer: approve one licensed small transformer checkpoint and a machine to run it on.",
       "history": {
         "merged-to-main": [
-          175
+          175,
+          415
         ],
         "merged-to-session-branch": [
           129,
-          147
-        ],
-        "open": [
-          415,
+          147,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3553,7 +3426,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3562,7 +3435,7 @@
         {
           "text": "Each transfer artifact has a privacy unit, observer and release mechanism.",
           "status": "verified-on-main",
-          "evidence": "The model-family reference on main; #415 adds the proof relations."
+          "evidence": "The model-family reference on main."
         },
         {
           "text": "Evaluate utility and memorization/attack behavior without treating an unsuccessful attack as a privacy theorem.",
@@ -3580,18 +3453,17 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent privacy reviewer for the model-family reference, which is on main.",
       "history": {
         "merged-to-main": [
-          175
+          175,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3603,7 +3475,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3612,7 +3484,7 @@
         {
           "text": "Two identical silo marginals with different optimal joint predictors reproduce the identification failure.",
           "status": "verified-on-main",
-          "evidence": "The model-family reference on main; #415 adds the proof relations."
+          "evidence": "The model-family reference on main."
         },
         {
           "text": "Any aligned pairs, negative sampling, embeddings and cross-party losses have explicit privacy/provenance boundaries.",
@@ -3630,18 +3502,17 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent learning-validity reviewer for the model-family reference, which is on main.",
       "history": {
         "merged-to-main": [
-          177
+          177,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3653,7 +3524,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3662,7 +3533,7 @@
         {
           "text": "The fixture states which cross-silo links are available and under what authorization.",
           "status": "verified-on-main",
-          "evidence": "The model-family reference on main; #415 adds the proof relations."
+          "evidence": "The model-family reference on main."
         },
         {
           "text": "Bounded contribution and evaluation splits prevent repeated-entity leakage across train/test.",
@@ -3680,18 +3551,17 @@
           "evidence": "No privacy review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent privacy reviewer for the model-family reference, which is on main.",
       "history": {
         "merged-to-main": [
-          177
+          177,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3729,16 +3599,15 @@
       "history": {
         "merged-to-main": [
           177,
-          290
+          290,
+          415
         ],
         "merged-to-session-branch": [
           129,
-          160
-        ],
-        "open": [
-          415,
+          160,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3782,11 +3651,11 @@
         ],
         "merged-to-session-branch": [
           132,
-          164
+          164,
+          445
         ],
         "open": [
-          426,
-          445
+          426
         ],
         "closed-unmerged": [
           297,
@@ -3838,7 +3707,9 @@
           143,
           321,
           323,
-          392
+          392,
+          422,
+          434
         ],
         "merged-to-session-branch": [
           132,
@@ -3846,9 +3717,7 @@
           142,
           144
         ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3891,7 +3760,8 @@
         "merged-to-main": [
           225,
           321,
-          323
+          323,
+          422
         ],
         "merged-to-session-branch": [
           132,
@@ -3902,57 +3772,7 @@
           228,
           229
         ],
-        "open": [
-          422
-        ],
-        "closed-unmerged": [
-          297
-        ]
-      }
-    },
-    {
-      "issue": 100,
-      "title": "[FZK-R062] Measure compact summaries, cached witnesses and amortization",
-      "owner": "S02",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
-      "prs": [
-        422
-      ],
-      "criteria": [
-        {
-          "text": "Separate preprocessing, first-run and amortized cost, and report the actual number of reuse opportunities.",
-          "status": "branch-only",
-          "evidence": "#422 times preparation, first use and seven reuses apart."
-        },
-        {
-          "text": "Cache keys bind data/model/preprocessing/policy versions and invalidate on change.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_s02_summaries.py refuses a cached entry after a change of data, model, preprocessing or policy."
-        },
-        {
-          "text": "Report exactness or approximation bounds, summary dimension and privacy of released statistics.",
-          "status": "on-main-unverified",
-          "evidence": "The summary is exact and not private. S02 checks this criterion on main after #422 merges."
-        }
-      ],
-      "next_action": "Merge #422, which measures the three criteria; S02 then checks them on main. Proof amortization stays open.",
-      "history": {
-        "merged-to-main": [
-          225
-        ],
-        "merged-to-session-branch": [
-          132,
-          151,
-          226,
-          227,
-          228,
-          229
-        ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3962,9 +3782,9 @@
       "issue": 101,
       "title": "[FZK-R063] Verify retained-set deletion and model removal transitions",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         420,
         422
@@ -3982,8 +3802,8 @@
         },
         {
           "text": "Deletion effects on source snapshots, caches and privacy accounting are explicit.",
-          "status": "branch-only",
-          "evidence": "#422 records the effect on snapshots and accounting; #420 finds copies that a deletion missed."
+          "status": "verified-on-main",
+          "evidence": "The recorded run states the effect on snapshots and accounting (#422), and the clients' copies can be deleted (#432). An old summary file stays readable until somebody deletes it."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -3991,21 +3811,20 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: merge #422 and name an external reviewer; S03 then adds the client deletion command for the decided purge rule.",
+      "next_action": "Maintainer: name an external reviewer for the deletion and removal reference (DEC-10).",
       "history": {
         "merged-to-main": [
           327,
-          348
+          348,
+          420,
+          422
         ],
         "merged-to-session-branch": [
           125,
           128,
           139
         ],
-        "open": [
-          420,
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -4015,9 +3834,9 @@
       "issue": 102,
       "title": "[FZK-R064] Reproduce private contribution valuation and reward limitations",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         422
       ],
@@ -4029,8 +3848,8 @@
         },
         {
           "text": "Reward recipients, credentials and payment visibility are explicit.",
-          "status": "branch-only",
-          "evidence": "The note on recipients, credentials and payment visibility is in #422."
+          "status": "verified-on-main",
+          "evidence": "experiments/s02-data-run/README.md lists recipients, credentials and who sees what (#422)."
         },
         {
           "text": "No real payment or incentive deployment occurs without a separately authorized design and experiment.",
@@ -4043,12 +3862,13 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Merge #422, which states reward recipients, credentials and payment visibility (criterion 2); an external review follows.",
+      "next_action": "Maintainer: name an external reviewer for the valuation reference (DEC-10).",
       "history": {
         "merged-to-main": [
           285,
           326,
-          348
+          348,
+          422
         ],
         "merged-to-session-branch": [
           125,
@@ -4060,9 +3880,7 @@
           179,
           186
         ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -4227,11 +4045,11 @@
           141,
           144,
           156,
-          182
+          182,
+          437
         ],
         "open": [
-          414,
-          437
+          414
         ],
         "closed-unmerged": [
           297,
@@ -4275,11 +4093,11 @@
         ],
         "merged-to-session-branch": [
           127,
-          133
+          133,
+          446
         ],
         "open": [
-          418,
-          446
+          418
         ],
         "closed-unmerged": [
           297,
@@ -4345,7 +4163,9 @@
           359,
           377,
           386,
-          411
+          400,
+          411,
+          412
         ],
         "merged-to-session-branch": [
           127,
@@ -4354,10 +4174,7 @@
           251,
           254
         ],
-        "open": [
-          400,
-          412
-        ],
+        "open": [],
         "closed-unmerged": [
           297,
           299
@@ -4401,647 +4218,14 @@
       "history": {
         "merged-to-main": [
           153,
-          294
+          294,
+          412
         ],
         "merged-to-session-branch": [
           127,
           133
         ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 109,
-      "title": "[CI-14] Create a versioned numerical-golden-vector generator",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "src/fzkml_assurance/golden.py",
-        "ci/assurance"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920",
-        "https://github.com/FZKML/fzkml/actions/runs/45528705973"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "src/fzkml_assurance/golden.py and tests/test_assurance.py."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "./scripts/assurance golden, in the conformance job with a 15-minute limit."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "The golden receipt records source, fixture digest and raw outcomes; tests/test_assurance.py test_sidecar_and_generator_drift_fail_closed."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "A hosted job failed on a deliberate rounding mutation."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          140,
-          284,
-          352
-        ],
-        "merged-to-session-branch": [
-          127,
-          133
-        ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 110,
-      "title": "[CI-15] Add proof authenticity and fake-receipt fail-closed gate",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "src/fzkml_assurance/authenticity.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920",
-        "https://github.com/FZKML/fzkml/actions/runs/45528705973"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "src/fzkml_assurance/authenticity.py and tests/test_assurance.py."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "./scripts/assurance proof, in the proof job with a 25-minute limit."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_assurance.py test_actual_native_verifier_accepts_only_positive checks the verdict record."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "A hosted job failed on a deliberately invalid proof whose producer exited 0."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          140,
-          284,
-          352
-        ],
-        "merged-to-session-branch": [
-          127,
-          133
-        ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 111,
-      "title": "[CI-16] Add protocol fault-injection and deterministic replay CI",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [
-        399
-      ],
-      "paths": [
-        "specifications/ci_assurance/contracts-v1.json",
-        "specifications/ci_assurance/rounds.py",
-        "tests/test_ci_assurance.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51480668295"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specifications/ci_assurance/contracts-v1.json and fixtures-v1.json."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "./scripts/assurance contracts runs in the conformance job with a 15-minute limit and read-only permissions."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "specifications/ci_assurance/report-schema-v1.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "The hosted log shows the duplicate-release mutant refused and an exhausted search refused as inconclusive."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: record a review of CI-16 against its prerequisite issues, naming the reviewer.",
-      "history": {
-        "merged-to-main": [
-          223,
-          233,
-          272,
-          363,
-          399
-        ],
-        "merged-to-session-branch": [
-          128,
-          131,
-          154,
-          161
-        ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": [
-          299
-        ]
-      }
-    },
-    {
-      "issue": 112,
-      "title": "[CI-17] Add state-machine model checking and concurrency stress",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [
-        399
-      ],
-      "paths": [
-        "specifications/ci_assurance/contracts-v1.json",
-        "specifications/ci_assurance/native-cases-v1.json",
-        "src/fzkml_ci/native_cases.py",
-        "tests/test_ci_assurance.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51480668295"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specifications/ci_assurance/contracts-v1.json, fixtures-v1.json and native-cases-v1.json."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "./scripts/assurance contracts runs in the conformance job with a 15-minute limit and read-only permissions."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "specifications/ci_assurance/report-schema-v1.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "The proof job ran the nine named native fault and race cases; tests/test_ci_assurance.py refuses the reference mutants."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: record a review of CI-17 against its prerequisite issues, naming the reviewer.",
-      "history": {
-        "merged-to-main": [
-          223,
-          233,
-          272,
-          364,
-          399
-        ],
-        "merged-to-session-branch": [
-          128,
-          131,
-          154,
-          161
-        ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": [
-          299
-        ]
-      }
-    },
-    {
-      "issue": 113,
-      "title": "[CI-18] Create the transcript-disclosure regression harness",
-      "owner": "S04",
-      "state": "needs-integration",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "partly",
-      "prs": [
-        419
-      ],
-      "paths": [
-        "specs/privacy/canary-harness-v1.json",
-        "schemas/canary-harness-result-1.0.0.json",
-        "tests/test_canary_harness.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specs/privacy/canary-harness-v1.json and its fixtures."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/validate-aggregation runs it, bounded, in a required job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "schemas/canary-harness-result-1.0.0.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "branch-only",
-          "evidence": "A share printed to the coordinator's stderr is not detected, because the demo drops that output."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Merge #419, which makes the harness detect a private value that a role prints and classifies every run file.",
-      "history": {
-        "merged-to-main": [
-          188,
-          189,
-          261,
-          302,
-          306,
-          309,
-          399
-        ],
-        "merged-to-session-branch": [
-          128,
-          131
-        ],
-        "open": [
-          412,
-          419,
-          434
-        ],
-        "closed-unmerged": [
-          401
-        ]
-      }
-    },
-    {
-      "issue": 114,
-      "title": "[CI-19] Add theorem-bound DP parameter verification",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "python/fzkml_math/pilot_dp_gate.py",
-        "schemas/dp-gate-result-2.0.0.json",
-        "specs/privacy/dp-gate-fixtures-pilot-a1-v2.json"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "The v2 contract and 61 fixtures are on main."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/validate runs the gate in a required job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "schemas/dp-gate-result-2.0.0.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_pilot_dp_gate.py refuses each source and contract mutation."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          311,
-          377
-        ],
-        "merged-to-session-branch": [
-          128,
-          131,
-          154,
-          161
-        ],
-        "open": [
-          412,
-          434
-        ],
-        "closed-unmerged": [
-          299
-        ]
-      }
-    },
-    {
-      "issue": 115,
-      "title": "[CI-20] Build a scientific experiment-matrix planner and quota gate",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [
-        399
-      ],
-      "paths": [
-        "specifications/ci_assurance/matrix-v1.json",
-        "specifications/ci_assurance/planner.py",
-        "src/fzkml_ci/matrix.py",
-        "tests/test_ci_matrix.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51480668295"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specifications/ci_assurance/matrix-v1.json and matrix-review-v1.json."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "./scripts/assurance contracts runs in the conformance job with a 15-minute limit and read-only permissions."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "specifications/ci_assurance/report-schema-v1.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_ci_matrix.py refuses a wildcard, a runaway product, a missing budget and a stale review."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: record a review of CI-20 against its prerequisite issues, naming the reviewer.",
-      "history": {
-        "merged-to-main": [
-          399
-        ],
-        "merged-to-session-branch": [
-          128,
-          131,
-          152
-        ],
-        "open": [
-          412,
-          445
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 116,
-      "title": "[CI-21] Add counterexample-first benchmark validity tests",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "specs/ci/evidence-gates-v1.md",
-        "src/fzkml_ci/evidence_gates.py",
-        "tests/test_ci_evidence_gates.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specs/ci/evidence-gates-v1.md and ci/fixtures/evidence-gates-v1.json."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/ci-evidence, in the validate job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "specs/ci/evidence-run-v1.schema.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_ci_evidence_gates.py, in a required job: unequal scope and survivor-only timing stay unmatched."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          324,
-          352
-        ],
-        "merged-to-session-branch": [
-          130
-        ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 117,
-      "title": "[CI-22] Implement big-data snapshot and streaming lineage CI",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "scripts/s02_lineage_check.py",
-        "schemas/s02-lineage-check-result-1.0.0.json",
-        "tests/test_s02_lineage_check.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specs/ci/evidence-gates-v1.md and the lineage fixtures."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/validate runs scripts/s02_lineage_check.py in a required job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "schemas/s02-lineage-check-result-1.0.0.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_ci_evidence_gates.py test_invalid_lineage_does_not_change_tip."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          143,
-          267,
-          323
-        ],
-        "merged-to-session-branch": [
-          130,
-          142
-        ],
-        "open": [
-          412,
-          434
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 118,
-      "title": "[CI-23] Add dataset/model provenance and leakage release gates",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "specs/ci/evidence-gates-v1.md",
-        "src/fzkml_ci/evidence_gates.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specs/ci/evidence-gates-v1.md and ci/fixtures/evidence-gates-v1.json."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/ci-evidence, in the validate job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "specs/ci/evidence-run-v1.schema.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_ci_evidence_gates.py test_memorization_and_unlicensed_checkpoint_are_rejected."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          189,
-          267,
-          275
-        ],
-        "merged-to-session-branch": [
-          130,
-          147
-        ],
-        "open": [
-          412,
-          434
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5093,78 +4277,14 @@
         ],
         "merged-to-session-branch": [
           130,
-          150
+          150,
+          446
         ],
         "open": [
           414,
-          418,
-          446
+          418
         ],
         "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 120,
-      "title": "[CI-25] Publish book-claim coverage and evidence portal",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        "src/fzkml_ci/claim_report.py",
-        "scripts/claim-evidence-report",
-        "docs/CLAIM-REPORT-INTERFACE.md"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51362971920"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "docs/CLAIM-REPORT-INTERFACE.md and tests/test_claim_report.py."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/claim-evidence-report --check, in the validate job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "The report carries source, reference and fixture identities and keeps missing evidence visible."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_claim_report.py test_failed_skipped_unavailable_and_unrun_not_promoted; an omitted claim fails --check."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: check the prerequisite comparison posted on the issue and reply there that it is reviewed, with any exception.",
-      "history": {
-        "merged-to-main": [
-          153,
-          174,
-          189,
-          294,
-          320,
-          352
-        ],
-        "merged-to-session-branch": [
-          130
-        ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": [
-          299
-        ]
       }
     },
     {
@@ -5198,6 +4318,8 @@
           250,
           322,
           354,
+          400,
+          417,
           441,
           442
         ],
@@ -5205,9 +4327,7 @@
           251,
           273
         ],
-        "open": [
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5246,14 +4366,16 @@
           250,
           322,
           325,
+          400,
+          417,
+          441,
           442
         ],
         "merged-to-session-branch": [
           273
         ],
         "open": [
-          409,
-          417
+          409
         ],
         "closed-unmerged": [
           138
@@ -5264,7 +4386,7 @@
       "issue": 193,
       "title": "[OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04; session S02 checked the row",
       "on_main": "partly",
       "prs": [
@@ -5273,8 +4395,8 @@
       "criteria": [
         {
           "text": "Outcome: a round is accepted only if the proof commits to a declared data binding.",
-          "status": "branch-only",
-          "evidence": "#392 put the independent version 3 reference and its vectors on main. #402 has the candidate for the runtime."
+          "status": "missing",
+          "evidence": "The version 3 candidate and its vectors are on main (#392, #402) and not activated. No prover or verifier accepts it."
         },
         {
           "text": "Tests: the ledger, receipt and run refuse a changed or missing binding under version 3.",
@@ -5287,21 +4409,22 @@
           "evidence": "Not recorded."
         }
       ],
-      "next_action": "Maintainer: review #402, then approve the version 3 names, the new relation and the new key epoch. S01 and S03 then change the running state.",
+      "next_action": "Maintainer: approve the version 3 fields, the new relation and key epoch 5. S01 and S03 then change the running state.",
       "history": {
         "merged-to-main": [
           224,
           244,
           256,
-          392
+          392,
+          402,
+          420,
+          422
         ],
         "merged-to-session-branch": [
           264,
           274
         ],
-        "open": [
-          402
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5309,25 +4432,25 @@
       "issue": 195,
       "title": "[OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation",
       "owner": "S03",
-      "state": "needs-integration",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04; session S03 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         393
       ],
       "criteria": [
         {
           "text": "Outcome: a rule says how a ledger continues after an aborted disclosure.",
-          "status": "branch-only",
-          "evidence": "#393 implements rule D."
+          "status": "verified-on-main",
+          "evidence": "Rule D is adopted (maintainer, 2026-12-23) and #393 puts the skip command on main. The verifier accepts one skip between two releases."
         },
         {
-          "text": "Also required: adopt rule D, and say who may order a skip.",
+          "text": "Also required: say who may order a skip, and how many reservations one ledger may spend.",
           "status": "awaiting-maintainer",
           "evidence": "Not recorded."
         }
       ],
-      "next_action": "Maintainer: merge #393 and decide whether the pilot adopts rule D and who may order a skip.",
+      "next_action": "Maintainer: say who may order a skip, and how many reservations one ledger may spend.",
       "history": {
         "merged-to-main": [
           222,
@@ -5339,11 +4462,11 @@
           263,
           272,
           296,
-          379
+          379,
+          393
         ],
         "merged-to-session-branch": [],
         "open": [
-          393,
           440
         ],
         "closed-unmerged": []
@@ -5353,9 +4476,9 @@
       "issue": 196,
       "title": "[OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         420,
         432
@@ -5363,8 +4486,8 @@
       "criteria": [
         {
           "text": "Outcome: a versioned data policy, and an exercise that deletes what the policy allows.",
-          "status": "branch-only",
-          "evidence": "Policy 0.3 and its exercise are on main. #420 has the draft of 0.4.0 with the decided rules."
+          "status": "awaiting-maintainer",
+          "evidence": "Policy 0.3 and its exercise are on main. The draft of 0.4.0 holds the decided periods and takes effect only with version 3, which waits for the maintainer (#193)."
         },
         {
           "text": "Tests: a deletion removes source rows and unreleased shares, and a released observation stays.",
@@ -5373,8 +4496,8 @@
         },
         {
           "text": "Also required: a command that deletes a client's retry files.",
-          "status": "branch-only",
-          "evidence": "#432."
+          "status": "verified-on-main",
+          "evidence": "fzkml-run client-forget (#432)."
         },
         {
           "text": "Also required: DEC-9, the data-rights owner.",
@@ -5382,7 +4505,7 @@
           "evidence": "#234 comment 8002407748 names the repository maintainer. Runs and requests of the maintainer need a second approver, and stay refused until one is named."
         }
       ],
-      "next_action": "Merge #420 and #432. S02 then activates consent policy 0.4.0 with the named data-rights owner.",
+      "next_action": "Maintainer: approve version 3 (#193). S02 then activates consent policy 0.4.0 with it.",
       "history": {
         "merged-to-main": [
           224,
@@ -5391,15 +4514,17 @@
           252,
           263,
           348,
-          379
+          379,
+          393,
+          419,
+          420,
+          432
         ],
         "merged-to-session-branch": [
           254
         ],
         "open": [
-          419,
-          420,
-          432
+          436
         ],
         "closed-unmerged": []
       }
@@ -5440,13 +4565,12 @@
           338,
           339,
           342,
-          361
-        ],
-        "merged-to-session-branch": [],
-        "open": [
+          361,
           404,
           435
         ],
+        "merged-to-session-branch": [],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5490,14 +4614,13 @@
           242,
           253,
           255,
-          361
+          361,
+          412
         ],
         "merged-to-session-branch": [
           254
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5545,68 +4668,19 @@
           300,
           336,
           340,
-          360
+          360,
+          393,
+          397,
+          407,
+          410
         ],
         "merged-to-session-branch": [
           345
         ],
         "open": [
-          393,
-          410,
+          436,
           440
         ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 218,
-      "title": "[OS-31] Add the multi-process round to the scheduled CPU lane and the gate inventory",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [],
-      "paths": [
-        ".github/workflows/research.yml",
-        "src/fzkml_ci/multiprocess.py",
-        "tests/test_multiprocess_ci.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51308818259",
-        "https://github.com/FZKML/fzkml/actions/runs/51034189337"
-      ],
-      "criteria": [
-        {
-          "text": "One run on main retains demo-report.json.",
-          "status": "verified-on-main",
-          "evidence": "Runs 51308818259 and 51034189337 on main uploaded it."
-        },
-        {
-          "text": "All five distinct chain mutations are present; a missing or duplicate one fails.",
-          "status": "verified-on-main",
-          "evidence": "Both runs report chain_mutations=5; tests/test_multiprocess_ci.py refuses a missing or repeated result."
-        },
-        {
-          "text": "A second run on a branch with one seeded verifier mutation fails.",
-          "status": "awaiting-maintainer",
-          "evidence": "Reproduced locally on 2026-12-23 with the job's own commands, which both exit 1. No hosted run shows it: the hosted job runs only on main."
-        }
-      ],
-      "next_action": "Maintainer: accept the local seeded-defect run as the negative evidence, or authorize one hosted run of a seeded branch.",
-      "history": {
-        "merged-to-main": [
-          174,
-          222,
-          242,
-          246,
-          250,
-          310,
-          320,
-          351,
-          406
-        ],
-        "merged-to-session-branch": [],
-        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5661,12 +4735,12 @@
           253,
           255,
           382,
-          395
+          395,
+          412,
+          419
         ],
         "merged-to-session-branch": [],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5705,15 +4779,15 @@
           244,
           328,
           354,
+          400,
+          402,
+          417,
           442
         ],
         "merged-to-session-branch": [
           273
         ],
-        "open": [
-          402,
-          417
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5758,14 +4832,13 @@
           242,
           244,
           255,
-          329
+          329,
+          412
         ],
         "merged-to-session-branch": [
           257
         ],
-        "open": [
-          412
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5890,13 +4963,43 @@
           343,
           386,
           389,
+          393,
+          394,
           395,
+          396,
+          397,
+          398,
           399,
+          400,
+          402,
           403,
+          404,
           406,
+          407,
           408,
+          410,
           411,
-          416
+          412,
+          413,
+          415,
+          416,
+          417,
+          419,
+          420,
+          422,
+          424,
+          430,
+          432,
+          433,
+          434,
+          435,
+          442,
+          443,
+          451,
+          452,
+          454,
+          456,
+          457
         ],
         "merged-to-session-branch": [
           72,
@@ -5935,19 +5038,32 @@
           273,
           274,
           279,
-          283
+          283,
+          425,
+          428,
+          429,
+          437,
+          438,
+          445,
+          446
         ],
         "open": [
-          276,
-          397,
-          404,
           409,
-          412,
-          413,
-          417,
-          420,
+          414,
+          418,
           421,
-          432
+          423,
+          426,
+          427,
+          431,
+          436,
+          440,
+          444,
+          449,
+          453,
+          467,
+          468,
+          469
         ],
         "closed-unmerged": [
           134,
@@ -5957,10 +5073,14 @@
           231,
           232,
           239,
+          276,
           313,
           314,
           315,
-          316
+          316,
+          447,
+          448,
+          450
         ]
       }
     },
@@ -5987,25 +5107,24 @@
         },
         {
           "text": "The route is exercised with a synthetic incident.",
-          "status": "branch-only",
-          "evidence": "#404 runs the technical steps. The report itself needs an approved contact."
+          "status": "awaiting-maintainer",
+          "evidence": "The technical steps run on main (#404). The report itself needs an approved contact."
         }
       ],
-      "next_action": "Maintainer: record DEC-5, which names the incident owner and contact; #404 adds a one-command exercise.",
+      "next_action": "Maintainer: record DEC-5, which names the incident owner and contact.",
       "history": {
         "merged-to-main": [
           260,
           272,
           310,
-          361
+          361,
+          404,
+          435
         ],
         "merged-to-session-branch": [
           254
         ],
-        "open": [
-          404,
-          435
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -6058,121 +5177,13 @@
           255,
           361,
           382,
-          395
+          395,
+          412
         ],
         "merged-to-session-branch": [
           257
         ],
-        "open": [
-          412
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 243,
-      "title": "[OS-10..17 follow-up] Replace fzkml-run stand-ins for OS-01, OS-03 and OS-28 and move run-level rejection codes to the registry",
-      "owner": "S03",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S03 checked the row",
-      "on_main": "partly",
-      "prs": [
-        394,
-        398
-      ],
-      "criteria": [
-        {
-          "text": "**OS-01 (#190):** `crates/fzkml-run/src/profile.rs` stands in for `Profile::check(&Context)`. Switch `fzkml-run` to the ratified profile check.",
-          "status": "verified-on-main",
-          "evidence": "crates/fzkml-run/src/profile.rs calls Profile::check."
-        },
-        {
-          "text": "**OS-03 (#192):** switch these to `Parameters::write/load`, OS-03's key-file header, and key resolution by relation and epoch:",
-          "status": "branch-only",
-          "evidence": "Proof keys and headers are on main; #398 adds the header for encryption key files."
-        },
-        {
-          "text": "**OS-28 (#216):** `crates/fzkml-core/src/aggregation/wire.rs` is an unencrypted packet frame. Switch it to the specified client-to-recipient encoding.",
-          "status": "verified-on-main",
-          "evidence": "Packets are sealed in the specified encoding (#244)."
-        },
-        {
-          "text": "Move the run-level codes in `specs/run/rejection-codes-request-v1.json` into `specs/rejection-codes-v1.json` (S01 edits the registry), then delete the request file.",
-          "status": "verified-on-main",
-          "evidence": "The codes are in specs/rejection-codes-v1.json, and the request file is gone. #394 makes the roles read that list."
-        }
-      ],
-      "next_action": "Maintainer: merge #394 and #398, after S01 has reviewed the new key kind.",
-      "history": {
-        "merged-to-main": [
-          233,
-          244,
-          250,
-          260,
-          263,
-          272,
-          335
-        ],
-        "merged-to-session-branch": [
-          247,
-          251
-        ],
-        "open": [
-          393,
-          394,
-          398,
-          432
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 259,
-      "title": "[S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve",
-      "owner": "S03",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S03 checked the row",
-      "on_main": "partly",
-      "prs": [
-        420,
-        432,
-        436
-      ],
-      "criteria": [
-        {
-          "text": "Part 1: a stopped client sends the same bytes again, and its files have a deletion rule.",
-          "status": "branch-only",
-          "evidence": "The retry cache is on main and tested. #432 adds the deletion command."
-        },
-        {
-          "text": "Part 2: recipient packets are deleted after release.",
-          "status": "verified-on-main",
-          "evidence": "recipient_forget_after_release_purges_store_and_refuses_later_requests."
-        },
-        {
-          "text": "Part 3: a fault point inside the reservation.",
-          "status": "verified-on-main",
-          "evidence": "restart_k0_inside_reserve_before_commit."
-        }
-      ],
-      "next_action": "Merge #432, which adds the client command that deletes a finished round's retry files.",
-      "history": {
-        "merged-to-main": [
-          244,
-          260,
-          263,
-          272,
-          296,
-          333,
-          334,
-          336
-        ],
-        "merged-to-session-branch": [],
-        "open": [
-          407,
-          432,
-          436
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -6180,9 +5191,9 @@
       "issue": 346,
       "title": "[S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups",
       "owner": "S03",
-      "state": "ready-for-implementation",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04; session S03 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         347,
         381,
@@ -6197,12 +5208,12 @@
         {
           "text": "A failed key write after the ledger commit cannot lose the new authority secret. For example, write the new key to a temporary file and sync it before the ledger commit, then rename it into place. A fault-injection or forced-failure test covers this path.",
           "status": "verified-on-main",
-          "evidence": "The rotation_interrupted_* tests (#381). #397 adds more failure cases."
+          "evidence": "The rotation_interrupted_* tests (#381), and since #397 a test that stops the rotation at every step."
         },
         {
           "text": "Derived round setups follow the decision above about retired keys. A test checks that `next_round_setup` / `next-round` output contains no `authority.retired-*` file, or exactly what the decision allows.",
-          "status": "missing",
-          "evidence": "Decided on 23 December: a new setup gets no retired key. Not implemented yet."
+          "status": "verified-on-main",
+          "evidence": "next-round copies no retired, abandoned or pending key (#397); rotation_interrupted_at_every_step_recovers_and_round_two_chains checks it."
         },
         {
           "text": "Successive authority keys carry distinct `key_epoch` values, or the issue records why epoch 1 is intended.",
@@ -6218,20 +5229,25 @@
           "text": "The release fault-injection suite passes: `cargo test --release --locked -p fzkml-run --features fault-injection`.",
           "status": "verified-on-main",
           "evidence": "The hosted proof job runs this command."
+        },
+        {
+          "text": "Also required: #397 asks for the custody decision before this issue closes.",
+          "status": "awaiting-maintainer",
+          "evidence": "Decided on 1 January 2027: losing a retired key is an incident (#346 comment 8290506984). Open: its severity, who holds retired keys (DEC-5) and what happens to setups made before a rotation."
         }
       ],
-      "next_action": "S03: stop next-round from copying retired authority keys (decided 2026-12-23). Then test that a new setup holds none.",
+      "next_action": "Maintainer: say who holds retired authority keys (DEC-5), what happens to setups made before a rotation, and how severe a lost key is.",
       "history": {
         "merged-to-main": [
           347,
-          381
+          381,
+          397,
+          420
         ],
         "merged-to-session-branch": [
           345
         ],
         "open": [
-          397,
-          420,
           440
         ],
         "closed-unmerged": []
@@ -6276,6 +5292,635 @@
         "open": [
           409
         ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 458,
+      "title": "[P0] Separate repeated training prefixes from unseen next-token outcomes in the language pilot",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Add a CPU-only diagnostic alongside the v1 runner. Preserve the runner, raw record and fixture byte-for-byte so #445 can still check them. Classify each target by whether its ordered pair occurred in pretraining or eligible local sequences. Report prefix reuse and the number of examples where the adapter gate is active, per slice.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Recompute exact top-1 counts and Brier totals for both arms. Reconcile against v1, show denominators and use null for an empty slice. Refuse a changed fixture, inconsistent totals, bad tokens or an overlapping complete sequence. Clearly indicate when unseen gated utility cannot be evaluated.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Add a regression test under the existing test_s06_* discovery pattern, register new files in compliance/files.json and give one offline reproduction command. Include a control where the gate is active on an unseen pair.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: add the seen and unseen transition diagnostic beside the v1 language runner, without changing the v1 files.",
+      "history": {
+        "merged-to-main": [
+          415
+        ],
+        "merged-to-session-branch": [
+          438,
+          445
+        ],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 459,
+      "title": "[P0] Retain overloaded jobs in the queue simulation instead of raising Fraction(None)",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Keep all 12 job IDs, ordered by arrival and ID. Overloaded rows have no start, finish or wait. Count only serviced jobs as completed, retaining late service. Never turn a refusal into zero latency.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "For limits 0 and 1 require 1 and 2 serviced jobs, 11 and 10 refusals, peak waiting depth 0 and 1 and drain times 1/50 and 1/25 seconds. Preserve the default 12 serviced, 7 late, peak 11 and 6/25 seconds.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Keep v1 archived data, config and schema unchanged. If publishing a sweep, add a separate versioned schema and command with explicit rejected counts. Validate every outcome and reject missing, duplicate or invented service rows.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Run PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_queue_recovery.py -v with full history. Verify both archived attempts.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: review the candidate diff in the issue, then make the simulation keep overloaded jobs as rows.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [
+          453
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 460,
+      "title": "[P0] Connect the five bounded model commands to the offline CPU planner",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Own planner.py, src/fzkml_ci/matrix.py and tests/test_ci_matrix.py. Add fixed, versioned producer definitions for s05-reference-v1 (adapters-reference, families-reference, language-reference) and s05-proof-v1 (m5-proof, models-proof). Map IDs to fixed argument lists with no user shell, URL or dynamic executable. Select the producer-specific input pair in place of fixed INPUTS, and route the command axis separately from worker(profile, seed). Verify every source and dataset member plus the build identity before planning and again before execution.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Preserve synthetic-ci20-v1 and current review semantics. Separate offline validation from actual admission. Never add an approval in this change. Without reviewed digests the production path must still refuse both. Update any affected software manifests and test fixtures without replacing historical evidence.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Recompute costs from the actual expanded commands. At the pinned revision expect 3 reference jobs at 1 CPU × 60 s and 2 proof jobs at 2 CPUs × 600 s, 180 and 2400 CPU-seconds respectively. Both run serially with 2048 MiB each, zero GPU. Capture failed, cancelled and never-started tasks.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: add the two fixed producer definitions to the planner. The final run needs the matrix of #445, which S05 first has to bring to main, and a maintainer approval of the digests.",
+      "history": {
+        "merged-to-main": [
+          415
+        ],
+        "merged-to-session-branch": [
+          438,
+          445
+        ],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 461,
+      "title": "[P1] Load only the registered verifying key on recipient startup and replay",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Coordinate with #192, #409, #432, #436 and #453 on shared paths. Start with a parity test and performance baseline on main. Keep #423 → #444 instrumentation separate. Claim references FZK-R035 and FZK-R046.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "In crates/fzkml-core/src/aggregation/{roles,recipient_store,keys}.rs, use the existing registry-resolved verifier for recipient validation, durable open, replay and forget. Preserve every context, epoch, role, payload, admission, duplicate and persistence check. Prefer a single shared validation implementation and retain compatibility for prior call sites.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "In crates/fzkml-run/src/roles.rs split recipient setup from client proving setup. Resolve the authorized key via the pinned registry and context. Clients must still require the proving file. Never fall back to embedded or unregistered material. Keep identifiers, wire format, receipt and ledgers unchanged.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the parity test and the cold-start baseline on main first. The runtime change shares files with #409, #436 and #453.",
+      "history": {
+        "merged-to-main": [
+          432
+        ],
+        "merged-to-session-branch": [],
+        "open": [
+          409,
+          423,
+          436,
+          444,
+          453
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 462,
+      "title": "[P1] Test whether federated language adaptation transfers to new client and context pairs",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Own experiments/language_transfer_v2/ and tests/test_s06_language_transfer.py. Leave v1, #445 and the run registry unchanged. Reuse #458 classification when available. Start with fixtures immediately.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Write a versioned CPU-only generation plan before scoring. Pin the vocabulary, split IDs, seed list, maximum rows, update budget and primary statistic. Keep clients and complete sequences disjoint across fit, validation and final test. Reject complete train sequences reused as test prefixes. Check ordered transitions against both pretraining and eligible local data.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Generate balanced synthetic cases with seen/unseen pairs crossed with gate on/off, at least 20 targets per cell per seed. Include a distinct held-out site, a label-shift stress case and a no-signal control. Require known tokens. Separate the independent unit from repeated rows.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Compare frozen, local-only, pooled and federated one-step updates under matched eligible training budgets where applicable. Keep exact arithmetic as an oracle. Report top-1, mean Brier, denominators, eligible counts, payload bytes and paired changes by seed and site. Primary endpoint is federated minus frozen Brier on unseen, gate-active targets. Document the uncertainty method, predeclared threshold and inconclusive rule. Preserve null and negative results.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the versioned generation plan for the second language benchmark before any scoring.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [
+          445
+        ],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 463,
+      "title": "[P1] Select adapter rank and basis under a fixed communication budget",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Own experiments/adapter_budget/ and tests/test_s06_adapter_budget.py. Import the existing exact adapter and algebra references read-only. Keep #438 and #445 inputs untouched. Reproduce the three rows above as controls before extending.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Compare frozen, dense, all coordinate-aligned rank-one and rank-two public bases for the 2×3 layer. Include fixed heterogeneous masks, a clean case and the existing label-contamination case. Freeze basis selection on a separate synthetic validation split before opening test results. Rotate the useful coordinates across seeds so one basis cannot win by construction.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Account for actual serialized values, masks, basis identifiers, any new basis distribution, retries and rejected clients separately. State whether budgets include setup and downlink. Evaluate at least three predeclared byte ceilings plus one infeasible case. For each, return the feasible arm with lowest validation loss using stable tie breaks, or no feasible arm.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Emit the non-dominated held-out error versus bytes table, worst-client error, eligible mass, quantization drift, and CPU and peak memory by arm. Preserve failed arms. Report basis amortization explicitly. Plaintext reference only. The proving relation for a fixed shape does not certify new ranks or masks.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: reproduce the three rows of the issue as controls, then extend the comparison to all public bases.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [
+          438,
+          445
+        ],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 464,
+      "title": "[P0] Separate optimization error from client specialization in the rejected paired pilot",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Own experiments/personalized_pilot/ and tests/test_s06_personalized_pilot.py. Reuse the original generator read-only. Reproduce the four rows within 1e-6 and preserve failed attempts. Do not edit v1 or append seeds to #414.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Add a new versioned plan comparing a shared model, local heads and a shared model with local residuals shrunk toward zero. Choose regularization only on training-side folds. Separate matched-step experiments from closed-form diagnostics. Track CPU, row passes, bytes, parameter counts and per-site error.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Independently vary route availability, unseen source, imbalanced client size and label shift. A missing route must fall back to the shared model or abstain with explicit coverage. Do not infer the correct route from labels, entity index or hidden source ID.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Predeclare a separate fresh seed set, primary paired difference, acceptable worst-site degradation and inconclusive rule before evaluating. Report paired uncertainty, route coverage, unavailable arms and failure cases. Keep #148 unmodified and leave the promotion decision to separate review.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: reproduce the four rows of the issue, then declare the new plan and a fresh seed set before evaluating.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [
+          414,
+          418
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 465,
+      "title": "[P0] Require a verified round and measured utility for a protocol promotion candidate",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Own a separate strict input adapter in scripts/, a versioned schema under specs/models/ and tests/test_s06_protocol_candidate.py. Preserve v1 fixture replay. Keep the existing log read-only. Work from the current API in crates/fzkml-run/src/api.rs, inspection in inspect.rs and the verification path in crates/fzkml-core/src/aggregation/receipt.rs. #241 owns public bundle generation.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "For one local synthetic accepted round, correlate the released ledger status, signed run manifest, verified receipt and externally supplied trust anchors. Require consistent release, run and context IDs, child state digest, model ID, version, optimizer and initialization. Bind a source revision, evaluator version, exact held-out split digest, metric, denominator and exact measured value. Derive time ordering from authenticated inputs. Missing trustworthy start time must leave the pre-run threshold claim unresolved.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Supply distinct results for invalid inputs, unavailable evidence, below-threshold outcome and eligible for human review. Keep evaluation-only entries separate from protocol releases. A passed threshold never appends an approval. Do not copy raw receipts or restricted fields to public evidence.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Use fixture tests immediately. Gate integration on a locally verifiable round with trusted anchors. If a necessary field is unavailable, specify the missing producer contract and demonstrate the refusal. No protocol change in this issue.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the strict input adapter and its schema with fixture tests. The version 1 promotion log stays read-only.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 466,
+      "title": "[P0] Rehearse the four model PR stacks against current main and verify combined evidence",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Use local, disposable worktrees at pinned commits and git merge-tree or an equivalent clean rehearsal. Compare ancestry, not title or PR number. Verify the actual #423 tip versus the parent seen by #444. Record any missing parent, superseded patch and overlapping file. Stop the affected stack on unresolved content and proceed with the rest.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Produce a read-only report generator and fixture tests or extend existing integration tooling. Capture base and head SHAs, candidate tree, conflict owners, exact gate commands, results, open review obligations and first actionable failure per group. No remote ref changes, merge, self-approval or edits to protection.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Recompute combined compliance/files.json entries from both sides. Preserve all test discovery in scripts/validate and scripts/validate-aggregation. Check ci/python-check-exclusions-v1.json and regenerate the proposed ci/publication-policy.json digest from the actual combined crates/fzkml-core/src/lib.rs. Never carry approvals across changed content.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Test a stale child, moved parent, missing test registration, omitted inventory entry, divergent lib.rs digest and prior failure removed from a report. A changed head invalidates the rehearsal. Include ./scripts/validate-governance, ./scripts/validate-aggregation and the relevant model and outcome tests. Keep each blocked or unrun gate visible. Coordinate the closure snapshot with #457 separately.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "S04: rehearse the four stacks in local worktrees and report conflicts, starting with #423, which now conflicts with main.",
+      "history": {
+        "merged-to-main": [
+          415,
+          424,
+          432,
+          457
+        ],
+        "merged-to-session-branch": [
+          437,
+          438,
+          445,
+          446
+        ],
+        "open": [
+          414,
+          418,
+          423,
+          431,
+          436,
+          444,
+          453
+        ],
+        "closed-unmerged": [
+          232
+        ]
+      }
+    },
+    {
+      "issue": 470,
+      "title": "[P0] M5 retained evidence: bind exact case cardinality, claim IDs and source provenance",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own experiments/m5/run-v1.schema.json, validate/check_proofs in run.py and tests/test_s05_model_workloads.py. Coordinate with the M5 runner and independent proof evidence tasks; split changes by function. Leave workloads.py pinned by s06_edge_process.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Require exactly the declared relation set and exact case ID set per relation, no duplicates, deterministic canonical order or explicit order-independent validation.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Compare claim IDs, provenance, scope, reproduction command and required source-file keys to the declared contract.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Keep outcome axes separate: structural validity, provenance checked/unavailable, proof check status, publication authorization. No label promotion from self-reported metadata.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Regression tests for the three observed accepted mutants, duplicate/wrong relation, duplicated coordinates, omitted source member, wrong claim and forged historical source. Original archival run remains interpretable; verify actual source where accessible.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the regression tests for the three accepted mutants first. Agree the next record schema with #471 and #472.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 471,
+      "title": "[P1] M5 runner: retain malformed or interrupted attempts with bounded output and atomic checkpoints",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own attempt/record/main in experiments/m5/run.py and a new focused test module; coordinate run schema with M5 retained-evidence task.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Define explicit versioned attempt states planned/running/completed/timeout/failed/malformed/interrupted/not-run.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Persist an append-only or atomically replaced journal using fsync and rename; create output exclusively; write the plan before execution, retain failure and unstarted repetitions even if later steps fail.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: No changes to native proof arithmetic, publication, or matrix approval.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Stub subprocess tests for malformed JSON (reproduce above), unexpected payload, zero-exit empty reply, oversized reply, deadline, nonzero exit, interruption while saving, existing output, restart and failed-then-successful repeat; assert no evidence loss and ...",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the failing test for an invalid JSON reply first. Agree the next record schema with #470 and #472.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 472,
+      "title": "[P0] Add independently re-verifiable proof bundles for M5 median and neural relations",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own crates/fzkml-core/src/model_workloads.rs and bin/fzkml-m5-proof.rs; coordinate #409/#391 portable verifier and #460 planner.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Add a fresh-process verify-only entry point or shared library using externally supplied expected key digest/relation and independently expected synthetic case outputs. Reuse reviewed bounded canonical decoders; verify public field count and all proof bytes.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Version the Python manifest adapter separately; retain original v2 observed file as historical local-run evidence without independent recheck. Mark independent verification status per case. No report upload.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Integrate a bounded CPU smoke for one new artifact and verifier negative checks; keep full suite/repetitions under reviewed scheduled budget and reconcile #460.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Fresh detached verify of one artifact per each of three relations and all eight cases in the full bounded local run.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: specify the evidence envelope and a verify-only command with external trust anchors. An independent cryptography review follows.",
+      "history": {
+        "merged-to-main": [
+          415
+        ],
+        "merged-to-session-branch": [],
+        "open": [
+          409
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 473,
+      "title": "[P1] Bound run-role connection admission and graceful shutdown independently of proof queues",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own transport.rs and focused local transport tests. Define reviewed local role limits for concurrent connections, pre-authentication work, bounded frame and absolute frame/connection deadlines, and shutdown/drain budget; maintain current signed hello and ...",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Preserve exact protocol admission, duplicate and release semantics; never hold global state lock during socket reads/writes. Stop accepting on shutdown and close/drain remaining connection resources without changing ledger state.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Distinguish clean EOF from incomplete frame, enforce consistent limits for read/write APIs, and use registered stable rejection codes. Respect supported same-host trust boundary; do not add Internet exposure.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Deterministic small local tests demonstrate configured bounds, valid request after capacity recovers, incomplete-frame refusal, orderly shutdown with idle connections, timeout cleanup, concurrent valid authenticated calls, and no duplicate commit.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: check the overlap with #453, which already bounds connections in the live roles, before writing code in transport.rs.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 474,
+      "title": "[P1] Verify bounded multi-round evidence histories with an incremental trust-preserving chain reader",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Design a versioned local history manifest and streaming/incremental consumer over the existing receipt and skip formats. Own new chain-reader module and tests; coordinate #391/#409 (portable verifier), #193 (candidate v3) and #217.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Keep working set bounded (current frontier plus explicitly bounded continuity metadata). Do not verify interior receipts repeatedly merely to check adjacent links; measure verify count and use a typed verified-frontier abstraction.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Return one bounded verdict with first failing position, count, verified tip and limitations, never expose internal receipt payloads publicly.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Local synthetic fixtures for 3+ connected receipts, valid supported skip and rotation, wrong genesis/tip, omitted/reordered/duplicate record, divergent authority/lineage, stale checkpoint, invalid proof, size cap and unsupported epoch.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the history manifest and its refusal tests. Reuse the existing receipt and skip checks.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [
+          409
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 475,
+      "title": "[P1] Specify and test chunk-bound protected vector aggregation adapter for model statistics",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own new versioned spec under specs/models/, independent Python exact-reference module and Rust reference adapter with golden vectors. Coordinate #463 and existing ridge/adapters source owners.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Define manifest fields: relation/basis/model/optimizer/initialization and numeric-policy IDs, total coordinates, canonical chunk count/order/width, weights/cohort, round context and payload commitments.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Derive a reference digest binding the canonical ordered vector and round identity; show chunk partition invariance and tamper rejection. Model cost in bytes/constraints/peak working set, including commitments, keys, packets and replay.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Deliver an ADR comparing whole-vector, chunked and recursive proof options; specify actual missing context/state/key/schema fields, with upstream issue dependencies and migration/refusal behavior.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Golden Rust/Python cases for complete ordered chunks and exact expected aggregate. Reject missing/duplicate/reordered chunks, mixed round/basis/cohorts, wrong denominator, range/norm overflow and stale parent; no output on incomplete collection.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the reference specification and the golden cases. No native circuit before the arithmetic and protocol reviews.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
         "closed-unmerged": []
       }
     }

@@ -221,8 +221,8 @@ Cache directories use mode 0700 and files use mode 0600. Keep the cache and any
 incomplete staging files private. An unreadable, changed or foreign entry is
 refused before any packet is sent. Preserve it for local diagnosis instead of
 deleting it and retrying with a fresh proof. Cached frames and acknowledgments
-are outside operator status, logs and publication reports. DEC-9 still needs to
-define retention, including for cached sealed frames after acknowledgment.
+are outside operator status, logs and publication reports. Delete the cached
+sealed frames once the round has ended (section 7, "Forget a round's client retry files").
 
 ## 6. Authority stopped
 
@@ -232,6 +232,9 @@ finds depends on where it stopped:
 
 | Stopped at | Ledger after restart | Operator action |
 |---|---|---|
+| G0, inside `start` before commit | no run, no round | run `start` again |
+| A0, inside admission before commit; A1, after it | `open`; the submission is absent (A0) or accepted once (A1) | restart; the coordinator redelivers it and an accepted one is not counted twice |
+| Z0, inside the freeze before commit; Z1, after it | `open` (Z0) or `frozen` (Z1), nothing reserved | restart; the coordinator asks again and gets the same accepted root |
 | K0, inside reservation before commit | `frozen`, no permit, disclosure slot, observation or publication | resume the frozen round against the same accepted root; the interrupted reservation rolled back |
 | K1, after the disclosure reservation | `observing`, class `possibly-exposed-clean-sum` | let the coordinator retry finish (idempotent) |
 | K2, after the clean sum was observed | `observing`, class `exposed-clean-sum` | same |
@@ -335,8 +338,37 @@ crash between the delete and the purge, fault point `F1`). The store keeps the r
 context id as a tombstone: a restarted recipient refuses later packets and share
 requests for it (`recipient-context-forgotten`). The ledger, its exposure rows and
 the receipt are not touched. Copies made elsewhere (file backups, freed filesystem
-blocks, swap) are not reached. This command is operator-triggered. Automatic
-expiry and retention periods require a separate DEC-9 decision.
+blocks, swap) are not reached. This command is operator-triggered; nothing
+expires by itself. Then forget the clients' copies (next section).
+
+### Forget a round's client retry files
+
+`recipient-forget` does not reach the clients: `run/client-retry/client-N/` keeps the same
+three sealed packets, so that a client can resend after a crash. Once the round has ended,
+stop that client and delete them, for each client:
+
+```bash
+fzkml-run client-forget --setup setup --ledger authority/ledger.sqlite --sockets run --index 1
+```
+
+The period decided for DEC-9 (recorded on #234, 2026-12-23) is at most 7 days after the
+round ends, together with the recipient stores. It binds from policy 0.4.0 on. Nothing
+enforces it: the operator runs both commands.
+
+It prints `{"round", "phase", "client", "removed", "left"}`. `removed` counts deleted files.
+`left` counts entries it could not tie to this round, such as a torn `.retry-*` directory of
+a client killed before it stored its material: look at them, then delete them by hand.
+Refusals, all before anything is deleted:
+
+- the round is still open or frozen (`recipient-forget-not-terminal`), or the ledger has no
+  such round (`recipient-forget-unknown-round`);
+- the files do not carry this client's signature for this round, for example because
+  `--sockets` names another round's directory, or they are damaged (`private-file-read`).
+
+The empty `client-N/` directory stays: a client restarted on this round is refused
+(`private-file-metadata`) instead of preparing a second contribution. Do not delete it.
+Rerunning is safe, also after a crash (fault point `F2`). The ledger and the receipt are not
+touched. File backups, freed filesystem blocks and swap are not reached.
 
 ## 8. Backup, checkpoint, restore
 
@@ -373,8 +405,28 @@ fzkml-run restore --setup setup --backup backup.sqlite --ledger authority/ledger
 | `missing-release` | a release named by the checkpoint is not in the backup | restore a newer backup; a release cannot be re-created |
 | `ledger-relation-mismatch` | the backup was not written for this runtime's relation, for example by code before Context v2 (#244), which writes no relation row | restore a backup written by this runtime; an older ledger cannot be restored into it |
 
-An existing ledger file is moved aside (`*.replaced-<time>`), never deleted. After
-a restore, start the authority: an unpublished release in the restored ledger is
+An existing ledger file is moved aside (`*.replaced-<time>`, with `-2`, `-3` and so on
+for more within one second), never deleted or overwritten. Its `-wal` file, which can
+hold its last commits, moves with it.
+
+### Backup, restore or setup interrupted
+
+Run the same command again. What a stop leaves:
+
+| Command | Left behind | Until it is run again |
+|---|---|---|
+| `backup` | `<out>.partial` | no file at `<out>`; never use the partial file |
+| `restore` | `<ledger>.restoring`, and possibly no ledger at its path | every command that writes the ledger is refused (`setup-read`), so an empty ledger cannot take its place and reopen a disclosed round |
+| `setup`, `next-round` | a directory without `manifest.json` | every command on it is refused (`setup-read`); use a new directory, and delete the incomplete one, which holds private keys |
+
+If a restore cannot be finished, move the newest `*.replaced-<time>` file, and its `-wal`
+if there is one, back to the ledger's path. Do not run `start` on a new ledger instead.
+
+Only `start` creates a ledger, and `rotate-authority` when none exists yet. The other
+commands refuse a path that holds none (`setup-read`): a mistyped path would otherwise
+report, for example, a revocation that the real ledger never recorded.
+
+After a restore, start the authority: an unpublished release in the restored ledger is
 republished with the same release id. Restoring a `fzkml-ledger-v1` view (no schema
 row, per-observer observation table) migrates it to `fzkml-ledger-v4`; a `fzkml-ledger-v3`
 backup is upgraded to v4 in place (the `skips` table is added, #296). A ledger with
@@ -434,8 +486,17 @@ re-run just to be sure, because that rotates again. The newest
 `keys/authority.retired-<sequence>.key` shows the last finished rotation.
 
 While a pending file exists, the setup's `authority.key` may not open the ledger
-(`wrong-ledger-authority-or-genesis`). An enrollment signed by a retired issuer is
+(`wrong-ledger-authority-or-genesis`), and `next-round` refuses that setup (`setup-read`)
+so that an unresolved key is not copied into another setup. An enrollment signed by a retired issuer is
 refused (`retired-issuer`). Private key files must be `0600` (`private-file-permissions`).
+
+`next-round` copies no retired, abandoned or pending authority key: they stay only in the
+setup that made them (DEC-9, recorded on #234 on 2026-12-23). The same decision says to
+destroy a retired key once its rotation is confirmed and a ledger backup exists. No command
+does that, and three points are still open, so delete none of them yet: who holds them
+(DEC-5), what happens to setups derived before a rotation (their `authority.key` is the
+retired key), and whether losing one is an incident. Protect every setup directory like the
+first ([PROPOSAL-RETIRED-AUTHORITY-KEYS.md](PROPOSAL-RETIRED-AUTHORITY-KEYS.md)).
 
 ### Next round, with or without a rotation (#344)
 

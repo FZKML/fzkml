@@ -2079,8 +2079,15 @@ fn restore_fences_a_running_authority() {
         .unwrap()
         .flatten()
         .map(|e| e.path())
-        .find(|p| p.to_string_lossy().contains("replaced-"))
+        .find(|p| {
+            let name = p.to_string_lossy();
+            name.contains(".replaced-") && !name.ends_with("-wal") && !name.ends_with("-shm")
+        })
         .expect("replaced ledger kept aside");
+    // Its WAL moved with it: the authority still has the ledger open.
+    let mut wal = aside.clone().into_os_string();
+    wal.push("-wal");
+    assert!(Path::new(&wal).exists());
     for path in [&aside, &c.ledger] {
         let view = LedgerView::open(path).unwrap();
         assert_eq!(
@@ -2525,6 +2532,239 @@ fn proof_key_resolved_through_key_registry() {
             Some("key-file-permissions")
         );
     }
+}
+
+/// `fzkml-run client-forget` for `index` on this cluster's run, on `sockets`.
+fn forget_client(
+    c: &Cluster,
+    sockets: &Path,
+    index: usize,
+    env: &[(&str, &str)],
+) -> (Option<i32>, serde_json::Value) {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_fzkml-run"))
+        .arg("client-forget")
+        .arg("--setup")
+        .arg(&c.setup.0)
+        .arg("--ledger")
+        .arg(&c.ledger)
+        .arg("--sockets")
+        .arg(sockets)
+        .args(["--index", &index.to_string()])
+        .env_remove("FZKML_FAULT")
+        .envs(env.iter().copied())
+        .output()
+        .unwrap();
+    let value = serde_json::from_slice(&out.stdout).unwrap_or(serde_json::Value::Null);
+    (out.status.code(), value)
+}
+
+/// Every file below `dir`, by relative path.
+fn tree(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    let mut files = std::collections::BTreeMap::new();
+    let mut pending = vec![dir.to_path_buf()];
+    while let Some(next) = pending.pop() {
+        for entry in std::fs::read_dir(next).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                pending.push(path);
+            } else {
+                files.insert(
+                    path.strip_prefix(dir).unwrap().into(),
+                    std::fs::read(&path).unwrap(),
+                );
+            }
+        }
+    }
+    files
+}
+
+/// #196, #259, DEC-9: after a release, `client-forget` deletes a client's sealed packets and
+/// nothing else. An open round, a foreign or damaged cache and an unknown round are refused
+/// with every file unchanged, and a client restarted on the forgotten round sends nothing.
+#[test]
+fn client_forget_after_release_deletes_only_that_cache_and_blocks_a_second_contribution() {
+    let (root, mut c) = cluster("client-forget");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=3 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+    }
+    for i in 1..=3 {
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    let caches = c.sockets.join("client-retry");
+    let full = tree(&caches);
+    assert_eq!(full.len(), 12, "{:?}", full.keys());
+    let sockets = c.sockets.clone();
+    let refused = |c: &Cluster, sockets: &Path, index, code: &str| {
+        let before = tree(&sockets.join("client-retry"));
+        let (exit, out) = forget_client(c, sockets, index, &[]);
+        assert_eq!((exit, out["code"].as_str()), (Some(3), Some(code)), "{out}");
+        assert!(before == tree(&sockets.join("client-retry")), "{code}");
+    };
+    // The round is still open.
+    refused(&c, &sockets, 1, "recipient-forget-not-terminal");
+    refused(&c, &sockets, 4, "client-index");
+
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (code, _) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(code, Some(0), "{}", log(&c, "coordinator"));
+    let round = c.setup.manifest().unwrap().context.id().unwrap();
+    let ledger = |c: &Cluster| {
+        let view = LedgerView::open(&c.ledger).unwrap();
+        let events = view.events(Some(round)).unwrap().len();
+        (events, view.observations(round).unwrap().len())
+    };
+    let recorded = ledger(&c);
+
+    // Client 2's valid files under client 1's name, and a cut-off file, are not client 1's.
+    let other = root.0.join("other-run");
+    let foreign = other.join("client-retry/client-1");
+    std::fs::create_dir_all(&foreign).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    for dir in [&other.join("client-retry"), &foreign] {
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let material = foreign.join("material.json");
+    std::fs::copy(caches.join("client-2/material.json"), &material).unwrap();
+    refused(&c, &other, 1, "private-file-read");
+    let cut = &full[Path::new("client-1/material.json")];
+    std::fs::write(&material, &cut[..cut.len() / 2]).unwrap();
+    refused(&c, &other, 1, "private-file-read");
+
+    // A stage of a client killed before the rename holds the packets too.
+    let stage = caches.join(".retry-interrupted");
+    std::fs::create_dir(&stage).unwrap();
+    std::fs::copy(
+        caches.join("client-1/material.json"),
+        stage.join("material.json"),
+    )
+    .unwrap();
+    let (exit, out) = forget_client(&c, &sockets, 1, &[]);
+    assert_eq!(exit, Some(0), "{out}");
+    assert_eq!(out["round"], hex(&round));
+    assert_eq!(out["phase"], "released");
+    assert_eq!(out["client"], 1);
+    assert_eq!((&out["removed"], &out["left"]), (&5.into(), &0.into()));
+    let mut expected = full.clone();
+    expected.retain(|path, _| !path.starts_with("client-1"));
+    assert!(tree(&caches) == expected, "another client's files changed");
+    assert!(caches.join("client-1").is_dir());
+    assert!(!stage.exists());
+
+    // Again: nothing left to delete. A restarted client is refused before it proves.
+    let (exit, out) = forget_client(&c, &sockets, 1, &[]);
+    assert_eq!((exit, &out["removed"]), (Some(0), &0.into()), "{out}");
+    c.client("client-1#again", 1, &[]).unwrap();
+    let (exit, output) = c.wait("client-1#again", LIMIT).unwrap();
+    assert_eq!(exit, Some(3), "{output}");
+    assert_eq!(
+        client_code(&output).as_deref(),
+        Some("private-file-metadata")
+    );
+    assert!(tree(&caches) == expected);
+    assert_eq!(ledger(&c), recorded);
+
+    // A setup whose round this ledger never held.
+    let foreign_root = Root::new("client-forget-foreign");
+    let stranger = Cluster::new(Path::new(env!("CARGO_BIN_EXE_fzkml-run")), &foreign_root.0);
+    let mut stranger = stranger.unwrap();
+    stranger.ledger = c.ledger.clone();
+    refused(&stranger, &sockets, 2, "recipient-forget-unknown-round");
+}
+
+/// `client-forget` killed after the acknowledgments and before the material (`F2`): the
+/// rerun can still prove the cache and finishes, here on a round that was cancelled.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn client_forget_resumes_after_a_crash_on_an_aborted_round() {
+    let (_root, mut c) = cluster("client-forget-crash");
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    c.client("client-1", 1, &[]).unwrap();
+    assert_eq!(c.wait("client-1", LIMIT).unwrap().0, Some(0));
+    c.operator("cancel").unwrap();
+    let cache = c.sockets.join("client-retry/client-1");
+    assert_eq!(tree(&cache).len(), 4);
+    let sockets = c.sockets.clone();
+    let (exit, _) = forget_client(&c, &sockets, 1, &[("FZKML_FAULT", "F2")]);
+    assert_eq!(exit, Some(86));
+    assert_eq!(
+        tree(&cache).into_keys().collect::<Vec<_>>(),
+        [PathBuf::from("material.json")]
+    );
+    let (exit, out) = forget_client(&c, &sockets, 1, &[]);
+    assert_eq!(exit, Some(0), "{out}");
+    assert_eq!(out["phase"], "aborted");
+    assert_eq!((&out["removed"], &out["left"]), (&1.into(), &0.into()));
+    assert!(tree(&cache).is_empty() && cache.is_dir());
+}
+
+/// `client-forget` on two rounds of the same client: each round's setup refuses the other
+/// round's validly signed cache. Files it does not know stay. Of several calls at once
+/// every file is counted once, and another client's cache is not touched.
+#[test]
+fn client_forget_refuses_another_round_keeps_unknown_files_and_runs_at_once() {
+    use fzkml_run::roles::Setup;
+    let (root, mut c) = cluster("client-forget-rounds");
+    c.release_round(LIMIT).unwrap();
+    c.kill_all();
+    let (first, first_sockets) = (Setup(c.setup.0.clone()), c.sockets.clone());
+    let second = root.0.join("setup-2");
+    fzkml_run::roles::next_round(&first, &c.ledger, &second).unwrap();
+    c.next_round(Setup(second.clone()), root.0.join("run-2"))
+        .unwrap();
+    c.start_roles(&[1, 2, 3], &[]).unwrap();
+    for i in 1..=2 {
+        c.client(&format!("client-{i}"), i, &[]).unwrap();
+        assert_eq!(c.wait(&format!("client-{i}"), LIMIT).unwrap().0, Some(0));
+    }
+    c.operator("cancel").unwrap();
+    c.kill_all();
+    let sockets = c.sockets.clone();
+
+    // Same client, same key, both rounds over: the signature names the other round.
+    for (setup, wrong) in [(second, &first_sockets), (first.0, &sockets)] {
+        c.setup = Setup(setup);
+        let before = tree(&wrong.join("client-retry"));
+        let (exit, out) = forget_client(&c, wrong, 1, &[]);
+        assert_eq!(
+            (exit, out["code"].as_str()),
+            (Some(3), Some("private-file-read")),
+            "{out}"
+        );
+        assert!(before == tree(&wrong.join("client-retry")));
+    }
+    c.setup = Setup(root.0.join("setup-2"));
+
+    let caches = sockets.join("client-retry");
+    let unknown = caches.join("client-1/notes.txt");
+    std::fs::write(&unknown, b"operator's own").unwrap();
+    let mut expected = tree(&caches);
+    let known = expected.len();
+    expected.retain(|path, _| !path.starts_with("client-1") || path.ends_with("notes.txt"));
+    let answers: Vec<_> = std::thread::scope(|scope| {
+        let calls: Vec<_> = (0..4)
+            .map(|_| scope.spawn(|| forget_client(&c, &sockets, 1, &[])))
+            .collect();
+        calls.into_iter().map(|call| call.join().unwrap()).collect()
+    });
+    let mut removed = 0;
+    for (exit, out) in &answers {
+        // A call that saw the material just before another deleted it cannot prove it.
+        if *exit != Some(0) {
+            assert_eq!(out["code"], "private-file-read", "{out}");
+            continue;
+        }
+        removed += usize::try_from(out["removed"].as_u64().unwrap()).unwrap();
+        assert!(out["left"].as_u64().unwrap() >= 1, "{out}");
+    }
+    assert_eq!(removed, known - expected.len(), "{answers:?}");
+    assert!(tree(&caches) == expected);
+    let (exit, out) = forget_client(&c, &sockets, 1, &[]);
+    assert_eq!(
+        (exit, &out["removed"], &out["left"]),
+        (Some(0), &0.into(), &1.into()),
+        "{out}"
+    );
 }
 
 /// `fzkml-run recipient-forget` for this cluster's run on one recipient store.
@@ -3683,6 +3923,218 @@ fn substituted_shares_release_nothing_and_honest_shares_still_do() {
     .unwrap();
     assert_eq!(released.release_id, permit.release_id);
     one_release(&c, &released);
+}
+
+/// Stop recipient `index` and answer in its place, as that recipient would with its own
+/// key: every hello is accepted and every aggregate request gets `share`. Dropping the
+/// result stops it.
+#[cfg(feature = "fault-injection")]
+struct BadRecipient {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    thread: Option<std::thread::JoinHandle<usize>>,
+}
+#[cfg(feature = "fault-injection")]
+impl BadRecipient {
+    fn replace(c: &mut Cluster, index: usize, share: AggregateShare) -> Self {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let role = format!("recipient-{index}");
+        c.kill(&role);
+        let listener = fzkml_run::transport::bind(&c.sockets, &role).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let stop = std::sync::Arc::new(AtomicBool::new(false));
+        let stopped = stop.clone();
+        let thread = std::thread::spawn(move || {
+            let mut served = 0;
+            while !stopped.load(Ordering::SeqCst) {
+                let Ok((mut stream, _)) = listener.accept() else {
+                    std::thread::sleep(Duration::from_millis(10));
+                    continue;
+                };
+                stream.set_nonblocking(false).unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(60)))
+                    .unwrap();
+                while let Ok(Some(message)) = read_frame(&mut stream) {
+                    let value = match message {
+                        Message::Aggregate { .. } => {
+                            served += 1;
+                            serde_json::to_value(&share).unwrap()
+                        }
+                        _ => serde_json::Value::Null,
+                    };
+                    if fzkml_run::transport::write_frame(&mut stream, &Message::Ok { value })
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+            }
+            served
+        });
+        Self {
+            stop,
+            thread: Some(thread),
+        }
+    }
+    /// Stop serving; returns how many shares were handed out.
+    fn finish(mut self) -> usize {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        self.thread.take().unwrap().join().unwrap()
+    }
+}
+#[cfg(feature = "fault-injection")]
+impl Drop for BadRecipient {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+/// `share` with one bit of the value changed, signed again by recipient 1's own key.
+#[cfg(feature = "fault-injection")]
+fn resigned_wrong_share(c: &Cluster, share: &AggregateShare) -> AggregateShare {
+    use ed25519_dalek::Signer;
+    let mut s = share.clone();
+    s.share[0] ^= 1;
+    let body = (
+        s.context,
+        s.accepted_root,
+        s.release_id,
+        s.recipient,
+        &s.share,
+        &s.blind,
+    );
+    let body = fzkml_core::aggregation::hash("aggregate-share-v1", &body).unwrap();
+    let key = c.setup.key("recipient-1").unwrap();
+    s.signature = key.sign(&body).to_bytes().to_vec();
+    s
+}
+
+/// #455: the unmodified coordinator command drops a bad share from recipient 1, whatever
+/// is wrong with it, logs the recipient and the registered code, and releases once from
+/// recipients 2 and 3 with the expected aggregate.
+#[cfg(feature = "fault-injection")]
+fn coordinator_drops(
+    name: &str,
+    bad: impl Fn(&Cluster, &[AggregateShare]) -> AggregateShare,
+    code: &str,
+) {
+    let (_root, mut c) = cluster(name);
+    admitted(&mut c, &[]);
+    // Reserving here is idempotent: the coordinator process gets the same permit.
+    let (authority, permit, shares) = reserved_with_shares(&c);
+    drop(authority);
+    let bad = bad(&c, &shares);
+    let hidden = [serde_json::to_string(&bad.share).unwrap(), hex(&bad.share)];
+    let recipient = BadRecipient::replace(&mut c, 1, bad);
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (exit, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(
+        recipient.finish(),
+        1,
+        "{name}: the bad share was never sent"
+    );
+    let text = log(&c, "coordinator");
+    assert_eq!(exit, Some(0), "{name}: {out}\n{text}");
+    let released = c.released().unwrap();
+    assert_eq!(released.release_id, permit.release_id);
+    assert_eq!(
+        (released.weighted_sum, released.denominator, released.model),
+        (36, 4, 9)
+    );
+    one_release(&c, &released);
+    assert!(registry_codes().contains(code));
+    let dropped = log_events(&c, "coordinator", "share-rejected-recipient-1");
+    assert_eq!(dropped.len(), 1, "{text}");
+    assert_eq!(dropped[0]["code"], code);
+    for other in ["share-rejected-recipient-2", "share-rejected-recipient-3"] {
+        assert!(log_events(&c, "coordinator", other).is_empty());
+    }
+    assert!(hidden.iter().all(|h| !text.contains(h)), "share in the log");
+}
+
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_signed_wrong_share_and_releases_once() {
+    coordinator_drops(
+        "bad-share-value",
+        |c, shares| resigned_wrong_share(c, &shares[0]),
+        "aggregate-conservation",
+    );
+}
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_share_with_bad_signature() {
+    coordinator_drops(
+        "bad-share-signature",
+        |_, shares| {
+            let mut s = shares[0].clone();
+            s.signature[0] ^= 1;
+            s
+        },
+        "authentication-failed",
+    );
+}
+/// Recipient 2's genuine share, sent by recipient 1, must not displace recipient 2's.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_another_recipients_share() {
+    coordinator_drops(
+        "bad-share-recipient",
+        |_, shares| shares[1].clone(),
+        "aggregate-share-scope",
+    );
+}
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_share_for_another_release() {
+    coordinator_drops(
+        "bad-share-release",
+        |_, shares| {
+            let mut s = shares[0].clone();
+            s.release_id[0] ^= 1;
+            s
+        },
+        "aggregate-share-scope",
+    );
+}
+#[cfg(feature = "fault-injection")]
+#[test]
+fn coordinator_drops_share_for_another_context() {
+    coordinator_drops(
+        "bad-share-context",
+        |_, shares| {
+            let mut s = shares[0].clone();
+            s.context[0] ^= 1;
+            s
+        },
+        "aggregate-share-scope",
+    );
+}
+
+/// #455: a bad share uses up the unavailability budget of one. With another recipient
+/// gone too, one valid share is left and nothing is released.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn bad_share_and_lost_recipient_release_nothing() {
+    let (_root, mut c) = cluster("bad-share-and-loss");
+    admitted(&mut c, &[]);
+    let (authority, _, shares) = reserved_with_shares(&c);
+    drop(authority);
+    let bad = resigned_wrong_share(&c, &shares[0]);
+    let recipient = BadRecipient::replace(&mut c, 1, bad);
+    c.kill("recipient-3");
+    std::fs::write(c.sockets.join("release.go"), b"go").unwrap();
+    let (exit, out) = c.wait("coordinator", LIMIT).unwrap();
+    assert_eq!(recipient.finish(), 1);
+    assert_eq!(exit, Some(3), "{out}");
+    assert_eq!(client_code(&out).as_deref(), Some("threshold-unavailable"));
+    let s = ReleaseSnapshot::take(&c);
+    assert_eq!(s.round.phase, "observing");
+    assert_eq!((s.releases.len(), s.published.len()), (0, 0));
+    assert_eq!(s.count("round-released"), 0);
 }
 
 /// #259 part 1: a client whose retry cache is gone proves a new, different contribution.
