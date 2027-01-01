@@ -1,0 +1,161 @@
+{
+ "version": "s05-adoption-design-run-1",
+ "claims": [
+  "FZK-R067"
+ ],
+ "evidence_kind": "simulation",
+ "observed_institutions": 0,
+ "claimed_effect": null,
+ "approved": false,
+ "reproduce": "PYTHONPATH=.:src uv run --locked python experiments/s05_adoption_design/run.py --output RUN.json",
+ "source_head": "036c675ee0e1d311a760aa1f9ecd383ecbbf0e53",
+ "source_dirty": false,
+ "source_files": {
+  "experiments/s05_adoption_design/plan-v1.json": "e2ff5cc2716e0c84e856ddf315c637a58a7ae179699521ebb7d3a9e915f53ac1",
+  "experiments/s05_adoption_design/run.py": "1adff2b1ff2e1f513a77e24f7cde9a29a9feed2096c63ac84b5419a8a9870d9c",
+  "specifications/data_outcomes/randomization.py": "e8a2c85f674a6be5a2dc90790ef27dace4c95e06c624297473ea4df591f2d28b"
+ },
+ "python": "3.11.14",
+ "plan": {
+  "version": "s05-adoption-design-1",
+  "issue": 105,
+  "kind": "simulated-design-check",
+  "note": "Assumed rates. No institution was contacted or observed.",
+  "sample_size": {
+   "control_rate": 0.2,
+   "differences": [
+    0.1,
+    0.15,
+    0.2
+   ],
+   "target_power": 0.8,
+   "max_blocks": 180
+  },
+  "simulation": {
+   "blocks": 72,
+   "repetitions": 2000,
+   "seed": 105,
+   "stratum_control_rates": [
+    0.05,
+    0.2,
+    0.35
+   ],
+   "difference": 0.2,
+   "missing_rates": [
+    0.02,
+    0.05,
+    0.1
+   ],
+   "exposed_control_shares": [
+    0.1,
+    0.25,
+    0.5
+   ],
+   "sites_per_authority": 3,
+   "treated_negative_withdrawal": 0.3
+  },
+  "expectations": {
+   "valid_size_at_most": 0.05,
+   "interval_coverage_at_least": 0.93,
+   "negative_controls_exceed": 0.1
+  }
+ },
+ "sample_size": [
+  {
+   "difference": 0.1,
+   "blocks": 156,
+   "institutions_per_offer": 312,
+   "institutions": 936,
+   "power": 0.8006516741361558
+  },
+  {
+   "difference": 0.15,
+   "blocks": 75,
+   "institutions_per_offer": 150,
+   "institutions": 450,
+   "power": 0.8006709403119117
+  },
+  {
+   "difference": 0.2,
+   "blocks": 46,
+   "institutions_per_offer": 92,
+   "institutions": 276,
+   "power": 0.8094231140117543
+  }
+ ],
+ "registered_analysis": {
+  "no-effect": {
+   "supports_increase": 0.0195,
+   "supports_decrease": 0.016,
+   "mean_midpoint_difference": 0.0003402777777777787,
+   "interval_coverage": 0.9485,
+   "intervals_undefined": 0
+  },
+  "effect": {
+   "supports_increase": 0.961,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.20029513888888906,
+   "interval_coverage": 0.948,
+   "intervals_undefined": 0
+  },
+  "differential-withdrawal-no-effect": {
+   "supports_increase": 0.0175,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.11963541666666659,
+   "interval_coverage": 0.978,
+   "intervals_undefined": 0
+  },
+  "effect-missing-0.02": {
+   "supports_increase": 0.9085,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.19493750000000032,
+   "interval_coverage": 0.9795,
+   "intervals_undefined": 0
+  },
+  "effect-missing-0.05": {
+   "supports_increase": 0.736,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.19007986111111072,
+   "interval_coverage": 0.9935,
+   "intervals_undefined": 0
+  },
+  "effect-missing-0.1": {
+   "supports_increase": 0.2765,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.1795520833333336,
+   "interval_coverage": 0.999,
+   "intervals_undefined": 0
+  },
+  "effect-exposed-0.1": {
+   "supports_increase": 0.9165,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.1806354166666663,
+   "interval_coverage": 0.9295,
+   "intervals_undefined": 0
+  },
+  "effect-exposed-0.25": {
+   "supports_increase": 0.76,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.14826736111111105,
+   "interval_coverage": 0.8365,
+   "intervals_undefined": 0
+  },
+  "effect-exposed-0.5": {
+   "supports_increase": 0.4085,
+   "supports_decrease": 0.0,
+   "mean_midpoint_difference": 0.09941666666666676,
+   "interval_coverage": 0.553,
+   "intervals_undefined": 0
+  }
+ },
+ "negative_controls": {
+  "sites-counted-as-units-no-effect": 0.287,
+  "completers-only-no-effect": 0.1525
+ },
+ "checks": {
+  "registered-analysis-keeps-its-size": true,
+  "interval-coverage": true,
+  "negative-controls-fail": true
+ },
+ "wall_seconds": 111.14296507399922
+}
