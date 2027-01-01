@@ -40,6 +40,8 @@ covered in process, by `commit::tests::restart_k1_*` and `restart_k2_*`.
 | Durable recipient stopped after storing, or after acknowledging | same acknowledgment bytes after restart | `durable_recipient_crash_after_store_before_ack_s1`, `durable_recipient_restart_after_ack_resends_same_ack` |
 | Recipient without `--durable` restarted | `committed-payload-unavailable`; no invented share | `recipient_restart_reports_committed_payload_unavailable` |
 | Two recipients lost | `threshold-unavailable`; reserved, not released | `cancel_after_reservation_keeps_disclosure_class_across_authority_restart` |
+| One recipient sends a bad share: wrong value, bad signature, or another recipient, release or context | the coordinator drops it (`share-rejected-recipient-N` in its log) and releases once from the other two | `coordinator_drops_signed_wrong_share_and_releases_once`, `coordinator_drops_share_with_bad_signature`, `coordinator_drops_another_recipients_share`, `coordinator_drops_share_for_another_release`, `coordinator_drops_share_for_another_context` |
+| One bad share and one recipient lost | `threshold-unavailable`; reserved, not released | `bad_share_and_lost_recipient_release_nothing` |
 | Recipient on an older store | refuses its share; nothing released | `durable_recipient_on_older_store_refuses_share_and_nothing_releases` |
 
 A client that lost its cache after a recipient stored its packet cannot finish that round.
