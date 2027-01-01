@@ -485,10 +485,15 @@ refused (`retired-issuer`). Private key files must be `0600` (`private-file-perm
 `next-round` copies no retired, abandoned or pending authority key: they stay only in the
 setup that made them (DEC-9, recorded on #234 on 2026-12-23). The same decision says to
 destroy a retired key once its rotation is confirmed and a ledger backup exists. No command
-does that, and three points are still open, so delete none of them yet: who holds them
-(DEC-5), what happens to setups derived before a rotation (their `authority.key` is the
-retired key), and whether losing one is an incident. Protect every setup directory like the
-first ([PROPOSAL-RETIRED-AUTHORITY-KEYS.md](PROPOSAL-RETIRED-AUTHORITY-KEYS.md)).
+does that, and two points are still open, so delete none of them yet: who holds them
+(DEC-5), and what happens to setups derived before a rotation (their `authority.key` is the
+retired key). Protect every setup directory like the first
+([PROPOSAL-RETIRED-AUTHORITY-KEYS.md](PROPOSAL-RETIRED-AUTHORITY-KEYS.md)).
+
+Losing a retired key is an incident (maintainer, 2027-01-01,
+[#346](https://github.com/FZKML/fzkml/issues/346#issuecomment-8290506984)). Follow
+[INCIDENT-ROUTING-PILOT-A1.md](INCIDENT-ROUTING-PILOT-A1.md). Not decided: how severe it is,
+whether finding an extra copy also counts, and who receives the report (DEC-5).
 
 ### Next round, with or without a rotation (#344)
 

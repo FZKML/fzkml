@@ -7,7 +7,7 @@ maintainer accepted row 6 of the DEC-9 packet on 2026-12-23
 - a retired key stays only in the setup that retired it, and a new round's setup gets no
   copy. `next_round_setup` does this;
 - it is destroyed later, once the rotation is confirmed and a ledger backup exists. No code
-  deletes a key, because questions 2 to 4 at the end are still open.
+  deletes a key, because questions 2 and 3 and part of question 4 at the end are still open.
 
 The decision does not name abandoned keys (B). They are not copied either, as option 1
 says, and none is deleted. The text below is the proposal as it was put to the maintainer.
@@ -90,7 +90,10 @@ verifies. No proof, receipt, manifest or ledger format changes.
 
 ## Decision requested
 
-Question 1 is answered: option 1 now, option 3 later. The others are open.
+Question 1 is answered: option 1 now, option 3 later. Question 4 is answered in part: losing
+a retired key is an incident (maintainer, 2027-01-01,
+[#346](https://github.com/FZKML/fzkml/issues/346#issuecomment-8290506984)). Its severity,
+and whether finding an extra copy is one too, are open, like questions 2 and 3.
 
 1. Option 0, 1, 2 or 3 for A and B.
 2. What happens to copies C (superseded setups): keep, archive or destroy, and when.
