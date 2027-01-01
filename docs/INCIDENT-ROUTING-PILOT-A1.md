@@ -30,7 +30,8 @@ may carry. Owner: S03 with the maintainer (`governance/os-epic-v1.json`, OS-36).
 | Decision | State | Source |
 | --- | --- | --- |
 | DEC-5 key custody, checkpoint holder, **incident owner** | **open** | #234 comment of 2026-12-04 (S05 record: "DEC-1, DEC-5 and DEC-6 are unchanged") |
-| DEC-6 recipient operators | open | same |
+| DEC-5, one part: losing a retired authority key is an incident | decided 2027-01-01. Its severity, and whether finding an extra copy also counts, are open, so no class below names it | [record on #346](https://github.com/FZKML/fzkml/issues/346#issuecomment-8290506984) |
+| DEC-6 recipient operators | open | #234 comment of 2026-12-04 |
 | DEC-1 pilot profile and privacy label | open | same; `docs/ADR-002-PILOT-PROFILE.md` status |
 | DEC-10 independent reviewer, approver, outside auditor | open | same |
 | DEC-9 release audience and receipt contents | decided 2026-12-04 (default): published evidence carries model, `release_id` and roots only; an outside auditor may receive the receipt; accepted envelopes, aggregate shares and the weighted sum never leave the coordinator view | same |
