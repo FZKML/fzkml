@@ -368,7 +368,7 @@ STUBS = {
     # no native toolchain, which is exactly the unavailable backend.
     "uv": """#!/bin/bash
 case "$1" in
-  --version) echo 'uv 0.9.11' ;;
+  --version) echo 'uv 0.13.17' ;;
   run) shift; test "$1" != --locked || shift; test "$1" = python; shift; exec {python} "$@" ;;
 esac
 """,
@@ -481,7 +481,7 @@ class UnreproducibleTests(unittest.TestCase):
 
     def test_reproduce_models_unavailable_pinned_tool(self) -> None:
         (self.tools / "uv").write_text("#!/bin/bash\necho 'uv 0.0.0'\n")
-        self.assertIn("UNREPRODUCIBLE: uv 0.9.11 required", self.models("tools"))
+        self.assertIn("UNREPRODUCIBLE: uv 0.13.17 required", self.models("tools"))
 
     def test_reproduce_models_unavailable_native_producer(self) -> None:
         self.assertIn("native toolchain unavailable", self.models("genuine-model-workload"))

@@ -249,3 +249,5 @@ Three advisories cover the pinned uv 0.9.11. Version 0.13.4 fixes all of them.
   `tools-requirements.txt`. Its validator now lets the version and hashes in that file
   change, as it already does for crate versions. A new tool or option still fails.
 - **Not merged without a decision:** the maintainer approves the toolchain move.
+- **Checked again on 2027-01-01:** PyPI lists no known vulnerability for 0.13.17, and
+  0.14.0 is the only newer release.

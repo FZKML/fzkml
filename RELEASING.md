@@ -13,7 +13,7 @@ No version is released, so no version is supported today (see
 is supported, on a best-effort basis and for research use. A new tag ends support
 for the earlier one; its evidence stays available and keeps the version it tested.
 A release is tested on Linux x86_64 with the pinned toolchain only: rustc 1.85.1,
-Python 3.11.14 and uv 0.9.11. Every other platform or toolchain is unsupported
+Python 3.11.14 and uv 0.13.17. Every other platform or toolchain is unsupported
 until a release records a passing run on it. A protocol, relation or schema version
 that a newer release supersedes can still be verified with the build that produced
 it, but receives no fixes.

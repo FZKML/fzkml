@@ -1426,6 +1426,7 @@ class PolicyTests(unittest.TestCase):
         for path in ("scripts/validate", "scripts/reproduce-models"):
             with self.subTest(path=path):
                 self.assertIn(f"= 'uv {version}' ||", (ROOT / path).read_text())
+        self.assertIn(f"and uv {version}.", (ROOT / "RELEASING.md").read_text())
         for path in (
             "specs/models/run-schema-v1.json",
             "ci/assurance/authenticity-run-schema-v1.json",
