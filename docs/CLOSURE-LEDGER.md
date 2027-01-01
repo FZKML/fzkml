@@ -1,29 +1,29 @@
 # Issue-closure ledger
 
 Generated from `governance/closure-ledger-v1.json` by `scripts/check_closure_ledger.py --write`.
-Assessed at main `f42ce3d880b92831d6916a3b1125ff75501cab98` on 2026-12-28. 98 open issues.
+Assessed at main `a35d29c4280a36dd358a65053a17025675fc9efb` on 2027-01-01. 101 open issues.
 
 - The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.
 - Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with "Also required".
 - branch-only covers open pull requests and old branches. history lists the pull requests that the text or comments of an issue name; a mention is not proof that the pull request implements it.
-- Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 44, 46, 49, 50, 51, 52, 63, 64, 65, 76, 77, 78, 80, 81, 101, 113, 193, 195, 196, 237 and 346 between 26 and 28 December 2026 after merges; the owners have not checked those updates. Issues 458 to 466 have no owner yet.
+- Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 44, 46, 49, 50, 51, 52, 53, 63, 64, 65, 76, 77, 78, 80, 81, 83, 89, 90, 92, 93, 94, 101, 102, 193, 195, 196, 237 and 346 between 26 December 2026 and 1 January 2027 after merges; the owners have not checked those updates. Issues 458 to 466 and 470 to 475 have no owner yet.
 - Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review.
 
 | Issue state | Issues |
 | --- | ---: |
 | ready-for-closure | 0 |
-| ready-for-implementation | 10 |
-| needs-integration | 11 |
+| ready-for-implementation | 16 |
+| needs-integration | 6 |
 | awaiting-maintainer | 33 |
-| awaiting-independent-review | 38 |
+| awaiting-independent-review | 40 |
 | awaiting-external-research | 6 |
 
 | Criterion state | Criteria |
 | --- | ---: |
-| verified-on-main | 190 |
-| on-main-unverified | 2 |
-| branch-only | 56 |
-| missing | 41 |
+| verified-on-main | 192 |
+| on-main-unverified | 1 |
+| branch-only | 44 |
+| missing | 69 |
 | awaiting-maintainer | 44 |
 | awaiting-independent-review | 55 |
 | awaiting-external-resources | 7 |
@@ -35,8 +35,8 @@ The ledger lists for each issue the pull requests that its text or comments name
 | Where the files are now | Pull requests |
 | --- | ---: |
 | on-main | 30 |
-| in-open-pull-request | 5 |
-| partly-on-old-branch-only | 39 |
+| in-open-pull-request | 6 |
+| partly-on-old-branch-only | 41 |
 
 Files on an old branch only are listed by branch, with a proposed decision, in `docs/BRANCH-INVENTORY.md`.
 
@@ -71,7 +71,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #50 [FZK-R019] Extend secure aggregation to the declared malicious and dropout model | S01 | awaiting-independent-review | 2 of 4 | S01: state in writing whether a malicious coordinator is in scope for the pilot; the present protocol does not cover one. |
 | #51 [FZK-R023] Establish connected certified histories and non-equivocation assumptions | S03 | awaiting-independent-review | 3 of 4 | Maintainer: name an external cryptography reviewer for docs/OS-29-RECEIPT-CHAIN.md (DEC-10). |
 | #52 [FZK-R024] Audit witness, logs and computing-role visibility | S02 | awaiting-maintainer | 3 of 5 | Maintainer: decide whether the console and receipt may show the weighted sum. S03 then reviews the test hooks, and an independent reviewer is named (DEC-10). |
-| #53 [FZK-R025] Demonstrate valid-but-harmful updates and robustness limits | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. S01 confirms the three new relations first. |
+| #53 [FZK-R025] Demonstrate valid-but-harmful updates and robustness limits | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the three new relations. #415 merged on 29 December without one. |
 | #54 [FZK-R026] Derive sensitivity for the exact released function | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for reviews/fzk-r026/README.md, which is on main. |
 | #55 [FZK-R027] Implement one theorem-matched finite-arithmetic DP mechanism | S02 | needs-integration | 2 of 4 | Maintainer: merge #421 and name an independent reviewer. The pilot adds no output noise (decided 2026-12-23), so the sampler does not block it. |
 | #56 [FZK-R028] Model honest entropy, noise thresholds and selective abort | S02 | awaiting-independent-review | 2 of 4 | Maintainer: merge #421 and name an independent reviewer for the entropy assumptions. |
@@ -83,44 +83,42 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #64 [FZK-R036] Compare proof backends on the same adequate relation | S05 | awaiting-maintainer | 0 of 5 | Maintainer: decide whether an isolated crate with its own Cargo lock is accepted. #425 merged into the branch of #423, so #423 now carries that crate; cryptography and provenance review follow. |
 | #65 [FZK-R037] Optimize tensor, lookup and accelerator kernels with semantic checks | S05 | awaiting-maintainer | 1 of 6 | Maintainer: take the same Cargo lock decision as for #64, now part of #423. The kernels run on CPU only; GPU use stays unauthorized (#40). |
 | #76 [FZK-R038] Compare streaming, recomputation and external-memory proving | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent cryptography reviewer. The review is recorded in #423 before it merges, and for #424, which merged on 24 December without one. |
-| #77 [FZK-R039] Stress bounded verification queues and accepted-state concurrency | S03 | needs-integration | 1 of 3 | S03: resolve the conflict of #453 with #456. Review and merge it after #436 and #432, whose behavior its texts describe. |
+| #77 [FZK-R039] Stress bounded verification queues and accepted-state concurrency | S03 | needs-integration | 1 of 3 | S03: resolve the conflict of #453 with #456. Review and merge it after #436, whose behavior its texts describe. |
 | #78 [FZK-R040] Compose recursive or aggregated certificates without losing state meaning | S05 | needs-integration | 0 of 4 | S05: open a pull request that brings the code of #428 and #429 to main after #423. Its cryptography review by an independent reviewer is recorded there. |
 | #79 [FZK-R041] Separate transport hierarchy from privacy cohorts | S05 | awaiting-maintainer | 3 of 5 | Maintainer, with S01: decide whether the protocol gets a 12-client profile. It is fixed at three clients, so no real hierarchical transport can run. |
 | #80 [FZK-R042] Track certified progress in asynchronous and speculative execution | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent learning-validity reviewer for the certified-frontier reference, which merged in #396 without one. |
 | #81 [FZK-R043] Benchmark collaborative proving with protected distributed witnesses | S05 | needs-integration | 0 of 4 | S05: bring the code of #428 to main in the same pull request as #429 (see #78). Its cryptography review by an independent reviewer is recorded there. |
 | #82 [FZK-R044] Compare HE, MPC and attested execution for one matched workload | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent privacy reviewer and have the review recorded in #426; the merge follows. An attested arm needs enclave hardware and is not run. |
-| #83 [FZK-R045] Audit post-quantum claims across the complete stack | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #430; the merge follows. |
+| #83 [FZK-R045] Audit post-quantum claims across the complete stack | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the post-quantum inventory. #430 merged on 1 January without one. |
 | #84 [FZK-R046] Evaluate capacity, recovery and distinct scale axes | S05 | awaiting-maintainer | 2 of 3 | Maintainer: confirm the source edition for the numeric examples; the service measurements are in docs/QUEUE-RECOVERY-84.md. |
 | #85 [FZK-R047] Validate numerical refinement, optimizer assumptions and error budgets | S05 | awaiting-independent-review | 1 of 4 | Maintainer: name an independent learning-validity reviewer and have the review recorded in #423 and #427; the merge follows. |
 | #86 [FZK-R048] Implement proof-carrying frozen-feature ridge statistics and solver certificates | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the merged ridge reference; the owner reports its criteria met. |
 | #87 [FZK-R049] Implement fixed-factor private adapter aggregation | S05 | awaiting-external-research | 2 of 4 | Maintainer: approve a licensed small backbone to measure, or decide that the synthetic one is enough; cryptography review follows. |
 | #88 [FZK-R050] Specify heterogeneous adapter eligibility and hidden-state sensitivity | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the sensitivity treatment; the owner reports the criteria met as a reference. |
-| #89 [FZK-R051] Compile one robust aggregate under the declared privacy boundary | S05 | awaiting-independent-review | 2 of 4 | Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. |
-| #90 [FZK-R052] Add tiny neural classifier reference and proof workloads | S05 | awaiting-maintainer | 0 of 4 | Maintainer: choose one licensed public dataset for the utility comparison; cryptography review of #415 follows. |
+| #89 [FZK-R051] Compile one robust aggregate under the declared privacy boundary | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent cryptography reviewer for the median relation. #415 merged on 29 December without one. |
+| #90 [FZK-R052] Add tiny neural classifier reference and proof workloads | S05 | awaiting-maintainer | 2 of 4 | Maintainer: choose one licensed public dataset for the utility comparison. An independent cryptography review of #415, which is on main, follows. |
 | #91 [FZK-R053] Evaluate a small language-model adaptation and private-retrieval path | S05 | awaiting-external-research | 2 of 4 | Maintainer: approve one licensed small transformer checkpoint and a machine to run it on. |
-| #92 [FZK-R054] Specify preference, distillation and synthetic-data release experiments | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows. |
-| #93 [FZK-R055] Design self-supervised and multimodal correspondence experiments | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent learning-validity reviewer and have the review recorded in #415; the merge follows. |
-| #94 [FZK-R056] Define graph and recommendation privacy and proof fixtures | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows. |
+| #92 [FZK-R054] Specify preference, distillation and synthetic-data release experiments | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the model-family reference, which is on main. |
+| #93 [FZK-R055] Design self-supervised and multimodal correspondence experiments | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent learning-validity reviewer for the model-family reference, which is on main. |
+| #94 [FZK-R056] Define graph and recommendation privacy and proof fixtures | S05 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent privacy reviewer for the model-family reference, which is on main. |
 | #95 [FZK-R057] Evaluate time-series and edge learning under uneven resources | S05 | awaiting-external-research | 2 of 3 | Maintainer: provide two physical edge devices with different resources and allow their use. |
 | #96 [FZK-R058] Bound feasibility claims for diffusion, world models and interactive agents | S05 | awaiting-independent-review | 0 of 4 | Maintainer: name an independent learning-validity reviewer and have the review recorded in #426; the merge follows. |
 | #97 [FZK-R059] Version big-data snapshots and preprocessing lineage | S02 | awaiting-independent-review | 3 of 5 | Maintainer: name the authority for the trusted data inventory. Proof overhead is unmeasured, because no proof covers preprocessing. |
 | #98 [FZK-R060] Implement private-join and entity-contribution bounds | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an independent reviewer for the private-join bounds. |
-| #100 [FZK-R062] Measure compact summaries, cached witnesses and amortization | S02 | needs-integration | 1 of 3 | Merge #422, which measures the three criteria; S02 then checks them on main. Proof amortization stays open. |
-| #101 [FZK-R063] Verify retained-set deletion and model removal transitions | S02 | needs-integration | 2 of 4 | Maintainer: merge #422 and name an external reviewer; S03 then adds the client deletion command for the decided purge rule. |
-| #102 [FZK-R064] Reproduce private contribution valuation and reward limitations | S02 | needs-integration | 2 of 4 | Merge #422, which states reward recipients, credentials and payment visibility (criterion 2); an external review follows. |
+| #101 [FZK-R063] Verify retained-set deletion and model removal transitions | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an external reviewer for the deletion and removal reference (DEC-10). |
+| #102 [FZK-R064] Reproduce private contribution valuation and reward limitations | S02 | awaiting-independent-review | 3 of 4 | Maintainer: name an external reviewer for the valuation reference (DEC-10). |
 | #103 [FZK-R065] Separate learning gains from count, diversity and label quality | S05 | awaiting-maintainer | 1 of 4 | Maintainer, with S01: decide whether a protected mode without proofs should exist; that arm of the criterion cannot run today. |
 | #104 [FZK-R066] Prepare sector-specific replication manifests and one runnable pilot | S05 | awaiting-independent-review | 3 of 4 | Maintainer: record the rights and domain review that #286 left open; the owner reports the three criteria met. |
 | #105 [FZK-R067] Test whether stronger privacy and verification actually unlock data | S05 | awaiting-external-research | 2 of 5 | Maintainer: decide whether the study with consenting participants may start. It needs an institution roster, ethics or legal authorization and a design reviewer; no launch is authorized. |
 | #106 [FZK-R068] Benchmark certified time to quality on heterogeneous hardware | S05 | awaiting-external-research | 0 of 3 | Maintainer: provide two physically different machines and allow their use; S05 then runs #418 on them. |
 | #107 [FZK-R069] Obtain independent review for the concrete security and arithmetic claims | S04 | awaiting-independent-review | 1 of 4 | Maintainer: name one independent cryptography reviewer for reviews/fzk-r069-v4, and confirm the commit to review (DEC-10). |
 | #108 [FZK-R070] Publish a claim-linked evidence report back to the book | S04 | awaiting-independent-review | 1 of 3 | Wait for the independent review in #107 and the experiment results of the research issues; none of the 23 claims has a scientific run. |
-| #113 [CI-18] Create the transcript-disclosure regression harness | S04 | awaiting-maintainer | 4 of 5 | Maintainer: review the harness against its prerequisites #18, #52 and #57, or name what is missing. |
 | #119 [CI-24] Create matched model-outcome experiments with subgroup results | S05 | needs-integration | 0 of 5 | Merge #414 and #418; S04 then updates src/fzkml_ci/evidence_gates.py to use the matched protected arm, and the review against the prerequisites is recorded. |
 | #190 [OS-01] Ratify the pilot profile protected-aggregation-v1-candidate and reject mismatched fixtures before scheduling | S01 | awaiting-maintainer | 1 of 2 | Maintainer: record DEC-1, which ratifies the pilot profile or names the change it needs. |
 | #192 [OS-03] Persist proving and verifying parameters and resolve keys by relation and epoch | S01 | awaiting-maintainer | 2 of 3 | Maintainer: record DEC-5, which names who holds the keys and runs the setup. |
 | #193 [OS-05] Bind snapshot, preprocessing and consent-policy digests into the pilot-a1 round state and receipt | S02 | awaiting-maintainer | 0 of 3 | Maintainer: approve the version 3 fields, the new relation and key epoch 5. S01 and S03 then change the running state. |
 | #195 [OS-07] Define how a protected-round ledger continues after an aborted disclosure reservation | S03 | awaiting-maintainer | 1 of 2 | Maintainer: say who may order a skip, and how many reservations one ledger may spend. |
-| #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | needs-integration | 2 of 4 | Merge #432. S02 then activates consent policy 0.4.0 together with version 3 (#193). |
+| #196 [OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts | S02 | awaiting-maintainer | 3 of 4 | Maintainer: approve version 3 (#193). S02 then activates consent policy 0.4.0 with it. |
 | #204 [OS-16] Operator runbook and read-only run inspection, validated by a second operator | S03 | awaiting-maintainer | 1 of 2 | Maintainer: name a second operator to follow the runbook (DEC-10). |
 | #213 [OS-25] Define the pilot-readiness review that gates multi-institution trials and scale claims | S04 | awaiting-maintainer | 2 of 3 | Maintainer: name the pilot's participants, reviewer, incident owner and recipient operators (DEC-5, DEC-6, DEC-10). |
 | #217 [OS-29] Run two connected multi-process rounds and reject a broken chain | S03 | awaiting-independent-review | 2 of 4 | Maintainer: name a reviewer outside the implementing sessions, and accept one signed manifest per round in place of a rounds field. |
@@ -130,18 +128,23 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 | #234 Operating-system delivery coordination epic (OS-26) | S04 | awaiting-maintainer | 1 of 3 | Maintainer: answer DEC-1, DEC-5, DEC-6 and DEC-10 in one comment here. |
 | #237 OS-36 · Document pilot incident routing and severity | S03 | awaiting-maintainer | 1 of 3 | Maintainer: record DEC-5, which names the incident owner and contact. |
 | #241 [OS-24 follow-up] Run export-evidence on a real accepted round once the receipt, verifier, observer table and policy exist | S04 | awaiting-maintainer | 3 of 4 | Maintainer: name an approver who did not write the exporter (DEC-10) on #219. The export can then record an approval. |
-| #259 [S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve | S03 | needs-integration | 2 of 3 | Merge #432, which adds the client command that deletes a finished round's retry files. |
-| #346 [S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups | S03 | awaiting-maintainer | 6 of 7 | Maintainer: say who holds retired authority keys (DEC-5), what happens to setups made before a rotation, and whether losing one is an incident. |
+| #346 [S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups | S03 | awaiting-maintainer | 6 of 7 | Maintainer: say who holds retired authority keys (DEC-5), what happens to setups made before a rotation, and how severe a lost key is. |
 | #391 Portable no_std verifier crate: interface and dependency rules | unassigned | awaiting-maintainer | 0 of 4 | Maintainer: accept the proposed crate interface and name an owner; #409 is a draft that waits for both. |
 | #458 [P0] Separate repeated training prefixes from unseen next-token outcomes in the language pilot | unassigned | ready-for-implementation | 0 of 3 | Unclaimed: add the seen and unseen transition diagnostic beside the v1 language runner, without changing the v1 files. |
 | #459 [P0] Retain overloaded jobs in the queue simulation instead of raising Fraction(None) | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: review the candidate diff in the issue, then make the simulation keep overloaded jobs as rows. |
-| #460 [P0] Connect the five bounded model commands to the offline CPU planner | unassigned | ready-for-implementation | 0 of 3 | Unclaimed: add the two fixed producer definitions to the planner. The final run needs #445 on main and a maintainer approval of the digests. |
-| #461 [P1] Load only the registered verifying key on recipient startup and replay | unassigned | ready-for-implementation | 0 of 3 | Unclaimed: write the parity test and the cold-start baseline on main first. The runtime change shares files with #409, #432, #436 and #453. |
+| #460 [P0] Connect the five bounded model commands to the offline CPU planner | unassigned | ready-for-implementation | 0 of 3 | Unclaimed: add the two fixed producer definitions to the planner. The final run needs the matrix of #445, which S05 first has to bring to main, and a maintainer approval of the digests. |
+| #461 [P1] Load only the registered verifying key on recipient startup and replay | unassigned | ready-for-implementation | 0 of 3 | Unclaimed: write the parity test and the cold-start baseline on main first. The runtime change shares files with #409, #436 and #453. |
 | #462 [P1] Test whether federated language adaptation transfers to new client and context pairs | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: write the versioned generation plan for the second language benchmark before any scoring. |
 | #463 [P1] Select adapter rank and basis under a fixed communication budget | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: reproduce the three rows of the issue as controls, then extend the comparison to all public bases. |
 | #464 [P0] Separate optimization error from client specialization in the rejected paired pilot | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: reproduce the four rows of the issue, then declare the new plan and a fresh seed set before evaluating. |
 | #465 [P0] Require a verified round and measured utility for a protocol promotion candidate | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: write the strict input adapter and its schema with fixture tests. The version 1 promotion log stays read-only. |
 | #466 [P0] Rehearse the four model PR stacks against current main and verify combined evidence | unassigned | ready-for-implementation | 0 of 4 | S04: rehearse the four stacks in local worktrees and report conflicts, starting with #423, which now conflicts with main. |
+| #470 [P0] M5 retained evidence: bind exact case cardinality, claim IDs and source provenance | unassigned | ready-for-implementation | 0 of 5 | Unclaimed: write the regression tests for the three accepted mutants first. Agree the next record schema with #471 and #472. |
+| #471 [P1] M5 runner: retain malformed or interrupted attempts with bounded output and atomic checkpoints | unassigned | ready-for-implementation | 0 of 5 | Unclaimed: write the failing test for an invalid JSON reply first. Agree the next record schema with #470 and #472. |
+| #472 [P0] Add independently re-verifiable proof bundles for M5 median and neural relations | unassigned | ready-for-implementation | 0 of 5 | Unclaimed: specify the evidence envelope and a verify-only command with external trust anchors. An independent cryptography review follows. |
+| #473 [P1] Bound run-role connection admission and graceful shutdown independently of proof queues | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: check the overlap with #453, which already bounds connections in the live roles, before writing code in transport.rs. |
+| #474 [P1] Verify bounded multi-round evidence histories with an incremental trust-preserving chain reader | unassigned | ready-for-implementation | 0 of 4 | Unclaimed: write the history manifest and its refusal tests. Reuse the existing receipt and skip checks. |
+| #475 [P1] Specify and test chunk-bound protected vector aggregation adapter for model statistics | unassigned | ready-for-implementation | 0 of 5 | Unclaimed: write the reference specification and the golden cases. No native circuit before the arithmetic and protocol reviews. |
 
 ## Criteria that are not met yet
 
@@ -183,9 +186,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#51**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#52**, awaiting-maintainer: Also required: decide whether the console and the receipt may show the weighted sum. Not recorded.
 - **#52**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#53**, branch-only: Equal-norm opposing updates both pass the property relation while causing different learning outcomes. #415.
-- **#53**, branch-only: Full-training-proof cases distinguish correct execution on harmful inputs from incorrect execution. #415.
-- **#53**, branch-only: Reports separate validity, statistical utility, Byzantine tolerance and source authenticity. #415.
 - **#53**, awaiting-independent-review: Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author. No cryptography review is recorded, and nobody is appointed (DEC-10).
 - **#54**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#55**, branch-only: Overflow, truncation, support and modulo effects are covered by the selected analysis or excluded configuration. #421 also refuses a modulus that can wrap.
@@ -244,10 +244,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#87**, awaiting-external-resources: Compare quality, aggregate/proof cost and full backbone computation; adapter parameter count is not reported as total training work. Quality and byte counts are on main. The cost of a real backbone needs a licensed model.
 - **#87**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#88**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#89**, branch-only: Specify zero-vector behavior, division-free cosine checks, integer ranges and payload binding. #415 proves the median. The cosine check is a reference only.
 - **#89**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#90**, branch-only: CPU smoke tests use a genuinely proved small relation and exact/reference comparisons. #415.
-- **#90**, branch-only: Any unsupported backward, optimizer, batch-normalization or preprocessing step is explicit. #415.
 - **#90**, awaiting-maintainer: Matched public-data experiments report utility loss, full trace cost and protected/proof overhead. The data is synthetic. The maintainer chooses one licensed public dataset.
 - **#90**, awaiting-independent-review: Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author. No cryptography review is recorded, and nobody is appointed (DEC-10).
 - **#91**, awaiting-external-resources: Measure held-out utility, numeric change, full backbone work, witness/proof resources and certified latency. Only a tiny bigram model is measured. A licensed small transformer and a machine are needed.
@@ -263,11 +260,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#97**, awaiting-maintainer: Also required: name who is the authority for the trusted data inventory. Not recorded.
 - **#97**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#98**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#100**, branch-only: Separate preprocessing, first-run and amortized cost, and report the actual number of reuse opportunities. #422 times preparation, first use and seven reuses apart.
-- **#100**, on-main-unverified: Report exactness or approximation bounds, summary dimension and privacy of released statistics. The summary is exact and not private. S02 checks this criterion on main after #422 merges.
-- **#101**, branch-only: Deletion effects on source snapshots, caches and privacy accounting are explicit. #422 records the effect on snapshots and accounting. The scan for copies that a deletion missed is on main (#420).
 - **#101**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
-- **#102**, branch-only: Reward recipients, credentials and payment visibility are explicit. The note on recipients, credentials and payment visibility is in #422.
 - **#102**, awaiting-independent-review: Also required: the review tier of the issue includes EXTERNAL_REVIEW. No independent review is recorded, and nobody is appointed (DEC-10).
 - **#103**, awaiting-maintainer: Compare all four baseline arms and same-honest-trace controls where applicable. #418 runs three arms. The fourth, protected without proofs, is refused by the protocol; decide whether it should exist.
 - **#103**, branch-only: Report site/time-held-out performance, calibration, groups, uncertainty and failed/underpowered findings. #431, on synthetic data.
@@ -284,7 +277,6 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#107**, awaiting-independent-review: The release label states reviewed configuration and limitations; review is not generalized to unreviewed backends, models or settings. No release exists to label.
 - **#108**, awaiting-external-resources: Every reported result links exact code/configuration, artifacts, hardware/data provenance and uncertainty or assumptions. All 23 claims have experiment status not-run, so there is no scientific result to link.
 - **#108**, awaiting-independent-review: Separate CI conformance, empirical outcomes, mathematical derivations, security arguments and external review; never equate green CI with proof of privacy/security or universal model improvement. The evidence classes are kept apart; the external-review part is empty until #107 has a reviewer.
-- **#113**, awaiting-maintainer: Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests. No review against the prerequisite issues is recorded by anyone other than the author.
 - **#119**, branch-only: Checked-in versioned specification and representative positive/negative synthetic fixtures. #418.
 - **#119**, branch-only: One locally reproducible command and CI workflow with bounded timeout/permissions/resources. #418 adds two seeds to the proof job.
 - **#119**, branch-only: Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations. #418.
@@ -296,8 +288,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#193**, missing: Tests: the ledger, receipt and run refuse a changed or missing binding under version 3. Nothing implements version 3 in the ledger, the receipt or the run.
 - **#193**, awaiting-maintainer: Also required: activate version 3. Not recorded.
 - **#195**, awaiting-maintainer: Also required: say who may order a skip, and how many reservations one ledger may spend. Not recorded.
-- **#196**, branch-only: Outcome: a versioned data policy, and an exercise that deletes what the policy allows. Policy 0.3 and its exercise are on main, and so is the draft of 0.4.0 with the decided rules (#420). The runtime cannot delete everything the draft allows until #432 merges.
-- **#196**, branch-only: Also required: a command that deletes a client's retry files. #432.
+- **#196**, awaiting-maintainer: Outcome: a versioned data policy, and an exercise that deletes what the policy allows. Policy 0.3 and its exercise are on main. The draft of 0.4.0 holds the decided periods and takes effect only with version 3, which waits for the maintainer (#193).
 - **#204**, awaiting-maintainer: Outcome: a person who did not write the code completes a run from the runbook and diagnoses a failure. The kit is ready. Nobody is named (DEC-10).
 - **#213**, awaiting-maintainer: The maintainer signs the complete checklist. Participants, authorizations, reviewer, incident owner and rollback approval are blank, so the validator exits 1 as intended.
 - **#217**, awaiting-maintainer: Also required: accept one signed manifest per round in place of a rounds field. Not recorded.
@@ -311,8 +302,7 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#237**, awaiting-maintainer: A maintainer-approved contact, severity classes and runbook sections. They are written; the contact (DEC-5) and the classes are not approved.
 - **#237**, awaiting-maintainer: The route is exercised with a synthetic incident. The technical steps run on main (#404). The report itself needs an approved contact.
 - **#241**, awaiting-maintainer: An approval is recorded only for an identified approver. No approver is named (DEC-10).
-- **#259**, branch-only: Part 1: a stopped client sends the same bytes again, and its files have a deletion rule. The retry cache is on main and tested. #432 adds the deletion command.
-- **#346**, awaiting-maintainer: Also required: #397 asks for the custody decision before this issue closes. Open: who holds retired keys (DEC-5), what happens to setups made before a rotation, and whether losing a retired key is an incident.
+- **#346**, awaiting-maintainer: Also required: #397 asks for the custody decision before this issue closes. Decided on 1 January 2027: losing a retired key is an incident (#346 comment 8290506984). Open: its severity, who holds retired keys (DEC-5) and what happens to setups made before a rotation.
 - **#391**, awaiting-maintainer: The maintainer accepts or amends the interface and decides on `rand`. The interface is a proposal in #409.
 - **#391**, missing: `crates/fzkml-core/tests/verify_cli.rs` and the vectors pass unmodified; `scripts/validate`, `validate-language` and `validate-aggregation` pass. The crate does not exist.
 - **#391**, missing: The feature-resolved graph for `x86_64-unknown-none` has no `std` feature and no host or C-build dependency, and CI checks it. The crate does not exist.
@@ -350,3 +340,31 @@ Files on an old branch only are listed by branch, with a proposed decision, in `
 - **#466**, missing: Produce a read-only report generator and fixture tests or extend existing integration tooling. Capture base and head SHAs, candidate tree, conflict owners, exact gate commands, results, open review obligations and first actionable failure per group. No remote ref changes, merge, self-approval or edits to protection. Nothing implements it yet.
 - **#466**, missing: Recompute combined compliance/files.json entries from both sides. Preserve all test discovery in scripts/validate and scripts/validate-aggregation. Check ci/python-check-exclusions-v1.json and regenerate the proposed ci/publication-policy.json digest from the actual combined crates/fzkml-core/src/lib.rs. Never carry approvals across changed content. Nothing implements it yet.
 - **#466**, missing: Test a stale child, moved parent, missing test registration, omitted inventory entry, divergent lib.rs digest and prior failure removed from a report. A changed head invalidates the rehearsal. Include ./scripts/validate-governance, ./scripts/validate-aggregation and the relevant model and outcome tests. Keep each blocked or unrun gate visible. Coordinate the closure snapshot with #457 separately. Nothing implements it yet.
+- **#470**, missing: Outcome: Own experiments/m5/run-v1.schema.json, validate/check_proofs in run.py and tests/test_s05_model_workloads.py. Coordinate with the M5 runner and independent proof evidence tasks; split changes by function. Leave workloads.py pinned by s06_edge_process. Nothing implements it yet.
+- **#470**, missing: Outcome: Require exactly the declared relation set and exact case ID set per relation, no duplicates, deterministic canonical order or explicit order-independent validation. Nothing implements it yet.
+- **#470**, missing: Outcome: Compare claim IDs, provenance, scope, reproduction command and required source-file keys to the declared contract. Nothing implements it yet.
+- **#470**, missing: Outcome: Keep outcome axes separate: structural validity, provenance checked/unavailable, proof check status, publication authorization. No label promotion from self-reported metadata. Nothing implements it yet.
+- **#470**, missing: Tests: Regression tests for the three observed accepted mutants, duplicate/wrong relation, duplicated coordinates, omitted source member, wrong claim and forged historical source. Original archival run remains interpretable; verify actual source where accessible. Nothing implements it yet.
+- **#471**, missing: Outcome: Own attempt/record/main in experiments/m5/run.py and a new focused test module; coordinate run schema with M5 retained-evidence task. Nothing implements it yet.
+- **#471**, missing: Outcome: Define explicit versioned attempt states planned/running/completed/timeout/failed/malformed/interrupted/not-run. Nothing implements it yet.
+- **#471**, missing: Outcome: Persist an append-only or atomically replaced journal using fsync and rename; create output exclusively; write the plan before execution, retain failure and unstarted repetitions even if later steps fail. Nothing implements it yet.
+- **#471**, missing: Outcome: No changes to native proof arithmetic, publication, or matrix approval. Nothing implements it yet.
+- **#471**, missing: Tests: Stub subprocess tests for malformed JSON (reproduce above), unexpected payload, zero-exit empty reply, oversized reply, deadline, nonzero exit, interruption while saving, existing output, restart and failed-then-successful repeat; assert no evidence loss and ... Nothing implements it yet.
+- **#472**, missing: Outcome: Own crates/fzkml-core/src/model_workloads.rs and bin/fzkml-m5-proof.rs; coordinate #409/#391 portable verifier and #460 planner. Nothing implements it yet.
+- **#472**, missing: Outcome: Add a fresh-process verify-only entry point or shared library using externally supplied expected key digest/relation and independently expected synthetic case outputs. Reuse reviewed bounded canonical decoders; verify public field count and all proof bytes. Nothing implements it yet.
+- **#472**, missing: Outcome: Version the Python manifest adapter separately; retain original v2 observed file as historical local-run evidence without independent recheck. Mark independent verification status per case. No report upload. Nothing implements it yet.
+- **#472**, missing: Outcome: Integrate a bounded CPU smoke for one new artifact and verifier negative checks; keep full suite/repetitions under reviewed scheduled budget and reconcile #460. Nothing implements it yet.
+- **#472**, missing: Tests: Fresh detached verify of one artifact per each of three relations and all eight cases in the full bounded local run. Nothing implements it yet.
+- **#473**, missing: Outcome: Own transport.rs and focused local transport tests. Define reviewed local role limits for concurrent connections, pre-authentication work, bounded frame and absolute frame/connection deadlines, and shutdown/drain budget; maintain current signed hello and ... Nothing implements it yet.
+- **#473**, missing: Outcome: Preserve exact protocol admission, duplicate and release semantics; never hold global state lock during socket reads/writes. Stop accepting on shutdown and close/drain remaining connection resources without changing ledger state. Nothing implements it yet.
+- **#473**, missing: Outcome: Distinguish clean EOF from incomplete frame, enforce consistent limits for read/write APIs, and use registered stable rejection codes. Respect supported same-host trust boundary; do not add Internet exposure. Nothing implements it yet.
+- **#473**, missing: Tests: Deterministic small local tests demonstrate configured bounds, valid request after capacity recovers, incomplete-frame refusal, orderly shutdown with idle connections, timeout cleanup, concurrent valid authenticated calls, and no duplicate commit. Nothing implements it yet.
+- **#474**, missing: Outcome: Design a versioned local history manifest and streaming/incremental consumer over the existing receipt and skip formats. Own new chain-reader module and tests; coordinate #391/#409 (portable verifier), #193 (candidate v3) and #217. Nothing implements it yet.
+- **#474**, missing: Outcome: Keep working set bounded (current frontier plus explicitly bounded continuity metadata). Do not verify interior receipts repeatedly merely to check adjacent links; measure verify count and use a typed verified-frontier abstraction. Nothing implements it yet.
+- **#474**, missing: Outcome: Return one bounded verdict with first failing position, count, verified tip and limitations, never expose internal receipt payloads publicly. Nothing implements it yet.
+- **#474**, missing: Tests: Local synthetic fixtures for 3+ connected receipts, valid supported skip and rotation, wrong genesis/tip, omitted/reordered/duplicate record, divergent authority/lineage, stale checkpoint, invalid proof, size cap and unsupported epoch. Nothing implements it yet.
+- **#475**, missing: Outcome: Own new versioned spec under specs/models/, independent Python exact-reference module and Rust reference adapter with golden vectors. Coordinate #463 and existing ridge/adapters source owners. Nothing implements it yet.
+- **#475**, missing: Outcome: Define manifest fields: relation/basis/model/optimizer/initialization and numeric-policy IDs, total coordinates, canonical chunk count/order/width, weights/cohort, round context and payload commitments. Nothing implements it yet.
+- **#475**, missing: Outcome: Derive a reference digest binding the canonical ordered vector and round identity; show chunk partition invariance and tamper rejection. Model cost in bytes/constraints/peak working set, including commitments, keys, packets and replay. Nothing implements it yet.
+- **#475**, missing: Outcome: Deliver an ADR comparing whole-vector, chunked and recursive proof options; specify actual missing context/state/key/schema fields, with upstream issue dependencies and migration/refusal behavior. Nothing implements it yet.
+- **#475**, missing: Tests: Golden Rust/Python cases for complete ordered chunks and exact expected aggregate. Reject missing/duplicate/reordered chunks, mixed round/basis/cohorts, wrong denominator, range/norm overflow and stale parent; no output on incomplete collection. Nothing implements it yet.
