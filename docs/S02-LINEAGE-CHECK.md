@@ -71,6 +71,8 @@ the `wrong-schema-snapshot` run, generated from a clean tree at the commit in
 its `source` field. The tests check that it is schema-valid, failed for the
 expected reason, and was made against the current fixture digest. If the
 fixture changes, the retained result must be regenerated.
+Its `implementation_digests` describe that source commit. `lineage_check.py` has since
+gained a type annotation for mypy 2.5, so its current digest differs; its behavior does not.
 
 ## CI
 
