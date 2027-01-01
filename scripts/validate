@@ -42,6 +42,7 @@ MYPYPATH=scripts:tests:experiments/s03_paired_cell:src:bindings/python:. uv run 
   --exclude '^experiments/m5_s03_(adapters|families|language)/run\.py$' \
   --exclude '^(bindings/python/fzkml_native/torch_adapter|scripts/profile_language|tests/test_language)\.py$' \
   --exclude '^(scripts/s02_coalition_value|tests/test_s02_coalition_value(_independent)?)\.py$' \
+  --exclude '^(experiments/m5/(cases|run|workloads)|tests/test_s05_model_workloads)\.py$' \
   bindings/python experiments python reference scripts specifications src tests
 MYPYPATH=.:src uv run --locked mypy --explicit-package-bases scripts/s02_coalition_value.py tests/test_s02_coalition_value.py tests/test_s02_coalition_value_independent.py
 lane governance
@@ -79,13 +80,23 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_reje
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_release_identity.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_observer_views.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_privacy_skipped.py -v
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_run_observers.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_canary_harness.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_m0_range_ledger.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_binding.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_data_policy_run.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_deletion_scenarios.py -v
+# Correction records on synthetic runs (#196).
+CORRECTIONS="python/fzkml_math/correction_log.py tests/test_correction_log.py python/fzkml_math/lifecycle.py tests/test_lifecycle.py"
+uv run --locked ruff check $CORRECTIONS
+uv run --locked ruff format --check $CORRECTIONS
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $CORRECTIONS
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_correction_log.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_lifecycle.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v2.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_state_v3.py -v
+PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_context_v3.py -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_continuation_v2.py -v
 PYTHONPATH=.:src uv run --locked python scripts/exercise_data_policy.py --output "$(mktemp -d)/report.json" >/dev/null
 # Every privacy assumption maps to a runtime check, a declared value or an open gap (#55-#57).
@@ -119,6 +130,13 @@ PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_cl
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_review_packet.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pilot_review_packet.py -v
 
+# Each S02 assumption is broken once; its named test must notice (#60, #114).
+S02_MUTATIONS="scripts/check_regression_mutations.py tests/test_regression_mutations.py tests/test_s02_misleading_evidence.py"
+uv run --locked ruff check $S02_MUTATIONS
+uv run --locked ruff format --check $S02_MUTATIONS
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $S02_MUTATIONS
+PYTHONPATH=.:src uv run --locked python -m unittest tests.test_regression_mutations -v
+uv run --locked python scripts/check_regression_mutations.py
 # S02 reference port (#197).
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p 'test_s02_*.py' -v
 PYTHONPATH=.:src uv run --locked python -m unittest discover -s tests -p test_pilot_sensitivity.py -v
@@ -142,6 +160,12 @@ if [[ $lineage_status != 1 ]] || ! grep -q '"message": "claimed-initial-snapshot
   echo "S02 lineage check: wrong snapshot exited $lineage_status, expected 1 with the identity mismatch" >&2
   exit 1
 fi
+# Recorded run of the S02 data references (#20, #97-#102); its tests run with test_s02_*.py.
+DATA_RUN="python/fzkml_math/data_run.py scripts/run_s02_data.py tests/test_s02_data_run.py"
+uv run --locked ruff check $DATA_RUN
+uv run --locked ruff format --check $DATA_RUN
+MYPYPATH=.:src:bindings/python uv run --locked mypy --explicit-package-bases $DATA_RUN
+PYTHONPATH=.:src uv run --locked python scripts/run_s02_data.py --repeats 3 --output "$(mktemp -d)/s02-data-run.json"
 
 # OS-30 (#236): round-cost harness and the committed record.
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_round_cost.py -v
@@ -156,5 +180,14 @@ PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_cpu_
 # Tests that no entry point ran before the entry-point check (S06, S07, S08 and report context).
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_pq_audit.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_report_context.py -v
+# M5 workloads. experiments/m5/workloads.py stays byte-identical to #160: s06_edge_process pins it.
+uv run --locked ruff check experiments/m5 tests/test_s05_model_workloads.py
+uv run --locked ruff format --check experiments/m5 tests/test_s05_model_workloads.py
+MYPYPATH=experiments/m5:src:. uv run --locked mypy --explicit-package-bases --follow-imports=silent experiments/m5/cases.py experiments/m5/run.py tests/test_s05_model_workloads.py
+PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p test_s05_model_workloads.py -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s06_*.py' -v
 PYTHONPATH=src uv run --locked python -m unittest discover -s tests -p 'test_s07_*.py' -v
+FRONTIER="python/fzkml_math/progress.py experiments/s05_certified_frontier/run.py tests/test_s07_certified_frontier.py"
+uv run --locked ruff check $FRONTIER
+uv run --locked ruff format --check $FRONTIER
+MYPYPATH=.:src uv run --locked mypy --explicit-package-bases $FRONTIER
