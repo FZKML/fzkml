@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "main_revision": "f42ce3d880b92831d6916a3b1125ff75501cab98",
-  "recorded_on": "2026-12-28",
+  "main_revision": "a35d29c4280a36dd358a65053a17025675fc9efb",
+  "recorded_on": "2027-01-01",
   "limitations": [
     "The ledger is a work record. It closes no issue, changes no acceptance criterion and is not a review.",
     "Criteria text is copied from each issue. Issues without a checklist are summarized from their outcome and tests. Conditions outside the checklist start with \"Also required\".",
     "branch-only covers open pull requests and old branches. history lists the pull requests that the text or comments of an issue name; a mention is not proof that the pull request implements it.",
-    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 44, 46, 49, 50, 51, 52, 63, 64, 65, 76, 77, 78, 80, 81, 101, 113, 193, 195, 196, 237 and 346 between 26 and 28 December 2026 after merges; the owners have not checked those updates. Issues 458 to 466 have no owner yet.",
+    "Rows of S01, S02, S03 and S05 include corrections that those sessions sent on 23 December 2026. An owner check is not an independent review. S04 updated the rows of issues 36, 39, 44, 46, 49, 50, 51, 52, 53, 63, 64, 65, 76, 77, 78, 80, 81, 83, 89, 90, 92, 93, 94, 101, 102, 193, 195, 196, 237 and 346 between 26 December 2026 and 1 January 2027 after merges; the owners have not checked those updates. Issues 458 to 466 and 470 to 475 have no owner yet.",
     "Hosted runs show conformance on synthetic inputs. They do not establish security, privacy or an independent review."
   ],
   "session_prs": [
@@ -69,7 +69,6 @@
       "pr": 124,
       "content": "partly-on-old-branch-only",
       "open_prs": [
-        422,
         426
       ]
     },
@@ -102,9 +101,7 @@
     {
       "pr": 129,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        415
-      ]
+      "open_prs": []
     },
     {
       "pr": 130,
@@ -121,9 +118,7 @@
     {
       "pr": 132,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        422
-      ]
+      "open_prs": []
     },
     {
       "pr": 133,
@@ -212,9 +207,7 @@
     {
       "pr": 160,
       "content": "partly-on-old-branch-only",
-      "open_prs": [
-        415
-      ]
+      "open_prs": []
     },
     {
       "pr": 161,
@@ -409,6 +402,23 @@
     },
     {
       "pr": 429,
+      "content": "partly-on-old-branch-only",
+      "open_prs": []
+    },
+    {
+      "pr": 437,
+      "content": "in-open-pull-request",
+      "open_prs": [
+        414
+      ]
+    },
+    {
+      "pr": 438,
+      "content": "partly-on-old-branch-only",
+      "open_prs": []
+    },
+    {
+      "pr": 445,
       "content": "partly-on-old-branch-only",
       "open_prs": []
     },
@@ -867,12 +877,12 @@
           73,
           121,
           144,
+          445,
           446
         ],
         "open": [
           414,
-          418,
-          445
+          418
         ],
         "closed-unmerged": []
       }
@@ -911,7 +921,10 @@
       ],
       "next_action": "Maintainer: name a reviewer for the fixture provenance policy in specs/m0/fixtures-v0.1.md.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          422,
+          434
+        ],
         "merged-to-session-branch": [
           69,
           70,
@@ -921,10 +934,7 @@
           124,
           144
         ],
-        "open": [
-          422,
-          434
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -1976,7 +1986,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "no",
+      "on_main": "yes",
       "prs": [
         415,
         438
@@ -1984,18 +1994,18 @@
       "criteria": [
         {
           "text": "Equal-norm opposing updates both pass the property relation while causing different learning outcomes.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "Two updates with the same norm take the error from 13 to 0 or to 52 (#415)."
         },
         {
           "text": "Full-training-proof cases distinguish correct execution on harmful inputs from incorrect execution.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "A flipped label proves correctly and moves the held-out loss from 2 to 54 (#415)."
         },
         {
           "text": "Reports separate validity, statistical utility, Byzantine tolerance and source authenticity.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "experiments/m5/contract-v1.json separates proved, transparent and protected parts (#415)."
         },
         {
           "text": "Also required: GOVERNANCE.md asks for a qualified reviewer independent of the author.",
@@ -2003,18 +2013,18 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows. S01 confirms the three new relations first.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the three new relations. #415 merged on 29 December without one.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          415
+        ],
         "merged-to-session-branch": [
           69,
           70,
-          270
-        ],
-        "open": [
-          415,
+          270,
           438
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -2060,7 +2070,8 @@
           311,
           349,
           377,
-          385
+          385,
+          434
         ],
         "merged-to-session-branch": [
           69,
@@ -2080,8 +2091,7 @@
           229
         ],
         "open": [
-          421,
-          434
+          421
         ],
         "closed-unmerged": []
       }
@@ -2128,7 +2138,8 @@
           307,
           311,
           349,
-          377
+          377,
+          433
         ],
         "merged-to-session-branch": [
           69,
@@ -2143,8 +2154,7 @@
           227
         ],
         "open": [
-          421,
-          433
+          421
         ],
         "closed-unmerged": []
       }
@@ -2189,7 +2199,8 @@
           306,
           307,
           311,
-          349
+          349,
+          433
         ],
         "merged-to-session-branch": [
           70,
@@ -2200,8 +2211,7 @@
           181
         ],
         "open": [
-          421,
-          433
+          421
         ],
         "closed-unmerged": []
       }
@@ -2259,7 +2269,8 @@
           307,
           311,
           377,
-          419
+          419,
+          433
         ],
         "merged-to-session-branch": [
           70,
@@ -2275,8 +2286,7 @@
         ],
         "open": [
           409,
-          421,
-          433
+          421
         ],
         "closed-unmerged": []
       }
@@ -2375,7 +2385,8 @@
       "next_action": "Maintainer: name an independent privacy reviewer for the compression reference, which is on main.",
       "history": {
         "merged-to-main": [
-          387
+          387,
+          434
         ],
         "merged-to-session-branch": [
           68,
@@ -2387,9 +2398,7 @@
           164,
           180
         ],
-        "open": [
-          434
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -2703,7 +2712,7 @@
           "evidence": "#453 bounds connections, waiting submissions and bytes. The authority on main has no connection limit and no bounded queue."
         }
       ],
-      "next_action": "S03: resolve the conflict of #453 with #456. Review and merge it after #436 and #432, whose behavior its texts describe.",
+      "next_action": "S03: resolve the conflict of #453 with #456. Review and merge it after #436, whose behavior its texts describe.",
       "history": {
         "merged-to-main": [
           233,
@@ -2764,10 +2773,13 @@
           125,
           128,
           156,
+          425,
           428,
           429
         ],
-        "open": [],
+        "open": [
+          423
+        ],
         "closed-unmerged": []
       }
     },
@@ -2863,10 +2875,9 @@
           126,
           164
         ],
-        "open": [
-          276
-        ],
+        "open": [],
         "closed-unmerged": [
+          276,
           388
         ]
       }
@@ -2976,7 +2987,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         430
       ],
@@ -2984,7 +2995,7 @@
         {
           "text": "Every post-quantum claim names its threat model and all relevant primitive assumptions.",
           "status": "verified-on-main",
-          "evidence": "python/fzkml_math/pq_audit.py. #430 updates the transport row."
+          "evidence": "python/fzkml_math/pq_audit.py. Since #430 the transport row says quantum-vulnerable."
         },
         {
           "text": "Unsupported mixed configurations are clearly labeled.",
@@ -3002,19 +3013,18 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #430; the merge follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the post-quantum inventory. #430 merged on 1 January without one.",
       "history": {
         "merged-to-main": [
-          293
+          293,
+          430
         ],
         "merged-to-session-branch": [
           124,
           126,
           164
         ],
-        "open": [
-          430
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3159,11 +3169,10 @@
         ],
         "merged-to-session-branch": [
           127,
-          139
-        ],
-        "open": [
+          139,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3207,11 +3216,10 @@
           176
         ],
         "merged-to-session-branch": [
-          127
-        ],
-        "open": [
+          127,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3258,12 +3266,11 @@
           176
         ],
         "merged-to-session-branch": [
-          127
-        ],
-        "open": [
+          127,
           438,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3273,7 +3280,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3286,8 +3293,8 @@
         },
         {
           "text": "Specify zero-vector behavior, division-free cosine checks, integer ranges and payload binding.",
-          "status": "branch-only",
-          "evidence": "#415 proves the median. The cosine check is a reference only."
+          "status": "verified-on-main",
+          "evidence": "The median is proved (#415). The cosine check is a reference only."
         },
         {
           "text": "Separate public-reference filtering from private pairwise-distance disclosure; calibrate privacy to the actual robust function.",
@@ -3300,19 +3307,18 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent cryptography reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent cryptography reviewer for the median relation. #415 merged on 29 December without one.",
       "history": {
         "merged-to-main": [
           176,
-          288
+          288,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3330,13 +3336,13 @@
       "criteria": [
         {
           "text": "CPU smoke tests use a genuinely proved small relation and exact/reference comparisons.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "The classifier and training-step relations and their proof tests are on main (#415)."
         },
         {
           "text": "Any unsupported backward, optimizer, batch-normalization or preprocessing step is explicit.",
-          "status": "branch-only",
-          "evidence": "#415."
+          "status": "verified-on-main",
+          "evidence": "experiments/m5/contract-v1.json lists the unsupported assumptions (#415)."
         },
         {
           "text": "Matched public-data experiments report utility loss, full trace cost and protected/proof overhead.",
@@ -3349,19 +3355,18 @@
           "evidence": "No cryptography review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: choose one licensed public dataset for the utility comparison; cryptography review of #415 follows.",
+      "next_action": "Maintainer: choose one licensed public dataset for the utility comparison. An independent cryptography review of #415, which is on main, follows.",
       "history": {
         "merged-to-main": [
-          288
+          288,
+          415
         ],
         "merged-to-session-branch": [
           129,
-          158
-        ],
-        "open": [
-          415,
+          158,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3401,16 +3406,15 @@
       "next_action": "Maintainer: approve one licensed small transformer checkpoint and a machine to run it on.",
       "history": {
         "merged-to-main": [
-          175
+          175,
+          415
         ],
         "merged-to-session-branch": [
           129,
-          147
-        ],
-        "open": [
-          415,
+          147,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3422,7 +3426,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3431,7 +3435,7 @@
         {
           "text": "Each transfer artifact has a privacy unit, observer and release mechanism.",
           "status": "verified-on-main",
-          "evidence": "The model-family reference on main; #415 adds the proof relations."
+          "evidence": "The model-family reference on main."
         },
         {
           "text": "Evaluate utility and memorization/attack behavior without treating an unsuccessful attack as a privacy theorem.",
@@ -3449,18 +3453,17 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent privacy reviewer for the model-family reference, which is on main.",
       "history": {
         "merged-to-main": [
-          175
+          175,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3472,7 +3475,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3481,7 +3484,7 @@
         {
           "text": "Two identical silo marginals with different optimal joint predictors reproduce the identification failure.",
           "status": "verified-on-main",
-          "evidence": "The model-family reference on main; #415 adds the proof relations."
+          "evidence": "The model-family reference on main."
         },
         {
           "text": "Any aligned pairs, negative sampling, embeddings and cross-party losses have explicit privacy/provenance boundaries.",
@@ -3499,18 +3502,17 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent learning-validity reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent learning-validity reviewer for the model-family reference, which is on main.",
       "history": {
         "merged-to-main": [
-          177
+          177,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3522,7 +3524,7 @@
       "owner": "S05",
       "state": "awaiting-independent-review",
       "assessed_by": "S04; session S05 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         415,
         445
@@ -3531,7 +3533,7 @@
         {
           "text": "The fixture states which cross-silo links are available and under what authorization.",
           "status": "verified-on-main",
-          "evidence": "The model-family reference on main; #415 adds the proof relations."
+          "evidence": "The model-family reference on main."
         },
         {
           "text": "Bounded contribution and evaluation splits prevent repeated-entity leakage across train/test.",
@@ -3549,18 +3551,17 @@
           "evidence": "No privacy review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: name an independent privacy reviewer and have the review recorded in #415; the merge follows.",
+      "next_action": "Maintainer: name an independent privacy reviewer for the model-family reference, which is on main.",
       "history": {
         "merged-to-main": [
-          177
+          177,
+          415
         ],
         "merged-to-session-branch": [
-          129
-        ],
-        "open": [
-          415,
+          129,
           445
         ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3598,16 +3599,15 @@
       "history": {
         "merged-to-main": [
           177,
-          290
+          290,
+          415
         ],
         "merged-to-session-branch": [
           129,
-          160
-        ],
-        "open": [
-          415,
+          160,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -3651,11 +3651,11 @@
         ],
         "merged-to-session-branch": [
           132,
-          164
+          164,
+          445
         ],
         "open": [
-          426,
-          445
+          426
         ],
         "closed-unmerged": [
           297,
@@ -3707,7 +3707,9 @@
           143,
           321,
           323,
-          392
+          392,
+          422,
+          434
         ],
         "merged-to-session-branch": [
           132,
@@ -3715,10 +3717,7 @@
           142,
           144
         ],
-        "open": [
-          422,
-          434
-        ],
+        "open": [],
         "closed-unmerged": [
           299
         ]
@@ -3761,7 +3760,8 @@
         "merged-to-main": [
           225,
           321,
-          323
+          323,
+          422
         ],
         "merged-to-session-branch": [
           132,
@@ -3772,57 +3772,7 @@
           228,
           229
         ],
-        "open": [
-          422
-        ],
-        "closed-unmerged": [
-          297
-        ]
-      }
-    },
-    {
-      "issue": 100,
-      "title": "[FZK-R062] Measure compact summaries, cached witnesses and amortization",
-      "owner": "S02",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
-      "prs": [
-        422
-      ],
-      "criteria": [
-        {
-          "text": "Separate preprocessing, first-run and amortized cost, and report the actual number of reuse opportunities.",
-          "status": "branch-only",
-          "evidence": "#422 times preparation, first use and seven reuses apart."
-        },
-        {
-          "text": "Cache keys bind data/model/preprocessing/policy versions and invalidate on change.",
-          "status": "verified-on-main",
-          "evidence": "tests/test_s02_summaries.py refuses a cached entry after a change of data, model, preprocessing or policy."
-        },
-        {
-          "text": "Report exactness or approximation bounds, summary dimension and privacy of released statistics.",
-          "status": "on-main-unverified",
-          "evidence": "The summary is exact and not private. S02 checks this criterion on main after #422 merges."
-        }
-      ],
-      "next_action": "Merge #422, which measures the three criteria; S02 then checks them on main. Proof amortization stays open.",
-      "history": {
-        "merged-to-main": [
-          225
-        ],
-        "merged-to-session-branch": [
-          132,
-          151,
-          226,
-          227,
-          228,
-          229
-        ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3832,9 +3782,9 @@
       "issue": 101,
       "title": "[FZK-R063] Verify retained-set deletion and model removal transitions",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         420,
         422
@@ -3852,8 +3802,8 @@
         },
         {
           "text": "Deletion effects on source snapshots, caches and privacy accounting are explicit.",
-          "status": "branch-only",
-          "evidence": "#422 records the effect on snapshots and accounting. The scan for copies that a deletion missed is on main (#420)."
+          "status": "verified-on-main",
+          "evidence": "The recorded run states the effect on snapshots and accounting (#422), and the clients' copies can be deleted (#432). An old summary file stays readable until somebody deletes it."
         },
         {
           "text": "Also required: the review tier of the issue includes EXTERNAL_REVIEW.",
@@ -3861,21 +3811,20 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Maintainer: merge #422 and name an external reviewer; S03 then adds the client deletion command for the decided purge rule.",
+      "next_action": "Maintainer: name an external reviewer for the deletion and removal reference (DEC-10).",
       "history": {
         "merged-to-main": [
           327,
           348,
-          420
+          420,
+          422
         ],
         "merged-to-session-branch": [
           125,
           128,
           139
         ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -3885,9 +3834,9 @@
       "issue": 102,
       "title": "[FZK-R064] Reproduce private contribution valuation and reward limitations",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-independent-review",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         422
       ],
@@ -3899,8 +3848,8 @@
         },
         {
           "text": "Reward recipients, credentials and payment visibility are explicit.",
-          "status": "branch-only",
-          "evidence": "The note on recipients, credentials and payment visibility is in #422."
+          "status": "verified-on-main",
+          "evidence": "experiments/s02-data-run/README.md lists recipients, credentials and who sees what (#422)."
         },
         {
           "text": "No real payment or incentive deployment occurs without a separately authorized design and experiment.",
@@ -3913,12 +3862,13 @@
           "evidence": "No independent review is recorded, and nobody is appointed (DEC-10)."
         }
       ],
-      "next_action": "Merge #422, which states reward recipients, credentials and payment visibility (criterion 2); an external review follows.",
+      "next_action": "Maintainer: name an external reviewer for the valuation reference (DEC-10).",
       "history": {
         "merged-to-main": [
           285,
           326,
-          348
+          348,
+          422
         ],
         "merged-to-session-branch": [
           125,
@@ -3930,9 +3880,7 @@
           179,
           186
         ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": [
           297
         ]
@@ -4097,11 +4045,11 @@
           141,
           144,
           156,
-          182
+          182,
+          437
         ],
         "open": [
-          414,
-          437
+          414
         ],
         "closed-unmerged": [
           297,
@@ -4279,77 +4227,6 @@
         ],
         "open": [],
         "closed-unmerged": []
-      }
-    },
-    {
-      "issue": 113,
-      "title": "[CI-18] Create the transcript-disclosure regression harness",
-      "owner": "S04",
-      "state": "awaiting-maintainer",
-      "assessed_by": "S04, at the recorded main revision",
-      "on_main": "yes",
-      "prs": [
-        419
-      ],
-      "paths": [
-        "specs/privacy/canary-harness-v2.json",
-        "src/fzkml_transcript/canary_harness.py",
-        "tests/test_canary_harness.py"
-      ],
-      "receipts": [
-        "https://github.com/FZKML/fzkml/actions/runs/51843152299"
-      ],
-      "criteria": [
-        {
-          "text": "Checked-in versioned specification and representative positive/negative synthetic fixtures.",
-          "status": "verified-on-main",
-          "evidence": "specs/privacy/canary-harness-v1.json and its fixtures."
-        },
-        {
-          "text": "One locally reproducible command and CI workflow with bounded timeout/permissions/resources.",
-          "status": "verified-on-main",
-          "evidence": "scripts/validate-aggregation runs it, bounded, in the required proof job."
-        },
-        {
-          "text": "Schema-valid result includes source/ref/fixture IDs, raw outcomes, failures and meaningful limitations.",
-          "status": "verified-on-main",
-          "evidence": "schemas/canary-harness-result-2.0.0.json."
-        },
-        {
-          "text": "A deliberate mutation fails the relevant workflow; skipped, unsupported and canceled are never reported as passed.",
-          "status": "verified-on-main",
-          "evidence": "Since #419, one run leaks on purpose and the job passes only if every leak is found. No check may be unsupported. The hosted run of 43bece7 passed."
-        },
-        {
-          "text": "Work is reviewed against its listed prerequisite issues, not merely checked for passing unit tests.",
-          "status": "awaiting-maintainer",
-          "evidence": "No review against the prerequisite issues is recorded by anyone other than the author."
-        }
-      ],
-      "next_action": "Maintainer: review the harness against its prerequisites #18, #52 and #57, or name what is missing.",
-      "history": {
-        "merged-to-main": [
-          188,
-          189,
-          261,
-          302,
-          306,
-          309,
-          399,
-          412,
-          419
-        ],
-        "merged-to-session-branch": [
-          128,
-          131
-        ],
-        "open": [
-          421,
-          434
-        ],
-        "closed-unmerged": [
-          401
-        ]
       }
     },
     {
@@ -4540,15 +4417,14 @@
           256,
           392,
           402,
-          420
+          420,
+          422
         ],
         "merged-to-session-branch": [
           264,
           274
         ],
-        "open": [
-          422
-        ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -4600,9 +4476,9 @@
       "issue": 196,
       "title": "[OS-08] Write the pilot data policy v0.1: consent-policy document, retention, deletion and correction of run artifacts",
       "owner": "S02",
-      "state": "needs-integration",
+      "state": "awaiting-maintainer",
       "assessed_by": "S04; session S02 checked the row",
-      "on_main": "partly",
+      "on_main": "yes",
       "prs": [
         420,
         432
@@ -4610,8 +4486,8 @@
       "criteria": [
         {
           "text": "Outcome: a versioned data policy, and an exercise that deletes what the policy allows.",
-          "status": "branch-only",
-          "evidence": "Policy 0.3 and its exercise are on main, and so is the draft of 0.4.0 with the decided rules (#420). The runtime cannot delete everything the draft allows until #432 merges."
+          "status": "awaiting-maintainer",
+          "evidence": "Policy 0.3 and its exercise are on main. The draft of 0.4.0 holds the decided periods and takes effect only with version 3, which waits for the maintainer (#193)."
         },
         {
           "text": "Tests: a deletion removes source rows and unreleased shares, and a released observation stays.",
@@ -4620,8 +4496,8 @@
         },
         {
           "text": "Also required: a command that deletes a client's retry files.",
-          "status": "branch-only",
-          "evidence": "#432."
+          "status": "verified-on-main",
+          "evidence": "fzkml-run client-forget (#432)."
         },
         {
           "text": "Also required: DEC-9, the data-rights owner.",
@@ -4629,7 +4505,7 @@
           "evidence": "#234 comment 8002407748 names the repository maintainer. Runs and requests of the maintainer need a second approver, and stay refused until one is named."
         }
       ],
-      "next_action": "Merge #432. S02 then activates consent policy 0.4.0 together with version 3 (#193).",
+      "next_action": "Maintainer: approve version 3 (#193). S02 then activates consent policy 0.4.0 with it.",
       "history": {
         "merged-to-main": [
           224,
@@ -4641,13 +4517,13 @@
           379,
           393,
           419,
-          420
+          420,
+          432
         ],
         "merged-to-session-branch": [
           254
         ],
         "open": [
-          432,
           436
         ],
         "closed-unmerged": []
@@ -5105,18 +4981,25 @@
           411,
           412,
           413,
+          415,
           416,
           417,
           419,
           420,
+          422,
           424,
+          430,
+          432,
+          433,
+          434,
           435,
           442,
           443,
           451,
           452,
           454,
-          456
+          456,
+          457
         ],
         "merged-to-session-branch": [
           72,
@@ -5159,33 +5042,28 @@
           425,
           428,
           429,
+          437,
+          438,
+          445,
           446
         ],
         "open": [
-          276,
           409,
           414,
-          415,
           418,
           421,
-          422,
           423,
           426,
           427,
-          430,
           431,
-          432,
-          433,
-          434,
           436,
-          437,
-          438,
           440,
           444,
-          445,
           449,
           453,
-          457
+          467,
+          468,
+          469
         ],
         "closed-unmerged": [
           134,
@@ -5195,6 +5073,7 @@
           231,
           232,
           239,
+          276,
           313,
           314,
           315,
@@ -5309,57 +5188,6 @@
       }
     },
     {
-      "issue": 259,
-      "title": "[S03 follow-up] Client retry cache, recipient forget after release, and a fault point inside reserve",
-      "owner": "S03",
-      "state": "needs-integration",
-      "assessed_by": "S04; session S03 checked the row",
-      "on_main": "partly",
-      "prs": [
-        420,
-        432,
-        436
-      ],
-      "criteria": [
-        {
-          "text": "Part 1: a stopped client sends the same bytes again, and its files have a deletion rule.",
-          "status": "branch-only",
-          "evidence": "The retry cache is on main and tested. #432 adds the deletion command."
-        },
-        {
-          "text": "Part 2: recipient packets are deleted after release.",
-          "status": "verified-on-main",
-          "evidence": "recipient_forget_after_release_purges_store_and_refuses_later_requests."
-        },
-        {
-          "text": "Part 3: a fault point inside the reservation.",
-          "status": "verified-on-main",
-          "evidence": "restart_k0_inside_reserve_before_commit."
-        }
-      ],
-      "next_action": "Merge #432, which adds the client command that deletes a finished round's retry files.",
-      "history": {
-        "merged-to-main": [
-          244,
-          260,
-          263,
-          272,
-          296,
-          333,
-          334,
-          336,
-          407,
-          420
-        ],
-        "merged-to-session-branch": [],
-        "open": [
-          432,
-          436
-        ],
-        "closed-unmerged": []
-      }
-    },
-    {
       "issue": 346,
       "title": "[S03 follow-up] Retired authority keys: same-second rotation overwrites, non-atomic key write, copies in derived setups",
       "owner": "S03",
@@ -5405,10 +5233,10 @@
         {
           "text": "Also required: #397 asks for the custody decision before this issue closes.",
           "status": "awaiting-maintainer",
-          "evidence": "Open: who holds retired keys (DEC-5), what happens to setups made before a rotation, and whether losing a retired key is an incident."
+          "evidence": "Decided on 1 January 2027: losing a retired key is an incident (#346 comment 8290506984). Open: its severity, who holds retired keys (DEC-5) and what happens to setups made before a rotation."
         }
       ],
-      "next_action": "Maintainer: say who holds retired authority keys (DEC-5), what happens to setups made before a rotation, and whether losing one is an incident.",
+      "next_action": "Maintainer: say who holds retired authority keys (DEC-5), what happens to setups made before a rotation, and how severe a lost key is.",
       "history": {
         "merged-to-main": [
           347,
@@ -5494,13 +5322,14 @@
       ],
       "next_action": "Unclaimed: add the seen and unseen transition diagnostic beside the v1 language runner, without changing the v1 files.",
       "history": {
-        "merged-to-main": [],
-        "merged-to-session-branch": [],
-        "open": [
-          415,
+        "merged-to-main": [
+          415
+        ],
+        "merged-to-session-branch": [
           438,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5569,15 +5398,16 @@
           "evidence": "Nothing implements it yet."
         }
       ],
-      "next_action": "Unclaimed: add the two fixed producer definitions to the planner. The final run needs #445 on main and a maintainer approval of the digests.",
+      "next_action": "Unclaimed: add the two fixed producer definitions to the planner. The final run needs the matrix of #445, which S05 first has to bring to main, and a maintainer approval of the digests.",
       "history": {
-        "merged-to-main": [],
-        "merged-to-session-branch": [],
-        "open": [
-          415,
+        "merged-to-main": [
+          415
+        ],
+        "merged-to-session-branch": [
           438,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5606,14 +5436,15 @@
           "evidence": "Nothing implements it yet."
         }
       ],
-      "next_action": "Unclaimed: write the parity test and the cold-start baseline on main first. The runtime change shares files with #409, #432, #436 and #453.",
+      "next_action": "Unclaimed: write the parity test and the cold-start baseline on main first. The runtime change shares files with #409, #436 and #453.",
       "history": {
-        "merged-to-main": [],
+        "merged-to-main": [
+          432
+        ],
         "merged-to-session-branch": [],
         "open": [
           409,
           423,
-          432,
           436,
           444,
           453
@@ -5654,10 +5485,10 @@
       "next_action": "Unclaimed: write the versioned generation plan for the second language benchmark before any scoring.",
       "history": {
         "merged-to-main": [],
-        "merged-to-session-branch": [],
-        "open": [
+        "merged-to-session-branch": [
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5694,11 +5525,11 @@
       "next_action": "Unclaimed: reproduce the three rows of the issue as controls, then extend the comparison to all public bases.",
       "history": {
         "merged-to-main": [],
-        "merged-to-session-branch": [],
-        "open": [
+        "merged-to-session-branch": [
           438,
           445
         ],
+        "open": [],
         "closed-unmerged": []
       }
     },
@@ -5814,29 +5645,283 @@
       "next_action": "S04: rehearse the four stacks in local worktrees and report conflicts, starting with #423, which now conflicts with main.",
       "history": {
         "merged-to-main": [
-          424
+          415,
+          424,
+          432,
+          457
         ],
         "merged-to-session-branch": [
+          437,
+          438,
+          445,
           446
         ],
         "open": [
           414,
-          415,
           418,
           423,
           431,
-          432,
           436,
-          437,
-          438,
           444,
-          445,
-          453,
-          457
+          453
         ],
         "closed-unmerged": [
           232
         ]
+      }
+    },
+    {
+      "issue": 470,
+      "title": "[P0] M5 retained evidence: bind exact case cardinality, claim IDs and source provenance",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own experiments/m5/run-v1.schema.json, validate/check_proofs in run.py and tests/test_s05_model_workloads.py. Coordinate with the M5 runner and independent proof evidence tasks; split changes by function. Leave workloads.py pinned by s06_edge_process.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Require exactly the declared relation set and exact case ID set per relation, no duplicates, deterministic canonical order or explicit order-independent validation.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Compare claim IDs, provenance, scope, reproduction command and required source-file keys to the declared contract.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Keep outcome axes separate: structural validity, provenance checked/unavailable, proof check status, publication authorization. No label promotion from self-reported metadata.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Regression tests for the three observed accepted mutants, duplicate/wrong relation, duplicated coordinates, omitted source member, wrong claim and forged historical source. Original archival run remains interpretable; verify actual source where accessible.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the regression tests for the three accepted mutants first. Agree the next record schema with #471 and #472.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 471,
+      "title": "[P1] M5 runner: retain malformed or interrupted attempts with bounded output and atomic checkpoints",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own attempt/record/main in experiments/m5/run.py and a new focused test module; coordinate run schema with M5 retained-evidence task.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Define explicit versioned attempt states planned/running/completed/timeout/failed/malformed/interrupted/not-run.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Persist an append-only or atomically replaced journal using fsync and rename; create output exclusively; write the plan before execution, retain failure and unstarted repetitions even if later steps fail.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: No changes to native proof arithmetic, publication, or matrix approval.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Stub subprocess tests for malformed JSON (reproduce above), unexpected payload, zero-exit empty reply, oversized reply, deadline, nonzero exit, interruption while saving, existing output, restart and failed-then-successful repeat; assert no evidence loss and ...",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the failing test for an invalid JSON reply first. Agree the next record schema with #470 and #472.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 472,
+      "title": "[P0] Add independently re-verifiable proof bundles for M5 median and neural relations",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own crates/fzkml-core/src/model_workloads.rs and bin/fzkml-m5-proof.rs; coordinate #409/#391 portable verifier and #460 planner.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Add a fresh-process verify-only entry point or shared library using externally supplied expected key digest/relation and independently expected synthetic case outputs. Reuse reviewed bounded canonical decoders; verify public field count and all proof bytes.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Version the Python manifest adapter separately; retain original v2 observed file as historical local-run evidence without independent recheck. Mark independent verification status per case. No report upload.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Integrate a bounded CPU smoke for one new artifact and verifier negative checks; keep full suite/repetitions under reviewed scheduled budget and reconcile #460.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Fresh detached verify of one artifact per each of three relations and all eight cases in the full bounded local run.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: specify the evidence envelope and a verify-only command with external trust anchors. An independent cryptography review follows.",
+      "history": {
+        "merged-to-main": [
+          415
+        ],
+        "merged-to-session-branch": [],
+        "open": [
+          409
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 473,
+      "title": "[P1] Bound run-role connection admission and graceful shutdown independently of proof queues",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own transport.rs and focused local transport tests. Define reviewed local role limits for concurrent connections, pre-authentication work, bounded frame and absolute frame/connection deadlines, and shutdown/drain budget; maintain current signed hello and ...",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Preserve exact protocol admission, duplicate and release semantics; never hold global state lock during socket reads/writes. Stop accepting on shutdown and close/drain remaining connection resources without changing ledger state.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Distinguish clean EOF from incomplete frame, enforce consistent limits for read/write APIs, and use registered stable rejection codes. Respect supported same-host trust boundary; do not add Internet exposure.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Deterministic small local tests demonstrate configured bounds, valid request after capacity recovers, incomplete-frame refusal, orderly shutdown with idle connections, timeout cleanup, concurrent valid authenticated calls, and no duplicate commit.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: check the overlap with #453, which already bounds connections in the live roles, before writing code in transport.rs.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 474,
+      "title": "[P1] Verify bounded multi-round evidence histories with an incremental trust-preserving chain reader",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Design a versioned local history manifest and streaming/incremental consumer over the existing receipt and skip formats. Own new chain-reader module and tests; coordinate #391/#409 (portable verifier), #193 (candidate v3) and #217.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Keep working set bounded (current frontier plus explicitly bounded continuity metadata). Do not verify interior receipts repeatedly merely to check adjacent links; measure verify count and use a typed verified-frontier abstraction.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Return one bounded verdict with first failing position, count, verified tip and limitations, never expose internal receipt payloads publicly.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Local synthetic fixtures for 3+ connected receipts, valid supported skip and rotation, wrong genesis/tip, omitted/reordered/duplicate record, divergent authority/lineage, stale checkpoint, invalid proof, size cap and unsupported epoch.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the history manifest and its refusal tests. Reuse the existing receipt and skip checks.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [
+          409
+        ],
+        "closed-unmerged": []
+      }
+    },
+    {
+      "issue": 475,
+      "title": "[P1] Specify and test chunk-bound protected vector aggregation adapter for model statistics",
+      "owner": "unassigned",
+      "state": "ready-for-implementation",
+      "assessed_by": "S04, from the issue text only; nobody has claimed it",
+      "on_main": "no",
+      "prs": [],
+      "criteria": [
+        {
+          "text": "Outcome: Own new versioned spec under specs/models/, independent Python exact-reference module and Rust reference adapter with golden vectors. Coordinate #463 and existing ridge/adapters source owners.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Define manifest fields: relation/basis/model/optimizer/initialization and numeric-policy IDs, total coordinates, canonical chunk count/order/width, weights/cohort, round context and payload commitments.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Derive a reference digest binding the canonical ordered vector and round identity; show chunk partition invariance and tamper rejection. Model cost in bytes/constraints/peak working set, including commitments, keys, packets and replay.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Outcome: Deliver an ADR comparing whole-vector, chunked and recursive proof options; specify actual missing context/state/key/schema fields, with upstream issue dependencies and migration/refusal behavior.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        },
+        {
+          "text": "Tests: Golden Rust/Python cases for complete ordered chunks and exact expected aggregate. Reject missing/duplicate/reordered chunks, mixed round/basis/cohorts, wrong denominator, range/norm overflow and stale parent; no output on incomplete collection.",
+          "status": "missing",
+          "evidence": "Nothing implements it yet."
+        }
+      ],
+      "next_action": "Unclaimed: write the reference specification and the golden cases. No native circuit before the arithmetic and protocol reviews.",
+      "history": {
+        "merged-to-main": [],
+        "merged-to-session-branch": [],
+        "open": [],
+        "closed-unmerged": []
       }
     }
   ]

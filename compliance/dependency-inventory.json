@@ -7,7 +7,7 @@
     "Hosted runner tools and stdlib are external infrastructure."
   ],
   "lock_digests": {
-    "Cargo.lock": "0ea2689712d9a232febdb5327b551e0e8cc2bebc23a76cf7f171dab7301eaabf",
+    "Cargo.lock": "781d493b81a1da690982baf2d45c9ade75f0288658b59c841614562fa3ce1af6",
     "tools-requirements.txt": "733006d4dfccca27a3a781dad8aaa4cf6ed8d42515317a90823a187610b34ef5",
     "uv.lock": "f4244b16d8349e83b989ee0837bf0c22f7fcde92249aa621d40086d960e078a9"
   },
@@ -20,7 +20,7 @@
       ]
     },
     "dataLicense": "CC0-1.0",
-    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/6b5441289dbc373dcba305e5f7e5b6db40cf6ed9298e94f9e8bd53f5c3fe09ae",
+    "documentNamespace": "https://github.com/FZKML/fzkml/sbom/2b227313ec9004c2384f425a54aee493ada882162afd45b8d76bf1153b12e7dc",
     "hasExtractedLicensingInfos": [
       {
         "extractedText": "The author disclaims copyright to this source code.  In place of\na legal notice, here is a blessing:\n\n   May you do good and not evil.\n   May you find forgiveness for yourself and forgive others.\n   May you share freely, never taking more than you give.",
@@ -2212,7 +2212,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/rand@0.8.5",
+            "referenceLocator": "pkg:cargo/rand@0.8.8",
             "referenceType": "purl"
           }
         ],
@@ -2220,7 +2220,7 @@
         "licenseConcluded": "MIT",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "rand",
-        "versionInfo": "0.8.5"
+        "versionInfo": "0.8.8"
       },
       {
         "SPDXID": "SPDXRef-cargo-rand_chacha",
@@ -2416,7 +2416,7 @@
         "externalRefs": [
           {
             "referenceCategory": "PACKAGE-MANAGER",
-            "referenceLocator": "pkg:cargo/sha2@0.10.8",
+            "referenceLocator": "pkg:cargo/sha2@0.10.9",
             "referenceType": "purl"
           }
         ],
@@ -2424,7 +2424,7 @@
         "licenseConcluded": "MIT",
         "licenseDeclared": "MIT OR Apache-2.0",
         "name": "sha2",
-        "versionInfo": "0.10.8"
+        "versionInfo": "0.10.9"
       },
       {
         "SPDXID": "SPDXRef-cargo-shlex",

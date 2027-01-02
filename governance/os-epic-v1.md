@@ -2,7 +2,7 @@
 
 Generated from `governance/os-epic-v1.json` by `scripts/check_os_epic.py --write`.
 Charter decision DEC-4: **in-scope** (`docs/ADR-003-RUNTIME-SCOPE.md`). Blocked stages: none.
-Issue and exit states observed at `f42ce3d880b92831d6916a3b1125ff75501cab98` on 2026-12-28.
+Issue and exit states observed at `a35d29c4280a36dd358a65053a17025675fc9efb` on 2027-01-01.
 
 ## Stages
 
@@ -75,7 +75,7 @@ OS-31 (#218) also tracks #235. Closed report-adapter implementation. #218 owns h
 | DEC-2 | reviewer for workflow changes (GOVERNANCE.md:40-41) | repository maintainer | decided 2026-12-04: the maintainer reviews (not independent review) |
 | DEC-3 | DCO sign-off and landing of session-branch content (#148 cell, local commit c5b4fff8) | repository maintainer | decided 2026-12-04: land the #148 cell; c5b4fff8 unused |
 | DEC-4 | charter: is a federated-run runtime repository scope (ADR-003) | repository maintainer | decided 2026-12-04: in-scope (ADR-003 option A) |
-| DEC-5 | key custody, checkpoint holder and incident owner | repository maintainer | open |
+| DEC-5 | key custody, checkpoint holder and incident owner | repository maintainer | open; one part decided 2027-01-01: losing a retired authority key is an incident (#346 comment 8290506984) |
 | DEC-6 | recipient operators | repository maintainer | open |
 | DEC-7 | Context/State v2 and which relation digest is the identifier | repository maintainer | decided 2026-12-04: v2 as in docs/OS-27-CONTEXT-STATE-V2.md |
 | DEC-8 | new dependency for client-to-recipient packet encryption | repository maintainer | decided 2026-12-04: an HPKE crate may be added |

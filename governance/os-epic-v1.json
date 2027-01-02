@@ -3,8 +3,8 @@
   "id": "os-epic-v1",
   "written_against": "3ee01dd3972cb64d42e02a248655d9e7db48d968",
   "observed": {
-    "revision": "f42ce3d880b92831d6916a3b1125ff75501cab98",
-    "date": "2026-12-28"
+    "revision": "a35d29c4280a36dd358a65053a17025675fc9efb",
+    "date": "2027-01-01"
   },
   "charter": {
     "decision": "DEC-4",
@@ -73,7 +73,7 @@
       "id": "DEC-5",
       "subject": "key custody, checkpoint holder and incident owner",
       "owner": "repository maintainer",
-      "status": "open"
+      "status": "open; one part decided 2027-01-01: losing a retired authority key is an incident (#346 comment 8290506984)"
     },
     {
       "id": "DEC-6",

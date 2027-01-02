@@ -240,6 +240,27 @@ Three advisories cover the pinned uv 0.9.11. Version 0.13.4 fixes all of them.
   `src/`, and three run schemas (`specs/models`, `ci/assurance`). Those schemas
   describe recorded evidence, so old runs must still verify after the move.
 
+## Dispositions of the Dependabot PRs opened on 2026-12-29
+
+Each row is a proposal; the maintainer records the final decision on the PR.
+
+| PR | Bump | Failing checks and cause | Proposed disposition |
+| --- | --- | --- | --- |
+| #468 | rand 0.8.5 → 0.8.8 | governance: Rust inventory differs; validate, required-cpu: version not in `specs/dependency-acceptance-v1.json`; dco | Supersede by the signed-off change that adds this row |
+| #469 | sha2 0.10.8 → 0.10.9 | Same | Same |
+
+The published archives were compared (read on 2027-01-01):
+
+- **sha2:** the source gains one optional feature, `force-soft-compact`, which this
+  workspace does not enable. The code that compiles here is unchanged.
+- **rand, security fix:** 0.8.7 checks a deserialized `UniformChar`. That needs the
+  `serde1` feature, which is off here, so the repository was not exposed.
+- **rand, behavior change:** when `ThreadRng` cannot reseed, it now panics; before, it
+  went on with the old state. The only direct use here is `rand::random` for names of
+  temporary files in `fzkml-run`. Keys, blinding values and proofs draw from `OsRng`.
+- **rand, removed:** the `simd_support` feature, which is not used here.
+- **Licences:** the texts are byte-identical.
+
 ## mypy 2.5.0 (#467, 2027-01-01)
 
 | PR | Bump | Failing checks and cause | Proposed disposition |
