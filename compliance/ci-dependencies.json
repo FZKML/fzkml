@@ -302,27 +302,27 @@
     },
     {
       "name": "mypy",
-      "version": "2.4.1",
-      "source": "https://files.pythonhosted.org/packages/4a/3c/78ecece71ee4b5445389a4ccd11627cfb9c69e4de554d11060171f376305/mypy-2.4.1.tar.gz",
-      "sha256": "63b590965691e540a335fa74dadf31a7069142f6b72e234689bbd244edf55623",
+      "version": "2.5.0",
+      "source": "https://files.pythonhosted.org/packages/ff/85/13e41bf81822685e87e4093e08a810504e22e15c6f9a4c3fe24cd95b264b/mypy-2.5.0.tar.gz",
+      "sha256": "98b7f06ae06aa27862e051eb6ac72292f23f6dc2db0a38086febec62d4256ad6",
       "license_expression": "MIT",
       "license_files": [
         {
           "path": "compliance/third-party/ci-mypy-LICENSE",
           "sha256": "fdf1cd17f50e1305ed8cfd37467312d27a984648dba622cef70573b5512e4e1b",
-          "source_member": "mypy-2.4.1/LICENSE"
+          "source_member": "mypy-2.5.0/LICENSE"
         }
       ],
       "scope": "development/report tooling; packages not bundled in source archive",
       "artifact_hashes": [
-        "1784648d6ec8c2b5465e3f26241b845a0b3cb4e56c993c64abe16989e7698999",
-        "4e18d0da3898b3bcd16192f15a206e7b8b8dd0f4a0b3e51aa5bd5c2afe749e2c",
-        "63b590965691e540a335fa74dadf31a7069142f6b72e234689bbd244edf55623",
-        "6f7225951a277dd0d6add900731d487174b7d24ac133c09d670ed63b4d8cb90d",
-        "70971cc0bcb1d3f03d2eb68fa430a6481ccc03558dc001d9534d7e5fa274c392",
-        "79a1e79199e980fb41f219cb3d4746d25c64b0b623840d3ed57df1cdc13a6502",
-        "b69a15fc2e75858d6b15e91ed3a0dcff1a533265183b64734138791fe0f49aa5",
-        "be4c03f33c55500191df2ed4a9b5e7edbdd1fff067fe361a5a9b1b5d3262da6e"
+        "066e84a9c585c585a0dae979d77b1312d0deac510bf10356ee6aed7581a60253",
+        "11c385b2e99fe6541bf39a1655d6c0c8ba80c25cbf2415786d6283a31532e61a",
+        "5f4d574638f8a0b289374092bc62a49659bba5926dfcd4878ab22a9321fe3129",
+        "88211867b27b86e0ddaabe12a3f303a654679aa49b3b42f8f8774c5678b18370",
+        "88add54142a16d9cf0e5a7958f285137223d05f7537c756080e608801ea10fdb",
+        "979c6979d8595402f641e1d92fcac728bd7e100861b414dc79ac5a58622eff0b",
+        "98b7f06ae06aa27862e051eb6ac72292f23f6dc2db0a38086febec62d4256ad6",
+        "dc6ea0b1cd7b265c35073566013032cf7449475ec4be295773d317e779cebe27"
       ]
     },
     {

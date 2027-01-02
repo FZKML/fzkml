@@ -7,6 +7,7 @@ import re
 import sys
 import unittest
 from fractions import Fraction as Q
+from typing import Any
 
 from jsonschema import Draft202012Validator
 
@@ -129,7 +130,7 @@ class QueueRecoveryTests(unittest.TestCase):
         self.assertTrue(run["context_drift_rejected"])
         self.assertGreater(run["recovery_wall_seconds"], run["authority_checks_seconds"])
         schema = load(ROOT / qr.SCHEMA)["properties"]["recovery_runs"]["items"]
-        record = dict(run, repetition=0)
+        record: dict[str, Any] = dict(run, repetition=0)
         self.assertTrue(Draft202012Validator(schema).is_valid(record))
         record["receipt"] = record["receipt"].removeprefix("sha256:")
         self.assertFalse(Draft202012Validator(schema).is_valid(record))

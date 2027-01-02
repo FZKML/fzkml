@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from fractions import Fraction as F
 from pathlib import Path
 from typing import Any
@@ -140,7 +140,7 @@ class DeletionEffects(unittest.TestCase):
             stale = event(row(1), 2, "0" * 64, "tombstone")
             with self.assertRaisesRegex(ValueError, "out-of-order-event-lineage"):
                 s.ingest(stale)
-            changed = event(Row(**(asdict(row(1)) | {"value": 9})), 2, first, "tombstone")
+            changed = event(replace(row(1), value=9), 2, first, "tombstone")
             with self.assertRaisesRegex(ValueError, "tombstone-must-bind-current-record"):
                 s.ingest(changed)
             tombstone = s.ingest(event(row(1), 2, first, "tombstone"))

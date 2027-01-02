@@ -38,7 +38,7 @@ def run(source: Path) -> dict[str, Any]:
     model = runpy.run_path(str(FAMILY / "run.py"))
     fixture = json.loads((FAMILY / "fixture-v1.json").read_bytes())
     benchmark = model["forecast"](fixture["forecast"])
-    rows = []
+    rows: list[dict[str, Any]] = []
     for device, planned in schedules["staggered"]["sources"].items():
         if not planned["completed"]:
             rows.append({"device": device, "status": "modeled-memory-refusal", "worker": None})

@@ -30,7 +30,9 @@ class ContextStateV3Tests(unittest.TestCase):
         cls.vector = json.loads(v3.VECTOR_PATH.read_text(encoding="utf-8"))
 
     def context(self, name: str) -> dict[str, Any]:
-        rows = {row["name"]: row["context"] for row in self.vector["contexts"]}
+        rows: dict[str, dict[str, Any]] = {
+            row["name"]: row["context"] for row in self.vector["contexts"]
+        }
         return copy.deepcopy(rows[name])
 
     def test_checked_in_vector_is_reproduced(self) -> None:

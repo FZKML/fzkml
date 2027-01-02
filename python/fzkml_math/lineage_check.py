@@ -27,9 +27,11 @@ CLAIMS = ("honest", "stale-head", "wrong-schema-snapshot")
 
 
 def _policy(p: dict[str, Any]) -> Policy:
-    return Policy(
-        **(p | {"holdout": tuple(p["holdout"]), "organizations": tuple(p["organizations"])})
-    )
+    values: dict[str, Any] = p | {
+        "holdout": tuple(p["holdout"]),
+        "organizations": tuple(p["organizations"]),
+    }
+    return Policy(**values)
 
 
 def seed_claims() -> dict[str, Any]:

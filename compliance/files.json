@@ -3106,8 +3106,8 @@
     "compliance/third-party/ci-mypy-LICENSE": {
       "license": "MIT",
       "origin": "upstream",
-      "source": "https://files.pythonhosted.org/packages/4a/3c/78ecece71ee4b5445389a4ccd11627cfb9c69e4de554d11060171f376305/mypy-2.4.1.tar.gz#mypy-2.4.1/LICENSE",
-      "version": "2.4.1",
+      "source": "https://files.pythonhosted.org/packages/ff/85/13e41bf81822685e87e4093e08a810504e22e15c6f9a4c3fe24cd95b264b/mypy-2.5.0.tar.gz#mypy-2.5.0/LICENSE",
+      "version": "2.5.0",
       "sha256": "fdf1cd17f50e1305ed8cfd37467312d27a984648dba622cef70573b5512e4e1b",
       "attribution": "Upstream mypy authors; verbatim copyright and terms in this file.",
       "modifications": "none; verbatim upstream license text",

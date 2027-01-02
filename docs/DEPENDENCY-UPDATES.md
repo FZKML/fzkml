@@ -260,3 +260,18 @@ The published archives were compared (read on 2027-01-01):
   temporary files in `fzkml-run`. Keys, blinding values and proofs draw from `OsRng`.
 - **rand, removed:** the `simd_support` feature, which is not used here.
 - **Licences:** the texts are byte-identical.
+
+## mypy 2.5.0 (#467, 2027-01-01)
+
+| PR | Bump | Failing checks and cause | Proposed disposition |
+| --- | --- | --- | --- |
+| #467 | mypy 2.4.1 → 2.5.0 | every job: `uv.lock` not updated; dco | Supersede by the signed-off change that adds this row |
+
+- **Lock:** only mypy changes; its dependencies and its licence text stay the same.
+- **New findings:** six errors in five files, all from stricter inference and none a
+  defect. They are fixed with type annotations and one `dataclasses.replace`.
+- **Retained result:** `experiments/s02-lineage-check/wrong-snapshot-result-v1.json`
+  records the digest of `python/fzkml_math/lineage_check.py` at its source commit. The
+  result is unchanged; only the current file differs from it, by one annotation.
+- **Files that import PyTorch:** hosted CI checks them only after a push to main. They were
+  checked locally with torch 2.5.1 from PyPI, not the pinned CPU build: no issues.
