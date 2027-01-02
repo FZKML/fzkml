@@ -105,7 +105,7 @@ not satisfy it.
 
 ## #43 — Fresh checkout and retention
 
-With uv 0.9.11 installed from hash-locked `tools-requirements.txt`, Python 3.11.14
+With uv 0.13.17 installed from hash-locked `tools-requirements.txt`, Python 3.11.14
 available and Rust 1.85.1 installed (`scripts/install-rust-toolchain`):
 
 ```sh

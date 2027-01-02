@@ -798,43 +798,43 @@
     },
     {
       "name": "uv",
-      "version": "0.9.11",
-      "source": "https://files.pythonhosted.org/packages/8a/08/3bf76403ea7c22feef634849137fab10b28ab5ba5bbf08a53390763d5448/uv-0.9.11.tar.gz",
-      "sha256": "605a7a57f508aabd029fc0c5ef5c60a556f8c50d32e194f1a300a9f4e87f18d4",
+      "version": "0.13.17",
+      "source": "https://files.pythonhosted.org/packages/ed/14/a7b484eb2f30b8cb9bd13983ef4cdd24e32e29fa6d0cf850ab51d596a472/uv-0.13.17.tar.gz",
+      "sha256": "baa49476290a350c33f8a8f6bd30f66deae914417bdcf8da6ddb4cea8bda39e3",
       "license_expression": "Apache-2.0 OR MIT",
       "license_files": [
         {
           "path": "compliance/third-party/ci-uv-LICENSE-APACHE",
           "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-          "source_member": "uv-0.9.11/LICENSE-APACHE"
+          "source_member": "uv-0.13.17/LICENSE-APACHE"
         },
         {
           "path": "compliance/third-party/ci-uv-LICENSE-MIT",
-          "sha256": "860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c",
-          "source_member": "uv-0.9.11/LICENSE-MIT"
+          "sha256": "1cc45f0d9906624c92d834f7890c75f1f6fc6e5216743a8a26cb089dd0ca72b3",
+          "source_member": "uv-0.13.17/LICENSE-MIT"
         }
       ],
       "scope": "development/report tooling; packages not bundled in source archive",
       "artifact_hashes": [
-        "1f8afc13b3b94bce1e72514c598d41623387b2b61b68d7dbce9a01a0d8874860",
-        "48548a23fb5a103b8955dfafff7d79d21112b8e25ce5ff25e3468dc541b20e83",
-        "4907a696c745703542ed2559bdf5380b92c8b1d4bf290ebfed45bf9a2a2c6690",
-        "605a7a57f508aabd029fc0c5ef5c60a556f8c50d32e194f1a300a9f4e87f18d4",
-        "6a31b0bd4eaec59bf97816aefbcd75cae4fcc8875c4b19ef1846b7bff3d67c70",
-        "70137a46675bbecf3a8b43d292a61767f1b944156af3d0f8d5986292bd86f6cf",
-        "7d414cfa410f1850a244d87255f98d06ca61cc13d82f6413c4f03e9e0c9effc7",
-        "803f85cf25ab7f1fca10fe2e40a1b9f5b1d48efc25efd6651ba3c9668db6a19e",
-        "8abfb7d4b136de3e92dd239ea9a51d4b7bbb970dc1b33bec84d08facf82b9a6e",
-        "8cc86940d9b3a425575f25dc45247be2fb31f7fed7bf3394ae9daadd466e5b80",
-        "92ff773aa4193148019533c55382c2f9c661824bbf0c2e03f12aeefc800ede57",
-        "9ef1982295e5aaf909a9668d6fb6abfc5089666c699f585a36f3a67f1a22916a",
-        "af5fd91eecaa04b4799f553c726307200f45da844d5c7c5880d64db4debdd5dc",
-        "b5af9117bab6c4b3a1cacb0cddfb3cd540d0adfb13c7b8a9a318873cf2d07e52",
-        "c65a024ad98547e32168f3a52360fe73ff39cd609a8fb9dd2509aac91483cfc8",
-        "cb680948e678590b5960744af2ecea6f2c0307dbb74ac44daf5c00e84ad8c09f",
-        "d901269e1db72abc974ba61d37be6e56532e104922329e0b553d9df07ba224be",
-        "e97906ca1b90dac91c23af20e282e2e37c8eb80c3721898733928a295f2defda",
-        "edc14143d0ba086a7da4b737a77746bb36bc00e3d26466f180ea99e3bf795171"
+        "0b338d28149d9f217f3b64a4c8df2d0e1ba1ebdacaa91548f6ba2face44f093c",
+        "1c83e5d4424d0d3a1f56be06ceeb513c4c7d2344248f574dcf4d10a5deecab36",
+        "2b0d01f8d54d8a855ed8a4189e374845e65bab02e20a6ef3633f525fe66beb20",
+        "2bd653b22e9917f5b064c570b0815a027f9d9e7c2547fcf853efcaac6d737250",
+        "478d36339b19e62d829293b4fd46d3b8668108e0bc2316a34ab1f00da186750a",
+        "62bfc2bbcfbaa5a58318b1e97e018b34c2dbda29966eada42a6599a88f9da6a3",
+        "666691dc25adb3a4de09b66f4e49eedaed38c1eea954f6814f7e3ac953b576c1",
+        "751d351b8d63f8c1b7d0fc52bf87cf90b5e97963217ec16d303dddeb1f316458",
+        "82526bffd870ba6466d857a93c04015afcc8f0f920d2a0924aa537713c470051",
+        "aeea22c68a0baff9143057ddb7179e45d8109b6fce55149164f5e3717157376d",
+        "baa49476290a350c33f8a8f6bd30f66deae914417bdcf8da6ddb4cea8bda39e3",
+        "bd108e457a2cfefceb5e5bf57ec5a04a84124796818e9cd435cbc497569ba005",
+        "be13d77bc5c33899d75a3e90ff5e108fcf2ca95c13f79c29393018a7e5ac884a",
+        "ce203a08f62f972409b93633095bf905ccbf42caeb4b4264e7fe4e9f60e28ab2",
+        "ceeff728df6deb39e6e6f2408a74bc7a22727263e5822696f6457ae713382a33",
+        "d81424ccfb5972f18184046de1bb1567e816223243e21bc776edc740192270c7",
+        "e7e1c02b0855c86a7c13c35eaf41392b81d94de407e325d34a3e1ab733edfc32",
+        "f53c76dc63e594d8e897d27f1bc529c708dcc7de6f2491be1e70c16d06989bdb",
+        "fca08cd01f184648b77bd260809d6d536ec3ebf4d38e143618000630366b1b16"
       ]
     }
   ]
