@@ -1919,23 +1919,23 @@
     },
     {
       "name": "rand",
-      "version": "0.8.5",
+      "version": "0.8.8",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "archive": "https://static.crates.io/crates/rand/rand-0.8.5.crate",
-      "sha256": "34af8d1a0e25924bc5b7c43c079c942339d8f0a8b57c39049bef581b46327404",
+      "archive": "https://static.crates.io/crates/rand/rand-0.8.8.crate",
+      "sha256": "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "license_files": [
         {
-          "path": "bindings/python/fzkml_native/licenses/rust/rand-0.8.5/LICENSE-APACHE",
+          "path": "bindings/python/fzkml_native/licenses/rust/rand-0.8.8/LICENSE-APACHE",
           "sha256": "35242e7a83f69875e6edeff02291e688c97caafe2f8902e4e19b49d3e78b4cab"
         },
         {
-          "path": "bindings/python/fzkml_native/licenses/rust/rand-0.8.5/COPYRIGHT",
+          "path": "bindings/python/fzkml_native/licenses/rust/rand-0.8.8/COPYRIGHT",
           "sha256": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5"
         },
         {
-          "path": "bindings/python/fzkml_native/licenses/rust/rand-0.8.5/LICENSE-MIT",
+          "path": "bindings/python/fzkml_native/licenses/rust/rand-0.8.8/LICENSE-MIT",
           "sha256": "209fbbe0ad52d9235e37badf9cadfe4dbdc87203179c0899e738b39ade42177b"
         }
       ],
@@ -2171,19 +2171,19 @@
     },
     {
       "name": "sha2",
-      "version": "0.10.8",
+      "version": "0.10.9",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "archive": "https://static.crates.io/crates/sha2/sha2-0.10.8.crate",
-      "sha256": "793db75ad2bcafc3ffa7c68b215fee268f537982cd901d132f89c6343f3a3dc8",
+      "archive": "https://static.crates.io/crates/sha2/sha2-0.10.9.crate",
+      "sha256": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "license_files": [
         {
-          "path": "bindings/python/fzkml_native/licenses/rust/sha2-0.10.8/LICENSE-APACHE",
+          "path": "bindings/python/fzkml_native/licenses/rust/sha2-0.10.9/LICENSE-APACHE",
           "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
         },
         {
-          "path": "bindings/python/fzkml_native/licenses/rust/sha2-0.10.8/LICENSE-MIT",
+          "path": "bindings/python/fzkml_native/licenses/rust/sha2-0.10.9/LICENSE-MIT",
           "sha256": "b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1"
         }
       ],
