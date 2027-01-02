@@ -1981,8 +1981,15 @@ fn restore_fences_a_running_authority() {
         .unwrap()
         .flatten()
         .map(|e| e.path())
-        .find(|p| p.to_string_lossy().contains("replaced-"))
+        .find(|p| {
+            let name = p.to_string_lossy();
+            name.contains(".replaced-") && !name.ends_with("-wal") && !name.ends_with("-shm")
+        })
         .expect("replaced ledger kept aside");
+    // Its WAL moved with it: the authority still has the ledger open.
+    let mut wal = aside.clone().into_os_string();
+    wal.push("-wal");
+    assert!(Path::new(&wal).exists());
     for path in [&aside, &c.ledger] {
         let view = LedgerView::open(path).unwrap();
         assert_eq!(

@@ -9202,6 +9202,15 @@
       ],
       "notice_files": []
     },
+    "crates/fzkml-run/tests/recovery.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
     "crates/fzkml-run/tests/roles.rs": {
       "license": "Apache-2.0",
       "origin": "original",
@@ -11563,6 +11572,15 @@
       "notice_files": []
     },
     "crates/fzkml-core/src/aggregation/context_v3_tests.rs": {
+      "license": "Apache-2.0",
+      "origin": "original",
+      "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": []
+    },
+    "crates/fzkml-run/tests/lifecycle.rs": {
       "license": "Apache-2.0",
       "origin": "original",
       "attribution": "Original FZKML contribution; contributor provenance and authorization recorded in Git history.",
